@@ -168,6 +168,7 @@ async function main() {
     // C2 — Stripe.js bloqueado → redirección de siempre.
     {
       const page = await newPage(browser, 1280);
+      const warns = []; page.on('console', m => { if (m.type() === 'warning') warns.push(m.text()); });
       const log = await setup(page, { pk: 'pk_test_fake', stripe: 'abort',
         session: (b) => (b.embedded ? [200, { client_secret: 'cs_test_x' }] : [200, { checkout_url: CHECKOUT_URL }, 800]) });
       await toEmailStep(page);
@@ -178,6 +179,8 @@ async function main() {
       check(log.stripeJs >= 1, 'C2 se intentó cargar Stripe.js');
       check(log.sessions.length === 2 && log.sessions[0].body.embedded === true && !('embedded' in log.sessions[1].body),
         'C2 la segunda sesión va SIN embedded', log.sessions);
+      check(warns.some(w => w.includes('[Nokfi] Pago integrado no disponible') && w.includes('Stripe.js no cargó')),
+        'C2 la consola dice por qué se usa la página de Stripe', warns);
       await page.context().close();
     }
 

@@ -66,8 +66,10 @@ function CheckoutPanel({ title, detail, createSession, onClose, onError, onStart
       window.location.href = url;
     };
     // Respaldo: la redirección de siempre a la página de Stripe.
-    const fallback = async () => {
+    const fallback = async (reason) => {
       if (!alive) return;
+      // El motivo queda en la consola: sin él no hay forma de saber por qué un navegador acabó en la página de Stripe.
+      console.warn('[Nokfi] Pago integrado no disponible, se usa la página de pago de Stripe. Motivo:', reason);
       setPhase('redirecting');
       const res = await cb.current.createSession(false);
       if (!alive) return;
@@ -81,7 +83,7 @@ function CheckoutPanel({ title, detail, createSession, onClose, onError, onStart
       if (!alive) return;
       const pk = cfg.ok && typeof cfg.data?.publishable_key === 'string' && cfg.data.publishable_key.startsWith('pk_')
         ? cfg.data.publishable_key : null;
-      if (!pk) { await fallback(); return; }
+      if (!pk) { await fallback(cfg.ok ? 'sin clave publicable' : `config ${cfg.status}`); return; }
 
       // Stripe.js y la sesión se piden a la vez (menos espera).
       const loading = import('../utils/stripeEmbedded')
@@ -98,11 +100,11 @@ function CheckoutPanel({ title, detail, createSession, onClose, onError, onStart
       }
 
       let loaded;
-      try { loaded = await loading; } catch { await fallback(); return; }
+      try { loaded = await loading; } catch (err) { await fallback(`Stripe.js no cargó: ${err?.message || err}`); return; }
       if (!alive) return;
       try {
         checkout = await loaded.mod.mountEmbeddedCheckout(loaded.stripe, res.data.client_secret, mountRef.current);
-      } catch { await fallback(); return; }
+      } catch (err) { await fallback(`montaje: ${err?.message || err}`); return; }
       if (!alive) { try { checkout.destroy(); } catch { /* ya no está */ } checkout = null; return; }
       setPhase('ready');
       cb.current.onStarted?.('embedded');
