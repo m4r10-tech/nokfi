@@ -9,7 +9,7 @@ export default {
     whErr_tls: 'ungültiges https-Zertifikat',
     whErr_disabled: 'der Webhook ist deaktiviert',
     whErr_expired: 'der Inhalt wurde bereits gelöscht (24 h)',
-    whErr_other: 'Verbindungsfehler ({code})',
+    whErr_unknown: 'Verbindungsfehler ({code})',
     step1: 'Erstelle einen Schlüssel mit dem Namen deines Kunden oder Workflows. Wenn du noch kein Kontingent verbrauchen willst, beginne mit einem Testschlüssel.',
     step2: 'Probiere einen Aufruf im Playground aus und kopiere den Code für curl, JavaScript, Python oder n8n.',
     step2Cta: 'Playground öffnen',

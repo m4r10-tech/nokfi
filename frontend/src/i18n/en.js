@@ -9,7 +9,7 @@ export default {
     whErr_tls: 'invalid https certificate',
     whErr_disabled: 'the webhook is disabled',
     whErr_expired: 'the content was already deleted (24 h)',
-    whErr_other: 'connection error ({code})',
+    whErr_unknown: 'connection error ({code})',
     step1: 'Create a key named after your client or workflow. If you don’t want to use quota yet, start with a test key.',
     step2: 'Try a call in the Playground and copy the code for curl, JavaScript, Python or n8n.',
     step2Cta: 'Open Playground',

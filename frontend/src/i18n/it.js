@@ -9,7 +9,7 @@ export default {
     whErr_tls: 'certificato https non valido',
     whErr_disabled: 'il webhook è disattivato',
     whErr_expired: 'il contenuto è già stato cancellato (24 h)',
-    whErr_other: 'errore di connessione ({code})',
+    whErr_unknown: 'errore di connessione ({code})',
     step1: 'Crea una chiave con il nome del tuo cliente o del tuo flusso. Se non vuoi ancora usare quota, inizia con una chiave di prova.',
     step2: 'Prova una chiamata nel Playground e copia il codice per curl, JavaScript, Python o n8n.',
     step2Cta: 'Apri il Playground',

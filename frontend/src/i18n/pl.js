@@ -9,7 +9,7 @@ export default {
     whErr_tls: 'nieprawidłowy certyfikat https',
     whErr_disabled: 'webhook jest wyłączony',
     whErr_expired: 'treść została już usunięta (24 h)',
-    whErr_other: 'błąd połączenia ({code})',
+    whErr_unknown: 'błąd połączenia ({code})',
     step1: 'Utwórz klucz z nazwą klienta lub przepływu. Jeśli nie chcesz jeszcze zużywać limitu, zacznij od klucza testowego.',
     step2: 'Wypróbuj wywołanie w Playground i skopiuj kod dla curl, JavaScript, Python lub n8n.',
     step2Cta: 'Otwórz Playground',

@@ -153,7 +153,7 @@ export function deliveryError(t, code) {
   const map = { timeout: 'timeout', blocked_address: 'blocked', enotfound: 'dns', eai_again: 'dns', econnrefused: 'refused', econnreset: 'refused', endpoint_disabled: 'disabled', payload_expired: 'expired' };
   if (map[c]) return t(`dev.whErr_${map[c]}`);
   if (/cert|tls|ssl/i.test(c)) return t('dev.whErr_tls');
-  return t('dev.whErr_other', { code: c || '—' });
+  return t('dev.whErr_unknown', { code: c || '—' });
 }
 
 function Endpoint({ w, first, open, onToggle, onChange, t, lang, toast }) {
