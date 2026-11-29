@@ -303,7 +303,7 @@ export default {
       pro: ['50 KI-Credits pro Tag', 'Alles aus Mini', 'API für Automatisierungen (n8n, Make, Zapier)'],
       max: ['130 KI-Credits pro Tag', 'Alles aus Pro', 'Priority-Support: Antwort innerhalb von 4 Arbeitsstunden']
     },
-    aiBadge: 'KI-Credits/Tag', packsTitle: 'Credit-Pakete', packsText: 'Brauchst du einmal mehr Credits, als dein Plan bietet, kauf ein Paket: Einmalzahlung, verfällt nicht, wird genutzt, wenn die Tages-Credits aufgebraucht sind. Kaufen kannst du sie in den Einstellungen mit einem aktiven Plan.', packItem: '{n} Credits',
+    aiBadge: 'KI-Credits/Tag', packsTitle: 'Credit-Pakete', packCredits: 'Credits', packPerCredit: '{price} / Credit', packBest: 'Bester Preis', packChipOneOff: 'Einmalzahlung', packChipNoExpiry: 'Verfallen nicht', packChipAdds: 'Zusätzlich zu deinem Plan', packChooseFirst: 'Wähle zuerst einen Plan', packItem: '{n} Credits',
     noTrial: 'Kein eigener Test: starte kostenlos mit Mini und wechsle jederzeit', trialBadge: '14 Tage gratis',
     monthSuffix: '/Monat',
     invalidEmail: 'Gib eine gültige E-Mail-Adresse ein.',

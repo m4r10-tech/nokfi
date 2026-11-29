@@ -26,7 +26,10 @@ import { paymentsApi } from '../middleware/api';
  * arranca con los mismos datos; después se piden igualmente a la API.
  */
 let prerenderPlans = null;
-export function setPrerenderPlans(raw) { prerenderPlans = raw; }
+// S18 (T2b): los paquetes de créditos van igual (<script id="nokfi-packs">), para
+// que /pricing salga del prerender con sus precios.
+let prerenderPacks = null;
+export function setPrerenderPlans(raw, packs = null) { prerenderPlans = raw; prerenderPacks = packs; }
 
 // S15b (U6): siempre de menor a mayor precio (Mini 5 € → Pro 20 € → Max 50 €).
 export const toPlans = (raw) => [...raw].sort((a, b) => Number(a.price_eur) - Number(b.price_eur)).map(p => ({
@@ -46,12 +49,21 @@ function initialPlans() {
   } catch { return null; }
 }
 
+function initialPacks() {
+  if (prerenderPlans) return Array.isArray(prerenderPacks) ? prerenderPacks : [];
+  if (typeof document === 'undefined') return [];
+  try {
+    const raw = JSON.parse(document.getElementById('nokfi-packs')?.textContent || 'null');
+    return Array.isArray(raw) ? raw : [];
+  } catch { return []; }
+}
+
 export function usePlans() {
   const [plans, setPlans] = useState(() => initialPlans() || []);
   const [failed, setFailed] = useState(false);
   const [notLoaded, setNotLoaded] = useState(() => !plans.length);
   // S15b (U1): paquetes de créditos del mismo catálogo ({ id, credits, price_eur }).
-  const [packs, setPacks] = useState([]);
+  const [packs, setPacks] = useState(initialPacks);
 
   useEffect(() => {
     let cancelled = false;

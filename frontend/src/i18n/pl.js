@@ -305,7 +305,7 @@ export default {
       pro: ['50 kredytów AI dziennie', 'Wszystko z Mini', 'API do automatyzacji (n8n, Make, Zapier)'],
       max: ['130 kredytów AI dziennie', 'Wszystko z Pro', 'Wsparcie priorytetowe: odpowiedź w ciągu 4 godzin roboczych']
     },
-    aiBadge: 'kredytów AI/dzień', packsTitle: 'Pakiety kredytów', packsText: 'Jeśli kiedyś potrzebujesz więcej kredytów, niż daje plan, kup pakiet: płatność jednorazowa, nie wygasa, zużywany po wyczerpaniu dziennych kredytów. Kupuje się je w Ustawieniach przy aktywnym planie.', packItem: '{n} kredytów',
+    aiBadge: 'kredytów AI/dzień', packsTitle: 'Pakiety kredytów', packCredits: 'kredytów', packCredits_one: 'kredyt', packCredits_few: 'kredyty', packCredits_many: 'kredytów', packPerCredit: '{price} / kredyt', packBest: 'Najkorzystniej', packChipOneOff: 'Płatność jednorazowa', packChipNoExpiry: 'Nie wygasają', packChipAdds: 'Dodają się do planu', packChooseFirst: 'Najpierw wybierz plan', packItem: '{n} kredytów',
     noTrial: 'Bez własnego okresu próbnego: zacznij od Mini za darmo i zmień, kiedy chcesz', trialBadge: '14 dni za darmo',
     monthSuffix: '/mies.',
     invalidEmail: 'Wpisz poprawny adres e-mail.',

@@ -11,6 +11,7 @@
  *
  * - Precios: GET /api/payments/plans de producción (PRERENDER_API=<url> para
  *   cambiarlo). Si no responde, las páginas salen sin precios (no falla).
+ *   S18: también los paquetes de créditos (credit_packs → <script id="nokfi-packs">).
  * - Falla (exit 1) si una página no tiene canonical, h1 o título.
  * - dist/404.html (S17): NotFound con noindex en el HTML; Nginx la sirve con
  *   estado 404 (error_page) a las rutas que no existen.
@@ -56,10 +57,11 @@ async function fetchPlans() {
   try {
     const r = await fetch(`${API}/api/payments/plans`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
     const data = await r.json();
-    return Array.isArray(data.plans) && data.plans.length ? data.plans : null;
+    if (!(Array.isArray(data.plans) && data.plans.length)) return { plans: null, packs: null };
+    return { plans: data.plans, packs: Array.isArray(data.credit_packs) && data.credit_packs.length ? data.credit_packs : null };
   } catch {
     console.warn(`⚠️  Prerender: no se pudieron leer los planes de ${API}; las páginas salen sin precios.`);
-    return null;
+    return { plans: null, packs: null };
   }
 }
 
@@ -108,14 +110,15 @@ function llmsTxt(plans) {
 const shell = stripHead(fs.readFileSync(path.join(DIST, 'index.html'), 'utf8'));
 if (!shell.includes('<div id="root"></div>')) throw new Error('index.html sin <div id="root"></div>');
 const { render } = await import(pathToFileURL(path.join(SSR, 'entry-server.js')).href);
-const plans = await fetchPlans();
-const plansScript = plans ? `<script type="application/json" id="nokfi-plans">${escScript(JSON.stringify(plans))}</script>` : '';
+const { plans, packs } = await fetchPlans();
+const plansScript = (plans ? `<script type="application/json" id="nokfi-plans">${escScript(JSON.stringify(plans))}</script>` : '')
+  + (plans && packs ? `<script type="application/json" id="nokfi-packs">${escScript(JSON.stringify(packs))}</script>` : '');
 
 let count = 0;
 try {
   for (const page of SEO_PAGES) {
     for (const [lang, route] of Object.entries(page.paths)) {
-      const { html, head } = await render(route, { plans });
+      const { html, head } = await render(route, { plans, packs });
       if (!head?.title) throw new Error(`${route}: la página no llama a useSeo (sin título)`);
       if (!head.tags.some(t => t.attrs.rel === 'canonical' && t.attrs.href === SITE + route)) throw new Error(`${route}: sin canonical ${SITE + route}`);
       if (!/<h1[\s>]/.test(html)) throw new Error(`${route}: sin <h1>`);
@@ -134,7 +137,7 @@ try {
   // que así va en el HTML y no solo por JS. Sin data-prerendered: main.jsx no la
   // hidrata, la vuelve a pintar en el idioma del visitante (como la SPA de antes).
   {
-    const { html, head } = await render('/__404', { plans });
+    const { html, head } = await render('/__404', { plans, packs });
     if (!head?.title) throw new Error('404: NotFound no llama a useSeo (sin título)');
     if (!head.tags.some(t => t.attrs.name === 'robots' && /noindex/.test(t.attrs.content))) throw new Error('404: sin <meta name="robots" content="noindex">');
     if (!/<h1[\s>]/.test(html)) throw new Error('404: sin <h1>');

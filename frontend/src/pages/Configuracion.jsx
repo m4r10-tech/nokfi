@@ -321,6 +321,20 @@ function CreditPacksSection() {
   const [params, setParams] = useSearchParams();
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(null);
+  // S18 (T2b): ?pack=<id> (desde /pricing) resalta ese paquete y lleva hasta él.
+  // Solo lo señala: no lanza el pago.
+  const [wantedPack] = useState(() => params.get('pack'));
+  const packsRef = useRef(null);
+  const scrolledToPack = useRef(false);
+  useEffect(() => {
+    if (!data || !wantedPack || scrolledToPack.current) return;
+    scrolledToPack.current = true;
+    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const el = packsRef.current?.querySelector(`[data-pack="${CSS.escape(wantedPack)}"]`) || (data.can_buy ? null : packsRef.current);
+    if (!el) return;
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    if (el.tagName === 'BUTTON') el.focus({ preventScroll: true });
+  }, [data, wantedPack]);
 
   const load = () => paymentsApi.getCredits().then(r => { if (r.ok) setData(r.data); });
   useEffect(() => {
@@ -358,10 +372,12 @@ function CreditPacksSection() {
       </Row>
       <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{t('config.creditsHint')}</p>
       {data.can_buy ? (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div ref={packsRef} className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {data.packs.map(p => (
             <button key={p.id} onClick={() => buy(p.id)} disabled={busy != null} className="btn btn-secondary w-full"
-              aria-label={`${t('config.creditsBuy')}: ${t('config.creditsItem', { n: p.credits })}, ${eur(p.price_eur)}`}>
+              aria-label={`${t('config.creditsBuy')}: ${t('config.creditsItem', { n: p.credits })}, ${eur(p.price_eur)}`}
+              data-pack={p.id} data-highlighted={p.id === wantedPack ? 'true' : undefined}
+              style={p.id === wantedPack ? { borderColor: 'var(--accent)', boxShadow: '0 0 0 1px var(--accent)' } : undefined}>
               {busy === p.id && <Loader2 size={15} className="animate-spin" />}
               <span>{t('config.creditsItem', { n: p.credits })}</span>
               <span className="tabular" style={{ color: 'var(--text-muted)' }}>· {eur(p.price_eur)}</span>
@@ -369,7 +385,7 @@ function CreditPacksSection() {
           ))}
         </div>
       ) : (
-        <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t('config.creditsNeedPlan')}</p>
+        <p ref={packsRef} className="text-sm scroll-mt-24" style={{ color: 'var(--text-secondary)' }}>{t('config.creditsNeedPlan')}</p>
       )}
     </Section>
   );

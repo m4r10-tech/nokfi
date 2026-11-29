@@ -14,10 +14,10 @@ import { loadSeoContent } from './seo/content';
  * que el HTML lleve el contenido completo y React pueda hidratarlo.
  * @returns {Promise<{ html: string, head: { title, tags } | null }>}
  */
-export async function render(url, { plans } = {}) {
+export async function render(url, { plans, packs } = {}) {
   // S15b T4: en y el contenido público ya no van en el bundle; el prerender los necesita ya cargados.
   await Promise.all([loadLanguage('en'), loadSeoContent('es'), loadSeoContent('en')]);
-  setPrerenderPlans(plans || null);
+  setPrerenderPlans(plans || null, packs || null);
   let head = null;
   const collect = (h) => { head = h; };
   return new Promise((resolve, reject) => {

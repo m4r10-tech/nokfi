@@ -303,7 +303,7 @@ export default {
       pro: ['50 crediti IA al giorno', 'Tutto quello di Mini', 'API per automazioni (n8n, Make, Zapier)'],
       max: ['130 crediti IA al giorno', 'Tutto quello di Pro', 'Assistenza prioritaria: risposta entro 4 ore lavorative']
     },
-    aiBadge: 'crediti IA/giorno', packsTitle: 'Pacchetti di crediti', packsText: 'Se un giorno ti servono più crediti di quelli del piano, compra un pacchetto: pagamento unico, non scade e si usa quando finiscono quelli del giorno. Si comprano nelle Impostazioni con un piano attivo.', packItem: '{n} crediti',
+    aiBadge: 'crediti IA/giorno', packsTitle: 'Pacchetti di crediti', packCredits: 'crediti', packPerCredit: '{price} / credito', packBest: 'Più conveniente', packChipOneOff: 'Pagamento unico', packChipNoExpiry: 'Non scadono', packChipAdds: 'Si sommano al tuo piano', packChooseFirst: 'Prima scegli un piano', packItem: '{n} crediti',
     noTrial: 'Senza prova propria: inizia gratis con Mini e cambia quando vuoi', trialBadge: '14 giorni gratis',
     monthSuffix: '/mese',
     invalidEmail: 'Inserisci un’email valida.',
