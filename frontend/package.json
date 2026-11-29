@@ -11,7 +11,8 @@
     "test:einvoice": "node scripts/test-einvoice.mjs",
     "check:seo": "node scripts/check-seo.mjs",
     "indexnow": "node scripts/indexnow.mjs",
-    "build:spa": "vite build"
+    "build:spa": "vite build",
+    "check:stripe": "node scripts/check-stripe-lazy.mjs"
   },
   "dependencies": {
     "@stripe/stripe-js": "8.11.0",
