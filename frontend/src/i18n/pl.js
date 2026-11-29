@@ -1384,6 +1384,8 @@ export default {
   },
   crash: { title: 'Coś poszło nie tak', desc: 'Zarejestrowaliśmy błąd, aby go naprawić. Odśwież stronę, aby kontynuować.', reload: 'Odśwież' },
   update: { available: 'Dostępna jest nowa wersja Nokfi.', reload: 'Odśwież' },
+  // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
+  checkout: { title: 'Bezpieczna płatność', secure: 'Bezpieczna płatność przez Stripe · Nokfi nigdy nie widzi twojej karty', close: 'Zamknij płatność', loading: 'Ładowanie formularza płatności…', loadError: 'Nie udało się załadować płatności. Spróbuj ponownie za kilka minut.', redirecting: 'Przekierowujemy cię na stronę płatności Stripe…' },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Darmowe narzędzia', resourcesHeading: 'Zasoby', guidesHeading: 'Poradniki dla samozatrudnionych i MŚP', tool_autonomo: 'Kalkulator składek samozatrudnionych (Hiszpania)', tool_iva: 'Kalkulator VAT (Hiszpania)', tool_irpf: 'Kalkulator potrącenia IRPF', tool_empleado: 'Kalkulator kosztu pracownika', tool_hora: 'Kalkulator stawki godzinowej', tool_calendario: 'Kalendarz podatkowy (Hiszpania)', tool_nif: 'Walidator NIF, NIE i CIF' }
 };
