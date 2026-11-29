@@ -149,7 +149,11 @@ all simulated renewals succeeded`).
   al primer `invoice.payment_failed` de una renovación el backend cancela la
   suscripción y anula la factura.
 - **Wireup**: `STRIPE_SECRET_KEY` (`sk_live_`) + `STRIPE_WEBHOOK_SECRET`
-  (`whsec_`) + `STRIPE_PRICE_{MINI,PRO,MAX}` en el `.env` del VPS. Precios que se
+  (`whsec_`) + `STRIPE_PRICE_{MINI,PRO,MAX}` en el `.env` del VPS.
+  **S18:** `STRIPE_PUBLISHABLE_KEY` (`pk_live_`, de la misma cuenta) para el pago
+  integrado; el frontend la pide en `GET /api/payments/config` (no va en el build).
+  Sin ella el pago sigue funcionando por redirección. El aspecto del formulario
+  incrustado se ajusta en el Dashboard (Configuración › Marca de Checkout). Precios que se
   cobran = `STRIPE_PRICE_*`; precios que se muestran = `PLAN_PRICE_*_EUR`
   (mantenerlos sincronizados a mano — drift caveat).
 - **Paquetes de créditos (S15b, U1)**: Product «Paquetes de créditos» con 3 Prices
@@ -191,7 +195,8 @@ records MX/TXT SPF/DKIM/DMARC en Namecheap). SendGrid retirado (rama + switch
 - Auditoría OWASP top 10 + ASVS: **14 hallazgos corregidos**. `npm audit` backend
   **0 vulnerabilidades**.
 - Cabeceras servidas por Nginx (plantilla `deploy/nginx-nokfi.conf`): HSTS,
-  CSP con `frame-ancestors 'none'`, X-Frame-Options DENY, nosniff,
+  CSP con `frame-ancestors 'none'` (S18: `https://js.stripe.com` en `script-src` y
+  `frame-src` para el pago integrado; nada más de Stripe), X-Frame-Options DENY, nosniff,
   Referrer-Policy, Permissions-Policy. `trust proxy:1` correcto con el chain
   CF→Nginx→Express.
 - Edge: Cloudflare anti-DDoS + WAF (skip se limita al webhook de Stripe).

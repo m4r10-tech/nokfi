@@ -122,6 +122,13 @@ compartida se agota entre sus usuarios).
    al día desde `/api/payments/plans`.
 2. El usuario elige plan → `POST /api/payments/stripe/create-checkout`
    `{ email, plan }` → Stripe Checkout Session (suscripción; mini con trial 14d).
+   **Pago integrado (S18):** el formulario de Stripe se abre en un panel dentro de
+   Nokfi (Embedded Checkout, `ui_mode=embedded`, `embedded: true` → `client_secret`);
+   la tarjeta va en un iframe de Stripe y Nokfi no la ve. Stripe.js solo se descarga
+   al ir a pagar. Si no carga (bloqueador, red) o no hay `STRIPE_PUBLISHABLE_KEY`, se
+   usa la redirección a Stripe de siempre. Igual en los packs de créditos y en la
+   reanudación de una cuenta bloqueada. El Portal de Stripe (tarjeta y facturas)
+   sigue abriéndose en Stripe.
 3. Stripe cobra (mini: a los 14 días; pro/max: al momento) y entrega
    `checkout.session.completed` al webhook.
 4. El webhook **crea la licencia** (`webhooks.js createLicense`) — la clave solo

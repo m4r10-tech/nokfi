@@ -39,7 +39,9 @@ Stripe).
 ## Modelo de negocio
 
 **Suscripción mensual** vía Stripe (sin permanencia; cambiar de plan cobra hoy el
-plan nuevo completo y empieza un mes nuevo; cancelar dura hasta fin de periodo):
+plan nuevo completo y empieza un mes nuevo; cancelar dura hasta fin de periodo).
+Se paga dentro de Nokfi, en un panel con el formulario de Stripe (Embedded Checkout):
+la tarjeta la guarda Stripe y Nokfi nunca la ve:
 
 | Plan | Precio/mes | Créditos IA/día | Extra |
 |------|-----------|-----------------|-------|
