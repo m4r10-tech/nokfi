@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.3.0** y nodo **n8n 0.4.0**. e2e: **778**.
+> **v1**, servidor **MCP 1.3.0** y nodo **n8n 0.4.0**. e2e: **817**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido de la
 > sesión 4 a la 12. El detalle de la API pública está en
@@ -353,15 +353,35 @@ facturas con IA). `credit_packs` (S15b): paquetes de pago único que no caducan.
 `price_eur` sale de `PLAN_PRICE_{MINI,PRO,MAX}_EUR` (defaults 5/20/50). La `quota`
 (10/50/130) es decisión de producto, no env-driven.
 
+### `GET /api/payments/config`  *(público, sin auth)*  — S18
+Clave publicable de Stripe para montar el **pago integrado** (Stripe Embedded
+Checkout) en la web. El frontend la pide en el momento (no va en el build).
+
+**200:** `{ "publishable_key": "pk_live_..." }` — sale de `STRIPE_PUBLISHABLE_KEY` solo
+si empieza por `pk_test_` o `pk_live_`. Si falta, está vacía o tiene otra cosa (p. ej. una
+`sk_…`/`rk_…` puesta por error) → `{ "publishable_key": null }`: nunca devuelve una clave
+secreta. Con `null` el frontend usa la redirección.
+
+### Pago integrado: `embedded: true`  — S18
+`create-checkout`, `credit-checkout` y `resume-checkout` aceptan `embedded: true`
+(**solo el booleano**; `"true"`, `1`… se tratan como redirección) en el body. Entonces la
+Checkout Session se crea con `ui_mode=embedded` y `return_url` (la misma URL que su
+`success_url`: `/reveal?session_id={CHECKOUT_SESSION_ID}`, `/app/configuracion?s=plan&credits=ok`
+o `/login?resumed=1`) en lugar de `success_url`/`cancel_url`, y la respuesta es
+`200 { client_secret }` (se monta con Stripe.js `initEmbeddedCheckout`). Sin `embedded`
+responden `{ checkout_url }` exactamente como siempre. Validaciones, límites, errores,
+auditoría y metadatos son idénticos en los dos modos.
+
 ### `POST /api/payments/stripe/create-checkout`  *(público)*
 Crea una Checkout Session en modo **suscripción** mensual, **solo con tarjeta**
 (`payment_method_types[0]=card`; los paquetes de créditos mantienen los métodos dinámicos).
 
-**Body:** `{ email, plan: "mini" | "pro" | "max" }`
+**Body:** `{ email, plan: "mini" | "pro" | "max", locale?, embedded? }`
 
 | Status | Body | Cuándo |
 |--------|------|--------|
 | 200 | `{ checkout_url: "https://checkout.stripe.com/..." }` | El frontend hace `window.location.href` |
+| 200 | `{ client_secret }` | Con `embedded: true` (pago integrado, S18) |
 | 400 | `{ error: "invalid_email" }` | Email no válido |
 | 400 | `{ error: "invalid_plan" }` | `plan` no está en `VALID_PLANS` (**Deuda I** — antes se coaccionaba a mini; ahora 400 ANTES de tocar Stripe) |
 | 500 | `{ error: "stripe_not_configured" }` | Falta `STRIPE_SECRET_KEY` |
@@ -432,7 +452,8 @@ Aviso previo, sin tocar Stripe.
 `balance` = créditos de paquetes que quedan (no caducan). `can_buy` = tiene un plan activo.
 
 ### `POST /api/payments/stripe/credit-checkout`  *(auth: Bearer, requireLicense)*  — S15b (U1)
-**Body:** `{ pack: "pack50" | "pack220" | "pack550", locale? }` → `200 { checkout_url }`
+**Body:** `{ pack: "pack50" | "pack220" | "pack550", locale?, embedded? }` → `200 { checkout_url }`
+(o `{ client_secret }` con `embedded: true`)
 (Checkout `mode=payment` con el Price `STRIPE_PRICE_PACK_<créditos>` y
 `metadata { kind: "credit_pack", pack, license_id }`; junto al botón de pagar,
 `custom_text.submit.message` dice en el idioma de `locale` cuántos créditos se compran y
@@ -444,7 +465,7 @@ una sola vez por sesión, nunca este endpoint.
 `500 stripe_not_configured | stripe_price_not_configured` · `502 stripe_error`.
 
 ### `POST /api/payments/stripe/resume-checkout`  *(auth: Bearer = `resume_token` del login)*
-**Body:** `{ plan, locale? }`. Solo para cuentas bloqueadas por impago. Checkout
+**Body:** `{ plan, locale?, embedded? }`. Solo para cuentas bloqueadas por impago. Checkout
 del plan elegido (sin trial, se cobra hoy) para el **mismo cliente**; al pagarse,
 `checkout.session.completed` (con `metadata.resume_license_id`) reactiva la misma
 licencia. Stripe vuelve a `/login?resumed=1` (o `?resume_cancelled=1`).
@@ -452,6 +473,7 @@ licencia. Stripe vuelve a `/login?resumed=1` (o `?resume_cancelled=1`).
 | Status | Body | Cuándo |
 |--------|------|--------|
 | 200 | `{ checkout_url }` | Redirigir |
+| 200 | `{ client_secret }` | Con `embedded: true` (pago integrado, S18) |
 | 401 | `{ error: "session_invalid" }` | Token caducado o inexistente |
 | 409 | `{ error: "not_blocked" }` | La cuenta no está bloqueada por impago |
 | 400 / 429 / 500 / 502 | `invalid_plan` / `rate_limited` / `stripe_*` | |

@@ -46,6 +46,15 @@
  *   GET  /api/payments/plans                          → catálogo público de planes y paquetes (anti-drift, sin auth)
  *   GET  /api/payments/credits                        → saldo de créditos de paquetes y compras, auth Bearer (S15b, U1)
  *   POST /api/payments/stripe/credit-checkout         → Checkout de pago único de un paquete de créditos (S15b, U1)
+ *   GET  /api/payments/config                         → clave publicable de Stripe para el pago integrado (S18, sin auth)
+ *
+ * S18 — pago integrado: create-checkout, credit-checkout y resume-checkout
+ * aceptan `embedded: true` (el booleano). Entonces la sesión se crea con
+ * ui_mode=embedded y return_url (= su success_url) en vez de success_url y
+ * cancel_url, y responden { client_secret } en lugar de { checkout_url }. El
+ * resto de la sesión (validaciones, límites, metadatos, auditoría) es igual.
+ * ui_mode=embedded es el nombre que admite la API fijada 2024-04-10
+ * (`embedded_page` exige una versión posterior; comprobado en la T0).
  */
 
 'use strict';
@@ -69,6 +78,32 @@ const STRIPE_API_VERSION = require('../config/stripe-version');
 const { fetchWithTimeout } = require('../utils/http');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/* ──────────────────────────────────────────────────────────
+   S18 — modo incrustado (Stripe Embedded Checkout), común a los 3 checkouts.
+   Solo `embedded === true` activa el modo; cualquier otro valor ("true", 1…)
+   sigue con la redirección de siempre.
+────────────────────────────────────────────────────────── */
+/** Parámetros de UI de la Checkout Session: redirección (success_url + cancel_url,
+ *  como siempre) o incrustada (ui_mode=embedded + return_url = successUrl). */
+function checkoutUiParams(successUrl, cancelUrl, embedded) {
+  return embedded === true
+    ? { 'ui_mode': 'embedded', 'return_url': successUrl }
+    : { 'success_url': successUrl, 'cancel_url': cancelUrl };
+}
+/** Respuesta al frontend según el modo: { client_secret } o { checkout_url }. */
+function checkoutResponse(session, embedded) {
+  return embedded === true ? { client_secret: session.client_secret } : { checkout_url: session.url };
+}
+
+/* GET /api/payments/config → { publishable_key }   (público, sin auth)
+   La clave publicable de Stripe para montar el pago integrado. Se pide en el
+   momento (no va en el build). Solo sale si es una pk_test_/pk_live_: si falta
+   o alguien puso por error una clave secreta (sk_/rk_), devuelve null. */
+router.get('/config', (req, res) => {
+  const pk = (process.env.STRIPE_PUBLISHABLE_KEY || '').trim();
+  res.json({ publishable_key: /^pk_(test|live)_/.test(pk) ? pk : null });
+});
 
 /* ═─────────────────────────────────────────────────────────
    Rate-limit propio para create-checkout (defensa en profundidad).
@@ -153,7 +188,7 @@ const PACK_CHECKOUT_TEXT = {
 };
 const packCheckoutMessage = (credits, locale) => (PACK_CHECKOUT_TEXT[locale] || PACK_CHECKOUT_TEXT.es)(credits);
 
-/* POST /api/payments/stripe/credit-checkout  { pack, locale }   (auth: Bearer) → { checkout_url } */
+/* POST /api/payments/stripe/credit-checkout  { pack, locale, embedded? }   (auth: Bearer) → { checkout_url } | { client_secret } */
 router.post('/stripe/credit-checkout', packCheckoutLimiter, requireLicense, async (req, res) => {
   const license = req.license;
   const pack = String(req.body?.pack || '');
@@ -168,8 +203,7 @@ router.post('/stripe/credit-checkout', packCheckoutLimiter, requireLicense, asyn
   const back = `${process.env.APP_PUBLIC_URL}/app/configuracion?s=plan`;
   const params = {
     'mode': 'payment',
-    'success_url': `${back}&credits=ok`,
-    'cancel_url': `${back}&credits=cancelled`,
+    ...checkoutUiParams(`${back}&credits=ok`, `${back}&credits=cancelled`, req.body?.embedded),
     'line_items[0][price]': priceId,
     'line_items[0][quantity]': '1',
     'metadata[kind]': 'credit_pack',
@@ -193,7 +227,7 @@ router.post('/stripe/credit-checkout', packCheckoutLimiter, requireLicense, asyn
       return res.status(502).json({ error: 'stripe_error' });
     }
     audit('CREDIT_PACK_CHECKOUT', { license_id: license.id, ip: req.ip, detail: `pack=${pack}` });
-    res.json({ checkout_url: r.data.url });
+    res.json(checkoutResponse(r.data, req.body?.embedded));
   } catch (e) {
     console.error('[STRIPE PACK] Excepción:', e.message);
     res.status(500).json({ error: 'internal_error' });
@@ -252,7 +286,7 @@ router.get('/stripe/reveal', (req, res) => {
 
 /* ──────────────────────────────────────────────────────────
    POST /api/payments/stripe/create-checkout
-   Body: { email, plan }
+   Body: { email, plan, locale?, embedded? }
    Crea una Checkout Session en modo SUBSCRIPTION (pago mensual recurrente)
    para el plan elegido. La licencia se crea en el webhook al recibir el
    `checkout.session.completed` (modo subscription).
@@ -286,9 +320,12 @@ router.post('/stripe/create-checkout', checkoutLimiter, async (req, res) => {
   try {
     const params = new URLSearchParams({
       'mode': 'subscription',
-      'success_url': `${process.env.APP_PUBLIC_URL}/reveal?session_id={CHECKOUT_SESSION_ID}`,
-      // P9: al abandonar el checkout se vuelve a Precios con el plan elegido.
-      'cancel_url': `${process.env.LANDING_PUBLIC_URL}${req.body?.locale === 'en' ? '/en' : ''}/pricing?plan=${plan}&cancelled=true`,
+      ...checkoutUiParams(
+        `${process.env.APP_PUBLIC_URL}/reveal?session_id={CHECKOUT_SESSION_ID}`,
+        // P9: al abandonar el checkout se vuelve a Precios con el plan elegido.
+        `${process.env.LANDING_PUBLIC_URL}${req.body?.locale === 'en' ? '/en' : ''}/pricing?plan=${plan}&cancelled=true`,
+        req.body?.embedded
+      ),
       'customer_email': email,
       // Deuda B: referencia al price_id estable de Stripe (3 Prices del Product
       // "Nokfi"). Antes era price_data inline efímero — Stripe lo recreaba cada
@@ -340,7 +377,7 @@ router.post('/stripe/create-checkout', checkoutLimiter, async (req, res) => {
     }
 
     const session = await stripeRes.json();
-    res.json({ checkout_url: session.url });
+    res.json(checkoutResponse(session, req.body?.embedded));
   } catch (e) {
     console.error('[STRIPE] Excepción:', e.message);
     res.status(500).json({ error: 'internal_error' });
@@ -565,7 +602,7 @@ function requireBlockedLicense(req, res, next) {
   next();
 }
 
-/* POST /api/payments/stripe/resume-checkout  { plan, locale }  (auth: sesión de cuenta bloqueada)
+/* POST /api/payments/stripe/resume-checkout  { plan, locale, embedded? }  (auth: sesión de cuenta bloqueada)
    Checkout de un plan nuevo (sin trial, se cobra hoy) para la MISMA cuenta: el
    webhook checkout.session.completed ve metadata.resume_license_id, enlaza la
    suscripción nueva a la licencia y la desbloquea (los datos se conservan). */
@@ -579,8 +616,7 @@ router.post('/stripe/resume-checkout', checkoutLimiter, requireBlockedLicense, a
 
   const params = {
     'mode': 'subscription',
-    'success_url': `${process.env.APP_PUBLIC_URL}/login?resumed=1`,
-    'cancel_url': `${process.env.APP_PUBLIC_URL}/login?resume_cancelled=1`,
+    ...checkoutUiParams(`${process.env.APP_PUBLIC_URL}/login?resumed=1`, `${process.env.APP_PUBLIC_URL}/login?resume_cancelled=1`, req.body?.embedded),
     'line_items[0][price]': priceId,
     'line_items[0][quantity]': '1',
     'payment_method_types[0]': 'card', // T2: suscripción solo con tarjeta
@@ -601,7 +637,7 @@ router.post('/stripe/resume-checkout', checkoutLimiter, requireBlockedLicense, a
       return res.status(502).json({ error: 'stripe_error' });
     }
     audit('SUBSCRIPTION_RESUME_CHECKOUT', { license_id: license.id, ip: req.ip, detail: `plan=${plan}` });
-    res.json({ checkout_url: r.data.url });
+    res.json(checkoutResponse(r.data, req.body?.embedded));
   } catch (e) {
     console.error('[STRIPE RESUME] Excepción:', e.message);
     res.status(500).json({ error: 'internal_error' });
