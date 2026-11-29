@@ -6,12 +6,14 @@
  * la app con React en Node (renderToPipeableStream, esperando a las partes
  * lazy) y guarda dist/<ruta>/index.html con el contenido y sus metaetiquetas
  * (title, description, canonical, hreflang, Open Graph, JSON-LD). Nginx lo
- * sirve con `try_files $uri $uri/ /index.html`: Google recibe el contenido sin
+ * sirve con `try_files $uri $uri/index.html =404`: Google recibe el contenido sin
  * ejecutar JS, y en el navegador main.jsx hidrata ese HTML.
  *
  * - Precios: GET /api/payments/plans de producción (PRERENDER_API=<url> para
  *   cambiarlo). Si no responde, las páginas salen sin precios (no falla).
  * - Falla (exit 1) si una página no tiene canonical, h1 o título.
+ * - dist/404.html (S17): NotFound con noindex en el HTML; Nginx la sirve con
+ *   estado 404 (error_page) a las rutas que no existen.
  * - dist/llms.txt: resumen en texto de qué es Nokfi, sus planes y sus páginas
  *   públicas, para los asistentes de IA (formato llmstxt.org). Sale de
  *   src/seo/about.js, de las mismas rutas y contenidos y del catálogo de planes.
@@ -127,9 +129,24 @@ try {
       count++;
     }
   }
+  // S17: dist/404.html, la página que Nginx sirve con estado 404 (error_page) a toda
+  // ruta que no existe. Una ruta que no está en la app pinta NotFound con su noindex,
+  // que así va en el HTML y no solo por JS. Sin data-prerendered: main.jsx no la
+  // hidrata, la vuelve a pintar en el idioma del visitante (como la SPA de antes).
+  {
+    const { html, head } = await render('/__404', { plans });
+    if (!head?.title) throw new Error('404: NotFound no llama a useSeo (sin título)');
+    if (!head.tags.some(t => t.attrs.name === 'robots' && /noindex/.test(t.attrs.content))) throw new Error('404: sin <meta name="robots" content="noindex">');
+    if (!/<h1[\s>]/.test(html)) throw new Error('404: sin <h1>');
+    const doc = shell
+      .replace(/<html lang="[^"]*">/, '<html lang="es" class="theme-dark">')
+      .replace('</head>', `  <title>${escText(head.title)}</title>\n  ${head.tags.map(tagHtml).join('\n  ')}\n</head>`)
+      .replace('<div id="root"></div>', `<div id="root">${html}</div>`);
+    fs.writeFileSync(path.join(DIST, '404.html'), doc);
+  }
   fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sitemap());
   fs.writeFileSync(path.join(DIST, 'llms.txt'), llmsTxt(plans));
-  console.log(`✅ Prerender: ${count} páginas, sitemap.xml y llms.txt en dist/${plans ? '' : ' (sin precios)'}`);
+  console.log(`✅ Prerender: ${count} páginas, 404.html, sitemap.xml y llms.txt en dist/${plans ? '' : ' (sin precios)'}`);
 } catch (e) {
   console.error(`❌ Prerender: ${e.stack || e.message}`);
   process.exitCode = 1;

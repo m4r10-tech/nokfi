@@ -230,6 +230,26 @@ Copias de cada archivo tocado en `/home/deploy/backups/s15b-2026-11-08/` (700/60
     `/api/shared/<token>` sale como `***` en la petición y en el Referer.
   - `/screens/` y `/fonts/` con caché de 30 días (`Cache-Control: max-age=2592000`);
     `/assets/` sigue en 1 año.
+  - **404 de verdad** (S17): `location /` hace `try_files $uri $uri/index.html =404` y
+    `error_page 404 /404.html` (`location = /404.html { internal; }`). Lo que no existe
+    (`/esto-no-existe`, `/guias/no-existe`, `/en/nada`, `/home/x`) da **404** con
+    `dist/404.html` (la página NotFound prerenderizada, con `noindex` en el HTML) y las
+    cabeceras de seguridad y la CSP del `server`. Antes todo caía en la SPA con 200
+    («soft 404» para Google). Las páginas públicas salen de `dist/<ruta>/index.html`.
+  - **Rutas de la SPA** (no prerenderizadas, las decide React Router): `location = /`
+    (→ `/index.html`, conserva `?cancelled=true` de Stripe) y
+    `location ~ ^/((app|login|reset-password|recuperar|reveal)(/|$)|compartido/)` con
+    `try_files $uri /index.html`. Es la misma lista que `App.jsx` y que
+    `navigateFallbackAllowlist` del service worker: una ruta nueva de `App.jsx` fuera de
+    `/app` hay que añadirla aquí o dará 404. Va detrás de la regla de los ocultos
+    (`/app/.env` sigue en 403). Los 404 de `/api/` siguen siendo los JSON del backend.
+  - `charset utf-8` en el `server`: `text/html`, `text/plain` (`/llms.txt`,
+    `/robots.txt`), `text/xml` (`/sitemap.xml`) y JS llevan `; charset=utf-8`.
+  - Comprobación: `deploy/smoke-404.sh` (desde la raíz, con el `dist` desplegado):
+    las páginas públicas del build, la SPA y los archivos dan 200, lo que no existe da
+    404 con `noindex`, CSP y HSTS, `/.env` y `/app/.env` dan 403, la API no cambia y el
+    texto lleva charset. Admite otra URL y cabecera Host
+    (`deploy/smoke-404.sh http://127.0.0.1:8099 nokfi.app`).
   - `/etc/nginx/nginx.conf`: `ssl_protocols TLSv1.2 TLSv1.3` y `server_tokens off` a nivel
     `http` (vale también para vhosts nuevos).
 - **Permisos**: `backend/` y `backend/db/` 750; `backend/db/backups/` 700 con archivos 600
@@ -286,7 +306,8 @@ Todo lo crítico está resuelto. Restos **no bloqueantes / opcionales**:
 4. Si cambió el frontend: rebuild local del bundle con `VITE_API_URL=/api npm run build`
    (Nginx sirve `frontend/dist`; nunca se compila en el VPS) y `rsync` del `dist`. Sin
    `VITE_API_URL` el build avisa: el bundle llamaría a `http://localhost:3001/api`.
-5. Smoke: `/health` 200, `/api/payments/plans` 200.
+5. Smoke: `/health` 200, `/api/payments/plans` 200, `deploy/smoke-deploy.sh` y
+   `deploy/smoke-404.sh`.
 6. Si cambiaron páginas públicas: `cd frontend && npm run indexnow` (avisa a Bing por
    IndexNow; con rutas como argumentos, solo esas). Comprobar que `/llms.txt` responde
    texto (`# Nokfi…`) y no la SPA.

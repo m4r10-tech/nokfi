@@ -67,7 +67,9 @@ Capturas de la landing (`public/screens/`): `<pantalla>-<tema>.jpg` (1920×1200)
 con React en Node cada página pública de `src/seo/routes.js` y escribe
 `dist/<ruta>/index.html` (contenido + title, canonical, hreflang, JSON-LD) y
 `dist/sitemap.xml`, además de `dist/llms.txt` (resumen de Nokfi para los asistentes
-de IA, a partir de `src/seo/about.js`). Los precios los pide a `https://nokfi.app/api/payments/plans`
+de IA, a partir de `src/seo/about.js`) y `dist/404.html` (la página NotFound con
+`noindex` en el HTML, que Nginx sirve con estado 404 a las rutas que no existen; sin
+`data-prerendered`, así que `main.jsx` la repinta en el idioma del visitante). Los precios los pide a `https://nokfi.app/api/payments/plans`
 (`PRERENDER_API=<url>` para usar otro backend).
 
 Incluye el manifest de PWA y el service worker. En producción el frontend y el

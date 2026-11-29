@@ -601,7 +601,9 @@ emails de OTP salen por Resend con el dominio ya verificado — sin config nueva
   src/entry-server.jsx` + `scripts/prerender.mjs`, que renderiza cada ruta con
   React en Node y escribe `dist/<ruta>/index.html` con title, description,
   canonical, hreflang, Open Graph y JSON-LD, más `dist/sitemap.xml`. El navegador
-  hidrata ese HTML (`main.jsx`). Nginx no cambia: `try_files $uri $uri/ /index.html`.
+  hidrata ese HTML (`main.jsx`). Nginx: `try_files $uri $uri/index.html =404`; lo
+  que no existe da 404 con `dist/404.html` (S17) y solo `/`, `/app`, el acceso y
+  `/compartido/` van a la SPA (ver `docs/deploy.md`).
 - **Contenido** en `src/seo/content/{es,en}.js` (herramientas, guías, FAQ).
   Cifras de cotización 2026 del BOE (Orden PJC/297/2026) en `utils/spainRates.js`:
   revisar cada año, igual que el calendario fiscal (dos copias comprobadas con

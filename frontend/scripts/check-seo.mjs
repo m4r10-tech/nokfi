@@ -14,6 +14,9 @@
  *     VERI*FACTU» sin matizar (el envío a la AEAT está apagado): ni index.html,
  *     ni about.js, ni el contenido de las guías, ni los 6 idiomas, ni el dist
  *     (llms.txt y páginas prerenderizadas).
+ *  6. S17: si hay build, dist/404.html (la que Nginx sirve con estado 404)
+ *     existe, es la página NotFound, lleva noindex en el HTML y no lleva
+ *     canonical ni la marca data-prerendered (main.jsx la repinta).
  */
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -138,5 +141,18 @@ walk(path.join(ROOT, 'dist'));
   }
 }
 
-console.log(problems ? `❌ ${problems} problemas` : `✅ SEO: calendario igual en frontend y backend; ${seen.size} rutas públicas con contenido; imagen al compartir cuadrada en ${shared} páginas; llms.txt e IndexNow; VERI*FACTU matizado`);
+// 6. Página 404 (S17).
+if (fs.existsSync(path.join(ROOT, 'dist'))) {
+  const f = path.join(ROOT, 'dist', '404.html');
+  if (!fs.existsSync(f)) fail('dist/404.html no existe (lo escribe scripts/prerender.mjs)');
+  else {
+    const html = fs.readFileSync(f, 'utf8');
+    if (!/<meta data-seo name="robots" content="noindex[^"]*">/.test(html)) fail('dist/404.html sin <meta name="robots" content="noindex"> en el HTML');
+    if (!/<title>[^<]+<\/title>/.test(html) || !/<h1[\s>]/.test(html)) fail('dist/404.html sin título o sin <h1>');
+    if (/rel="canonical"/.test(html)) fail('dist/404.html lleva canonical');
+    if (/data-prerendered=/.test(html)) fail('dist/404.html lleva data-prerendered (main.jsx la hidrataría en vez de repintarla)');
+  }
+}
+
+console.log(problems ? `❌ ${problems} problemas` : `✅ SEO: calendario igual en frontend y backend; ${seen.size} rutas públicas con contenido; imagen al compartir cuadrada en ${shared} páginas; llms.txt e IndexNow; VERI*FACTU matizado; 404.html`);
 process.exit(problems ? 1 : 0);
