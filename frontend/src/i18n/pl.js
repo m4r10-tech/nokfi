@@ -719,7 +719,7 @@ export default {
   },
   meta: {
     landingTitle: 'Nokfi — Faktury, podatki i finanse dla samozatrudnionych i MŚP',
-    landingDesc: 'Odczytuj faktury z AI, licz VAT i podatek dochodowy w Hiszpanii, wystawiaj faktury VERI*FACTU i pilnuj płatności oraz terminów. 14 dni za darmo.',
+    landingDesc: 'Odczytuj faktury z AI, licz VAT i podatek dochodowy w Hiszpanii, wystawiaj faktury gotowe na VERI*FACTU i pilnuj płatności oraz terminów. 14 dni za darmo.',
     pricingTitle: 'Plany i ceny — Nokfi',
     pricingDesc: 'Plany subskrypcji Nokfi: Mini, Pro i Max. 14 dni za darmo, bez zobowiązań.',
     loginTitle: 'Logowanie — Nokfi',

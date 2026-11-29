@@ -716,7 +716,7 @@ export default {
   },
   meta: {
     landingTitle: 'Nokfi — Fatture, tasse e finanze per autonomi e PMI',
-    landingDesc: 'Leggi le fatture con l’IA, calcola IVA e IRPF trimestrali in Spagna, emetti fatture VERI*FACTU e tieni sotto controllo incassi e scadenze. Prova gratis 14 giorni.',
+    landingDesc: 'Leggi le fatture con l’IA, calcola IVA e IRPF trimestrali in Spagna, emetti fatture pronte per VERI*FACTU e tieni sotto controllo incassi e scadenze. Prova gratis 14 giorni.',
     pricingTitle: 'Piani e prezzi — Nokfi',
     pricingDesc: 'Piani di abbonamento Nokfi: Mini, Pro e Max. Prova gratis per 14 giorni, senza vincoli.',
     loginTitle: 'Accedi — Nokfi',

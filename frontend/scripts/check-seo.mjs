@@ -10,6 +10,10 @@
  *  4. /llms.txt (resumen para los asistentes de IA): si hay build, existe en
  *     dist/, es texto (no la SPA) y enlaza todas las páginas públicas. La
  *     clave de IndexNow de scripts/indexnow.mjs está publicada en public/.
+ *  5. S17: ningún texto de marketing dice que Nokfi «emite facturas con
+ *     VERI*FACTU» sin matizar (el envío a la AEAT está apagado): ni index.html,
+ *     ni about.js, ni el contenido de las guías, ni los 6 idiomas, ni el dist
+ *     (llms.txt y páginas prerenderizadas).
  */
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -110,5 +114,29 @@ walk(path.join(ROOT, 'dist'));
   if (!fs.existsSync(keyFile) || fs.readFileSync(keyFile, 'utf8').trim() !== INDEXNOW_KEY) fail(`public/${INDEXNOW_KEY}.txt no existe o no contiene la clave de IndexNow`);
 }
 
-console.log(problems ? `❌ ${problems} problemas` : `✅ SEO: calendario igual en frontend y backend; ${seen.size} rutas públicas con contenido; imagen al compartir cuadrada en ${shared} páginas; llms.txt e IndexNow`);
+// 5. VERI*FACTU sin matizar (S17). «comply with VERI*FACTU» (guía de facturas) es correcto.
+{
+  const BAD = [
+    /emit\w* facturas con VERI\*FACTU/i, /issues? VERI\*FACTU invoices/i, /(?<!comply )with VERI\*FACTU/i,
+    /émett\w* des factures VERI\*FACTU/i, /emett\w* fatture VERI\*FACTU/i, /VERI\*FACTU-Rechnungen ausstell/i, /wystawiaj faktury VERI\*FACTU/i
+  ];
+  const files = ['index.html', 'src/seo/about.js', 'src/seo/content/es.js', 'src/seo/content/en.js',
+    ...['es', 'en', 'fr', 'de', 'it', 'pl'].map(l => `src/i18n/${l}.js`)];
+  const distFiles = [];
+  const walkDist = (dir) => {
+    if (!fs.existsSync(dir)) return;
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const f = path.join(dir, e.name);
+      if (e.isDirectory()) { if (e.name !== 'assets') walkDist(f); }
+      else if (e.name.endsWith('.html') || e.name === 'llms.txt') distFiles.push(path.relative(ROOT, f));
+    }
+  };
+  walkDist(path.join(ROOT, 'dist'));
+  for (const f of [...files, ...distFiles]) {
+    const txt = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    for (const re of BAD) { const m = txt.match(re); if (m) fail(`${f}: «${m[0]}» (VERI*FACTU sin matizar: el envío a la AEAT está apagado)`); }
+  }
+}
+
+console.log(problems ? `❌ ${problems} problemas` : `✅ SEO: calendario igual en frontend y backend; ${seen.size} rutas públicas con contenido; imagen al compartir cuadrada en ${shared} páginas; llms.txt e IndexNow; VERI*FACTU matizado`);
 process.exit(problems ? 1 : 0);

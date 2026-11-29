@@ -17,7 +17,7 @@ export default {
     privacyNote: 'Calculated in your browser: nothing is sent or stored.',
     updated: 'Updated {m}',
     ctaTitle: 'Keep your numbers without spreadsheets',
-    ctaText: 'Nokfi reads your invoices with AI, tells you how much to set aside for forms 303 and 130, issues VERI*FACTU invoices and reminds you of every deadline. Try it free for 14 days.',
+    ctaText: 'Nokfi reads your invoices with AI, tells you how much to set aside for forms 303 and 130, issues VERI*FACTU-ready invoices and reminds you of every deadline. Try it free for 14 days.',
     ctaButton: 'Try 14 days free',
     ctaSecondary: 'What is Nokfi',
     tableBracket: 'Bracket',
@@ -517,7 +517,7 @@ export default {
           list: [
             'Reads invoices with AI (PDFs, photos and e-invoices) and records them in the invoice book.',
             'Works out forms 303 and 130 for the quarter and how much to set aside. It gives the figures; you do the filing.',
-            'Issues VERI*FACTU invoices and e-invoices.',
+            'Issues VERI*FACTU-ready invoices (chained records and QR code) and e-invoices (UBL, Facturae, Factur-X). Sending to the tax agency (AEAT) will be switched on before the obligation starts in 2027.',
             'Payment tracking, chasing unpaid invoices and a tax calendar with email reminders.',
             'Mini plan: €{mini} a month, with a 14-day free trial (card required). Pro plan: €{pro} a month. Max plan: €{max} a month. No lock-in.',
             'It has no bank connection, no statutory accounting (journal, annual accounts) and no inventory or payroll management.'

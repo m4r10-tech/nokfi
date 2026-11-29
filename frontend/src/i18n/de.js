@@ -716,7 +716,7 @@ export default {
   },
   meta: {
     landingTitle: 'Nokfi — Rechnungen, Steuern und Finanzen für Selbstständige und KMU',
-    landingDesc: 'Rechnungen mit KI lesen, MwSt. und Einkommensteuer in Spanien berechnen, VERI*FACTU-Rechnungen ausstellen, Zahlungen und Fristen im Blick. 14 Tage kostenlos.',
+    landingDesc: 'Rechnungen mit KI lesen, MwSt. und Einkommensteuer in Spanien berechnen, VERI*FACTU-fähige Rechnungen ausstellen, Zahlungen und Fristen im Blick. 14 Tage kostenlos.',
     pricingTitle: 'Pläne und Preise — Nokfi',
     pricingDesc: 'Nokfi-Abos: Mini, Pro und Max. 14 Tage gratis testen, ohne Bindung.',
     loginTitle: 'Anmelden — Nokfi',

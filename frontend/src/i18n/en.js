@@ -716,7 +716,7 @@ export default {
   },
   meta: {
     landingTitle: 'Nokfi — Invoices, taxes and finances for freelancers and SMEs',
-    landingDesc: 'Read invoices with AI, work out Spanish VAT (303) and income tax (130), issue VERI*FACTU invoices and track payments and tax deadlines. Try it free for 14 days.',
+    landingDesc: 'Read invoices with AI, work out Spanish VAT (303) and income tax (130), issue VERI*FACTU-ready invoices and track payments and tax deadlines. 14 days free.',
     pricingTitle: 'Plans & pricing — Nokfi',
     pricingDesc: 'Nokfi subscription plans: Mini, Pro and Max. 14-day free trial, no lock-in.',
     loginTitle: 'Sign in — Nokfi',

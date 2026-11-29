@@ -719,7 +719,7 @@ export default {
   },
   meta: {
     landingTitle: 'Nokfi — Facturas, impuestos y finanzas para autónomos y pymes',
-    landingDesc: 'Lee tus facturas con IA, calcula el 303 y el 130, emite facturas con VERI*FACTU y controla cobros y plazos fiscales. Para autónomos y pymes. 14 días gratis.',
+    landingDesc: 'Lee tus facturas con IA, calcula el 303 y el 130, emite facturas preparadas para VERI*FACTU y controla cobros y plazos. Para autónomos y pymes. 14 días gratis.',
     pricingTitle: 'Planes y precios — Nokfi',
     pricingDesc: 'Planes de suscripción de Nokfi: Mini, Pro y Max. Prueba gratis 14 días, sin permanencia.',
     loginTitle: 'Iniciar sesión — Nokfi',

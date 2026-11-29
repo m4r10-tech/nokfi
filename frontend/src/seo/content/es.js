@@ -21,7 +21,7 @@ export default {
     privacyNote: 'Se calcula en tu navegador: no se envía ni se guarda nada.',
     updated: 'Actualizado en {m}',
     ctaTitle: 'Lleva tus números sin hojas de cálculo',
-    ctaText: 'Nokfi lee tus facturas con IA, te dice cuánto apartar para el 303 y el 130, emite facturas con VERI*FACTU y te avisa de cada plazo. Prueba 14 días gratis.',
+    ctaText: 'Nokfi lee tus facturas con IA, te dice cuánto apartar para el 303 y el 130, emite facturas preparadas para VERI*FACTU y te avisa de cada plazo. Prueba 14 días gratis.',
     ctaButton: 'Probar 14 días gratis',
     ctaSecondary: 'Qué es Nokfi',
     tableBracket: 'Tramo',
@@ -523,7 +523,7 @@ export default {
           list: [
             'Lee facturas con IA (PDF, fotos y facturas electrónicas) y las apunta en el libro de facturas.',
             'Calcula el 303 y el 130 del trimestre y cuánto apartar. Da las cifras; la presentación la haces tú.',
-            'Emite facturas con VERI*FACTU y factura electrónica.',
+            'Emite facturas preparadas para VERI*FACTU (registros encadenados y código QR) y factura electrónica (UBL, Facturae, Factur-X). El envío a la AEAT se activará antes de que la obligación empiece en 2027.',
             'Control de cobros, reclamación de impagos y calendario fiscal con avisos por email.',
             'Plan Mini: {mini} € al mes, con 14 días de prueba gratis (pide tarjeta). Plan Pro: {pro} € al mes. Plan Max: {max} € al mes. Sin permanencia.',
             'No tiene conexión con el banco, ni contabilidad oficial (libro diario, cuentas anuales), ni gestión de inventario o nóminas.'

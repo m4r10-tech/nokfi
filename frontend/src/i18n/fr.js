@@ -716,7 +716,7 @@ export default {
   },
   meta: {
     landingTitle: 'Nokfi — Factures, impôts et finances pour indépendants et PME',
-    landingDesc: 'Lisez vos factures avec l’IA, calculez la TVA et l’impôt trimestriels en Espagne, émettez des factures VERI*FACTU et suivez paiements et échéances. 14 jours offerts.',
+    landingDesc: 'Lisez vos factures avec l’IA, calculez la TVA et l’impôt trimestriels en Espagne, émettez des factures prêtes pour VERI*FACTU et suivez paiements et échéances. 14 jours offerts.',
     pricingTitle: 'Offres et tarifs — Nokfi',
     pricingDesc: 'Abonnements Nokfi : Mini, Pro et Max. 14 jours d’essai gratuit, sans engagement.',
     loginTitle: 'Connexion — Nokfi',

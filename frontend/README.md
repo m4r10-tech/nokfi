@@ -22,7 +22,7 @@ VITE_API_URL=/api npm run build   # → dist/ (lo que se sube al VPS; sin VITE_A
                                   #   el dist llamaría a http://localhost:3001/api, el valor de desarrollo)
 npm run build:spa      # solo la SPA, sin prerender (más rápido para probar)
 npm run check:i18n     # mismas claves en los 6 idiomas
-npm run check:seo      # páginas públicas con contenido es/en, calendario igual que el backend, llms.txt e IndexNow
+npm run check:seo      # páginas públicas con contenido es/en, calendario igual que el backend, llms.txt e IndexNow, VERI*FACTU sin prometer el envío a la AEAT
 npm run indexnow       # tras desplegar: avisa a Bing (IndexNow) de las páginas públicas; con rutas, solo esas
 npm run test:einvoice  # lector de facturas electrónicas (Facturae, UBL, CII)
 node test/s15b-cifras.test.mjs   # CSV del libro, trimestres traducidos, errores de XML (sin navegador)
