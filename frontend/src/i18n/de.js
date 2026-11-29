@@ -1377,6 +1377,8 @@ export default {
   },
   crash: { title: 'Etwas ist schiefgelaufen', desc: 'Wir haben den Fehler protokolliert, um ihn zu beheben. Lade die Seite neu, um fortzufahren.', reload: 'Neu laden' },
   update: { available: 'Eine neue Version von Nokfi ist verfügbar.', reload: 'Neu laden' },
+  // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
+  checkout: { title: 'Sichere Zahlung', secure: 'Sichere Zahlung mit Stripe · Nokfi sieht deine Karte nie', close: 'Zahlung schließen', loading: 'Zahlungsformular wird geladen…', loadError: 'Die Zahlung konnte nicht geladen werden. Versuche es in ein paar Minuten erneut.', redirecting: 'Wir leiten dich zur Zahlungsseite von Stripe weiter…' },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Kostenlose Tools', resourcesHeading: 'Ressourcen', guidesHeading: 'Leitfäden für Selbstständige und KMU', tool_autonomo: 'Rechner für Selbstständigenbeiträge (Spanien)', tool_iva: 'MwSt.-Rechner (Spanien)', tool_irpf: 'IRPF-Einbehaltsrechner', tool_empleado: 'Arbeitgeberkosten-Rechner', tool_hora: 'Stundensatz-Rechner', tool_calendario: 'Steuerkalender (Spanien)', tool_nif: 'NIF-, NIE- und CIF-Prüfer' }
 };

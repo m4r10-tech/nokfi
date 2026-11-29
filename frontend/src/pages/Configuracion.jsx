@@ -16,6 +16,7 @@ import PageHeader from '../components/PageHeader';
 import { useToast } from '../context/ToastContext';
 import { apiErrorMessage } from '../middleware/errors';
 import { localeOf } from '../utils/dates';
+import EmbeddedCheckout from '../components/EmbeddedCheckout';
 
 // Sesión 10: por secciones en lugar de una página larguísima (?s=<id>).
 const TABS = ['perfil', 'plan', 'compartir', 'seguridad', 'datos'];
@@ -357,13 +358,12 @@ function CreditPacksSection() {
 
   if (!data) return null;
   const eur = (n) => Number(n).toLocaleString(localeOf(lang), { style: 'currency', currency: 'EUR', minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2 });
-  const buy = async (pack) => {
-    setBusy(pack);
-    const res = await paymentsApi.creditCheckout(pack, lang);
-    if (res.ok && res.data.checkout_url) { window.location.href = res.data.checkout_url; return; }
-    setBusy(null);
-    toast.error(apiErrorMessage(t, res));
-  };
+  // S18: el pack se paga aquí mismo, en el panel (EmbeddedCheckout).
+  const buy = (pack) => setBusy(pack);
+  // Cerrar el panel = lo mismo que volver de Stripe con credits=cancelled, sin recargar.
+  const closePay = () => { setBusy(null); toast.info(t('config.creditsCancelled')); };
+  const payFailed = (res) => { setBusy(null); toast.error(apiErrorMessage(t, res)); };
+  const payPack = data.packs?.find(p => p.id === busy);
 
   return (
     <Section title={t('config.creditsSection')}>
@@ -387,6 +387,10 @@ function CreditPacksSection() {
       ) : (
         <p ref={packsRef} className="text-sm scroll-mt-24" style={{ color: 'var(--text-secondary)' }}>{t('config.creditsNeedPlan')}</p>
       )}
+      <EmbeddedCheckout open={busy != null}
+        detail={payPack ? `${t('config.creditsItem', { n: payPack.credits })} · ${eur(payPack.price_eur)}` : undefined}
+        createSession={(embedded) => paymentsApi.creditCheckout(busy, lang, embedded)}
+        onClose={closePay} onError={payFailed} />
     </Section>
   );
 }

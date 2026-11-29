@@ -23,6 +23,7 @@ VITE_API_URL=/api npm run build   # → dist/ (lo que se sube al VPS; sin VITE_A
 npm run build:spa      # solo la SPA, sin prerender (más rápido para probar)
 npm run check:i18n     # mismas claves en los 6 idiomas
 npm run check:seo      # páginas públicas con contenido es/en, calendario igual que el backend, llms.txt e IndexNow, VERI*FACTU sin prometer el envío a la AEAT
+npm run check:stripe   # (tras el build) Stripe.js ni en el HTML prerenderizado ni en la carga inicial, solo en un chunk perezoso; el service worker no cachea Stripe
 npm run indexnow       # tras desplegar: avisa a Bing (IndexNow) de las páginas públicas; con rutas, solo esas
 npm run test:einvoice  # lector de facturas electrónicas (Facturae, UBL, CII)
 node test/s15b-cifras.test.mjs   # CSV del libro, trimestres traducidos, errores de XML (sin navegador)
@@ -53,6 +54,12 @@ VITE_API_URL=/api npm run build && node test/s18-packs.e2e.cjs
                                  # con ?pack= resaltado, 390 px sin desbordes (Playwright, puertos 4231-4232; SHOTS=<dir> para capturas)
 ```
 
+```bash
+npm run build && node test/s18-checkout.e2e.cjs   # pago integrado: panel, foco, Escape = «cancelado», respaldo a checkout_url si
+                                 # Stripe.js no carga, errores sin respaldo, packs y cuenta bloqueada (Playwright; /api y
+                                 # js.stripe.com simulados con page.route, sin backend ni Stripe; puerto libre al azar; SHOTS=<carpeta>)
+```
+
 Los tests con Playwright usan `playwright-core` y el Chromium de `~/.cache/ms-playwright` (no son
 dependencias del proyecto) y necesitan el `dist` construido con `VITE_API_URL=/api` (llaman a `/api`
 del mismo origen). Después de probar, vuelve a hacer el `npm run build` que vayas a subir.
@@ -76,6 +83,17 @@ de IA, a partir de `src/seo/about.js`) y `dist/404.html` (la página NotFound co
 `data-prerendered`, así que `main.jsx` la repinta en el idioma del visitante). Los precios los pide a `https://nokfi.app/api/payments/plans`
 (`PRERENDER_API=<url>` para usar otro backend); los de los paquetes de créditos (S18) van
 también en el HTML (`<script id="nokfi-packs">`), así que `/pricing` sale con ellos.
+
+**Pago integrado (sesión 18).** Los tres pagos (alta en `/pricing`, packs de créditos en Configuración y
+reanudar una cuenta bloqueada) se hacen dentro de Nokfi con el Embedded Checkout de Stripe
+(`components/EmbeddedCheckout.jsx`). Dependencia: `@stripe/stripe-js` **8.11.0** fijada (MIT; la
+última de la serie `clover` de Stripe.js, que aún tiene `initEmbeddedCheckout`: la 9.x y la 10.x lo
+cambian por `createEmbeddedCheckoutPage`, pensado para `ui_mode=embedded_page`, que la versión de la API
+fijada en el backend no acepta). Se usa `@stripe/stripe-js/pure` desde `utils/stripeEmbedded.js`, que solo se importa con
+`import()` al ir a pagar: Stripe.js se pide a `https://js.stripe.com` en ese momento, nunca en la
+landing ni en el HTML prerenderizado (`npm run check:stripe`). La clave publicable no va en el build:
+se pide a `GET /api/payments/config`. Sin clave, o si Stripe.js no carga, se usa la redirección de
+siempre a la página de Stripe.
 
 Incluye el manifest de PWA y el service worker. En producción el frontend y el
 backend comparten origen (Nginx proxyea `/api` → `localhost:3001`), así el bundle

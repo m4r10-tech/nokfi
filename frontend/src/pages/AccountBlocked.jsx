@@ -6,6 +6,7 @@ import { useLang } from '../context/LangContext';
 import { usePlans } from '../hooks/usePlans';
 import { localeOf } from '../utils/dates';
 import { FormMessage } from '../components/AuthShell';
+import EmbeddedCheckout from '../components/EmbeddedCheckout';
 
 /**
  * S15b (U4) — Cuenta bloqueada por una renovación rechazada.
@@ -20,17 +21,20 @@ export default function AccountBlocked({ token, currentPlan, onBack }) {
   const { plans } = usePlans();
   const [selected, setSelected] = useState(currentPlan || 'mini');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(null); // { msg, tone }
 
   const money = (eur) => Number(eur).toLocaleString(localeOf(lang), { style: 'currency', currency: 'EUR', minimumFractionDigits: Number.isInteger(Number(eur)) ? 0 : 2 });
 
-  const pay = async () => {
-    setBusy(true); setError(null);
-    const res = await paymentsApi.resumeCheckout(token, selected, lang);
-    if (res.ok && res.data.checkout_url) { window.location.href = res.data.checkout_url; return; }
+  // S18: se paga aquí mismo, en el panel (EmbeddedCheckout); `busy` = panel abierto.
+  const pay = () => { setBusy(true); setError(null); };
+  // Cerrar el panel = el aviso de volver de Stripe con resume_cancelled=1, sin recargar
+  // y sin perder el token: el plan sigue elegido y se puede volver a pagar.
+  const closePay = () => { setBusy(false); setError({ msg: t('login.blockedResumeCancelled'), tone: 'accent' }); };
+  const payFailed = (res) => {
     setBusy(false);
-    setError(res.status === 401 ? t('login.blockedExpired') : apiErrorMessage(t, res));
+    setError({ msg: res.status === 401 ? t('login.blockedExpired') : apiErrorMessage(t, res), tone: 'negative' });
   };
+  const plan = plans.find(p => p.id === selected);
 
   return (
     <div className="flex flex-col gap-4 anim-scale">
@@ -58,7 +62,7 @@ export default function AccountBlocked({ token, currentPlan, onBack }) {
         <p className="text-xs mt-2" style={{ color: 'var(--text-muted)' }}>{t('login.blockedPayNote')}</p>
       </div>
 
-      {error && <FormMessage tone="negative">{error}</FormMessage>}
+      {error && <FormMessage tone={error.tone}>{error.msg}</FormMessage>}
 
       <button type="button" onClick={pay} disabled={busy || !plans.length} className="btn btn-primary w-full">
         {busy && <Loader2 size={16} className="animate-spin" />} {t('login.blockedResume')}
@@ -66,6 +70,9 @@ export default function AccountBlocked({ token, currentPlan, onBack }) {
       <button type="button" onClick={onBack} className="text-sm hover:underline" style={{ color: 'var(--text-secondary)' }}>
         {t('login.blockedBack')}
       </button>
+      <EmbeddedCheckout open={busy} detail={plan ? `${plan.name} · ${money(plan.price)}` : undefined}
+        createSession={(embedded) => paymentsApi.resumeCheckout(token, selected, lang, embedded)}
+        onClose={closePay} onError={payFailed} />
     </div>
   );
 }

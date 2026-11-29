@@ -299,7 +299,11 @@ export const paymentsApi = {
   getPlans: () => request('/payments/plans'),
   // Suscripción mensual (Fase 3) — solo Stripe para recurring.
   // locale (sesión 4): Checkout de Stripe en el idioma de la web.
-  stripeCheckout: (email, plan, locale) => request('/payments/stripe/create-checkout', { method: 'POST', body: { email, plan, locale } }),
+  // S18: con `embedded` el backend responde { client_secret } (pago dentro de Nokfi);
+  // sin él, { checkout_url } como siempre (respaldo). El cuerpo sin `embedded` no cambia.
+  stripeCheckout: (email, plan, locale, embedded) => request('/payments/stripe/create-checkout', { method: 'POST', body: { email, plan, locale, ...(embedded ? { embedded: true } : {}) } }),
+  // S18: clave publicable de Stripe (pk_…) o null; se pide al ir a pagar, no va en el build.
+  getConfig: () => request('/payments/config'),
   // Customer Portal de Stripe: cancelar / mejorar plan / actualizar método de pago.
   stripePortal: (locale) => request('/payments/stripe/create-portal-session', { method: 'POST', auth: true, body: { locale } }),
   reveal: (session_id) => request('/payments/stripe/reveal?session_id=' + encodeURIComponent(session_id)),
@@ -309,13 +313,13 @@ export const paymentsApi = {
   cancelSubscription: () => request('/payments/stripe/cancel', { method: 'POST', auth: true }),
   // S15b (U1): paquetes de créditos (pago único, no caducan; solo con plan activo).
   getCredits: () => request('/payments/credits', { auth: true }),
-  creditCheckout: (pack, locale) => request('/payments/stripe/credit-checkout', { method: 'POST', auth: true, body: { pack, locale } }),
+  creditCheckout: (pack, locale, embedded) => request('/payments/stripe/credit-checkout', { method: 'POST', auth: true, body: { pack, locale, ...(embedded ? { embedded: true } : {}) } }),
   // Cuenta bloqueada por impago: token propio (no es la sesión de la app).
-  resumeCheckout: async (token, plan, locale) => {
+  resumeCheckout: async (token, plan, locale, embedded) => {
     try {
       const res = await fetch(`${API_BASE}/payments/stripe/resume-checkout`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ plan, locale })
+        body: JSON.stringify({ plan, locale, ...(embedded ? { embedded: true } : {}) })
       });
       const data = await res.json().catch(() => ({}));
       return { ok: res.ok, status: res.status, data };

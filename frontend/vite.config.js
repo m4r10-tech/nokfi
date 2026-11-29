@@ -95,9 +95,12 @@ export default defineConfig({
         navigateFallbackAllowlist: [/^\/app(\/|$)/, /^\/(login|reset-password|recuperar|reveal)(\/|$)/, /^\/compartido\//],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
+          // S18: nada de Stripe (js.stripe.com, sus iframes y APIs) pasa por la caché: siempre a la red.
+          { urlPattern: ({ url }) => /(^|\.)(stripe\.com|stripe\.network|stripecdn\.com)$/.test(url.hostname), handler: 'NetworkOnly' },
           { urlPattern: ({ url }) => url.pathname.startsWith('/api/'), handler: 'NetworkOnly' },
           // Chunks cargados bajo demanda: se cachean al usarse (nombres con hash → inmutables).
-          { urlPattern: ({ url }) => url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/'), handler: 'CacheFirst',
+          // S18: solo los de Nokfi (mismo origen); antes casaba cualquier dominio con /assets/.
+          { urlPattern: ({ url, sameOrigin }) => sameOrigin && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/')), handler: 'CacheFirst',
             options: { cacheName: 'nokfi-assets', expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 60 } } }
         ]
       }

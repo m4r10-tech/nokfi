@@ -8,6 +8,7 @@ import { useLang } from '../context/LangContext';
 import PlanCards from '../components/PlanCards';
 import FormField from '../components/FormField';
 import { FormMessage } from '../components/AuthShell';
+import EmbeddedCheckout from '../components/EmbeddedCheckout';
 import { PublicHeader, PublicFooter, usePublicPath } from '../components/PublicChrome';
 import { useShake } from '../hooks/useShake';
 import { usePlans } from '../hooks/usePlans';
@@ -39,6 +40,7 @@ export default function Pricing() {
   const [email, setEmail] = useState('');
   const [loadingPlan, setLoadingPlan] = useState(null); // plan id en curso, o null
   const [error, setError] = useState(null); // { msg, field? }
+  const [pay, setPay] = useState(null); // S18: { email, planId } con el panel de pago abierto, o null
   const { plans, failed, notLoaded, packs } = usePlans(); // catálogo desde /plans (anti-drift)
   const checkoutRef = useRef(null);
   const emailRef = useRef(null);
@@ -85,7 +87,7 @@ export default function Pricing() {
 
   // Volver desde Stripe con "atrás" (bfcache) restauraría el spinner activo.
   useEffect(() => {
-    const onShow = (e) => { if (e.persisted) setLoadingPlan(null); };
+    const onShow = (e) => { if (e.persisted) { setLoadingPlan(null); setPay(null); } };
     window.addEventListener('pageshow', onShow);
     return () => window.removeEventListener('pageshow', onShow);
   }, []);
@@ -122,15 +124,23 @@ export default function Pricing() {
       emailRef.current?.focus();
       return;
     }
+    // S18: el pago se hace aquí mismo, en el panel (EmbeddedCheckout). El spinner se
+    // mantiene mientras está abierto (evita un segundo clic que crearía otra sesión).
     setLoadingPlan(selected.id);
-    const res = await paymentsApi.stripeCheckout(trimmed, selected.id, lang);
-    if (res.ok && res.data.checkout_url) {
-      // El spinner se mantiene hasta que el navegador sale hacia Stripe
-      // (evita un segundo clic que crearía otra sesión de checkout).
-      track('checkout_start');
-      window.location.href = res.data.checkout_url;
-      return;
-    }
+    setPay({ email: trimmed, planId: selected.id });
+  };
+
+  // S18: cerrar el panel = lo mismo que volver de Stripe con ?cancelled=true
+  // (aviso, plan elegido y email escritos, botón activo), sin recargar.
+  const closePay = () => {
+    setPay(null);
+    setLoadingPlan(null);
+    toast.info(t('landing.checkoutCancelled'));
+  };
+
+  // Errores del backend al crear la sesión: igual que antes del panel.
+  const payFailed = (res) => {
+    setPay(null);
     setLoadingPlan(null);
     shake();
     if (res.data.error === 'stripe_not_configured') setError({ msg: t('pricing.checkoutError') });
@@ -197,6 +207,9 @@ export default function Pricing() {
               </p>
               <LegalAccept className="text-center" />
             </form>
+            <EmbeddedCheckout open={pay != null} detail={`${selected.name} · ${price}${t('pricing.monthSuffix')}`}
+              createSession={(embedded) => paymentsApi.stripeCheckout(pay.email, pay.planId, lang, embedded)}
+              onStarted={() => track('checkout_start')} onClose={closePay} onError={payFailed} />
           </section>
         )}
 

@@ -1377,6 +1377,8 @@ export default {
   },
   crash: { title: 'Un problème est survenu', desc: 'Nous avons enregistré l’erreur pour la corriger. Rechargez la page pour continuer.', reload: 'Recharger' },
   update: { available: 'Une nouvelle version de Nokfi est disponible.', reload: 'Recharger' },
+  // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
+  checkout: { title: 'Paiement sécurisé', secure: 'Paiement sécurisé avec Stripe · Nokfi ne voit jamais votre carte', close: 'Fermer le paiement', loading: 'Chargement du formulaire de paiement…', loadError: 'Le paiement n’a pas pu être chargé. Réessayez dans quelques minutes.', redirecting: 'Nous vous emmenons vers la page de paiement de Stripe…' },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Outils gratuits', resourcesHeading: 'Ressources', guidesHeading: 'Guides pour indépendants et PME', tool_autonomo: 'Calculateur de cotisation des indépendants (Espagne)', tool_iva: 'Calculateur de TVA (Espagne)', tool_irpf: 'Calculateur de retenue IRPF', tool_empleado: 'Calculateur du coût d’un salarié', tool_hora: 'Calculateur de tarif horaire', tool_calendario: 'Calendrier fiscal (Espagne)', tool_nif: 'Validateur de NIF, NIE et CIF' }
 };
