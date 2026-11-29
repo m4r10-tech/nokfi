@@ -303,7 +303,7 @@ export default {
       pro: ['50 AI credits per day', 'Everything in Mini', 'API for automations (n8n, Make, Zapier)'],
       max: ['130 AI credits per day', 'Everything in Pro', 'Priority support: reply within 4 working hours']
     },
-    aiBadge: 'AI credits/day', packsTitle: 'Credit packs', packsText: 'If you ever need more credits than your plan gives you, buy a pack: one-off payment, never expires, used once the daily credits run out. Buy them in Settings with an active plan.', packItem: '{n} credits',
+    aiBadge: 'AI credits/day', packsTitle: 'Credit packs', packCredits: 'credits', packPerCredit: '{price} / credit', packBest: 'Best value', packChipOneOff: 'One-off payment', packChipNoExpiry: 'Never expire', packChipAdds: 'Added to your plan', packChooseFirst: 'Choose a plan first', packItem: '{n} credits',
     noTrial: 'No trial of its own: start with Mini for free and switch any time', trialBadge: '14-day free trial',
     monthSuffix: '/mo',
     invalidEmail: 'Please enter a valid email.',

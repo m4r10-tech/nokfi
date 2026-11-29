@@ -47,6 +47,10 @@ VITE_API_URL=/api npm run build && node test/s15b-t4-front.e2e.cjs
                                  # conceptos en el móvil, plantillas n8n por idioma, JS de la calculadora de IVA, capturas
                                  # «narrow» del manifest, demo-account/landing-screens y aviso sin VITE_API_URL
                                  # (Playwright, puertos 4221-4223; ONLY=F1,F2,F3,F4,F5,F7,F8,F10 para acotar)
+VITE_API_URL=/api npm run build && node test/s18-packs.e2e.cjs
+                                 # paquetes de créditos de /pricing: sin packsText, precios en el HTML prerenderizado,
+                                 # tarjetas <button> con Tab, sin sesión → planes con aviso, con sesión → Configuración
+                                 # con ?pack= resaltado, 390 px sin desbordes (Playwright, puertos 4231-4232; SHOTS=<dir> para capturas)
 ```
 
 Los tests con Playwright usan `playwright-core` y el Chromium de `~/.cache/ms-playwright` (no son
@@ -70,7 +74,8 @@ con React en Node cada página pública de `src/seo/routes.js` y escribe
 de IA, a partir de `src/seo/about.js`) y `dist/404.html` (la página NotFound con
 `noindex` en el HTML, que Nginx sirve con estado 404 a las rutas que no existen; sin
 `data-prerendered`, así que `main.jsx` la repinta en el idioma del visitante). Los precios los pide a `https://nokfi.app/api/payments/plans`
-(`PRERENDER_API=<url>` para usar otro backend).
+(`PRERENDER_API=<url>` para usar otro backend); los de los paquetes de créditos (S18) van
+también en el HTML (`<script id="nokfi-packs">`), así que `/pricing` sale con ellos.
 
 Incluye el manifest de PWA y el service worker. En producción el frontend y el
 backend comparten origen (Nginx proxyea `/api` → `localhost:3001`), así el bundle

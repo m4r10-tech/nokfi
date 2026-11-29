@@ -95,6 +95,11 @@ cambio de plan.
   una sola vez por sesión (`credit_purchases`, saldo en `licenses.ai_credits`). Se
   gastan cuando se acaban los créditos del día del plan y el saldo es único para la
   web y `/api/v1`. Precios y /pricing van de menor a mayor (Mini → Pro → Max).
+  En `/pricing` (S18) los paquetes se ven como tarjetas (créditos, precio, precio por
+  crédito y la marca «Más rentable» en el de menor precio por crédito; si empatan, el
+  de menor importe). Al pulsar una: con sesión lleva a `/app/configuracion?s=plan&pack=<id>`,
+  que resalta ese paquete (no lanza el pago); sin sesión sube a los planes con el
+  aviso «Primero elige un plan».
 - **Anti-drift de precios**: el frontend SIEMPRE pasa por `GET /api/payments/plans`,
   nunca hardcodea. Lo que muestra la web == lo que cobra Stripe.
 - **Trial**: `subscription_data[trial_period_days]=14` (tarjeta obligatoria, no
