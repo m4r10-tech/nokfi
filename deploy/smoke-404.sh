@@ -38,7 +38,7 @@ expect 200 /en/
 
 # 2. SPA (no prerenderizada: la decide React Router) → 200.
 for r in / '/?cancelled=true' /app /app/ /app/home /app/finanzas/libro /app/finanzas/facturas /app/dev/webhooks \
-         /login '/login?resumed=1' /reset-password /recuperar /reveal '/reveal?session_id=x' /compartido/abc; do
+         /login '/login?resumed=1' /reset-password /recuperar /reveal '/reveal?session_id=x' /pago/pro /compartido/abc; do
   expect 200 "$r"
 done
 
