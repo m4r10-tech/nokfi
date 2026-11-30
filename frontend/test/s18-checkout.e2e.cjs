@@ -9,8 +9,10 @@
  *  C3  error de negocio (400 invalid_email) con embedded: no se monta nada, se pinta el error
  *       de siempre y NO hay respaldo (una sola petición).
  *  C4  sin clave publicable (config null): redirección directa a checkout_url.
- *  C5  cuenta bloqueada (/login): cerrar el panel deja el aviso de «pago cancelado» sin salir.
- *  C6  packs en Configuración › Plan: credit-checkout con embedded:true; al cerrar, el aviso de
+ *  C5  cuenta bloqueada (/login, 390 px): panel modal (foco dentro, Tab atrapado, fondo sin scroll,
+ *       aria-modal y título); Escape lo destruye y deja el aviso de «pago cancelado» sin salir.
+ *  C6  packs en Configuración › Plan (1280 px): credit-checkout con embedded:true y las mismas
+ *       comprobaciones del panel; al cerrar (Escape o «Cerrar el pago») se destruye, el aviso de
  *       credits=cancelled y los botones activos.
  * Uso: npm run build && node test/s18-checkout.e2e.cjs   (DEBUG=1 enseña la consola; SHOTS=<carpeta> guarda capturas)
  */
@@ -107,6 +109,20 @@ async function newPage(browser, width = 390) {
   if (DEBUG) page.on('console', m => console.log('  [consola]', m.type(), m.text()));
   page.on('pageerror', e => console.log('  [pageerror]', e.message));
   return page;
+}
+
+/** Comprobaciones del panel modal (las que antes hacía C1 en /pricing): foco dentro, fondo sin scroll, diálogo con título, Tab atrapado. */
+async function checkModal(page, tag, width) {
+  const dialog = page.locator('[data-testid="embedded-checkout"]');
+  check(await page.evaluate(() => !!document.activeElement?.closest('[data-testid="embedded-checkout"]')), `${tag} el foco está dentro del panel`);
+  check(await page.evaluate(() => document.body.style.overflow) === 'hidden', `${tag} el fondo no hace scroll`);
+  check(await dialog.getAttribute('aria-modal') === 'true' && await dialog.getAttribute('role') === 'dialog' && (await page.locator('#nk-checkout-title').innerText()).length > 0,
+    `${tag} diálogo modal con título`);
+  check((await dialog.innerText()).includes('Pago seguro con Stripe · Nokfi nunca ve tu tarjeta'), `${tag} línea de confianza`);
+  const box = await dialog.boundingBox();
+  check(box && box.x >= 0 && box.width <= width && await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${tag} cabe a ${width} px sin scroll horizontal`, box);
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
+  check(await page.evaluate(() => !!document.activeElement?.closest('[data-testid="embedded-checkout"]')), `${tag} Tab no sale del panel`);
 }
 
 async function toEmailStep(page, email = 'cliente@ejemplo.com') {
@@ -208,8 +224,11 @@ async function main() {
       await page.waitForFunction(() => window.__mounted === 'cs_test_resume', null, { timeout: 8000 });
       check(log.sessions.length === 1 && log.sessions[0].path === '/payments/stripe/resume-checkout' && log.sessions[0].body.embedded === true && log.sessions[0].body.plan === 'pro',
         'C5 resume-checkout con embedded:true y el plan actual', log.sessions);
+      await checkModal(page, 'C5', 390);
       await page.keyboard.press('Escape');
       await page.locator('[data-testid="embedded-checkout"]').waitFor({ state: 'detached', timeout: 3000 });
+      check(await page.evaluate(() => window.__destroyed) === 1, 'C5 Escape cierra y destruye el checkout');
+      check(await page.evaluate(() => document.body.style.overflow) !== 'hidden', 'C5 el fondo vuelve a hacer scroll');
       check(await page.getByText('Pago cancelado: no se ha cobrado nada y tu cuenta sigue bloqueada.').isVisible(), 'C5 aviso de pago cancelado');
       check(await page.getByText('Tu cuenta está bloqueada').isVisible() && await page.getByRole('button', { name: 'Pagar y reanudar' }).isEnabled(),
         'C5 sigue en la pantalla de cuenta bloqueada, con el botón activo');
@@ -231,10 +250,20 @@ async function main() {
         'C6 credit-checkout con embedded:true y el pack', log.sessions);
       check((await page.locator('[data-testid="embedded-checkout"]').innerText()).includes('50 créditos'), 'C6 el panel dice qué pack se paga');
       if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 's18-panel-1280-light.png') });
+      await checkModal(page, 'C6', 1280);
       await page.keyboard.press('Escape');
       await page.locator('[data-testid="embedded-checkout"]').waitFor({ state: 'detached', timeout: 3000 });
+      check(await page.evaluate(() => window.__destroyed) === 1, 'C6 Escape cierra y destruye el checkout');
+      check(await page.evaluate(() => document.body.style.overflow) !== 'hidden', 'C6 el fondo vuelve a hacer scroll');
       check(await page.getByText('Compra cancelada: no se ha cobrado nada.').isVisible(), 'C6 aviso de compra cancelada (como credits=cancelled)');
       check(await buy.isEnabled() && page.url().includes('/app/configuracion'), 'C6 los botones de los packs vuelven a estar activos');
+      // Se puede volver a abrir (solo una instancia viva) y cerrar con el botón.
+      await buy.click();
+      await page.waitForFunction(() => document.querySelectorAll('[data-fake-stripe]').length === 1, null, { timeout: 8000 });
+      check(log.sessions.length === 2, 'C6 volver a comprar abre otra sesión');
+      await page.click('[data-testid="embedded-checkout"] button[aria-label="Cerrar el pago"]');
+      await page.locator('[data-testid="embedded-checkout"]').waitFor({ state: 'detached', timeout: 3000 });
+      check(await page.evaluate(() => window.__destroyed) === 2, 'C6 el botón «Cerrar el pago» también lo destruye');
       await page.context().close();
     }
   } finally {
