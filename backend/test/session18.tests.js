@@ -177,10 +177,10 @@ module.exports = async function session18Tests({ check, getDB }) {
       const tag = embedded ? 'incrustado' : 'redirección';
       calls = [];
       const badEmail = await post('/api/payments/stripe/create-checkout', { email: 'no-es-email', plan: 'pro', embedded });
-      const noEmail = await post('/api/payments/stripe/create-checkout', { plan: 'pro', embedded });
       const badPlan = await post('/api/payments/stripe/create-checkout', { email: 's18-bad@nokfi.local', plan: 'bogus', embedded });
-      check(`S18 alta (${tag}): email inválido o vacío → 400 invalid_email; plan inválido → 400 invalid_plan; sin llamar a Stripe`, () =>
-        badEmail.status === 400 && badEmail.data.error === 'invalid_email' && noEmail.status === 400 && noEmail.data.error === 'invalid_email'
+      // S18d: sin email ya no es un error (lo pide Stripe): ver session18d.tests.js.
+      check(`S18 alta (${tag}): email inválido → 400 invalid_email; plan inválido → 400 invalid_plan; sin llamar a Stripe`, () =>
+        badEmail.status === 400 && badEmail.data.error === 'invalid_email'
         && badPlan.status === 400 && badPlan.data.error === 'invalid_plan' && calls.length === 0);
     }
 

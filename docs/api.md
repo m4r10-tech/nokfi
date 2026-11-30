@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.3.0** y nodo **n8n 0.4.0**. e2e: **817**.
+> **v1**, servidor **MCP 1.3.0** y nodo **n8n 0.4.0**. e2e: **839**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido de la
 > sesión 4 a la 12. El detalle de la API pública está en
@@ -376,13 +376,22 @@ auditoría y metadatos son idénticos en los dos modos.
 Crea una Checkout Session en modo **suscripción** mensual, **solo con tarjeta**
 (`payment_method_types[0]=card`; los paquetes de créditos mantienen los métodos dinámicos).
 
-**Body:** `{ email, plan: "mini" | "pro" | "max", locale?, embedded? }`
+**Body:** `{ email?, plan: "mini" | "pro" | "max", locale?, embedded? }`
+
+**`email` es opcional (S18d).** La página de pago `/pago/<plan>` crea la sesión nada más
+entrar, sin email, para que el formulario de Stripe (que tarda unos segundos en arrancar)
+ya esté cargando mientras se lee la página; el email lo pide el propio formulario de Stripe.
+Sin `email` (o vacío/`null`) la sesión se crea **sin** `customer_email` ni
+`metadata[email]`/`subscription_data[metadata][email]`, en los dos modos (incrustado y
+redirección); el webhook toma el email de `customer_details.email`. Si llega, se valida
+(`400 invalid_email` si no es válido o no es texto) y se manda como `customer_email` y en los
+metadatos como siempre. Todo lo demás (plan, trial, solo tarjeta, `locale`, límites) es igual.
 
 | Status | Body | Cuándo |
 |--------|------|--------|
 | 200 | `{ checkout_url: "https://checkout.stripe.com/..." }` | El frontend hace `window.location.href` |
 | 200 | `{ client_secret }` | Con `embedded: true` (pago integrado, S18) |
-| 400 | `{ error: "invalid_email" }` | Email no válido |
+| 400 | `{ error: "invalid_email" }` | Se envió un `email` no válido (sin `email` no es un error) |
 | 400 | `{ error: "invalid_plan" }` | `plan` no está en `VALID_PLANS` (**Deuda I** — antes se coaccionaba a mini; ahora 400 ANTES de tocar Stripe) |
 | 500 | `{ error: "stripe_not_configured" }` | Falta `STRIPE_SECRET_KEY` |
 | 500 | `{ error: "stripe_price_not_configured" }` | Falta `STRIPE_PRICE_<PLAN>` (**Deuda B** — price_id no configurado) |
@@ -503,7 +512,10 @@ RAW para verificar la firma **HMAC-SHA256** (`verifyStripeSignature`, replay
 ±5 min). Procesa estos eventos (el endpoint LIVE tiene los 6 registrados):
 
 - `checkout.session.completed` → alta de suscripción, crea la licencia (con
-  `metadata.resume_license_id`: reactiva la cuenta bloqueada, sin licencia nueva)
+  `metadata.resume_license_id`: reactiva la cuenta bloqueada, sin licencia nueva).
+  El email de la licencia sale de `customer_email`, `metadata.email` o, si la sesión se
+  creó sin email (página `/pago`, S18d), de `customer_details.email` (lo que escribió el
+  comprador en el formulario de Stripe), recortado y en minúsculas
 - `invoice.paid` → renovación (o primer cobro real tras el trial); limpia
   `trial_ends_at` solo si `amount_paid > 0`. El 1er `invoice.paid` del trial
   (`billing_reason='subscription_create'`, 0€, sin `invoice.subscription`) se
