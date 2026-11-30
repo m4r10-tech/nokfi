@@ -126,7 +126,8 @@ compartida se agota entre sus usuarios).
    `&cancelled=true`) → nada más entrar, sin esperar a nada del usuario,
    `POST /api/payments/stripe/create-checkout` `{ plan, locale, embedded: true }` (S18d: sin
    email) → Stripe Checkout Session (suscripción; mini con trial 14d). El email lo pide el propio
-   formulario de Stripe y el webhook lo toma de `customer_details.email`.
+   formulario de Stripe (el resumen de la página avisa: «Te enviaremos tu clave de licencia al email
+   que pongas en el formulario») y el webhook lo toma de `customer_details.email`.
    **Pago integrado (S18):** el formulario de Stripe se monta en esa misma página (S18d: carga al
    entrar, con un esqueleto mientras tanto, porque el iframe de Stripe tarda unos 5 s en arrancar;
    antes se esperaba a escribir el email y pulsar «Continuar»); en los packs y la cuenta bloqueada,

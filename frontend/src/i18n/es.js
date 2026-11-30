@@ -1384,7 +1384,7 @@ export default {
   // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
   checkout: { title: 'Pago seguro', secure: 'Pago seguro con Stripe · Nokfi nunca ve tu tarjeta', close: 'Cerrar el pago', loading: 'Cargando el formulario de pago…', loadError: 'No se ha podido cargar el pago. Inténtalo de nuevo en unos minutos.', retryNow: 'El formulario de pago no ha cargado. Pulsa «Reintentar» para intentarlo ahora o pagar en la página de Stripe.', redirecting: 'Te llevamos a la página de pago de Stripe…' },
   // S18b: página de pago del alta (/pago/:plan).
-  pay: { back: 'Volver a los planes', change: 'Cambiar' },
+  pay: { back: 'Volver a los planes', change: 'Cambiar', keyByEmail: 'Te enviaremos tu clave de licencia al email que pongas en el formulario.' },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Herramientas gratis', resourcesHeading: 'Recursos', guidesHeading: 'Guías para autónomos y pymes', tool_autonomo: 'Calculadora de cuota de autónomos', tool_iva: 'Calculadora de IVA', tool_irpf: 'Calculadora de retención de IRPF', tool_empleado: 'Calculadora del coste de un empleado', tool_hora: 'Calculadora de precio por hora', tool_calendario: 'Calendario fiscal', tool_nif: 'Validador de NIF, NIE y CIF' }
 };

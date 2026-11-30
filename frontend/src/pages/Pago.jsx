@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom';
-import { Lock, ArrowLeft } from 'lucide-react';
+import { Lock, ArrowLeft, Mail } from 'lucide-react';
 import { paymentsApi } from '../middleware/api';
 import { apiErrorMessage } from '../middleware/errors';
 import { useLang } from '../context/LangContext';
@@ -146,6 +146,10 @@ export default function Pago() {
               </h1>
               <p className="text-sm mt-3" style={{ color: plan.trial ? 'var(--positive)' : 'var(--text-secondary)' }}>
                 {plan.trial ? t('pricing.trialToday') : t('pricing.billedMonthly')}
+              </p>
+              {/* S18d: el email se escribe en el formulario de Stripe; ahí llega la clave. */}
+              <p className="text-sm mt-2 flex items-start gap-1.5" style={{ color: 'var(--text-secondary)' }} data-testid="pay-key-email">
+                <Mail size={15} className="shrink-0 mt-0.5" aria-hidden="true" /> <span>{t('pay.keyByEmail')}</span>
               </p>
             </section>
           )}

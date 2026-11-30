@@ -27,6 +27,7 @@
  *   B19 el contenedor del formulario de Stripe tiene el radio de .card (14 px) y recorta el iframe
  *   B21 API de planes caída con el plan ya conocido (HTML de /pricing): el pago sigue apareciendo
  *   B22 checkout_start una vez por visita (no al cambiar de idioma ni con «Reintentar»; sí al recargar)
+ *   B23 línea «Te enviaremos tu clave de licencia al email…» en el resumen (6 idiomas, 390/1280, claro/oscuro)
  *   B18 los planes de la landing (/home y /en) llevan directos a /pago/<plan> y /en/pago/<plan>, sin pasar por /pricing
  * Uso: npm run build && node test/s18b-pago.e2e.cjs   (DEBUG=1 enseña la consola; SHOTS=<carpeta> guarda capturas)
  */
@@ -496,6 +497,36 @@ async function main() {
       await page.waitForFunction(() => window.__mounted, null, { timeout: 8000 });
       await page.waitForTimeout(300);
       check(starts() === 2, 'B22 una recarga es otra visita: se cuenta otra vez', starts());
+      await page.context().close();
+    }
+
+    // B23 — «Te enviaremos tu clave de licencia al email que pongas en el formulario.» en el resumen (390 y 1280, claro y oscuro).
+    for (const [width, theme] of [[1280, 'dark'], [1280, 'light'], [390, 'dark'], [390, 'light']]) {
+      const page = await newPage(browser, { width, theme });
+      await setup(page, { pk: 'pk_test_fake', stripe: 'ok', session: OK_SESSION });
+      await page.goto(url('/pago/pro'), { waitUntil: 'networkidle' });
+      await page.waitForFunction(() => window.__mounted, null, { timeout: 8000 });
+      const line = page.locator('[data-testid="pay-key-email"]');
+      const txt = norm(await line.innerText().catch(() => ''));
+      const geo = await page.evaluate(() => {
+        const l = document.querySelector('[data-testid="pay-key-email"]').getBoundingClientRect(), h = document.querySelector('#pay-title').getBoundingClientRect(),
+          m = document.querySelector('[data-testid="embedded-checkout-mount"]').getBoundingClientRect();
+        return { inView: l.left >= 0 && l.right <= window.innerWidth, belowTitle: l.top >= h.bottom, oneCol: window.innerWidth < 768 ? l.bottom <= m.top : l.right <= m.left };
+      });
+      check(txt === 'Te enviaremos tu clave de licencia al email que pongas en el formulario.' && await line.isVisible() && geo.inView && geo.belowTitle && geo.oneCol && await noHScroll(page),
+        `B23 ${width} px ${theme}: la línea de la clave por email sale en el resumen, sin romper el layout`, { txt, geo });
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `pago-linea-email-${width}-${theme === 'dark' ? 'oscuro' : 'claro'}.png`), fullPage: true });
+      await page.context().close();
+    }
+    for (const [lang, want] of [['en', 'We’ll send your license key to the email you enter in the form.'], ['fr', 'Nous vous enverrons votre clé de licence à l’adresse e-mail que vous indiquerez dans le formulaire.'],
+      ['de', 'Wir schicken deinen Lizenzschlüssel an die E-Mail-Adresse, die du im Formular angibst.'], ['it', 'Ti invieremo la chiave di licenza all’email che inserirai nel modulo.'],
+      ['pl', 'Klucz licencyjny wyślemy na adres e-mail, który podasz w formularzu.']]) {
+      const page = await newPage(browser, { width: 390, lang });
+      await setup(page, { pk: 'pk_test_fake', stripe: 'ok', session: OK_SESSION });
+      await page.goto(url(lang === 'en' ? '/en/pago/mini' : '/pago/mini'), { waitUntil: 'networkidle' });
+      await page.waitForFunction(() => window.__mounted, null, { timeout: 8000 });
+      const txt = norm(await page.locator('[data-testid="pay-key-email"]').innerText().catch(() => ''));
+      check(txt === want && await noHScroll(page), `B23 ${lang}: la línea sale traducida y sin scroll horizontal a 390 px`, txt);
       await page.context().close();
     }
 

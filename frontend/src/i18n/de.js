@@ -1381,7 +1381,7 @@ export default {
   // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
   checkout: { title: 'Sichere Zahlung', secure: 'Sichere Zahlung mit Stripe · Nokfi sieht deine Karte nie', close: 'Zahlung schließen', loading: 'Zahlungsformular wird geladen…', loadError: 'Die Zahlung konnte nicht geladen werden. Versuche es in ein paar Minuten erneut.', retryNow: 'Das Zahlungsformular wurde nicht geladen. Tippe auf „Erneut versuchen“, um es jetzt noch einmal zu versuchen oder auf der Seite von Stripe zu bezahlen.', redirecting: 'Wir leiten dich zur Zahlungsseite von Stripe weiter…' },
   // S18b: página de pago del alta (/pago/:plan).
-  pay: { back: 'Zurück zu den Plänen', change: 'Ändern' },
+  pay: { back: 'Zurück zu den Plänen', change: 'Ändern', keyByEmail: 'Wir schicken deinen Lizenzschlüssel an die E-Mail-Adresse, die du im Formular angibst.' },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Kostenlose Tools', resourcesHeading: 'Ressourcen', guidesHeading: 'Leitfäden für Selbstständige und KMU', tool_autonomo: 'Rechner für Selbstständigenbeiträge (Spanien)', tool_iva: 'MwSt.-Rechner (Spanien)', tool_irpf: 'IRPF-Einbehaltsrechner', tool_empleado: 'Arbeitgeberkosten-Rechner', tool_hora: 'Stundensatz-Rechner', tool_calendario: 'Steuerkalender (Spanien)', tool_nif: 'NIF-, NIE- und CIF-Prüfer' }
 };

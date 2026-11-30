@@ -1381,7 +1381,7 @@ export default {
   // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
   checkout: { title: 'Secure payment', secure: 'Secure payment with Stripe · Nokfi never sees your card', close: 'Close payment', loading: 'Loading the payment form…', loadError: 'The payment could not be loaded. Please try again in a few minutes.', retryNow: 'The payment form didn’t load. Press “Retry” to try again now or pay on Stripe’s page.', redirecting: 'Taking you to Stripe’s payment page…' },
   // S18b: página de pago del alta (/pago/:plan).
-  pay: { back: 'Back to plans', change: 'Change' },
+  pay: { back: 'Back to plans', change: 'Change', keyByEmail: 'We’ll send your license key to the email you enter in the form.' },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Free tools', resourcesHeading: 'Resources', guidesHeading: 'Guides for freelancers and small businesses', tool_autonomo: 'Spain self-employed quota calculator', tool_iva: 'Spain VAT calculator', tool_irpf: 'IRPF withholding calculator', tool_empleado: 'Employee cost calculator', tool_hora: 'Hourly rate calculator', tool_calendario: 'Spain tax calendar', tool_nif: 'Spanish NIF, NIE and CIF validator' }
 };
