@@ -41,7 +41,7 @@ const {
 
 const { hashPassword } = require('../utils/password');
 const { sendLicenseKeyEmail, sendLicenseRevokedEmail } = require('../utils/mailer');
-const { sanitizeFreeText } = require('../utils/sanitize');
+const { sanitizeFreeText, bodyStr } = require('../utils/sanitize');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
@@ -159,7 +159,7 @@ const { VALID_PLANS, coercePlan } = require('../config/plans');
 const VALID_STATUSES = ['active', 'suspended', 'revoked', 'expired'];
 
 router.post('/licenses', async (req, res) => {
-  const email = (req.body?.email || '').trim().toLowerCase();
+  const email = bodyStr(req.body?.email).trim().toLowerCase();
   const plan = coercePlan(req.body?.plan);
   const notes = sanitizeFreeText(req.body?.notes || '').slice(0, 500);
   const notify = req.body?.notify === true;
@@ -216,7 +216,7 @@ router.put('/licenses/:id', (req, res) => {
   if (plan && !VALID_PLANS.includes(plan)) {
     return res.status(400).json({ error: 'invalid_plan' });
   }
-  if (email && !EMAIL_REGEX.test(email)) {
+  if (email && (typeof email !== 'string' || !EMAIL_REGEX.test(email))) {
     return res.status(400).json({ error: 'invalid_email' });
   }
 

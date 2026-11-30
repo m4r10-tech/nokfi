@@ -26,4 +26,12 @@ function sanitizeFreeText(text) {
     .trim();
 }
 
-module.exports = { sanitizeFreeText };
+/**
+ * Campo de texto del cuerpo de una petición: el valor si es una cadena y '' si no.
+ * Un JSON con `{"email": 123}` (o un objeto, una lista, un booleano) hacía fallar
+ * `.trim()`; en una ruta async de Express 4 eso tumbaba el proceso entero. Con ''
+ * las validaciones de siempre responden 400.
+ */
+const bodyStr = (v) => (typeof v === 'string' ? v : '');
+
+module.exports = { sanitizeFreeText, bodyStr };

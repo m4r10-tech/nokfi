@@ -1582,6 +1582,8 @@ async function main() {
   await require('./session15b-t4-ia.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S18 — pago integrado (Stripe Embedded Checkout): /payments/config y embedded:true en los 3 checkouts.
   await require('./session18.tests')({ post, put, get, call, check, checkAsync, getDB });
+  // Campos del cuerpo que no son texto: 4xx y el servidor sigue vivo (antes una petición lo tumbaba).
+  await require('./seguridad-tipos.tests')({ get, check });
   // S15b T4 lote 9 — el backend escucha en HOST (127.0.0.1 en producción).
   {
     const { listenHost } = require('../utils/listenHost');

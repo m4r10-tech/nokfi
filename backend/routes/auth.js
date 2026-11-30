@@ -53,7 +53,7 @@ const {
 
 const { hashPassword, verifyPassword, isPasswordSet } = require('../utils/password');
 
-const { sanitizeFreeText } = require('../utils/sanitize'); // antes definido aquí abajo
+const { sanitizeFreeText, bodyStr } = require('../utils/sanitize'); // antes definido aquí abajo
 const { sendPasswordResetEmail, sendPasswordResetLimitEmail, sendRecoveryOtpEmail, sendRecoveredKeysEmail } = require('../utils/mailer');
 const { aiQuotaForPlan } = require('../db/database');
 
@@ -167,8 +167,8 @@ router.post('/activate', (req, res) => {
 router.post('/login', (req, res) => {
   // Validamos email+key; la contraseña la validamos suavemente (solo longitud mínima)
   // para no filtrar si la cuenta existe antes de la verificación.
-  const email = (req.body?.email || '').trim().toLowerCase();
-  const license_key = (req.body?.license_key || '').trim().toUpperCase();
+  const email = bodyStr(req.body?.email).trim().toLowerCase();
+  const license_key = bodyStr(req.body?.license_key).trim().toUpperCase();
   const password = req.body?.password;
 
   if (!email || !EMAIL_REGEX.test(email) || !license_key || !KEY_REGEX.test(license_key) || typeof password !== 'string' || password.length === 0) {
@@ -346,8 +346,8 @@ router.post('/change-password', (req, res) => {
    Body: { email, license_key }
 ────────────────────────────────────────────────────────── */
 router.post('/request-password-reset', async (req, res) => {
-  const email = (req.body?.email || '').trim().toLowerCase();
-  const license_key = (req.body?.license_key || '').trim().toUpperCase();
+  const email = bodyStr(req.body?.email).trim().toLowerCase();
+  const license_key = bodyStr(req.body?.license_key).trim().toUpperCase();
 
   if (!email || !EMAIL_REGEX.test(email) || !license_key || !KEY_REGEX.test(license_key)) {
     return res.status(400).json({ error: 'invalid_input', message: 'Email o clave inválidos.' });
@@ -411,7 +411,7 @@ router.post('/request-password-reset', async (req, res) => {
    Setea la nueva contraseña y crea sesión inmediata.
 ────────────────────────────────────────────────────────── */
 router.post('/confirm-password-reset', (req, res) => {
-  const token = (req.body?.token || '').trim();
+  const token = bodyStr(req.body?.token).trim();
   const new_password = req.body?.new_password;
   const device_name = sanitizeFreeText(req.body?.device_name || '').slice(0, 120);
 
@@ -515,7 +515,7 @@ function publicLicenseView(license) {
 const RECOVERY_DUMMY_DELAY_MS = 400; // ~ latencia típica del envío vía Resend
 
 router.post('/request-recovery', async (req, res) => {
-  const email = (req.body?.email || '').trim().toLowerCase();
+  const email = bodyStr(req.body?.email).trim().toLowerCase();
 
   const genericResponse = {
     success: true,
@@ -565,7 +565,7 @@ router.post('/request-recovery', async (req, res) => {
    final (reenviar claves y/o cambiar contraseña).
 ────────────────────────────────────────────────────────── */
 router.post('/verify-recovery-otp', (req, res) => {
-  const email = (req.body?.email || '').trim().toLowerCase();
+  const email = bodyStr(req.body?.email).trim().toLowerCase();
   const code = String(req.body?.code || '').trim();
 
   if (!email || !EMAIL_REGEX.test(email) || !/^\d{6}$/.test(code)) {
@@ -612,7 +612,7 @@ router.post('/verify-recovery-otp', (req, res) => {
    contraseña después). Solo funciona mientras el token vive.
 ────────────────────────────────────────────────────────── */
 router.post('/resend-recovered-keys', async (req, res) => {
-  const token = (req.body?.recovery_token || '').trim();
+  const token = bodyStr(req.body?.recovery_token).trim();
   if (!token) return res.status(400).json({ error: 'missing_token' });
 
   const row = peekResetToken(token, 'recovery');
@@ -647,8 +647,8 @@ router.post('/resend-recovered-keys', async (req, res) => {
    verificado con el OTP). Devuelve sesión iniciada en esa licencia.
 ────────────────────────────────────────────────────────── */
 router.post('/confirm-recovery', (req, res) => {
-  const token = (req.body?.recovery_token || '').trim();
-  const license_key = (req.body?.license_key || '').trim().toUpperCase();
+  const token = bodyStr(req.body?.recovery_token).trim();
+  const license_key = bodyStr(req.body?.license_key).trim().toUpperCase();
   const new_password = req.body?.new_password;
   const device_name = sanitizeFreeText(req.body?.device_name || '').slice(0, 120);
 
