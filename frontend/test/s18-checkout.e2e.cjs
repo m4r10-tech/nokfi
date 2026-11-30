@@ -1,12 +1,12 @@
 /**
  * S18 (T2) — pago integrado (Stripe Embedded Checkout) en el navegador, sin backend ni Stripe:
  * se sirve dist/ y TODO /api/** y js.stripe.com se simulan con page.route (no se llama a Stripe).
- *   C1  /pricing a 390 px: tras el email se abre el panel con el foco dentro, fondo sin scroll,
- *       la sesión se pide con embedded:true y se monta (Stripe.js falso); Escape lo cierra,
- *       se destruye el checkout y queda como con ?cancelled=true (aviso, plan y email, botón activo).
- *  C2  /pricing con js.stripe.com abortado: aviso «te llevamos…» y redirección a checkout_url
+ *   C1–C4 van por la página de pago del alta (S18b: /pricing?plan=mini → /pago/mini; más casos en
+ *       s18b-pago.e2e.cjs). C1: tras el email la sesión se pide con embedded:true y se monta EN LA
+ *       PÁGINA (sin panel); «Cambiar» destruye el checkout y deja el email escrito.
+ *  C2  /pago con js.stripe.com abortado: aviso «te llevamos…» y redirección a checkout_url
  *       con una segunda sesión SIN embedded.
- *  C3  error de negocio (400 invalid_email) con embedded: el panel se cierra, se pinta el error
+ *  C3  error de negocio (400 invalid_email) con embedded: no se monta nada, se pinta el error
  *       de siempre y NO hay respaldo (una sola petición).
  *  C4  sin clave publicable (config null): redirección directa a checkout_url.
  *  C5  cuenta bloqueada (/login): cerrar el panel deja el aviso de «pago cancelado» sin salir.
@@ -123,45 +123,31 @@ async function main() {
   WEB = server.address().port;
   const browser = await chromium.launch({ executablePath: CHROME, headless: true });
   try {
-    // C1 — panel, foco, Escape y estado de «cancelado».
+    // C1 — alta (S18b): el checkout se monta EN LA PÁGINA /pago/<plan>, sin panel; «Cambiar» lo destruye.
     {
       const page = await newPage(browser, 390);
       const log = await setup(page, { pk: 'pk_test_fake', stripe: 'ok', session: () => [200, { client_secret: 'cs_test_secret_123' }] });
       await toEmailStep(page);
-      const dialog = page.locator('[data-testid="embedded-checkout"]');
-      await dialog.waitFor({ state: 'visible', timeout: 5000 });
       await page.waitForFunction(() => window.__mounted, null, { timeout: 8000 });
+      check(new URL(page.url()).pathname === '/pago/mini', 'C1 /pricing?plan=mini lleva a la página de pago /pago/mini', page.url());
       check(await page.evaluate(() => window.__mounted) === 'cs_test_secret_123', 'C1 el checkout se monta con el client_secret de la sesión');
       check(log.sessions.length === 1 && log.sessions[0].body.embedded === true && log.sessions[0].body.email === 'cliente@ejemplo.com' && log.sessions[0].body.plan === 'mini',
         'C1 una sola sesión, con embedded:true, el email y el plan', log.sessions);
       check(await page.evaluate(() => window.__stripePk) === 'pk_test_fake', 'C1 Stripe.js recibe la clave de /payments/config');
-      check(await page.evaluate(() => !!document.activeElement?.closest('[data-testid="embedded-checkout"]')), 'C1 el foco está dentro del panel');
-      check(await page.evaluate(() => document.body.style.overflow) === 'hidden', 'C1 el fondo no hace scroll');
-      check(await dialog.getAttribute('aria-modal') === 'true' && (await page.locator('#nk-checkout-title').innerText()) === 'Pago seguro', 'C1 diálogo modal con título');
-      check((await dialog.innerText()).includes('Pago seguro con Stripe · Nokfi nunca ve tu tarjeta'), 'C1 línea de confianza');
-      if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 's18-panel-390-dark.png') });
-      const box = await dialog.boundingBox();
-      check(box && box.x >= 0 && box.width <= 390 && await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'C1 cabe a 390 px sin scroll horizontal', box);
-      // Tab no sale del panel.
-      for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
-      check(await page.evaluate(() => !!document.activeElement?.closest('[data-testid="embedded-checkout"]')), 'C1 Tab no sale del panel');
-
-      await page.keyboard.press('Escape');
-      await dialog.waitFor({ state: 'detached', timeout: 3000 });
-      check(await page.evaluate(() => window.__destroyed) === 1, 'C1 Escape cierra y destruye el checkout');
-      check(await page.getByText('Pago cancelado: no se ha cobrado nada').isVisible(), 'C1 aviso de pago cancelado (como ?cancelled=true)');
+      check(await page.locator('[data-testid="embedded-checkout"]').count() === 0 && await page.locator('[role="dialog"]').count() === 0, 'C1 sin panel modal: va en la página');
+      check(await page.evaluate(() => !!document.querySelector('[data-fake-stripe]')?.closest('main')), 'C1 el formulario de Stripe está dentro de <main>');
+      check((await page.locator('main').innerText()).includes('Pago seguro con Stripe · Nokfi nunca ve tu tarjeta'), 'C1 línea de confianza');
+      if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 's18-pagina-390-dark.png') });
+      check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'C1 cabe a 390 px sin scroll horizontal');
+      await page.getByRole('button', { name: 'Cambiar' }).click();
+      await page.waitForSelector('#pricing-email');
+      check(await page.evaluate(() => window.__destroyed) === 1, 'C1 «Cambiar» destruye el checkout');
       check(await page.inputValue('#pricing-email') === 'cliente@ejemplo.com', 'C1 el email sigue escrito');
-      check((await page.locator('#checkout-title').innerText()).startsWith('Mini'), 'C1 el plan sigue elegido');
-      check(await page.locator('form button[type="submit"]').isEnabled(), 'C1 el botón de pagar vuelve a estar activo');
-      check(await page.evaluate(() => document.body.style.overflow) !== 'hidden', 'C1 el fondo vuelve a hacer scroll');
-      check(log.checkoutHits === 0 && page.url().startsWith(`http://127.0.0.1:${WEB}/pricing`), 'C1 no sale de Nokfi');
-      // Se puede volver a abrir (solo una instancia viva).
+      check(log.checkoutHits === 0 && new URL(page.url()).pathname === '/pago/mini', 'C1 no sale de Nokfi');
+      // Se puede volver a pagar (solo una instancia viva).
       await page.click('form button[type="submit"]');
       await page.waitForFunction(() => document.querySelectorAll('[data-fake-stripe]').length === 1, null, { timeout: 8000 });
-      check(log.sessions.length === 2, 'C1 volver a pagar abre otra sesión');
-      await page.click('[data-testid="embedded-checkout"] button[aria-label="Cerrar el pago"]');
-      await dialog.waitFor({ state: 'detached', timeout: 3000 });
-      check(await page.evaluate(() => window.__destroyed) === 2, 'C1 el botón de cerrar también lo destruye');
+      check(log.sessions.length === 2, 'C1 volver a continuar abre otra sesión');
       await page.context().close();
     }
 
@@ -190,7 +176,7 @@ async function main() {
       const log = await setup(page, { pk: 'pk_test_fake', stripe: 'ok', session: () => [400, { error: 'invalid_email' }] });
       await toEmailStep(page);
       await page.locator('form [role="alert"]').waitFor({ timeout: 8000 });
-      check(await page.locator('[data-testid="embedded-checkout"]').count() === 0, 'C3 el panel se cierra');
+      check(await page.locator('[data-fake-stripe]').count() === 0, 'C3 no se monta el checkout');
       const msg = await page.locator('form [role="alert"]').innerText().catch(() => '');
       check(msg.includes('Introduce un email válido'), 'C3 el error del backend se pinta en el formulario como antes', msg);
       check(log.sessions.length === 1 && log.checkoutHits === 0, 'C3 sin respaldo: una sola sesión y sin redirección', log.sessions);

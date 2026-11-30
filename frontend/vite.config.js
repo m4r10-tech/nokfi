@@ -92,7 +92,7 @@ export default defineConfig({
         // Sesión 12: la copia de la SPA del service worker solo para la app.
         // Las páginas públicas (prerenderizadas) se piden siempre al servidor:
         // así llevan su contenido y el script de Cloudflare Web Analytics.
-        navigateFallbackAllowlist: [/^\/app(\/|$)/, /^\/(login|reset-password|recuperar|reveal)(\/|$)/, /^\/compartido\//],
+        navigateFallbackAllowlist: [/^\/app(\/|$)/, /^\/(login|reset-password|recuperar|reveal|pago)(\/|$)/, /^\/compartido\//],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
           // S18: nada de Stripe (js.stripe.com, sus iframes y APIs) pasa por la caché: siempre a la red.

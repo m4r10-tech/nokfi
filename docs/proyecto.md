@@ -30,7 +30,8 @@
   build y con `sitemap.xml` y `llms.txt`. Ver §24.
 - **Idiomas de la app**: es, en, fr, it, de, pl.
 - **Tests**: `cd backend && node test/e2e.test.js` → **817**. Frontend:
-  `npm run check:i18n`, `npm run check:seo`, `npm run test:einvoice`.
+  `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
+  y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`).
 
 ---
 
@@ -120,10 +121,13 @@ compartida se agota entre sus usuarios).
 
 1. Landing pública `/` (Hero → Info → Planes → CTA) y `/pricing` muestran precios
    al día desde `/api/payments/plans`.
-2. El usuario elige plan → `POST /api/payments/stripe/create-checkout`
-   `{ email, plan }` → Stripe Checkout Session (suscripción; mini con trial 14d).
-   **Pago integrado (S18):** el formulario de Stripe se abre en un panel dentro de
-   Nokfi (Embedded Checkout, `ui_mode=embedded`, `embedded: true` → `client_secret`);
+2. El usuario elige plan → página de pago `/pago/<plan>` (S18b; `/pricing?plan=<id>`
+   redirige ahí, también la vuelta de Stripe con `&cancelled=true`) → escribe su email →
+   `POST /api/payments/stripe/create-checkout` `{ email, plan }` → Stripe Checkout
+   Session (suscripción; mini con trial 14d).
+   **Pago integrado (S18):** el formulario de Stripe se monta en esa misma página, debajo
+   del email («Cambiar» lo desmonta para editarlo); en los packs y la cuenta bloqueada,
+   en un panel (Embedded Checkout, `ui_mode=embedded`, `embedded: true` → `client_secret`);
    la tarjeta va en un iframe de Stripe y Nokfi no la ve. Stripe.js solo se descarga
    al ir a pagar. Si no carga (bloqueador, red) o no hay `STRIPE_PUBLISHABLE_KEY`, se
    usa la redirección a Stripe de siempre. Igual en los packs de créditos y en la

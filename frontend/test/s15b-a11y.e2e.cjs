@@ -51,7 +51,7 @@ function webServer() {
 let fail = 0;
 const check = (label, ok, extra) => { if (ok) console.log('✅', label); else { fail++; console.log('❌', label, extra !== undefined ? JSON.stringify(extra) : ''); } };
 
-const PUBLIC = ['/home', '/pricing', '/login', '/recuperar', '/calculadora-iva', '/terminos', '/en/'];
+const PUBLIC = ['/home', '/pricing', '/pago/pro', '/login', '/recuperar', '/calculadora-iva', '/terminos', '/en/'];
 const APP = ['/app/home', '/app/cuestionario', '/app/excel', '/app/finanzas/libro', '/app/finanzas/facturas', '/app/finanzas/impuestos',
   '/app/finanzas/cobros', '/app/finanzas/fugas', '/app/finanzas/prevision', '/app/finanzas/calendario', '/app/finanzas/sector',
   '/app/historial', '/app/historial/:aid', '/app/calculadoras', '/app/configuracion', '/app/ayuda', '/app/dev', '/app/dev/webhooks'];

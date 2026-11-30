@@ -40,7 +40,7 @@ VITE_API_URL=/api npx vite build && node test/s15b-t4-ia.e2e.cjs   # Reclamar ba
 VITE_API_URL=/api npx vite build && node test/s15b-visual.e2e.cjs   # móvil/tablet: sin scroll horizontal a 390/360/768/1366, táctiles ≥ 40 px, «sin conexión», plantillas n8n y manifest (Playwright; ~10 min; ONLY=V1,V4… CFGS=m390 LANGS=es para acotar)
 npm i --prefix /tmp/a11y-tools axe-core@4.10.2   # una vez, FUERA del proyecto (no es dependencia)
 VITE_API_URL=/api npm run build && AXE_PATH=/tmp/a11y-tools/node_modules/axe-core/axe.min.js node test/s15b-a11y.e2e.cjs
-                                 # accesibilidad (Playwright): axe sin fallos serious/critical en 25 pantallas en claro y
+                                 # accesibilidad (Playwright): axe sin fallos serious/critical en 28 pantallas en claro y
                                  # oscuro, foco retenido y devuelto en modales, hoja «Más» y asistente, «Saltar al contenido»,
                                  # región viva de toasts y la landing pidiendo solo la captura visible en WebP (ONLY=axe|kbd|landing|misc)
 VITE_API_URL=/api npm run build && node test/s15b-t4-front.e2e.cjs
@@ -55,9 +55,14 @@ VITE_API_URL=/api npm run build && node test/s18-packs.e2e.cjs
 ```
 
 ```bash
-npm run build && node test/s18-checkout.e2e.cjs   # pago integrado: panel, foco, Escape = «cancelado», respaldo a checkout_url si
-                                 # Stripe.js no carga, errores sin respaldo, packs y cuenta bloqueada (Playwright; /api y
-                                 # js.stripe.com simulados con page.route, sin backend ni Stripe; puerto libre al azar; SHOTS=<carpeta>)
+npm run build && node test/s18-checkout.e2e.cjs   # pago integrado: alta en la página /pago, respaldo a checkout_url si
+                                 # Stripe.js no carga, errores sin respaldo, y el panel (foco, Escape = «cancelado») de packs y
+                                 # cuenta bloqueada (Playwright; /api y js.stripe.com simulados con page.route, sin backend ni
+                                 # Stripe; puerto libre al azar; SHOTS=<carpeta>)
+npm run build && node test/s18b-pago.e2e.cjs      # página de pago /pago/<plan>: «Elegir plan» y /pricing?plan= llevan ahí,
+                                 # ?cancelled=true, logo y precio, Mini con 14 días, email inválido, checkout montado en la
+                                 # página (sin diálogo), «Cambiar» lo destruye, respaldo, error 400, plan inválido → /pricing,
+                                 # 390 px en es/de/pl claro y oscuro (mismo montaje que s18-checkout; SHOTS=<carpeta>)
 ```
 
 Los tests con Playwright usan `playwright-core` y el Chromium de `~/.cache/ms-playwright` (no son
@@ -84,9 +89,13 @@ de IA, a partir de `src/seo/about.js`) y `dist/404.html` (la página NotFound co
 (`PRERENDER_API=<url>` para usar otro backend); los de los paquetes de créditos (S18) van
 también en el HTML (`<script id="nokfi-packs">`), así que `/pricing` sale con ellos.
 
-**Pago integrado (sesión 18).** Los tres pagos (alta en `/pricing`, packs de créditos en Configuración y
-reanudar una cuenta bloqueada) se hacen dentro de Nokfi con el Embedded Checkout de Stripe
-(`components/EmbeddedCheckout.jsx`). Dependencia: `@stripe/stripe-js` **8.11.0** fijada (MIT; la
+**Pago integrado (sesión 18).** Los tres pagos (alta, packs de créditos en Configuración y
+reanudar una cuenta bloqueada) se hacen dentro de Nokfi con el Embedded Checkout de Stripe. El alta
+tiene su propia página, `/pago/<plan>` (S18b, `pages/Pago.jsx`, no prerenderizada y con `noindex`):
+«Elegir plan» de `/pricing` lleva ahí y `/pricing?plan=<id>` redirige; el formulario de Stripe se
+monta en la página, debajo del email (`<InlineCheckout>`). Los packs y la cuenta bloqueada lo abren
+en un panel (`components/EmbeddedCheckout.jsx`). La carga, el montaje y el respaldo son el mismo
+código para los dos: `hooks/useEmbeddedCheckout.js`. Dependencia: `@stripe/stripe-js` **8.11.0** fijada (MIT; la
 última de la serie `clover` de Stripe.js, que aún tiene `initEmbeddedCheckout`: la 9.x y la 10.x lo
 cambian por `createEmbeddedCheckoutPage`, pensado para `ui_mode=embedded_page`, que la versión de la API
 fijada en el backend no acepta). Se usa `@stripe/stripe-js/pure` desde `utils/stripeEmbedded.js`, que solo se importa con
@@ -120,7 +129,7 @@ src/
 ├── layouts/              DashboardLayout (sidebar + onboarding + outlet)
 ├── i18n/                 es (en el bundle), en, fr, it, de, pl (bajo demanda; main.jsx espera al idioma inicial)
 └── pages/
-    ├── Landing, Pricing, Legal, ApiDocs, Login, Reveal…   (públicas)
+    ├── Landing, Pricing, Pago, Legal, ApiDocs, Login, Reveal…   (públicas)
     ├── seo/              herramientas (ToolPage), guías (GuidePage, GuidesIndex)
     └── Home, finance/, excel/, dev/, Historial, Calculadoras, Configuracion  (dentro de /app)
 ```

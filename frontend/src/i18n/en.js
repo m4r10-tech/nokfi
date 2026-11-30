@@ -293,7 +293,7 @@ export default {
     title: 'Choose your plan', subtitle: 'Monthly subscription. Cancel anytime.',
     perMonth: '/mo', emailPlaceholder: 'Your email',
     choose: 'Choose plan', selected: 'Selected', recommended: 'Recommended',
-    step2: 'Last step', trialToday: 'Includes a 14-day free trial: nothing is charged today.', billedMonthly: 'Billed monthly. Cancel anytime.',
+    trialToday: 'Includes a 14-day free trial: nothing is charged today.', billedMonthly: 'Billed monthly. Cancel anytime.',
     emailLabel: 'Your email', emailHint: 'We will send your license key here.',
     continueToPayment: 'Continue to secure payment', stripeTrust: 'Payment processed by Stripe. Nokfi never sees your card details.',
     faqLink: 'Frequently asked questions',
@@ -1379,6 +1379,8 @@ export default {
   update: { available: 'A new version of Nokfi is available.', reload: 'Reload' },
   // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
   checkout: { title: 'Secure payment', secure: 'Secure payment with Stripe · Nokfi never sees your card', close: 'Close payment', loading: 'Loading the payment form…', loadError: 'The payment could not be loaded. Please try again in a few minutes.', redirecting: 'Taking you to Stripe’s payment page…' },
+  // S18b: página de pago del alta (/pago/:plan).
+  pay: { back: 'Back to plans', change: 'Change' },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Free tools', resourcesHeading: 'Resources', guidesHeading: 'Guides for freelancers and small businesses', tool_autonomo: 'Spain self-employed quota calculator', tool_iva: 'Spain VAT calculator', tool_irpf: 'IRPF withholding calculator', tool_empleado: 'Employee cost calculator', tool_hora: 'Hourly rate calculator', tool_calendario: 'Spain tax calendar', tool_nif: 'Spanish NIF, NIE and CIF validator' }
 };

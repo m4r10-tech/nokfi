@@ -22,6 +22,7 @@ const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const Recuperar = lazy(() => import('./pages/Recuperar'));
 const Reveal = lazy(() => import('./pages/Reveal'));
 const Pricing = lazy(() => import('./pages/Pricing'));
+const Pago = lazy(() => import('./pages/Pago'));
 const Privacidad = lazy(() => import('./pages/Privacidad'));
 const ApiDocs = lazy(() => import('./pages/ApiDocs'));
 const Compartido = lazy(() => import('./pages/Compartido'));
@@ -86,6 +87,9 @@ export default function App() {
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/recuperar" element={<Recuperar />} />
             <Route path="/reveal" element={<Reveal />} />
+            {/* S18b: página de pago del alta (no prerenderizada, noindex). */}
+            <Route path="/pago/:plan" element={<Pago />} />
+            <Route path="/pago" element={<Navigate to="/pricing" replace />} />
             <Route path="/compartido/:token" element={<Compartido />} />
 
             <Route

@@ -293,7 +293,7 @@ export default {
     title: 'Elige tu plan', subtitle: 'Suscripción mensual. Cancela cuando quieras.',
     perMonth: '/mes', emailPlaceholder: 'Tu email',
     choose: 'Elegir plan', selected: 'Plan elegido', recommended: 'Recomendado',
-    step2: 'Último paso', trialToday: 'Incluye 14 días gratis: hoy no se cobra nada.', billedMonthly: 'Se cobra cada mes. Cancela cuando quieras.',
+    trialToday: 'Incluye 14 días gratis: hoy no se cobra nada.', billedMonthly: 'Se cobra cada mes. Cancela cuando quieras.',
     emailLabel: 'Tu email', emailHint: 'Aquí te enviaremos tu clave de licencia.',
     continueToPayment: 'Continuar al pago seguro', stripeTrust: 'Pago procesado por Stripe. Nokfi nunca ve los datos de tu tarjeta.',
     faqLink: 'Preguntas frecuentes',
@@ -1382,6 +1382,8 @@ export default {
   update: { available: 'Hay una versión nueva de Nokfi.', reload: 'Recargar' },
   // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
   checkout: { title: 'Pago seguro', secure: 'Pago seguro con Stripe · Nokfi nunca ve tu tarjeta', close: 'Cerrar el pago', loading: 'Cargando el formulario de pago…', loadError: 'No se ha podido cargar el pago. Inténtalo de nuevo en unos minutos.', redirecting: 'Te llevamos a la página de pago de Stripe…' },
+  // S18b: página de pago del alta (/pago/:plan).
+  pay: { back: 'Volver a los planes', change: 'Cambiar' },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Herramientas gratis', resourcesHeading: 'Recursos', guidesHeading: 'Guías para autónomos y pymes', tool_autonomo: 'Calculadora de cuota de autónomos', tool_iva: 'Calculadora de IVA', tool_irpf: 'Calculadora de retención de IRPF', tool_empleado: 'Calculadora del coste de un empleado', tool_hora: 'Calculadora de precio por hora', tool_calendario: 'Calendario fiscal', tool_nif: 'Validador de NIF, NIE y CIF' }
 };

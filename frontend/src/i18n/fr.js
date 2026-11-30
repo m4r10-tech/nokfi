@@ -293,7 +293,7 @@ export default {
     title: 'Choisissez votre offre', subtitle: 'Abonnement mensuel. Résiliable à tout moment.',
     perMonth: '/mois', emailPlaceholder: 'Votre e-mail',
     choose: 'Choisir cette offre', selected: 'Offre choisie', recommended: 'Recommandée',
-    step2: 'Dernière étape', trialToday: 'Inclut 14 jours gratuits : rien n’est débité aujourd’hui.', billedMonthly: 'Facturé chaque mois. Résiliable à tout moment.',
+    trialToday: 'Inclut 14 jours gratuits : rien n’est débité aujourd’hui.', billedMonthly: 'Facturé chaque mois. Résiliable à tout moment.',
     emailLabel: 'Votre e-mail', emailHint: 'Nous vous enverrons votre clé de licence à cette adresse.',
     continueToPayment: 'Continuer vers le paiement sécurisé', stripeTrust: 'Paiement traité par Stripe. Nokfi ne voit jamais les données de votre carte.',
     faqLink: 'Questions fréquentes',
@@ -1379,6 +1379,8 @@ export default {
   update: { available: 'Une nouvelle version de Nokfi est disponible.', reload: 'Recharger' },
   // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
   checkout: { title: 'Paiement sécurisé', secure: 'Paiement sécurisé avec Stripe · Nokfi ne voit jamais votre carte', close: 'Fermer le paiement', loading: 'Chargement du formulaire de paiement…', loadError: 'Le paiement n’a pas pu être chargé. Réessayez dans quelques minutes.', redirecting: 'Nous vous emmenons vers la page de paiement de Stripe…' },
+  // S18b: página de pago del alta (/pago/:plan).
+  pay: { back: 'Retour aux offres', change: 'Modifier' },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Outils gratuits', resourcesHeading: 'Ressources', guidesHeading: 'Guides pour indépendants et PME', tool_autonomo: 'Calculateur de cotisation des indépendants (Espagne)', tool_iva: 'Calculateur de TVA (Espagne)', tool_irpf: 'Calculateur de retenue IRPF', tool_empleado: 'Calculateur du coût d’un salarié', tool_hora: 'Calculateur de tarif horaire', tool_calendario: 'Calendrier fiscal (Espagne)', tool_nif: 'Validateur de NIF, NIE et CIF' }
 };

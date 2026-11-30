@@ -293,7 +293,7 @@ export default {
     title: 'Scegli il tuo piano', subtitle: 'Abbonamento mensile. Annulli quando vuoi.',
     perMonth: '/mese', emailPlaceholder: 'La tua email',
     choose: 'Scegli piano', selected: 'Piano scelto', recommended: 'Consigliato',
-    step2: 'Ultimo passo', trialToday: 'Include 14 giorni gratis: oggi non paghi nulla.', billedMonthly: 'Addebito mensile. Annulli quando vuoi.',
+    trialToday: 'Include 14 giorni gratis: oggi non paghi nulla.', billedMonthly: 'Addebito mensile. Annulli quando vuoi.',
     emailLabel: 'La tua email', emailHint: 'Qui ti invieremo la chiave di licenza.',
     continueToPayment: 'Continua al pagamento sicuro', stripeTrust: 'Pagamento gestito da Stripe. Nokfi non vede mai i dati della tua carta.',
     faqLink: 'Domande frequenti',
@@ -1379,6 +1379,8 @@ export default {
   update: { available: 'È disponibile una nuova versione di Nokfi.', reload: 'Ricarica' },
   // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
   checkout: { title: 'Pagamento sicuro', secure: 'Pagamento sicuro con Stripe · Nokfi non vede mai la tua carta', close: 'Chiudi il pagamento', loading: 'Caricamento del modulo di pagamento…', loadError: 'Non è stato possibile caricare il pagamento. Riprova tra qualche minuto.', redirecting: 'Ti portiamo alla pagina di pagamento di Stripe…' },
+  // S18b: página de pago del alta (/pago/:plan).
+  pay: { back: 'Torna ai piani', change: 'Modifica' },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Strumenti gratuiti', resourcesHeading: 'Risorse', guidesHeading: 'Guide per autonomi e PMI', tool_autonomo: 'Calcolatore contributi autonomi (Spagna)', tool_iva: 'Calcolatore IVA (Spagna)', tool_irpf: 'Calcolatore ritenuta IRPF', tool_empleado: 'Calcolatore costo di un dipendente', tool_hora: 'Calcolatore tariffa oraria', tool_calendario: 'Calendario fiscale (Spagna)', tool_nif: 'Validatore di NIF, NIE e CIF' }
 };

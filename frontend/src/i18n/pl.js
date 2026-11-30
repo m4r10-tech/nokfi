@@ -295,7 +295,7 @@ export default {
     title: 'Wybierz plan', subtitle: 'Subskrypcja miesięczna. Anulujesz w dowolnej chwili.',
     perMonth: '/mies.', emailPlaceholder: 'Twój e-mail',
     choose: 'Wybierz plan', selected: 'Wybrany plan', recommended: 'Polecany',
-    step2: 'Ostatni krok', trialToday: 'Zawiera 14 dni za darmo: dziś nic nie pobieramy.', billedMonthly: 'Płatność co miesiąc. Anulujesz w dowolnej chwili.',
+    trialToday: 'Zawiera 14 dni za darmo: dziś nic nie pobieramy.', billedMonthly: 'Płatność co miesiąc. Anulujesz w dowolnej chwili.',
     emailLabel: 'Twój e-mail', emailHint: 'Na ten adres wyślemy klucz licencyjny.',
     continueToPayment: 'Przejdź do bezpiecznej płatności', stripeTrust: 'Płatność obsługuje Stripe. Nokfi nigdy nie widzi danych twojej karty.',
     faqLink: 'Częste pytania',
@@ -1386,6 +1386,8 @@ export default {
   update: { available: 'Dostępna jest nowa wersja Nokfi.', reload: 'Odśwież' },
   // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
   checkout: { title: 'Bezpieczna płatność', secure: 'Bezpieczna płatność przez Stripe · Nokfi nigdy nie widzi twojej karty', close: 'Zamknij płatność', loading: 'Ładowanie formularza płatności…', loadError: 'Nie udało się załadować płatności. Spróbuj ponownie za kilka minut.', redirecting: 'Przekierowujemy cię na stronę płatności Stripe…' },
+  // S18b: página de pago del alta (/pago/:plan).
+  pay: { back: 'Wróć do planów', change: 'Zmień' },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Darmowe narzędzia', resourcesHeading: 'Zasoby', guidesHeading: 'Poradniki dla samozatrudnionych i MŚP', tool_autonomo: 'Kalkulator składek samozatrudnionych (Hiszpania)', tool_iva: 'Kalkulator VAT (Hiszpania)', tool_irpf: 'Kalkulator potrącenia IRPF', tool_empleado: 'Kalkulator kosztu pracownika', tool_hora: 'Kalkulator stawki godzinowej', tool_calendario: 'Kalendarz podatkowy (Hiszpania)', tool_nif: 'Walidator NIF, NIE i CIF' }
 };
