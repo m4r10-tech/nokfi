@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.3.0** y nodo **n8n 0.4.0**. e2e: **840**.
+> **v1**, servidor **MCP 1.3.0** y nodo **n8n 0.4.0**. e2e: **841**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido de la
 > sesión 4 a la 12. El detalle de la API pública está en
@@ -637,7 +637,7 @@ está **apagado**: los registros se generan y quedan pendientes, no se envían.
 | `GET/POST /api/share`, `DELETE /api/share/:id` · `GET /api/shared/:token` | Bearer · público | Enlaces de solo lectura para la gestoría (la página `/compartido/:token` lleva `noindex`). El token sale como `***` en el log de peticiones (URL y Referer) |
 | `/api/dev/*` (webhooks, deliveries, calls, clients, jobs, playground) | Bearer | Panel de Desarrolladores de la app |
 | `POST /api/client-errors` | público, 20/min | Errores técnicos del frontend (`client_errors`). La tabla guarda como mucho 60 errores por minuto entre todas las fuentes (frontend y servidor) y 5.000 filas (se borran las más antiguas) |
-| `POST /api/events` | público, 30/min | **Sesión 12**: `{ name: 'cta_trial'|'checkout_start'|'tool_use', path }` → recuento por día, evento y ruta en `web_events` (sin IP, sin user-agent, sin cookies). Sale en el informe diario. 204 / 400 |
+| `POST /api/events` | público, 30/min | **Sesión 12**: `{ name: 'cta_trial'|'checkout_start'|'tool_use', path }` → recuento por día, evento y ruta en `web_events` (sin IP, sin user-agent, sin cookies). Sale en el informe diario. `checkout_start` (S18d) = **página de pago abierta**: `/pago/<plan>` lo manda una sola vez por visita, cuando el formulario de Stripe se monta (o se sale a la página de Stripe); no se repite al cambiar de idioma, con «Reintentar» ni al volver con «atrás». En el informe sale como «páginas de pago abiertas». 204 / 400 |
 | `GET /api/geo` | público | País de la conexión (cabecera de Cloudflare) para el idioma inicial; no se guarda |
 
 ## 11. API pública v1 (`/api/v1`)  *(auth: `Bearer nk_live_…` o `nk_test_…`)*

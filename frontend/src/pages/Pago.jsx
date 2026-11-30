@@ -89,6 +89,15 @@ export default function Pago() {
     payRef.current?.focus({ preventScroll: true });
   }, [attempt, error]);
 
+  // S18d: checkout_start = «página de pago abierta», UNA vez por visita (no al rehacer el
+  // formulario por cambiar de idioma, «Reintentar» o volver con «atrás» desde Stripe).
+  const tracked = useRef(false);
+  const trackOpened = () => {
+    if (tracked.current) return;
+    tracked.current = true;
+    track('checkout_start');
+  };
+
   const retry = () => {
     focusPay.current = true;
     setAutoRedirect(true);
@@ -159,7 +168,7 @@ export default function Pago() {
                      el locale nuevo); nunca hay dos vivos. */
                   <InlineCheckout key={`${lang}:${attempt}`} onRetry={retry} replace autoRedirect={autoRedirect}
                     createSession={(embedded) => paymentsApi.stripeCheckout(undefined, plan.id, lang, embedded)}
-                    onStarted={() => track('checkout_start')} onError={payFailed} />
+                    onStarted={trackOpened} onError={payFailed} />
                 ) : (
                   // Catálogo aún cargando: el esqueleto del pago ya está en su sitio.
                   <CheckoutSkeleton announce={false} />

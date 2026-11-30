@@ -185,6 +185,32 @@ module.exports = async function session18dTests({ check, getDB }) {
     const w4 = await webhook(evt('evt_s18d_wh4', { ...session1, id: 'cs_s18d_wh4', customer: 'cus_s18d_4', subscription: 'sub_s18d_4', customer_details: { email: null } }));
     check('S18d webhook: sin email en ningún sitio → no se crea licencia (sin cambios)', () =>
       w4.status === 200 && !db.getLicenseByStripeSubscriptionId('sub_s18d_4') && !db.getLicenseByPaymentRef('stripe', 'cs_s18d_wh4'));
+
+    // ═══ informe diario: checkout_start = páginas de pago abiertas (una por visita a /pago) ═══
+    {
+      const savedResend = process.env.RESEND_API_KEY;
+      process.env.RESEND_API_KEY = 're_test_s18d';
+      let sent = null;
+      const prevFetch = global.fetch;
+      global.fetch = async (url, opts = {}) => {
+        if (String(url).startsWith('https://api.resend.com/')) { sent = JSON.parse(opts.body); return { ok: true, status: 200, json: async () => ({ id: 'em_s18d' }), text: async () => '{}' }; }
+        return prevFetch(url, opts);
+      };
+      try {
+        const { sendOpsReportEmail } = require('../utils/mailer');
+        await sendOpsReportEmail({ to: 'dueno@nokfi.local', report: {
+          date: '2026-11-30', alerts: [], backup: { ok: true, text: 'copia' }, disk: { ok: true, text: 'disco' },
+          ai: { ok: 0, failed: 0, providerFails: [], usage: [] }, mail: { failed: [] }, errorsTotal: 0, errors: [],
+          activity: { active_licenses: 0, new_licenses: 0, paid: 0, payment_failed: 0, cancelled: 0, logins: 0, ledger_entries: 0 },
+          web: { day: '2026-11-29', totals: { cta_trial: 3, checkout_start: 7, tool_use: 1, ref_x: 0, ref_instagram: 0, ref_tiktok: 0 }, top: [] }
+        } });
+      } finally {
+        global.fetch = prevFetch;
+        if (savedResend === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = savedResend;
+      }
+      check('S18d informe diario: checkout_start sale como «páginas de pago abiertas» (ya no «pagos empezados»)', () =>
+        !!sent && sent.html.includes('páginas de pago abiertas: 7') && !sent.html.includes('pagos empezados'));
+    }
   } finally {
     global.fetch = saved.fetch;
     for (const [k, v] of Object.entries({ STRIPE_SECRET_KEY: saved.key, STRIPE_WEBHOOK_SECRET: saved.wh, STRIPE_PRICE_MINI: saved.mini,

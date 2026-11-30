@@ -71,7 +71,8 @@ npm run build && node test/s18b-pago.e2e.cjs      # página de pago /pago/<plan>
                                  # /en/pago, locale=en), foco en el título y tras un error, cambio de idioma con el pago
                                  # montado, <h1> sin catálogo, dos columnas en escritorio y 390 px en es/de/pl claro y
                                  # oscuro (mismo montaje que s18-checkout; SHOTS=<carpeta>); con la API de planes caída
-                                 # y el plan ya conocido (HTML de /pricing), el pago sigue apareciendo
+                                 # y el plan ya conocido (HTML de /pricing), el pago sigue apareciendo; checkout_start
+                                 # («página de pago abierta») una sola vez por visita, aunque cambie el idioma o se reintente
 npm run build && node test/s18d-sw.e2e.cjs        # pago integrado con el service worker ACTIVO: dist con la CSP real de
                                  # deploy/nginx-nokfi.conf en todo (también sw.js), js.stripe.com y checkout.stripe.com en
                                  # un HTTPS local (certificado de un solo uso con openssl, --host-resolver-rules): 1.ª

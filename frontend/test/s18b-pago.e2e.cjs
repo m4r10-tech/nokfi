@@ -26,6 +26,7 @@
  *   B17 si el catálogo no carga, la página sigue teniendo <h1> y no pide sesión
  *   B19 el contenedor del formulario de Stripe tiene el radio de .card (14 px) y recorta el iframe
  *   B21 API de planes caída con el plan ya conocido (HTML de /pricing): el pago sigue apareciendo
+ *   B22 checkout_start una vez por visita (no al cambiar de idioma ni con «Reintentar»; sí al recargar)
  *   B18 los planes de la landing (/home y /en) llevan directos a /pago/<plan> y /en/pago/<plan>, sin pasar por /pricing
  * Uso: npm run build && node test/s18b-pago.e2e.cjs   (DEBUG=1 enseña la consola; SHOTS=<carpeta> guarda capturas)
  */
@@ -464,6 +465,37 @@ async function main() {
       const ok = await page.waitForFunction(() => window.__mounted, null, { timeout: 8000 }).then(() => true).catch(() => false);
       check(norm(await page.locator('main h1').innerText()) === 'Nokfi Pro · 20 €/mes', 'B21 con la API de planes caída, el plan sale del catálogo del HTML');
       check(ok && log.sessions.length === 1 && await page.locator('[data-testid="pay-checkout"]').isVisible(), 'B21 la sección de pago se muestra y el formulario se monta', log.sessions);
+      await page.context().close();
+    }
+
+    // B22 — checkout_start («página de pago abierta») UNA vez por visita: ni al cambiar de idioma ni con «Reintentar».
+    {
+      const page = await newPage(browser);
+      let failNext = false;
+      const log = await setup(page, { pk: 'pk_test_fake', stripe: 'ok', session: () => (failNext ? (failNext = false, [200, {}]) : [200, { client_secret: 'cs_test_b22' }]) });
+      const starts = () => log.events.filter(e => e.name === 'checkout_start').length;
+      await page.goto(url('/pago/pro'), { waitUntil: 'networkidle' });
+      await page.waitForFunction(() => window.__mounted, null, { timeout: 8000 });
+      await page.waitForTimeout(300);
+      check(starts() === 1, 'B22 al abrir /pago/pro se cuenta una página de pago abierta', starts());
+      // Cambio de idioma con el formulario rehecho: no se vuelve a contar.
+      await page.locator('header select').first().selectOption('en');
+      await page.waitForFunction(() => window.__destroyed === 1 && document.querySelectorAll('[data-fake-stripe]').length === 1, null, { timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(300);
+      check(starts() === 1 && log.sessions.length === 2, 'B22 al cambiar de idioma el formulario se rehace pero NO se cuenta otra vez', { starts: starts(), s: log.sessions.length });
+      // El siguiente cambio falla y se reintenta: tampoco cuenta.
+      failNext = true;
+      await page.locator('header select').first().selectOption('de');
+      await page.getByRole('button', { name: 'Erneut versuchen' }).waitFor({ timeout: 8000 });
+      await page.getByRole('button', { name: 'Erneut versuchen' }).click();
+      await page.waitForFunction(() => document.querySelectorAll('[data-fake-stripe]').length === 1 && window.__destroyed >= 2, null, { timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(300);
+      check(starts() === 1 && log.sessions.length === 4 && await page.locator('[data-fake-stripe]').count() === 1, 'B22 con «Reintentar» tampoco se vuelve a contar (1 en toda la visita)', { starts: starts(), s: log.sessions.length });
+      // Una visita nueva (recarga) sí cuenta.
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.waitForFunction(() => window.__mounted, null, { timeout: 8000 });
+      await page.waitForTimeout(300);
+      check(starts() === 2, 'B22 una recarga es otra visita: se cuenta otra vez', starts());
       await page.context().close();
     }
 
