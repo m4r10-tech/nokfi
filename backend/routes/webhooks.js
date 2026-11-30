@@ -237,7 +237,10 @@ async function handleStripeCheckoutCompleted(event, ip) {
     return;
   }
 
-  const email = (session.customer_email || session.metadata?.email || session.customer_details?.email || '').toLowerCase();
+  // S18d: desde /pago la sesión se crea sin email (lo pide el formulario de Stripe): entonces
+  // solo viene en customer_details.email. Todo lo demás (clave por correo, /reveal, login,
+  // recuperar claves) usa license.email, así que basta con leerlo aquí.
+  const email = String(session.customer_email || session.metadata?.email || session.customer_details?.email || '').trim().toLowerCase();
   const plan = coerceStripePlan(session.metadata?.plan);
   const subId = session.subscription;     // id de la suscripción (string)
   const customerId = session.customer;    // id del customer (string)

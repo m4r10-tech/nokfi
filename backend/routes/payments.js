@@ -77,7 +77,6 @@ const { creditBalance, listPurchases } = require('../db/credits');
 const STRIPE_API_VERSION = require('../config/stripe-version');
 const { fetchWithTimeout } = require('../utils/http');
 
-const { bodyStr } = require('../utils/sanitize');
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /* ──────────────────────────────────────────────────────────
@@ -111,11 +110,12 @@ router.get('/config', (req, res) => {
    create-checkout no está detrás de requireLicense (es pre-pago, solo email+plan)
    y solo cae bajo el limiter general (200/15min) → un abuso podría crear muchas
    Checkout Sessions de Stripe (coste/ruido). Este limiter más estricto por IP
-   (10 por minuto) cubre ese hueco sin tocar el resto de pagos.
+   (6 por minuto; S18d: antes 10) cubre ese hueco sin tocar el resto de pagos. Lo
+   comparte resume-checkout (mismo contador). Los packs tienen el suyo (10/min).
 ────────────────────────────────────────────────────────── */
 const checkoutLimiter = rateLimit({
   windowMs: 60 * 1000,
-  max: 10,
+  max: 6,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'rate_limited', message: 'Demasiados intentos de pago. Espera un momento.' }
@@ -287,15 +287,25 @@ router.get('/stripe/reveal', (req, res) => {
 
 /* ──────────────────────────────────────────────────────────
    POST /api/payments/stripe/create-checkout
-   Body: { email, plan, locale?, embedded? }
+   Body: { email?, plan, locale?, embedded? }
    Crea una Checkout Session en modo SUBSCRIPTION (pago mensual recurrente)
    para el plan elegido. La licencia se crea en el webhook al recibir el
    `checkout.session.completed` (modo subscription).
+
+   S18d: el email es OPCIONAL. La página /pago/:plan crea la sesión nada más
+   entrar (el iframe de Stripe tarda unos segundos en arrancar) y el email lo
+   pide el propio formulario de Stripe. Sin email (o vacío) la sesión va sin
+   customer_email ni metadatos de email, en los dos modos; el webhook lo lee
+   de customer_details.email. Con email se valida y se manda como siempre.
 ────────────────────────────────────────────────────────── */
 router.post('/stripe/create-checkout', checkoutLimiter, async (req, res) => {
-  const email = bodyStr(req.body?.email).trim().toLowerCase();
+  const rawEmail = req.body?.email;
+  if (rawEmail != null && typeof rawEmail !== 'string') {
+    return res.status(400).json({ error: 'invalid_email' });
+  }
+  const email = (rawEmail || '').trim().toLowerCase();
 
-  if (!email || !EMAIL_REGEX.test(email)) {
+  if (email && !EMAIL_REGEX.test(email)) {
     return res.status(400).json({ error: 'invalid_email' });
   }
   // Deuda I: validar plan ANTES de tocar Stripe. coercePlan() cae a 'mini' para un
@@ -327,7 +337,7 @@ router.post('/stripe/create-checkout', checkoutLimiter, async (req, res) => {
         `${process.env.LANDING_PUBLIC_URL}${req.body?.locale === 'en' ? '/en' : ''}/pricing?plan=${plan}&cancelled=true`,
         req.body?.embedded
       ),
-      'customer_email': email,
+      ...(email ? { 'customer_email': email } : {}),
       // Deuda B: referencia al price_id estable de Stripe (3 Prices del Product
       // "Nokfi"). Antes era price_data inline efímero — Stripe lo recreaba cada
       // checkout y no servía para intercambio de plan por el Portal.
@@ -338,9 +348,9 @@ router.post('/stripe/create-checkout', checkoutLimiter, async (req, res) => {
       // métodos dinámicos.
       'payment_method_types[0]': 'card',
       'subscription_data[metadata][plan]': plan,
-      'subscription_data[metadata][email]': email,
+      ...(email ? { 'subscription_data[metadata][email]': email } : {}),
       'metadata[plan]': plan,
-      'metadata[email]': email
+      ...(email ? { 'metadata[email]': email } : {})
     });
 
     // Trial de 14 días CON TARJETA — solo el plan mini. Solo

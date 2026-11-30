@@ -13,6 +13,10 @@ const http = require('http');
 const crypto = require('crypto');
 
 module.exports = async function session15bTests({ post, get, call, check, getDB }) {
+  // S18d: el límite de create-/resume-checkout es de 6/min por IP; cada llamada de estos tests
+  // va con su propia IP (trust proxy 1) para no depender del contador compartido de 127.0.0.1.
+  let ckIp = 0;
+  const postCk = (path, body, auth) => call('POST', path, { body, auth, headers: { 'X-Forwarded-For': `10.151.0.${++ckIp}` } });
   const db = require('../db/database');
   const { createLicense, createSession, getLicenseById } = db;
   const baseUrl = `http://localhost:${process.env.PORT}`;
@@ -192,13 +196,13 @@ module.exports = async function session15bTests({ post, get, call, check, getDB 
 
     reset();
     routes['POST checkout/sessions'] = () => ({ status: 200, body: { id: 'cs_s15b_resume', url: 'https://checkout.stripe.test/resume' } });
-    const resume = await post('/api/payments/stripe/resume-checkout', { plan: 'max', locale: 'es' }, rt);
+    const resume = await postCk('/api/payments/stripe/resume-checkout', { plan: 'max', locale: 'es' }, rt);
     const rc = callTo('POST', 'checkout/sessions');
     check('S15b U4: reanudar crea un checkout del plan elegido para la misma cuenta y cliente, sin trial', () =>
       resume.status === 200 && resume.data.checkout_url === 'https://checkout.stripe.test/resume'
       && rc.params['metadata[resume_license_id]'] === String(B.l.id) && rc.params.customer === getLicenseById(B.l.id).stripe_customer_id && !!rc.params.customer
       && rc.params['line_items[0][price]'] === 'price_t_max' && rc.params['subscription_data[trial_period_days]'] === undefined);
-    const notBlocked = await post('/api/payments/stripe/resume-checkout', { plan: 'max' }, A.token);
+    const notBlocked = await postCk('/api/payments/stripe/resume-checkout', { plan: 'max' }, A.token);
     check('S15b U4: una cuenta no bloqueada no puede usar resume-checkout (409)', () => notBlocked.status === 409);
 
     reset();
@@ -288,11 +292,11 @@ module.exports = async function session15bTests({ post, get, call, check, getDB 
     // ═══ P9 — al abandonar el checkout se vuelve a Precios con el plan ═══
     reset();
     routes['POST checkout/sessions'] = () => ({ status: 200, body: { id: 'cs_x', url: 'https://checkout.stripe.test/x' } });
-    await post('/api/payments/stripe/create-checkout', { email: 'buy-s15b@nokfi.local', plan: 'pro', locale: 'es' });
+    await postCk('/api/payments/stripe/create-checkout', { email: 'buy-s15b@nokfi.local', plan: 'pro', locale: 'es' });
     const es = callTo('POST', 'checkout/sessions');
     reset();
     routes['POST checkout/sessions'] = () => ({ status: 200, body: { id: 'cs_y', url: 'https://checkout.stripe.test/y' } });
-    await post('/api/payments/stripe/create-checkout', { email: 'buy-s15b@nokfi.local', plan: 'max', locale: 'en' });
+    await postCk('/api/payments/stripe/create-checkout', { email: 'buy-s15b@nokfi.local', plan: 'max', locale: 'en' });
     const en = callTo('POST', 'checkout/sessions');
     check('S15b P9: cancel_url del checkout vuelve a /pricing (o /en/pricing) con el plan, no a la home', () =>
       es && es.params.cancel_url === 'https://nokfi.test/pricing?plan=pro&cancelled=true'

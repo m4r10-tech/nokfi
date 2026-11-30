@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.3.0** y nodo **n8n 0.4.0**. e2e: **827**.
+> **v1**, servidor **MCP 1.3.0** y nodo **n8n 0.4.0**. e2e: **851**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido de la
 > sesión 4 a la 12. El detalle de la API pública está en
@@ -376,19 +376,28 @@ auditoría y metadatos son idénticos en los dos modos.
 Crea una Checkout Session en modo **suscripción** mensual, **solo con tarjeta**
 (`payment_method_types[0]=card`; los paquetes de créditos mantienen los métodos dinámicos).
 
-**Body:** `{ email, plan: "mini" | "pro" | "max", locale?, embedded? }`
+**Body:** `{ email?, plan: "mini" | "pro" | "max", locale?, embedded? }`
+
+**`email` es opcional (S18d).** La página de pago `/pago/<plan>` crea la sesión nada más
+entrar, sin email, para que el formulario de Stripe (que tarda unos segundos en arrancar)
+ya esté cargando mientras se lee la página; el email lo pide el propio formulario de Stripe.
+Sin `email` (o vacío/`null`) la sesión se crea **sin** `customer_email` ni
+`metadata[email]`/`subscription_data[metadata][email]`, en los dos modos (incrustado y
+redirección); el webhook toma el email de `customer_details.email`. Si llega, se valida
+(`400 invalid_email` si no es válido o no es texto) y se manda como `customer_email` y en los
+metadatos como siempre. Todo lo demás (plan, trial, solo tarjeta, `locale`, límites) es igual.
 
 | Status | Body | Cuándo |
 |--------|------|--------|
-| 200 | `{ checkout_url: "https://checkout.stripe.com/..." }` | El frontend hace `window.location.href` |
+| 200 | `{ checkout_url: "https://checkout.stripe.com/..." }` | El frontend va a esa URL (en `/pago`, con `location.replace`, para que «atrás» desde Stripe no vuelva a `/pago`; en los packs y la cuenta bloqueada, con `window.location.href`) |
 | 200 | `{ client_secret }` | Con `embedded: true` (pago integrado, S18) |
-| 400 | `{ error: "invalid_email" }` | Email no válido |
+| 400 | `{ error: "invalid_email" }` | Se envió un `email` no válido (sin `email` no es un error) |
 | 400 | `{ error: "invalid_plan" }` | `plan` no está en `VALID_PLANS` (**Deuda I** — antes se coaccionaba a mini; ahora 400 ANTES de tocar Stripe) |
 | 500 | `{ error: "stripe_not_configured" }` | Falta `STRIPE_SECRET_KEY` |
 | 500 | `{ error: "stripe_price_not_configured" }` | Falta `STRIPE_PRICE_<PLAN>` (**Deuda B** — price_id no configurado) |
 | 502 | `{ error: "stripe_error" }` | Stripe devolvió error |
 | 500 | `{ error: "internal_error" }` | Excepción |
-| 429 | `{ error: "rate_limited" }` | **Rate-limit propio** (10 req/min por IP) — defensa en profundidad sobre el limiter general (**auditoría 2026-09**) |
+| 429 | `{ error: "rate_limited" }` | **Rate-limit propio** (6 req/min por IP desde S18d, antes 10; el mismo contador que `resume-checkout`) — defensa en profundidad sobre el limiter general (**auditoría 2026-09**) |
 
 El plan **mini** lleva `subscription_data[trial_period_days]=14` (tarjeta
 obligatoria, no cobra al instante; cobra el día 14). pro/max sin trial. Una
@@ -503,7 +512,10 @@ RAW para verificar la firma **HMAC-SHA256** (`verifyStripeSignature`, replay
 ±5 min). Procesa estos eventos (el endpoint LIVE tiene los 6 registrados):
 
 - `checkout.session.completed` → alta de suscripción, crea la licencia (con
-  `metadata.resume_license_id`: reactiva la cuenta bloqueada, sin licencia nueva)
+  `metadata.resume_license_id`: reactiva la cuenta bloqueada, sin licencia nueva).
+  El email de la licencia sale de `customer_email`, `metadata.email` o, si la sesión se
+  creó sin email (página `/pago`, S18d), de `customer_details.email` (lo que escribió el
+  comprador en el formulario de Stripe), recortado y en minúsculas
 - `invoice.paid` → renovación (o primer cobro real tras el trial); limpia
   `trial_ends_at` solo si `amount_paid > 0`. El 1er `invoice.paid` del trial
   (`billing_reason='subscription_create'`, 0€, sin `invoice.subscription`) se
@@ -625,7 +637,7 @@ está **apagado**: los registros se generan y quedan pendientes, no se envían.
 | `GET/POST /api/share`, `DELETE /api/share/:id` · `GET /api/shared/:token` | Bearer · público | Enlaces de solo lectura para la gestoría (la página `/compartido/:token` lleva `noindex`). El token sale como `***` en el log de peticiones (URL y Referer) |
 | `/api/dev/*` (webhooks, deliveries, calls, clients, jobs, playground) | Bearer | Panel de Desarrolladores de la app |
 | `POST /api/client-errors` | público, 20/min | Errores técnicos del frontend (`client_errors`). La tabla guarda como mucho 60 errores por minuto entre todas las fuentes (frontend y servidor) y 5.000 filas (se borran las más antiguas) |
-| `POST /api/events` | público, 30/min | **Sesión 12**: `{ name: 'cta_trial'|'checkout_start'|'tool_use', path }` → recuento por día, evento y ruta en `web_events` (sin IP, sin user-agent, sin cookies). Sale en el informe diario. 204 / 400 |
+| `POST /api/events` | público, 30/min | **Sesión 12**: `{ name: 'cta_trial'|'checkout_start'|'tool_use', path }` → recuento por día, evento y ruta en `web_events` (sin IP, sin user-agent, sin cookies). Sale en el informe diario. `checkout_start` (S18d) = **página de pago abierta**: `/pago/<plan>` lo manda una sola vez por visita, cuando el formulario de Stripe se monta (o se sale a la página de Stripe); no se repite al cambiar de idioma, con «Reintentar» ni al volver con «atrás». En el informe sale como «páginas de pago abiertas». 204 / 400 |
 | `GET /api/geo` | público | País de la conexión (cabecera de Cloudflare) para el idioma inicial; no se guarda |
 
 ## 11. API pública v1 (`/api/v1`)  *(auth: `Bearer nk_live_…` o `nk_test_…`)*

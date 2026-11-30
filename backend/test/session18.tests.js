@@ -177,25 +177,25 @@ module.exports = async function session18Tests({ check, getDB }) {
       const tag = embedded ? 'incrustado' : 'redirección';
       calls = [];
       const badEmail = await post('/api/payments/stripe/create-checkout', { email: 'no-es-email', plan: 'pro', embedded });
-      const noEmail = await post('/api/payments/stripe/create-checkout', { plan: 'pro', embedded });
       const badPlan = await post('/api/payments/stripe/create-checkout', { email: 's18-bad@nokfi.local', plan: 'bogus', embedded });
-      check(`S18 alta (${tag}): email inválido o vacío → 400 invalid_email; plan inválido → 400 invalid_plan; sin llamar a Stripe`, () =>
-        badEmail.status === 400 && badEmail.data.error === 'invalid_email' && noEmail.status === 400 && noEmail.data.error === 'invalid_email'
+      // S18d: sin email ya no es un error (lo pide Stripe): ver session18d.tests.js.
+      check(`S18 alta (${tag}): email inválido → 400 invalid_email; plan inválido → 400 invalid_plan; sin llamar a Stripe`, () =>
+        badEmail.status === 400 && badEmail.data.error === 'invalid_email'
         && badPlan.status === 400 && badPlan.data.error === 'invalid_plan' && calls.length === 0);
     }
 
-    // Límite: el mismo contador (10/min por IP) cuenta las dos formas.
+    // Límite: el mismo contador (6/min por IP; S18d: antes 10) cuenta las dos formas.
     {
       const ip = '10.18.250.1';
       const st = [];
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 6; i++) {
         const r = await post('/api/payments/stripe/create-checkout', { email: `s18-rl${i}@nokfi.local`, plan: 'pro', embedded: i % 2 === 0 }, null, ip);
         st.push(r.status === 200 && (i % 2 === 0 ? !!r.data.client_secret : !!r.data.checkout_url) ? 200 : -1);
       }
-      const e11 = await post('/api/payments/stripe/create-checkout', { email: 's18-rl10@nokfi.local', plan: 'pro', embedded: true }, null, ip);
-      const r12 = await post('/api/payments/stripe/create-checkout', { email: 's18-rl11@nokfi.local', plan: 'pro' }, null, ip);
-      check('S18 alta: el límite de 10/min por IP es el mismo y cuenta igual en los dos modos (la 11.ª → 429 rate_limited)', () =>
-        st.every(s => s === 200) && e11.status === 429 && e11.data.error === 'rate_limited' && r12.status === 429 && r12.data.error === 'rate_limited');
+      const e7 = await post('/api/payments/stripe/create-checkout', { email: 's18-rl6@nokfi.local', plan: 'pro', embedded: true }, null, ip);
+      const r8 = await post('/api/payments/stripe/create-checkout', { email: 's18-rl7@nokfi.local', plan: 'pro' }, null, ip);
+      check('S18d alta: el límite es de 6/min por IP y cuenta igual en los dos modos (la 7.ª → 429 rate_limited)', () =>
+        st.every(s => s === 200) && e7.status === 429 && e7.data.error === 'rate_limited' && r8.status === 429 && r8.data.error === 'rate_limited');
     }
 
     // ═══ credit-checkout (packs) ═══
@@ -259,6 +259,15 @@ module.exports = async function session18Tests({ check, getDB }) {
       && mr.cEmb.params['subscription_data[trial_period_days]'] === undefined && mr.cEmb.params.locale === 'it');
     check('S18 reanudar: la auditoría SUBSCRIPTION_RESUME_CHECKOUT se apunta igual en los dos modos', () =>
       !!mr.emb.data.client_secret && auditCount('SUBSCRIPTION_RESUME_CHECKOUT', BL.id) === rBefore + 2);
+    // S18d: resume-checkout comparte el contador de 6/min por IP con create-checkout.
+    {
+      const ip = '10.18.250.3';
+      for (let i = 0; i < 6; i++) await post('/api/payments/stripe/create-checkout', { plan: 'pro' }, null, ip);
+      const rr = await post('/api/payments/stripe/resume-checkout', { plan: 'max', embedded: true }, rt, ip);
+      const ok2 = await post('/api/payments/stripe/resume-checkout', { plan: 'max', embedded: true }, rt, '10.18.250.4');
+      check('S18d reanudar: comparte el límite de 6/min con create-checkout (tras 6 altas desde la misma IP → 429; desde otra IP → 200)', () =>
+        rr.status === 429 && rr.data.error === 'rate_limited' && ok2.status === 200);
+    }
     const rn = await post('/api/payments/stripe/resume-checkout', { plan: 'max', embedded: 1 }, rt);
     check('S18 reanudar: embedded:1 (número) → redirección', () => rn.status === 200 && !!rn.data.checkout_url && !('client_secret' in rn.data));
 

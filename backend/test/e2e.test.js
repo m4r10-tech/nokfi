@@ -43,7 +43,7 @@ function call(method, path, opts = {}) {
     const body = opts.body !== undefined && opts.body !== null
       ? JSON.stringify(opts.body)
       : undefined;
-    const headers = { 'Content-Type': 'application/json' };
+    const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
     // Node no usa chunked en DELETE: sin Content-Length el cuerpo se perdería.
     if (body) headers['Content-Length'] = Buffer.byteLength(body);
     if (opts.auth) {
@@ -1584,6 +1584,8 @@ async function main() {
   await require('./session18.tests')({ post, put, get, call, check, checkAsync, getDB });
   // Campos del cuerpo que no son texto: 4xx y el servidor sigue vivo (antes una petición lo tumbaba).
   await require('./seguridad-tipos.tests')({ get, check });
+  // S18d — /pago carga al entrar: create-checkout sin email (lo pide Stripe) y el webhook con customer_details.email.
+  await require('./session18d.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b T4 lote 9 — el backend escucha en HOST (127.0.0.1 en producción).
   {
     const { listenHost } = require('../utils/listenHost');

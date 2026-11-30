@@ -817,7 +817,8 @@ export default {
   legal: {
     privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation', dpa: 'Accord de sous-traitance',
     englishOnly: 'Ce texte juridique est disponible en espagnol (version qui fait foi) et en anglais. La version anglaise est affichée.',
-    accept: 'En continuant, vous acceptez les {terms} et l’{dpa}, et confirmez avoir lu la {privacy}.'
+    accept: 'En continuant, vous acceptez les {terms} et l’{dpa}, et confirmez avoir lu la {privacy}.',
+    acceptSubscribe: 'En vous abonnant, vous acceptez les {terms} et l’{dpa}, et confirmez avoir lu la {privacy}.'
   },
   share: {
     title: 'Partager avec votre comptable',
@@ -1378,9 +1379,9 @@ export default {
   crash: { title: 'Un problème est survenu', desc: 'Nous avons enregistré l’erreur pour la corriger. Rechargez la page pour continuer.', reload: 'Recharger' },
   update: { available: 'Une nouvelle version de Nokfi est disponible.', reload: 'Recharger' },
   // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
-  checkout: { title: 'Paiement sécurisé', secure: 'Paiement sécurisé avec Stripe · Nokfi ne voit jamais votre carte', close: 'Fermer le paiement', loading: 'Chargement du formulaire de paiement…', loadError: 'Le paiement n’a pas pu être chargé. Réessayez dans quelques minutes.', redirecting: 'Nous vous emmenons vers la page de paiement de Stripe…' },
+  checkout: { title: 'Paiement sécurisé', secure: 'Paiement sécurisé avec Stripe · Nokfi ne voit jamais votre carte', close: 'Fermer le paiement', loading: 'Chargement du formulaire de paiement…', loadError: 'Le paiement n’a pas pu être chargé. Réessayez dans quelques minutes.', retryNow: 'Le formulaire de paiement ne s’est pas chargé. Appuyez sur « Réessayer » pour réessayer maintenant ou payer sur la page de Stripe.', redirecting: 'Nous vous emmenons vers la page de paiement de Stripe…' },
   // S18b: página de pago del alta (/pago/:plan).
-  pay: { back: 'Retour aux offres', change: 'Modifier' },
+  pay: { back: 'Retour aux offres', change: 'Modifier', keyByEmail: 'Nous vous enverrons votre clé de licence à l’adresse e-mail que vous indiquerez dans le formulaire.' },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Outils gratuits', resourcesHeading: 'Ressources', guidesHeading: 'Guides pour indépendants et PME', tool_autonomo: 'Calculateur de cotisation des indépendants (Espagne)', tool_iva: 'Calculateur de TVA (Espagne)', tool_irpf: 'Calculateur de retenue IRPF', tool_empleado: 'Calculateur du coût d’un salarié', tool_hora: 'Calculateur de tarif horaire', tool_calendario: 'Calendrier fiscal (Espagne)', tool_nif: 'Validateur de NIF, NIE et CIF' }
 };

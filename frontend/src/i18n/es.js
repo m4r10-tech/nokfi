@@ -820,7 +820,8 @@ export default {
   legal: {
     privacy: 'Política de privacidad', terms: 'Términos de uso', dpa: 'Encargo de tratamiento',
     englishOnly: 'Este texto legal está disponible en español (versión que prevalece) y en inglés. Se muestra la versión en inglés.',
-    accept: 'Al continuar aceptas los {terms} y el {dpa}, y confirmas que has leído la {privacy}.'
+    accept: 'Al continuar aceptas los {terms} y el {dpa}, y confirmas que has leído la {privacy}.',
+    acceptSubscribe: 'Al suscribirte aceptas los {terms} y el {dpa}, y confirmas que has leído la {privacy}.'
   },
   share: {
     title: 'Compartir con tu gestoría',
@@ -1381,9 +1382,9 @@ export default {
   crash: { title: 'Algo ha fallado', desc: 'Hemos registrado el error para arreglarlo. Recarga la página para seguir.', reload: 'Recargar' },
   update: { available: 'Hay una versión nueva de Nokfi.', reload: 'Recargar' },
   // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
-  checkout: { title: 'Pago seguro', secure: 'Pago seguro con Stripe · Nokfi nunca ve tu tarjeta', close: 'Cerrar el pago', loading: 'Cargando el formulario de pago…', loadError: 'No se ha podido cargar el pago. Inténtalo de nuevo en unos minutos.', redirecting: 'Te llevamos a la página de pago de Stripe…' },
+  checkout: { title: 'Pago seguro', secure: 'Pago seguro con Stripe · Nokfi nunca ve tu tarjeta', close: 'Cerrar el pago', loading: 'Cargando el formulario de pago…', loadError: 'No se ha podido cargar el pago. Inténtalo de nuevo en unos minutos.', retryNow: 'El formulario de pago no ha cargado. Pulsa «Reintentar» para intentarlo ahora o pagar en la página de Stripe.', redirecting: 'Te llevamos a la página de pago de Stripe…' },
   // S18b: página de pago del alta (/pago/:plan).
-  pay: { back: 'Volver a los planes', change: 'Cambiar' },
+  pay: { back: 'Volver a los planes', change: 'Cambiar', keyByEmail: 'Te enviaremos tu clave de licencia al email que pongas en el formulario.' },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Herramientas gratis', resourcesHeading: 'Recursos', guidesHeading: 'Guías para autónomos y pymes', tool_autonomo: 'Calculadora de cuota de autónomos', tool_iva: 'Calculadora de IVA', tool_irpf: 'Calculadora de retención de IRPF', tool_empleado: 'Calculadora del coste de un empleado', tool_hora: 'Calculadora de precio por hora', tool_calendario: 'Calendario fiscal', tool_nif: 'Validador de NIF, NIE y CIF' }
 };
