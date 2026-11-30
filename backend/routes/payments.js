@@ -110,11 +110,12 @@ router.get('/config', (req, res) => {
    create-checkout no está detrás de requireLicense (es pre-pago, solo email+plan)
    y solo cae bajo el limiter general (200/15min) → un abuso podría crear muchas
    Checkout Sessions de Stripe (coste/ruido). Este limiter más estricto por IP
-   (10 por minuto) cubre ese hueco sin tocar el resto de pagos.
+   (6 por minuto; S18d: antes 10) cubre ese hueco sin tocar el resto de pagos. Lo
+   comparte resume-checkout (mismo contador). Los packs tienen el suyo (10/min).
 ────────────────────────────────────────────────────────── */
 const checkoutLimiter = rateLimit({
   windowMs: 60 * 1000,
-  max: 10,
+  max: 6,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'rate_limited', message: 'Demasiados intentos de pago. Espera un momento.' }

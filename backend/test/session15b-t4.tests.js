@@ -11,6 +11,10 @@
 const http = require('http');
 
 module.exports = async function session15bT4Tests({ post, put, get, call, check, getDB }) {
+  // S18d: el límite de create-/resume-checkout es de 6/min por IP; cada llamada de estos tests
+  // va con su propia IP (trust proxy 1) para no depender del contador compartido de 127.0.0.1.
+  let ckIp = 0;
+  const postCk = (path, body, auth) => call('POST', path, { body, auth, headers: { 'X-Forwarded-For': `10.154.0.${++ckIp}` } });
   const db = require('../db/database');
   const { createLicense, createSession, getLicenseById } = db;
   const baseUrl = `http://localhost:${process.env.PORT}`;
@@ -72,7 +76,7 @@ module.exports = async function session15bT4Tests({ post, put, get, call, check,
   try {
     // ═══ T2 — suscripciones solo con tarjeta; packs con métodos dinámicos ═══
     calls = [];
-    await post('/api/payments/stripe/create-checkout', { email: 't4-buy@nokfi.local', plan: 'pro', locale: 'es' });
+    await postCk('/api/payments/stripe/create-checkout', { email: 't4-buy@nokfi.local', plan: 'pro', locale: 'es' });
     const sub = lastCheckout();
     check('T4 T2: el Checkout de una suscripción solo admite tarjeta (payment_method_types=card)', () =>
       sub && sub.params.mode === 'subscription' && sub.params['payment_method_types[0]'] === 'card' && !sub.params['payment_method_types[1]']);
@@ -81,7 +85,7 @@ module.exports = async function session15bT4Tests({ post, put, get, call, check,
     getDB().prepare("UPDATE licenses SET status = 'suspended', blocked_reason = 'payment_failed' WHERE id = ?").run(BL.id);
     const blk = await post('/api/auth/login', { email: BL.email, license_key: BL.key, password: 'T4BlockPass!x' });
     calls = [];
-    await post('/api/payments/stripe/resume-checkout', { plan: 'max' }, blk.data.resume_token);
+    await postCk('/api/payments/stripe/resume-checkout', { plan: 'max' }, blk.data.resume_token);
     const res = lastCheckout();
     check('T4 T2: el Checkout para reanudar una cuenta bloqueada también es solo con tarjeta', () =>
       res && res.params.mode === 'subscription' && res.params['payment_method_types[0]'] === 'card');
@@ -109,7 +113,7 @@ module.exports = async function session15bT4Tests({ post, put, get, call, check,
       && !!getLicenseById(NB.id).password_hash);
     const dash = await get('/api/dashboard', act.data.resume_token);
     calls = [];
-    const rc = await post('/api/payments/stripe/resume-checkout', { plan: 'mini' }, act.data.resume_token);
+    const rc = await postCk('/api/payments/stripe/resume-checkout', { plan: 'mini' }, act.data.resume_token);
     check('T4 alta bloqueada: ese token no abre la app pero sí sirve para pagar un plan', () =>
       dash.status === 403 && rc.status === 200 && lastCheckout()?.params['metadata[resume_license_id]'] === String(NB.id));
     const lg2 = await post('/api/auth/login', { email: NB.email, license_key: NB.key, password: 'T4NuevaPass!x' });

@@ -43,7 +43,7 @@ function call(method, path, opts = {}) {
     const body = opts.body !== undefined && opts.body !== null
       ? JSON.stringify(opts.body)
       : undefined;
-    const headers = { 'Content-Type': 'application/json' };
+    const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
     // Node no usa chunked en DELETE: sin Content-Length el cuerpo se perdería.
     if (body) headers['Content-Length'] = Buffer.byteLength(body);
     if (opts.auth) {

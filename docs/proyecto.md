@@ -29,7 +29,7 @@
   facturación), en castellano (raíz) e inglés (`/en/…`), prerenderizadas en el
   build y con `sitemap.xml` y `llms.txt`. Ver §24.
 - **Idiomas de la app**: es, en, fr, it, de, pl.
-- **Tests**: `cd backend && node test/e2e.test.js` → **839**. Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **840**. Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo).
 
@@ -183,7 +183,7 @@ nokfi/
 │   ├── services/       # ai/, invoicing/ (PDF, XML), verifactu/, einvoice, taxTools,
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance
-│   └── test/           # e2e.test.js + session*.tests.js (839)
+│   └── test/           # e2e.test.js + session*.tests.js (840)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -284,7 +284,7 @@ Cloudflare aporta anti-DDoS + WAF (ver `deploy.md`).
   secreto real (la clave es semi-pública, va en el email de bienvenida). Requiere
   `maxmem` a scryptSync (Node v24/OpenSSL 3 usa >64MB; 256MB de tope). Los hashes
   viejos (N=2^14) siguen verificando — `verifyPassword` lee N/r/p del propio hash.
-- **Rate-limiter dedicado a `create-checkout`** (10/min por IP): defensa en
+- **Rate-limiter dedicado a `create-checkout`** (6/min por IP, compartido con `resume-checkout`; S18d, antes 10): defensa en
   profundidad sobre el limiter general, evita abusar creando Checkout Sessions de
   Stripe (coste/ruido) en un endpoint pre-pago sin `requireLicense`.
 
@@ -457,7 +457,7 @@ y validado con el suite completo; falta commit/deploy (decisión del usuario).
      limit exceeded". Usar 256MB de tope (`Math.max(256MB, 128*r*N)` en verify).
    - Hashes viejos siguen verificando (leen N/r/p del propio hash).
 3. **`backend/routes/payments.js` — rate-limiter dedicado a `create-checkout`.**
-   - `checkoutLimiter`: 10 req/min por IP, aplicado al POST de `create-checkout`
+   - `checkoutLimiter`: 6 req/min por IP (S18d; antes 10), aplicado al POST de `create-checkout` y de `resume-checkout`
      (endpoint pre-pago sin `requireLicense`, abusable para crear Checkout
      Sessions de Stripe). Mensaje `rate_limited` en español, consistente con la API.
 

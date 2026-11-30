@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.3.0** y nodo **n8n 0.4.0**. e2e: **839**.
+> **v1**, servidor **MCP 1.3.0** y nodo **n8n 0.4.0**. e2e: **840**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido de la
 > sesión 4 a la 12. El detalle de la API pública está en
@@ -397,7 +397,7 @@ metadatos como siempre. Todo lo demás (plan, trial, solo tarjeta, `locale`, lí
 | 500 | `{ error: "stripe_price_not_configured" }` | Falta `STRIPE_PRICE_<PLAN>` (**Deuda B** — price_id no configurado) |
 | 502 | `{ error: "stripe_error" }` | Stripe devolvió error |
 | 500 | `{ error: "internal_error" }` | Excepción |
-| 429 | `{ error: "rate_limited" }` | **Rate-limit propio** (10 req/min por IP) — defensa en profundidad sobre el limiter general (**auditoría 2026-09**) |
+| 429 | `{ error: "rate_limited" }` | **Rate-limit propio** (6 req/min por IP desde S18d, antes 10; el mismo contador que `resume-checkout`) — defensa en profundidad sobre el limiter general (**auditoría 2026-09**) |
 
 El plan **mini** lleva `subscription_data[trial_period_days]=14` (tarjeta
 obligatoria, no cobra al instante; cobra el día 14). pro/max sin trial. Una

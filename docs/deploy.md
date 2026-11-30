@@ -286,7 +286,7 @@ Aplicados y verificados (**107/107 e2e PASS**), detalle en `proyecto.md` ยง7 y ย
   `maxmem` a `scryptSync` (Node v24/OpenSSL 3 necesita >64MB; tope 256MB). Hashes
   viejos siguen verificando. Latencia por hash ~0.3-0.6s (aceptable en auth de
   bajo volumen).
-- **Rate-limiter dedicado a `create-checkout`** (`payments.js`): 10 req/min por IP.
+- **Rate-limiter dedicado a `create-checkout`** (`payments.js`): 6 req/min por IP (S18d; antes 10), compartido con `resume-checkout`.
 
 ## 7. Deudas abiertas (al 2026-08-16)
 
