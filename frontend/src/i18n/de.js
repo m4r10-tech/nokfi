@@ -817,7 +817,8 @@ export default {
   legal: {
     privacy: 'Datenschutzerklärung', terms: 'Nutzungsbedingungen', dpa: 'Auftragsverarbeitungsvertrag',
     englishOnly: 'Dieser Rechtstext ist auf Spanisch (maßgebliche Fassung) und Englisch verfügbar. Es wird die englische Fassung angezeigt.',
-    accept: 'Mit dem Fortfahren akzeptierst du die {terms} und den {dpa} und bestätigst, die {privacy} gelesen zu haben.'
+    accept: 'Mit dem Fortfahren akzeptierst du die {terms} und den {dpa} und bestätigst, die {privacy} gelesen zu haben.',
+    acceptSubscribe: 'Mit dem Abschluss des Abos akzeptierst du die {terms} und den {dpa} und bestätigst, die {privacy} gelesen zu haben.'
   },
   share: {
     title: 'Mit deinem Steuerberater teilen',

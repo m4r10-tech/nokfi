@@ -817,7 +817,8 @@ export default {
   legal: {
     privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation', dpa: 'Accord de sous-traitance',
     englishOnly: 'Ce texte juridique est disponible en espagnol (version qui fait foi) et en anglais. La version anglaise est affichée.',
-    accept: 'En continuant, vous acceptez les {terms} et l’{dpa}, et confirmez avoir lu la {privacy}.'
+    accept: 'En continuant, vous acceptez les {terms} et l’{dpa}, et confirmez avoir lu la {privacy}.',
+    acceptSubscribe: 'En vous abonnant, vous acceptez les {terms} et l’{dpa}, et confirmez avoir lu la {privacy}.'
   },
   share: {
     title: 'Partager avec votre comptable',

@@ -817,7 +817,8 @@ export default {
   legal: {
     privacy: 'Informativa sulla privacy', terms: 'Termini di utilizzo', dpa: 'Accordo sul trattamento dei dati',
     englishOnly: 'Questo testo legale è disponibile in spagnolo (versione prevalente) e in inglese. Viene mostrata la versione inglese.',
-    accept: 'Continuando accetti i {terms} e l’{dpa} e confermi di aver letto l’{privacy}.'
+    accept: 'Continuando accetti i {terms} e l’{dpa} e confermi di aver letto l’{privacy}.',
+    acceptSubscribe: 'Abbonandoti accetti i {terms} e l’{dpa} e confermi di aver letto l’{privacy}.'
   },
   share: {
     title: 'Condividi con il commercialista',

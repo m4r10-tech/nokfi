@@ -820,7 +820,8 @@ export default {
   legal: {
     privacy: 'Política de privacidad', terms: 'Términos de uso', dpa: 'Encargo de tratamiento',
     englishOnly: 'Este texto legal está disponible en español (versión que prevalece) y en inglés. Se muestra la versión en inglés.',
-    accept: 'Al continuar aceptas los {terms} y el {dpa}, y confirmas que has leído la {privacy}.'
+    accept: 'Al continuar aceptas los {terms} y el {dpa}, y confirmas que has leído la {privacy}.',
+    acceptSubscribe: 'Al suscribirte aceptas los {terms} y el {dpa}, y confirmas que has leído la {privacy}.'
   },
   share: {
     title: 'Compartir con tu gestoría',

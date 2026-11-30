@@ -817,7 +817,8 @@ export default {
   legal: {
     privacy: 'Privacy policy', terms: 'Terms of use', dpa: 'Data processing agreement',
     englishOnly: 'This legal text is available in Spanish (prevailing version) and English. The English version is shown.',
-    accept: 'By continuing you accept the {terms} and the {dpa}, and confirm you have read the {privacy}.'
+    accept: 'By continuing you accept the {terms} and the {dpa}, and confirm you have read the {privacy}.',
+    acceptSubscribe: 'By subscribing you accept the {terms} and the {dpa}, and confirm you have read the {privacy}.'
   },
   share: {
     title: 'Share with your accountant',

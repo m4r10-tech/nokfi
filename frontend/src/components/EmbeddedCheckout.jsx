@@ -4,6 +4,7 @@ import { Loader2, Lock, X, AlertTriangle } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useEmbeddedCheckout } from '../hooks/useEmbeddedCheckout';
+import Skeleton from './Skeleton';
 
 /**
  * S18 — Pago integrado: panel de Nokfi con el Embedded Checkout de Stripe dentro.
@@ -110,15 +111,39 @@ function CheckoutStatus({ phase, onClose, onRetry }) {
 
 /**
  * S18b — El mismo checkout, incrustado en la página (sin panel ni foco atrapado): lo usa
- * /pago/:plan. Empieza al montarse y se destruye al desmontarse (p. ej. «Cambiar» el email).
+ * /pago/:plan. Empieza al montarse y se destruye al desmontarse.
+ * S18d: /pago lo monta nada más entrar; mientras carga se ve el esqueleto del formulario
+ * (luego el iframe de Stripe trae su propio esqueleto hasta que está listo).
  * `onRetry`: botón «Reintentar» si no se ha podido cargar (la página lo vuelve a montar).
+ * `replace` y `autoRedirect`: ver hooks/useEmbeddedCheckout.js.
  */
-export function InlineCheckout({ createSession, onError, onStarted, onRetry }) {
-  const { phase, mountRef } = useEmbeddedCheckout({ createSession, onError, onStarted });
+export function InlineCheckout({ createSession, onError, onStarted, onRetry, replace, autoRedirect }) {
+  const { phase, mountRef } = useEmbeddedCheckout({ createSession, onError, onStarted, replace, autoRedirect });
   return (
     <div data-testid="inline-checkout">
-      <CheckoutStatus phase={phase} onRetry={onRetry} />
+      {phase === 'loading' ? <CheckoutSkeleton /> : <CheckoutStatus phase={phase} onRetry={onRetry} />}
+      {/* Mismo radio que .card (14 px): el formulario blanco de Stripe encaja con las tarjetas de Nokfi. */}
       <div ref={mountRef} data-testid="embedded-checkout-mount" className="rounded-[14px] overflow-hidden" />
+    </div>
+  );
+}
+
+/** S18d — Esqueleto con la forma del formulario de Stripe (email, tarjeta, botón) mientras carga.
+ *  /pago lo usa también mientras llega el catálogo de planes, para que esté desde el primer instante. */
+export function CheckoutSkeleton() {
+  const { t } = useLang();
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" data-testid="checkout-skeleton"
+      className="card p-5 sm:p-6 flex flex-col gap-3" style={{ borderColor: 'var(--border-strong)' }}>
+      <Skeleton className="h-3.5 w-24" />
+      <Skeleton className="h-11 w-full" />
+      <Skeleton className="h-3.5 w-32 mt-3" />
+      <Skeleton className="h-24 w-full" />
+      <Skeleton className="h-11 w-full" />
+      <Skeleton className="h-11 w-full mt-3" />
+      <p className="text-xs text-center flex items-center justify-center gap-1.5 mt-1" style={{ color: 'var(--text-muted)' }}>
+        <Loader2 size={13} className="animate-spin shrink-0" style={{ color: 'var(--accent)' }} aria-hidden="true" /> {t('checkout.loading')}
+      </p>
     </div>
   );
 }

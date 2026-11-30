@@ -55,18 +55,22 @@ VITE_API_URL=/api npm run build && node test/s18-packs.e2e.cjs
 ```
 
 ```bash
-npm run build && node test/s18-checkout.e2e.cjs   # pago integrado: alta en la página /pago (C1-C4: montaje, «Cambiar»,
-                                 # respaldo a checkout_url si Stripe.js no carga, errores sin respaldo, sin clave) y el panel de
+npm run build && node test/s18-checkout.e2e.cjs   # pago integrado: alta en la página /pago (C1-C4: montaje al entrar sin
+                                 # email, se destruye al salir, respaldo a checkout_url si Stripe.js no carga, errores sin
+                                 # respaldo, sin clave) y el panel de
                                  # cuenta bloqueada (C5, 390 px) y packs (C6, 1280 px): foco dentro, Tab atrapado, fondo sin
                                  # scroll, aria-modal y título, Escape y «Cerrar el pago» lo destruyen = «cancelado»
                                  # (Playwright; /api y js.stripe.com simulados con page.route, sin backend ni Stripe; puerto
                                  # libre al azar; SHOTS=<carpeta>)
 npm run build && node test/s18b-pago.e2e.cjs      # página de pago /pago/<plan>: «Elegir plan» y /pricing?plan= llevan ahí,
-                                 # ?cancelled=true, logo y precio, Mini con 14 días, email inválido, checkout montado en la
-                                 # página (sin diálogo), «Cambiar» lo destruye, respaldo, error 400, plan inválido → /pricing,
-                                 # idioma de la página de origen (/en/pricing → /en/pago, locale=en), foco tras continuar y
-                                 # tras un error, cambio de idioma con el pago montado, «Reintentar», <h1> sin catálogo,
-                                 # 390 px en es/de/pl claro y oscuro (mismo montaje que s18-checkout; SHOTS=<carpeta>)
+                                 # ?cancelled=true (sin volver sola a Stripe si falta Stripe.js), logo y precio, Mini con 14
+                                 # días, sin campo de email propio, la sesión se pide AL CARGAR sin interacción y sin email
+                                 # (S18d), esqueleto desde el primer instante (quieto con prefers-reduced-motion), checkout
+                                 # en la página (sin diálogo), respaldo con location.replace, errores del backend con
+                                 # «Reintentar», plan inválido → /pricing, idioma de la página de origen (/en/pricing →
+                                 # /en/pago, locale=en), foco en el título y tras un error, cambio de idioma con el pago
+                                 # montado, <h1> sin catálogo, dos columnas en escritorio y 390 px en es/de/pl claro y
+                                 # oscuro (mismo montaje que s18-checkout; SHOTS=<carpeta>)
 ```
 
 Los tests con Playwright usan `playwright-core` y el Chromium de `~/.cache/ms-playwright` (no son
@@ -98,7 +102,10 @@ reanudar una cuenta bloqueada) se hacen dentro de Nokfi con el Embedded Checkout
 tiene su propia página, `/pago/<plan>` y `/en/pago/<plan>` (S18b, `pages/Pago.jsx`, no prerenderizada
 y con `noindex`; el idioma va en la URL como en `/pricing` y `/en/pricing`, vía `LANG_ROUTES` de
 `seo/routes.js`): «Elegir plan» de `/pricing` y de la landing llevan ahí y `/pricing?plan=<id>` redirige; el formulario de Stripe se
-monta en la página, debajo del email (`<InlineCheckout>`). Los packs y la cuenta bloqueada lo abren
+monta en la página nada más entrar (`<InlineCheckout>`, S18d), con un esqueleto mientras carga; no hay campo de
+email propio: la sesión se crea sin email y lo pide el formulario de Stripe. Si hace falta el respaldo, en `/pago`
+se usa `location.replace` y, al volver de Stripe con `?cancelled=true`, no se sale sola otra vez (queda
+«Reintentar»). Los packs y la cuenta bloqueada lo abren
 en un panel (`components/EmbeddedCheckout.jsx`). La carga, el montaje y el respaldo son el mismo
 código para los dos: `hooks/useEmbeddedCheckout.js`. Dependencia: `@stripe/stripe-js` **8.11.0** fijada (MIT; la
 última de la serie `clover` de Stripe.js, que aún tiene `initEmbeddedCheckout`: la 9.x y la 10.x lo

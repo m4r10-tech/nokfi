@@ -14,6 +14,11 @@ const STRIPE_TIMEOUT_MS = 12000;
  *   createSession(embedded) → paymentsApi.xxx(…, embedded) → { ok, status, data }
  *   onError(res)   → error del backend (400/401/403/429/5xx/red): la página lo pinta como siempre
  *   onStarted(mode) → 'embedded' (formulario montado) o 'redirect' (sale a Stripe)
+ *   replace         → el respaldo usa location.replace (la página no queda en el historial:
+ *                     /pago, S18d, que carga al entrar; «atrás» desde Stripe no vuelve a ella)
+ *   autoRedirect    → false: si hace falta el respaldo NO se sale a Stripe sola, se queda en
+ *                     'error' con «Reintentar» (/pago al volver con ?cancelled=true: sin esto
+ *                     volvería a mandar a Stripe en bucle)
  *
  * Empieza al montarse el componente que lo usa y termina al desmontarse (destroy()):
  * solo puede haber un checkout incrustado vivo.
@@ -25,11 +30,11 @@ const STRIPE_TIMEOUT_MS = 12000;
  * «te llevamos a la página de pago de Stripe»). Los errores de negocio del backend NO
  * disparan el respaldo: van a onError. Tras pagar, Stripe lleva la pestaña al return_url.
  */
-export function useEmbeddedCheckout({ createSession, onError, onStarted }) {
+export function useEmbeddedCheckout({ createSession, onError, onStarted, replace = false, autoRedirect = true }) {
   const mountRef = useRef(null);
   const [phase, setPhase] = useState('loading'); // loading | ready | redirecting | error
   const cb = useRef({});
-  cb.current = { createSession, onError, onStarted };
+  cb.current = { createSession, onError, onStarted, replace, autoRedirect };
 
   useEffect(() => {
     let alive = true;
@@ -38,13 +43,14 @@ export function useEmbeddedCheckout({ createSession, onError, onStarted }) {
     const redirect = (url) => {
       setPhase('redirecting');
       cb.current.onStarted?.('redirect');
-      window.location.href = url;
+      if (cb.current.replace) window.location.replace(url); else window.location.href = url;
     };
     // Respaldo: la redirección de siempre a la página de Stripe.
     const fallback = async (reason) => {
       if (!alive) return;
       // El motivo queda en la consola: sin él no hay forma de saber por qué un navegador acabó en la página de Stripe.
       console.warn('[Nokfi] Pago integrado no disponible, se usa la página de pago de Stripe. Motivo:', reason);
+      if (cb.current.autoRedirect === false) { setPhase('error'); return; }
       setPhase('redirecting');
       const res = await cb.current.createSession(false);
       if (!alive) return;

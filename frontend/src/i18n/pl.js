@@ -820,7 +820,8 @@ export default {
   legal: {
     privacy: 'Polityka prywatności', terms: 'Warunki korzystania', dpa: 'Umowa powierzenia przetwarzania danych',
     englishOnly: 'Ten tekst prawny jest dostępny po hiszpańsku (wersja rozstrzygająca) i po angielsku. Wyświetlana jest wersja angielska.',
-    accept: 'Kontynuując, akceptujesz {terms} i {dpa} oraz potwierdzasz, że zapoznałeś się z {privacy}.'
+    accept: 'Kontynuując, akceptujesz {terms} i {dpa} oraz potwierdzasz, że zapoznałeś się z {privacy}.',
+    acceptSubscribe: 'Subskrybując, akceptujesz {terms} i {dpa} oraz potwierdzasz, że zapoznałeś się z {privacy}.'
   },
   share: {
     title: 'Udostępnij księgowemu',

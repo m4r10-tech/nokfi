@@ -366,6 +366,8 @@ html { scroll-padding-top: 80px; }
 }
 .skip-link:focus { transform: none; }
 main[tabindex="-1"]:focus { outline: none; }
+/* S18d: destinos de foco por código en /pago (título, bloque del pago): sin anillo, no son controles. */
+.focus-target[tabindex="-1"]:focus { outline: none; }
 
 /* S15b (A6): el icono del botón de tema de la cabecera pública sale por CSS (el HTML
    prerenderizado es oscuro y así no cambia nada al hidratar con el tema claro). */

@@ -41,8 +41,8 @@ Stripe).
 **Suscripción mensual** vía Stripe (sin permanencia; cambiar de plan cobra hoy el
 plan nuevo completo y empieza un mes nuevo; cancelar dura hasta fin de periodo).
 Se paga dentro de Nokfi: al elegir plan se abre su página de pago (`/pago/<plan>`, `/en/pago/<plan>` en inglés), con el
-email y debajo el formulario de Stripe incrustado (Embedded Checkout); la tarjeta la guarda
-Stripe y Nokfi nunca la ve:
+formulario de Stripe incrustado (Embedded Checkout), que empieza a cargar nada más entrar y pide
+él mismo el email; la tarjeta la guarda Stripe y Nokfi nunca la ve:
 
 | Plan | Precio/mes | Créditos IA/día | Extra |
 |------|-----------|-----------------|-------|
@@ -77,7 +77,7 @@ Stripe y Nokfi nunca la ve:
 
 ```
 nokfi/
-├── backend/            # API — Express + SQLite; test/ (e2e 817/817)
+├── backend/            # API — Express + SQLite; test/ (e2e 839/839)
 ├── frontend/           # PWA — React + Vite + Tailwind (build same-origin /api)
 ├── integrations/n8n/   # nodo de n8n (publicado en npm)
 ├── deploy/             # nginx-nokfi.conf + nginx-cloudflare-realip.conf
@@ -103,7 +103,7 @@ cp .env.example .env   # ADMIN_SECRET (≥32), claves de IA, Stripe, Resend, PLA
 npm install --omit=optional
 npm run dev            # → http://localhost:3001
 ```
-Tests: `cd backend && node test/e2e.test.js` (**817/817**, sin red: la IA se simula).
+Tests: `cd backend && node test/e2e.test.js` (**839/839**, sin red: la IA se simula).
 
 ### Frontend
 ```bash
@@ -121,7 +121,7 @@ npm run dev            # → http://localhost:5173
 - ✅ En producción con pagos reales, emails y copia diaria de la base de datos
 - ✅ Sesiones 6-10 completadas: libro, impuestos, cobros, previsión, diagnóstico,
   asistente con datos, API v1 + webhooks + MCP + nodo n8n, pulido de la interfaz
-- ✅ e2e **817/817**
+- ✅ e2e **839/839**
 - 🔜 Factura electrónica B2B y VERI\*FACTU (app y API), posicionamiento, y
   apps para Play Store y App Store
 
