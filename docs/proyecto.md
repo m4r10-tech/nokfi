@@ -29,7 +29,7 @@
   facturación), en castellano (raíz) e inglés (`/en/…`), prerenderizadas en el
   build y con `sitemap.xml` y `llms.txt`. Ver §24.
 - **Idiomas de la app**: es, en, fr, it, de, pl.
-- **Tests**: `cd backend && node test/e2e.test.js` → **826**. Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **827**. Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`).
 
@@ -180,7 +180,7 @@ nokfi/
 │   ├── services/       # ai/, invoicing/ (PDF, XML), verifactu/, einvoice, taxTools,
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance
-│   └── test/           # e2e.test.js + session*.tests.js (826)
+│   └── test/           # e2e.test.js + session*.tests.js (827)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/

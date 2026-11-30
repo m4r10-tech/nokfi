@@ -77,6 +77,7 @@ const { creditBalance, listPurchases } = require('../db/credits');
 const STRIPE_API_VERSION = require('../config/stripe-version');
 const { fetchWithTimeout } = require('../utils/http');
 
+const { bodyStr } = require('../utils/sanitize');
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /* ──────────────────────────────────────────────────────────
@@ -292,7 +293,7 @@ router.get('/stripe/reveal', (req, res) => {
    `checkout.session.completed` (modo subscription).
 ────────────────────────────────────────────────────────── */
 router.post('/stripe/create-checkout', checkoutLimiter, async (req, res) => {
-  const email = (req.body?.email || '').trim().toLowerCase();
+  const email = bodyStr(req.body?.email).trim().toLowerCase();
 
   if (!email || !EMAIL_REGEX.test(email)) {
     return res.status(400).json({ error: 'invalid_email' });

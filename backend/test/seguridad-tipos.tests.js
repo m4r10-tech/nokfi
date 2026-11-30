@@ -5,7 +5,6 @@
  * lanzaba un TypeError. En las rutas async de Express 4 ese error no llega al manejador de
  * errores y Node cerraba el proceso: una sola petición anónima a request-password-reset
  * tumbaba el backend. Ahora esos campos pasan por `bodyStr()` y la validación responde 4xx.
- * (create-checkout lo cubre session18d.tests.js.)
  */
 
 'use strict';
@@ -42,7 +41,8 @@ module.exports = async function seguridadTiposTests({ get, check }) {
     ['POST', '/api/auth/verify-recovery-otp'],
     ['POST', '/api/auth/confirm-recovery'],
     ['POST', '/api/admin/licenses', process.env.ADMIN_SECRET],
-    ['PUT', '/api/admin/licenses/1', process.env.ADMIN_SECRET]
+    ['PUT', '/api/admin/licenses/1', process.env.ADMIN_SECRET],
+    ['POST', '/api/payments/stripe/create-checkout']
   ];
 
   for (const [method, path, auth] of routes) {
