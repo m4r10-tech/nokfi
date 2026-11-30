@@ -389,7 +389,7 @@ metadatos como siempre. Todo lo demás (plan, trial, solo tarjeta, `locale`, lí
 
 | Status | Body | Cuándo |
 |--------|------|--------|
-| 200 | `{ checkout_url: "https://checkout.stripe.com/..." }` | El frontend hace `window.location.href` |
+| 200 | `{ checkout_url: "https://checkout.stripe.com/..." }` | El frontend va a esa URL (en `/pago`, con `location.replace`, para que «atrás» desde Stripe no vuelva a `/pago`; en los packs y la cuenta bloqueada, con `window.location.href`) |
 | 200 | `{ client_secret }` | Con `embedded: true` (pago integrado, S18) |
 | 400 | `{ error: "invalid_email" }` | Se envió un `email` no válido (sin `email` no es un error) |
 | 400 | `{ error: "invalid_plan" }` | `plan` no está en `VALID_PLANS` (**Deuda I** — antes se coaccionaba a mini; ahora 400 ANTES de tocar Stripe) |

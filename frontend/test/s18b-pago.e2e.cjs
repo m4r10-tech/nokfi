@@ -25,6 +25,7 @@
  *   B16 fase de error: «Reintentar» vuelve a montar
  *   B17 si el catálogo no carga, la página sigue teniendo <h1> y no pide sesión
  *   B19 el contenedor del formulario de Stripe tiene el radio de .card (14 px) y recorta el iframe
+ *   B21 API de planes caída con el plan ya conocido (HTML de /pricing): el pago sigue apareciendo
  *   B18 los planes de la landing (/home y /en) llevan directos a /pago/<plan> y /en/pago/<plan>, sin pasar por /pricing
  * Uso: npm run build && node test/s18b-pago.e2e.cjs   (DEBUG=1 enseña la consola; SHOTS=<carpeta> guarda capturas)
  */
@@ -184,8 +185,11 @@ async function main() {
       const log = await setup(page, { pk: 'pk_test_fake', stripe: 'abort',
         session: (b) => (b.embedded ? [200, { client_secret: 'cs_test_x' }] : [200, { checkout_url: CHECKOUT_URL }]) });
       await page.goto(url('/pricing?plan=pro&cancelled=true'), { waitUntil: 'networkidle' });
-      await page.getByText('No se ha podido cargar el pago').waitFor({ timeout: 8000 });
+      await page.getByText('El formulario de pago no ha cargado').waitFor({ timeout: 8000 });
       await page.waitForTimeout(500);
+      const txt3b = await page.locator('[data-testid="inline-checkout"]').innerText();
+      check(/Pulsa «Reintentar» para intentarlo ahora/.test(txt3b) && !/unos minutos/.test(txt3b),
+        'B3b el texto invita a reintentar ya (no «inténtalo en unos minutos»)', txt3b);
       check(log.checkoutHits === 0 && path_(page) === '/pago/pro' && log.sessions.every(x => x.embedded === true),
         'B3b al volver con cancelled y sin Stripe.js se queda en /pago con el error (sin redirección automática)', { hits: log.checkoutHits, s: log.sessions, u: page.url() });
       await page.getByRole('button', { name: 'Reintentar' }).click();
@@ -257,11 +261,13 @@ async function main() {
       await page.locator('[data-testid="checkout-skeleton"]').first().waitFor({ state: 'visible', timeout: 3000 });
       const early = await page.locator('main h1').count() === 1 && await page.locator('#pay-title').count() === 0 && await page.locator('[data-testid="checkout-skeleton"]').isVisible();
       check(early, 'B20 mientras llega el catálogo ya se ve el <h1> y el esqueleto del pago');
+      check(await page.locator('[data-testid="pay-checkout"] [role="status"]').count() === 0, 'B20 el esqueleto previo (catálogo cargando) no se anuncia: un solo «Cargando…» para el lector');
       await page.waitForFunction(() => !!document.querySelector('#pay-title'), null, { timeout: 5000 });
       await page.waitForTimeout(300);
       const during = await page.locator('[data-testid="inline-checkout"] [data-testid="checkout-skeleton"]').isVisible().catch(() => false);
       const busy = await page.locator('[data-testid="inline-checkout"] [role="status"][aria-busy="true"]').innerText().catch(() => '');
       check(during && /Cargando el formulario de pago/.test(busy), 'B20 mientras se crea la sesión: esqueleto con «Cargando el formulario de pago…» (role=status)', busy);
+      check(await page.locator('[data-testid="pay-checkout"] [role="status"]').count() === 1, 'B20 un solo role=status en el bloque del pago');
       await page.waitForFunction(() => window.__mounted === 'cs_test_slow', null, { timeout: 8000 });
       check(await page.locator('[data-testid="checkout-skeleton"]').count() === 0, 'B20 montado el formulario, el esqueleto desaparece');
       check(tReq > 0 && tReq < 4000 && log.sessions.length === 1 && !('email' in log.sessions[0]), `B20 la sesión se pide nada más llegar el catálogo (a los ${tReq} ms), sin email`, { tReq, s: log.sessions });
@@ -444,6 +450,20 @@ async function main() {
       check(await page.locator('main h1').count() === 1 && norm(await page.locator('main h1').innerText()) === 'Pago seguro', 'B17 sin catálogo hay un <h1> («Pago seguro»)');
       check(path_(page) === '/pago/pro', 'B17 se queda en la página con el aviso');
       check(log17.sessions.length === 0 && log17.config === 0, 'B17 sin catálogo no se pide ninguna sesión de pago', log17);
+      await page.context().close();
+    }
+
+    // B21 — la API de planes falla pero el plan ya se conoce (catálogo del HTML prerenderizado de /pricing):
+    // la sección de pago se muestra y el formulario se monta (antes desaparecía sin aviso).
+    {
+      const page = await newPage(browser);
+      const log = await setup(page, { pk: 'pk_test_fake', stripe: 'ok', session: OK_SESSION, plansFail: true });
+      await page.goto(url('/pricing'), { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: 'Elegir plan' }).nth(1).click();
+      await page.waitForURL(/\/pago\/pro$/, { timeout: 5000 });
+      const ok = await page.waitForFunction(() => window.__mounted, null, { timeout: 8000 }).then(() => true).catch(() => false);
+      check(norm(await page.locator('main h1').innerText()) === 'Nokfi Pro · 20 €/mes', 'B21 con la API de planes caída, el plan sale del catálogo del HTML');
+      check(ok && log.sessions.length === 1 && await page.locator('[data-testid="pay-checkout"]').isVisible(), 'B21 la sección de pago se muestra y el formulario se monta', log.sessions);
       await page.context().close();
     }
 

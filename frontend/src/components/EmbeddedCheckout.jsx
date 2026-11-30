@@ -90,10 +90,11 @@ function CheckoutStatus({ phase, onClose, onRetry }) {
   if (phase === 'ready') return null;
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-12 px-4 text-center" role="status" aria-live="polite">
-      {phase === 'error' ? (
+      {phase === 'error' || phase === 'unavailable' ? (
         <>
           <AlertTriangle size={22} style={{ color: 'var(--negative)' }} />
-          <p className="text-sm" style={{ color: 'var(--text-primary)' }}>{t('checkout.loadError')}</p>
+          {/* S18d: 'unavailable' = sin Stripe.js y sin salir sola a Stripe: se puede reintentar ya. */}
+          <p className="text-sm" style={{ color: 'var(--text-primary)' }}>{t(phase === 'unavailable' ? 'checkout.retryNow' : 'checkout.loadError')}</p>
           {onClose && <button type="button" onClick={onClose} className="btn btn-secondary btn-sm">{t('checkout.close')}</button>}
           {onRetry && <button type="button" onClick={onRetry} className="btn btn-secondary btn-sm">{t('common.retry')}</button>}
         </>
@@ -130,10 +131,13 @@ export function InlineCheckout({ createSession, onError, onStarted, onRetry, rep
 
 /** S18d — Esqueleto con la forma del formulario de Stripe (email, tarjeta, botón) mientras carga.
  *  /pago lo usa también mientras llega el catálogo de planes, para que esté desde el primer instante. */
-export function CheckoutSkeleton() {
+export function CheckoutSkeleton({ announce = true }) {
   const { t } = useLang();
+  // announce=false: el esqueleto previo (catálogo cargando) no se anuncia, para que el lector no
+  // diga «Cargando…» dos veces seguidas: lo anuncia solo el de <InlineCheckout>.
+  const live = announce ? { role: 'status', 'aria-live': 'polite', 'aria-busy': 'true' } : { 'aria-hidden': 'true' };
   return (
-    <div role="status" aria-live="polite" aria-busy="true" data-testid="checkout-skeleton"
+    <div {...live} data-testid="checkout-skeleton"
       className="card p-5 sm:p-6 flex flex-col gap-3" style={{ borderColor: 'var(--border-strong)' }}>
       <Skeleton className="h-3.5 w-24" />
       <Skeleton className="h-11 w-full" />

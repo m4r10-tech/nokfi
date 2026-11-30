@@ -1382,7 +1382,7 @@ export default {
   crash: { title: 'Algo ha fallado', desc: 'Hemos registrado el error para arreglarlo. Recarga la página para seguir.', reload: 'Recargar' },
   update: { available: 'Hay una versión nueva de Nokfi.', reload: 'Recargar' },
   // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
-  checkout: { title: 'Pago seguro', secure: 'Pago seguro con Stripe · Nokfi nunca ve tu tarjeta', close: 'Cerrar el pago', loading: 'Cargando el formulario de pago…', loadError: 'No se ha podido cargar el pago. Inténtalo de nuevo en unos minutos.', redirecting: 'Te llevamos a la página de pago de Stripe…' },
+  checkout: { title: 'Pago seguro', secure: 'Pago seguro con Stripe · Nokfi nunca ve tu tarjeta', close: 'Cerrar el pago', loading: 'Cargando el formulario de pago…', loadError: 'No se ha podido cargar el pago. Inténtalo de nuevo en unos minutos.', retryNow: 'El formulario de pago no ha cargado. Pulsa «Reintentar» para intentarlo ahora o pagar en la página de Stripe.', redirecting: 'Te llevamos a la página de pago de Stripe…' },
   // S18b: página de pago del alta (/pago/:plan).
   pay: { back: 'Volver a los planes', change: 'Cambiar' },
   // Sesión 12 (SEO): pie de las páginas públicas.

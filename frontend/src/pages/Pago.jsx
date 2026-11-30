@@ -142,7 +142,8 @@ export default function Pago() {
           )}
 
           {/* Pago: el formulario de Stripe (pide el email) */}
-          {!failed && (
+          {/* Con el plan ya conocido (catálogo del HTML de /pricing) se paga aunque falle la API de planes. */}
+          {(plan || !failed) && (
             <section className="flex flex-col gap-4 min-w-0" aria-label={t('checkout.title')}>
               <p className="text-xs flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
                 <Lock size={12} className="shrink-0" aria-hidden="true" /> {t('checkout.secure')}
@@ -161,7 +162,7 @@ export default function Pago() {
                     onStarted={() => track('checkout_start')} onError={payFailed} />
                 ) : (
                   // Catálogo aún cargando: el esqueleto del pago ya está en su sitio.
-                  <CheckoutSkeleton />
+                  <CheckoutSkeleton announce={false} />
                 )}
               </div>
               <LegalAccept className="text-center" textKey="legal.acceptSubscribe" />

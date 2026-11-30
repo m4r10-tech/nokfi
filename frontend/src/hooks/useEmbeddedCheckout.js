@@ -10,14 +10,14 @@ const STRIPE_TIMEOUT_MS = 12000;
  * página de pago /pago/:plan (S18b, pages/Pago.jsx, con <InlineCheckout>).
  *
  *   const { phase, mountRef } = useEmbeddedCheckout({ createSession, onError, onStarted });
- *   // phase: loading | ready | redirecting | error;  <div ref={mountRef} /> recibe el iframe.
+ *   // phase: loading | ready | redirecting | error | unavailable (respaldo sin salir sola a Stripe);  <div ref={mountRef} /> recibe el iframe.
  *   createSession(embedded) → paymentsApi.xxx(…, embedded) → { ok, status, data }
  *   onError(res)   → error del backend (400/401/403/429/5xx/red): la página lo pinta como siempre
  *   onStarted(mode) → 'embedded' (formulario montado) o 'redirect' (sale a Stripe)
  *   replace         → el respaldo usa location.replace (la página no queda en el historial:
  *                     /pago, S18d, que carga al entrar; «atrás» desde Stripe no vuelve a ella)
  *   autoRedirect    → false: si hace falta el respaldo NO se sale a Stripe sola, se queda en
- *                     'error' con «Reintentar» (/pago al volver con ?cancelled=true: sin esto
+ *                     'unavailable' con «Reintentar» (/pago al volver con ?cancelled=true: sin esto
  *                     volvería a mandar a Stripe en bucle)
  *
  * Empieza al montarse el componente que lo usa y termina al desmontarse (destroy()):
@@ -50,7 +50,7 @@ export function useEmbeddedCheckout({ createSession, onError, onStarted, replace
       if (!alive) return;
       // El motivo queda en la consola: sin él no hay forma de saber por qué un navegador acabó en la página de Stripe.
       console.warn('[Nokfi] Pago integrado no disponible, se usa la página de pago de Stripe. Motivo:', reason);
-      if (cb.current.autoRedirect === false) { setPhase('error'); return; }
+      if (cb.current.autoRedirect === false) { setPhase('unavailable'); return; }
       setPhase('redirecting');
       const res = await cb.current.createSession(false);
       if (!alive) return;

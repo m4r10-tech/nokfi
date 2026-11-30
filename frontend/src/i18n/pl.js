@@ -1386,7 +1386,7 @@ export default {
   crash: { title: 'Coś poszło nie tak', desc: 'Zarejestrowaliśmy błąd, aby go naprawić. Odśwież stronę, aby kontynuować.', reload: 'Odśwież' },
   update: { available: 'Dostępna jest nowa wersja Nokfi.', reload: 'Odśwież' },
   // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
-  checkout: { title: 'Bezpieczna płatność', secure: 'Bezpieczna płatność przez Stripe · Nokfi nigdy nie widzi twojej karty', close: 'Zamknij płatność', loading: 'Ładowanie formularza płatności…', loadError: 'Nie udało się załadować płatności. Spróbuj ponownie za kilka minut.', redirecting: 'Przekierowujemy cię na stronę płatności Stripe…' },
+  checkout: { title: 'Bezpieczna płatność', secure: 'Bezpieczna płatność przez Stripe · Nokfi nigdy nie widzi twojej karty', close: 'Zamknij płatność', loading: 'Ładowanie formularza płatności…', loadError: 'Nie udało się załadować płatności. Spróbuj ponownie za kilka minut.', retryNow: 'Formularz płatności się nie załadował. Naciśnij „Spróbuj ponownie”, aby spróbować teraz albo zapłacić na stronie Stripe.', redirecting: 'Przekierowujemy cię na stronę płatności Stripe…' },
   // S18b: página de pago del alta (/pago/:plan).
   pay: { back: 'Wróć do planów', change: 'Zmień' },
   // Sesión 12 (SEO): pie de las páginas públicas.
