@@ -97,7 +97,7 @@ también en el HTML (`<script id="nokfi-packs">`), así que `/pricing` sale con 
 reanudar una cuenta bloqueada) se hacen dentro de Nokfi con el Embedded Checkout de Stripe. El alta
 tiene su propia página, `/pago/<plan>` y `/en/pago/<plan>` (S18b, `pages/Pago.jsx`, no prerenderizada
 y con `noindex`; el idioma va en la URL como en `/pricing` y `/en/pricing`, vía `LANG_ROUTES` de
-`seo/routes.js`): «Elegir plan» de `/pricing` lleva ahí y `/pricing?plan=<id>` redirige; el formulario de Stripe se
+`seo/routes.js`): «Elegir plan» de `/pricing` y de la landing llevan ahí y `/pricing?plan=<id>` redirige; el formulario de Stripe se
 monta en la página, debajo del email (`<InlineCheckout>`). Los packs y la cuenta bloqueada lo abren
 en un panel (`components/EmbeddedCheckout.jsx`). La carga, el montaje y el respaldo son el mismo
 código para los dos: `hooks/useEmbeddedCheckout.js`. Dependencia: `@stripe/stripe-js` **8.11.0** fijada (MIT; la

@@ -12,6 +12,7 @@ import { PublicHeader, PublicFooter, usePublicPath } from '../components/PublicC
 import { usePlans } from '../hooks/usePlans';
 import { useSeo, ldGraph, faqLd, softwareLd } from '../seo/useSeo';
 import { track } from '../utils/track';
+import { pagoPath } from '../seo/routes';
 import { useReveal, useCountUp } from '../hooks/useReveal';
 import { localeOf } from '../utils/dates';
 
@@ -32,8 +33,8 @@ import { localeOf } from '../utils/dates';
  * vista previa va rotulada como "Informe de ejemplo".
  *
  * Planes: <PlanCards/> con datos de usePlans() (GET /api/payments/plans) → lo
- * que muestra la home == lo que cobra Stripe. El CTA lleva a /pricing?plan=id,
- * donde está el checkout real.
+ * que muestra la home == lo que cobra Stripe. El CTA lleva directo a la página de
+ * pago /pago/<id> (o /en/pago/<id>), donde está el checkout real (S18b).
  *
  * Estilo (sección 19): solo variables CSS de tema (var(--*)), nunca hex.
  */
@@ -41,7 +42,7 @@ const FEATURE_ICONS = [ClipboardList, FileSpreadsheet, ScanLine, Landmark, FileT
 const STEP_ICONS = [Building2, Sparkles, ListChecks];
 
 export default function Landing() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const toast = useToast();
   const navigate = useNavigate();
   const { hash } = useLocation();
@@ -167,7 +168,7 @@ export default function Landing() {
         <Section id="precios" eyebrow={t('landing.navPricing')} title={t('landing.plansHeading')} subtitle={t('landing.plansSubtitle')}>
           <div className="flex flex-col items-center">
             <PlanCards plans={plans} notLoaded={notLoaded} failed={failed}
-              ctaLabel={t('landing.choosePlan')} onChoose={(id) => { track('cta_trial'); navigate(`${pub('pricing')}?plan=${encodeURIComponent(id)}`); }} loadingId={null} />
+              ctaLabel={t('landing.choosePlan')} onChoose={(id) => { track('cta_trial'); navigate(pagoPath(id, lang)); }} loadingId={null} />
           </div>
         </Section>
 

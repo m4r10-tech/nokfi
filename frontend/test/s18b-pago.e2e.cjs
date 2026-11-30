@@ -21,6 +21,7 @@
  *   B15 cambiar de idioma con el pago montado lo rehace con el idioma nuevo (una sola instancia)
  *   B16 fase de error: «Reintentar» vuelve a montar con el mismo email
  *   B17 si el catálogo no carga, la página sigue teniendo <h1>
+ *   B18 los planes de la landing (/home y /en) llevan directos a /pago/<plan> y /en/pago/<plan>, sin pasar por /pricing
  * Uso: npm run build && node test/s18b-pago.e2e.cjs   (DEBUG=1 enseña la consola; SHOTS=<carpeta> guarda capturas)
  */
 'use strict';
@@ -402,6 +403,20 @@ async function main() {
       await page.locator('main [role="alert"]').waitFor({ timeout: 5000 });
       check(await page.locator('main h1').count() === 1 && norm(await page.locator('main h1').innerText()) === 'Pago seguro', 'B17 sin catálogo hay un <h1> («Pago seguro»)');
       check(path_(page) === '/pago/pro', 'B17 se queda en la página con el aviso');
+      await page.context().close();
+    }
+
+    // B18 — los planes de la landing van directos a la página de pago (sin pasar por /pricing).
+    for (const [start, lang, want] of [['/home', 'es', '/pago/mini'], ['/en', 'en', '/en/pago/mini']]) {
+      const page = await newPage(browser, { lang });
+      await setup(page, { pk: 'pk_test_fake', stripe: 'ok', session: OK_SESSION });
+      const visited = [];
+      page.on('framenavigated', f => { if (f === page.mainFrame()) visited.push(new URL(f.url()).pathname); });
+      await page.goto(url(start), { waitUntil: 'networkidle' });
+      await page.locator('#precios button').first().click();
+      await page.waitForURL(u => new URL(u).pathname === want, { timeout: 8000 }).catch(() => {});
+      check(path_(page) === want, `B18 ${start}: el plan de la landing lleva directo a ${want}`, page.url());
+      check(!visited.some(v => /pricing/.test(v)), `B18 ${start}: no pasa por /pricing`, visited);
       await page.context().close();
     }
 
