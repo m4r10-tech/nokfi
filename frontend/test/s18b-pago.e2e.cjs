@@ -21,6 +21,7 @@
  *   B15 cambiar de idioma con el pago montado lo rehace con el idioma nuevo (una sola instancia)
  *   B16 fase de error: «Reintentar» vuelve a montar con el mismo email
  *   B17 si el catálogo no carga, la página sigue teniendo <h1>
+ *   B19 el contenedor del formulario de Stripe tiene el radio de .card (14 px) y recorta el iframe
  *   B18 los planes de la landing (/home y /en) llevan directos a /pago/<plan> y /en/pago/<plan>, sin pasar por /pricing
  * Uso: npm run build && node test/s18b-pago.e2e.cjs   (DEBUG=1 enseña la consola; SHOTS=<carpeta> guarda capturas)
  */
@@ -216,6 +217,8 @@ async function main() {
       check(await page.evaluate(() => document.activeElement?.getAttribute('data-testid')) === 'pay-email', 'B14 tras continuar, el foco va a la fila del email (no a <body>)',
         await page.evaluate(() => document.activeElement?.tagName));
       check(await page.locator('#pricing-email').count() === 0, 'B7 el campo del email ya no se edita');
+      check(await page.evaluate(() => { const m = document.querySelector('[data-testid="embedded-checkout-mount"]'); const st = m && getComputedStyle(m); return !!st && st.borderTopLeftRadius === '14px' && st.overflow === 'hidden'; }),
+        'B19 el formulario de Stripe lleva las esquinas de las tarjetas de Nokfi (14 px, recortado)');
       await page.waitForTimeout(200);
       check(log.events.some(e => e.name === 'checkout_start'), 'B7 track(checkout_start)', log.events);
       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'pago-1280-oscuro-pago.png'), fullPage: true });

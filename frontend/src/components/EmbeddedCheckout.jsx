@@ -74,7 +74,8 @@ function CheckoutPanel({ title, detail, createSession, onClose, onError, onStart
         </div>
         <div className="flex-1 overflow-y-auto overscroll-contain px-2 sm:px-3 py-3">
           <CheckoutStatus phase={phase} onClose={() => cb.current.onClose?.()} />
-          <div ref={mountRef} data-testid="embedded-checkout-mount" />
+          {/* Mismo radio que .card (14 px): el formulario blanco de Stripe encaja con las tarjetas de Nokfi. */}
+          <div ref={mountRef} data-testid="embedded-checkout-mount" className="rounded-[14px] overflow-hidden" />
         </div>
       </div>
     </div>,
@@ -117,7 +118,7 @@ export function InlineCheckout({ createSession, onError, onStarted, onRetry }) {
   return (
     <div data-testid="inline-checkout">
       <CheckoutStatus phase={phase} onRetry={onRetry} />
-      <div ref={mountRef} data-testid="embedded-checkout-mount" />
+      <div ref={mountRef} data-testid="embedded-checkout-mount" className="rounded-[14px] overflow-hidden" />
     </div>
   );
 }
