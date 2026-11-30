@@ -55,13 +55,17 @@ VITE_API_URL=/api npm run build && node test/s18-packs.e2e.cjs
 ```
 
 ```bash
-npm run build && node test/s18-checkout.e2e.cjs   # pago integrado: alta en la página /pago, respaldo a checkout_url si
-                                 # Stripe.js no carga, errores sin respaldo, y el panel (foco, Escape = «cancelado») de packs y
-                                 # cuenta bloqueada (Playwright; /api y js.stripe.com simulados con page.route, sin backend ni
-                                 # Stripe; puerto libre al azar; SHOTS=<carpeta>)
+npm run build && node test/s18-checkout.e2e.cjs   # pago integrado: alta en la página /pago (C1-C4: montaje, «Cambiar»,
+                                 # respaldo a checkout_url si Stripe.js no carga, errores sin respaldo, sin clave) y el panel de
+                                 # cuenta bloqueada (C5, 390 px) y packs (C6, 1280 px): foco dentro, Tab atrapado, fondo sin
+                                 # scroll, aria-modal y título, Escape y «Cerrar el pago» lo destruyen = «cancelado»
+                                 # (Playwright; /api y js.stripe.com simulados con page.route, sin backend ni Stripe; puerto
+                                 # libre al azar; SHOTS=<carpeta>)
 npm run build && node test/s18b-pago.e2e.cjs      # página de pago /pago/<plan>: «Elegir plan» y /pricing?plan= llevan ahí,
                                  # ?cancelled=true, logo y precio, Mini con 14 días, email inválido, checkout montado en la
                                  # página (sin diálogo), «Cambiar» lo destruye, respaldo, error 400, plan inválido → /pricing,
+                                 # idioma de la página de origen (/en/pricing → /en/pago, locale=en), foco tras continuar y
+                                 # tras un error, cambio de idioma con el pago montado, «Reintentar», <h1> sin catálogo,
                                  # 390 px en es/de/pl claro y oscuro (mismo montaje que s18-checkout; SHOTS=<carpeta>)
 ```
 
@@ -91,8 +95,9 @@ también en el HTML (`<script id="nokfi-packs">`), así que `/pricing` sale con 
 
 **Pago integrado (sesión 18).** Los tres pagos (alta, packs de créditos en Configuración y
 reanudar una cuenta bloqueada) se hacen dentro de Nokfi con el Embedded Checkout de Stripe. El alta
-tiene su propia página, `/pago/<plan>` (S18b, `pages/Pago.jsx`, no prerenderizada y con `noindex`):
-«Elegir plan» de `/pricing` lleva ahí y `/pricing?plan=<id>` redirige; el formulario de Stripe se
+tiene su propia página, `/pago/<plan>` y `/en/pago/<plan>` (S18b, `pages/Pago.jsx`, no prerenderizada
+y con `noindex`; el idioma va en la URL como en `/pricing` y `/en/pricing`, vía `LANG_ROUTES` de
+`seo/routes.js`): «Elegir plan» de `/pricing` lleva ahí y `/pricing?plan=<id>` redirige; el formulario de Stripe se
 monta en la página, debajo del email (`<InlineCheckout>`). Los packs y la cuenta bloqueada lo abren
 en un panel (`components/EmbeddedCheckout.jsx`). La carga, el montaje y el respaldo son el mismo
 código para los dos: `hooks/useEmbeddedCheckout.js`. Dependencia: `@stripe/stripe-js` **8.11.0** fijada (MIT; la

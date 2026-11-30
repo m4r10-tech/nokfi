@@ -76,11 +76,33 @@ export function pathFor(id, lang) {
 export const seoLang = (lang) => (lang === 'en' ? 'en' : 'es');
 
 /**
+ * S18b: rutas de la SPA con versión en inglés, como /pricing y /en/pricing, pero sin
+ * prerender, sitemap ni canonical (no son SEO_PAGES): la página de pago /pago/<plan>
+ * y /en/pago/<plan>. Se comportan como una página sin `strict`.
+ */
+const LANG_ROUTES = [{ id: 'pago', prefix: { es: '/pago/', en: '/en/pago/' } }];
+
+/** { page: { id, paths }, lang } de una ruta de LANG_ROUTES (misma forma que seoMatch), o null. */
+export function langRouteMatch(pathname) {
+  for (const r of LANG_ROUTES) {
+    for (const [lang, pre] of Object.entries(r.prefix)) {
+      if (!pathname.startsWith(pre) || pathname.length === pre.length) continue;
+      const rest = pathname.slice(pre.length);
+      return { page: { id: r.id, paths: Object.fromEntries(Object.entries(r.prefix).map(([l, p]) => [l, p + rest])) }, lang };
+    }
+  }
+  return null;
+}
+
+/** Página de pago de un plan en el idioma de contenido `lang` (es o en; el resto, es). */
+export const pagoPath = (planId, lang) => `${seoLang(lang) === 'en' ? '/en' : ''}/pago/${encodeURIComponent(planId)}`;
+
+/**
  * Idioma que se muestra en `pathname` para un visitante con idioma `userLang`.
  * Fuera de las páginas públicas registradas, el del visitante.
  */
 export function effectiveLang(pathname, userLang) {
-  const m = seoMatch(pathname);
+  const m = seoMatch(pathname) || langRouteMatch(pathname);
   if (!m) return userLang;
   if (m.page.strict || SEO_LANGS.includes(userLang)) return m.lang;
   return userLang;

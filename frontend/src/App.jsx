@@ -87,9 +87,11 @@ export default function App() {
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/recuperar" element={<Recuperar />} />
             <Route path="/reveal" element={<Reveal />} />
-            {/* S18b: página de pago del alta (no prerenderizada, noindex). */}
+            {/* S18b: página de pago del alta, es y en como /pricing (no prerenderizada, noindex). */}
             <Route path="/pago/:plan" element={<Pago />} />
+            <Route path="/en/pago/:plan" element={<Pago />} />
             <Route path="/pago" element={<Navigate to="/pricing" replace />} />
+            <Route path="/en/pago" element={<Navigate to="/en/pricing" replace />} />
             <Route path="/compartido/:token" element={<Compartido />} />
 
             <Route

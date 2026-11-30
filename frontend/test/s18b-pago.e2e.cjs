@@ -15,6 +15,12 @@
  *   B10 400 de negocio → error en el formulario, sin respaldo
  *   B11 plan que no existe (y /pago a secas) → /pricing
  *   B12 390 px sin scroll horizontal (es, de, pl; claro y oscuro), antes y después de montar
+ *   B13 idioma: /en/pricing → /en/pago/<plan> en inglés (locale=en, «Back» a /en/pricing), también
+ *       ?plan= y el cancel_url de /en; y al revés, navegador en inglés en /pricing → /pago en castellano
+ *   B14 foco: tras continuar, en la fila del email; tras un error del backend, en el campo
+ *   B15 cambiar de idioma con el pago montado lo rehace con el idioma nuevo (una sola instancia)
+ *   B16 fase de error: «Reintentar» vuelve a montar con el mismo email
+ *   B17 si el catálogo no carga, la página sigue teniendo <h1>
  * Uso: npm run build && node test/s18b-pago.e2e.cjs   (DEBUG=1 enseña la consola; SHOTS=<carpeta> guarda capturas)
  */
 'use strict';
@@ -78,7 +84,7 @@ async function setup(page, opts) {
   const json = (route, status, data) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) });
   await page.route('**/api/**', async (route) => {
     const p = new URL(route.request().url()).pathname.replace(/^.*\/api/, '');
-    if (p === '/payments/plans') return json(route, 200, PLANS);
+    if (p === '/payments/plans') return opts.plansFail ? json(route, 500, { error: 'internal_error' }) : json(route, 200, PLANS);
     if (p === '/payments/config') { log.config++; return json(route, 200, { publishable_key: opts.pk }); }
     if (p === '/events') { try { log.events.push(JSON.parse(route.request().postData() || '{}')); } catch { /* */ } return json(route, 204, {}); }
     if (p === '/payments/stripe/create-checkout') {
@@ -99,9 +105,10 @@ async function setup(page, opts) {
   return log;
 }
 
-async function newPage(browser, { width = 1280, lang = 'es', theme = 'dark' } = {}) {
-  const ctx = await browser.newContext({ viewport: { width, height: 860 }, locale: lang, colorScheme: theme, serviceWorkers: 'block' });
-  await ctx.addInitScript(([l, th]) => { try { localStorage.setItem('nokfi_lang', l); localStorage.setItem('nokfi_theme', th); } catch { /* */ } }, [lang, theme]);
+/** `lang`: idioma guardado (nokfi_lang); `browser`: idioma del navegador sin nada guardado. */
+async function newPage(browser, { width = 1280, lang = 'es', theme = 'dark', browserLocale = null } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height: 860 }, locale: browserLocale || lang, colorScheme: theme, serviceWorkers: 'block' });
+  await ctx.addInitScript(([l, th]) => { try { if (l) localStorage.setItem('nokfi_lang', l); localStorage.setItem('nokfi_theme', th); } catch { /* */ } }, [browserLocale ? null : lang, theme]);
   const page = await ctx.newPage();
   page.warns = [];
   page.on('console', m => { if (m.type() === 'warning') page.warns.push(m.text()); if (DEBUG) console.log('  [consola]', m.type(), m.text()); });
@@ -205,6 +212,8 @@ async function main() {
       check(await page.evaluate(() => !!document.querySelector('[data-fake-stripe]')?.closest('main')), 'B7 el formulario de Stripe está en la página (dentro de <main>)');
       check(await page.evaluate(() => document.body.style.overflow) !== 'hidden', 'B7 la página sigue haciendo scroll');
       check(norm(await page.locator('[data-testid="pay-email"]').innerText()).includes('cliente@ejemplo.com'), 'B7 el email queda fijo encima del pago');
+      check(await page.evaluate(() => document.activeElement?.getAttribute('data-testid')) === 'pay-email', 'B14 tras continuar, el foco va a la fila del email (no a <body>)',
+        await page.evaluate(() => document.activeElement?.tagName));
       check(await page.locator('#pricing-email').count() === 0, 'B7 el campo del email ya no se edita');
       await page.waitForTimeout(200);
       check(log.events.some(e => e.name === 'checkout_start'), 'B7 track(checkout_start)', log.events);
@@ -271,6 +280,7 @@ async function main() {
       check(msg.includes('Introduce un email válido'), 'B10 el error del backend se pinta en el formulario', msg);
       check(log.sessions.length === 1 && log.checkoutHits === 0 && !page.warns.some(w => w.includes('[Nokfi]')), 'B10 sin respaldo: una sola sesión, sin redirección ni aviso', log.sessions);
       check(await page.inputValue('#pricing-email') === 'cliente@ejemplo.com' && await page.locator('[data-fake-stripe]').count() === 0, 'B10 vuelve al email escrito, sin checkout');
+      check(await page.evaluate(() => document.activeElement?.id) === 'pricing-email', 'B14 tras un error del backend, el foco va al email', await page.evaluate(() => document.activeElement?.tagName));
       await page.context().close();
     }
 
@@ -283,6 +293,115 @@ async function main() {
         await page.waitForURL(/\/pricing$/, { timeout: 5000 }).catch(() => {});
         check(path_(page) === '/pricing', `B11 ${p} → /pricing`, page.url());
       }
+      await page.context().close();
+    }
+
+    // B13 — el idioma de la página de la que se viene.
+    {
+      // Navegador en castellano, sin idioma guardado, leyendo /en/pricing.
+      const page = await newPage(browser, { browserLocale: 'es-ES' });
+      const log = await setup(page, { pk: 'pk_test_fake', stripe: 'ok', session: OK_SESSION });
+      await page.goto(url('/en/pricing'), { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: 'Choose plan' }).nth(1).click();
+      await page.waitForURL(/\/en\/pago\/pro$/, { timeout: 5000 });
+      await page.waitForSelector('#pricing-email');
+      check(path_(page) === '/en/pago/pro', 'B13 /en/pricing → «Choose plan» → /en/pago/pro', page.url());
+      check(norm(await page.locator('main h1').innerText()) === 'Nokfi Pro · €20/mo', 'B13 la página sale en inglés', await page.locator('main h1').innerText());
+      check(await page.getByRole('link', { name: 'Back to plans' }).getAttribute('href') === '/en/pricing', 'B13 «Back to plans» → /en/pricing');
+      check(await page.evaluate(() => document.documentElement.lang) === 'en' && await page.title() === 'Secure payment — Nokfi', 'B13 <html lang="en"> y título en inglés');
+      await page.fill('#pricing-email', 'client@example.com');
+      await page.click('form button[type="submit"]');
+      await page.waitForFunction(() => window.__mounted, null, { timeout: 8000 });
+      check(log.sessions.length === 1 && log.sessions[0].locale === 'en', 'B13 Stripe recibe locale=en', log.sessions);
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'en-pago-1280-oscuro-pago.png'), fullPage: true });
+      // ?plan= y la vuelta de Stripe en inglés.
+      await page.goto(url('/en/pricing?plan=mini&cancelled=true'), { waitUntil: 'networkidle' });
+      await page.waitForURL(/\/en\/pago\/mini/, { timeout: 5000 });
+      await page.getByText('Payment cancelled: nothing was charged').waitFor({ timeout: 5000 });
+      check(path_(page) === '/en/pago/mini', 'B13 /en/pricing?plan=mini&cancelled=true → /en/pago/mini con el aviso en inglés', page.url());
+      await page.goto(url('/en/pricing?plan=max'), { waitUntil: 'networkidle' });
+      await page.waitForURL(/\/en\/pago\/max$/, { timeout: 5000 });
+      check(path_(page) === '/en/pago/max', 'B13 /en/pricing?plan=max → /en/pago/max');
+      await page.goto(url('/en/pago/premium'), { waitUntil: 'networkidle' });
+      await page.waitForURL(/\/en\/pricing$/, { timeout: 5000 }).catch(() => {});
+      check(path_(page) === '/en/pricing', 'B13 /en/pago/<plan inexistente> → /en/pricing', page.url());
+      await page.context().close();
+    }
+    for (const theme of ['light', 'dark']) {
+      if (!SHOTS) break;
+      for (const width of [390, 1280]) {
+        const page = await newPage(browser, { width, browserLocale: 'en-GB', theme });
+        await setup(page, { pk: 'pk_test_fake', stripe: 'ok', session: OK_SESSION });
+        await page.goto(url('/en/pago/pro'), { waitUntil: 'networkidle' });
+        await page.waitForSelector('#pricing-email');
+        await page.screenshot({ path: path.join(SHOTS, `en-pago-${width}-${theme === 'dark' ? 'oscuro' : 'claro'}-email.png`), fullPage: true });
+        await page.context().close();
+      }
+    }
+    {
+      // Al revés: navegador en inglés, sin idioma guardado, leyendo /pricing (castellano).
+      const page = await newPage(browser, { browserLocale: 'en-GB' });
+      const log = await setup(page, { pk: 'pk_test_fake', stripe: 'ok', session: OK_SESSION });
+      await page.goto(url('/pricing'), { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: 'Elegir plan' }).nth(1).click();
+      await page.waitForURL(/\/pago\/pro$/, { timeout: 5000 });
+      await page.waitForSelector('#pricing-email');
+      check(path_(page) === '/pago/pro', 'B13 /pricing → /pago/pro', page.url());
+      check(norm(await page.locator('main h1').innerText()) === 'Nokfi Pro · 20 €/mes', 'B13 con el navegador en inglés, /pago sale en castellano como /pricing');
+      check(await page.getByRole('link', { name: 'Volver a los planes' }).getAttribute('href') === '/pricing', 'B13 «Volver a los planes» → /pricing');
+      await page.fill('#pricing-email', 'cliente@ejemplo.com');
+      await page.click('form button[type="submit"]');
+      await page.waitForFunction(() => window.__mounted, null, { timeout: 8000 });
+      check(log.sessions[0]?.locale === 'es', 'B13 Stripe recibe locale=es', log.sessions);
+      await page.context().close();
+    }
+
+    // B15 — cambiar de idioma con el pago montado.
+    {
+      const page = await newPage(browser);
+      const log = await setup(page, { pk: 'pk_test_fake', stripe: 'ok', session: OK_SESSION });
+      await page.goto(url('/pago/pro'), { waitUntil: 'networkidle' });
+      await page.fill('#pricing-email', 'cliente@ejemplo.com');
+      await page.click('form button[type="submit"]');
+      await page.waitForFunction(() => window.__mounted, null, { timeout: 8000 });
+      await page.locator('header select').first().selectOption('en');
+      await page.waitForURL(/\/en\/pago\/pro$/, { timeout: 5000 });
+      await page.waitForFunction(() => window.__destroyed === 1 && document.querySelectorAll('[data-fake-stripe]').length === 1, null, { timeout: 8000 }).catch(() => {});
+      check(await page.evaluate(() => window.__destroyed) === 1 && await page.locator('[data-fake-stripe]').count() === 1, 'B15 a inglés: se destruye el pago y queda una sola instancia', await page.evaluate(() => window.__destroyed));
+      check(log.sessions.length === 2 && log.sessions[1].locale === 'en' && log.sessions[1].email === 'cliente@ejemplo.com', 'B15 la sesión nueva va con locale=en y el mismo email', log.sessions);
+      check(norm(await page.locator('[data-testid="pay-email"]').innerText()).includes('cliente@ejemplo.com') && path_(page) === '/en/pago/pro', 'B15 sigue en el paso del pago, ahora en /en/pago/pro');
+      await page.locator('header select').first().selectOption('de');
+      await page.waitForFunction(() => window.__destroyed === 2 && document.querySelectorAll('[data-fake-stripe]').length === 1, null, { timeout: 8000 }).catch(() => {});
+      check(log.sessions.length === 3 && log.sessions[2].locale === 'de' && await page.locator('[data-fake-stripe]').count() === 1, 'B15 a alemán: otra sesión con locale=de, una sola instancia', log.sessions.map(x => x.locale));
+      await page.context().close();
+    }
+
+    // B16 — fase de error con «Reintentar».
+    {
+      const page = await newPage(browser);
+      let n = 0;
+      const log = await setup(page, { pk: 'pk_test_fake', stripe: 'ok', session: () => (++n === 1 ? [200, {}] : [200, { client_secret: 'cs_test_retry' }]) });
+      await page.goto(url('/pago/pro'), { waitUntil: 'networkidle' });
+      await page.fill('#pricing-email', 'cliente@ejemplo.com');
+      await page.click('form button[type="submit"]');
+      await page.getByText('No se ha podido cargar el pago').waitFor({ timeout: 8000 });
+      const retry = page.getByRole('button', { name: 'Reintentar' });
+      check(await retry.count() === 1, 'B16 la fase de error ofrece «Reintentar»');
+      await retry.click();
+      await page.waitForFunction(() => window.__mounted === 'cs_test_retry', null, { timeout: 8000 });
+      check(log.sessions.length === 2 && log.sessions[1].email === 'cliente@ejemplo.com' && log.sessions[1].embedded === true, 'B16 «Reintentar» vuelve a montar con el mismo email', log.sessions);
+      check(await page.locator('[data-fake-stripe]').count() === 1, 'B16 una sola instancia');
+      await page.context().close();
+    }
+
+    // B17 — el catálogo no carga.
+    {
+      const page = await newPage(browser);
+      await setup(page, { pk: 'pk_test_fake', stripe: 'ok', session: OK_SESSION, plansFail: true });
+      await page.goto(url('/pago/pro'), { waitUntil: 'networkidle' });
+      await page.locator('main [role="alert"]').waitFor({ timeout: 5000 });
+      check(await page.locator('main h1').count() === 1 && norm(await page.locator('main h1').innerText()) === 'Pago seguro', 'B17 sin catálogo hay un <h1> («Pago seguro»)');
+      check(path_(page) === '/pago/pro', 'B17 se queda en la página con el aviso');
       await page.context().close();
     }
 

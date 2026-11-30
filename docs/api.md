@@ -395,7 +395,8 @@ obligatoria, no cobra al instante; cobra el día 14). pro/max sin trial. Una
 tarjeta que ya tuvo trial (misma `card.fingerprint`, aunque cambie el email) no
 repite: el webhook acaba la prueba en el acto y se cobra el primer mes. Si se
 abandona el pago, Stripe vuelve a `/pricing?plan=<id>&cancelled=true`
-(`/en/pricing` en inglés). El
+(`/en/pricing` en inglés), y la web redirige a la página de pago `/pago/<id>`
+(`/en/pago/<id>`) con el aviso de pago cancelado (S18b). El
 `line_items[0][price]` referencia el **price_id estable** de Stripe
 (`STRIPE_PRICE_*`) — no `price_data` efímero.
 

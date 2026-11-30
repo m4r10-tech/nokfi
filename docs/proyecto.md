@@ -121,8 +121,9 @@ compartida se agota entre sus usuarios).
 
 1. Landing pública `/` (Hero → Info → Planes → CTA) y `/pricing` muestran precios
    al día desde `/api/payments/plans`.
-2. El usuario elige plan → página de pago `/pago/<plan>` (S18b; `/pricing?plan=<id>`
-   redirige ahí, también la vuelta de Stripe con `&cancelled=true`) → escribe su email →
+2. El usuario elige plan → página de pago `/pago/<plan>` (S18b; `/en/pago/<plan>` desde
+   `/en/pricing`; `/pricing?plan=<id>` redirige ahí, también la vuelta de Stripe con
+   `&cancelled=true`) → escribe su email →
    `POST /api/payments/stripe/create-checkout` `{ email, plan }` → Stripe Checkout
    Session (suscripción; mini con trial 14d).
    **Pago integrado (S18):** el formulario de Stripe se monta en esa misma página, debajo

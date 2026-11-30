@@ -6,7 +6,7 @@ import Logo from './Logo';
 import { useTheme } from '../context/ThemeContext';
 import { useLang } from '../context/LangContext';
 import { SkipLink } from './ui';
-import { seoMatch, pathFor, seoLang, TOOL_IDS } from '../seo/routes';
+import { seoMatch, langRouteMatch, pathFor, seoLang, TOOL_IDS } from '../seo/routes';
 
 /**
  * Cabecera y pie de las páginas públicas (/home, /pricing) — sesión 3.
@@ -17,10 +17,11 @@ export function LangSwitch({ className = '' }) {
   // Sesión 4: 6 idiomas → desplegable nativo (antes botones ES/EN).
   // Sesión 12: en las páginas con URL por idioma, es/en llevan a la otra URL;
   // en las que solo existen en es/en (strict) no se ofrecen los demás.
+  // S18b: también en /pago/<plan> ↔ /en/pago/<plan> (langRouteMatch).
   const { lang, setLang, t } = useLang();
   const { pathname, search, hash } = useLocation();
   const navigate = useNavigate();
-  const match = seoMatch(pathname);
+  const match = seoMatch(pathname) || langRouteMatch(pathname);
   const options = match?.page.strict ? LANGUAGES.filter(l => match.page.paths[l.code]) : LANGUAGES;
   const choose = (code) => {
     setLang(code);

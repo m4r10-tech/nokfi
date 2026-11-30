@@ -82,8 +82,8 @@ function CheckoutPanel({ title, detail, createSession, onClose, onError, onStart
   );
 }
 
-/** Estado mientras no está montado: cargando, «te llevamos a Stripe» o error (con «Cerrar» si hay onClose). */
-function CheckoutStatus({ phase, onClose }) {
+/** Estado mientras no está montado: cargando, «te llevamos a Stripe» o error (con «Cerrar» / «Reintentar» si se pasan). */
+function CheckoutStatus({ phase, onClose, onRetry }) {
   const { t } = useLang();
   if (phase === 'ready') return null;
   return (
@@ -93,6 +93,7 @@ function CheckoutStatus({ phase, onClose }) {
           <AlertTriangle size={22} style={{ color: 'var(--negative)' }} />
           <p className="text-sm" style={{ color: 'var(--text-primary)' }}>{t('checkout.loadError')}</p>
           {onClose && <button type="button" onClick={onClose} className="btn btn-secondary btn-sm">{t('checkout.close')}</button>}
+          {onRetry && <button type="button" onClick={onRetry} className="btn btn-secondary btn-sm">{t('common.retry')}</button>}
         </>
       ) : (
         <>
@@ -109,12 +110,13 @@ function CheckoutStatus({ phase, onClose }) {
 /**
  * S18b — El mismo checkout, incrustado en la página (sin panel ni foco atrapado): lo usa
  * /pago/:plan. Empieza al montarse y se destruye al desmontarse (p. ej. «Cambiar» el email).
+ * `onRetry`: botón «Reintentar» si no se ha podido cargar (la página lo vuelve a montar).
  */
-export function InlineCheckout({ createSession, onError, onStarted }) {
+export function InlineCheckout({ createSession, onError, onStarted, onRetry }) {
   const { phase, mountRef } = useEmbeddedCheckout({ createSession, onError, onStarted });
   return (
     <div data-testid="inline-checkout">
-      <CheckoutStatus phase={phase} />
+      <CheckoutStatus phase={phase} onRetry={onRetry} />
       <div ref={mountRef} data-testid="embedded-checkout-mount" />
     </div>
   );

@@ -45,7 +45,10 @@ export default function Pago() {
   const [email, setEmail] = useState('');
   const [error, setError] = useState(null); // { msg, field? }
   const [paying, setPaying] = useState(null); // email con el que está montado el pago, o null
+  const [attempt, setAttempt] = useState(0); // «Reintentar» vuelve a montar el pago con el mismo email
   const emailRef = useRef(null);
+  const payRowRef = useRef(null);
+  const focusNext = useRef(null); // 'row' | 'email' | null: adónde va el foco al cambiar de paso
   const [formRef, shake] = useShake();
   useSeo({ title: `${t('checkout.title')} — Nokfi`, noindex: true });
 
@@ -76,6 +79,15 @@ export default function Pago() {
     if (plan && !focused.current) { focused.current = true; emailRef.current?.focus({ preventScroll: true }); }
   }, [plan]);
 
+  // El formulario del email se desmonta al continuar y vuelve tras «Cambiar» o un error:
+  // el foco va a la fila del email (con el pago debajo) o al campo, nunca se queda en <body>.
+  useEffect(() => {
+    const next = focusNext.current;
+    focusNext.current = null;
+    if (next === 'row') payRowRef.current?.focus();
+    else if (next === 'email') emailRef.current?.focus();
+  }, [paying]);
+
   const submit = (e) => {
     e.preventDefault();
     if (!plan || paying) return;
@@ -88,17 +100,19 @@ export default function Pago() {
       return;
     }
     setEmail(trimmed);
+    focusNext.current = 'row';
     setPaying(trimmed);
   };
 
   // «Cambiar»: se desmonta el checkout (destroy) y se vuelve a editar el email.
   const change = () => {
+    focusNext.current = 'email';
     setPaying(null);
-    requestAnimationFrame(() => emailRef.current?.focus());
   };
 
   // Errores del backend al crear la sesión: se vuelve al email con el mensaje de siempre.
   const payFailed = (res) => {
+    focusNext.current = 'email';
     setPaying(null);
     if (res.data.error === 'stripe_not_configured') setError({ msg: t('pricing.checkoutError') });
     else if (res.data.error === 'invalid_email') setError({ msg: t('pricing.invalidEmail'), field: 'email' });
@@ -120,14 +134,17 @@ export default function Pago() {
         </Link>
 
         {!plan ? (
-          failed ? (
+          <>
+          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight mt-6 md:mt-8" style={{ color: 'var(--text-primary)' }}>{t('checkout.title')}</h1>
+          {failed ? (
             <p role="alert" className="mt-8 text-sm rounded-lg px-3 py-2.5 max-w-xl"
               style={{ background: 'var(--negative-soft)', color: 'var(--negative)' }}>{t('pricing.plansLoadError')}</p>
           ) : (
             <div className="mt-8 flex flex-col gap-4 max-w-md" aria-busy="true" aria-label={t('pricing.loading')}>
               <Skeleton className="h-10 w-10" /><Skeleton className="h-8 w-64" /><Skeleton className="h-4 w-48" />
             </div>
-          )
+          )}
+          </>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 md:gap-12 mt-6 md:mt-8 items-start">
             {/* Lo que se compra */}
@@ -162,9 +179,10 @@ export default function Pago() {
                 </form>
               ) : (
                 <>
-                  <div className="card p-4 sm:px-5 flex items-center justify-between gap-3" data-testid="pay-email">
+                  <div ref={payRowRef} tabIndex={-1} role="group" aria-labelledby="pay-email-label pay-email-value"
+                    className="card p-4 sm:px-5 flex items-center justify-between gap-3" data-testid="pay-email">
                     <div className="min-w-0">
-                      <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{t('pricing.emailLabel')}</p>
+                      <p id="pay-email-label" className="text-xs" style={{ color: 'var(--text-muted)' }}>{t('pricing.emailLabel')}</p>
                       <p id="pay-email-value" className="text-sm font-medium truncate" style={{ color: 'var(--text-primary)' }}>{paying}</p>
                     </div>
                     <button type="button" onClick={change} aria-describedby="pay-email-value"
@@ -173,7 +191,9 @@ export default function Pago() {
                   <p className="text-xs flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
                     <Lock size={12} className="shrink-0" /> {t('checkout.secure')}
                   </p>
-                  <InlineCheckout
+                  {/* key: cambiar de idioma o «Reintentar» rehace el pago (destroy + otra sesión con
+                      el locale nuevo); nunca hay dos vivos. */}
+                  <InlineCheckout key={`${lang}:${attempt}`} onRetry={() => setAttempt(a => a + 1)}
                     createSession={(embedded) => paymentsApi.stripeCheckout(paying, plan.id, lang, embedded)}
                     onStarted={() => track('checkout_start')} onError={payFailed} />
                 </>

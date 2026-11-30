@@ -40,7 +40,7 @@ Stripe).
 
 **Suscripción mensual** vía Stripe (sin permanencia; cambiar de plan cobra hoy el
 plan nuevo completo y empieza un mes nuevo; cancelar dura hasta fin de periodo).
-Se paga dentro de Nokfi: al elegir plan se abre su página de pago (`/pago/<plan>`), con el
+Se paga dentro de Nokfi: al elegir plan se abre su página de pago (`/pago/<plan>`, `/en/pago/<plan>` en inglés), con el
 email y debajo el formulario de Stripe incrustado (Embedded Checkout); la tarjeta la guarda
 Stripe y Nokfi nunca la ve:
 

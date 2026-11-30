@@ -6,6 +6,7 @@ import PlanCards from '../components/PlanCards';
 import { PublicHeader, PublicFooter, usePublicPath } from '../components/PublicChrome';
 import { usePlans } from '../hooks/usePlans';
 import { useSeo, ldGraph, softwareLd } from '../seo/useSeo';
+import { pagoPath } from '../seo/routes';
 import { localeOf } from '../utils/dates';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
@@ -55,16 +56,16 @@ export default function Pricing() {
   };
 
 
-  // S18b: elegir plan = ir a su página de pago. `?plan=<id>` (home pública, JSON-LD y
-  // el cancel_url del backend, con &cancelled=true) redirige ahí; el aviso de cancelado
-  // lo pone la página de pago.
-  const choose = (planId) => navigate(`/pago/${encodeURIComponent(planId)}`);
+  // S18b: elegir plan = ir a su página de pago, en el idioma de esta página (/pago o
+  // /en/pago). `?plan=<id>` (home pública, JSON-LD y el cancel_url del backend, con
+  // &cancelled=true) redirige ahí; el aviso de cancelado lo pone la página de pago.
+  const choose = (planId) => navigate(pagoPath(planId, lang));
   const toast = useToast();
   useEffect(() => {
     const wanted = searchParams.get('plan');
     const cancelled = searchParams.get('cancelled') === 'true';
     if (wanted) {
-      navigate(`/pago/${encodeURIComponent(wanted)}${cancelled ? '?cancelled=true' : ''}`, { replace: true });
+      navigate(`${pagoPath(wanted, lang)}${cancelled ? '?cancelled=true' : ''}`, { replace: true });
       return;
     }
     if (!cancelled) return;
