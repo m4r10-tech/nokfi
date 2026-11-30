@@ -23,7 +23,7 @@ VITE_API_URL=/api npm run build   # → dist/ (lo que se sube al VPS; sin VITE_A
 npm run build:spa      # solo la SPA, sin prerender (más rápido para probar)
 npm run check:i18n     # mismas claves en los 6 idiomas
 npm run check:seo      # páginas públicas con contenido es/en, calendario igual que el backend, llms.txt e IndexNow, VERI*FACTU sin prometer el envío a la AEAT
-npm run check:stripe   # (tras el build) Stripe.js ni en el HTML prerenderizado ni en la carga inicial, solo en un chunk perezoso; el service worker no cachea Stripe
+npm run check:stripe   # (tras el build) Stripe.js ni en el HTML prerenderizado ni en la carga inicial, solo en un chunk perezoso; el service worker NO tiene ninguna ruta de Stripe (si la tuviera, haría él el fetch de js.stripe.com con la CSP de sw.js y fallaría)
 npm run indexnow       # tras desplegar: avisa a Bing (IndexNow) de las páginas públicas; con rutas, solo esas
 npm run test:einvoice  # lector de facturas electrónicas (Facturae, UBL, CII)
 node test/s15b-cifras.test.mjs   # CSV del libro, trimestres traducidos, errores de XML (sin navegador)
@@ -70,7 +70,13 @@ npm run build && node test/s18b-pago.e2e.cjs      # página de pago /pago/<plan>
                                  # «Reintentar», plan inválido → /pricing, idioma de la página de origen (/en/pricing →
                                  # /en/pago, locale=en), foco en el título y tras un error, cambio de idioma con el pago
                                  # montado, <h1> sin catálogo, dos columnas en escritorio y 390 px en es/de/pl claro y
-                                 # oscuro (mismo montaje que s18-checkout; SHOTS=<carpeta>)
+                                 # oscuro (mismo montaje que s18-checkout; SHOTS=<carpeta>); con la API de planes caída
+                                 # y el plan ya conocido (HTML de /pricing), el pago sigue apareciendo
+npm run build && node test/s18d-sw.e2e.cjs        # pago integrado con el service worker ACTIVO: dist con la CSP real de
+                                 # deploy/nginx-nokfi.conf en todo (también sw.js), js.stripe.com y checkout.stripe.com en
+                                 # un HTTPS local (certificado de un solo uso con openssl, --host-resolver-rules): 1.ª
+                                 # visita, recarga y pestaña nueva controladas por el SW y «atrás» desde /reveal montan
+                                 # el formulario incrustado, 1 sesión por carga, sin respaldo
 ```
 
 Los tests con Playwright usan `playwright-core` y el Chromium de `~/.cache/ms-playwright` (no son

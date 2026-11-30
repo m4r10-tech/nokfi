@@ -95,8 +95,10 @@ export default defineConfig({
         navigateFallbackAllowlist: [/^\/app(\/|$)/, /^\/(login|reset-password|recuperar|reveal|pago|en\/pago)(\/|$)/, /^\/compartido\//],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
-          // S18: nada de Stripe (js.stripe.com, sus iframes y APIs) pasa por la caché: siempre a la red.
-          { urlPattern: ({ url }) => /(^|\.)(stripe\.com|stripe\.network|stripecdn\.com)$/.test(url.hostname), handler: 'NetworkOnly' },
+          // S18d: NINGUNA ruta para Stripe. Con una ruta (aunque sea NetworkOnly) el SW hace él el
+          // fetch() de js.stripe.com y ese fetch se rige por la CSP de sw.js (connect-src sin Stripe)
+          // → net::ERR_FAILED → respaldo a checkout.stripe.com. Sin ruta, Workbox no responde y el
+          // navegador lo pide con la CSP de la página (que sí lo permite). Tampoco se cachea nada.
           { urlPattern: ({ url }) => url.pathname.startsWith('/api/'), handler: 'NetworkOnly' },
           // Chunks cargados bajo demanda: se cachean al usarse (nombres con hash → inmutables).
           // S18: solo los de Nokfi (mismo origen); antes casaba cualquier dominio con /assets/.

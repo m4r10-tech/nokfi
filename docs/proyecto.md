@@ -31,7 +31,7 @@
 - **Idiomas de la app**: es, en, fr, it, de, pl.
 - **Tests**: `cd backend && node test/e2e.test.js` → **839**. Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
-  y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`).
+  y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo).
 
 ---
 

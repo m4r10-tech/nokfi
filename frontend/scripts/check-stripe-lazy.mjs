@@ -6,7 +6,9 @@
  *     sus import estáticos, en cadena) lleva Stripe.js (`js.stripe.com`, `loadStripe`,
  *     `initEmbeddedCheckout`).
  *  3. Sí existe en algún chunk perezoso (el de utils/stripeEmbedded.js, con import()).
- *  4. El service worker tiene la regla que manda todo lo de Stripe a la red (sin caché).
+ *  4. S18d: el service worker NO tiene ninguna ruta que capture Stripe. Si la tuviera (aunque
+ *     fuera NetworkOnly), el SW haría el fetch() de js.stripe.com con la CSP de sw.js, que no
+ *     permite Stripe, y el pago integrado fallaría con el SW instalado (segunda visita, recarga).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -59,7 +61,11 @@ if (!lazy.length) fail('ningún chunk perezoso lleva Stripe.js (js.stripe.com + 
 
 const sw = path.join(dist, 'sw.js');
 if (!fs.existsSync(sw)) fail('falta dist/sw.js');
-else if (!/stripe\\?\.com/.test(fs.readFileSync(sw, 'utf8'))) fail('dist/sw.js no tiene la regla NetworkOnly de Stripe');
+else {
+  // Ni el sw.js ni los workbox-*.js que importa pueden mencionar dominios de Stripe.
+  const swFiles = [sw, ...files.filter(f => /[\\/]workbox-[^\\/]+\.js$/.test(f))];
+  for (const f of swFiles) if (/stripe\\?\.(com|network)|stripecdn/i.test(fs.readFileSync(f, 'utf8'))) fail(`${rel(f)} tiene una ruta que captura Stripe (el SW haría el fetch con la CSP de sw.js y Stripe.js fallaría)`);
+}
 
 if (problems) { console.log(`\n${problems} problema(s).`); process.exit(1); }
-console.log(`✅ Stripe.js fuera de la carga inicial (${htmls.length} HTML, ${initial.size} chunks iniciales); perezoso en ${lazy.map(rel).join(', ')}; sw sin caché de Stripe.`);
+console.log(`✅ Stripe.js fuera de la carga inicial (${htmls.length} HTML, ${initial.size} chunks iniciales); perezoso en ${lazy.map(rel).join(', ')}; sw sin ninguna ruta de Stripe.`);
