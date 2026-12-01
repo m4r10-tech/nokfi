@@ -1,0 +1,314 @@
+{
+ "id": "x023-casi-4700-si-acabara-hoy",
+ "carpeta": "x023-casi-4700-si-acabara-hoy-v2",
+ "titulo": "Casi 4.700 € si el trimestre acabara hoy",
+ "texto": "Lo que pagaría este taller de IVA (303) y pago a cuenta (130) si el cuarto trimestre acabara hoy, y lo que le falta por apartar. Lo calcula Nokfi con las facturas apuntadas. Pruébalo gratis 14 días en nokfi.app\n\nGuárdalo para antes del 1 de febrero 📌\n\n#autonomos #impuestos #iva #modelo303 #modelo130\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "claro",
+ "biblio": "lote06",
+ "musica": "3-music-promotion.mp3",
+ "acento": "#2F7FE0",
+ "subtitulos": {
+  "1": "Casi 4.700 €. Es lo que pagaría este taller si el trimestre acabara hoy.",
+  "2": "Son el IVA y el pago a cuenta de la renta de octubre a diciembre.",
+  "3": "Unos 2.430 son de IVA, del modelo 303.",
+  "4": "Unos 2.240, del modelo 130.",
+  "5": "Ya tiene apartados 3.100.",
+  "6": "Nokfi le dice lo que le falta: casi 1.600.",
+  "8": "Guárdalo para antes del 1 de febrero."
+ },
+ "cierre": {
+  "linea": "Lo que te tocará pagar,\n**antes del plazo**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "fondo",
+   "ini": 0,
+   "color": "radial-gradient(circle at 50% 38%, #F1F5FB 0%, #C9D5E4 70%, #AEBDD0 100%)",
+   "entra": "nada",
+   "queda": true
+  },
+  {
+   "tipo": "mesa",
+   "ini": 0,
+   "fin": "5",
+   "cy": 1120,
+   "zoom": 1.7,
+   "camaras": [
+    {
+     "en": "1/es",
+     "zoom": 1.35
+    },
+    {
+     "en": "2",
+     "zoom": 1.2
+    },
+    {
+     "en": "3",
+     "zoom": 1.6,
+     "cx": 760
+    },
+    {
+     "en": "4",
+     "zoom": 1.6,
+     "cx": 330
+    },
+    {
+     "en": "4$",
+     "zoom": 1.2,
+     "cx": 540
+    }
+   ],
+   "pilas": [
+    {
+     "x": -150,
+     "y": -75,
+     "n": 1,
+     "cae": 0.0,
+     "cambios": [
+      {
+       "en": 0.75,
+       "n": 47
+      },
+      {
+       "en": "2",
+       "n": 24.3
+      }
+     ],
+     "mueve": [
+      {
+       "en": "2",
+       "x": -330,
+       "y": -75
+      }
+     ],
+     "dura": 1.1,
+     "etiquetas": [
+      {
+       "en": 1.0,
+       "txt": "**≈ 4.669 €**"
+      },
+      {
+       "en": "2/iva",
+       "txt": "IVA · 303<br>**2.430 €**"
+      }
+     ],
+     "tamEtiqueta": 50
+    },
+    {
+     "x": 30,
+     "y": -75,
+     "n": 0,
+     "cambios": [
+      {
+       "en": "2",
+       "n": 22.4
+      }
+     ],
+     "etiquetas": [
+      {
+       "en": "2/pago",
+       "txt": "Renta · 130<br>**2.238 €**"
+      }
+     ],
+     "tamEtiqueta": 50
+    }
+   ]
+  },
+  {
+   "tipo": "texto",
+   "txt": "Si el trimestre\nacabara **hoy**",
+   "ini": "1/es",
+   "y": 520,
+   "tam": 92,
+   "contorno": true,
+   "color": "blanco",
+   "color2": "amarillo",
+   "fin": "2"
+  },
+  {
+   "tipo": "mesa",
+   "ini": "5",
+   "fin": "7",
+   "cy": 1120,
+   "zoom": 1.3,
+   "camaras": [
+    {
+     "en": "6",
+     "zoom": 1.45,
+     "cx": 440
+    }
+   ],
+   "pilas": [
+    {
+     "x": -330,
+     "y": -75,
+     "n": 0,
+     "cambios": [
+      {
+       "en": "5",
+       "n": 31
+      }
+     ],
+     "etiqueta": "Apartado<br>**3.100 €**",
+     "etiquetaEn": "5/apartados",
+     "tamEtiqueta": 50
+    },
+    {
+     "x": 30,
+     "y": -75,
+     "n": 15.7,
+     "fantasma": true,
+     "etiqueta": "Falta<br><b style=\"color:#E5484D\">1.569 €</b>",
+     "etiquetaEn": "6/falta",
+     "tamEtiqueta": 50
+    }
+   ]
+  },
+  {
+   "tipo": "fondo",
+   "ini": "7",
+   "color": "#0E1530",
+   "trans": "circulo",
+   "queda": true,
+   "desde": [
+    540,
+    1000
+   ],
+   "patron": "puntos"
+  },
+  {
+   "tipo": "app",
+   "clip": "imp",
+   "ini": "7",
+   "desde": "a",
+   "foco": [
+    0.5,
+    0.6
+   ],
+   "zoom": 1.0,
+   "id": "imp",
+   "caja": {
+    "x": 170,
+    "y": 520,
+    "w": 740,
+    "h": 980,
+    "r": 30,
+    "marco": "#FFFFFF",
+    "giro": -2
+   },
+   "fin": "8"
+  },
+  {
+   "tipo": "icono",
+   "icono": "factura",
+   "ini": "7",
+   "x": -100,
+   "y": 900,
+   "tam": 200,
+   "anim": "nada",
+   "vuela": {
+    "en": "7/facturas",
+    "hasta": [
+     540,
+     1000
+    ],
+    "escala": 0.3,
+    "dur": 0.7,
+    "desaparece": true
+   },
+   "fin": "8",
+   "color": "#1456A2"
+  },
+  {
+   "tipo": "icono",
+   "icono": "factura",
+   "ini": "7",
+   "x": 1180,
+   "y": 1200,
+   "tam": 200,
+   "anim": "nada",
+   "vuela": {
+    "en": "7/facturas+0.25",
+    "hasta": [
+     540,
+     1000
+    ],
+    "escala": 0.3,
+    "dur": 0.7,
+    "desaparece": true
+   },
+   "fin": "8",
+   "color": "#1456A2"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "8",
+   "color": "radial-gradient(circle at 50% 38%, #F1F5FB 0%, #C9D5E4 70%, #AEBDD0 100%)",
+   "trans": "barrido",
+   "queda": true
+  },
+  {
+   "tipo": "mesa",
+   "ini": "8",
+   "fin": "8$+0.5",
+   "cy": 1250,
+   "zoom": 1.3,
+   "pilas": [
+    {
+     "x": -150,
+     "y": -75,
+     "n": 0,
+     "cambios": [
+      {
+       "en": "8",
+       "n": 47
+      }
+     ],
+     "dura": 0.8
+    }
+   ]
+  },
+  {
+   "tipo": "icono",
+   "icono": "calendario",
+   "ini": "8",
+   "x": 540,
+   "y": 640,
+   "tam": 260,
+   "fin": "8$+0.5"
+  },
+  {
+   "tipo": "texto",
+   "txt": "1 FEB",
+   "ini": "8",
+   "y": 650,
+   "tam": 58,
+   "contorno": false,
+   "color": "negro",
+   "fin": "8$+0.5"
+  }
+ ],
+ "camara": [
+  {
+   "en": 0.5,
+   "tipo": "golpe"
+  },
+  {
+   "en": "2",
+   "tipo": "golpe"
+  },
+  {
+   "en": "6/falta",
+   "tipo": "temblor",
+   "fuerza": 10
+  },
+  {
+   "en": "8",
+   "tipo": "golpe"
+  }
+ ],
+ "volMusica": 0.1,
+ "subsY": 330,
+ "modelo": "C5 dinero visualizado"
+}

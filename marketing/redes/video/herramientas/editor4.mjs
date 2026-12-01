@@ -87,6 +87,7 @@ els.forEach((e, i) => {
   for (const n of e.notis || []) { n.en = ancla(n.en); if (n.quita != null) n.quita = ancla(n.quita); }
   for (const c of e.estados || []) c.en = ancla(c.en);
   if (e.vibra) e.vibra = e.vibra.map(x => ancla(x));
+  for (const P of e.pilas || []) { for (const k of [...(P.cambios || []), ...(P.mueve || []), ...(P.etiquetas || [])]) k.en = ancla(k.en); if (P.cae != null) P.cae = ancla(P.cae); if (P.etiquetaEn != null) P.etiquetaEn = ancla(P.etiquetaEn); }
   for (const v of e.vuelan || []) if (v) v.en = ancla(v.en);
   if (e.tipo === 'doc') e.src = `file://${path.resolve(path.dirname(BIBLIO), e.src)}`;
   // Las calculadoras de la web pública no llevan datos de la cuenta de ejemplo.
@@ -122,6 +123,7 @@ els.forEach(e => {
   if (e.tipo === 'icono' && !e.mudo) efectos.push([e.ini, e.anim === 'cae' ? 'caida' : 'pop']);
   if (e.tipo === 'icono' && e.vuela) efectos.push([e.vuela.en, 'vuelo']);
   if (e.tipo === 'particulas') efectos.push([e.ini, e.sonido || 'brillo']);
+  if (e.tipo === 'mesa') for (const P of e.pilas || []) { if (P.cae != null) efectos.push([P.cae + 0.42, 'caida']); for (const k of P.cambios || []) efectos.push([k.en, 'brillo']); }
   if (e.tipo === 'movil') { for (const n of e.notis || []) efectos.push([n.en, 'mensaje']); for (const v of e.vibra || []) efectos.push([v, 'zumbido']); }
   if (e.tipo === 'fondo' && e.trans && !e.mudo) efectos.push([e.ini, 'barrido']);
   if (e.tipo === 'mascota') for (const p of e.poses || []) if (['sorpresa', 'celebra'].includes(p.pose)) efectos.push([p.en, 'boing']);

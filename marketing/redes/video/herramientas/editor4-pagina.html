@@ -669,7 +669,46 @@ function pintaMovil(e, d, t) {
     </div>`;
 }
 
-const PINTA = { movil: pintaMovil, titular: pintaTitular, dato: pintaDato, meses: pintaMeses, reparto: pintaReparto, palito: pintaPalito, trazo: pintaTrazo, nota: pintaNota, bocadillo: pintaBocadillo, dibujo: pintaDibujo, icono: pintaIcono, particulas: pintaParticulas, mascota: pintaMascota, texto: pintaTexto, cifra: pintaCifra, sello: pintaSello, tacha: pintaTacha, cascada: pintaCascada, chat: pintaChat, busca: pintaBusca, hoja: pintaHoja, barra: pintaBarra, doc: pintaDoc, resalta: pintaResalta, pasos: pintaPasos, fondo: pintaFondo };
+// ════════ Modelo C5 · dinero visualizado (pilas de billetes en 3D sencillo sobre una mesa) ════════
+// Billete inventado (no reproduce el diseño de ningún billete real): rectángulo verde con «100 €» y «EJEMPLO».
+const BILLETE = (w, d) => `background:linear-gradient(135deg,#7FD6A0,#3FAE74);border:2px solid #1E6B45;border-radius:6px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:0 ${w * 0.08}px;font-family:J;font-weight:800;color:#1E5E3E;font-size:${d * 0.42}px`;
+const BILLETE_HTML = (d) => `<span>100</span><span style="font-size:${d * 0.22}px;letter-spacing:2px;opacity:.6">EJEMPLO</span><span>€</span>`;
+const GROSOR = 6;
+function pilaHTML(P0, t) {
+  let P = P0;
+  const W = P.w || 300, Dp = P.d || 150;
+  let n = P.n ?? 0, desde = n, hasta = n, t0 = -1;
+  for (const k of P.cambios || []) if (t >= k.en) { desde = hasta; hasta = k.n; t0 = k.en; }
+  const kk = t0 < 0 ? 1 : out((t - t0) / (P.dura ?? 0.9)); n = lerp(desde, hasta, kk);
+  if (n <= 0.01 && !P.fantasma) return '';
+  const H = Math.max(GROSOR, n * GROSOR);
+  let x = P.x, y = P.y, z = 0;
+  for (const k of P.mueve || []) if (t >= k.en) { const q = ease((t - k.en) / 0.7); x = lerp(x, k.x, q); y = lerp(y, k.y, q); }
+  if (P.cae != null && t >= P.cae) { const q = clamp((t - P.cae) / 0.45); z = (1 - q * q) * 650; }
+  else if (P.cae != null) return '';
+  const fan = P.fantasma, pulso = fan ? 0.55 + 0.45 * Math.abs(Math.sin(t * 4)) : 1;
+  const cTop = fan ? `border:5px dashed ${COL.rojo};background:rgba(229,72,77,.12);border-radius:6px;opacity:${pulso}` : BILLETE(W, Dp);
+  const raya = fan ? `border:5px dashed ${COL.rojo};background:rgba(229,72,77,.08);opacity:${pulso}` : `background:repeating-linear-gradient(0deg,#F4F1E6 0 ${GROSOR - 1}px,#3FAE74 ${GROSOR - 1}px ${GROSOR}px);border:2px solid #1E6B45;box-sizing:border-box`;
+  const eAct = (P.etiquetas || []).filter(q => t >= q.en).at(-1);
+  if (eAct) { P = { ...P, etiqueta: eAct.txt, etiquetaEn: eAct.en }; }
+  const etq = P.etiqueta && (P.etiquetaEn == null || t >= P.etiquetaEn) ? `<div style="position:absolute;left:${W / 2}px;top:${Dp / 2}px;transform:translateZ(${H + z + 70}px) rotateZ(40deg) rotateX(-60deg) translate(-50%,-100%);transform-origin:0 0;white-space:nowrap;text-align:center;font-family:J;font-weight:800;font-size:${P.tamEtiqueta || 58}px;color:${col(P.colorEtiqueta || '#0B1526')};opacity:${clamp((t - (P.etiquetaEn ?? 0)) / 0.3)}">${acentos(P.etiqueta, P.color2 || '#1FA971')}</div>` : '';
+  return `<div style="position:absolute;left:${x}px;top:${y}px;width:${W}px;height:${Dp}px;transform-style:preserve-3d">
+    <div style="position:absolute;left:0;top:0;width:${W}px;height:${Dp}px;transform:translateZ(${z - 1}px);background:rgba(0,0,0,${fan ? 0 : 0.18});filter:blur(6px)"></div>
+    <div style="position:absolute;left:0;top:${Dp}px;width:${W}px;height:${H}px;transform-origin:0 0;transform:translateZ(${z}px) rotateX(90deg);${raya}"></div>
+    <div style="position:absolute;left:${W}px;top:0;width:${H}px;height:${Dp}px;transform-origin:0 0;transform:translateZ(${z}px) rotateY(-90deg);${raya};filter:brightness(.86)"></div>
+    <div style="position:absolute;left:0;top:0;width:${W}px;height:${Dp}px;transform:translateZ(${H + z}px);${cTop}">${fan ? '' : BILLETE_HTML(Dp)}</div>${etq}</div>`;
+}
+function pintaMesa(e, d, t) {
+  const u = t - e.ini, b = e.queda ? 0 : ease((t - (e.fin - 0.3)) / 0.3);
+  // cámara de la mesa: zoom y giro por anclas
+  let cam = { zoom: e.zoom ?? 1, rz: e.rz ?? -40, rx: e.rx ?? 60, cx: e.cx ?? 540, cy: e.cy ?? 1000 };
+  for (const c of e.camaras || []) if (t >= c.en) { const q = ease((t - c.en) / (c.dur ?? 0.9)); for (const k of ['zoom', 'rz', 'rx', 'cx', 'cy']) if (c[k] != null) cam[k] = lerp(cam[k], c[k], q); }
+  const giro = cam.rz + Math.sin(t * 0.4) * 3;
+  d.style.cssText += `;left:0;top:0;width:1080px;height:1920px;opacity:${1 - b};perspective:2400px;perspective-origin:540px 700px`;
+  d.innerHTML = `<div style="position:absolute;left:${cam.cx}px;top:${cam.cy}px;width:0;height:0;transform-style:preserve-3d;transform:scale(${cam.zoom}) rotateX(${cam.rx}deg) rotateZ(${giro}deg)">${(e.pilas || []).map(P => pilaHTML(P, t)).join('')}</div>`;
+}
+
+const PINTA = { mesa: pintaMesa, movil: pintaMovil, titular: pintaTitular, dato: pintaDato, meses: pintaMeses, reparto: pintaReparto, palito: pintaPalito, trazo: pintaTrazo, nota: pintaNota, bocadillo: pintaBocadillo, dibujo: pintaDibujo, icono: pintaIcono, particulas: pintaParticulas, mascota: pintaMascota, texto: pintaTexto, cifra: pintaCifra, sello: pintaSello, tacha: pintaTacha, cascada: pintaCascada, chat: pintaChat, busca: pintaBusca, hoja: pintaHoja, barra: pintaBarra, doc: pintaDoc, resalta: pintaResalta, pasos: pintaPasos, fondo: pintaFondo };
 
 function pintaCierre(t) {
   const el = $('cierre'), u = t - D.iniCierre;

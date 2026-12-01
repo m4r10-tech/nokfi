@@ -115,3 +115,16 @@ solo cuando Mario lo aprueba.
 - **Cuidado**: las notificaciones solo dicen lo que es verdad (los plazos de la AEAT; Nokfi avisa por correo antes de
   cada plazo, sin cifras en el correo).
 - Montador: `editor4.mjs` (tipo `movil`: `estados`, `notis`, `vibra`); guion `video/guiones/x028-uno-de-febrero-v2.json`.
+
+### C5 · Dinero visualizado (piloto: `salida/PILOTOS/x023-casi-4700-si-acabara-hoy-v2/`)
+
+- **Referencias** (analizadas el 2026-12-02): «How much is 1 billion dollars in 1 dollar bills» (`EMjAfOQeiCA`, 463 k) y
+  «How Much Space Would a Trillion One-Dollar Bills Take Up» (`WBxWdD9YKdY`, 302 k): el dinero hecho objeto (un
+  billete que se multiplica en pilas y palés, comparaciones de tamaño) sobre un fondo de estudio liso.
+- **En qué se diferencia**: sin personajes ni gráficos planos; **3D sencillo** (pilas de billetes sobre una mesa en
+  perspectiva, cámara que se acerca a cada pila), la cifra se ve como volumen: 4.669 € = 47 billetes de 100 € que se
+  reparten en IVA (303) y renta (130), una pila «apartado» y una pila **fantasma** en rojo con lo que falta.
+- **Billetes inventados**: rectángulo verde con «100 € · EJEMPLO»; no reproducen el diseño de ningún billete real.
+- **La app**: una vez, en tarjeta con marco, con facturas que vuelan dentro («lo calcula con las facturas apuntadas»).
+- Montador: `editor4.mjs` (tipo `mesa` con `pilas`: `cambios`, `mueve`, `cae`, `etiquetas`, `fantasma`); guion
+  `video/guiones/x023-casi-4700-si-acabara-hoy-v2.json`.
