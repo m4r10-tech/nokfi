@@ -7,6 +7,7 @@
 <style>
   @font-face { font-family: J; src: url('FUENTES/Jakarta-ExtraBold.ttf'); font-weight: 800; }
   @font-face { font-family: J; src: url('FUENTES/Jakarta-SemiBold.ttf'); font-weight: 600; }
+  @font-face { font-family: M; src: url('FUENTES/PatrickHand-Regular.ttf'); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 1080px; height: 1920px; overflow: hidden; font-family: J, sans-serif; }
   #lienzo, .el { position: absolute; }
@@ -435,7 +436,144 @@ function camaraGlobal(t) {
   $('mundo').style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(${s})`;
 }
 
-const PINTA = { icono: pintaIcono, particulas: pintaParticulas, mascota: pintaMascota, texto: pintaTexto, cifra: pintaCifra, sello: pintaSello, tacha: pintaTacha, cascada: pintaCascada, chat: pintaChat, busca: pintaBusca, hoja: pintaHoja, barra: pintaBarra, doc: pintaDoc, resalta: pintaResalta, pasos: pintaPasos, fondo: pintaFondo };
+
+// ════════ Modelo M2 · historia dibujada a mano (estilo «Paint Explainer») ════════
+// Trazo vivo: cada línea tiembla un poco y cambia 8 veces por segundo (efecto «boil» del dibujo a mano), y al aparecer
+// se dibuja sola (stroke-dashoffset sobre pathLength=1).
+const TINTA = '#1A1A1A';
+function vivo(t, k) { const f = Math.floor(t * 8); return (azar(f * 13.7 + k * 7.1) - 0.5) * 3.2; }
+function dibuja(u, dur = 0.45) { return 1 - out(u / dur); }   // dashoffset: 1 = nada, 0 = entero
+const tr = (d, col, w, u, k = 0, extra = '') => `<path d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${dibuja(u - k * 0.06)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+
+// Brazos: [ángulo del brazo, giro del antebrazo] en grados (0 = derecha, 90 = abajo, 180 = izquierda, 270 = arriba).
+const POSES_P = {
+  neutro: { bi: [115, 5], bd: [65, -5], ojos: 'puntos', boca: 'plana' },
+  habla: { bi: [118, 8], bd: [25, -45], ojos: 'puntos', boca: 'abierta', gesto: 1 },
+  contento: { bi: [115, 5], bd: [65, -5], ojos: 'puntos', boca: 'sonrisa' },
+  senala: { bi: [115, 5], bd: [-8, 0], ojos: 'puntos', boca: 'sonrisa' },
+  senalaIzq: { bi: [188, 0], bd: [65, -5], ojos: 'puntos', boca: 'sonrisa' },
+  triste: { bi: [100, 0], bd: [80, 0], ojos: 'tristes', boca: 'triste', cabeza: 10 },
+  enfado: { bi: [150, -100], bd: [30, 100], ojos: 'enfado', boca: 'triste', tiembla: 1 },
+  sorpresa: { bi: [222, -20], bd: [-42, 20], ojos: 'grandes', boca: 'o' },
+  relax: { bi: [232, 105], bd: [-52, -105], ojos: 'cerrados', boca: 'sonrisa' },
+  cruza: { bi: [118, 8], bd: [65, -5], ojos: 'puntos', boca: 'sonrisa', cruza: 1 },
+  telefono: { bi: [115, 5], bd: [60, -150], ojos: 'puntos', boca: 'plana', movil: 1 },
+  espera: { bi: [150, -100], bd: [30, 100], ojos: 'puntos', boca: 'plana' },
+};
+function pintaPalito(e, d, t) {
+  const ps = e.poses || [{ en: e.ini, pose: 'neutro' }];
+  let k = ps.findLastIndex(p => t >= p.en); if (k < 0) k = 0;
+  const P = { ...POSES_P[ps[k].pose || 'neutro'], ...ps[k] }, A = k ? { ...POSES_P[ps[k - 1].pose || 'neutro'], ...ps[k - 1] } : P;
+  const kk = out((t - ps[k].en) / 0.25), u = t - e.ini, b = e.queda ? 0 : ease((t - (e.fin - 0.2)) / 0.2);
+  const x = lerp(A.x ?? e.x, P.x ?? e.x, kk), y = lerp(A.y ?? e.y ?? 1380, P.y ?? e.y ?? 1380, kk), h = e.alto || 480, s = h / 480;
+  const ang = (n, i) => lerp(A[n]?.[i] ?? 0, P[n]?.[i] ?? 0, kk);
+  const v = (i) => vivo(t, i + (e.semilla || 0) * 17), W = 9, C = e.color || TINTA;
+  const gesto = P.gesto ? Math.sin(t * 8) * 14 : 0, tiembla = P.tiembla ? Math.sin(t * 60) * 3 : 0;
+  // esqueleto (coordenadas con los pies en y=0, mirando al frente; cabeza arriba)
+  const cab = [0 + tiembla, -390 + (P.cabeza ? 8 : 0)], cuello = [0, -330], cadera = [0, -170];
+  // Brazos: ángulo absoluto (grados, 0 = derecha, 90 = abajo) por segmento.
+  const seg = (o, a, L) => [o[0] + Math.cos(a * Math.PI / 180) * L, o[1] + Math.sin(a * Math.PI / 180) * L];
+  const hombro = [0, -300];
+  const ai = [ang('bi', 0), ang('bi', 0) + ang('bi', 1)], ad = [ang('bd', 0) + gesto, ang('bd', 0) + ang('bd', 1) + gesto];
+  const cI = seg(hombro, ai[0], 82), mI = seg(cI, ai[1], 78), cD = seg(hombro, ad[0], 82), mD = seg(cD, ad[1], 78);
+  const pierna = (lado) => `M${cadera[0] + v(1)} ${cadera[1]} L${lado * 62 + v(2)} ${-2 + v(3)}`;
+  let svg = '';
+  svg += tr(`M${cuello[0] + v(4)} ${cuello[1]} L${cadera[0] + v(5)} ${cadera[1]}`, C, W, u, 1);
+  svg += tr(pierna(-1), C, W, u, 2) + tr(pierna(1), C, W, u, 3);
+  if (P.cruza) { // brazo derecho a la espalda con los dedos cruzados (se ve por detrás)
+    svg += tr(`M${hombro[0]} ${hombro[1]} L${44 + v(6)} ${-230} L${70 + v(7)} ${-188}`, C, W, u, 4);
+    svg += `<g transform="translate(${70} ${-188}) rotate(-20)" opacity="${clamp((u - 0.3) / 0.2)}"><path d="M-6 0 l6 -34 M6 0 l-10 -30" stroke="${C}" stroke-width="7" stroke-linecap="round"/><circle cx="0" cy="4" r="11" fill="#fff" stroke="${C}" stroke-width="6"/></g>`;
+  } else svg += tr(`M${hombro[0]} ${hombro[1]} L${cD[0] + v(8)} ${cD[1] + v(9)} L${mD[0] + v(10)} ${mD[1] + v(11)}`, C, W, u, 4);
+  svg += tr(`M${hombro[0]} ${hombro[1]} L${cI[0] + v(12)} ${cI[1] + v(13)} L${mI[0] + v(14)} ${mI[1] + v(15)}`, C, W, u, 5);
+  if (P.movil) svg += `<rect x="${mD[0] - 16}" y="${mD[1] - 40}" width="32" height="56" rx="6" fill="#2B2B2B" stroke="${C}" stroke-width="4"/>`;
+  // cabeza
+  const [hx, hy] = cab, R = 58;
+  svg += `<circle cx="${hx}" cy="${hy}" r="${R}" fill="${e.piel || '#fff'}" stroke="none"/>` + tr(`M${hx - R + vivo(t, 21)} ${hy} a${R} ${R} 0 1 0 ${2 * R} 0 a${R} ${R} 0 1 0 ${-2 * R} 0`, C, W, u, 0);
+  const ojos = kk > 0.5 ? P.ojos : A.ojos, boca = kk > 0.5 ? P.boca : A.boca, parpa = ((t + (e.semilla || 0)) % 3.1) < 0.12;
+  let cara = '';
+  for (const lx of [-20, 20]) {
+    if (ojos === 'cerrados' || parpa) cara += `<path d="M${hx + lx - 9} ${hy - 8} q9 7 18 0" stroke="${C}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    else if (ojos === 'grandes') cara += `<circle cx="${hx + lx}" cy="${hy - 10}" r="13" fill="#fff" stroke="${C}" stroke-width="5"/><circle cx="${hx + lx}" cy="${hy - 9}" r="5" fill="${C}"/>`;
+    else if (ojos === 'tristes') cara += `<circle cx="${hx + lx}" cy="${hy - 6}" r="5" fill="${C}"/><path d="M${hx + lx - 11} ${hy - 22 + (lx < 0 ? 5 : 0)} L${hx + lx + 11} ${hy - 22 + (lx < 0 ? 0 : 5)}" stroke="${C}" stroke-width="5" stroke-linecap="round"/>`;
+    else if (ojos === 'enfado') cara += `<circle cx="${hx + lx}" cy="${hy - 6}" r="5" fill="${C}"/><path d="M${hx + lx - 11} ${hy - 24 + (lx < 0 ? 0 : 6)} L${hx + lx + 11} ${hy - 24 + (lx < 0 ? 6 : 0)}" stroke="${C}" stroke-width="6" stroke-linecap="round"/>`;
+    else cara += `<circle cx="${hx + lx}" cy="${hy - 8}" r="6" fill="${C}"/>`;
+  }
+  const hab = P.boca === 'abierta' && P.gesto ? 4 + Math.abs(Math.sin(t * 13)) * 9 : 9;
+  cara += { plana: `<path d="M${hx - 16} ${hy + 22} h32" stroke="${C}" stroke-width="6" stroke-linecap="round"/>`,
+    sonrisa: `<path d="M${hx - 22} ${hy + 14} q22 22 44 0" stroke="${C}" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    triste: `<path d="M${hx - 20} ${hy + 30} q20 -16 40 0" stroke="${C}" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    abierta: `<ellipse cx="${hx}" cy="${hy + 22}" rx="14" ry="${hab}" fill="${C}"/>`, o: `<ellipse cx="${hx}" cy="${hy + 24}" rx="11" ry="14" fill="none" stroke="${C}" stroke-width="6"/>` }[boca] || '';
+  svg += `<g opacity="${clamp((u - 0.2) / 0.15)}">${cara}</g>`;
+  // complementos
+  const comp = e.complementos || [];
+  if (comp.includes('gorra')) svg += `<path d="M${hx - 60} ${hy - 22} q60 -80 120 0 Z" fill="${e.colorGorra || '#2F7FE0'}" stroke="${C}" stroke-width="6"/><path d="M${hx + 50} ${hy - 24} h52" stroke="${C}" stroke-width="12" stroke-linecap="round"/>`;
+  if (comp.includes('corbata')) svg += `<path d="M0 -326 l-14 26 l14 80 l14 -80 Z" fill="#E5484D" stroke="${C}" stroke-width="5" stroke-linejoin="round"/>`;
+  if (comp.includes('gafas')) svg += `<path d="M${hx - 42} ${hy - 16} h84" stroke="${C}" stroke-width="5"/><rect x="${hx - 40}" y="${hy - 18}" width="32" height="20" rx="6" fill="${C}"/><rect x="${hx + 8}" y="${hy - 18}" width="32" height="20" rx="6" fill="${C}"/>`;
+  if (comp.includes('pelo')) svg += `<path d="M${hx - 54} ${hy - 22} q10 -50 54 -40 q44 -10 54 40 q-30 -26 -54 -22 q-24 -4 -54 22 Z" fill="${C}"/>`;
+  const vol = e.voltea ? -1 : 1;
+  d.style.cssText += `;left:${x - 300 * s}px;top:${y - 560 * s}px;opacity:${1 - b}`;
+  d.innerHTML = `<svg viewBox="-300 -520 600 560" width="${600 * s}" height="${560 * s}" style="overflow:visible"><g transform="scale(${vol} 1)">${svg}</g></svg>`;
+}
+
+// Trazos rojos a mano: flecha (de → a, curva), círculo (alrededor de un punto), subrayado, cruz.
+function pintaTrazo(e, d, t) {
+  const u = t - e.ini, b = e.queda ? 0 : ease((t - (e.fin - 0.2)) / 0.2), c = col(e.color || '#E0241B'), w = e.grosor || 9, v = (i) => vivo(t, i + (e.semilla || 3));
+  let h = '';
+  if (e.forma === 'flecha') {
+    const [x1, y1] = e.de, [x2, y2] = e.a, mx = (x1 + x2) / 2 + (e.curva ?? 60), my = (y1 + y2) / 2 - (e.curva ?? 60) * 0.5;
+    h += tr(`M${x1 + v(1)} ${y1 + v(2)} Q${mx} ${my} ${x2 + v(3)} ${y2 + v(4)}`, c, w, u, 0, '', 0.4);
+    const ang = Math.atan2(y2 - my, x2 - mx), L = 34;
+    const p1 = [x2 - Math.cos(ang - 0.5) * L, y2 - Math.sin(ang - 0.5) * L], p2 = [x2 - Math.cos(ang + 0.5) * L, y2 - Math.sin(ang + 0.5) * L];
+    h += tr(`M${p1[0]} ${p1[1]} L${x2} ${y2} L${p2[0]} ${p2[1]}`, c, w, u - 0.35, 0);
+  } else if (e.forma === 'circulo') {
+    const [cx, cy] = e.en2 || e.centro, rx = e.rx || 120, ry = e.ry || 70;
+    h += tr(`M${cx - rx} ${cy + v(1)} C${cx - rx} ${cy - ry * 1.3} ${cx + rx} ${cy - ry * 1.3} ${cx + rx} ${cy} C${cx + rx} ${cy + ry * 1.3} ${cx - rx * 0.9} ${cy + ry * 1.35} ${cx - rx * 1.05} ${cy - ry * 0.25}`, c, w, u, 0);
+  } else if (e.forma === 'subraya') {
+    const [x1, y1] = e.de, [x2] = e.a; h += tr(`M${x1} ${y1 + v(1)} Q${(x1 + x2) / 2} ${y1 + 10 + v(2)} ${x2} ${y1 - 4 + v(3)}`, c, w, u, 0);
+  } else if (e.forma === 'cruz') {
+    const [cx, cy] = e.centro, r = e.r || 90; h += tr(`M${cx - r} ${cy - r} L${cx + r + v(1)} ${cy + r}`, c, w * 1.4, u, 0) + tr(`M${cx + r} ${cy - r} L${cx - r} ${cy + r + v(2)}`, c, w * 1.4, u - 0.2, 0);
+  }
+  d.style.cssText += `;left:0;top:0;width:1080px;height:1920px;opacity:${1 - b}`;
+  d.innerHTML = `<svg width="1080" height="1920" style="position:absolute;left:0;top:0;overflow:visible">${h}</svg>`;
+}
+
+// Nota manuscrita: se «escribe» de izquierda a derecha; puede ir torcida.
+function pintaNota(e, d, t) {
+  const u = t - e.ini, b = e.queda ? 0 : ease((t - (e.fin - 0.2)) / 0.2), k = clamp(u / (e.escribe ?? Math.min(0.8, 0.05 * e.txt.length + 0.15)));
+  d.style.cssText += `;left:${e.x}px;top:${e.y}px;width:${e.w || 600}px;text-align:${e.alinea || 'left'};opacity:${1 - b};transform:rotate(${e.giro || 0}deg);transform-origin:0 50%`;
+  d.innerHTML = `<div style="display:inline-block;font-family:M;font-size:${e.tam || 64}px;line-height:1.05;color:${col(e.color || '#E0241B')};clip-path:inset(-20px ${(1 - k) * 100}% -20px -20px);${e.fondo ? `background:${e.fondo};padding:6px 16px;border-radius:10px;` : ''}">${acentos(e.txt, e.color2 || '#1A1A1A')}</div>`;
+}
+
+// Bocadillo dibujado a mano con la cola hacia quien habla.
+function pintaBocadillo(e, d, t) {
+  const u = t - e.ini, b = e.queda ? 0 : ease((t - (e.fin - 0.2)) / 0.2), m = muelle(u / 0.45);
+  const w = e.w || 520, h = e.h || 180, [cx, cy] = [e.x, e.y], [tx, ty] = e.cola || [cx - 80, cy + h / 2 + 90];
+  const v = (i) => vivo(t, i + 9);
+  const path = `M${-w / 2 + v(1)} ${-h / 2 + 30} Q${-w / 2} ${-h / 2} ${-w / 2 + 30} ${-h / 2 + v(2)} L${w / 2 - 30} ${-h / 2 + v(3)} Q${w / 2} ${-h / 2} ${w / 2 + v(4)} ${-h / 2 + 30} L${w / 2} ${h / 2 - 30} Q${w / 2} ${h / 2} ${w / 2 - 30} ${h / 2} L${(tx - cx) * 0.25 + 40} ${h / 2} L${tx - cx} ${ty - cy} L${(tx - cx) * 0.25 - 20} ${h / 2} L${-w / 2 + 30} ${h / 2} Q${-w / 2} ${h / 2} ${-w / 2} ${h / 2 - 30} Z`;
+  d.style.cssText += `;left:${cx}px;top:${cy}px;opacity:${clamp(m * 2) * (1 - b)};transform:scale(${0.5 + 0.5 * m})`;
+  d.innerHTML = `<svg style="position:absolute;left:0;top:0;overflow:visible" width="1" height="1"><path d="${path}" fill="#fff" stroke="${TINTA}" stroke-width="7" stroke-linejoin="round"/></svg><div style="position:absolute;left:${-w / 2 + 20}px;top:${-h / 2}px;width:${w - 40}px;height:${h}px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:M;font-size:${e.tam || 54}px;line-height:1.05;color:${TINTA}"><div>${acentos(e.txt, e.color2 || '#E0241B')}</div></div>`;
+}
+
+// Dibujos a mano de objetos (contorno negro y color plano, como hechos con el ratón).
+const DIBUJOS = {
+  bolsa: `<path d="M70 60 q-10 -30 30 -36 q40 6 30 36 Z" fill="#C8A165" stroke="${TINTA}" stroke-width="7"/><path d="M70 60 q-60 40 -40 100 q20 40 70 40 q50 0 70 -40 q20 -60 -40 -100 Z" fill="#D9B577" stroke="${TINTA}" stroke-width="8" stroke-linejoin="round"/><text x="100" y="160" text-anchor="middle" font-family="M" font-size="80" fill="#2E7D32">€</text>`,
+  papel: `<path d="M40 16 h90 l30 30 v138 h-120 Z" fill="#fff" stroke="${TINTA}" stroke-width="7" stroke-linejoin="round"/><path d="M130 16 v30 h30" fill="none" stroke="${TINTA}" stroke-width="6"/><path d="M60 80 h80 M60 105 h80 M60 130 h50" stroke="#9AA3AE" stroke-width="7" stroke-linecap="round"/>`,
+  sobre: `<rect x="18" y="50" width="164" height="110" rx="8" fill="#fff" stroke="${TINTA}" stroke-width="8"/><path d="M22 56 L100 116 L178 56" fill="none" stroke="${TINTA}" stroke-width="8" stroke-linejoin="round"/>`,
+  movil: `<rect x="56" y="14" width="88" height="172" rx="16" fill="#2B2B2B" stroke="${TINTA}" stroke-width="7"/><rect x="66" y="34" width="68" height="128" rx="6" fill="#DDEBFF"/>`,
+  calendario: `<rect x="24" y="36" width="152" height="140" rx="10" fill="#fff" stroke="${TINTA}" stroke-width="8"/><path d="M24 46 a10 10 0 0 1 10 -10 h132 a10 10 0 0 1 10 10 v26 h-152 Z" fill="#E0241B" stroke="${TINTA}" stroke-width="8"/>`,
+  reloj: `<circle cx="100" cy="100" r="76" fill="#fff" stroke="${TINTA}" stroke-width="8"/><path d="M100 100 V52 M100 100 L134 118" stroke="${TINTA}" stroke-width="9" stroke-linecap="round"/>`,
+  cama: `<path d="M20 150 h160 M20 110 h160 v40 M20 90 v80 M180 110 v60" stroke="${TINTA}" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="30" y="92" width="50" height="22" rx="8" fill="#fff" stroke="${TINTA}" stroke-width="6"/>`,
+  cafe: `<path d="M50 80 h90 v60 q0 40 -45 40 q-45 0 -45 -40 Z" fill="#fff" stroke="${TINTA}" stroke-width="8"/><path d="M140 96 q34 0 30 26 q-4 22 -30 20" fill="none" stroke="${TINTA}" stroke-width="8"/><path d="M80 66 q-10 -16 0 -30 M108 66 q-10 -16 0 -30" stroke="#9AA3AE" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+};
+function pintaDibujo(e, d, t) {
+  const u = t - e.ini, b = e.queda ? 0 : ease((t - (e.fin - 0.2)) / 0.2), m = muelle(u / 0.45), tam = e.tam || 200;
+  let x = e.x, y = e.y, sc = 0.4 + 0.6 * m, r = (e.giro || 0) + vivo(t, 5) * 0.6;
+  if (e.vuela && t >= e.vuela.en) { const k = ease((t - e.vuela.en) / (e.vuela.dur ?? 0.7)), [hx, hy] = e.vuela.hasta; x = lerp(x, hx, k); y = lerp(y, hy, k) + (e.vuela.arco ?? -200) * 4 * k * (1 - k); }
+  d.style.cssText += `;left:${x - tam / 2}px;top:${y - tam / 2}px;opacity:${clamp(m * 2) * (1 - b)};transform:rotate(${r}deg) scale(${sc})`;
+  d.innerHTML = `<svg viewBox="0 0 200 200" width="${tam}" height="${tam}" style="overflow:visible">${DIBUJOS[e.dibujo] || ''}</svg>${e.txt ? `<div style="position:absolute;left:50%;top:${tam - 10}px;transform:translateX(-50%) rotate(-3deg);white-space:nowrap;font-family:M;font-size:${e.tamTxt || 54}px;color:${col(e.colorTxt || '#E0241B')}">${acentos(e.txt)}</div>` : ''}`;
+}
+
+const PINTA = { palito: pintaPalito, trazo: pintaTrazo, nota: pintaNota, bocadillo: pintaBocadillo, dibujo: pintaDibujo, icono: pintaIcono, particulas: pintaParticulas, mascota: pintaMascota, texto: pintaTexto, cifra: pintaCifra, sello: pintaSello, tacha: pintaTacha, cascada: pintaCascada, chat: pintaChat, busca: pintaBusca, hoja: pintaHoja, barra: pintaBarra, doc: pintaDoc, resalta: pintaResalta, pasos: pintaPasos, fondo: pintaFondo };
 
 function pintaCierre(t) {
   const el = $('cierre'), u = t - D.iniCierre;

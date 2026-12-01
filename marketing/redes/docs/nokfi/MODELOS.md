@@ -57,3 +57,24 @@ Mario.
 
 ### Pendiente de retocar (Mario, 2026-12-02)
 - El muñeco en sí y el logo de Nokfi de su pecho.
+
+---
+
+## Candidatos en prueba (aún no aprobados)
+
+Cada candidato sale de vídeos virales reales y es distinto de los modelos ya aprobados. Pasa a la tabla de arriba
+solo cuando Mario lo aprueba.
+
+### C2 · Historia dibujada a mano (piloto: `salida/PILOTOS/x031-te-la-pago-esta-semana-v2/`)
+
+- **Referencia**: The Paint Explainer (vídeos de 5-9 M de visualizaciones, p. ej. «Scariest Urban Legends That Turned
+  Out to Be True», `hDYQlhSQKsw`), analizado fotograma a fotograma el 2026-12-02: fondo blanco con suelo gris,
+  monigotes de palo con caras expresivas que **cuentan una historia**, flechas y círculos rojos a mano, palabras
+  tachadas y corregidas, bocadillos, fotos recortadas pegadas encima.
+- **En qué se diferencia de M1**: no hay mascota ni fondos de color; es una **escena con personajes** (tú, el
+  cliente) y humor de dibujo (los dedos cruzados a la espalda), estética «hecha con el ratón», letra manuscrita
+  (Patrick Hand, OFL) y trazos que se dibujan solos y tiemblan un poco.
+- **La app**: una vez, como foto pegada, con notas rojas («¿quién?», «¿cuánto?», «¿desde cuándo?») y flechas.
+- **Subtítulos**: los mismos de M1 (mitad superior, blancos con contorno).
+- Montador: `editor4.mjs` (tipos `palito`, `trazo`, `nota`, `bocadillo`, `dibujo`); guion
+  `video/guiones/x031-te-la-pago-esta-semana-v2.json`.

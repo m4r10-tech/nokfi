@@ -1,0 +1,649 @@
+{
+ "id": "x031-te-la-pago-esta-semana",
+ "carpeta": "x031-te-la-pago-esta-semana-v2",
+ "titulo": "«Te la pago esta semana, sin falta»",
+ "texto": "Si facturas, lo has oído. En Nokfi ves quién te debe, cuánto y desde cuándo, y puede mandar los recordatorios por ti: amable a los 7 días, firme a los 30 y formal a los 60. Conversación de ficción. Pruébalo gratis 14 días en nokfi.app\n\nEnvíaselo a quien siempre oye «esta semana, sin falta» 📤\n\n#autonomos #cobros #facturas #morosidad #pymes\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "claro",
+ "biblio": "lote06",
+ "musica": "1-chill-lofi-theme.mp3",
+ "acento": "#2F7FE0",
+ "subtitulos": {
+  "5": "Este taller tiene casi 5.000 € por cobrar."
+ },
+ "cierre": {
+  "linea": "Cobra sin perseguir\n**a nadie**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "fondo",
+   "ini": 0,
+   "color": "linear-gradient(#FBFBF8 0px, #FBFBF8 1330px, #DADAD5 1385px, #8E8E89 1540px, #6E5240 1541px)",
+   "entra": "nada",
+   "queda": true,
+   "fin": "9$+0.5"
+  },
+  {
+   "tipo": "nota",
+   "txt": "historia de ficción",
+   "ini": 0,
+   "x": 700,
+   "y": 240,
+   "tam": 40,
+   "color": "#8A8A85",
+   "fin": "3$",
+   "queda": true
+  },
+  {
+   "tipo": "palito",
+   "ini": 0,
+   "x": 280,
+   "y": 1380,
+   "alto": 560,
+   "poses": [
+    {
+     "en": 0,
+     "pose": "espera"
+    }
+   ],
+   "fin": "2",
+   "complementos": [
+    "gorra"
+   ],
+   "semilla": 1
+  },
+  {
+   "tipo": "palito",
+   "ini": 0,
+   "x": 790,
+   "y": 1380,
+   "alto": 560,
+   "poses": [
+    {
+     "en": 0,
+     "pose": "cruza"
+    }
+   ],
+   "fin": "3",
+   "complementos": [
+    "corbata",
+    "pelo"
+   ],
+   "semilla": 2
+  },
+  {
+   "tipo": "bocadillo",
+   "ini": 0.15,
+   "x": 650,
+   "y": 620,
+   "w": 600,
+   "h": 210,
+   "cola": [
+    770,
+    820
+   ],
+   "txt": "¡Te la pago esta semana,<br>**sin falta**!",
+   "tam": 58,
+   "fin": "2"
+  },
+  {
+   "tipo": "trazo",
+   "forma": "circulo",
+   "ini": "1/sin",
+   "centro": [
+    872,
+    1161
+   ],
+   "rx": 78,
+   "ry": 66,
+   "fin": "2"
+  },
+  {
+   "tipo": "nota",
+   "txt": "dedos cruzados",
+   "ini": "1/falta",
+   "x": 640,
+   "y": 1235,
+   "tam": 50,
+   "giro": -4,
+   "fin": "2"
+  },
+  {
+   "tipo": "palito",
+   "ini": "2",
+   "x": 280,
+   "y": 1380,
+   "alto": 560,
+   "poses": [
+    {
+     "en": "2",
+     "pose": "neutro"
+    },
+    {
+     "en": "2/oido",
+     "pose": "triste"
+    }
+   ],
+   "fin": "4",
+   "complementos": [
+    "gorra"
+   ],
+   "semilla": 1
+  },
+  {
+   "tipo": "bocadillo",
+   "ini": "2/facturas",
+   "x": 600,
+   "y": 560,
+   "w": 430,
+   "h": 150,
+   "cola": [
+    760,
+    820
+   ],
+   "txt": "Esta semana, sin falta",
+   "tam": 46,
+   "fin": "3"
+  },
+  {
+   "tipo": "bocadillo",
+   "ini": "2/oido",
+   "x": 680,
+   "y": 700,
+   "w": 430,
+   "h": 150,
+   "cola": [
+    780,
+    830
+   ],
+   "txt": "Esta semana, sin falta",
+   "tam": 46,
+   "fin": "3"
+  },
+  {
+   "tipo": "bocadillo",
+   "ini": "2/vez",
+   "x": 560,
+   "y": 520,
+   "w": 430,
+   "h": 150,
+   "cola": [
+    760,
+    820
+   ],
+   "txt": "Esta semana, sin falta",
+   "tam": 46,
+   "fin": "3"
+  },
+  {
+   "tipo": "nota",
+   "txt": "x3",
+   "ini": "2/vez",
+   "x": 880,
+   "y": 470,
+   "tam": 120,
+   "giro": 8,
+   "fin": "3"
+  },
+  {
+   "tipo": "dibujo",
+   "dibujo": "bolsa",
+   "ini": "3",
+   "x": 940,
+   "y": 1220,
+   "tam": 210,
+   "txt": "tu dinero",
+   "fin": "4"
+  },
+  {
+   "tipo": "trazo",
+   "forma": "flecha",
+   "ini": "3/dinero",
+   "de": [
+    880,
+    1110
+   ],
+   "a": [
+    420,
+    1060
+   ],
+   "curva": -80,
+   "fin": "4"
+  },
+  {
+   "tipo": "trazo",
+   "forma": "cruz",
+   "ini": "3/no",
+   "centro": [
+    650,
+    990
+   ],
+   "r": 60,
+   "fin": "4"
+  },
+  {
+   "tipo": "nota",
+   "txt": "tu cuenta",
+   "ini": "3/cuenta",
+   "x": 110,
+   "y": 800,
+   "tam": 60,
+   "giro": -5,
+   "fin": "4"
+  },
+  {
+   "tipo": "app",
+   "clip": "cobros",
+   "ini": "4",
+   "desde": "lista",
+   "foco": [
+    0.45,
+    0.66
+   ],
+   "zoom": 1.35,
+   "id": "cob",
+   "ejemplo": true,
+   "caja": {
+    "x": 40,
+    "y": 560,
+    "w": 680,
+    "h": 820,
+    "r": 14,
+    "marco": "#FFFFFF",
+    "giro": -1.5
+   },
+   "fin": "5"
+  },
+  {
+   "tipo": "nota",
+   "txt": "¿quién?",
+   "ini": "4/quien",
+   "x": 770,
+   "y": 820,
+   "tam": 70,
+   "fin": "5"
+  },
+  {
+   "tipo": "trazo",
+   "forma": "flecha",
+   "ini": "4/quien",
+   "de": [
+    800,
+    860
+   ],
+   "a": [
+    260,
+    915
+   ],
+   "curva": -50,
+   "fin": "5"
+  },
+  {
+   "tipo": "nota",
+   "txt": "¿cuánto?",
+   "ini": "4/cuanto",
+   "x": 770,
+   "y": 960,
+   "tam": 70,
+   "fin": "5"
+  },
+  {
+   "tipo": "trazo",
+   "forma": "flecha",
+   "ini": "4/cuanto",
+   "de": [
+    800,
+    1000
+   ],
+   "a": [
+    570,
+    1030
+   ],
+   "curva": -30,
+   "fin": "5"
+  },
+  {
+   "tipo": "nota",
+   "txt": "¿desde<br>cuándo?",
+   "ini": "4/desde",
+   "x": 770,
+   "y": 1110,
+   "tam": 70,
+   "fin": "5"
+  },
+  {
+   "tipo": "trazo",
+   "forma": "flecha",
+   "ini": "4/desde",
+   "de": [
+    790,
+    1160
+   ],
+   "a": [
+    360,
+    1060
+   ],
+   "curva": 40,
+   "fin": "5"
+  },
+  {
+   "tipo": "palito",
+   "ini": "5",
+   "x": 300,
+   "y": 1380,
+   "alto": 560,
+   "poses": [
+    {
+     "en": "5",
+     "pose": "sorpresa"
+    }
+   ],
+   "fin": "6",
+   "complementos": [
+    "gorra"
+   ],
+   "semilla": 1
+  },
+  {
+   "tipo": "dibujo",
+   "dibujo": "bolsa",
+   "ini": "5/5",
+   "x": 750,
+   "y": 1060,
+   "tam": 420,
+   "fin": "6"
+  },
+  {
+   "tipo": "nota",
+   "txt": "casi 5.000 €",
+   "ini": "5/5",
+   "x": 560,
+   "y": 640,
+   "tam": 110,
+   "giro": -4,
+   "fin": "6"
+  },
+  {
+   "tipo": "nota",
+   "txt": "por cobrar",
+   "ini": "5/cobrar",
+   "x": 640,
+   "y": 770,
+   "tam": 70,
+   "color": "#1A1A1A",
+   "fin": "6"
+  },
+  {
+   "tipo": "dibujo",
+   "dibujo": "papel",
+   "ini": "6",
+   "x": 300,
+   "y": 900,
+   "tam": 320,
+   "fin": "7"
+  },
+  {
+   "tipo": "nota",
+   "txt": "VENCIDA",
+   "ini": "6/vencida",
+   "x": 170,
+   "y": 860,
+   "tam": 92,
+   "giro": -14,
+   "estilo": "",
+   "fin": "7"
+  },
+  {
+   "tipo": "dibujo",
+   "dibujo": "papel",
+   "ini": "6/otra",
+   "x": 780,
+   "y": 900,
+   "tam": 320,
+   "fin": "7"
+  },
+  {
+   "tipo": "dibujo",
+   "dibujo": "reloj",
+   "ini": "6/vence",
+   "x": 880,
+   "y": 1100,
+   "tam": 150,
+   "fin": "7"
+  },
+  {
+   "tipo": "nota",
+   "txt": "vence mañana",
+   "ini": "6/manana",
+   "x": 600,
+   "y": 640,
+   "tam": 76,
+   "giro": 4,
+   "fin": "7"
+  },
+  {
+   "tipo": "palito",
+   "ini": "7",
+   "x": 240,
+   "y": 1380,
+   "alto": 560,
+   "poses": [
+    {
+     "en": "7",
+     "pose": "telefono"
+    }
+   ],
+   "fin": "8",
+   "complementos": [
+    "gorra"
+   ],
+   "semilla": 1
+  },
+  {
+   "tipo": "palito",
+   "ini": "7",
+   "x": 830,
+   "y": 1380,
+   "alto": 560,
+   "poses": [
+    {
+     "en": "7",
+     "pose": "neutro"
+    },
+    {
+     "en": "7/amable",
+     "pose": "contento"
+    }
+   ],
+   "fin": "8",
+   "voltea": true,
+   "complementos": [
+    "corbata",
+    "pelo"
+   ],
+   "semilla": 2
+  },
+  {
+   "tipo": "dibujo",
+   "dibujo": "sobre",
+   "ini": "7/recordatorios",
+   "x": 330,
+   "y": 900,
+   "tam": 150,
+   "vuela": {
+    "en": "7/recordatorios+0.2",
+    "hasta": [
+     700,
+     800
+    ],
+    "dur": 0.8
+   },
+   "fin": "8"
+  },
+  {
+   "tipo": "bocadillo",
+   "ini": "7/amable",
+   "x": 600,
+   "y": 560,
+   "w": 600,
+   "h": 190,
+   "cola": [
+    720,
+    760
+   ],
+   "txt": "«Hola, te recordamos<br>la factura pendiente»",
+   "tam": 48,
+   "fin": "8"
+  },
+  {
+   "tipo": "nota",
+   "txt": "automático",
+   "ini": "7/por",
+   "x": 120,
+   "y": 680,
+   "tam": 64,
+   "giro": -6,
+   "fin": "8"
+  },
+  {
+   "tipo": "palito",
+   "ini": "8",
+   "x": 360,
+   "y": 1380,
+   "alto": 560,
+   "poses": [
+    {
+     "en": "8",
+     "pose": "contento"
+    }
+   ],
+   "fin": "9",
+   "complementos": [
+    "gorra",
+    "gafas"
+   ],
+   "semilla": 1
+  },
+  {
+   "tipo": "dibujo",
+   "dibujo": "cafe",
+   "ini": "8/no",
+   "x": 760,
+   "y": 1250,
+   "tam": 180,
+   "fin": "9"
+  },
+  {
+   "tipo": "nota",
+   "txt": "escribir el mensaje",
+   "ini": "8/escribir",
+   "x": 470,
+   "y": 700,
+   "tam": 72,
+   "id": "msg",
+   "color": "#1A1A1A",
+   "fin": "9"
+  },
+  {
+   "tipo": "tacha",
+   "de": "msg",
+   "ini": "8/mensaje",
+   "color": "#E0241B",
+   "fin": "9",
+   "alto": 80
+  },
+  {
+   "tipo": "palito",
+   "ini": "9",
+   "x": 280,
+   "y": 1380,
+   "alto": 560,
+   "poses": [
+    {
+     "en": "9",
+     "pose": "senala"
+    }
+   ],
+   "fin": "9$+0.5",
+   "complementos": [
+    "gorra"
+   ],
+   "semilla": 1
+  },
+  {
+   "tipo": "palito",
+   "ini": "9",
+   "x": 790,
+   "y": 1380,
+   "alto": 560,
+   "poses": [
+    {
+     "en": "9",
+     "pose": "cruza"
+    }
+   ],
+   "fin": "9$+0.5",
+   "complementos": [
+    "corbata",
+    "pelo"
+   ],
+   "semilla": 2
+  },
+  {
+   "tipo": "bocadillo",
+   "ini": "9/oye",
+   "x": 650,
+   "y": 620,
+   "w": 560,
+   "h": 190,
+   "cola": [
+    770,
+    820
+   ],
+   "txt": "Esta semana,<br>**sin falta**",
+   "tam": 58,
+   "fin": "9$+0.5"
+  },
+  {
+   "tipo": "nota",
+   "txt": "¿te suena?",
+   "ini": "9",
+   "x": 120,
+   "y": 640,
+   "tam": 80,
+   "giro": -6,
+   "fin": "9$+0.5"
+  }
+ ],
+ "camara": [
+  {
+   "en": "1/sin",
+   "tipo": "golpe"
+  },
+  {
+   "en": "2/vez",
+   "tipo": "golpe"
+  },
+  {
+   "en": "3/no",
+   "tipo": "temblor",
+   "fuerza": 12
+  },
+  {
+   "en": "5/5",
+   "tipo": "golpe",
+   "fuerza": 0.1
+  },
+  {
+   "en": "6/vencida",
+   "tipo": "golpe"
+  },
+  {
+   "en": "8/mensaje",
+   "tipo": "golpe"
+  }
+ ],
+ "volMusica": 0.1,
+ "subsY": 330,
+ "modelo": "M2 historia dibujada a mano"
+}
