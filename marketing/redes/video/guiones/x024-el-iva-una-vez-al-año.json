@@ -1,0 +1,291 @@
+{
+ "id": "x024-el-iva-una-vez-al-año",
+ "carpeta": "x024-el-iva-una-vez-al-año",
+ "titulo": "El IVA, una vez al año (desde 2027)",
+ "texto": "El Real Decreto-ley 43/2026 (BOE del 25 de noviembre) crea un régimen voluntario de IVA con una sola declaración al año para quien no pasó de 85.000 € el año anterior, con tres pagos a cuenta en abril, julio y octubre. El Congreso aún tiene que convalidarlo. Fuente: BOE-A-2026-24701.\n\nEnvíaselo a ese autónomo que sufre cada 303 📤\n\n#autonomos #iva #modelo303 #boe #hacienda\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "claro",
+ "biblio": "lote06",
+ "musica": "1-chill-lofi-theme.mp3",
+ "acento": "#1456A2",
+ "subtitulos": {
+  "1": "Desde 2027, algunos autónomos podrán declarar el IVA una vez al año.",
+  "2": "Lo publicó el BOE el 25 de noviembre.",
+  "3": "Es voluntario, para quien no pasó de 85.000 € el año anterior.",
+  "7": "Cada uno es la cuarta parte del IVA del año anterior.",
+  "10": "Envíaselo a ese autónomo que sufre cada 303."
+ },
+ "cierre": {
+  "linea": "Tu IVA del trimestre,\n**siempre a la vista**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "texto",
+   "txt": "El IVA,\n**una vez al año**",
+   "ini": 0,
+   "y": 300,
+   "tam": 104,
+   "anim": "palabras",
+   "paso": 0.05,
+   "fin": "2$"
+  },
+  {
+   "tipo": "doc",
+   "id": "boe1",
+   "src": "docs/boe-rdl43-cabecera.png",
+   "ini": 0.1,
+   "caja": {
+    "x": 30,
+    "y": 560,
+    "w": 1020,
+    "h": 900
+   },
+   "escala": 0.9714285714285714,
+   "fin": "2$",
+   "subraya": [
+    {
+     "x": 24,
+     "y": 48,
+     "w": 942,
+     "h": 51,
+     "en": "1/declarar"
+    },
+    {
+     "x": 24,
+     "y": 102,
+     "w": 69,
+     "h": 51,
+     "en": "1/declarar+0.3"
+    },
+    {
+     "x": 145,
+     "y": 787,
+     "w": 820,
+     "h": 51,
+     "en": "2/25"
+    },
+    {
+     "x": 145,
+     "y": 859,
+     "w": 174,
+     "h": 51,
+     "en": "2/25+0.3"
+    }
+   ],
+   "subsY": 1500
+  },
+  {
+   "tipo": "texto",
+   "txt": "Voluntario · hasta **85.000 €**",
+   "ini": "3",
+   "y": 300,
+   "tam": 70,
+   "caja": "panel",
+   "fin": "3$+0.15"
+  },
+  {
+   "tipo": "doc",
+   "src": "docs/boe-rdl43-iva-anual.png",
+   "ini": "3",
+   "caja": {
+    "x": 75,
+    "y": 520,
+    "w": 930,
+    "h": 600
+   },
+   "fin": "3$+0.15",
+   "subraya": [
+    {
+     "x": 608,
+     "y": 0,
+     "w": 318,
+     "h": 51,
+     "en": "3/voluntario"
+    },
+    {
+     "x": 0,
+     "y": 54,
+     "w": 93,
+     "h": 51,
+     "en": "3/voluntario+0.2"
+    },
+    {
+     "x": 536,
+     "y": 486,
+     "w": 282,
+     "h": 51,
+     "en": "3/85"
+    },
+    {
+     "x": 0,
+     "y": 540,
+     "w": 370,
+     "h": 51,
+     "en": "3/85+0.3"
+    }
+   ]
+  },
+  {
+   "tipo": "texto",
+   "txt": "4 declaraciones al año",
+   "ini": "4",
+   "y": 560,
+   "tam": 84,
+   "color": "suave",
+   "id": "cuatro",
+   "fin": "5$"
+  },
+  {
+   "tipo": "tacha",
+   "de": "cuatro",
+   "ini": "4/vez",
+   "fin": "5$"
+  },
+  {
+   "tipo": "texto",
+   "txt": "**1** al año",
+   "ini": "4/declaracion",
+   "y": 760,
+   "tam": 160,
+   "fin": "5$"
+  },
+  {
+   "tipo": "texto",
+   "txt": "Pero **sigues pagando**\ndurante el año",
+   "ini": "5",
+   "y": 1010,
+   "tam": 76,
+   "caja": "panel",
+   "fin": "5$",
+   "anim": "sube"
+  },
+  {
+   "tipo": "texto",
+   "txt": "Abril · Julio · Octubre",
+   "ini": "6",
+   "y": 300,
+   "tam": 72,
+   "caja": "acento",
+   "fin": "7$+0.15"
+  },
+  {
+   "tipo": "doc",
+   "src": "docs/boe-rdl43-iva-anual.png",
+   "ini": "6",
+   "caja": {
+    "x": 75,
+    "y": 500,
+    "w": 930,
+    "h": 580
+   },
+   "desplaza": 650,
+   "fin": "7$+0.15",
+   "subraya": [
+    {
+     "x": 187,
+     "y": 828,
+     "w": 699,
+     "h": 51,
+     "en": "6/tres"
+    },
+    {
+     "x": 0,
+     "y": 882,
+     "w": 926,
+     "h": 51,
+     "en": "6/abril"
+    },
+    {
+     "x": 363,
+     "y": 1044,
+     "w": 467,
+     "h": 51,
+     "en": "7/cuarta"
+    },
+    {
+     "x": 0,
+     "y": 1098,
+     "w": 913,
+     "h": 51,
+     "en": "7/cuarta+0.3"
+    },
+    {
+     "x": 0,
+     "y": 1152,
+     "w": 160,
+     "h": 51,
+     "en": "7/cuarta+0.5"
+    }
+   ]
+  },
+  {
+   "tipo": "texto",
+   "txt": "Cada pago: **¼**\ndel IVA del año anterior",
+   "ini": "7",
+   "y": 1110,
+   "tam": 60,
+   "caja": "panel",
+   "fin": "7$+0.15"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "8",
+   "color": "fondo",
+   "fin": "8$+0.15"
+  },
+  {
+   "tipo": "texto",
+   "txt": "Real decreto-ley",
+   "ini": "8",
+   "y": 520,
+   "tam": 80,
+   "fin": "8$+0.15",
+   "color": "suave"
+  },
+  {
+   "tipo": "texto",
+   "txt": "Falta que lo\n**convalide el Congreso**",
+   "ini": "8+0.3",
+   "y": 660,
+   "tam": 96,
+   "fin": "8$+0.15"
+  },
+  {
+   "tipo": "sello",
+   "txt": "PENDIENTE",
+   "ini": "8/congreso",
+   "y": 1080,
+   "color": "#D97706",
+   "tam": 84,
+   "giro": -5,
+   "fin": "8$+0.15"
+  },
+  {
+   "tipo": "app",
+   "clip": "imp",
+   "ini": "9",
+   "desde": "m303",
+   "foco": [
+    0.5,
+    0.53
+   ],
+   "zoom": 1.05,
+   "id": "i1",
+   "subsY": 1440
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "i1",
+   "rect": [
+    99,
+    1112,
+    882,
+    80
+   ],
+   "ini": "9/iva",
+   "etiqueta": "IVA de este trimestre",
+   "etiquetaArriba": true,
+   "fin": "10$"
+  }
+ ]
+}

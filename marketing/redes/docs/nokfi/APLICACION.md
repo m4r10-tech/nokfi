@@ -126,6 +126,22 @@ de lo que se dice («nokfi punto app» → «nokfi.app»).
   grande). Se conservan porque `tarjetas.mjs` tiene recursos aprovechables (terminal, chat,
   gráfico, calendario) que hay que pasar al montador nuevo.
 
+## 6 bis. El montador de la etapa 3 (`editor3.mjs`, diciembre de 2026)
+
+Para los pilotos del lote 6 (x023-x032). Cambia la composición: **la app a pantalla completa** (la grabación
+HD de `salida/video/_biblio-hd/<lote>/<tema>/`, 1080×1920, llena el lienzo) o en una caja ampliada, fondos lisos,
+letra clave ≥ 47 px y nada por debajo de 30 px. Cortes secos con un golpe de zoom; acercar solo a una tarjeta de
+media anchura (con toda la anchura de la app, zoom ≤ 1,12 o se corta por los lados).
+
+- Guion: `elementos` con tiempos «ancla» (`"3"`, `"3$"`, `"4/palabra"`, `"2+0.4"`). La palabra se busca tal como
+  la escribió Whisper (los números van en cifras: `"2/25"`, no `"2/veinticinco"`).
+- Tipos: `app` (también `caja`, `camaras`, `juega`, `libre` + `corte`), `fondo`, `texto`, `cifra`, `sello`, `tacha`,
+  `cascada`, `chat`, `busca`, `hoja`, `barra`, `doc` (recorte de un documento con subrayado), `resalta` (marco sobre
+  la app que oscurece el resto) y `pasos`.
+- Subtítulos: `subsY` por plano (arriba 330, abajo 1290-1440) para no tapar el dato.
+- Salida: `salida/PILOTOS/<id>/` (no `PARA-SUBIR` hasta que Mario los apruebe). Exporta H.264 High CRF 16.
+- Uso: igual que `editor.mjs` (`--foto t1 t2 …`, `--rehacer-sonido`).
+
 ## 7. Series
 
 | Serie | Etiqueta | Color |
@@ -177,6 +193,8 @@ Música: las tres pistas de [`musica-licencias.md`](musica-licencias.md).
 - **x015-x017** (lote 4): voz recibida el 13 de octubre; montados en F7, F5 y F9. Pendientes
   del visto bueno de Mario. 
 - **Lote 5** (x018-x022): texto escrito en `salida/lotes-voz/lote-05/`, sin locutar.
+- **Lote 6** (x023-x032, etapa 3): diez pilotos, uno por formato nuevo (`salida/lotes-voz/lote-06/PILOTOS.md`);
+  voz recibida el 1 de diciembre (se usa la segunda toma), montados con `editor3.mjs` en `salida/PILOTOS/`.
 - Estado por vídeo: `REGISTRO-VARIANTES.md`.
 
 Sustituir una frase: `…/partir_audio.py --retoque <id> <nº de frase> <audio> ["texto nuevo"]`.

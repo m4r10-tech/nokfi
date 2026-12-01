@@ -1,0 +1,306 @@
+<!doctype html>
+<!-- marketing/redes/video/herramientas/editor3-pagina.html — lienzo del montador de la etapa 3 (editor3.mjs).
+     Todo se dibuja con window.pinta(t), sin animaciones CSS: cada fotograma es exacto y repetible.
+     editor3.mjs sustituye FUENTES y RECURSOS y carga data.js (window.DATA). -->
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: J; src: url('FUENTES/Jakarta-ExtraBold.ttf'); font-weight: 800; }
+  @font-face { font-family: J; src: url('FUENTES/Jakarta-SemiBold.ttf'); font-weight: 600; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; font-family: J, sans-serif; }
+  #lienzo, .el { position: absolute; }
+  #lienzo { inset: 0; overflow: hidden; }
+  .el { left: 0; top: 0; display: none; }
+  .app { overflow: hidden; }
+  .app img { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  .txt { font-weight: 800; letter-spacing: -1px; }
+  .txt span { display: inline-block; white-space: pre; }
+  #subs { position: absolute; left: 70px; width: 940px; text-align: center; z-index: 900; }
+  #subs p { display: inline-block; background: rgba(6,10,20,.88); border-radius: 24px; padding: 14px 24px; font-weight: 800; font-size: 60px; line-height: 1.16; color: #fff; box-shadow: 0 14px 34px rgba(0,0,0,.35); }
+  #subs span { display: inline-block; padding: 0 10px; border-radius: 12px; margin: 0 -3px; }
+  #demo { position: absolute; right: 56px; top: 232px; z-index: 880; font-weight: 800; font-size: 30px; padding: 8px 18px; border-radius: 999px; background: rgba(6,10,20,.78); color: #fff; letter-spacing: .5px; }
+  #cierre { position: absolute; inset: 0; z-index: 950; display: none; }
+  .fila { display: flex; align-items: center; }
+</style>
+<div id="lienzo"></div>
+<div id="demo">Datos de ejemplo</div>
+<div id="subs"></div>
+<div id="cierre"></div>
+<script src="data.js"></script>
+<script>
+const D = window.DATA, $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const out = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+const muelle = (x) => x <= 0 ? 0 : x >= 1.6 ? 1 : 1 - Math.exp(-7 * x) * Math.cos(10 * x);
+const lerp = (a, b, k) => a + (b - a) * k;
+const OSC = D.tema !== 'claro';
+const C = OSC
+  ? { fondo: '#0A1020', panel: '#131C2E', texto: '#FFFFFF', suave: '#A3B3CA', borde: 'rgba(255,255,255,.12)', sombra: 'rgba(0,0,0,.55)' }
+  : { fondo: '#EEF2F8', panel: '#FFFFFF', texto: '#0B1526', suave: '#526178', borde: 'rgba(11,21,38,.12)', sombra: 'rgba(11,21,38,.18)' };
+const COL = { acento: D.acento || '#2F7FE0', azul: '#2F7FE0', marca: '#1456A2', rojo: '#E5484D', verde: '#1FA971', amarillo: '#FFC531', naranja: '#F59E0B', blanco: '#FFFFFF', negro: '#0B1526' };
+const col = (c) => c == null ? C.texto : (COL[c] || C[c] || c);
+const acentos = (s, color) => s.replace(/\*\*(.+?)\*\*/g, `<b style="color:${col(color || 'acento')}">$1</b>`).replace(/\n/g, '<br>');
+const LOGO = (px, color = '#fff') => `<svg width="${px}" height="${px}" viewBox="-3 8 60 60"><g transform="translate(0,64) scale(0.085,-0.085)" fill="${color}"><path d="M482 542 c-39 -31 -71 -60 -72 -64 0 -5 14 -8 30 -8 18 0 30 -5 29 -12 0 -7 -26 -87 -57 -178 -48 -137 -60 -165 -78 -168 -11 -2 -27 4 -34 13 -11 13 -8 32 19 118 17 56 31 118 31 137 -1 58 -48 100 -113 100 -65 0 -80 -23 -149 -231 -61 -183 -62 -191 -44 -204 37 -27 52 -3 113 182 59 177 59 178 89 178 41 0 42 -29 4 -139 -40 -120 -39 -149 5 -193 33 -33 39 -35 82 -30 34 4 54 12 69 30 12 14 47 102 79 196 31 94 60 171 64 171 3 0 17 -7 29 -16 12 -8 22 -11 22 -5 0 13 -38 173 -43 177 -2 2 -35 -22 -75 -54z"/></g></svg>`;
+const eur = (v, dec = 0) => v.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: 'always' });
+const caja = (tipo) => ({
+  oscura: `background:rgba(6,10,20,.9);color:#fff;`, clara: `background:#fff;color:#0B1526;`, panel: `background:${C.panel};color:${C.texto};border:2px solid ${C.borde};`,
+  acento: `background:${col('acento')};color:#fff;`, roja: `background:${COL.rojo};color:#fff;`, verde: `background:${COL.verde};color:#fff;`, amarilla: `background:${COL.amarillo};color:#0B1526;`
+}[tipo] || '');
+
+document.body.style.background = C.fondo;
+$('lienzo').style.background = C.fondo;
+const NODO = {}, CAM = {}, srcs = {};
+D.els.forEach((e, i) => {
+  const d = document.createElement('div');
+  d.className = `el ${e.tipo}`; d.style.zIndex = 10 + i;
+  if (e.tipo === 'app') { d.innerHTML = '<img>'; if (e.caja) Object.assign(d.style, { borderRadius: `${e.caja.r ?? 34}px`, boxShadow: `0 30px 80px ${C.sombra}, 0 0 0 3px ${C.borde}` }); }
+  $('lienzo').appendChild(d); NODO[e.id] = d;
+});
+
+// Entrada con muelle y salida suave de cualquier elemento.
+function vida(e, t, entra = 0.5, sale = 0.22) {
+  const a = muelle((t - e.ini) / entra), b = e.queda ? 0 : ease((t - (e.fin - sale)) / sale);
+  return { a, b, vis: clamp(Math.min((t - e.ini) / 0.12, 1)) * (1 - b) };
+}
+function anim(e, t) {
+  const { a, b, vis } = vida(e, t);
+  const tipo = e.anim || 'pop';
+  if (tipo === 'nada') return { op: 1 - b, tr: '' };
+  if (tipo === 'sube') return { op: vis, tr: `translateY(${(1 - a) * 90}px)` };
+  if (tipo === 'cae') return { op: vis, tr: `translateY(${(a - 1) * 90}px)` };
+  return { op: vis, tr: `scale(${0.55 + 0.45 * a - 0.04 * b})` };
+}
+
+async function pintaApp(e, d, t, i) {
+  const u = t - e.ini, img = d.firstElementChild;
+  const n = clamp(Math.floor(u * D.fps), 0, e.n - 1), url = `${e.dir}/${String(n + 1).padStart(5, '0')}.jpg`;
+  if (srcs[e.id] !== url) { srcs[e.id] = url; img.src = url; try { await img.decode(); } catch (x) {} }
+  const mov = e.mov ?? 0.9, k = out(u / mov), largo = Math.max(0.1, e.fin - e.ini);
+  const z1 = e.zoom ?? 1, z0 = e.zoom0 ?? Math.max(1, z1 * 0.92), [fx1, fy1] = e.foco || [0.5, 0.5], [fx0, fy0] = e.foco0 || [fx1, fy1];
+  // Cambios de cámara dentro del mismo plano: «camaras»: [{ en, foco, zoom }] (en = ancla, como el resto).
+  let z = lerp(z0, z1, k), fx = lerp(fx0, fx1, k), fy = lerp(fy0, fy1, k);
+  for (const c of e.camaras || []) { const kk = out((t - c.en) / (c.mov ?? 0.8)); if (kk > 0) { z = lerp(z, c.zoom ?? z, kk); fx = lerp(fx, (c.foco || [fx, fy])[0], kk); fy = lerp(fy, (c.foco || [fx, fy])[1], kk); } }
+  z *= 1 + (e.empuje ?? 0.035) * clamp(u / largo);
+  const ant = D.els.slice(0, i).reverse().find(x => x.tipo === 'app' && !!x.caja === !!e.caja);
+  const seguido = ant && Math.abs(ant.fin - e.ini) < 0.05;
+  if (seguido && e.golpe !== false && !e.caja) z *= 1 + 0.06 * (1 - out(u / 0.28));
+  const W = e.caja ? e.caja.w : 1080, H = e.caja ? e.caja.h : 1920, S = (W / 1080) * z;
+  const cx = e.caja ? W / 2 : 540, cy = e.caja ? H / 2 : (e.cy ?? 880);
+  // A sangre: la pantalla entera de la app (1080×1920) cubre el lienzo; la cámara no deja ver nada fuera de ella. Con «libre»,
+  // se quitan la cabecera y la barra de abajo y la cámara puede subir o bajar (lo de fuera es el fondo de la propia app).
+  const [c0, c1] = e.libre ? (e.corte || [171, 195]) : [0, 0];
+  const ox = clamp(cx - fx * 1080 * S, W - 1080 * S, 0), oy = e.libre ? cy - fy * 1920 * S : clamp(cy - fy * 1920 * S, H - 1920 * S, 0);
+  img.style.clipPath = c0 || c1 ? `inset(${c0}px 0 ${c1}px 0)` : 'none';
+  img.style.transform = `translate(${ox}px, ${oy}px) scale(${S})`;
+  d.style.background = OSC ? '#121212' : '#F9FAFB';
+  const { a, b } = vida(e, t, 0.55, 0.2);
+  let bx = 0, by = 0, op = 1, tr = '';
+  if (e.caja) {
+    bx = e.caja.x; by = e.caja.y;
+    d.style.width = W + 'px'; d.style.height = H + 'px';
+    const giro = e.caja.giro || 0;
+    tr = `translate(${bx}px, ${by + (1 - a) * 140 + Math.sin(t * 0.9) * 3}px) rotate(${giro}deg) scale(${0.9 + 0.1 * a})`;
+    op = clamp((t - e.ini) / 0.15) * (1 - b);
+  } else {
+    d.style.width = '1080px'; d.style.height = '1920px';
+    const entra = !seguido && e.entra !== 'nada' && i > 0 ? (1 - muelle(u / 0.6)) : 0;
+    by = entra * 1920; tr = `translate(0px, ${by}px)`;
+    op = e.queda ? 1 : 1 - ease((t - (e.fin - 0.12)) / 0.12) * (e.sale === 'funde' ? 1 : 0);
+  }
+  d.style.transform = tr; d.style.opacity = op;
+  d.style.filter = e.apagada ? `grayscale(1) brightness(${OSC ? 0.6 : 0.85})` : 'none';
+  CAM[e.id] = { S, ox, oy, bx, by, giro: e.caja?.giro || 0 };
+}
+
+function pintaTexto(e, d, t) {
+  const { op, tr } = anim(e, t), x = e.x ?? 96, w = e.w ?? 888, al = e.alinea || 'center';
+  const tam = e.tam || 72, pad = e.caja ? `padding:${Math.round(tam * 0.32)}px ${Math.round(tam * 0.5)}px;border-radius:${Math.round(tam * 0.36)}px;` : '';
+  let html = acentos(e.txt, e.color2);
+  if (e.anim === 'palabras') {
+    // Palabra a palabra sobre el texto en bruto: las que van entre ** ** (aunque sean varias) salen en color.
+    let dentro = false, k = 0;
+    html = e.txt.split('\n').map(linea => linea.split(' ').map(w2 => {
+      const abre = w2.startsWith('**'), cierra = /\*\*[.,:;?!»]?$/.test(w2);
+      if (abre) dentro = true;
+      const limpio = w2.replaceAll('**', ''), m = muelle((t - e.ini - (k++) * (e.paso ?? 0.06)) / 0.45);
+      const r = `<span style="opacity:${clamp(m * 2)};transform:translateY(${(1 - m) * 50}px);${dentro ? `color:${col(e.color2 || 'acento')}` : ''}">${limpio} </span>`;
+      if (cierra) dentro = false;
+      return r;
+    }).join('')).join('<br>');
+  }
+  const sombra = e.caja ? `box-shadow:0 18px 50px ${C.sombra};` : (e.sombra ? 'text-shadow:0 4px 24px rgba(0,0,0,.55);' : '');
+  d.style.cssText += `;left:${x}px;top:${e.y}px;width:${w}px;text-align:${al};opacity:${e.anim === 'palabras' ? 1 - vida(e, t).b : op};transform:${e.anim === 'palabras' ? '' : tr};transform-origin:${al === 'left' ? '0' : '50%'} 50%`;
+  d.innerHTML = `<div class="txt" style="display:inline-block;font-size:${tam}px;line-height:${e.interlinea || 1.08};font-weight:${e.peso || 800};color:${col(e.color)};${caja(e.caja)}${pad}${sombra}${e.estilo || ''}">${html}</div>`;
+}
+
+function pintaCifra(e, d, t) {
+  const { op, tr } = anim(e, t);
+  let v = e.de ?? 0, objetivo = e.a, desde = e.ini;
+  for (const l of e.luego || []) if (t >= l.en) { v = objetivo; objetivo = l.a; desde = l.en; }
+  const k = out((t - desde) / (e.dura ?? 0.9)), val = lerp(v, objetivo, k);
+  const tam = e.tam || 150, x = e.x ?? 60, w = e.w ?? 960;
+  d.style.cssText += `;left:${x}px;top:${e.y}px;width:${w}px;text-align:${e.alinea || 'center'};opacity:${op};transform:${tr}`;
+  const pad = e.caja ? `padding:${Math.round(tam * 0.18)}px ${Math.round(tam * 0.34)}px;border-radius:${Math.round(tam * 0.26)}px;box-shadow:0 18px 50px ${C.sombra};` : '';
+  d.innerHTML = `${e.sobre ? `<div style="font-weight:800;font-size:${e.tamSobre || 46}px;color:${col(e.colorSobre || 'suave')};margin-bottom:6px">${acentos(e.sobre)}</div>` : ''}<div class="txt" style="display:inline-block;font-size:${tam}px;letter-spacing:-4px;line-height:1;color:${col(e.color)};${caja(e.caja)}${pad}">${e.pre || ''}${eur(val, e.dec ?? 0)}${e.suf ?? ' €'}</div>${e.bajo ? `<div style="font-weight:800;font-size:${e.tamBajo || 44}px;color:${col(e.colorBajo || 'suave')};margin-top:12px">${acentos(e.bajo)}</div>` : ''}`;
+}
+
+function pintaSello(e, d, t) {
+  const u = t - e.ini, a = clamp(u / 0.18), b = e.queda ? 0 : ease((t - (e.fin - 0.2)) / 0.2);
+  const s = u < 0.18 ? lerp(2.4, 0.94, out(a)) : 0.94 + 0.06 * muelle((u - 0.18) / 0.4);
+  const c = col(e.color || 'rojo'), tam = e.tam || 110;
+  d.style.cssText += `;left:0;top:${e.y}px;width:1080px;text-align:center;opacity:${clamp(u / 0.06) * (1 - b)};transform:rotate(${e.giro ?? -8}deg) scale(${s})`;
+  d.innerHTML = `<div style="display:inline-block;font-weight:800;font-size:${tam}px;letter-spacing:6px;color:${c};border:${Math.round(tam * 0.09)}px solid ${c};border-radius:${Math.round(tam * 0.2)}px;padding:${Math.round(tam * 0.1)}px ${Math.round(tam * 0.3)}px;background:${OSC ? 'rgba(10,16,32,.85)' : 'rgba(255,255,255,.9)'}">${e.txt}</div>`;
+}
+
+function pintaTacha(e, d, t) {
+  const obj = NODO[e.de]?.firstElementChild; if (!obj) return;
+  const r = obj.getBoundingClientRect(), k = out((t - e.ini) / 0.35), b = e.queda ? 0 : ease((t - (e.fin - 0.2)) / 0.2);
+  const lineas = Math.max(1, Math.round(r.height / ((e.alto || 90))));
+  d.style.cssText += `;left:${r.left - 10}px;top:${r.top}px;width:${r.width + 20}px;height:${r.height}px;opacity:${1 - b}`;
+  d.innerHTML = Array.from({ length: lineas }, (_, j) => { const kk = clamp(k * lineas - j); return `<div style="position:absolute;left:0;top:${(j + 0.55) * r.height / lineas - 6}px;height:12px;border-radius:6px;background:${col(e.color || 'rojo')};width:${kk * (r.width + 20)}px"></div>`; }).join('');
+}
+
+function pintaCascada(e, d, t) {
+  const { op } = anim({ ...e, anim: 'sube' }, t);
+  let total = e.inicial, antes = e.inicial, desde = e.ini;
+  const vistos = e.pasos.filter(p => t >= p.en);
+  for (const p of vistos) { antes = total; total += p.delta || 0; desde = p.en; }
+  const val = lerp(antes, total, out((t - desde) / 0.7)), ult = vistos.at(-1);
+  const etiqueta = ult?.total || e.etiqueta || '';
+  const filas = vistos.map((p, k) => {
+    const m = muelle((t - p.en) / 0.5), c = col(p.color || (p.delta > 0 ? 'verde' : p.delta < 0 ? 'rojo' : 'suave'));
+    const signo = p.delta > 0 ? '+' : p.delta < 0 ? '−' : '';
+    const ultima = k === vistos.length - 1;
+    return `<div class="fila" style="justify-content:space-between;gap:24px;padding:22px 34px;border-radius:26px;background:${C.panel};border:2px solid ${ultima ? c : C.borde};opacity:${clamp(m * 2) * (ultima ? 1 : 0.72)};transform:translateY(${(1 - m) * -60}px);box-shadow:0 12px 36px ${C.sombra}">
+      <div style="font-weight:800;font-size:48px;color:${C.texto};line-height:1.1">${acentos(p.txt)}</div>
+      ${p.delta ? `<div style="font-weight:800;font-size:64px;color:${c};white-space:nowrap">${signo}${eur(Math.abs(p.delta))} €</div>` : ''}</div>`;
+  }).join('');
+  d.style.cssText += `;left:70px;top:${e.y ?? 330}px;width:940px;opacity:${op}`;
+  d.innerHTML = `<div style="text-align:center;font-weight:800;font-size:46px;color:${col('suave')};height:60px">${acentos(etiqueta)}</div>
+    <div style="text-align:center;font-weight:800;font-size:${e.tam || 190}px;letter-spacing:-6px;line-height:1.05;color:${col(ult?.colorTotal || e.color)}">${eur(val)} €</div>
+    <div style="display:flex;flex-direction:column;gap:18px;margin-top:34px">${filas}</div>`;
+}
+
+function pintaChat(e, d, t) {
+  const { op } = anim({ ...e, anim: 'nada' }, t);
+  const verde = OSC ? '#1F6F5C' : '#D9FDD3', otro = OSC ? '#1E2A3D' : '#FFFFFF', fondoChat = OSC ? '#0D1626' : '#E9EEF5';
+  const burbujas = e.mensajes.map((m, k) => {
+    if (t < m.en - 0.7) return '';
+    const escribe = t < m.en && m.de !== 'yo', mm = muelle((t - m.en) / 0.45), yo = m.de === 'yo';
+    const cuerpo = escribe ? `<span style="letter-spacing:6px">${'•'.repeat(1 + Math.floor((t * 4) % 3))}</span>` : acentos(m.txt);
+    if (t < m.en && yo) return '';
+    return `<div style="display:flex;justify-content:${yo ? 'flex-end' : 'flex-start'};opacity:${escribe ? 1 : clamp(mm * 2)};transform:translateY(${escribe ? 0 : (1 - mm) * 40}px)">
+      <div style="max-width:760px;background:${yo ? verde : otro};color:${C.texto};font-weight:${m.peso || 600};font-size:${m.tam || 50}px;line-height:1.22;padding:20px 28px 16px;border-radius:30px;border-${yo ? 'bottom-right' : 'bottom-left'}-radius:8px;box-shadow:0 6px 18px ${C.sombra}">${cuerpo}${!escribe && m.hora ? `<div style="text-align:right;font-size:30px;font-weight:600;color:${C.suave};margin-top:4px">${m.hora}${yo ? ' ✓✓' : ''}</div>` : ''}</div></div>`;
+  }).join('');
+  d.style.cssText += `;left:0;top:0;width:1080px;height:1920px;background:${fondoChat};opacity:${op}`;
+  d.innerHTML = `<div class="fila" style="position:absolute;left:0;top:0;width:1080px;height:430px;padding:230px 56px 0;gap:26px;background:${C.panel};border-bottom:2px solid ${C.borde}">
+      <div style="width:110px;height:110px;border-radius:50%;background:${col('naranja')};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:50px">${e.inicial || 'C'}</div>
+      <div><div style="font-weight:800;font-size:54px;color:${C.texto}">${e.nombre}</div><div style="font-weight:600;font-size:36px;color:${C.suave}">${e.sub || ''}</div></div>
+      <div style="margin-left:auto;font-weight:800;font-size:32px;padding:8px 18px;border-radius:999px;border:3px solid ${C.suave};color:${C.suave}">${e.ficcion || 'Ficción'}</div></div>
+    <div style="position:absolute;left:44px;width:992px;top:${e.yMensajes || 480}px;display:flex;flex-direction:column;gap:26px">${burbujas}</div>`;
+}
+
+function pintaBusca(e, d, t) {
+  const { op, tr } = anim({ ...e, anim: 'sube' }, t);
+  const u = t - e.ini - 0.3, n = clamp(Math.floor(u * (e.cps || 16)), 0, e.txt.length), cursor = (Math.floor(t * 2.2) % 2 === 0) || n < e.txt.length;
+  const listo = n >= e.txt.length, pulso = listo ? 1 + 0.025 * Math.sin((u - e.txt.length / (e.cps || 16)) * 8) * Math.exp(-(u - e.txt.length / (e.cps || 16)) * 1.5) : 1;
+  d.style.cssText += `;left:60px;top:${e.y ?? 700}px;width:960px;opacity:${op};transform:${tr} scale(${pulso})`;
+  d.innerHTML = `<div class="fila" style="gap:26px;background:${C.panel};border:3px solid ${listo ? col('acento') : C.borde};border-radius:999px;padding:30px 40px;box-shadow:0 24px 60px ${C.sombra}">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="${C.suave}" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+    <div style="font-weight:800;font-size:${e.tam || 54}px;color:${C.texto};white-space:nowrap;overflow:hidden">${e.txt.slice(0, n)}<span style="display:inline-block;width:5px;height:${(e.tam || 54) * 1.05}px;background:${col('acento')};vertical-align:middle;margin-left:4px;opacity:${cursor ? 1 : 0}"></span></div></div>`;
+}
+
+function pintaHoja(e, d, t) {
+  const { op, tr } = anim({ ...e, anim: e.anim || 'sube' }, t);
+  const W = e.w || 500, nf = Math.floor(clamp((t - e.ini) * (e.ritmo || 6), 0, e.filas.length));
+  const f = (e.lineas || []).filter(l => t >= l.en).at(-1), fs = e.tamLetra || 30;
+  const cab = `<div class="fila" style="background:${OSC ? '#1B2A22' : '#E3F1E8'};font-weight:800;font-size:${fs}px;color:${OSC ? '#9AD6B0' : '#1E6B3E'}">${e.cabecera.map((c, k) => `<div style="flex:${e.anchos?.[k] || 1};padding:8px 10px;border-right:1px solid ${C.borde}">${c}</div>`).join('')}</div>`;
+  const filas = e.filas.filter((r, j) => Array.isArray(r) ? j < nf : t >= r.en).map(r => Array.isArray(r) ? r : r.c).map((r, j) => `<div class="fila" style="font-weight:600;font-size:${fs}px;color:${C.texto};border-top:1px solid ${C.borde};background:${f?.fila === j ? col('amarillo') + '55' : 'transparent'};${j >= 18 ? 'font-weight:800;' : ''}">${r.map((c, k) => `<div style="flex:${e.anchos?.[k] || 1};padding:${e.relleno ?? 6}px 10px;white-space:nowrap;overflow:hidden;border-right:1px solid ${C.borde};text-align:${k ? 'right' : 'left'}">${c}</div>`).join('')}</div>`).join('');
+  d.style.cssText += `;left:${e.x ?? 30}px;top:${e.y ?? 520}px;width:${W}px;opacity:${op};transform:${tr}`;
+  d.style.filter = e.apagaEn != null && t >= e.apagaEn ? 'grayscale(1) brightness(.75)' : 'none';
+  d.innerHTML = `<div style="background:${C.panel};border:3px solid ${C.borde};border-radius:22px;overflow:hidden;box-shadow:0 24px 60px ${C.sombra}">
+    <div class="fila" style="gap:12px;padding:12px 14px;font-weight:800;font-size:${fs}px;color:${C.suave};border-bottom:2px solid ${C.borde}"><span style="font-style:italic">fx</span><span style="color:${C.texto};white-space:nowrap;overflow:hidden">${f ? f.txt : ''}</span></div>${cab}${filas}</div>`;
+}
+
+function pintaBarra(e, d, t) {
+  const n = e.tramos.length, x = e.x ?? 70, w = e.w ?? 940, hueco = 16, wt = (w - hueco * (n - 1)) / n;
+  const b = ease((t - (e.fin - 0.2)) / 0.2);
+  d.style.cssText += `;left:${x}px;top:${e.y ?? 236}px;width:${w}px;height:22px;opacity:${clamp((t - e.ini) / 0.2) * (1 - b)}`;
+  d.innerHTML = e.tramos.map((ini, k) => { const fin = e.tramos[k + 1] ?? e.fin, p = clamp((t - ini) / (fin - ini)); return `<div style="position:absolute;left:${k * (wt + hueco)}px;top:0;width:${wt}px;height:22px;border-radius:11px;background:${OSC ? 'rgba(255,255,255,.18)' : 'rgba(11,21,38,.14)'};overflow:hidden;box-shadow:0 4px 14px ${C.sombra}"><div style="width:${p * 100}%;height:100%;background:${col(e.color || 'acento')}"></div></div>`; }).join('');
+}
+
+async function pintaDoc(e, d, t) {
+  const { op, tr } = anim({ ...e, anim: e.anim || 'sube' }, t), c = e.caja;
+  if (!d.firstElementChild) { d.innerHTML = `<div style="position:relative;width:${c.w}px;height:${c.h}px;overflow:hidden;border-radius:${c.r ?? 22}px;box-shadow:0 30px 80px ${C.sombra}, 0 0 0 3px ${C.borde};background:#fff"><img src="${e.src}" style="position:absolute;left:0;top:0;transform-origin:0 0"><div class="subr"></div></div>`; try { await d.querySelector('img').decode(); } catch (x) {} }
+  const img = d.querySelector('img'), s = e.escala || 1, oy = -(e.desplaza || 0) * s;
+  img.style.transform = `translate(${-(e.desdeX || 0) * s}px, ${oy}px) scale(${s})`;
+  d.querySelector('.subr').innerHTML = (e.subraya || []).map(r => { const k = out((t - r.en) / 0.6); return `<div style="position:absolute;left:${(r.x - (e.desdeX || 0)) * s}px;top:${r.y * s + oy}px;width:${r.w * s * k}px;height:${r.h * s}px;background:${col(r.color || 'amarillo')};opacity:.45;border-radius:6px;mix-blend-mode:multiply"></div>`; }).join('');
+  d.style.cssText += `;left:${c.x}px;top:${c.y}px;opacity:${op};transform:${tr} rotate(${c.giro || 0}deg)`;
+}
+
+function pintaResalta(e, d, t) {
+  const cam = CAM[e.sobre]; if (!cam) { d.style.display = 'none'; return; }
+  const [rx, ry, rw, rh] = e.rect, k = muelle((t - e.ini) / 0.45), b = e.queda ? 0 : ease((t - (e.fin - 0.2)) / 0.2);
+  const x = cam.bx + cam.ox + rx * cam.S, y = cam.by + cam.oy + ry * cam.S, w = rw * cam.S, h = rh * cam.S, pad = 10, c = col(e.color || 'amarillo');
+  d.style.cssText += `;left:${x - pad}px;top:${y - pad}px;width:${w + 2 * pad}px;height:${h + 2 * pad}px;opacity:${clamp(k * 2) * (1 - b)};transform:scale(${1.12 - 0.12 * k})`;
+  d.innerHTML = `<div style="position:absolute;inset:0;border:7px solid ${c};border-radius:22px;box-shadow:0 0 0 9999px rgba(0,0,0,${e.oscurece ?? (OSC ? 0.35 : 0.14)}), 0 0 40px ${c}"></div>${e.etiqueta ? `<div style="position:absolute;${e.etiquetaArriba ? 'bottom:100%;margin-bottom:16px' : 'top:100%;margin-top:16px'};${e.lado === 'der' ? 'right:0' : 'left:0'};white-space:nowrap;font-weight:800;font-size:${e.tam || 50}px;padding:12px 24px;border-radius:18px;background:${c};color:${['amarillo', '#FFC531'].includes(e.color || 'amarillo') ? '#0B1526' : '#fff'};box-shadow:0 12px 30px rgba(0,0,0,.4)">${acentos(e.etiqueta, 'blanco')}</div>` : ''}`;
+}
+
+function pintaPasos(e, d, t) {
+  const { op, tr } = anim({ ...e, anim: 'sube' }, t);
+  d.style.cssText += `;left:${e.x ?? 60}px;top:${e.y ?? 300}px;width:${e.w ?? 960}px;opacity:${op};transform:${tr}`;
+  const act = e.pasos.filter(p => t >= p.en).length - 1;
+  d.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">${e.pasos.map((p, k) => {
+    const on = k === act, hecho = k < act, visto = t >= p.en, m = muelle((t - p.en) / 0.45);
+    if (e.soloActivo && !on) return '';
+    return `<div class="fila" style="gap:22px;padding:18px 26px;border-radius:24px;background:${on ? col('acento') : (OSC ? 'rgba(6,10,20,.82)' : 'rgba(255,255,255,.94)')};color:${on ? '#fff' : C.texto};opacity:${visto ? 1 : 0.0};transform:scale(${visto ? 0.92 + 0.08 * m : 0.92});box-shadow:0 12px 34px ${C.sombra}">
+      <div style="flex:none;width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:40px;background:${on ? '#fff' : hecho ? COL.verde : C.borde};color:${on ? col('acento') : '#fff'}">${hecho ? '✓' : k + 1}</div>
+      <div style="font-weight:800;font-size:${e.tam || 46}px;line-height:1.12">${acentos(p.txt, on ? 'blanco' : 'acento')}</div></div>`;
+  }).join('')}</div>`;
+}
+
+function pintaFondo(e, d, t) {
+  const b = e.queda ? 0 : ease((t - (e.fin - 0.15)) / 0.15), a = e.entra === 'nada' ? 1 : out((t - e.ini) / 0.25);
+  d.style.cssText += `;left:0;top:0;width:1080px;height:1920px;background:${col(e.color || 'fondo')};opacity:${a * (1 - b)}`;
+}
+
+const PINTA = { texto: pintaTexto, cifra: pintaCifra, sello: pintaSello, tacha: pintaTacha, cascada: pintaCascada, chat: pintaChat, busca: pintaBusca, hoja: pintaHoja, barra: pintaBarra, doc: pintaDoc, resalta: pintaResalta, pasos: pintaPasos, fondo: pintaFondo };
+
+function pintaCierre(t) {
+  const el = $('cierre'), u = t - D.iniCierre;
+  if (u < 0) { el.style.display = 'none'; return; }
+  el.style.display = 'block'; el.style.background = C.fondo; el.style.opacity = out(u / 0.25);
+  const a = muelle(u / 0.6), b = muelle((u - 0.2) / 0.6), c = muelle((u - 0.4) / 0.6), late = 1 + Math.sin(t * 5) * 0.02;
+  el.innerHTML = `<div class="fila" style="position:absolute;left:0;width:1080px;top:560px;justify-content:center;gap:22px;font-weight:800;font-size:130px;letter-spacing:-4px;color:${C.texto};opacity:${clamp(a * 2)};transform:scale(${0.6 + 0.4 * a})"><div style="width:160px;height:160px;border-radius:42px;background:#1456A2;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 60px rgba(20,86,162,.45)">${LOGO(120)}</div>nokfi</div>
+    <div style="position:absolute;left:96px;width:888px;top:800px;text-align:center;font-weight:800;font-size:72px;line-height:1.1;color:${C.texto};opacity:${clamp(b * 2)};transform:translateY(${(1 - b) * 50}px)">${acentos(D.cierre.linea || 'Tus impuestos y cobros, al día')}</div>
+    <div style="position:absolute;left:0;width:1080px;top:1030px;text-align:center;opacity:${clamp(c * 2)};transform:scale(${(0.7 + 0.3 * c) * late})"><span style="display:inline-block;font-weight:800;font-size:70px;padding:26px 64px;border-radius:999px;background:${col('acento')};color:#fff;box-shadow:0 24px 60px ${C.sombra}">nokfi.app</span></div>
+    <div style="position:absolute;left:96px;width:888px;top:1220px;text-align:center;font-weight:600;font-size:38px;color:${C.suave};opacity:${clamp(c * 2)}">${D.cierre.pie || 'Prueba 14 días gratis'}</div>`;
+}
+
+window.pinta = async (t) => {
+  let demo = false, subsY = D.subsY, sinSubs = false;
+  for (const [i, e] of D.els.entries()) {
+    const d = NODO[e.id], vivo = t >= e.ini - (e.tipo === 'chat' ? 0.7 : 0) && t < e.fin && t < D.iniCierre + 0.3;
+    if (!vivo) { d.style.display = 'none'; continue; }
+    d.style.display = 'block';
+    if (e.tipo === 'app') { await pintaApp(e, d, t, i); if (e.ejemplo !== false && !e.caja) demo = true; }
+    else if (e.tipo === 'doc') await pintaDoc(e, d, t);
+    else PINTA[e.tipo](e, d, t);
+    if (e.subsY != null) subsY = e.subsY;
+    if (e.sinSubs) sinSubs = true;
+  }
+  // Las cajas de la app (pantalla partida) también llevan el aviso.
+  if (D.els.some(e => e.tipo === 'app' && e.caja && e.ejemplo !== false && t >= e.ini && t < e.fin)) demo = true;
+  $('demo').style.display = demo && t < D.iniCierre ? 'block' : 'none';
+  // Subtítulos palabra a palabra.
+  const s = D.subs.find(x => t >= x.ini - 0.05 && t < x.fin + 0.12), subs = $('subs');
+  if (s && !sinSubs && t < D.iniCierre) {
+    const pop = 1 + 0.06 * (1 - out((t - s.ini) / 0.14));
+    subs.style.display = 'block'; subs.style.top = subsY + 'px'; subs.style.transform = `scale(${pop})`;
+    subs.innerHTML = `<p>${s.pal.map(w => { const on = t >= w.ini && t < w.fin + 0.04, ya = t >= w.ini; return `<span style="${on ? `background:${col('acento')};` : ''}color:${ya ? '#fff' : 'rgba(255,255,255,.45)'}">${w.txt}</span>`; }).join(' ')}</p>`;
+  } else subs.style.display = 'none';
+  pintaCierre(t);
+};
+window.lista = true;
+</script>

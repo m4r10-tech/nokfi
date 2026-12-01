@@ -1,0 +1,210 @@
+{
+ "id": "x023-casi-4700-si-acabara-hoy",
+ "carpeta": "x023-casi-4700-si-acabara-hoy",
+ "titulo": "Casi 4.700 € si el trimestre acabara hoy",
+ "texto": "Lo que pagaría este taller de IVA (303) y pago a cuenta (130) si el cuarto trimestre acabara hoy, y lo que le falta por apartar. Lo calcula Nokfi con las facturas apuntadas. Pruébalo gratis 14 días en nokfi.app\n\nGuárdalo para antes del 1 de febrero 📌\n\n#autonomos #impuestos #iva #modelo303 #modelo130\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "oscuro",
+ "biblio": "lote06",
+ "musica": "3-music-promotion.mp3",
+ "acento": "#2F7FE0",
+ "subtitulos": {
+  "1": "Casi 4.700 €. Es lo que pagaría este taller si el trimestre acabara hoy.",
+  "2": "Son el IVA y el pago a cuenta de la renta de octubre a diciembre.",
+  "3": "Unos 2.430 son de IVA, del modelo 303.",
+  "4": "Unos 2.240, del modelo 130.",
+  "5": "Ya tiene apartados 3.100.",
+  "6": "Nokfi le dice lo que le falta: casi 1.600.",
+  "8": "Guárdalo para antes del 1 de febrero."
+ },
+ "cierre": {
+  "linea": "Lo que te tocará pagar,\n**antes del plazo**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "app",
+   "clip": "imp",
+   "ini": 0,
+   "desde": "a",
+   "foco": [
+    0.5,
+    0.69
+   ],
+   "zoom": 1.18,
+   "zoom0": 1.3,
+   "mov": 1.2,
+   "id": "i1",
+   "camaras": [
+    {
+     "en": "1/es",
+     "foco": [
+      0.5,
+      0.66
+     ],
+     "zoom": 1.0,
+     "mov": 1.0
+    }
+   ],
+   "subsY": 1290
+  },
+  {
+   "tipo": "texto",
+   "txt": "Si el trimestre\nacabara **hoy**",
+   "ini": 0.15,
+   "y": 320,
+   "tam": 84,
+   "caja": "oscura",
+   "fin": "1$",
+   "anim": "sube",
+   "color2": "amarillo"
+  },
+  {
+   "tipo": "texto",
+   "txt": "IVA **+** pago a cuenta de la renta",
+   "ini": "2",
+   "y": 330,
+   "tam": 54,
+   "caja": "oscura",
+   "fin": "2$",
+   "color2": "amarillo"
+  },
+  {
+   "tipo": "app",
+   "clip": "imp",
+   "ini": "3",
+   "desde": "m303",
+   "foco": [
+    0.5,
+    0.55
+   ],
+   "zoom": 1.06,
+   "id": "i2",
+   "subsY": 1440
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "i2",
+   "rect": [
+    99,
+    1112,
+    882,
+    80
+   ],
+   "ini": "3/iva",
+   "etiqueta": "Modelo 303 · IVA",
+   "etiquetaArriba": true,
+   "fin": "3$+0.2"
+  },
+  {
+   "tipo": "app",
+   "clip": "imp",
+   "ini": "4",
+   "desde": "m130",
+   "foco": [
+    0.5,
+    0.4
+   ],
+   "zoom": 1.06,
+   "id": "i3",
+   "subsY": 1440
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "i3",
+   "rect": [
+    99,
+    882,
+    882,
+    80
+   ],
+   "ini": "4/modelo",
+   "etiqueta": "Modelo 130 · renta",
+   "etiquetaArriba": true,
+   "fin": "4$+0.2"
+  },
+  {
+   "tipo": "app",
+   "clip": "imp",
+   "ini": "5",
+   "desde": "a",
+   "foco": [
+    0.5,
+    0.76
+   ],
+   "zoom": 1.08,
+   "id": "i4",
+   "subsY": 330
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "i4",
+   "rect": [
+    100,
+    1478,
+    490,
+    56
+   ],
+   "ini": "5/apartados",
+   "color": "verde",
+   "etiqueta": "Ya apartado",
+   "etiquetaArriba": true,
+   "fin": "5$+0.2"
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "i4",
+   "rect": [
+    626,
+    1478,
+    356,
+    56
+   ],
+   "ini": "6/falta",
+   "etiqueta": "Lo que falta",
+   "etiquetaArriba": true,
+   "lado": "der",
+   "fin": "6$+0.2"
+  },
+  {
+   "tipo": "app",
+   "clip": "libro",
+   "ini": "7",
+   "desde": "a",
+   "foco": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "juega": 7,
+   "vel": 2.2,
+   "id": "i5",
+   "subsY": 1290
+  },
+  {
+   "tipo": "app",
+   "clip": "imp",
+   "ini": "8",
+   "desde": "a",
+   "foco": [
+    0.5,
+    0.72
+   ],
+   "zoom": 1.08,
+   "id": "i6",
+   "subsY": 330
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "i6",
+   "rect": [
+    100,
+    1386,
+    700,
+    50
+   ],
+   "ini": "8/febrero",
+   "color": "amarillo",
+   "fin": "8$+0.4"
+  }
+ ]
+}

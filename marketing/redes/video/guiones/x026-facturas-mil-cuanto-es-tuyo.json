@@ -1,0 +1,134 @@
+{
+ "id": "x026-facturas-mil-cuanto-es-tuyo",
+ "carpeta": "x026-facturas-mil-cuanto-es-tuyo",
+ "titulo": "Facturas 1.000 €: ¿cuánto es tuyo?",
+ "texto": "Factura de 1.000 € de base a una empresa, como profesional: +210 € de IVA, −150 € de retención (15 %). Te llegan 1.060 € y 210 son de Hacienda. La retención se descuenta en tu renta. Haz la cuenta con tus cifras en la calculadora gratis de nokfi.app\n\nEnvíaselo a quien cree que 1.000 € facturados son 1.000 € 📤\n\n#autonomos #iva #irpf #facturas #retencion\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "claro",
+ "biblio": "lote06",
+ "musica": "2-bit-shift.mp3",
+ "acento": "#1FA971",
+ "subtitulos": {
+  "1": "Facturas 1.000 €. ¿Cuánto es tuyo de verdad?",
+  "2": "Primero, el IVA: tu cliente te paga 1.210.",
+  "3": "Si eres profesional y facturas a una empresa, te retiene el 15 %.",
+  "4": "Son 150: al banco te llegan 1.060.",
+  "5": "Pero 210 son de Hacienda, y los pagas con el 303.",
+  "6": "Te quedan 850, antes de la renta y de la cuota.",
+  "7": "Los 150 retenidos no se pierden: se descuentan en tu renta.",
+  "8": "Haz la cuenta con tus cifras en la calculadora gratis de nokfi.app",
+  "9": "Envíaselo a quien cree que 1.000 € facturados son 1.000 €."
+ },
+ "cierre": {
+  "linea": "Haz la cuenta\ncon **tus cifras**",
+  "pie": "Calculadora gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "texto",
+   "txt": "¿Cuánto es **tuyo**?",
+   "ini": 0,
+   "y": 270,
+   "tam": 80,
+   "anim": "palabras",
+   "fin": "7$+0.1"
+  },
+  {
+   "tipo": "cascada",
+   "id": "casc",
+   "ini": 0,
+   "y": 440,
+   "inicial": 1000,
+   "etiqueta": "Facturas",
+   "fin": "7$+0.1",
+   "tam": 200,
+   "pasos": [
+    {
+     "en": "2/1210",
+     "txt": "IVA (21 %)",
+     "delta": 210,
+     "total": "Te paga el cliente"
+    },
+    {
+     "en": "4/150",
+     "txt": "Retención (15 %)",
+     "delta": -150,
+     "total": "Te llega al banco"
+    },
+    {
+     "en": "5/210",
+     "txt": "IVA para Hacienda (303)",
+     "delta": -210,
+     "total": "Te quedan",
+     "colorTotal": "verde"
+    }
+   ],
+   "subsY": 1400
+  },
+  {
+   "tipo": "texto",
+   "txt": "Profesional que factura a una empresa",
+   "ini": "3",
+   "y": 1190,
+   "tam": 50,
+   "caja": "panel",
+   "fin": "3$+0.2"
+  },
+  {
+   "tipo": "texto",
+   "txt": "antes de la renta y la cuota",
+   "ini": "6/antes",
+   "y": 1190,
+   "tam": 50,
+   "caja": "panel",
+   "fin": "6$+0.1"
+  },
+  {
+   "tipo": "texto",
+   "txt": "Los 150 retenidos se descuentan\nen tu **renta**",
+   "ini": "7",
+   "y": 1190,
+   "tam": 50,
+   "caja": "panel",
+   "fin": "7$+0.1",
+   "color2": "verde"
+  },
+  {
+   "tipo": "app",
+   "clip": "irpf1000",
+   "ini": "8",
+   "desde": "calc",
+   "foco": [
+    0.5,
+    0.45
+   ],
+   "zoom": 1.0,
+   "juega": 4,
+   "id": "r1",
+   "camaras": [
+    {
+     "en": "8/calculadora",
+     "foco": [
+      0.5,
+      0.62
+     ],
+     "zoom": 1.06
+    }
+   ],
+   "subsY": 240
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "r1",
+   "rect": [
+    100,
+    1040,
+    880,
+    270
+   ],
+   "ini": "8/gratis",
+   "color": "verde",
+   "etiqueta": "1.060 € al banco",
+   "etiquetaArriba": true
+  }
+ ]
+}

@@ -1,0 +1,137 @@
+{
+ "id": "x027-la-cuota-no-es-igual-para-todos",
+ "carpeta": "x027-la-cuota-no-es-igual-para-todos",
+ "titulo": "«La cuota de autónomos es la misma para todos»: desfasado",
+ "texto": "Desde 2023 la cuota de autónomos va por tramos según el rendimiento neto (ingresos menos gastos), con 15 tramos, y se regulariza al año siguiente con lo que ganaste. Ejemplo de la calculadora: 1.200 € de ingresos y 200 de gastos al mes → tramo 3, unos 268 € al mes. Mira tu tramo gratis en nokfi.app\n\nEnvíaselo a quien todavía paga la cuota sin saber por qué 📤\n\n#autonomos #cuotaautonomos #seguridadsocial #tramos #emprendedores\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "claro",
+ "biblio": "lote06",
+ "musica": "1-chill-lofi-theme.mp3",
+ "acento": "#1FA971",
+ "subtitulos": {
+  "1": "«La cuota de autónomos es la misma para todos.»",
+  "3": "Desde 2023, se paga por tramos.",
+  "5": "Hay 15 tramos, de la cuota mínima a la máxima.",
+  "6": "Con 1.200 € de ingresos y 200 de gastos al mes, estás en el tramo 3.",
+  "7": "Te toca una cuota de unos 268 €.",
+  "9": "Mira tu tramo gratis en nokfi.app"
+ },
+ "cierre": {
+  "linea": "Mira **tu tramo**",
+  "pie": "Calculadora gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "texto",
+   "txt": "«La cuota de autónomos es\n**la misma para todos**»",
+   "ini": 0,
+   "y": 560,
+   "tam": 92,
+   "anim": "palabras",
+   "paso": 0.05,
+   "id": "mito",
+   "fin": "2$+0.4",
+   "color2": "rojo"
+  },
+  {
+   "tipo": "tacha",
+   "de": "mito",
+   "ini": "2",
+   "fin": "2$+0.4",
+   "alto": 100
+  },
+  {
+   "tipo": "sello",
+   "txt": "DESFASADO",
+   "ini": "2",
+   "y": 1000,
+   "tam": 110,
+   "fin": "2$+0.4"
+  },
+  {
+   "tipo": "texto",
+   "txt": "Desde **2023**: por tramos",
+   "ini": "3",
+   "y": 330,
+   "tam": 84,
+   "fin": "5$+0.1",
+   "color2": "verde"
+  },
+  {
+   "tipo": "texto",
+   "txt": "Ingresos **−** gastos",
+   "ini": "4/ingresos",
+   "y": 560,
+   "tam": 96,
+   "caja": "panel",
+   "fin": "4$+0.1",
+   "color2": "verde"
+  },
+  {
+   "tipo": "texto",
+   "txt": "<span style=\"display:inline-block;vertical-align:bottom;width:46px;height:54px;margin:0 5px;border-radius:10px;background:#2F7FE0\"></span><span style=\"display:inline-block;vertical-align:bottom;width:46px;height:66px;margin:0 5px;border-radius:10px;background:#2F7FE0\"></span><span style=\"display:inline-block;vertical-align:bottom;width:46px;height:78px;margin:0 5px;border-radius:10px;background:#2F7FE0\"></span><span style=\"display:inline-block;vertical-align:bottom;width:46px;height:92px;margin:0 5px;border-radius:10px;background:#2F7FE0\"></span><span style=\"display:inline-block;vertical-align:bottom;width:46px;height:106px;margin:0 5px;border-radius:10px;background:#2F7FE0\"></span><span style=\"display:inline-block;vertical-align:bottom;width:46px;height:120px;margin:0 5px;border-radius:10px;background:#2F7FE0\"></span><span style=\"display:inline-block;vertical-align:bottom;width:46px;height:136px;margin:0 5px;border-radius:10px;background:#2F7FE0\"></span><span style=\"display:inline-block;vertical-align:bottom;width:46px;height:152px;margin:0 5px;border-radius:10px;background:#2F7FE0\"></span><span style=\"display:inline-block;vertical-align:bottom;width:46px;height:170px;margin:0 5px;border-radius:10px;background:#2F7FE0\"></span><span style=\"display:inline-block;vertical-align:bottom;width:46px;height:188px;margin:0 5px;border-radius:10px;background:#2F7FE0\"></span><span style=\"display:inline-block;vertical-align:bottom;width:46px;height:208px;margin:0 5px;border-radius:10px;background:#2F7FE0\"></span><span style=\"display:inline-block;vertical-align:bottom;width:46px;height:230px;margin:0 5px;border-radius:10px;background:#2F7FE0\"></span><span style=\"display:inline-block;vertical-align:bottom;width:46px;height:254px;margin:0 5px;border-radius:10px;background:#2F7FE0\"></span><span style=\"display:inline-block;vertical-align:bottom;width:46px;height:280px;margin:0 5px;border-radius:10px;background:#2F7FE0\"></span><span style=\"display:inline-block;vertical-align:bottom;width:46px;height:310px;margin:0 5px;border-radius:10px;background:#2F7FE0\"></span>",
+   "ini": "5",
+   "y": 640,
+   "tam": 40,
+   "fin": "5$+0.1",
+   "anim": "sube"
+  },
+  {
+   "tipo": "texto",
+   "txt": "**15 tramos**",
+   "ini": "5/15",
+   "y": 1010,
+   "tam": 80,
+   "fin": "5$+0.1",
+   "color2": "verde"
+  },
+  {
+   "tipo": "app",
+   "clip": "cuota1200_200",
+   "ini": "6",
+   "desde": "calc",
+   "foco": [
+    0.5,
+    0.48
+   ],
+   "zoom": 1.0,
+   "juega": 5,
+   "id": "q1",
+   "camaras": [
+    {
+     "en": "7",
+     "foco": [
+      0.5,
+      0.75
+     ],
+     "zoom": 1.08
+    }
+   ],
+   "subsY": 240
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "q1",
+   "rect": [
+    100,
+    1316,
+    880,
+    260
+   ],
+   "ini": "7/cuota",
+   "color": "verde",
+   "etiqueta": "Tramo 3 de 15",
+   "etiquetaArriba": true,
+   "fin": "7$+0.2"
+  },
+  {
+   "tipo": "texto",
+   "txt": "Al final del año\nse **regulariza**",
+   "ini": "8",
+   "y": 560,
+   "tam": 76,
+   "caja": "panel",
+   "fin": "8$+0.1",
+   "color2": "verde"
+  }
+ ]
+}

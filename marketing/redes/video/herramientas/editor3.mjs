@@ -1,0 +1,214 @@
+#!/usr/bin/env node
+/**
+ * marketing/redes/video/herramientas/editor3.mjs — etapa 3 (2026-12): montador con la app A SANGRE.
+ *
+ * Diferencias con editor.mjs (etapa 2, teléfono enmarcado al 70 %): la app llena la pantalla (o va en una caja
+ * ampliada al dato), fondos lisos, cifras y textos grandes (nada por debajo de 30 px, lo clave ≥ 47 px), cortes
+ * secos con un pequeño golpe de zoom, y elementos por formato (cascada, sello, chat, buscador, hoja de cálculo,
+ * barra de progreso, recorte de documento, resaltado sobre la app). Grabaciones de _biblio-hd/<lote>/<tema>/.
+ *
+ * Uso (desde la raíz del repo, con la voz ya cortada por partir_audio.py):
+ *   PLAYWRIGHT_CORE=… node marketing/redes/video/herramientas/editor3.mjs marketing/redes/video/guiones/<id>.json [--foto 1 5.5 …] [--rehacer-sonido]
+ * Salida: salida/PILOTOS/<carpeta>/ (o g.destino) video.mp4 · portada.png · texto.txt · titulo.txt · portada-ms.txt
+ *
+ * Guion: { id, carpeta, titulo, texto, tema: "oscuro|claro", biblio: "lote06", musica, acento, subtitulos: { "n": "texto leído" },
+ *   subsY, cierre: { linea, pie }, elementos: [ { tipo, id?, ini, fin?, … } ] }
+ * Tiempos («ancla»): número (s) o texto "<frase>[/<palabra>[#n]][$][±s]": "3" = empieza la frase 3; "3$" = acaba;
+ *   "4/doscientos" = cuando suena esa palabra en la frase 4; "4/doscientos$" = cuando acaba; "2+0.4" = 0,4 s después.
+ * Tipos: app · fondo · texto · cifra · sello · tacha · cascada · chat · busca · hoja · barra · doc · resalta · pasos.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const AQUI = path.dirname(fileURLToPath(import.meta.url));
+const VIDEO = path.resolve(AQUI, '..');
+const SALIDA = path.resolve(VIDEO, '../salida');
+const FPS = 30, OFFSET = 0.3, COLA = 2.0;
+const sh = (c, a, o = {}) => execFileSync(c, a, { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28, ...o });
+const dur = (f) => parseFloat(sh('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString());
+const espera = (ms) => new Promise(r => setTimeout(r, ms));
+const temperatura = () => Math.max(0, ...fs.readdirSync('/sys/class/thermal').map(z => { try { return +fs.readFileSync(`/sys/class/thermal/${z}/temp`, 'utf8') / 1000; } catch { return 0; } }));
+async function enfriar() { if (temperatura() >= 72) { while (temperatura() > 62) await espera(4000); } }
+
+const args = process.argv.slice(2);
+const g = JSON.parse(fs.readFileSync(args[0], 'utf8'));
+const TEMA = g.tema || 'oscuro';
+const BIBLIO = path.join(SALIDA, 'video/_biblio-hd', g.biblio || 'lote06', TEMA);
+const voz = path.join(VIDEO, 'voz', `${g.id}.wav`);
+const T = JSON.parse(fs.readFileSync(voz.replace('.wav', '.tiempos.json'), 'utf8'));
+const tiempos = T.tiempos.map(([a, b]) => [a + OFFSET, b + OFFSET]);
+const finVoz = tiempos.at(-1)[1];
+const iniCierre = +(finVoz + 0.25).toFixed(3);
+const total = finVoz + COLA;
+const tmp = path.join(SALIDA, '_registro', `.editor3-${g.id}`);
+fs.rmSync(tmp, { recursive: true, force: true });
+fs.mkdirSync(tmp, { recursive: true });
+
+// ── Anclas de tiempo ──
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ]/g, '');
+function ancla(a, def) {
+  if (a == null) return def;
+  if (typeof a === 'number') return a;
+  const m = String(a).match(/^(\d+)(?:\/([^$#+-]+)(?:#(\d+))?)?(\$)?([+-][\d.]+)?$/);
+  if (!m) throw new Error(`ancla mal escrita: ${a}`);
+  const f = +m[1] - 1, fin = !!m[4], mas = m[5] ? +m[5] : 0;
+  if (!tiempos[f]) throw new Error(`ancla ${a}: no hay frase ${f + 1}`);
+  if (!m[2]) return +((fin ? tiempos[f][1] : tiempos[f][0]) + mas).toFixed(3);
+  const busc = norm(m[2]), n = m[3] ? +m[3] : 1;
+  const pal = (T.palabras[f] || []).filter(([, , w]) => norm(w).startsWith(busc));
+  if (!pal[n - 1]) throw new Error(`ancla ${a}: no se oye «${m[2]}» en la frase ${f + 1} (${(T.palabras[f] || []).map(p => p[2]).join(' ')})`);
+  return +((fin ? pal[n - 1][1] : pal[n - 1][0]) + OFFSET + mas).toFixed(3);
+}
+const finFrase = (t) => { const k = tiempos.findIndex(([a, b]) => t >= a - 0.2 && t < b + 0.05); return k < 0 ? t + 2 : tiempos[k][1] + 0.25; };
+
+// ── Elementos con sus tiempos ──
+const els = g.elementos.map((e, i) => ({ ...e, id: e.id || `e${i}`, ini: ancla(e.ini, 0) }));
+els.forEach((e, i) => {
+  if (e.fin != null) e.fin = ancla(e.fin);
+  else if (e.tipo === 'app' || e.tipo === 'fondo') { const sig = els.slice(i + 1).find(x => x.tipo === e.tipo && !x.caja === !e.caja); e.fin = sig ? sig.ini : iniCierre; }
+  else e.fin = Math.min(iniCierre, finFrase(e.ini));
+  for (const k of ['para', 'cambia', 'apagaEn']) if (e[k] != null) e[k] = ancla(e[k]);
+  for (const lista of ['pasos', 'mensajes', 'lineas', 'luego', 'subraya', 'camaras', 'filas']) for (const p of e[lista] || []) if (p && p.en != null) p.en = ancla(p.en);
+  if (e.tramos) e.tramos = e.tramos.map(x => ancla(x));
+  if (e.tipo === 'doc') e.src = `file://${path.resolve(path.dirname(BIBLIO), e.src)}`;
+  // Las calculadoras de la web pública no llevan datos de la cuenta de ejemplo.
+  if (e.tipo === 'app' && e.ejemplo == null) e.ejemplo = !['irpf1000', 'cuota1200_200', 'pago_pro'].includes(e.clip);
+});
+const efectos = [];
+els.forEach((e, i) => {
+  if (e.tipo === 'app') {
+    const meta = JSON.parse(fs.readFileSync(path.join(BIBLIO, `${e.clip}.json`), 'utf8'));
+    const desde = typeof e.desde === 'string' ? meta.marcas[e.desde] : typeof e.desde === 'object' && e.desde ? meta.marcas[e.desde.marca] + (e.desde.mas || 0) : (e.desde ?? meta.inicio);
+    if (desde == null || Number.isNaN(desde)) throw new Error(`${e.clip}: marca desconocida ${JSON.stringify(e.desde)}`);
+    // «juega»: segundos de grabación que se reproducen (a la velocidad «vel»); después se queda quieta en el último.
+    const juega = Math.min(e.juega ?? 0, meta.fin - desde - 0.02), vel = e.vel || 1;
+    e.dir = path.join(tmp, `a${i}`); fs.mkdirSync(e.dir);
+    sh('ffmpeg', ['-v', 'error', '-y', '-ss', desde.toFixed(3), '-t', Math.max(0.05, juega + 0.05).toFixed(3), '-i', path.join(BIBLIO, `${e.clip}.mp4`),
+      '-vf', `setpts=PTS/${vel},fps=${FPS}`, '-q:v', '1', '-qmin', '1', path.join(e.dir, '%05d.jpg')]);
+    e.n = fs.readdirSync(e.dir).length;
+    if (!e.n) throw new Error(`${e.clip}: sin fotogramas desde ${desde}`);
+    e.dir = `file://${e.dir}`;
+    const ant = els.slice(0, i).reverse().find(x => x.tipo === 'app' && !!x.caja === !!e.caja);
+    if (i && !e.caja && !e.mudo) efectos.push([e.ini, ant && Math.abs(ant.fin - e.ini) < 0.05 ? 'corte' : 'paso']);
+  } else if (['texto', 'cifra', 'resalta'].includes(e.tipo) && !e.mudo) efectos.push([e.ini, 'pop']);
+  else if (e.tipo === 'sello') efectos.push([e.ini, 'golpe']);
+  else if (e.tipo === 'fondo' && !e.mudo) efectos.push([e.ini, 'barrido']);
+  else if (e.tipo === 'chat') for (const m of e.mensajes) efectos.push([m.en, m.de === 'yo' ? 'envio' : 'mensaje']);
+  else if (e.tipo === 'cascada') for (const p of e.pasos) efectos.push([p.en, 'pop']);
+  else if (e.tipo === 'pasos') for (const p of e.pasos) efectos.push([p.en, 'hecho']);
+  else if (e.tipo === 'barra') e.tramos.forEach((x, k) => k && efectos.push([x, 'pop']));
+  else if (e.tipo === 'busca') { const n = e.txt.length, v = e.cps || 16; for (let k = 0; k < n; k += 2) efectos.push([e.ini + 0.3 + k / v, 'tecla']); }
+});
+efectos.push([iniCierre + 0.1, 'campana']);
+
+// ── Subtítulos: trozos cortos con el tiempo de cada palabra ──
+const subs = [];
+T.frases.forEach((dicha, i) => {
+  const frase = g.subtitulos?.[i + 1] ?? dicha;
+  const [a, b] = tiempos[i];
+  const pal = frase.split(/\s+/).filter(Boolean);
+  const largo = (w) => w.replace(/[^\p{L}\p{N}]/gu, '').length || 1;
+  const sumaP = pal.reduce((s, w) => s + largo(w), 0);
+  const oidas = (T.palabras?.[i] || []).map(([s, f, txt]) => ({ s: s + OFFSET, f: f + OFFSET, l: largo(txt) }));
+  const puntos = [[0, a]];
+  if (oidas.length > 1) { const tot = oidas.reduce((s, w) => s + w.l, 0); let c = 0; for (const w of oidas) { puntos.push([c / tot, Math.max(a, w.s)]); c += w.l; puntos.push([c / tot, Math.min(b, w.f)]); } }
+  puntos.push([1, b]);
+  puntos.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  const enT = (f) => { for (let k = 1; k < puntos.length; k++) if (f <= puntos[k][0]) { const [f0, t0] = puntos[k - 1], [f1, t1] = puntos[k]; return f1 === f0 ? t1 : t0 + (t1 - t0) * (f - f0) / (f1 - f0); } return b; };
+  let c = 0, trozo = [];
+  const cerrar = () => { if (trozo.length) { subs.push({ ini: trozo[0].ini, fin: trozo.at(-1).fin, pal: trozo }); trozo = []; } };
+  for (const w of pal) {
+    const ini = enT(c / sumaP); c += largo(w); const fin = enT(c / sumaP);
+    if (trozo.length && (trozo.length >= 3 || trozo.reduce((s, x) => s + x.txt.length + 1, 0) + w.length > 17)) cerrar();
+    trozo.push({ txt: w, ini: +ini.toFixed(3), fin: +fin.toFixed(3) });
+    if (/[.,:;?!»]$/.test(w)) cerrar();
+  }
+  cerrar();
+});
+
+fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, total, iniCierre, tema: TEMA, acento: g.acento, subsY: g.subsY || 1290, cierre: g.cierre || {}, els, subs })};`);
+fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'editor3-pagina.html'), 'utf8').replaceAll('FUENTES', `file://${path.join(VIDEO, 'recursos/fuentes')}`).replaceAll('RECURSOS', `file://${path.join(VIDEO, 'recursos')}`));
+
+// ── Dibujo fotograma a fotograma ──
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+const chrome = fs.readdirSync(path.join(process.env.HOME, '.cache/ms-playwright')).filter(n => /^chromium-\d+$/.test(n)).sort().at(-1);
+const browser = await chromium.launch({ executablePath: path.join(process.env.HOME, '.cache/ms-playwright', chrome, fs.existsSync(path.join(process.env.HOME, '.cache/ms-playwright', chrome, 'chrome-linux64')) ? 'chrome-linux64/chrome' : 'chrome-linux/chrome'), args: ['--allow-file-access-from-files', '--disable-web-security'] });
+const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+page.on('pageerror', (e) => { console.error('Error en la página:', e.message); });
+page.on('console', (m) => { if (m.type() === 'error') console.error('consola:', m.text()); });
+await page.goto(`file://${path.join(tmp, 'index.html')}`);
+await page.evaluate(() => document.fonts.ready);
+const cdp = await page.context().newCDPSession(page);
+const captura = async (destino) => { const r = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 95, optimizeForSpeed: true }); fs.writeFileSync(destino, Buffer.from(r.data, 'base64')); };
+
+if (args.includes('--foto')) {
+  const fotos = args.slice(args.indexOf('--foto') + 1).filter(x => /^[\d.]+$/.test(x)).map(Number);
+  for (const t of fotos) {
+    await page.evaluate((x) => window.pinta(x), t);
+    const f = path.join(SALIDA, '_registro', `${g.id}-${t.toFixed(1)}.png`);
+    await page.screenshot({ path: f });
+    console.log('✓', path.relative(process.cwd(), f));
+  }
+  await browser.close(); fs.rmSync(tmp, { recursive: true, force: true }); process.exit(0);
+}
+
+const cuadros = path.join(tmp, 'cuadros'); fs.mkdirSync(cuadros);
+const soloSonido = args.includes('--rehacer-sonido');
+const nTotal = Math.round(total * FPS), t0 = Date.now();
+for (let n = soloSonido ? nTotal : 0; n < nTotal; n++) {
+  await page.evaluate((x) => window.pinta(x), n / FPS);
+  await captura(path.join(cuadros, `${String(n + 1).padStart(5, '0')}.jpg`));
+  if (n % 30 === 0) { await enfriar(); if (n % 300 === 0) console.log(`  ${(n / FPS).toFixed(0)} / ${total.toFixed(0)} s · ${temperatura().toFixed(0)} °C · ${((Date.now() - t0) / 60000).toFixed(1)} min`); }
+}
+await browser.close();
+
+// ── Sonido: voz (ganancia fija) + música baja + efectos sintetizados ──
+const FX = {
+  paso: ['anoisesrc=d=0.34:c=pink:a=0.9', 'bandpass=f=1500:w=1300,afade=t=in:d=0.12,afade=t=out:st=0.12:d=0.22,volume=0.42'],
+  corte: ['anoisesrc=d=0.2:c=pink:a=0.9', 'bandpass=f=2200:w=1600,afade=t=in:d=0.05,afade=t=out:st=0.05:d=0.15,volume=0.3'],
+  barrido: ['anoisesrc=d=0.6:c=pink:a=0.9', 'bandpass=f=700:w=900,afade=t=in:d=0.3,afade=t=out:st=0.3:d=0.3,volume=0.6'],
+  pop: ['sine=f=920:d=0.11', 'afade=t=out:st=0.02:d=0.09,volume=0.3'],
+  hecho: ['sine=f=1240:d=0.16', 'afade=t=out:st=0.03:d=0.13,volume=0.26'],
+  golpe: ['sine=f=90:d=0.32', 'afade=t=out:st=0.02:d=0.3,volume=0.9'],
+  tecla: ['anoisesrc=d=0.03:c=white:a=0.6', 'highpass=f=2500,afade=t=out:st=0.005:d=0.025,volume=0.22'],
+  mensaje: ['sine=f=1046:d=0.09', 'afade=t=out:st=0.02:d=0.07,volume=0.26'],
+  envio: ['sine=f=1568:d=0.07', 'afade=t=out:st=0.02:d=0.05,volume=0.2'],
+  campana: ['sine=f=1318:d=0.7', 'afade=t=out:st=0.03:d=0.67,volume=0.24']
+};
+for (const [n, [fuente, filtro]] of Object.entries(FX)) sh('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', fuente, '-af', filtro, '-ar', '48000', '-ac', '2', path.join(tmp, `${n}.wav`)]);
+const musica = path.join(VIDEO, 'recursos/musica', g.musica || '1-chill-lofi-theme.mp3');
+const ent = ['-i', voz, '-stream_loop', '-1', '-i', musica];
+const medida = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', voz, '-af', 'loudnorm=print_format=json', '-f', 'null', '-'], { encoding: 'utf8' }).stderr.match(/"input_i"\s*:\s*"(-?[\d.]+)"/);
+const GANANCIA = medida ? Math.max(-6, Math.min(10, -15 - parseFloat(medida[1]))) : 0;
+const fil = [`[1:a]adelay=${OFFSET * 1000}:all=1,volume=${GANANCIA.toFixed(2)}dB,aresample=48000[v]`,
+  `[2:a]atrim=0:${total.toFixed(2)},volume=${g.volMusica ?? 0.085},afade=t=in:d=0.8,afade=t=out:st=${(total - 1.4).toFixed(2)}:d=1.4,aresample=48000[m]`];
+efectos.forEach(([t, tipo], i) => { ent.push('-i', path.join(tmp, `${tipo}.wav`)); fil.push(`[${i + 3}:a]adelay=${Math.max(0, Math.round((t - 0.04) * 1000))}:all=1[e${i}]`); });
+fil.push(`[v][m]${efectos.map((_, i) => `[e${i}]`).join('')}amix=inputs=${efectos.length + 2}:normalize=0:duration=longest,alimiter=limit=0.95,volume=-1.2dB[a]`);
+
+// Los pilotos van a salida/PILOTOS/ hasta que Mario los vea: PARA-SUBIR no se toca (decisión del 2026-11-30).
+const carpeta = path.join(SALIDA, g.destino || 'PILOTOS', g.carpeta || g.id);
+fs.mkdirSync(carpeta, { recursive: true });
+const video = path.join(carpeta, 'video.mp4');
+await enfriar();
+// Exportación (informe técnico de la etapa 3): H.264 High 4.1, CRF 16, tope 12 Mb/s, aq-mode 3 y gradfun contra las franjas.
+const X264 = ['-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-level', '4.1', '-crf', '16', '-maxrate', '12M', '-bufsize', '24M',
+  '-x264-params', 'aq-mode=3:aq-strength=0.9', '-g', '60', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-threads', '2'];
+if (soloSonido) {
+  const nuevo = path.join(tmp, 'nuevo.mp4');
+  sh('ffmpeg', ['-v', 'error', '-y', '-i', video, ...ent, '-filter_complex', fil.join(';'), '-map', '0:v', '-map', '[a]', '-t', total.toFixed(2),
+    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', nuevo]);
+  fs.copyFileSync(nuevo, video);
+} else {
+  sh('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(cuadros, '%05d.jpg'), ...ent, '-filter_complex', `[0:v]gradfun=1.5:16,format=yuv420p[vv];${fil.join(';')}`,
+    '-map', '[vv]', '-map', '[a]', '-t', total.toFixed(2), ...X264, '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', video]);
+  sh('ffmpeg', ['-v', 'error', '-y', '-ss', String(g.portada ?? 0.9), '-i', video, '-frames:v', '1', path.join(carpeta, 'portada.png')]);
+  fs.writeFileSync(path.join(carpeta, 'texto.txt'), `${g.texto}\n`);
+  fs.writeFileSync(path.join(carpeta, 'titulo.txt'), `${g.titulo}\n`);
+  fs.writeFileSync(path.join(carpeta, 'portada-ms.txt'), `${Math.round((g.portada ?? 0.9) * 1000)}\n`);
+}
+fs.rmSync(tmp, { recursive: true, force: true });
+console.log(`✓ ${path.relative(process.cwd(), video)} · ${dur(video).toFixed(1)} s · ${((Date.now() - t0) / 60000).toFixed(1)} min`);

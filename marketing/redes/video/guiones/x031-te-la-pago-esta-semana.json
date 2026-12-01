@@ -1,0 +1,188 @@
+{
+ "id": "x031-te-la-pago-esta-semana",
+ "carpeta": "x031-te-la-pago-esta-semana",
+ "titulo": "«Te la pago esta semana, sin falta»",
+ "texto": "Si facturas, lo has oído. En Nokfi ves quién te debe, cuánto y desde cuándo, y puede mandar los recordatorios por ti: amable a los 7 días, firme a los 30 y formal a los 60. Conversación de ficción. Pruébalo gratis 14 días en nokfi.app\n\nEnvíaselo a quien siempre oye «esta semana, sin falta» 📤\n\n#autonomos #cobros #facturas #morosidad #pymes\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "oscuro",
+ "biblio": "lote06",
+ "musica": "2-bit-shift.mp3",
+ "acento": "#2F7FE0",
+ "subtitulos": {
+  "5": "Este taller tiene casi 5.000 € por cobrar."
+ },
+ "cierre": {
+  "linea": "Que los recordatorios\n**los mande otro**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "chat",
+   "id": "chat",
+   "ini": 0,
+   "nombre": "Cliente",
+   "inicial": "C",
+   "sub": "en línea",
+   "fin": "3$+0.1",
+   "mensajes": [
+    {
+     "de": "yo",
+     "txt": "Hola, ¿pudiste mirar la factura de noviembre?",
+     "en": 0.0,
+     "hora": "10:02"
+    },
+    {
+     "de": "otro",
+     "txt": "¡Sí! Te la pago esta semana, **sin falta**.",
+     "en": "1+0.05",
+     "hora": "10:15",
+     "tam": 58,
+     "peso": 800
+    },
+    {
+     "de": "yo",
+     "txt": "Hola de nuevo, ¿cómo va lo de la factura?",
+     "en": "2/oido",
+     "hora": "lunes"
+    },
+    {
+     "de": "otro",
+     "txt": "Esta semana sin falta.",
+     "en": "2/vez",
+     "hora": "lunes",
+     "peso": 800
+    }
+   ],
+   "subsY": 1500
+  },
+  {
+   "tipo": "fondo",
+   "ini": "3",
+   "color": "#0A1020D0",
+   "fin": "3$+0.1",
+   "mudo": true
+  },
+  {
+   "tipo": "texto",
+   "txt": "Y ese dinero\n**no está en tu cuenta**",
+   "ini": "3",
+   "y": 760,
+   "tam": 84,
+   "fin": "3$+0.1",
+   "color2": "rojo"
+  },
+  {
+   "tipo": "app",
+   "clip": "cobros",
+   "ini": "4",
+   "desde": "lista",
+   "foco": [
+    0.5,
+    0.66
+   ],
+   "zoom": 1.04,
+   "id": "w1",
+   "subsY": 330
+  },
+  {
+   "tipo": "app",
+   "clip": "cobros",
+   "ini": "5",
+   "desde": "a",
+   "foco": [
+    0.27,
+    0.53
+   ],
+   "zoom": 1.75,
+   "id": "w2",
+   "subsY": 1290
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "w2",
+   "rect": [
+    48,
+    888,
+    480,
+    267
+   ],
+   "ini": "5/5",
+   "etiqueta": "Por cobrar",
+   "etiquetaArriba": true,
+   "fin": "5$+0.2"
+  },
+  {
+   "tipo": "app",
+   "clip": "cobros",
+   "ini": "6",
+   "desde": "lista",
+   "foco": [
+    0.5,
+    0.76
+   ],
+   "zoom": 1.05,
+   "id": "w3",
+   "subsY": 330
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "w3",
+   "rect": [
+    90,
+    1318,
+    370,
+    60
+   ],
+   "ini": "6/vencida",
+   "color": "rojo",
+   "etiqueta": "Vencida",
+   "etiquetaArriba": true,
+   "fin": "6/otra"
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "w3",
+   "rect": [
+    80,
+    1600,
+    920,
+    110
+   ],
+   "ini": "6/vence",
+   "color": "amarillo",
+   "etiqueta": "Vence mañana",
+   "etiquetaArriba": true,
+   "fin": "6$+0.3"
+  },
+  {
+   "tipo": "app",
+   "clip": "cobros",
+   "ini": "7",
+   "desde": {
+    "marca": "auto",
+    "mas": -1.3
+   },
+   "foco": [
+    0.5,
+    0.65
+   ],
+   "zoom": 1.05,
+   "juega": 2.2,
+   "id": "w4",
+   "subsY": 330
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "w4",
+   "rect": [
+    48,
+    966,
+    984,
+    579
+   ],
+   "ini": "7/recordatorios",
+   "color": "verde",
+   "etiqueta": "Amable · firme · formal",
+   "etiquetaArriba": true
+  }
+ ]
+}

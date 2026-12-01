@@ -1,0 +1,339 @@
+{
+ "id": "x029-el-mismo-trimestre-dos-formas",
+ "carpeta": "x029-el-mismo-trimestre-dos-formas",
+ "titulo": "El mismo trimestre, calculado de dos formas",
+ "texto": "Hoja de cálculo contra Nokfi con los mismos 18 apuntes del cuarto trimestre: IVA (303) y pago a cuenta del 130. Mismo resultado: 4.669,16 €. En Nokfi se actualiza cada vez que apuntas una factura. Pruébalo gratis 14 días en nokfi.app\n\nEnvíaselo a quien cierra el trimestre con una hoja de cálculo 📤\n\n#autonomos #excel #impuestos #iva #modelo130\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "oscuro",
+ "biblio": "lote06",
+ "musica": "2-bit-shift.mp3",
+ "acento": "#2F7FE0",
+ "subtitulos": {
+  "2": "A la izquierda, la hoja de cálculo: 18 facturas.",
+  "4": "Luego, ingresos menos gastos, y el 20 % de lo que queda.",
+  "6": "El mismo resultado: casi 4.700 €."
+ },
+ "cierre": {
+  "linea": "Tu trimestre,\n**sin fórmulas**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "texto",
+   "txt": "HOJA DE CÁLCULO",
+   "ini": 0,
+   "y": 300,
+   "tam": 40,
+   "x": 30,
+   "w": 505,
+   "caja": "panel",
+   "fin": "7$",
+   "anim": "cae"
+  },
+  {
+   "tipo": "texto",
+   "txt": "NOKFI",
+   "ini": 0,
+   "y": 300,
+   "tam": 40,
+   "x": 545,
+   "w": 505,
+   "caja": "acento",
+   "fin": "7$",
+   "anim": "cae"
+  },
+  {
+   "tipo": "hoja",
+   "ini": 0,
+   "x": 30,
+   "y": 380,
+   "relleno": 3,
+   "w": 505,
+   "cabecera": [
+    "Concepto",
+    "Base",
+    "IVA"
+   ],
+   "anchos": [
+    1.25,
+    1.1,
+    0.95
+   ],
+   "tamLetra": 30,
+   "filas": [
+    [
+     "Alquiler",
+     "−950,00",
+     "−199,50"
+    ]
+   ],
+   "fin": "1$+0.05",
+   "ritmo": 0.01
+  },
+  {
+   "tipo": "hoja",
+   "ini": "2",
+   "x": 30,
+   "y": 380,
+   "relleno": 3,
+   "w": 505,
+   "cabecera": [
+    "Concepto",
+    "Base",
+    "IVA"
+   ],
+   "anchos": [
+    1.25,
+    1.1,
+    0.95
+   ],
+   "tamLetra": 30,
+   "anim": "nada",
+   "filas": [
+    [
+     "Alquiler",
+     "−950,00",
+     "−199,50"
+    ],
+    [
+     "Transportes",
+     "2.150,00",
+     "451,50"
+    ],
+    [
+     "Software",
+     "−39,00",
+     "−8,19"
+    ],
+    [
+     "Neumáticos",
+     "−1.100,00",
+     "−231,00"
+    ],
+    [
+     "Luz",
+     "−210,00",
+     "−44,10"
+    ],
+    [
+     "Autoescuela",
+     "1.380,00",
+     "289,80"
+    ],
+    [
+     "Seguro",
+     "−385,00",
+     "0,00"
+    ],
+    [
+     "Particulares",
+     "3.960,00",
+     "831,60"
+    ],
+    [
+     "Alquiler",
+     "−950,00",
+     "−199,50"
+    ],
+    [
+     "Software",
+     "−39,00",
+     "−8,19"
+    ],
+    [
+     "Transportes",
+     "1.890,00",
+     "396,90"
+    ],
+    [
+     "Neumáticos",
+     "−1.290,00",
+     "−270,90"
+    ],
+    [
+     "Autoescuela",
+     "1.240,00",
+     "260,40"
+    ],
+    [
+     "Luz",
+     "−236,00",
+     "−49,56"
+    ],
+    [
+     "Grúas",
+     "960,00",
+     "201,60"
+    ],
+    [
+     "Cooperativa",
+     "2.640,00",
+     "554,40"
+    ],
+    [
+     "Particulares",
+     "3.120,00",
+     "655,20"
+    ],
+    [
+     "Alquiler",
+     "−950,00",
+     "−199,50"
+    ],
+    {
+     "c": [
+      "IVA (303)",
+      "",
+      "2.430,96"
+     ],
+     "en": "3/restas"
+    },
+    {
+     "c": [
+      "Beneficio",
+      "11.191,00",
+      ""
+     ],
+     "en": "4/gastos"
+    },
+    {
+     "c": [
+      "20 %",
+      "2.238,20",
+      ""
+     ],
+     "en": "4/20"
+    },
+    {
+     "c": [
+      "TOTAL",
+      "",
+      "4.669,16"
+     ],
+     "en": "6/mismo"
+    }
+   ],
+   "ritmo": 8,
+   "fin": "8$",
+   "apagaEn": "7",
+   "lineas": [
+    {
+     "en": "2",
+     "txt": "18 facturas"
+    },
+    {
+     "en": "3",
+     "txt": "=SUMA(IVA cobrado)−SUMA(IVA pagado)",
+     "fila": 18
+    },
+    {
+     "en": "4",
+     "txt": "=(Ingresos−Gastos)×20 %",
+     "fila": 20
+    },
+    {
+     "en": "6",
+     "txt": "=IVA+130",
+     "fila": 21
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "clip": "impnav",
+   "ini": 0,
+   "desde": "inicio",
+   "foco": [
+    0.5,
+    0.3
+   ],
+   "zoom": 1.0,
+   "caja": {
+    "x": 545,
+    "y": 380,
+    "w": 505,
+    "h": 1000,
+    "r": 26
+   },
+   "apagada": true,
+   "id": "n0",
+   "fin": "5"
+  },
+  {
+   "tipo": "app",
+   "clip": "impnav",
+   "ini": "5",
+   "desde": "inicio",
+   "foco": [
+    0.5,
+    0.42
+   ],
+   "zoom": 1.55,
+   "juega": 7.5,
+   "caja": {
+    "x": 545,
+    "y": 380,
+    "w": 505,
+    "h": 1000,
+    "r": 26
+   },
+   "id": "n1",
+   "fin": "7",
+   "camaras": [
+    {
+     "en": "6",
+     "foco": [
+      0.42,
+      0.69
+     ],
+     "zoom": 1.25
+    }
+   ]
+  },
+  {
+   "tipo": "texto",
+   "txt": "2 toques",
+   "ini": "5/abres",
+   "y": 1400,
+   "tam": 46,
+   "x": 545,
+   "w": 505,
+   "caja": "acento",
+   "fin": "7$"
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "n1",
+   "rect": [
+    30,
+    1275,
+    880,
+    110
+   ],
+   "ini": "6/mismo",
+   "etiqueta": "4.669,16 €",
+   "oscurece": 0,
+   "fin": "7"
+  },
+  {
+   "tipo": "app",
+   "clip": "libro",
+   "ini": "7",
+   "desde": "a",
+   "foco": [
+    0.5,
+    0.42
+   ],
+   "zoom": 1.5,
+   "caja": {
+    "x": 545,
+    "y": 380,
+    "w": 505,
+    "h": 1000,
+    "r": 26
+   },
+   "id": "n2",
+   "fin": "8$"
+  }
+ ],
+ "subsY": 1520
+}

@@ -1,0 +1,179 @@
+{
+ "id": "x030-como-calcular-el-130",
+ "carpeta": "x030-como-calcular-el-130",
+ "titulo": "Cómo calcular el modelo 130",
+ "texto": "Modelo 130 (estimación directa): ingresos del año sin IVA, menos gastos deducibles, el 20 % del beneficio, menos los pagos de trimestres anteriores y las retenciones. Desde los pagos de 2027 será el 19 % si facturas menos de 250.000 € (RDL 43/2026, pendiente de convalidación). Nokfi hace la cuenta línea por línea. Pruébalo gratis 14 días en nokfi.app\n\nGuárdalo para tu próximo 130 📌\n\n#autonomos #modelo130 #irpf #hacienda #impuestos\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "claro",
+ "biblio": "lote06",
+ "musica": "1-chill-lofi-theme.mp3",
+ "acento": "#2F7FE0",
+ "subtitulos": {
+  "1": "Cómo calcular el modelo 130.",
+  "4": "Del beneficio, calculas el 20 %.",
+  "6": "En este taller: más de 11.000 € de beneficio, unos 2.240 a pagar.",
+  "7": "Desde 2027, si facturas menos de 250.000 €, será el 19 %.",
+  "9": "Guárdalo para tu próximo 130."
+ },
+ "cierre": {
+  "linea": "Tu 130,\n**línea por línea**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "busca",
+   "txt": "cómo calcular el modelo 130",
+   "ini": 0,
+   "y": 760,
+   "cps": 22,
+   "tam": 56,
+   "fin": "1$+0.3"
+  },
+  {
+   "tipo": "app",
+   "clip": "imp",
+   "ini": "2",
+   "desde": "m130",
+   "foco": [
+    0.5,
+    0.31
+   ],
+   "zoom": 1.17,
+   "id": "m",
+   "mov": 0.7,
+   "libre": true,
+   "corte": [
+    175,
+    950
+   ],
+   "subsY": 1400
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "m",
+   "rect": [
+    99,
+    290,
+    882,
+    70
+   ],
+   "ini": "2",
+   "etiqueta": "1 · Ingresos sin IVA",
+   "etiquetaArriba": true,
+   "fin": "2$+0.1"
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "m",
+   "rect": [
+    99,
+    386,
+    882,
+    70
+   ],
+   "ini": "3",
+   "etiqueta": "2 · − Gastos",
+   "etiquetaArriba": true,
+   "fin": "3$+0.1"
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "m",
+   "rect": [
+    99,
+    480,
+    882,
+    168
+   ],
+   "ini": "4",
+   "etiqueta": "3 · 20 % del beneficio",
+   "etiquetaArriba": true,
+   "fin": "4$+0.1"
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "m",
+   "rect": [
+    99,
+    672,
+    882,
+    168
+   ],
+   "ini": "5",
+   "etiqueta": "4 · − Lo ya pagado",
+   "etiquetaArriba": true,
+   "fin": "5$+0.1"
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "m",
+   "rect": [
+    99,
+    480,
+    882,
+    80
+   ],
+   "ini": "6",
+   "color": "verde",
+   "etiqueta": "Beneficio",
+   "etiquetaArriba": true,
+   "fin": "6/unos"
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "m",
+   "rect": [
+    99,
+    882,
+    882,
+    80
+   ],
+   "ini": "6/unos",
+   "color": "verde",
+   "etiqueta": "A pagar",
+   "etiquetaArriba": true,
+   "fin": "6$+0.1"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "7",
+   "color": "#EEF2F8F0",
+   "fin": "7$+0.1"
+  },
+  {
+   "tipo": "texto",
+   "txt": "Desde 2027",
+   "ini": "7",
+   "y": 520,
+   "tam": 70,
+   "color": "suave",
+   "fin": "7$+0.1"
+  },
+  {
+   "tipo": "texto",
+   "txt": "**19 %**",
+   "ini": "7/19",
+   "y": 640,
+   "tam": 200,
+   "fin": "7$+0.1"
+  },
+  {
+   "tipo": "texto",
+   "txt": "si facturas menos de 250.000 €",
+   "ini": "7",
+   "y": 920,
+   "tam": 56,
+   "fin": "7$+0.1",
+   "anim": "sube"
+  },
+  {
+   "tipo": "texto",
+   "txt": "Pendiente de convalidación",
+   "ini": "7/250",
+   "y": 1050,
+   "tam": 42,
+   "caja": "panel",
+   "fin": "7$+0.1",
+   "color": "suave"
+  }
+ ]
+}

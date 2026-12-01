@@ -1,0 +1,388 @@
+{
+ "id": "lote06",
+ "nota": "Lote 6 (pilotos x023-x032, etapa 3). Grabación HD fotograma a fotograma, 360×640 a escala 3, SHOTS_DATE=2026-12-04 (4T, datos de ejemplo de Taller García).",
+ "clips": [
+  {
+   "id": "imp",
+   "pasos": [
+    {
+     "ir": "/app/finanzas/impuestos"
+    },
+    {
+     "marca": "a"
+    },
+    {
+     "esperar": 3500
+    },
+    {
+     "bajar": 460,
+     "ms": 1200
+    },
+    {
+     "marca": "m303"
+    },
+    {
+     "esperar": 3000
+    },
+    {
+     "bajar": 430,
+     "ms": 1100
+    },
+    {
+     "marca": "m130"
+    },
+    {
+     "esperar": 3000
+    },
+    {
+     "bajar": 430,
+     "ms": 1100
+    },
+    {
+     "marca": "m130b"
+    },
+    {
+     "esperar": 2500
+    }
+   ]
+  },
+  {
+   "id": "impnav",
+   "pasos": [
+    {
+     "ir": "/app/home"
+    },
+    {
+     "marca": "inicio"
+    },
+    {
+     "esperar": 1200
+    },
+    {
+     "tocar": "nav a:has-text('Finanzas')",
+     "ms": 900
+    },
+    {
+     "tocar": "a:has-text('Impuestos')",
+     "ms": 900
+    },
+    {
+     "marca": "imp"
+    },
+    {
+     "esperar": 3500
+    }
+   ]
+  },
+  {
+   "id": "cobros",
+   "pasos": [
+    {
+     "ir": "/app/finanzas/cobros"
+    },
+    {
+     "marca": "a"
+    },
+    {
+     "esperar": 3000
+    },
+    {
+     "bajar": 360,
+     "ms": 1100
+    },
+    {
+     "marca": "lista"
+    },
+    {
+     "esperar": 3500
+    },
+    {
+     "subir": 200,
+     "ms": 800
+    },
+    {
+     "marca": "auto"
+    },
+    {
+     "esperar": 700
+    },
+    {
+     "tocar": "input[type=checkbox]"
+    },
+    {
+     "marca": "auto2"
+    },
+    {
+     "esperar": 2500
+    }
+   ]
+  },
+  {
+   "id": "libro",
+   "pasos": [
+    {
+     "ir": "/app/finanzas/libro"
+    },
+    {
+     "esperar": 400
+    },
+    {
+     "bajar": 170,
+     "ms": 700
+    },
+    {
+     "marca": "a"
+    },
+    {
+     "esperar": 3000
+    },
+    {
+     "bajar": 1100,
+     "ms": 4000
+    },
+    {
+     "marca": "lista"
+    },
+    {
+     "esperar": 2000
+    }
+   ]
+  },
+  {
+   "id": "cal",
+   "pasos": [
+    {
+     "ir": "/app/finanzas/calendario"
+    },
+    {
+     "marca": "a"
+    },
+    {
+     "esperar": 3500
+    },
+    {
+     "bajar": 460,
+     "ms": 1200
+    },
+    {
+     "marca": "plazos"
+    },
+    {
+     "esperar": 3000
+    },
+    {
+     "bajar": 320,
+     "ms": 1000
+    },
+    {
+     "marca": "plazos2"
+    },
+    {
+     "esperar": 3000
+    }
+   ]
+  },
+  {
+   "id": "fugas",
+   "pasos": [
+    {
+     "ir": "/app/finanzas/fugas"
+    },
+    {
+     "marca": "a"
+    },
+    {
+     "esperar": 3500
+    },
+    {
+     "bajar": 360,
+     "ms": 1200
+    },
+    {
+     "marca": "b"
+    },
+    {
+     "esperar": 3500
+    }
+   ]
+  },
+  {
+   "id": "inicio",
+   "pasos": [
+    {
+     "ir": "/app/home"
+    },
+    {
+     "marca": "a"
+    },
+    {
+     "esperar": 2500
+    },
+    {
+     "bajar": 1600,
+     "ms": 6000
+    },
+    {
+     "marca": "abajo"
+    },
+    {
+     "esperar": 2000
+    }
+   ]
+  },
+  {
+   "id": "irpf1000",
+   "pasos": [
+    {
+     "ir": "/calculadora-retencion-irpf"
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "bajar": 310,
+     "ms": 1000
+    },
+    {
+     "marca": "calc"
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "escribir": {
+      "en": "main input >> nth=0",
+      "texto": "1000",
+      "limpiar": true
+     }
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "marca": "r"
+    },
+    {
+     "leer": "main",
+     "como": "r"
+    },
+    {
+     "esperar": 4500
+    }
+   ]
+  },
+  {
+   "id": "cuota1200_200",
+   "pasos": [
+    {
+     "ir": "/calculadora-cuota-autonomos"
+    },
+    {
+     "esperar": 600
+    },
+    {
+     "bajar": 410,
+     "ms": 1000
+    },
+    {
+     "marca": "calc"
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "escribir": {
+      "en": "main input >> nth=0",
+      "texto": "1200",
+      "limpiar": true
+     }
+    },
+    {
+     "escribir": {
+      "en": "main input >> nth=1",
+      "texto": "200",
+      "limpiar": true
+     }
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "marca": "r"
+    },
+    {
+     "leer": "main",
+     "como": "r"
+    },
+    {
+     "esperar": 4000
+    }
+   ]
+  },
+  {
+   "id": "pago_pro",
+   "pasos": [
+    {
+     "ir": "/pago/pro"
+    },
+    {
+     "marca": "a"
+    },
+    {
+     "esperar": 4000
+    },
+    {
+     "bajar": 560,
+     "ms": 1800
+    },
+    {
+     "marca": "b"
+    },
+    {
+     "esperar": 2500
+    }
+   ]
+  },
+  {
+   "id": "cal27",
+   "pasos": [
+    {
+     "ir": "/app/finanzas/calendario"
+    },
+    {
+     "esperar": 500
+    },
+    {
+     "bajar": 460,
+     "ms": 1000
+    },
+    {
+     "marca": "a"
+    },
+    {
+     "esperar": 1200
+    },
+    {
+     "tocar": "button:has-text('2027')",
+     "ms": 900
+    },
+    {
+     "marca": "y27"
+    },
+    {
+     "esperar": 3000
+    },
+    {
+     "bajar": 250,
+     "ms": 900
+    },
+    {
+     "marca": "feb"
+    },
+    {
+     "esperar": 3500
+    }
+   ]
+  }
+ ]
+}

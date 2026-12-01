@@ -1,0 +1,166 @@
+{
+ "id": "x032-tres-cosas-antes-de-cerrar",
+ "carpeta": "x032-tres-cosas-antes-de-cerrar",
+ "titulo": "3 cosas que mirar antes de cerrar el trimestre",
+ "texto": "Antes de cerrar el trimestre: 1) que estén apuntados todos tus gastos, también los tickets; 2) cuánto te falta por apartar para Hacienda; 3) lo que pagas cada mes sin darte cuenta (aquí, el alquiler: 1.149,50 € al mes, 13.794 € al año). Nokfi encuentra esos pagos en tus facturas. Pruébalo gratis 14 días en nokfi.app\n\nGuárdalo para el 31 de diciembre 📌\n\n#autonomos #impuestos #gastos #trimestre #pymes\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "claro",
+ "biblio": "lote06",
+ "musica": "3-music-promotion.mp3",
+ "acento": "#2F7FE0",
+ "subtitulos": {
+  "1": "3 cosas que mirar antes de cerrar el trimestre. La tercera se olvida siempre.",
+  "2": "Una: que estén apuntados todos tus gastos, también los tickets.",
+  "4": "En este taller, casi 1.600 €.",
+  "6": "Aquí, el alquiler de la nave: más de 1.100 € al mes.",
+  "7": "Casi 14.000 al año.",
+  "9": "Guárdalo para el 31 de diciembre."
+ },
+ "cierre": {
+  "linea": "Cierra el trimestre\n**sin sustos**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "barra",
+   "ini": 0,
+   "tramos": [
+    "2",
+    "3",
+    "5"
+   ],
+   "fin": "9$",
+   "w": 640
+  },
+  {
+   "tipo": "texto",
+   "txt": "**3 cosas** antes de\ncerrar el trimestre",
+   "ini": 0,
+   "y": 600,
+   "tam": 108,
+   "anim": "palabras",
+   "paso": 0.05,
+   "fin": "1$+0.1"
+  },
+  {
+   "tipo": "texto",
+   "txt": "La 3.ª se olvida siempre",
+   "ini": "1/tercera",
+   "y": 1000,
+   "tam": 60,
+   "caja": "amarilla",
+   "fin": "1$+0.1"
+  },
+  {
+   "tipo": "app",
+   "clip": "libro",
+   "ini": "2",
+   "desde": "a",
+   "foco": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "juega": 7,
+   "vel": 1.6,
+   "id": "t1",
+   "subsY": 1290
+  },
+  {
+   "tipo": "texto",
+   "txt": "**1** · Todos tus gastos",
+   "ini": "2",
+   "y": 300,
+   "tam": 64,
+   "caja": "panel",
+   "fin": "2$+0.1"
+  },
+  {
+   "tipo": "app",
+   "clip": "imp",
+   "ini": "3",
+   "desde": "a",
+   "foco": [
+    0.5,
+    0.76
+   ],
+   "zoom": 1.08,
+   "id": "t2",
+   "subsY": 1290
+  },
+  {
+   "tipo": "texto",
+   "txt": "**2** · Lo que falta por apartar",
+   "ini": "3",
+   "y": 300,
+   "tam": 60,
+   "caja": "panel",
+   "fin": "4$+0.1"
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "t2",
+   "rect": [
+    626,
+    1478,
+    356,
+    56
+   ],
+   "ini": "4",
+   "etiqueta": "Casi 1.600 €",
+   "etiquetaArriba": true,
+   "lado": "der",
+   "fin": "4$+0.2"
+  },
+  {
+   "tipo": "app",
+   "clip": "fugas",
+   "ini": "5",
+   "desde": "b",
+   "foco": [
+    0.5,
+    0.56
+   ],
+   "zoom": 1.05,
+   "id": "t3",
+   "subsY": 1460
+  },
+  {
+   "tipo": "texto",
+   "txt": "**3** · Lo que pagas cada mes",
+   "ini": "5",
+   "y": 300,
+   "tam": 60,
+   "caja": "panel",
+   "fin": "5$+0.1"
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "t3",
+   "rect": [
+    60,
+    975,
+    960,
+    170
+   ],
+   "ini": "6/alquiler",
+   "etiqueta": "1.149,50 € al mes",
+   "etiquetaArriba": true,
+   "fin": "6$+0.1"
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "t3",
+   "rect": [
+    60,
+    975,
+    960,
+    170
+   ],
+   "ini": "7",
+   "color": "rojo",
+   "etiqueta": "13.794 € al año",
+   "etiquetaArriba": true,
+   "fin": "7$+0.2"
+  }
+ ]
+}

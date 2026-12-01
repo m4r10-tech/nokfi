@@ -1,0 +1,204 @@
+{
+ "id": "x025-cuidado-facturas-sin-cobrar",
+ "carpeta": "x025-cuidado-facturas-sin-cobrar",
+ "titulo": "Cuidado si cierras el trimestre con facturas sin cobrar",
+ "texto": "El IVA de una factura emitida se declara en su trimestre aunque el cliente no te haya pagado (salvo en el régimen especial del criterio de caja). Nokfi te enseña lo pendiente y lo vencido, y puede mandar el recordatorio por ti. Pruébalo gratis 14 días en nokfi.app\n\nEnvíaselo a quien cobra a 90 días 📤\n\n#autonomos #iva #facturas #cobros #morosidad\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "oscuro",
+ "biblio": "lote06",
+ "musica": "2-bit-shift.mp3",
+ "acento": "#E5484D",
+ "subtitulos": {
+  "4": "Este taller tiene casi 5.000 € pendientes de cobro.",
+  "8": "Envíaselo a quien cobra a 90 días."
+ },
+ "cierre": {
+  "linea": "Quién te debe,\n**antes de que venza**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "app",
+   "clip": "cobros",
+   "ini": 0,
+   "desde": "a",
+   "foco": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "id": "fondo1",
+   "empuje": 0.06
+  },
+  {
+   "tipo": "fondo",
+   "ini": 0,
+   "color": "#0A1020E0",
+   "entra": "nada",
+   "fin": "3$+0.1",
+   "mudo": true
+  },
+  {
+   "tipo": "texto",
+   "txt": "CUIDADO",
+   "ini": 0,
+   "y": 470,
+   "tam": 64,
+   "caja": "roja",
+   "anim": "pop",
+   "fin": "1$+0.3",
+   "estilo": "letter-spacing:4px;"
+  },
+  {
+   "tipo": "texto",
+   "txt": "si cierras el trimestre con\n**facturas sin cobrar**",
+   "ini": 0.1,
+   "y": 620,
+   "tam": 86,
+   "color2": "rojo",
+   "anim": "palabras",
+   "paso": 0.045,
+   "fin": "1$+0.3"
+  },
+  {
+   "tipo": "texto",
+   "txt": "Su IVA lo declaras **igual**",
+   "ini": "2",
+   "y": 560,
+   "tam": 88,
+   "color2": "rojo",
+   "fin": "3$+0.1"
+  },
+  {
+   "tipo": "texto",
+   "txt": "aunque el cliente no te haya pagado",
+   "ini": "2/aunque",
+   "y": 790,
+   "tam": 54,
+   "color": "suave",
+   "fin": "3$+0.1"
+  },
+  {
+   "tipo": "texto",
+   "txt": "Salvo en el **criterio de caja**\n(régimen especial)",
+   "ini": "3",
+   "y": 1000,
+   "tam": 56,
+   "caja": "panel",
+   "fin": "3$+0.1",
+   "color2": "amarillo"
+  },
+  {
+   "tipo": "app",
+   "clip": "cobros",
+   "ini": "4",
+   "desde": "a",
+   "foco": [
+    0.27,
+    0.53
+   ],
+   "zoom": 1.75,
+   "id": "c1",
+   "subsY": 1290
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "c1",
+   "rect": [
+    48,
+    888,
+    480,
+    267
+   ],
+   "ini": "4/5",
+   "fin": "4$+0.2",
+   "etiqueta": "Pendiente de cobro",
+   "etiquetaArriba": true
+  },
+  {
+   "tipo": "app",
+   "clip": "cobros",
+   "ini": "5",
+   "desde": "lista",
+   "foco": [
+    0.5,
+    0.68
+   ],
+   "zoom": 1.05,
+   "id": "c2",
+   "subsY": 330
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "c2",
+   "rect": [
+    60,
+    1160,
+    960,
+    250
+   ],
+   "ini": "5/vencida",
+   "color": "rojo",
+   "etiqueta": "Vencida",
+   "etiquetaArriba": true,
+   "fin": "5$+0.2"
+  },
+  {
+   "tipo": "app",
+   "clip": "imp",
+   "ini": "6",
+   "desde": "m303",
+   "foco": [
+    0.3,
+    0.5
+   ],
+   "zoom": 1.6,
+   "id": "c3",
+   "subsY": 1290
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "c3",
+   "rect": [
+    99,
+    866,
+    429,
+    214
+   ],
+   "ini": "6/iva",
+   "etiqueta": "IVA cobrado o no",
+   "etiquetaArriba": true,
+   "fin": "6$+0.2"
+  },
+  {
+   "tipo": "app",
+   "clip": "cobros",
+   "ini": "7",
+   "desde": {
+    "marca": "auto",
+    "mas": -1.3
+   },
+   "foco": [
+    0.5,
+    0.65
+   ],
+   "zoom": 1.05,
+   "juega": 2.2,
+   "id": "c4",
+   "subsY": 330
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "c4",
+   "rect": [
+    48,
+    966,
+    984,
+    579
+   ],
+   "ini": "7/recordatorio",
+   "color": "verde",
+   "etiqueta": "Recordatorio automático",
+   "etiquetaArriba": true
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+{
+ "id": "x028-uno-de-febrero",
+ "carpeta": "x028-uno-de-febrero",
+ "titulo": "1 de febrero: el plazo del IVA del 4T",
+ "texto": "El 303 del cuarto trimestre de 2026 se presenta hasta el lunes 1 de febrero de 2027 (el 30 de enero cae en sábado). Ese día va también el 130. Nokfi te dice cuánto te toca, cuánto te falta por apartar y te avisa por correo antes de cada plazo. Pruébalo gratis 14 días en nokfi.app\n\nGuárdalo para enero 📌\n\n#autonomos #iva #modelo303 #modelo130 #calendariofiscal\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "oscuro",
+ "biblio": "lote06",
+ "musica": "3-music-promotion.mp3",
+ "acento": "#F59E0B",
+ "subtitulos": {
+  "1": "1 de febrero.",
+  "3": "El 30 de enero cae en sábado, así que el plazo pasa al lunes.",
+  "4": "Ese mismo día va el pago a cuenta de la renta, el 130.",
+  "5": "Este taller ya sabe cuánto le tocaría hoy: casi 4.700 €.",
+  "6": "Y cuánto le falta por apartar: casi 1.600."
+ },
+ "cierre": {
+  "linea": "Cada plazo,\n**con aviso**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "texto",
+   "txt": "<div style=\"display:inline-block;width:720px;border-radius:44px;overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.5);text-align:center\"><div style=\"background:#E5484D;color:#fff;font-size:94px;padding:29px 0;letter-spacing:6px\">FEBRERO 2027</div><div style=\"color:#0B1526;font-size:432px;line-height:1;letter-spacing:-12px;padding:36px 0 0\">1</div><div style=\"color:#526178;font-size:72px;padding:0 0 43px\">lunes</div></div>",
+   "ini": 0,
+   "y": 330,
+   "tam": 40,
+   "anim": "pop",
+   "fin": "2$+0.1"
+  },
+  {
+   "tipo": "texto",
+   "txt": "Último día: **IVA del 4T**",
+   "ini": "2",
+   "y": 1130,
+   "tam": 64,
+   "caja": "oscura",
+   "fin": "2$+0.1",
+   "color2": "amarillo"
+  },
+  {
+   "tipo": "texto",
+   "txt": "<div style=\"display:inline-block;width:380px;border-radius:44px;overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.5);text-align:center\"><div style=\"background:#7A8699;color:#fff;font-size:49px;padding:15px 0;letter-spacing:6px\">ENERO</div><div style=\"color:#0B1526;font-size:228px;line-height:1;letter-spacing:-12px;padding:19px 0 0\">30</div><div style=\"color:#526178;font-size:38px;padding:0 0 23px\">sábado</div></div>",
+   "ini": "3",
+   "y": 400,
+   "tam": 40,
+   "id": "sab",
+   "fin": "3$+0.15"
+  },
+  {
+   "tipo": "tacha",
+   "de": "sab",
+   "ini": "3/sabado",
+   "fin": "3$+0.15",
+   "alto": 400
+  },
+  {
+   "tipo": "texto",
+   "txt": "↓",
+   "ini": "3/plazo",
+   "y": 880,
+   "tam": 90,
+   "fin": "3$+0.15",
+   "color": "suave"
+  },
+  {
+   "tipo": "texto",
+   "txt": "<div style=\"display:inline-block;width:380px;border-radius:44px;overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.5);text-align:center\"><div style=\"background:#E5484D;color:#fff;font-size:49px;padding:15px 0;letter-spacing:6px\">FEBRERO</div><div style=\"color:#0B1526;font-size:228px;line-height:1;letter-spacing:-12px;padding:19px 0 0\">1</div><div style=\"color:#526178;font-size:38px;padding:0 0 23px\">lunes</div></div>",
+   "ini": "3/lunes",
+   "y": 990,
+   "tam": 40,
+   "fin": "3$+0.15"
+  },
+  {
+   "tipo": "app",
+   "clip": "cal27",
+   "ini": "4",
+   "desde": "feb",
+   "foco": [
+    0.5,
+    0.4
+   ],
+   "zoom": 1.05,
+   "id": "k1",
+   "subsY": 1290
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "k1",
+   "rect": [
+    60,
+    640,
+    960,
+    250
+   ],
+   "ini": "4/mismo",
+   "etiqueta": "303 + 130",
+   "etiquetaArriba": true,
+   "fin": "4$+0.2"
+  },
+  {
+   "tipo": "app",
+   "clip": "imp",
+   "ini": "5",
+   "desde": "a",
+   "foco": [
+    0.5,
+    0.69
+   ],
+   "zoom": 1.1,
+   "id": "k2",
+   "subsY": 330
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "k2",
+   "rect": [
+    626,
+    1478,
+    356,
+    56
+   ],
+   "ini": "6/falta",
+   "etiqueta": "Lo que falta",
+   "etiquetaArriba": true,
+   "lado": "der",
+   "fin": "6$+0.2"
+  },
+  {
+   "tipo": "app",
+   "clip": "cal",
+   "ini": "7",
+   "desde": "plazos",
+   "foco": [
+    0.42,
+    0.2
+   ],
+   "zoom": 1.45,
+   "id": "k3",
+   "subsY": 1290
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "k3",
+   "rect": [
+    60,
+    420,
+    780,
+    130
+   ],
+   "ini": "7/correo",
+   "color": "verde",
+   "etiqueta": "7 días y 1 día antes",
+   "fin": "7$+0.3"
+  }
+ ]
+}
