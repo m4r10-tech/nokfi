@@ -12,7 +12,8 @@
 
 | # | Modelo | Estado | Vídeo de referencia | Montador |
 |---|---|---|---|---|
-| M1 | Explicador animado con mascota | ✅ aprobado el 2026-12-02 («el vídeo me encanta»); retocar el muñeco y el logo del pecho | `salida/PILOTOS/x026-facturas-mil-cuanto-es-tuyo-v2/` | `video/herramientas/editor4.mjs` · guion `video/guiones/x026-facturas-mil-cuanto-es-tuyo-v2.json` |
+| M1 | Explicador animado con mascota | ✅ aprobado el 2026-12-02 («el vídeo me encanta»); muñeco y logo del pecho retocados el mismo día | `salida/PILOTOS/x026-facturas-mil-cuanto-es-tuyo-v2/` | `video/herramientas/editor4.mjs` · guion `video/guiones/x026-facturas-mil-cuanto-es-tuyo-v2.json` |
+| M2 | Historia dibujada a mano | ✅ aprobado el 2026-12-02 («me gusta igual, otro muy bueno») | `salida/PILOTOS/x031-te-la-pago-esta-semana-v2/` | `editor4.mjs` · guion `video/guiones/x031-te-la-pago-esta-semana-v2.json` |
 
 ---
 
@@ -58,14 +59,10 @@ Mario.
 ### Pendiente de retocar (Mario, 2026-12-02)
 - El muñeco en sí y el logo de Nokfi de su pecho.
 
----
+## M2 · Historia dibujada a mano
 
-## Candidatos en prueba (aún no aprobados)
+Aprobado por Mario el 2026-12-02. Vídeo de referencia: `salida/PILOTOS/x031-te-la-pago-esta-semana-v2/`.
 
-Cada candidato sale de vídeos virales reales y es distinto de los modelos ya aprobados. Pasa a la tabla de arriba
-solo cuando Mario lo aprueba.
-
-### C2 · Historia dibujada a mano (piloto: `salida/PILOTOS/x031-te-la-pago-esta-semana-v2/`)
 
 - **Referencia**: The Paint Explainer (vídeos de 5-9 M de visualizaciones, p. ej. «Scariest Urban Legends That Turned
   Out to Be True», `hDYQlhSQKsw`), analizado fotograma a fotograma el 2026-12-02: fondo blanco con suelo gris,
@@ -78,6 +75,17 @@ solo cuando Mario lo aprueba.
 - **Subtítulos**: los mismos de M1 (mitad superior, blancos con contorno).
 - Montador: `editor4.mjs` (tipos `palito`, `trazo`, `nota`, `bocadillo`, `dibujo`); guion
   `video/guiones/x031-te-la-pago-esta-semana-v2.json`.
+
+- **Estructura**: una situación que todos reconocen (el cliente que «te la paga esta semana») contada como
+  escena con 2 personajes; el chiste visual en el primer segundo; la app como prueba en el centro; la escena vuelve al
+  final para cerrar el círculo.
+
+---
+
+## Candidatos en prueba (aún no aprobados)
+
+Cada candidato sale de vídeos virales reales y es distinto de los modelos ya aprobados. Pasa a la tabla de arriba
+solo cuando Mario lo aprueba.
 
 ### C3 · Noticia con datos (piloto: `salida/PILOTOS/x024-el-iva-una-vez-al-año-v2/`)
 
