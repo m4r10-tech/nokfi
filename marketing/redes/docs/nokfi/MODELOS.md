@@ -1,0 +1,59 @@
+# Modelos de vídeo ganadores de Nokfi
+
+> Aquí va **cada modelo de vídeo que Mario aprueba como bueno**: de dónde sale (vídeos virales reales que se
+> analizaron), su receta completa y el vídeo de referencia. Un vídeo nuevo parte siempre de un modelo de esta lista.
+> Los modelos se investigan a partir de vídeos virales parecidos, se replican con un piloto y solo entran aquí cuando
+> Mario los aprueba. Deben ser **distintos entre sí** en estructura y estilo, no solo en colores.
+>
+> Contexto: los pilotos x023-x032 (la app a pantalla completa con voz) se rechazaron el 2026-12-01 por «aburridos e
+> iguales que los de antes» (lección I9 en [`../metodo/11-LECCIONES.md`](../metodo/11-LECCIONES.md)). Los formatos
+> F1-F10 de [`../metodo/12-FORMATOS.md`](../metodo/12-FORMATOS.md) siguen valiendo como **estructura del guion**;
+> el modelo decide **cómo se ve y cómo se mueve**.
+
+| # | Modelo | Estado | Vídeo de referencia | Montador |
+|---|---|---|---|---|
+| M1 | Explicador animado con mascota | ✅ aprobado el 2026-12-02 («el vídeo me encanta»); retocar el muñeco y el logo del pecho | `salida/PILOTOS/x026-facturas-mil-cuanto-es-tuyo-v2/` | `video/herramientas/editor4.mjs` · guion `video/guiones/x026-facturas-mil-cuanto-es-tuyo-v2.json` |
+
+---
+
+## M1 · Explicador animado con mascota
+
+### De dónde sale (vídeos reales, analizados fotograma a fotograma el 2026-12-01)
+
+| Referencia | Visualizaciones | Qué se tomó |
+|---|---|---|
+| Zack D. Films, «What If Humans Had Hummingbird Hearts» (YouTube Shorts `ob4_mDwWkM0`) | 33 M | Una imagen nueva por frase (cada 1-2 s); gancho en el primer segundo |
+| Kurzgesagt, «The Deadly Power of a Coin-Sized Black Hole» (`n2sn4kkkGQM`) | 20 M | Mascota que reacciona; ilustración plana; etiquetas con cada dato; un color de fondo por escena; partículas |
+| Two Cents (PBS), «What is Cash Stuffing?» (`AZ1JyNPMPuI`) | 1,9 M | Grabaciones en tarjetas inclinadas con margen y el presentador delante; emojis animados |
+
+Las guías de edición para retener son blogs de herramientas, no estudios: algo cambia cada 1-4 s y abusar de los
+golpes los convierte en ruido. No hay estudio público sobre dónde poner los subtítulos: la mitad superior es norma de
+Mario.
+
+### Estructura
+- Gancho en 1-2 s con un objeto y una cifra (la factura que cae y «1.000 €» estampado encima) y la pregunta.
+- Una idea por frase; cada frase tiene **su** imagen. Escena nueva (fondo nuevo) cada 2-4 s.
+- La prueba en la app hacia el final, una vez (o 2-3 como mucho), y cierre con marca.
+
+### Imagen
+- **Mascota** abajo a la izquierda durante todo el vídeo: silueta de avatar (cabeza en círculo, cuerpo en parábola),
+  blanca con contorno oscuro grueso, ojos y boca, brazos, insignia de Nokfi en el pecho. Cambia de gesto con cada
+  idea: `hola`, `explica`, `senala`, `piensa` (?), `sorpresa` (!), `celebra` (salta, brillos), `triste`/`susto`
+  (sudor), `duda`, `ok`. Dibujada en SVG por el montador: no es una persona ni una imagen generada.
+- **Centro (y 520-1000)**: icono dibujado (factura, moneda, billete, banco, Hacienda, maletín, empresa, hucha,
+  calendario, avión de papel, check…), cifra que cuenta o texto cinético con contorno. Lo secundario, **abajo a la
+  derecha** (x 520-1040, y 1050-1450).
+- **Fondos lisos de color**, uno por escena (azul Nokfi, marino, amarillo, coral, verde, morado, claro), con patrón
+  suave en movimiento (rayos, puntos, rayas) y transición en **círculo** o **barrido**.
+- **La app solo en tarjeta con marco blanco y margen**, inclinada 2°, con la mascota delante señalándola.
+- **Subtítulos en la mitad superior** (y ≈ 330), 80 px, blancos con contorno negro grueso; la palabra que suena, en
+  amarillo y algo más grande.
+
+### Movimiento y sonido
+- Golpe de zoom en cada cifra clave; temblor en los sustos; deriva lenta siempre (nunca quieto).
+- Iconos que caen con rebote, vuelan en arco de un sitio a otro (la moneda que se va a Hacienda) y flotan.
+- Monedas y confeti que saltan en las cifras buenas.
+- Un efecto por entrada (caída, vuelo, brillo, golpe, «boing» de la mascota), música a 11 %, voz a −15 LUFS.
+
+### Pendiente de retocar (Mario, 2026-12-02)
+- El muñeco en sí y el logo de Nokfi de su pecho.

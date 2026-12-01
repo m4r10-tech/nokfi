@@ -6,7 +6,7 @@ que es quien sube los vídeos.
 | Carpeta | Qué hay |
 |---|---|
 | `docs/metodo/` | **El método**, válido para cualquier producto: [índice](docs/metodo/00-INDICE.md) · flujo · ganchos · guion · edición · variación · voz y sonido · portadas · publicación · control de calidad · aprendizaje |
-| `docs/nokfi/` | **Cómo lo aplicamos a Nokfi**: [`APLICACION.md`](docs/nokfi/APLICACION.md), banco de ganchos, registro de variantes, guía de estilo, música |
+| `docs/nokfi/` | **Cómo lo aplicamos a Nokfi**: [`MODELOS.md`](docs/nokfi/MODELOS.md) (**modelos de vídeo ganadores: se empieza por aquí**), [`APLICACION.md`](docs/nokfi/APLICACION.md), banco de ganchos, registro de variantes, guía de estilo, música |
 | `video/guiones/` | un JSON por vídeo y el índice de grabaciones |
 | `video/herramientas/` | montador, corte y revisión de la voz |
 | `video/recursos/` | fuentes y música |

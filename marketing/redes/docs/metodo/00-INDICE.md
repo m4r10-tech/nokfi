@@ -5,7 +5,10 @@
 > producto**: aquí no hay nada específico de Nokfi. Cómo lo aplicamos a Nokfi (herramientas,
 > carpetas, voz, cuenta) está en [`../nokfi/APLICACION.md`](../nokfi/APLICACION.md).
 >
-> Vídeo de referencia del método: `x001` («Todo lo que ofrece Nokfi en 60 segundos»),
+> **Modelos ganadores** (lo que hoy funciona, con su receta y vídeo de referencia): [`../nokfi/MODELOS.md`](../nokfi/MODELOS.md).
+> Desde el 2026-12-02 el modelo de referencia es **M1 · Explicador animado con mascota** (`x026` v2).
+>
+> Vídeo de referencia de la etapa 2: `x001` («Todo lo que ofrece Nokfi en 60 segundos»),
 > aprobado el 2026-10-12. Lo que aquí se da por bueno es lo que ese vídeo hace.
 
 | # | Documento | Responde a |

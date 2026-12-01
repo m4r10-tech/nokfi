@@ -142,6 +142,13 @@ media anchura (con toda la anchura de la app, zoom ≤ 1,12 o se corta por los l
 - Salida: `salida/PILOTOS/<id>/` (no `PARA-SUBIR` hasta que Mario los apruebe). Exporta H.264 High CRF 16.
 - Uso: igual que `editor.mjs` (`--foto t1 t2 …`, `--rehacer-sonido`).
 
+## 6 ter. El montador del modelo M1 (`editor4.mjs`)
+
+Modelo «explicador animado con mascota», aprobado el 2026-12-02: receta completa en [`MODELOS.md`](MODELOS.md).
+Añade a `editor3.mjs` los tipos `mascota` (poses por ancla), `icono` (biblioteca SVG, `anim`, `vuela`), `particulas`,
+la cámara global del guion (`camara`: golpe y temblor), fondos con `trans` (círculo, barrido, sube) y `patron`, y
+subtítulos arriba con contorno. Mismo uso que `editor3.mjs`; sale a `salida/PILOTOS/<carpeta>/`.
+
 ## 7. Series
 
 | Serie | Etiqueta | Color |
@@ -195,6 +202,8 @@ Música: las tres pistas de [`musica-licencias.md`](musica-licencias.md).
 - **Lote 5** (x018-x022): texto escrito en `salida/lotes-voz/lote-05/`, sin locutar.
 - **Lote 6** (x023-x032, etapa 3): diez pilotos, uno por formato nuevo (`salida/lotes-voz/lote-06/PILOTOS.md`);
   voz recibida el 1 de diciembre (se usa la segunda toma), montados con `editor3.mjs` en `salida/PILOTOS/`.
+  Rechazados por aburridos (lección I9). El prototipo **x026 v2** (modelo M1, `editor4.mjs`) se aprobó el
+  2026-12-02: es el modelo de referencia ([`MODELOS.md`](MODELOS.md)).
 - Estado por vídeo: `REGISTRO-VARIANTES.md`.
 
 Sustituir una frase: `…/partir_audio.py --retoque <id> <nº de frase> <audio> ["texto nuevo"]`.

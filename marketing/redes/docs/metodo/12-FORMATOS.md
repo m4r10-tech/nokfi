@@ -1,5 +1,9 @@
 # 12 · Formatos: diez maneras completas de hacer un vídeo
 
+> Desde el 2026-12-02 estos formatos son la **estructura del guion**; cómo se ve y cómo se mueve lo decide el
+> **modelo** (ver [`../nokfi/MODELOS.md`](../nokfi/MODELOS.md)). Las composiciones de abajo con el producto enmarcado
+> durante todo el vídeo se rechazaron por aburridas (lección I9).
+
 Un **formato** es una receta entera: cómo se **estructura** (qué pasa y en qué orden), cómo
 se **edita** (composición, cámara, texto, ritmo) y cómo se **desarrolla** (de dónde sale la
 tensión y dónde llega la recompensa). Dos vídeos de formatos distintos no se parecen aunque
