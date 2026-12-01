@@ -78,3 +78,19 @@ solo cuando Mario lo aprueba.
 - **Subtítulos**: los mismos de M1 (mitad superior, blancos con contorno).
 - Montador: `editor4.mjs` (tipos `palito`, `trazo`, `nota`, `bocadillo`, `dibujo`); guion
   `video/guiones/x031-te-la-pago-esta-semana-v2.json`.
+
+### C3 · Noticia con datos (piloto: `salida/PILOTOS/x024-el-iva-una-vez-al-año-v2/`)
+
+- **Referencias** (analizadas el 2026-12-02): The Economist, «India's surprising baby bust» (YouTube Shorts
+  `uEyDuIKEkNY`, 2,9 M): gráficos de línea que se dibujan solos sobre fondo de color, la fuente citada en cada
+  gráfico, titulares con letra de periódico. The Wall Street Journal, «How Twinkies Became a $5 Billion Problem»
+  (`QOiWrD5ZIW4`, 3,1 M): tarjeta con el titular del periódico, cifras enormes con su etiqueta («Shelf life of 65
+  days»), los vídeos dentro de marcos sobre fondo oscuro.
+- **En qué se diferencia de M1 y C2**: sin personajes; estética de periodismo de datos: letra de periódico (Playfair
+  Display, OFL), raya roja sobre el titular, cifras grandes con **fuente** debajo, gráficos (línea de los 12 meses con
+  marcas que se tachan, barra que se parte en cuartos y cuyos trozos vuelan a su mes), documento real (BOE) y la app
+  en un marco sobrio. Fondos planos que alternan crema, negro, azul tinta, amarillo y rojo.
+- **Subtítulos**: arriba, en cajas negras con letra blanca (`estiloSubs: "caja"`).
+- **Para**: noticias y normas (BOE, AEAT), cifras públicas, «qué cambia en 2027».
+- Montador: `editor4.mjs` (tipos `titular`, `dato`, `meses`, `reparto`); guion
+  `video/guiones/x024-el-iva-una-vez-al-año-v2.json`.

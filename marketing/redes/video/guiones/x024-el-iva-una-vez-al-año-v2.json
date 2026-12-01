@@ -1,0 +1,435 @@
+{
+ "id": "x024-el-iva-una-vez-al-año",
+ "carpeta": "x024-el-iva-una-vez-al-año-v2",
+ "titulo": "El IVA, una vez al año (desde 2027)",
+ "texto": "El Real Decreto-ley 43/2026 (BOE del 25 de noviembre) crea un régimen voluntario de IVA con una sola declaración al año para quien no pasó de 85.000 € el año anterior, con tres pagos a cuenta en abril, julio y octubre. El Congreso aún tiene que convalidarlo. Fuente: BOE-A-2026-24701.\n\nEnvíaselo a ese autónomo que sufre cada 303 📤\n\n#autonomos #iva #modelo303 #boe #hacienda\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "claro",
+ "biblio": "lote06",
+ "musica": "1-chill-lofi-theme.mp3",
+ "acento": "#E3120B",
+ "subtitulos": {
+  "1": "Desde 2027, algunos autónomos podrán declarar el IVA una vez al año.",
+  "2": "Lo publicó el BOE el 25 de noviembre.",
+  "3": "Es voluntario, para quien no pasó de 85.000 € el año anterior.",
+  "7": "Cada uno es la cuarta parte del IVA del año anterior.",
+  "10": "Envíaselo a ese autónomo que sufre cada 303."
+ },
+ "cierre": {
+  "linea": "Tu IVA del trimestre,\n**siempre a la vista**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "fondo",
+   "ini": 0,
+   "color": "#F4EFE6",
+   "trans": null,
+   "queda": true,
+   "entra": "nada"
+  },
+  {
+   "tipo": "titular",
+   "ini": 0,
+   "y": 560,
+   "kicker": "Autónomos · 2027",
+   "txt": "El IVA,\n**una vez**\nal año",
+   "tam": 150,
+   "fin": "2"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "2",
+   "color": "#141414",
+   "trans": "barrido",
+   "queda": true
+  },
+  {
+   "tipo": "texto",
+   "txt": "Boletín Oficial del Estado · 25-11-2026",
+   "ini": "2",
+   "y": 500,
+   "tam": 40,
+   "color": "#FFFFFF",
+   "anim": "sube",
+   "fin": "3",
+   "estilo": "font-weight:600;"
+  },
+  {
+   "tipo": "doc",
+   "id": "boe",
+   "src": "docs/boe-rdl43-cabecera.png",
+   "ini": "2",
+   "caja": {
+    "x": 90,
+    "y": 590,
+    "w": 900,
+    "h": 800,
+    "r": 8
+   },
+   "escala": 0.8571428571428571,
+   "fin": "3",
+   "subraya": [
+    {
+     "x": 24,
+     "y": 48,
+     "w": 942,
+     "h": 51,
+     "en": "2/publico"
+    },
+    {
+     "x": 24,
+     "y": 102,
+     "w": 69,
+     "h": 51,
+     "en": "2/publico+0.3"
+    },
+    {
+     "x": 145,
+     "y": 787,
+     "w": 820,
+     "h": 51,
+     "en": "2/25"
+    },
+    {
+     "x": 145,
+     "y": 859,
+     "w": 174,
+     "h": 51,
+     "en": "2/25+0.3"
+    }
+   ]
+  },
+  {
+   "tipo": "fondo",
+   "ini": "3",
+   "color": "#0F2A44",
+   "trans": "barrido",
+   "queda": true
+  },
+  {
+   "tipo": "dato",
+   "ini": "3",
+   "y": 560,
+   "sobre": "Voluntario, si el año anterior no pasaste de",
+   "valor": "85.000 €",
+   "cuenta": [
+    0,
+    85000
+   ],
+   "dura": 1.6,
+   "tam": 210,
+   "etiqueta": "de volumen de operaciones",
+   "fuente": "Real Decreto-ley 43/2026 (BOE-A-2026-24701)",
+   "fin": "4"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "4",
+   "color": "#F4EFE6",
+   "trans": "barrido",
+   "queda": true
+  },
+  {
+   "tipo": "titular",
+   "ini": "4",
+   "y": 520,
+   "txt": "Hoy: **4** declaraciones",
+   "tam": 96,
+   "fin": "4/cuatro+0.2",
+   "id": "hoy"
+  },
+  {
+   "tipo": "titular",
+   "ini": "4/cuatro+0.2",
+   "y": 520,
+   "txt": "Con el régimen anual: **1**",
+   "tam": 96,
+   "fin": "5"
+  },
+  {
+   "tipo": "titular",
+   "ini": "5",
+   "y": 520,
+   "txt": "Pero **sigues pagando**",
+   "tam": 104,
+   "fin": "7"
+  },
+  {
+   "tipo": "meses",
+   "ini": "4",
+   "y": 1020,
+   "titulo": "",
+   "fuente": "calendario actual de la AEAT y RDL 43/2026",
+   "fin": "7",
+   "marcas": [
+    {
+     "mes": 1,
+     "en": "4/declaracion",
+     "txt": "303",
+     "quita": "4/cuatro"
+    },
+    {
+     "mes": 4,
+     "en": "4/declaracion",
+     "txt": "303",
+     "quita": "4/cuatro"
+    },
+    {
+     "mes": 7,
+     "en": "4/declaracion",
+     "txt": "303",
+     "quita": "4/cuatro"
+    },
+    {
+     "mes": 10,
+     "en": "4/declaracion",
+     "txt": "303",
+     "quita": "4/cuatro"
+    },
+    {
+     "mes": 4,
+     "en": "5/pagando",
+     "tipo": "barra",
+     "alto": 240,
+     "color": "#0F2A44"
+    },
+    {
+     "mes": 7,
+     "en": "5/pagando",
+     "tipo": "barra",
+     "alto": 240,
+     "color": "#0F2A44"
+    },
+    {
+     "mes": 10,
+     "en": "5/pagando",
+     "tipo": "barra",
+     "alto": 240,
+     "color": "#0F2A44"
+    },
+    {
+     "mes": 4,
+     "en": "6/abril",
+     "tipo": "barra",
+     "alto": 240,
+     "color": "#0F2A44",
+     "txt": "abril",
+     "tam": 44
+    },
+    {
+     "mes": 7,
+     "en": "6/julio",
+     "tipo": "barra",
+     "alto": 240,
+     "color": "#0F2A44",
+     "txt": "julio",
+     "tam": 44
+    },
+    {
+     "mes": 10,
+     "en": "6/octubre",
+     "tipo": "barra",
+     "alto": 240,
+     "color": "#0F2A44",
+     "txt": "octubre",
+     "tam": 44
+    }
+   ]
+  },
+  {
+   "tipo": "texto",
+   "txt": "3 pagos a cuenta",
+   "ini": "6/pagos",
+   "y": 1180,
+   "tam": 64,
+   "color": "#121212",
+   "fin": "7",
+   "estilo": "font-family:P;font-weight:900;"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "7",
+   "color": "#F6C33B",
+   "trans": "barrido",
+   "queda": true
+  },
+  {
+   "tipo": "reparto",
+   "ini": "7",
+   "y": 640,
+   "txt": "IVA del año anterior",
+   "color": "#121212",
+   "colores": [
+    "#E3120B",
+    "#E3120B",
+    "#E3120B",
+    "#5B5B5B"
+   ],
+   "parte": "7/cuarta",
+   "vuelan": [
+    {
+     "en": "7/anterior",
+     "a": [
+      250,
+      1020
+     ]
+    },
+    {
+     "en": "7/anterior+0.1",
+     "a": [
+      540,
+      1020
+     ]
+    },
+    {
+     "en": "7/anterior+0.2",
+     "a": [
+      830,
+      1020
+     ]
+    }
+   ],
+   "fin": "8"
+  },
+  {
+   "tipo": "texto",
+   "txt": "abril · julio · octubre",
+   "ini": "7/anterior+0.5",
+   "y": 1170,
+   "tam": 54,
+   "color": "#121212",
+   "fin": "8"
+  },
+  {
+   "tipo": "texto",
+   "txt": "Cada pago: **¼**",
+   "ini": "7/cuarta",
+   "y": 860,
+   "tam": 80,
+   "color": "#121212",
+   "fin": "7/anterior",
+   "estilo": "font-family:P;font-weight:900;"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "8",
+   "color": "#141414",
+   "trans": "barrido",
+   "queda": true
+  },
+  {
+   "tipo": "titular",
+   "ini": "8",
+   "y": 560,
+   "kicker": "Aún no es definitivo",
+   "colorKicker": "#FFD43B",
+   "txt": "Es un decreto-ley:\nfalta que lo **convalide**\n**el Congreso**",
+   "tam": 104,
+   "color": "#FFFFFF",
+   "fin": "9"
+  },
+  {
+   "tipo": "sello",
+   "txt": "PENDIENTE",
+   "ini": "8/congreso",
+   "y": 1150,
+   "color": "#FFD43B",
+   "tam": 90,
+   "giro": -6,
+   "fin": "9"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "9",
+   "color": "#F4EFE6",
+   "trans": "barrido",
+   "queda": true
+  },
+  {
+   "tipo": "app",
+   "clip": "imp",
+   "ini": "9",
+   "desde": "m303",
+   "foco": [
+    0.5,
+    0.55
+   ],
+   "zoom": 1.0,
+   "id": "a303",
+   "caja": {
+    "x": 140,
+    "y": 520,
+    "w": 800,
+    "h": 880,
+    "r": 10,
+    "marco": "#FFFFFF",
+    "giro": 0
+   },
+   "fin": "10"
+  },
+  {
+   "tipo": "resalta",
+   "sobre": "a303",
+   "rect": [
+    99,
+    1112,
+    882,
+    80
+   ],
+   "ini": "9/iva",
+   "etiqueta": "IVA de este trimestre",
+   "etiquetaArriba": true,
+   "fin": "10"
+  },
+  {
+   "tipo": "texto",
+   "txt": "Nokfi · datos de ejemplo",
+   "ini": "9",
+   "y": 1430,
+   "tam": 40,
+   "color": "#121212",
+   "fin": "10",
+   "estilo": "font-weight:600;"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "10",
+   "color": "#E3120B",
+   "trans": "barrido",
+   "queda": true
+  },
+  {
+   "tipo": "titular",
+   "ini": "10",
+   "y": 560,
+   "kicker": "Compártelo",
+   "colorKicker": "#FFFFFF",
+   "txt": "Para quien sufre\ncada 303",
+   "tam": 120,
+   "color": "#FFFFFF",
+   "fin": "10$+0.4"
+  }
+ ],
+ "camara": [
+  {
+   "en": "3/85",
+   "tipo": "golpe"
+  },
+  {
+   "en": "4/cuatro",
+   "tipo": "golpe"
+  },
+  {
+   "en": "7/cuarta",
+   "tipo": "golpe"
+  },
+  {
+   "en": "8/congreso",
+   "tipo": "golpe"
+  }
+ ],
+ "volMusica": 0.1,
+ "subsY": 330,
+ "estiloSubs": "caja",
+ "modelo": "C3 noticia con datos"
+}

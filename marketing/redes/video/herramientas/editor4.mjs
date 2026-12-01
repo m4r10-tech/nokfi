@@ -82,6 +82,9 @@ els.forEach((e, i) => {
   for (const lista of ['pasos', 'mensajes', 'lineas', 'luego', 'subraya', 'camaras', 'filas', 'poses']) for (const p of e[lista] || []) if (p && p.en != null) p.en = ancla(p.en);
   if (e.tramos) e.tramos = e.tramos.map(x => ancla(x));
   if (e.vuela?.en != null) e.vuela.en = ancla(e.vuela.en);
+  for (const mk of e.marcas || []) { mk.en = ancla(mk.en); if (mk.quita != null) mk.quita = ancla(mk.quita); }
+  if (e.parte != null) e.parte = ancla(e.parte);
+  for (const v of e.vuelan || []) if (v) v.en = ancla(v.en);
   if (e.tipo === 'doc') e.src = `file://${path.resolve(path.dirname(BIBLIO), e.src)}`;
   // Las calculadoras de la web pública no llevan datos de la cuenta de ejemplo.
   if (e.tipo === 'app' && e.ejemplo == null) e.ejemplo = !['irpf1000', 'cuota1200_200', 'pago_pro'].includes(e.clip);
@@ -146,7 +149,7 @@ T.frases.forEach((dicha, i) => {
   cerrar();
 });
 
-fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, total, iniCierre, tema: TEMA, acento: g.acento, camara: g.camara || [], subsY: g.subsY || 360, cierre: g.cierre || {}, els, subs })};`);
+fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, total, iniCierre, tema: TEMA, acento: g.acento, camara: g.camara || [], subsY: g.subsY || 360, estiloSubs: g.estiloSubs || 'contorno', cierre: g.cierre || {}, els, subs })};`);
 fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'editor4-pagina.html'), 'utf8').replaceAll('FUENTES', `file://${path.join(VIDEO, 'recursos/fuentes')}`).replaceAll('RECURSOS', `file://${path.join(VIDEO, 'recursos')}`));
 
 // ── Dibujo fotograma a fotograma ──
