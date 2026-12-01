@@ -382,13 +382,13 @@ function pintaMascota(e, d, t) {
   const ojos = k > 0.5 ? P.ojos : A.ojos, boca = k > 0.5 ? P.boca : A.boca, extra = P.extra;
   const B = e.color || '#FFFFFF', O = TR;
   // brazo: desde el hombro, ángulo en grados desde «colgando» hacia fuera
-  const brazo = (lado, ang) => { const sx0 = lado * 66, sy0 = -150, a = (ang * Math.PI) / 180, hx = sx0 + lado * Math.sin(a) * 118, hy = sy0 + Math.cos(a) * 118; return `<path d="M${sx0} ${sy0} L${hx} ${hy}" stroke="${O}" stroke-width="40" stroke-linecap="round"/><path d="M${sx0} ${sy0} L${hx} ${hy}" stroke="${B}" stroke-width="24" stroke-linecap="round"/>`; };
+  const brazo = (lado, ang) => { const sx0 = lado * 66, sy0 = -150, a = (ang * Math.PI) / 180, hx = sx0 + lado * Math.sin(a) * 118, hy = sy0 + Math.cos(a) * 118; return `<path d="M${sx0} ${sy0} L${hx} ${hy}" stroke="${O}" stroke-width="38" stroke-linecap="round"/><path d="M${sx0} ${sy0} L${hx} ${hy}" stroke="${B}" stroke-width="22" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="21" fill="${B}" stroke="${O}" stroke-width="8"/>`; };
   const ox = mira * 9, oy = miraY * 8;
   let ojosS = '';
   for (const lx of [-28, 28]) {
     if (ojos === 'felices') ojosS += `<path d="M${lx - 14} ${-298} q14 -18 28 0" stroke="${O}" stroke-width="8" fill="none" stroke-linecap="round"/>`;
     else if (ojos === 'tristes') ojosS += `<ellipse cx="${lx + ox}" cy="${-294 + oy}" rx="10" ry="${12 * parpadea}" fill="${O}"/><path d="M${lx - 18} ${lx < 0 ? -318 : -326} L${lx + 18} ${lx < 0 ? -326 : -318}" stroke="${O}" stroke-width="7" stroke-linecap="round"/>`;
-    else { const R = ojos === 'grandes' ? 20 : 13; ojosS += `<ellipse cx="${lx}" cy="-298" rx="${R + 5}" ry="${(R + 5) * parpadea}" fill="#fff" stroke="${O}" stroke-width="5"/><ellipse cx="${lx + ox}" cy="${-298 + oy}" rx="${R * 0.55}" ry="${R * 0.55 * parpadea}" fill="${O}"/>`; }
+    else { const R = ojos === 'grandes' ? 20 : 13; ojosS += `<ellipse cx="${lx}" cy="-298" rx="${R + 5}" ry="${(R + 5) * parpadea}" fill="#fff" stroke="${O}" stroke-width="5"/><ellipse cx="${lx + ox}" cy="${-298 + oy}" rx="${R * 0.55}" ry="${R * 0.55 * parpadea}" fill="${O}"/>${parpadea > 0.5 ? `<circle cx="${lx + ox + R * 0.2}" cy="${-298 + oy - R * 0.22}" r="${R * 0.18}" fill="#fff"/>` : ''}`; }
   }
   const habla = (boca === 'habla') ? 6 + Math.abs(Math.sin(t * 14)) * 12 : 0;
   const bocaS = { sonrisa: `<path d="M-24 -262 q24 22 48 0" stroke="${O}" stroke-width="8" fill="none" stroke-linecap="round"/>`,
@@ -401,15 +401,21 @@ function pintaMascota(e, d, t) {
   if (extra === 'exclama') extraS = `<text x="92" y="-392" font-family="J" font-weight="800" font-size="120" fill="#E5484D" stroke="${O}" stroke-width="7" paint-order="stroke" transform="rotate(12 110 -430)">!</text>`;
   if (extra === 'sudor') { const g = (t * 1.2) % 1; extraS = `<path d="M${82} ${-330 + g * 60} q-14 22 0 30 q14 -8 0 -30 Z" fill="#7CC6FF" stroke="${O}" stroke-width="5" opacity="${1 - g}"/>`; }
   if (extra === 'brillos') extraS = [[-130, -380], [130, -360], [-100, -200], [150, -230]].map(([bx, by], i) => { const z = 0.6 + 0.5 * Math.abs(Math.sin(t * 6 + i)); return `<path transform="translate(${bx} ${by}) scale(${z})" d="M0 -26 L7 -7 L26 0 L7 7 L0 26 L-7 7 L-26 0 L-7 -7 Z" fill="#FFC531" stroke="${O}" stroke-width="4"/>`; }).join('');
-  const insignia = `<rect x="-26" y="-118" width="52" height="52" rx="14" fill="#1456A2"/><g transform="translate(-23 -121) scale(0.87)">${LOGO(52).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`;
+  // Insignia de Nokfi en el pecho: cuadrado azul de la marca con el logo entero (el SVG anidado conserva su encuadre).
+  const insignia = `<rect x="-40" y="-146" width="80" height="80" rx="22" fill="#1456A2" stroke="${O}" stroke-width="6"/>${LOGO(64).replace('<svg ', '<svg x="-32" y="-138" ')}`;
   const svg = `<svg viewBox="-260 -520 520 560" width="520" height="560">
     <ellipse cx="0" cy="10" rx="${120 - alto * 0.4}" ry="18" fill="rgba(0,0,0,.22)"/>
     <g transform="translate(${tiembla} ${-alto}) rotate(${inclina} 0 0) scale(${sx} ${sy})">
       ${brazo(-1, bi)}${brazo(1, bd)}
-      <path d="M-124 0 Q0 -470 124 0 Z" fill="${B}" stroke="${O}" stroke-width="10" stroke-linejoin="round"/>
+      <defs><linearGradient id="vol${e.id}" x1="0" y1="0" x2="1" y2="0.3"><stop offset="0.45" stop-color="${B}"/><stop offset="1" stop-color="#D9E2EF"/></linearGradient>
+        <radialGradient id="cab${e.id}" cx="0.38" cy="0.35" r="0.75"><stop offset="0.55" stop-color="${B}"/><stop offset="1" stop-color="#DCE4F0"/></radialGradient></defs>
+      <path d="M-124 0 Q0 -470 124 0 Z" fill="url(#vol${e.id})" stroke="${O}" stroke-width="10" stroke-linejoin="round"/>
       ${insignia}
-      <circle cx="0" cy="-292" r="84" fill="${B}" stroke="${O}" stroke-width="10"/>
-      ${ojosS}${bocaS}
+      <g transform="translate(0 -26)">
+        <circle cx="0" cy="-292" r="84" fill="url(#cab${e.id})" stroke="${O}" stroke-width="10"/>
+        <ellipse cx="-52" cy="-262" rx="15" ry="9" fill="#FF8FA3" opacity=".55"/><ellipse cx="52" cy="-262" rx="15" ry="9" fill="#FF8FA3" opacity=".55"/>
+        ${ojosS}${bocaS}
+      </g>
     </g>${extraS}</svg>`;
   d.style.cssText += `;left:${x - 260 * esc}px;top:${y - 520 * esc}px;opacity:${clamp(ent * 2) * (1 - sale)};transform-origin:50% 100%;transform:scale(${esc * (0.4 + 0.6 * ent)})`;
   d.style.width = 520 * esc + 'px';
