@@ -84,6 +84,9 @@ els.forEach((e, i) => {
   if (e.vuela?.en != null) e.vuela.en = ancla(e.vuela.en);
   for (const mk of e.marcas || []) { mk.en = ancla(mk.en); if (mk.quita != null) mk.quita = ancla(mk.quita); }
   if (e.parte != null) e.parte = ancla(e.parte);
+  for (const n of e.notis || []) { n.en = ancla(n.en); if (n.quita != null) n.quita = ancla(n.quita); }
+  for (const c of e.estados || []) c.en = ancla(c.en);
+  if (e.vibra) e.vibra = e.vibra.map(x => ancla(x));
   for (const v of e.vuelan || []) if (v) v.en = ancla(v.en);
   if (e.tipo === 'doc') e.src = `file://${path.resolve(path.dirname(BIBLIO), e.src)}`;
   // Las calculadoras de la web pública no llevan datos de la cuenta de ejemplo.
@@ -119,6 +122,7 @@ els.forEach(e => {
   if (e.tipo === 'icono' && !e.mudo) efectos.push([e.ini, e.anim === 'cae' ? 'caida' : 'pop']);
   if (e.tipo === 'icono' && e.vuela) efectos.push([e.vuela.en, 'vuelo']);
   if (e.tipo === 'particulas') efectos.push([e.ini, e.sonido || 'brillo']);
+  if (e.tipo === 'movil') { for (const n of e.notis || []) efectos.push([n.en, 'mensaje']); for (const v of e.vibra || []) efectos.push([v, 'zumbido']); }
   if (e.tipo === 'fondo' && e.trans && !e.mudo) efectos.push([e.ini, 'barrido']);
   if (e.tipo === 'mascota') for (const p of e.poses || []) if (['sorpresa', 'celebra'].includes(p.pose)) efectos.push([p.en, 'boing']);
 });
@@ -198,6 +202,7 @@ const FX = {
   mensaje: ['sine=f=1046:d=0.09', 'afade=t=out:st=0.02:d=0.07,volume=0.26'],
   envio: ['sine=f=1568:d=0.07', 'afade=t=out:st=0.02:d=0.05,volume=0.2'],
   campana: ['sine=f=1318:d=0.7', 'afade=t=out:st=0.03:d=0.67,volume=0.24'],
+  zumbido: ['sine=f=150:d=0.35', 'tremolo=f=30:d=0.9,afade=t=out:st=0.25:d=0.1,volume=0.6'],
   caida: ['sine=f=140:d=0.22', 'afade=t=out:st=0.02:d=0.2,volume=0.7'],
   vuelo: ['anoisesrc=d=0.45:c=pink:a=0.9', 'bandpass=f=2600:w=2000,afade=t=in:d=0.2,afade=t=out:st=0.2:d=0.25,volume=0.32'],
   brillo: ['sine=f=1760:d=0.35', 'vibrato=f=18:d=0.6,afade=t=out:st=0.05:d=0.3,volume=0.18'],

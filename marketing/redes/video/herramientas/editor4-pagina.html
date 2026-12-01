@@ -636,7 +636,40 @@ function pintaReparto(e, d, t) {
   d.innerHTML = h + (e.txt ? `<div style="position:absolute;left:${x}px;top:${y - 76}px;font-family:J;font-weight:800;font-size:46px;color:${col(e.colorTxt || '#111')};opacity:${clamp(u / 0.3)}">${acentos(e.txt, ROJO_ED)}</div>` : '');
 }
 
-const PINTA = { titular: pintaTitular, dato: pintaDato, meses: pintaMeses, reparto: pintaReparto, palito: pintaPalito, trazo: pintaTrazo, nota: pintaNota, bocadillo: pintaBocadillo, dibujo: pintaDibujo, icono: pintaIcono, particulas: pintaParticulas, mascota: pintaMascota, texto: pintaTexto, cifra: pintaCifra, sello: pintaSello, tacha: pintaTacha, cascada: pintaCascada, chat: pintaChat, busca: pintaBusca, hoja: pintaHoja, barra: pintaBarra, doc: pintaDoc, resalta: pintaResalta, pasos: pintaPasos, fondo: pintaFondo };
+// ════════ Modelo C4 · la pantalla del móvil (pantalla de bloqueo, notificaciones que se apilan, vibración) ════════
+// Móvil dibujado genérico (sin marca). La grabación de la app se pone encima con un elemento «app» en caja que
+// coincide con la pantalla (e.pantalla devuelve el rectángulo en el guion).
+function pintaMovil(e, d, t) {
+  const u = t - e.ini, b = e.queda ? 0 : ease((t - (e.fin - 0.3)) / 0.3), x = e.x ?? 190, y = e.y ?? 470, w = e.w ?? 700, h = e.h ?? 1400;
+  const ent = muelle(u / 0.6);
+  let vib = 0;
+  for (const v of e.vibra || []) { const q = t - v; if (q >= 0 && q < 0.4) vib += Math.sin(q * 110) * 9 * (1 - q / 0.4); }
+  const cam = (e.camaras || []).filter(c => t >= c.en).at(-1);
+  const zoom = cam ? lerp(cam.de ?? 1, cam.zoom ?? 1, out((t - cam.en) / 0.6)) : 1;
+  const est = (e.estados || []).filter(c => t >= c.en).at(-1) || {};
+  const hora = est.hora || e.hora || '09:41', fecha = est.fecha || e.fecha || '';
+  const kE = est.en != null ? out((t - est.en) / 0.35) : 1;
+  const notis = (e.notis || []).filter(n => t >= n.en && (n.quita == null || t < n.quita + 0.3));
+  const tarjetas = notis.slice().reverse().map((n, i) => {
+    const m = muelle((t - n.en) / 0.5), fuera = n.quita != null ? ease((t - n.quita) / 0.3) : 0;
+    const icono = n.app === 'Nokfi' ? `<div style="width:96px;height:96px;border-radius:24px;background:#1456A2;display:flex;align-items:center;justify-content:center">${LOGO(70)}</div>`
+      : `<div style="width:96px;height:96px;border-radius:24px;background:${n.color || '#8E8E93'};display:flex;align-items:center;justify-content:center;font-family:J;font-weight:800;font-size:48px;color:#fff">${n.letra || n.app[0]}</div>`;
+    return `<div style="display:flex;gap:20px;align-items:flex-start;background:rgba(255,255,255,.86);border-radius:40px;padding:28px 30px;margin-bottom:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:${clamp(m * 2) * (1 - fuera)};transform:translateY(${(1 - m) * -60}px) scale(${0.9 + 0.1 * m})">${icono}
+      <div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;font-family:J;font-weight:600;font-size:34px;color:#555"><span>${n.app}</span><span>${n.cuando || 'ahora'}</span></div>
+      <div style="font-family:J;font-weight:800;font-size:48px;color:#111;margin-top:4px;line-height:1.1">${n.titulo}</div><div style="font-family:J;font-weight:600;font-size:42px;color:#333;line-height:1.2;margin-top:2px">${acentos(n.txt, '#E5484D')}</div></div></div>`;
+  }).join('');
+  const fondoP = e.fondoPantalla || 'linear-gradient(160deg,#3B6FD8 0%,#7A4FD0 55%,#E0699B 100%)';
+  d.style.cssText += `;left:${x}px;top:${y}px;width:${w}px;height:${h}px;opacity:${clamp(ent * 2) * (1 - b)};transform-origin:50% 30%;transform:translate(${vib}px, ${(1 - ent) * 500}px) rotate(${vib * 0.15}deg) scale(${zoom})`;
+  d.innerHTML = `<div style="position:absolute;inset:0;border-radius:110px;background:#111;box-shadow:0 50px 120px rgba(0,0,0,.45), inset 0 0 0 6px #333"></div>
+    <div style="position:absolute;left:26px;top:26px;right:26px;bottom:26px;border-radius:88px;overflow:hidden;background:${fondoP}">
+      <div style="position:absolute;left:50%;top:22px;width:200px;height:54px;margin-left:-100px;border-radius:30px;background:#000"></div>
+      <div style="position:absolute;left:0;right:0;top:150px;text-align:center;color:#fff;font-family:J;font-weight:600;font-size:48px;opacity:${kE}">${fecha}</div>
+      <div style="position:absolute;left:0;right:0;top:206px;text-align:center;color:#fff;font-family:J;font-weight:800;font-size:230px;letter-spacing:-6px;line-height:1;opacity:${kE};transform:translateY(${(1 - kE) * 30}px)">${hora}</div>
+      <div style="position:absolute;left:30px;right:30px;top:500px">${tarjetas}</div>
+    </div>`;
+}
+
+const PINTA = { movil: pintaMovil, titular: pintaTitular, dato: pintaDato, meses: pintaMeses, reparto: pintaReparto, palito: pintaPalito, trazo: pintaTrazo, nota: pintaNota, bocadillo: pintaBocadillo, dibujo: pintaDibujo, icono: pintaIcono, particulas: pintaParticulas, mascota: pintaMascota, texto: pintaTexto, cifra: pintaCifra, sello: pintaSello, tacha: pintaTacha, cascada: pintaCascada, chat: pintaChat, busca: pintaBusca, hoja: pintaHoja, barra: pintaBarra, doc: pintaDoc, resalta: pintaResalta, pasos: pintaPasos, fondo: pintaFondo };
 
 function pintaCierre(t) {
   const el = $('cierre'), u = t - D.iniCierre;

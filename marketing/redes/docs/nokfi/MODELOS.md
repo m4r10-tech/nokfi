@@ -94,3 +94,16 @@ solo cuando Mario lo aprueba.
 - **Para**: noticias y normas (BOE, AEAT), cifras públicas, «qué cambia en 2027».
 - Montador: `editor4.mjs` (tipos `titular`, `dato`, `meses`, `reparto`); guion
   `video/guiones/x024-el-iva-una-vez-al-año-v2.json`.
+
+### C4 · La pantalla del móvil (piloto: `salida/PILOTOS/x028-uno-de-febrero-v2/`)
+
+- **Idea**: el vídeo se cuenta a través de un móvil dibujado (genérico, sin marca): pantalla de bloqueo con la fecha
+  que cambia (sábado 30 de enero → lunes 1 de febrero → «hoy»), notificaciones que se apilan con vibración y sonido,
+  y al «desbloquear», la grabación real de Nokfi dentro de la pantalla (la app con margen, de forma natural).
+- **Referencias**: los anuncios contados con la interfaz del móvil (p. ej. «Focus Mode | an iPhone 14 Concept Spot»,
+  `Lo05lA4R9SI`, 916 k), que es imagen real en horizontal; de ahí solo se toma la idea de narrar con la pantalla. Las
+  guías de formatos sin cara citan las capturas y avisos del móvil como recurso habitual, sin cifras verificables.
+  **Referencia viral vertical pendiente de encontrar**: si no aparece, este candidato se queda como experimento.
+- **Cuidado**: las notificaciones solo dicen lo que es verdad (los plazos de la AEAT; Nokfi avisa por correo antes de
+  cada plazo, sin cifras en el correo).
+- Montador: `editor4.mjs` (tipo `movil`: `estados`, `notis`, `vibra`); guion `video/guiones/x028-uno-de-febrero-v2.json`.
