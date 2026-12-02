@@ -23,13 +23,13 @@
   último respaldo desde 2026-10; ver `docs/deploy.md` «IA local»). Cerebras
   salió el 2026-10-22. Topes de gasto opcionales en `utils/aiBudget.js`. Gemini
   ya no se usa por defecto (queda como proveedor opcional en el código).
-- **Integraciones**: API pública v1, servidor MCP 1.3.0, nodo n8n 0.4.0 (en npm, 0.3.0 hasta publicar la 0.4.0).
+- **Integraciones**: API pública v1, servidor MCP 1.4.0, nodo n8n 0.4.0 (en npm, 0.3.0 hasta publicar la 0.4.0).
 - **Web pública (sesión 12)**: landing, precios, 5 calculadoras, calendario
   fiscal, validador de NIF y 9 guías (la novena, una comparativa de programas de
   facturación), en castellano (raíz) e inglés (`/en/…`), prerenderizadas en el
   build y con `sitemap.xml` y `llms.txt`. Ver §24.
 - **Idiomas de la app**: es, en, fr, it, de, pl.
-- **Tests**: `cd backend && node test/e2e.test.js` → **851**. Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **939**. Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo).
 
@@ -184,7 +184,7 @@ nokfi/
 │   ├── services/       # ai/, invoicing/ (PDF, XML), verifactu/, einvoice, taxTools,
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance
-│   └── test/           # e2e.test.js + session*.tests.js (851)
+│   └── test/           # e2e.test.js + session*.tests.js (939)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -256,6 +256,12 @@ Historial de análisis (autocreada en boot): `license_id` (FK), `kind`, `title`,
 Perfil de empresa del onboarding (1 fila/licencia, PK `license_id` UNIQUE, FK
 CASCADE): `company_name`, `sector`, `size`, `main_expenses` (JSON), booleans de
 onboarding.
+
+### Agentes de IA (S19, `db/agents.js`)
+`agent_profiles` (nivel por área de cada clave), `owner_rules` (normas del dueño),
+`agent_approvals` (permisos), `agent_actions` (comprobantes firmados), `agent_entries`
+(apuntes añadidos por agentes), `party_ibans` (huella y 4 últimos del IBAN de un proveedor,
+nunca entero) y `bank_movements`. Se borran con la licencia y salen en «descargar mis datos».
 
 ### `reset_tokens` / `audit_log`
 Resets de contraseña por email (1/año, expiración 30 min) y registro de

@@ -1586,6 +1586,8 @@ async function main() {
   await require('./seguridad-tipos.tests')({ get, check });
   // S18d — /pago carga al entrar: create-checkout sin email (lo pide Stripe) y el webhook con customer_details.email.
   await require('./session18d.tests')({ post, put, get, call, check, checkAsync, getDB });
+  // S19: Nokfi, ayudante de los agentes de IA
+  await require('./session19.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b T4 lote 9 — el backend escucha en HOST (127.0.0.1 en producción).
   {
     const { listenHost } = require('../utils/listenHost');

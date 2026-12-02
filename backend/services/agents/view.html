@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nokfi</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--tx:#111827;--mu:#6b7280;--bd:#e5e7eb;--ac:#2563eb;--ok:#15803d;--wa:#b45309;--no:#b91c1c}
+[data-theme=dark]{--bg:#111827;--tx:#f9fafb;--mu:#9ca3af;--bd:#374151;--ac:#60a5fa;--ok:#4ade80;--wa:#fbbf24;--no:#f87171}
+body{margin:0;padding:16px;background:var(--bg);color:var(--tx);font:14px/1.45 Inter,system-ui,sans-serif}
+h1{font-size:15px;margin:0 0 12px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:12px}
+.k span{display:block;color:var(--mu);font-size:12px}.k b{font-size:17px;font-variant-numeric:tabular-nums}
+ul{margin:8px 0 0;padding-left:18px}li{margin:3px 0}.v{font-size:17px;font-weight:700}.allow{color:var(--ok)}.warn{color:var(--wa)}.block{color:var(--no)}
+svg{width:100%;height:auto;display:block}.l{color:var(--mu);font-size:12px;margin:6px 0 0}
+</style></head><body><main id="r"></main>
+<script>
+(function(){
+var T={es:['Caja hoy','En 30 días','En 90 días','Libre para gastar','Hoy importa','Adelante','Con cuidado','No lo hagas','Sin cambios','Con la decisión','Punto más bajo','Falta el saldo de caja'],
+en:['Cash today','In 30 days','In 90 days','Free to spend','Matters today','Go ahead','Be careful','Do not do it','No changes','With the decision','Lowest point','Cash balance missing'],
+fr:['Trésorerie','Dans 30 jours','Dans 90 jours','Disponible','Important','Allez-y','Prudence','À ne pas faire','Sans changement','Avec la décision','Point le plus bas','Solde manquant'],
+de:['Kasse heute','In 30 Tagen','In 90 Tagen','Frei verfügbar','Heute wichtig','In Ordnung','Vorsicht','Nicht tun','Ohne Änderung','Mit Entscheidung','Tiefster Stand','Kassenstand fehlt'],
+it:['Cassa oggi','Tra 30 giorni','Tra 90 giorni','Disponibile','Oggi conta','Procedi','Attenzione','Non farlo','Senza modifiche','Con la decisione','Punto più basso','Manca il saldo'],
+pl:['Kasa dziś','Za 30 dni','Za 90 dni','Wolne środki','Ważne dziś','Można','Ostrożnie','Nie rób tego','Bez zmian','Po decyzji','Najniższy stan','Brak salda']};
+var lang='es',last=null,root=document.getElementById('r');
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=String(x);return e}
+function eur(n){return new Intl.NumberFormat(lang,{style:'currency',currency:'EUR'}).format(Number(n)||0)}
+function kpi(g,l,v){var k=el('div','k');k.append(el('span','',l),el('b','',v));g.append(k)}
+function list(a){var u=el('ul');a.forEach(function(x){u.append(el('li','',x))});return u}
+function line(pts,a,b,n,color,dash){var p=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+p.setAttribute('points',pts.map(function(y,i){return (i*600/Math.max(1,n-1)).toFixed(1)+','+(170-(y-a)*160/((b-a)||1)).toFixed(1)}).join(' '));
+p.setAttribute('fill','none');p.setAttribute('stroke','var('+color+')');p.setAttribute('stroke-width','2.5');if(dash)p.setAttribute('stroke-dasharray','6 5');return p}
+function draw(d){if(!d)return;last=d;var t=T[lang];root.replaceChildren(el('h1','','Nokfi'));
+if(d.verdict){root.append(el('div','v '+(['allow','warn','block'].indexOf(d.verdict)<0?'':d.verdict),({allow:t[5],warn:t[6],block:t[7]})[d.verdict]||d.verdict));
+root.append(list((d.reasons||[]).map(function(x){return x.message})))}
+else if(d.baseline&&d.simulated){var g=el('div','g');kpi(g,t[2]+' · '+t[8],eur(d.baseline.at90));kpi(g,t[2]+' · '+t[9],eur(d.simulated.at90));kpi(g,t[10],eur(d.simulated.lowest.balance)+' · '+d.simulated.lowest.date);root.append(g);
+var A=d.baseline.series.map(function(p){return p.balance}),B=d.simulated.series.map(function(p){return p.balance}),all=A.concat(B),a=Math.min.apply(0,all),b=Math.max.apply(0,all);
+var s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 600 180');s.setAttribute('role','img');s.setAttribute('aria-label',t[8]+' / '+t[9]);
+s.append(line(A,a,b,A.length,'--mu',true),line(B,a,b,B.length,'--ac'));root.append(s,el('p','l','- - '+t[8]+'   — '+t[9]));(d.notes||[]).forEach(function(n){root.append(el('p','l',n))})}
+else if(d.cash){var h=el('div','g');if(d.cash.needs_balance)root.append(el('p','',t[11]));else{kpi(h,t[0],eur(d.cash.balance.value)+' · '+(d.cash.balance.as_of||''));kpi(h,t[1],eur(d.cash.in_30_days.value));kpi(h,t[2],eur(d.cash.in_90_days.value));
+if(d.spendable_30_days)kpi(h,t[3],eur(d.spendable_30_days.value))}root.append(h);if((d.today||[]).length){root.append(el('b','',t[4]),list(d.today.map(function(x){return x.text})))}}
+else root.append(el('p','',d.message||''));size()}
+function send(m){m.jsonrpc='2.0';window.parent.postMessage(m,'*')}
+function size(){send({method:'ui/notifications/size-changed',params:{width:document.documentElement.scrollWidth,height:document.body.scrollHeight}})}
+function ctx(c){if(!c)return;if(c.theme)document.documentElement.dataset.theme=c.theme;if(c.locale){var l=String(c.locale).slice(0,2);if(T[l]){lang=l;document.documentElement.lang=l}}draw(last)}
+window.addEventListener('message',function(e){if(e.source!==window.parent)return;var m=e.data;if(!m||m.jsonrpc!=='2.0')return;
+if(m.id===1&&m.result&&!m.method){ctx(m.result.hostContext);send({method:'ui/notifications/initialized',params:{}})}
+else if(m.method==='ui/notifications/tool-result'){try{draw((m.params&&m.params.structuredContent)||null)}catch(_){root.textContent=''}}
+else if(m.method==='ui/notifications/host-context-changed')ctx(m.params);
+else if(m.method==='ui/resource-teardown'&&m.id!==undefined)send({id:m.id,result:{}})});
+send({id:1,method:'ui/initialize',params:{protocolVersion:'2026-01-26',appInfo:{name:'Nokfi',version:'1.0.0'},appCapabilities:{}}});
+})();
+</script></body></html>

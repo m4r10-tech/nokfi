@@ -1,0 +1,85 @@
+/**
+ * services/agents/control.js — sesión 19: niveles, normas, permisos y comprobantes.
+ *
+ * Nivel por área: 1 solo lee · 2 prepara y pregunta · 3 actúa solo hasta un importe.
+ * - Clave con perfil de agente: el nivel se aplica a todo lo que escribe.
+ * - Clave sin perfil: las herramientas de antes de la S19 funcionan igual que
+ *   siempre (`legacy: true`); las nuevas que escriben van en nivel 2.
+ *
+ * El permiso queda atado al contenido exacto (huella del cuerpo): el agente
+ * repite la MISMA llamada cuando el dueño la aprueba, y vale una sola vez.
+ */
+
+'use strict';
+
+const crypto = require('crypto');
+const A = require('../../db/agents');
+const Sec = require('./secret');
+
+const MAX_PENDING = 50;
+const forbid = (body) => ({ status: 403, body });
+
+/** 'allow' | 'ask' | 'deny' */
+function decide({ level, amount, limits = [] }) {
+  if (level === 1) return 'deny';
+  if (level === 2) return 'ask';
+  const known = limits.filter(n => typeof n === 'number');
+  if (!known.length || typeof amount !== 'number' || !Number.isFinite(amount)) return 'ask';
+  return Math.abs(amount) <= Math.min(...known) ? 'allow' : 'ask';
+}
+
+const levelOf = (profile, area) => {
+  if (!profile) return A.DEFAULT_LEVEL;
+  // «other» (borrar análisis, webhooks…): manda el área con más libertad.
+  return area === 'other' ? Math.max(...Object.values(profile.levels)) : profile.levels[area];
+};
+
+function record({ license, apiKey, livemode, tool, area, amount = null, verdict, reasons = [], summary = {} }) {
+  const profile = A.getProfile(apiKey.id);
+  const receipt = {
+    v: 1, issued_by: 'nokfi', key: Sec.secretId(), at: new Date().toISOString(), nonce: crypto.randomBytes(8).toString('hex'),
+    agent: profile?.name || apiKey.name || '', livemode: !!livemode, tool, area, amount, verdict, reasons, summary
+  };
+  const id = A.insertAction({ license_id: license.id, key_id: apiKey.id, livemode, receipt: JSON.stringify(receipt), signature: Sec.sign(receipt) });
+  return { id, at: receipt.at };
+}
+
+/**
+ * Ejecuta `run` si el agente puede. Sin apiKey (la web: es el dueño) no hay control.
+ * @returns {Promise<{status, body}>}
+ */
+async function guarded({ license, apiKey, livemode, tool, area, amount = null, payload = {}, summary = {}, legacy = false }, run) {
+  const profile = apiKey ? A.getProfile(apiKey.id) : null;
+  if (!apiKey || (legacy && !profile)) return run();
+  const level = levelOf(profile, area);
+  let verdict = decide({ level, amount, limits: [profile?.max_amount, A.getRules(license.id).max_amount] });
+  if (area === 'other' && verdict === 'ask') verdict = 'allow'; // no mueve dinero: solo lo impide el nivel 1
+  const base = { license, apiKey, livemode, tool, area, amount, summary };
+  if (verdict === 'deny') {
+    record({ ...base, verdict: 'denied', reasons: ['level_read_only'] });
+    return forbid({ error: 'agent_read_only', message: 'El dueño ha puesto este agente en «solo leer» para esta área.', area });
+  }
+  let approval = null;
+  if (verdict === 'ask') {
+    const hash = crypto.createHash('sha256').update(Sec.canonical({ tool, livemode: !!livemode, payload })).digest('hex');
+    approval = A.findOpenApproval(apiKey.id, hash);
+    if (!approval) {
+      if (A.countPending(license.id) >= MAX_PENDING) return { status: 429, body: { error: 'too_many_pending_approvals', message: 'Hay demasiadas acciones esperando al dueño. Pídele que las revise en Desarrolladores → Agentes.' } };
+      approval = A.createApproval({ license_id: license.id, key_id: apiKey.id, tool, area, amount, hash, summary, livemode });
+      record({ ...base, verdict: 'approval_requested' });
+      require('../webhooks').emit(license.id, 'agent.approval_requested', { approval_id: approval.id, tool, area, amount, summary, agent: profile?.name || apiKey.name || '' }, { livemode: !!livemode });
+    }
+    if (approval.status === 'rejected') return forbid({ error: 'owner_rejected', approval_id: approval.id, message: 'El dueño ha rechazado esta acción. No la repitas.' });
+    if (approval.status !== 'approved' || !A.useApproval(approval.id)) {
+      return forbid({ error: 'owner_approval_required', approval_id: approval.id, status: 'pending', expires_at: approval.expires_at,
+        message: 'El dueño tiene que aprobarlo en Nokfi (Desarrolladores → Agentes). Cuando lo apruebe, repite exactamente la misma llamada.' });
+    }
+  }
+  let out;
+  try { out = await run(); } catch (e) { if (approval) A.releaseApproval(approval.id); throw e; }
+  if (out.status >= 300) { if (approval) A.releaseApproval(approval.id); return out; }
+  record({ ...base, verdict: 'done', reasons: approval ? ['approved_by_owner'] : ['within_limits'] });
+  return out;
+}
+
+module.exports = { decide, levelOf, guarded, record };

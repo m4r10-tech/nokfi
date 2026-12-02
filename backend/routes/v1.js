@@ -63,6 +63,7 @@ const { checkInvoice } = require('../services/invoiceChecks');
 const jobs = require('../services/jobs');
 const webhooks = require('../services/webhooks');
 const W = require('../db/webhooks');
+const Legacy = require('../services/agents/legacy'); // S19
 const T = require('../services/taxTools');
 const { sampleAnalysis, sampleInvoices } = require('../services/testMode');
 
@@ -155,13 +156,13 @@ function deleteApiAnalysis(license, rawId, livemode = true) {
   return { status: 200, body: { deleted: true, id } };
 }
 
-router.patch('/analyses/:id', requireApiKey, (req, res) => {
-  const out = renameApiAnalysis(req.license, req.params.id, req.body?.title, req.livemode);
+router.patch('/analyses/:id', requireApiKey, async (req, res) => {
+  const out = await Legacy.other(actx(req), 'rename_analysis', { id: req.params.id, title: req.body?.title }, () => renameApiAnalysis(req.license, req.params.id, req.body?.title, req.livemode));
   res.status(out.status).json(out.body);
 });
 
-router.delete('/analyses/:id', requireApiKey, (req, res) => {
-  const out = deleteApiAnalysis(req.license, req.params.id, req.livemode);
+router.delete('/analyses/:id', requireApiKey, async (req, res) => {
+  const out = await Legacy.other(actx(req), 'delete_analysis', { id: req.params.id }, () => deleteApiAnalysis(req.license, req.params.id, req.livemode));
   res.status(out.status).json(out.body);
 });
 
@@ -337,13 +338,13 @@ const idParam = (req) => { const n = Number(req.params.id); return Number.isInte
 const send = (res, out) => res.status(out.status).json(out.body);
 
 router.get('/webhooks', requireApiKey, (req, res) => res.json({ webhooks: W.listEndpoints(req.license.id, { livemode: req.livemode }), event_types: W.EVENT_TYPES }));
-router.post('/webhooks', requireApiKey, idempotency, (req, res) => send(res, createWebhook(req.license, req.body, req.ip, req.livemode)));
+router.post('/webhooks', requireApiKey, idempotency, async (req, res) => send(res, await Legacy.other(actx(req), 'create_webhook', body(req), () => createWebhook(req.license, req.body, req.ip, req.livemode))));
 router.get('/webhooks/:id', requireApiKey, (req, res) => {
   const ep = W.getEndpoint(req.license.id, idParam(req), { livemode: req.livemode });
   return ep ? res.json(ep) : res.status(404).json({ error: 'not_found' });
 });
-router.patch('/webhooks/:id', requireApiKey, (req, res) => send(res, updateWebhook(req.license, idParam(req), req.body, req.livemode)));
-router.delete('/webhooks/:id', requireApiKey, (req, res) => send(res, deleteWebhook(req.license, idParam(req), req.ip, req.livemode)));
+router.patch('/webhooks/:id', requireApiKey, async (req, res) => send(res, await Legacy.other(actx(req), 'update_webhook', body(req), () => updateWebhook(req.license, idParam(req), req.body, req.livemode))));
+router.delete('/webhooks/:id', requireApiKey, async (req, res) => send(res, await Legacy.other(actx(req), 'delete_webhook', { id: idParam(req) }, () => deleteWebhook(req.license, idParam(req), req.ip, req.livemode))));
 router.post('/webhooks/:id/test', requireApiKey, async (req, res) => {
   const r = await webhooks.sendTest(req.license.id, idParam(req), req.livemode);
   return r ? res.json(r) : res.status(404).json({ error: 'not_found' });
@@ -362,6 +363,8 @@ function requireIdempotencyKey(req, res, next) {
 }
 
 const ctx = (req) => ({ license: req.license, livemode: req.livemode, ip: req.ip });
+// S19: igual, con la clave (los límites del dueño solo se aplican a claves de agente).
+const actx = (req) => ({ ...ctx(req), apiKey: req.apiKey });
 const body = (req) => (req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {});
 
 /** S15: la libreta de clientes es real; con una clave de prueba no se puede usar (customer_id). */
@@ -410,16 +413,16 @@ async function sendFile(res, out) {
 
 // S15 (Q6): la Idempotency-Key de una emisión dura 30 días, no 24 h.
 const invoiceIdempotency = idempotencyFor({ hours: INVOICE_TTL_HOURS });
-router.post('/invoices', requireApiKey, requireIdempotencyKey, invoiceIdempotency, (req, res) => send(res, issueInvoice({ ...ctx(req), body: body(req) })));
+router.post('/invoices', requireApiKey, requireIdempotencyKey, invoiceIdempotency, async (req, res) => send(res, await Legacy.issue(actx(req), body(req), () => issueInvoice({ ...ctx(req), body: body(req) }))));
 router.get('/invoices', requireApiKey, (req, res) => send(res, S.list({ license: req.license, query: req.query, livemode: req.livemode })));
 router.get('/invoices/:id', requireApiKey, (req, res) => send(res, S.get({ license: req.license, id: idParam(req), livemode: req.livemode })));
-router.post('/invoices/:id/rectify', requireApiKey, requireIdempotencyKey, invoiceIdempotency, (req, res) => send(res, rectifyInvoice({ ...ctx(req), id: idParam(req), body: body(req) })));
-router.post('/invoices/:id/cancel', requireApiKey, idempotency, (req, res) => send(res, S.cancel({ ...ctx(req), id: idParam(req), reason: body(req).reason })));
-router.post('/invoices/:id/status', requireApiKey, idempotency, (req, res) => send(res, setInvoiceStatus({ ...ctx(req), id: idParam(req), body: body(req) })));
+router.post('/invoices/:id/rectify', requireApiKey, requireIdempotencyKey, invoiceIdempotency, async (req, res) => send(res, await Legacy.issue(actx(req), { ...body(req), rectifies_id: idParam(req) }, () => rectifyInvoice({ ...ctx(req), id: idParam(req), body: body(req) }))));
+router.post('/invoices/:id/cancel', requireApiKey, idempotency, async (req, res) => send(res, await Legacy.cancel(actx(req), idParam(req), body(req).reason, () => S.cancel({ ...ctx(req), id: idParam(req), reason: body(req).reason }))));
+router.post('/invoices/:id/status', requireApiKey, idempotency, async (req, res) => send(res, await Legacy.status(actx(req), idParam(req), body(req), () => setInvoiceStatus({ ...ctx(req), id: idParam(req), body: body(req) }))));
 router.get('/invoices/:id/pdf', requireApiKey, async (req, res) => sendFile(res, await S.pdf({ license: req.license, id: idParam(req), livemode: req.livemode })));
 router.get('/invoices/:id/xml', requireApiKey, async (req, res) => sendFile(res, await S.einvoice({ license: req.license, id: idParam(req), format: req.query.format, livemode: req.livemode })));
 router.get('/customers', requireApiKey, (req, res) => send(res, listCustomers(req.license, req.query.q, req.livemode)));
-router.post('/customers', requireApiKey, idempotency, (req, res) => send(res, createCustomer(req.license, body(req), req.livemode)));
+router.post('/customers', requireApiKey, idempotency, async (req, res) => send(res, await Legacy.other(actx(req), 'create_customer', body(req), () => createCustomer(req.license, body(req), req.livemode))));
 
 /* ── Sesión 9: herramientas fiscales sin IA (no gastan cuota) ── */
 const input = (req) => (req.method === 'GET' ? req.query : req.body) || {};
@@ -431,6 +434,16 @@ router.post('/tax/withholding', requireApiKey, (req, res) => send(res, T.withhol
 router.post('/tax/model-130', requireApiKey, (req, res) => send(res, T.model130(req.license, req.body, { livemode: req.livemode })));
 router.get('/tax/quarter', requireApiKey, (req, res) => send(res, T.quarter(req.license, req.query, { livemode: req.livemode })));
 router.get('/tax/calendar', requireApiKey, (req, res) => send(res, T.calendar(req.license, req.query)));
+
+/* ── S19: herramientas para agentes (sin IA ni créditos) ── */
+const Agents = require('../services/agents');
+const Sec = require('../services/agents/secret');
+router.get('/agent/public-key', (_req, res) => res.json({ key: Sec.secretId(), algorithm: 'Ed25519', public_key_pem: Sec.publicPem() }));
+router.post('/agent/verify-receipt', (req, res) => res.json({ valid: !!req.body?.receipt && Sec.verify(req.body.receipt, req.body.signature) }));
+router.post('/agent/:tool', requireApiKey, async (req, res) => {
+  const out = await Agents.call(req.params.tool, { ...actx(req), body: body(req) });
+  return out ? send(res, out) : res.status(404).json({ error: 'unknown_tool', message: `Herramientas: ${Agents.TOOLS.map(t => t.name).join(', ')}.` });
+});
 
 module.exports = router;
 module.exports.handlers = {

@@ -15,7 +15,9 @@ const { getDB } = require('./database');
 const EVENT_TYPES = ['analysis.completed', 'job.completed', 'job.failed', 'quota.threshold', 'fiscal.deadline',
   // Sesión 11: facturas emitidas y VERI*FACTU.
   'invoice.issued', 'invoice.cancelled', 'invoice.rejected', 'invoice.accepted', 'invoice.paid', 'invoice.unpaid',
-  'verifactu.accepted', 'verifactu.rejected'];
+  'verifactu.accepted', 'verifactu.rejected',
+  // S19: agentes de IA.
+  'cash.low', 'invoice.overdue', 'leak.detected', 'agent.entry_added', 'agent.approval_requested', 'agent.approval_decided'];
 const MAX_ENDPOINTS = 10;
 
 const newSecret = () => 'whsec_' + crypto.randomBytes(24).toString('base64url');

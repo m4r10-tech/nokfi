@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.3.0** y nodo **n8n 0.4.0**. e2e: **851**.
+> **v1**, servidor **MCP 1.4.0** y nodo **n8n 0.4.0**. e2e: **939**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido de la
 > sesión 4 a la 12. El detalle de la API pública está en
@@ -701,7 +701,9 @@ creciente (1 min → 12 h) y reenvío manual desde el panel. Eventos:
 `analysis.completed` · `job.completed` · `job.failed` · `quota.threshold` (80 % y 100 %) ·
 `fiscal.deadline` (7 y 1 días antes) · `invoice.issued` · `invoice.cancelled` ·
 `invoice.rejected` · `invoice.accepted` · `invoice.paid` · `invoice.unpaid` ·
-`verifactu.accepted` · `verifactu.rejected`.
+`verifactu.accepted` · `verifactu.rejected`. S19 (agentes): `cash.low` (una vez al día) ·
+`invoice.overdue` · `leak.detected` (una vez por caso) · `agent.entry_added` ·
+`agent.approval_requested` · `agent.approval_decided`.
 
 Cada endpoint tiene modo (`livemode`): el que se crea con una clave `nk_test_` solo
 recibe eventos de prueba y el que se crea con una real, solo eventos reales. Desde el
@@ -718,7 +720,7 @@ modo → `400 too_many_endpoints`.
 
 (No confundir con `POST /api/webhooks/stripe`, el webhook **entrante** de Stripe de §4.)
 
-## 13. Servidor MCP (`/api/mcp`, versión 1.3.0)
+## 13. Servidor MCP (`/api/mcp`, versión 1.4.0)
 
 MCP por HTTP (`POST /api/mcp`, JSON-RPC) con la misma clave de API. Herramientas:
 `extract_invoices`, `analyze`, `validate_tax_id`, `calculate_vat`,
@@ -730,6 +732,36 @@ devuelve el crédito) — S15b T4. Misma separación de modos que la API REST (c
 `nk_test_`, `rename_analysis`/`delete_analysis` dan `not_found` y no tocan nada real). En un lote JSON-RPC (array) **cada mensaje cuenta** en el límite por
 minuto de la clave: si no caben todos → `429 rate_limited` con `Retry-After` y no se
 ejecuta ninguno. Los mensajes de un lote se ejecutan **en orden, uno tras otro** (S15b T4).
+
+### 13 bis. Agentes de IA (S19)
+
+Herramientas nuevas, por MCP y por `POST /api/v1/agent/<herramienta>` (JSON). **Sin IA y sin
+créditos**; claves reales en Pro y Max, `nk_test_` en todos (datos de ejemplo, no guarda nada).
+Esquemas en `GET /api/v1/openapi.json`.
+
+| Ver | Revisar y simular | Escribir |
+|---|---|---|
+| `business_briefing`, `spendable_now`, `get_client`, `get_owner_rules`, `get_tasks`, `list_agent_actions` | `check_action`, `simulate` | `add_ledger_entries`, `undo_agent_entry`, `mark_entry_paid`, `set_cash_balance`, `import_bank_movements`, `complete_task` |
+
+- **Niveles** por clave y área (Desarrolladores → Agentes): 1 solo lee, 2 prepara y pregunta,
+  3 actúa solo hasta un importe **por acción**. Con una clave configurada como agente valen
+  también para lo anterior (facturas, estados, análisis, webhooks y clientes). **Una clave sin
+  configurar funciona como siempre**; solo las herramientas nuevas que escriben van en nivel 2.
+- **Permisos**: `403 owner_approval_required` con `approval_id`. El dueño lo aprueba en la web y el
+  agente repite la misma llamada. Vale una vez, para ese contenido exacto y 7 días.
+  Otros: `owner_rejected`, `agent_read_only`, `429 too_many_pending_approvals` (50).
+  `set_cash_balance`, `import_bank_movements`, `undo_agent_entry` y `complete_task` solo los
+  impide el nivel 1 en todas las áreas.
+- **`check_action`** (`issue_invoice`, `record_expense`, `pay`, `claim_payment`) da `allow`, `warn`
+  o `block`. No ejecuta nada ni puede frenar un pago hecho fuera de Nokfi.
+- **IBAN de proveedores**: huella HMAC y 4 últimos caracteres. Nunca entero.
+- **Comprobantes** Ed25519: `GET /agent/public-key` y `POST /agent/verify-receipt` (públicas). Se
+  firma el JSON con las claves ordenadas.
+- **`simulate`**: perder un cliente, gasto único o fijo, precios, mes sin trabajo, contratar,
+  retraso de cobros e ingresos extra, frente a no hacer nada (90 días). Devuelve sus supuestos.
+- **MCP**: recursos (`nokfi://business/briefing`, `nokfi://owner/rules`), atajos (`daily_summary`,
+  `close_quarter`, `claim_overdue`, `before_paying`) y vistas MCP Apps (`ui://nokfi/view.html`).
+- **Paquete para agentes**: `https://nokfi.app/skills/nokfi.md`.
 
 ## 14. Nodo de n8n (`n8n-nodes-nokfi` 0.4.0)
 

@@ -27,3 +27,6 @@ marketing/redes/video/voz/
 marketing/redes/video/recursos/musica/
 marketing/redes/video/.asr/
 __pycache__/
+
+# S19: secreto de los agentes (se crea solo junto a la BD)
+*.agent-secret

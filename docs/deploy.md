@@ -68,6 +68,9 @@ Cadena de tráfico: **Cliente → TLS → Cloudflare (edge, valida LE) → TLS �
 - **SSH**: deploy autónomo por llave (sin credenciales en chat). El usuario hace
   `git push` fuera de Claude Code; Claude hace `git pull --ff-only` al VPS suele
   ir + `pm2 restart --update-env`.
+- **Secreto de los agentes (S19)**: `AGENT_SECRET` (64 hex) en el `.env`; si falta, se crea solo
+  en `<DB_PATH>.agent-secret` (600, git-ignored). No va en la copia de la BD: si se pierde, los
+  comprobantes antiguos dejan de comprobarse y los IBAN vuelven a salir como nuevos.
 - **`.env` (con secretos) NUNCA se commitea** (gitignored, mode 600). Backups
   con timestamp (`cp .env .env.bak.$(date…)`). Reiniciar con `pm2 restart
   --update-env` tras tocar env.
