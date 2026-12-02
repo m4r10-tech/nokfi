@@ -1,0 +1,559 @@
+{
+ "id": "x023-casi-4700-si-acabara-hoy",
+ "carpeta": "x023-casi-4700-si-acabara-hoy-v3",
+ "titulo": "Casi 4.700 € si el trimestre acabara hoy",
+ "texto": "Lo que pagaría este taller de IVA (303) y pago a cuenta (130) si el cuarto trimestre acabara hoy, y lo que le falta por apartar. Lo calcula Nokfi con las facturas apuntadas. Pruébalo gratis 14 días en nokfi.app\n\nGuárdalo para antes del 1 de febrero 📌\n\n#autonomos #impuestos #iva #modelo303 #modelo130\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "claro",
+ "biblio": "lote06",
+ "musica": "3-music-promotion.mp3",
+ "acento": "#2F7FE0",
+ "subtitulos": {
+  "1": "Casi 4.700 €. Es lo que pagaría este taller si el trimestre acabara hoy.",
+  "2": "Son el IVA y el pago a cuenta de la renta de octubre a diciembre.",
+  "3": "Unos 2.430 son de IVA, del modelo 303.",
+  "4": "Unos 2.240, del modelo 130.",
+  "5": "Ya tiene apartados 3.100.",
+  "6": "Nokfi le dice lo que le falta: casi 1.600.",
+  "8": "Guárdalo para antes del 1 de febrero."
+ },
+ "cierre": {
+  "linea": "Lo que te tocará pagar,\n**antes del plazo**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "fondo",
+   "ini": 0,
+   "color": "gris",
+   "trans": null,
+   "queda": true,
+   "entra": "nada",
+   "patron": "luces"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "¿Cuánto pagaría hoy?",
+   "ini": 0.42,
+   "y": 490,
+   "tam": 76,
+   "fin": "1/euros",
+   "tono": "marino",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "",
+   "ini": "1/euros",
+   "y": 480,
+   "tam": 120,
+   "fin": "1/es",
+   "tono": "marino",
+   "cuenta": [
+    0,
+    4669
+   ],
+   "dura": 1.0,
+   "anim": "golpe"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "**≈ 4.669 €**",
+   "ini": "1/es",
+   "y": 480,
+   "tam": 104,
+   "fin": "2",
+   "tono": "marino",
+   "sobre": "Si el trimestre acabara hoy"
+  },
+  {
+   "tipo": "mesa",
+   "id": "mesa1",
+   "ini": 0,
+   "fin": "5",
+   "cx": 452,
+   "cy": 1120,
+   "zoom": 1.3,
+   "camaras": [
+    {
+     "en": "2",
+     "zoom": 1,
+     "cx": 540,
+     "cy": 1010
+    }
+   ],
+   "pilas": [
+    {
+     "x": 0,
+     "y": 0,
+     "n": 1,
+     "cae": 0,
+     "cambios": [
+      {
+       "en": "1/4",
+       "n": 47,
+       "dura": 1.5
+      },
+      {
+       "en": "2",
+       "n": 24,
+       "dura": 0.7
+      }
+     ],
+     "mueve": [
+      {
+       "en": "2",
+       "x": -182,
+       "y": 182
+      }
+     ],
+     "semilla": 1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "n": 0,
+     "cambios": [
+      {
+       "en": "2",
+       "n": 22,
+       "dura": 0.7
+      }
+     ],
+     "mueve": [
+      {
+       "en": "2",
+       "x": 104,
+       "y": -104
+      }
+     ],
+     "semilla": 2
+    }
+   ]
+  },
+  {
+   "tipo": "onda",
+   "ini": "1/euros",
+   "x": 540,
+   "y": 900,
+   "color": "#1456A2"
+  },
+  {
+   "tipo": "particulas",
+   "ini": "1/euros",
+   "x": 540,
+   "y": 900,
+   "clase": "monedas",
+   "n": 16
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Se reparte en **dos impuestos**",
+   "ini": "2",
+   "y": 500,
+   "tam": 66,
+   "fin": "3",
+   "tono": "blanca",
+   "anim": "sube"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "IVA",
+   "ini": "2/iva",
+   "y": 1320,
+   "tam": 84,
+   "fin": "3",
+   "x": 292,
+   "tono": "marino"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Renta",
+   "ini": "2/pago",
+   "y": 1320,
+   "tam": 84,
+   "fin": "4",
+   "x": 788,
+   "tono": "marino"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Modelo **303**",
+   "ini": "3",
+   "y": 500,
+   "tam": 84,
+   "fin": "4",
+   "tono": "azul",
+   "anim": "izq",
+   "color2": "#fff"
+  },
+  {
+   "tipo": "onda",
+   "ini": "3/430",
+   "x": 292,
+   "y": 1110,
+   "color": "#1456A2"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "",
+   "ini": "3",
+   "y": 1300,
+   "tam": 92,
+   "fin": "5",
+   "x": 292,
+   "tono": "marino",
+   "sobre": "IVA",
+   "cuenta": [
+    0,
+    2430
+   ],
+   "anim": "golpe"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Modelo **130**",
+   "ini": "4",
+   "y": 500,
+   "tam": 84,
+   "fin": "5",
+   "tono": "azul",
+   "anim": "der",
+   "color2": "#fff"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "",
+   "ini": "4",
+   "y": 1300,
+   "tam": 92,
+   "fin": "5",
+   "x": 788,
+   "tono": "marino",
+   "sobre": "Renta",
+   "cuenta": [
+    0,
+    2238
+   ],
+   "anim": "golpe"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "5",
+   "color": "marino",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "luces",
+   "desde": [
+    540,
+    1100
+   ]
+  },
+  {
+   "tipo": "mesa",
+   "id": "mesa2",
+   "ini": "5",
+   "fin": "7",
+   "cx": 540,
+   "cy": 1010,
+   "zoom": 1,
+   "pilas": [
+    {
+     "x": -182,
+     "y": 182,
+     "n": 0,
+     "cambios": [
+      {
+       "en": "5",
+       "n": 31,
+       "dura": 1.2
+      }
+     ],
+     "semilla": 3
+    },
+    {
+     "x": 104,
+     "y": -104,
+     "n": 15.7,
+     "fantasma": true,
+     "de": "6"
+    }
+   ]
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Ya tiene **apartado**",
+   "ini": "5",
+   "y": 490,
+   "tam": 78,
+   "fin": "6",
+   "tono": "blanca",
+   "anim": "izq"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "",
+   "ini": "5",
+   "y": 1300,
+   "tam": 92,
+   "fin": "7",
+   "x": 292,
+   "tono": "blanca",
+   "sobre": "Apartado",
+   "cuenta": [
+    0,
+    3100
+   ]
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Lo que le **falta**",
+   "ini": "6",
+   "y": 490,
+   "tam": 78,
+   "fin": "7",
+   "tono": "blanca",
+   "anim": "der"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "",
+   "ini": "6/falta",
+   "y": 1300,
+   "tam": 92,
+   "fin": "7",
+   "x": 788,
+   "tono": "azul",
+   "sobre": "Falta",
+   "cuenta": [
+    0,
+    1569
+   ],
+   "anim": "golpe"
+  },
+  {
+   "tipo": "onda",
+   "ini": "6/casi",
+   "x": 788,
+   "y": 1080,
+   "color": "#8CC5FF"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "7",
+   "color": "azul",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Con tus facturas, **solo**",
+   "ini": "7",
+   "y": 470,
+   "tam": 70,
+   "fin": "8",
+   "tono": "blanca",
+   "anim": "sube"
+  },
+  {
+   "tipo": "app",
+   "clip": "imp",
+   "ini": "7",
+   "desde": "a",
+   "foco": [
+    0.5,
+    0.62
+   ],
+   "zoom": 1,
+   "caja": {
+    "x": 170,
+    "y": 640,
+    "w": 740,
+    "h": 840,
+    "r": 34,
+    "marco": "#FFFFFF",
+    "giro": 0
+   },
+   "fin": "8"
+  },
+  {
+   "tipo": "icono",
+   "icono": "factura",
+   "ini": "7+0.50",
+   "x": -120,
+   "y": 700,
+   "tam": 190,
+   "fin": "8",
+   "anim": "nada",
+   "flota": false,
+   "vuela": {
+    "en": "7+0.60",
+    "hasta": [
+     540,
+     1060
+    ],
+    "escala": 0.25,
+    "dur": 0.7,
+    "desaparece": true,
+    "gira": 40
+   }
+  },
+  {
+   "tipo": "icono",
+   "icono": "factura",
+   "ini": "7+0.85",
+   "x": 1200,
+   "y": 920,
+   "tam": 190,
+   "fin": "8",
+   "anim": "nada",
+   "flota": false,
+   "vuela": {
+    "en": "7+0.95",
+    "hasta": [
+     540,
+     1060
+    ],
+    "escala": 0.25,
+    "dur": 0.7,
+    "desaparece": true,
+    "gira": 40
+   }
+  },
+  {
+   "tipo": "icono",
+   "icono": "factura",
+   "ini": "7+1.20",
+   "x": -120,
+   "y": 1140,
+   "tam": 190,
+   "fin": "8",
+   "anim": "nada",
+   "flota": false,
+   "vuela": {
+    "en": "7+1.30",
+    "hasta": [
+     540,
+     1060
+    ],
+    "escala": 0.25,
+    "dur": 0.7,
+    "desaparece": true,
+    "gira": 40
+   }
+  },
+  {
+   "tipo": "icono",
+   "icono": "factura",
+   "ini": "7+1.55",
+   "x": 1200,
+   "y": 1360,
+   "tam": 190,
+   "fin": "8",
+   "anim": "nada",
+   "flota": false,
+   "vuela": {
+    "en": "7+1.65",
+    "hasta": [
+     540,
+     1060
+    ],
+    "escala": 0.25,
+    "dur": 0.7,
+    "desaparece": true,
+    "gira": 40
+   }
+  },
+  {
+   "tipo": "fondo",
+   "ini": "8",
+   "color": "gris",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "luces"
+  },
+  {
+   "tipo": "hojaCal",
+   "ini": "8",
+   "x": 540,
+   "y": 715,
+   "w": 420,
+   "pagina": [
+    "ENERO",
+    "31",
+    "domingo"
+   ],
+   "despues": [
+    "FEBRERO",
+    "1",
+    "lunes"
+   ],
+   "arranca": "8/febrero-0.5",
+   "va": [
+    760,
+    -60
+   ],
+   "fin": "8$+0.4"
+  },
+  {
+   "tipo": "mesa",
+   "id": "mesa3",
+   "ini": "8",
+   "fin": "8$+0.4",
+   "cx": 479,
+   "cy": 1285,
+   "zoom": 0.9,
+   "pilas": [
+    {
+     "x": 0,
+     "y": 0,
+     "n": 0,
+     "cambios": [
+      {
+       "en": "8",
+       "n": 47,
+       "dura": 1.2
+      }
+     ],
+     "semilla": 1
+    }
+   ]
+  }
+ ],
+ "piezas": "v3",
+ "camara": [
+  {
+   "en": "1/euros",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "2",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "3",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "4",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "6/falta",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "8/febrero",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  }
+ ],
+ "modelo": "M5",
+ "subsY": 290,
+ "volMusica": 0.1
+}

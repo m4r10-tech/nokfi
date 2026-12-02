@@ -1,0 +1,323 @@
+{
+ "id": "x028-uno-de-febrero",
+ "carpeta": "x028-uno-de-febrero-v3",
+ "titulo": "1 de febrero: el plazo del IVA del 4T",
+ "texto": "El 303 del cuarto trimestre de 2026 se presenta hasta el lunes 1 de febrero de 2027 (el 30 de enero cae en sábado). Ese día va también el 130. Nokfi te dice cuánto te toca, cuánto te falta por apartar y te avisa por correo antes de cada plazo. Pruébalo gratis 14 días en nokfi.app\n\nGuárdalo para enero 📌\n\n#autonomos #iva #modelo303 #modelo130 #calendariofiscal\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "oscuro",
+ "biblio": "lote06",
+ "musica": "3-music-promotion.mp3",
+ "acento": "#2F7FE0",
+ "subtitulos": {
+  "1": "1 de febrero.",
+  "3": "El 30 de enero cae en sábado, así que el plazo pasa al lunes.",
+  "4": "Ese mismo día va el pago a cuenta de la renta, el 130.",
+  "5": "Este taller ya sabe cuánto le tocaría hoy: casi 4.700 €.",
+  "6": "Y cuánto le falta por apartar: casi 1.600."
+ },
+ "cierre": {
+  "linea": "Cada plazo,\n**con aviso**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "fondo",
+   "ini": 0,
+   "color": "negro",
+   "trans": null,
+   "queda": true,
+   "entra": "nada",
+   "patron": "luces"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "2",
+   "color": "marino",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rejilla"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "3",
+   "color": "azul",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "4",
+   "color": "marino",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "luces"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "5",
+   "color": "negro",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rejilla"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "7",
+   "color": "azul",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "movil",
+   "ini": 0,
+   "x": 130,
+   "y": 440,
+   "w": 820,
+   "h": 1640,
+   "fin": "8$+0.4",
+   "fecha": "lunes, 1 de febrero",
+   "yCal": 330,
+   "yNotis": 830,
+   "vibra": [
+    0.3,
+    "2/ultimo",
+    "3/lunes",
+    "4/130",
+    "7/avisa"
+   ],
+   "cal": {
+    "mes": "Febrero 2027",
+    "primero": 0,
+    "dias": 28,
+    "alto": 410,
+    "marcas": [
+     {
+      "dia": 1,
+      "en": 0.35
+     }
+    ]
+   },
+   "estados": [
+    {
+     "en": "3",
+     "fecha": "sábado, 30 de enero",
+     "cal": {
+      "mes": "Enero 2027",
+      "primero": 4,
+      "dias": 31,
+      "alto": 480,
+      "marcas": [
+       {
+        "dia": 30,
+        "en": "3/30"
+       },
+       {
+        "dia": 30,
+        "en": "3/sabado+0.3",
+        "tacha": true
+       }
+      ]
+     }
+    },
+    {
+     "en": "3/lunes",
+     "fecha": "lunes, 1 de febrero",
+     "cal": {
+      "mes": "Febrero 2027",
+      "primero": 0,
+      "dias": 28,
+      "alto": 410,
+      "marcas": [
+       {
+        "dia": 1,
+        "en": "3/lunes+0.1"
+       }
+      ]
+     }
+    },
+    {
+     "en": "5",
+     "fecha": "viernes, 4 de diciembre",
+     "cal": {
+      "mes": "Diciembre 2026",
+      "primero": 1,
+      "dias": 31,
+      "alto": 480,
+      "marcas": [
+       {
+        "dia": 4,
+        "en": "5"
+       }
+      ]
+     }
+    },
+    {
+     "en": "7",
+     "fecha": "lunes, 25 de enero",
+     "cal": {
+      "mes": "Enero 2027",
+      "primero": 4,
+      "dias": 31,
+      "alto": 480,
+      "marcas": [
+       {
+        "dia": 25,
+        "en": "7/avisa"
+       }
+      ]
+     }
+    }
+   ],
+   "notis": [
+    {
+     "en": 0.35,
+     "titulo": "Modelo 303: hoy",
+     "txt": "**Último día** del 4.º trimestre",
+     "quita": "3",
+     "app": "Calendario"
+    },
+    {
+     "en": "3/sabado",
+     "titulo": "30 de enero: sábado",
+     "txt": "El plazo se mueve",
+     "quita": "3/lunes",
+     "app": "Calendario"
+    },
+    {
+     "en": "3/lunes",
+     "titulo": "Nuevo plazo: lunes 1",
+     "txt": "Pasa a **febrero**",
+     "quita": "4/130",
+     "app": "Calendario"
+    },
+    {
+     "en": "4/130",
+     "titulo": "130: el mismo día",
+     "txt": "Pago a cuenta de la renta",
+     "quita": "5",
+     "app": "Calendario"
+    },
+    {
+     "en": "7/avisa",
+     "app": "Correo",
+     "titulo": "Nokfi te recuerda",
+     "txt": "303 y 130: hasta el **1 de febrero**"
+    }
+   ]
+  },
+  {
+   "tipo": "onda",
+   "ini": "3/lunes",
+   "x": 540,
+   "y": 1000
+  },
+  {
+   "tipo": "particulas",
+   "ini": "3/lunes",
+   "x": 540,
+   "y": 900,
+   "n": 34
+  },
+  {
+   "tipo": "app",
+   "clip": "imp",
+   "ini": "5/sabe",
+   "desde": "a",
+   "foco": [
+    0.5,
+    0.58
+   ],
+   "zoom": 1,
+   "id": "imp",
+   "caja": {
+    "x": 156,
+    "y": 466,
+    "w": 768,
+    "h": 860,
+    "r": 70
+   },
+   "fin": "7"
+  },
+  {
+   "tipo": "marco",
+   "sobre": "imp",
+   "rect": [
+    95,
+    1290,
+    560,
+    78
+   ],
+   "ini": "5/4",
+   "fin": "6"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Hoy: **≈ 4.669 €**",
+   "ini": "5/4",
+   "y": 1358,
+   "tam": 76,
+   "fin": "6",
+   "tono": "blanca",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "marco",
+   "sobre": "imp",
+   "rect": [
+    626,
+    1478,
+    356,
+    56
+   ],
+   "ini": "6/falta",
+   "fin": "7"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Le faltan **1.569 €**",
+   "ini": "6/falta",
+   "y": 1358,
+   "tam": 76,
+   "fin": "7",
+   "tono": "blanca",
+   "anim": "golpe"
+  }
+ ],
+ "piezas": "v3",
+ "camara": [
+  {
+   "en": 0.4,
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "2/ultimo",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "3/lunes",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "5/4",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "6/falta",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "7/avisa",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  }
+ ],
+ "modelo": "M4",
+ "subsY": 290,
+ "volMusica": 0.1
+}

@@ -14,6 +14,26 @@
 |---|---|---|---|---|
 | M1 | Explicador animado con mascota | ✅ aprobado el 2026-12-02 («el vídeo me encanta»); muñeco y logo del pecho retocados el mismo día | `salida/PILOTOS/x026-facturas-mil-cuanto-es-tuyo-v2/` | `video/herramientas/editor4.mjs` · guion `video/guiones/x026-facturas-mil-cuanto-es-tuyo-v2.json` |
 | M2 | Historia dibujada a mano | ✅ aprobado el 2026-12-02 («me gusta igual, otro muy bueno») | `salida/PILOTOS/x031-te-la-pago-esta-semana-v2/` | `editor4.mjs` · guion `video/guiones/x031-te-la-pago-esta-semana-v2.json` |
+| M3 | Noticia con datos | ✅ aprobado el 2026-12-02, **con arreglos** (ver reglas comunes) | `salida/PILOTOS/x024-el-iva-una-vez-al-año-v2/` | `editor4.mjs` · guion `x024-…-v2.json` |
+| M4 | La pantalla del móvil | ✅ aprobado el 2026-12-02, **con arreglos** | `salida/PILOTOS/x028-uno-de-febrero-v2/` | `editor4.mjs` · guion `x028-…-v2.json` |
+| M5 | Dinero visualizado | ✅ aprobado el 2026-12-02, **con arreglos** | `salida/PILOTOS/x023-casi-4700-si-acabara-hoy-v2/` | `editor4.mjs` · guion `x023-…-v2.json` |
+
+## Reglas comunes a todos los modelos (Mario, 2026-12-02)
+
+1. **Nada se superpone**: ni texto sobre texto, ni texto sobre cifras, ni rótulos sobre la mascota o los objetos.
+   Se comprueba con el revisor automático (`editor4.mjs --solapes`) antes de montar.
+2. **Texto legible y estructurado**: contraste alto siempre; nunca un texto del mismo color que lo que tiene detrás.
+3. **Colores de Nokfi**: blanco, tonos de azul, gris y negro. Nada de fondos amarillos, rojos, verdes o morados.
+4. **Texturas realistas** y volúmenes completos (que no falten caras a los objetos).
+5. **Animación cuidada** de los muñecos, más efectos y más cambios en pantalla para mantener la atención.
+6. **Subtítulos** con contraste, en la mitad superior.
+
+> Desde los v3 (2026-12-02) los cinco modelos usan `editor4-piezas.js` (`"piezas": "v3"`) y los guiones salen de `herramientas/generar-v3.py`.
+> **Vídeos de referencia al día: las carpetas `-v3`.**
+>
+> Procedencia, para no engañarnos: M1 y M3 salen de Shorts verticales (los de M3 duran 92 y 164 s); M2, del primer
+> minuto de un vídeo horizontal de 10 minutos; M5, de dos vídeos horizontales de 463 k y 302 k; M4 no tiene referencia
+> viral detrás. Todo se miró en YouTube, no en TikTok.
 
 ---
 
@@ -80,21 +100,14 @@ Aprobado por Mario el 2026-12-02. Vídeo de referencia: `salida/PILOTOS/x031-te-
   escena con 2 personajes; el chiste visual en el primer segundo; la app como prueba en el centro; la escena vuelve al
   final para cerrar el círculo.
 
----
-
-## Candidatos en prueba (aún no aprobados)
-
-Cada candidato sale de vídeos virales reales y es distinto de los modelos ya aprobados. Pasa a la tabla de arriba
-solo cuando Mario lo aprueba.
-
-### C3 · Noticia con datos (piloto: `salida/PILOTOS/x024-el-iva-una-vez-al-año-v2/`)
+## M3 · Noticia con datos (piloto: `salida/PILOTOS/x024-el-iva-una-vez-al-año-v2/`)
 
 - **Referencias** (analizadas el 2026-12-02): The Economist, «India's surprising baby bust» (YouTube Shorts
   `uEyDuIKEkNY`, 2,9 M): gráficos de línea que se dibujan solos sobre fondo de color, la fuente citada en cada
   gráfico, titulares con letra de periódico. The Wall Street Journal, «How Twinkies Became a $5 Billion Problem»
   (`QOiWrD5ZIW4`, 3,1 M): tarjeta con el titular del periódico, cifras enormes con su etiqueta («Shelf life of 65
   days»), los vídeos dentro de marcos sobre fondo oscuro.
-- **En qué se diferencia de M1 y C2**: sin personajes; estética de periodismo de datos: letra de periódico (Playfair
+- **En qué se diferencia de M1 y M2**: sin personajes; estética de periodismo de datos: letra de periódico (Playfair
   Display, OFL), raya roja sobre el titular, cifras grandes con **fuente** debajo, gráficos (línea de los 12 meses con
   marcas que se tachan, barra que se parte en cuartos y cuyos trozos vuelan a su mes), documento real (BOE) y la app
   en un marco sobrio. Fondos planos que alternan crema, negro, azul tinta, amarillo y rojo.
@@ -103,7 +116,7 @@ solo cuando Mario lo aprueba.
 - Montador: `editor4.mjs` (tipos `titular`, `dato`, `meses`, `reparto`); guion
   `video/guiones/x024-el-iva-una-vez-al-año-v2.json`.
 
-### C4 · La pantalla del móvil (piloto: `salida/PILOTOS/x028-uno-de-febrero-v2/`)
+## M4 · La pantalla del móvil (piloto: `salida/PILOTOS/x028-uno-de-febrero-v2/`)
 
 - **Idea**: el vídeo se cuenta a través de un móvil dibujado (genérico, sin marca): pantalla de bloqueo con la fecha
   que cambia (sábado 30 de enero → lunes 1 de febrero → «hoy»), notificaciones que se apilan con vibración y sonido,
@@ -111,12 +124,11 @@ solo cuando Mario lo aprueba.
 - **Referencias**: los anuncios contados con la interfaz del móvil (p. ej. «Focus Mode | an iPhone 14 Concept Spot»,
   `Lo05lA4R9SI`, 916 k), que es imagen real en horizontal; de ahí solo se toma la idea de narrar con la pantalla. Las
   guías de formatos sin cara citan las capturas y avisos del móvil como recurso habitual, sin cifras verificables.
-  **Referencia viral vertical pendiente de encontrar**: si no aparece, este candidato se queda como experimento.
 - **Cuidado**: las notificaciones solo dicen lo que es verdad (los plazos de la AEAT; Nokfi avisa por correo antes de
   cada plazo, sin cifras en el correo).
 - Montador: `editor4.mjs` (tipo `movil`: `estados`, `notis`, `vibra`); guion `video/guiones/x028-uno-de-febrero-v2.json`.
 
-### C5 · Dinero visualizado (piloto: `salida/PILOTOS/x023-casi-4700-si-acabara-hoy-v2/`)
+## M5 · Dinero visualizado (piloto: `salida/PILOTOS/x023-casi-4700-si-acabara-hoy-v2/`)
 
 - **Referencias** (analizadas el 2026-12-02): «How much is 1 billion dollars in 1 dollar bills» (`EMjAfOQeiCA`, 463 k) y
   «How Much Space Would a Trillion One-Dollar Bills Take Up» (`WBxWdD9YKdY`, 302 k): el dinero hecho objeto (un

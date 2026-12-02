@@ -1,0 +1,800 @@
+{
+ "id": "x026-facturas-mil-cuanto-es-tuyo",
+ "carpeta": "x026-facturas-mil-cuanto-es-tuyo-v3",
+ "titulo": "Facturas 1.000 €: ¿cuánto es tuyo?",
+ "texto": "Factura de 1.000 € de base a una empresa, como profesional: +210 € de IVA, −150 € de retención (15 %). Te llegan 1.060 € y 210 son de Hacienda. La retención se descuenta en tu renta. Haz la cuenta con tus cifras en la calculadora gratis de nokfi.app\n\nEnvíaselo a quien cree que 1.000 € facturados son 1.000 € 📤\n\n#autonomos #iva #irpf #facturas #retencion\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "claro",
+ "biblio": "lote06",
+ "musica": "2-bit-shift.mp3",
+ "acento": "#2F7FE0",
+ "subtitulos": {
+  "1": "Facturas 1.000 €. ¿Cuánto es tuyo de verdad?",
+  "2": "Primero, el IVA: tu cliente te paga 1.210.",
+  "3": "Si eres profesional y facturas a una empresa, te retiene el 15 %.",
+  "4": "Son 150: al banco te llegan 1.060.",
+  "5": "Pero 210 son de Hacienda, y los pagas con el 303.",
+  "6": "Te quedan 850, antes de la renta y de la cuota.",
+  "7": "Los 150 retenidos no se pierden: se descuentan en tu renta.",
+  "8": "Haz la cuenta con tus cifras en la calculadora gratis de nokfi.app",
+  "9": "Envíaselo a quien cree que 1.000 € facturados son 1.000 €."
+ },
+ "cierre": {
+  "linea": "Haz la cuenta\ncon **tus cifras**",
+  "pie": "Calculadora gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "fondo",
+   "ini": 0,
+   "color": "azul",
+   "trans": null,
+   "queda": true,
+   "entra": "nada",
+   "patron": "rayos"
+  },
+  {
+   "tipo": "icono",
+   "icono": "factura",
+   "ini": 0,
+   "x": 540,
+   "y": 740,
+   "tam": 440,
+   "fin": "1/cuanto",
+   "anim": "cae",
+   "color": "marca",
+   "flota": false
+  },
+  {
+   "tipo": "ficha",
+   "txt": "1.000 €",
+   "ini": "1/1000",
+   "y": 1120,
+   "tam": 96,
+   "fin": "1/cuanto",
+   "tono": "blanca",
+   "anim": "golpe",
+   "x": 760,
+   "w": 520
+  },
+  {
+   "tipo": "onda",
+   "ini": "1/1000",
+   "x": 540,
+   "y": 740
+  },
+  {
+   "tipo": "particulas",
+   "ini": "1/1000",
+   "x": 540,
+   "y": 740,
+   "clase": "monedas",
+   "n": 18
+  },
+  {
+   "tipo": "fondo",
+   "ini": "1/cuanto",
+   "color": "marino",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "luces"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "¿Cuánto es<br>**tuyo**?",
+   "ini": "1/cuanto",
+   "y": 520,
+   "tam": 150,
+   "fin": "2",
+   "tono": "blanca",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "onda",
+   "ini": "1/tuyo",
+   "x": 540,
+   "y": 720,
+   "color": "#8CC5FF"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "2",
+   "color": "hielo",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rejilla"
+  },
+  {
+   "tipo": "icono",
+   "icono": "factura",
+   "ini": "2",
+   "x": 540,
+   "y": 720,
+   "tam": 400,
+   "fin": "2/tu",
+   "color": "azul"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "+ IVA **21 %**",
+   "ini": "2/iva",
+   "y": 1130,
+   "tam": 84,
+   "fin": "2/tu",
+   "tono": "marino",
+   "anim": "der",
+   "x": 760,
+   "w": 520
+  },
+  {
+   "tipo": "ficha",
+   "txt": "",
+   "ini": "2/tu",
+   "y": 500,
+   "tam": 190,
+   "fin": "3",
+   "tono": "azul",
+   "sobre": "Te paga el cliente",
+   "cuenta": [
+    1000,
+    1210
+   ],
+   "dura": 1.3
+  },
+  {
+   "tipo": "particulas",
+   "ini": "2/1210",
+   "x": 540,
+   "y": 900,
+   "clase": "monedas",
+   "n": 20
+  },
+  {
+   "tipo": "onda",
+   "ini": "2/1210",
+   "x": 540,
+   "y": 660,
+   "color": "#1456A2"
+  },
+  {
+   "tipo": "icono",
+   "icono": "billete",
+   "ini": "2/cliente",
+   "x": 780,
+   "y": 1200,
+   "tam": 320,
+   "fin": "3",
+   "giro": -8
+  },
+  {
+   "tipo": "fondo",
+   "ini": "3",
+   "color": "gris",
+   "trans": "circulo",
+   "queda": true,
+   "desde": [
+    300,
+    800
+   ]
+  },
+  {
+   "tipo": "icono",
+   "icono": "maletin",
+   "ini": "3",
+   "x": 270,
+   "y": 650,
+   "tam": 300,
+   "fin": "3/te"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Tú",
+   "ini": "3",
+   "y": 830,
+   "tam": 64,
+   "fin": "3/te",
+   "x": 270,
+   "tono": "marino"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "→",
+   "ini": "3/facturas",
+   "y": 590,
+   "tam": 110,
+   "fin": "3/te",
+   "tono": "marino"
+  },
+  {
+   "tipo": "icono",
+   "icono": "empresa",
+   "ini": "3/empresa",
+   "x": 810,
+   "y": 650,
+   "tam": 300,
+   "fin": "3/te",
+   "color": "azul"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Empresa",
+   "ini": "3/empresa",
+   "y": 830,
+   "tam": 64,
+   "fin": "3/te",
+   "x": 810,
+   "tono": "marino"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "3/te",
+   "color": "negro",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "−15 %",
+   "ini": "3/te",
+   "y": 500,
+   "tam": 210,
+   "fin": "4",
+   "tono": "blanca",
+   "sobre": "Te retiene",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "onda",
+   "ini": "3/15",
+   "x": 540,
+   "y": 690,
+   "color": "#8CC5FF"
+  },
+  {
+   "tipo": "icono",
+   "icono": "billete",
+   "ini": "3/retiene",
+   "x": 780,
+   "y": 1200,
+   "tam": 330,
+   "fin": "4",
+   "giro": -10
+  },
+  {
+   "tipo": "ficha",
+   "txt": "−150 €",
+   "ini": "4",
+   "y": 520,
+   "tam": 200,
+   "fin": "4/al",
+   "tono": "azul",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "icono",
+   "icono": "moneda",
+   "ini": "4",
+   "x": 780,
+   "y": 1180,
+   "tam": 270,
+   "fin": "4/al",
+   "vuela": {
+    "en": "4/150+0.6",
+    "hasta": [
+     1300,
+     900
+    ],
+    "escala": 0.5,
+    "dur": 0.5,
+    "gira": 90
+   }
+  },
+  {
+   "tipo": "fondo",
+   "ini": "4/al",
+   "color": "azul",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "icono",
+   "icono": "banco",
+   "ini": "4/al",
+   "x": 540,
+   "y": 720,
+   "tam": 430,
+   "fin": "5",
+   "color": "cielo"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "",
+   "ini": "4/1060",
+   "y": 1120,
+   "tam": 110,
+   "fin": "5",
+   "tono": "blanca",
+   "sobre": "Al banco",
+   "cuenta": [
+    0,
+    1060
+   ],
+   "dura": 0.8,
+   "x": 760,
+   "w": 520
+  },
+  {
+   "tipo": "particulas",
+   "ini": "4/1060",
+   "x": 540,
+   "y": 740,
+   "clase": "monedas",
+   "n": 18
+  },
+  {
+   "tipo": "fondo",
+   "ini": "5",
+   "color": "marino",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "luces"
+  },
+  {
+   "tipo": "icono",
+   "icono": "hacienda",
+   "ini": "5",
+   "x": 800,
+   "y": 640,
+   "tam": 360,
+   "fin": "6"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Hacienda",
+   "ini": "5",
+   "y": 850,
+   "tam": 60,
+   "fin": "6",
+   "x": 800,
+   "tono": "blanca"
+  },
+  {
+   "tipo": "icono",
+   "icono": "moneda",
+   "ini": "5",
+   "x": 270,
+   "y": 640,
+   "tam": 240,
+   "fin": "6",
+   "vuela": {
+    "en": "5/hacienda",
+    "hasta": [
+     800,
+     620
+    ],
+    "escala": 0.4,
+    "dur": 0.7,
+    "desaparece": true,
+    "arco": -70
+   }
+  },
+  {
+   "tipo": "ficha",
+   "txt": "210 €",
+   "ini": "5",
+   "y": 850,
+   "tam": 60,
+   "fin": "6",
+   "x": 270,
+   "tono": "blanca"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Modelo **303**",
+   "ini": "5/pagas",
+   "y": 1140,
+   "tam": 76,
+   "fin": "6",
+   "tono": "azul",
+   "color2": "#fff",
+   "anim": "der",
+   "x": 760,
+   "w": 520
+  },
+  {
+   "tipo": "fondo",
+   "ini": "6",
+   "color": "hielo",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "",
+   "ini": "6",
+   "y": 490,
+   "tam": 230,
+   "fin": "7",
+   "tono": "azul",
+   "sobre": "Te quedan",
+   "cuenta": [
+    1060,
+    850
+   ],
+   "dura": 0.8,
+   "anim": "golpe"
+  },
+  {
+   "tipo": "particulas",
+   "ini": "6/850",
+   "x": 540,
+   "y": 700,
+   "n": 40,
+   "fuerza": 1.1
+  },
+  {
+   "tipo": "onda",
+   "ini": "6/850",
+   "x": 540,
+   "y": 660,
+   "color": "#1456A2"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Falta la renta",
+   "ini": "6/renta",
+   "y": 1080,
+   "tam": 62,
+   "fin": "7",
+   "tono": "marino",
+   "anim": "der",
+   "x": 760,
+   "w": 520
+  },
+  {
+   "tipo": "ficha",
+   "txt": "y la cuota",
+   "ini": "6/cuota",
+   "y": 1240,
+   "tam": 62,
+   "fin": "7",
+   "tono": "marino",
+   "anim": "der",
+   "x": 760,
+   "w": 520
+  },
+  {
+   "tipo": "fondo",
+   "ini": "7",
+   "color": "azul",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "luces"
+  },
+  {
+   "tipo": "icono",
+   "icono": "hucha",
+   "ini": "7",
+   "x": 790,
+   "y": 640,
+   "tam": 360,
+   "fin": "8"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Tu renta",
+   "ini": "7",
+   "y": 850,
+   "tam": 60,
+   "fin": "8",
+   "x": 790,
+   "tono": "blanca"
+  },
+  {
+   "tipo": "icono",
+   "icono": "moneda",
+   "ini": "7",
+   "x": 270,
+   "y": 640,
+   "tam": 240,
+   "fin": "8",
+   "vuela": {
+    "en": "7/descuentan",
+    "hasta": [
+     790,
+     600
+    ],
+    "escala": 0.4,
+    "dur": 0.7,
+    "desaparece": true,
+    "arco": -70
+   }
+  },
+  {
+   "tipo": "ficha",
+   "txt": "150 €",
+   "ini": "7",
+   "y": 850,
+   "tam": 60,
+   "fin": "8",
+   "x": 270,
+   "tono": "blanca"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "No se pierden",
+   "ini": "7/no",
+   "y": 1140,
+   "tam": 62,
+   "fin": "8",
+   "tono": "marino",
+   "anim": "der",
+   "x": 800,
+   "w": 480
+  },
+  {
+   "tipo": "particulas",
+   "ini": "7/renta",
+   "x": 790,
+   "y": 640
+  },
+  {
+   "tipo": "fondo",
+   "ini": "8",
+   "color": "marino",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rejilla"
+  },
+  {
+   "tipo": "app",
+   "clip": "irpf1000",
+   "ini": "8",
+   "desde": "calc",
+   "juega": 4,
+   "foco": [
+    0.5,
+    0.45
+   ],
+   "zoom": 1,
+   "id": "calc",
+   "caja": {
+    "x": 430,
+    "y": 480,
+    "w": 590,
+    "h": 830,
+    "r": 30,
+    "marco": "#FFFFFF",
+    "giro": 0
+   },
+   "camaras": [
+    {
+     "en": "8/calculadora",
+     "foco": [
+      0.5,
+      0.6
+     ],
+     "zoom": 1.08
+    }
+   ],
+   "fin": "9"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "nokfi.app",
+   "ini": "8/nokfi",
+   "y": 1350,
+   "tam": 78,
+   "fin": "9",
+   "tono": "blanca",
+   "x": 760,
+   "w": 520
+  },
+  {
+   "tipo": "fondo",
+   "ini": "9",
+   "color": "azul",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "1.000 € facturados",
+   "ini": "9",
+   "y": 500,
+   "tam": 88,
+   "fin": "9$+0.3",
+   "tono": "blanca",
+   "anim": "izq"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "≠",
+   "ini": "9/cree",
+   "y": 660,
+   "tam": 92,
+   "fin": "9$+0.3",
+   "tono": "marino",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "1.000 € tuyos",
+   "ini": "9/son",
+   "y": 820,
+   "tam": 88,
+   "fin": "9$+0.3",
+   "tono": "blanca",
+   "anim": "der"
+  },
+  {
+   "tipo": "icono",
+   "icono": "avion",
+   "ini": "9",
+   "x": 780,
+   "y": 1210,
+   "tam": 270,
+   "fin": "9$+0.3",
+   "vuela": {
+    "en": "9/facturados",
+    "hasta": [
+     1300,
+     1000
+    ],
+    "escala": 0.6,
+    "dur": 0.9
+   }
+  },
+  {
+   "tipo": "mascota",
+   "id": "masc",
+   "ini": 0.1,
+   "x": 245,
+   "y": 1490,
+   "escala": 1.0,
+   "poses": [
+    {
+     "en": 0.1,
+     "pose": "hola"
+    },
+    {
+     "en": "1/1000",
+     "pose": "sorpresa"
+    },
+    {
+     "en": "1/cuanto",
+     "pose": "piensa"
+    },
+    {
+     "en": "2",
+     "pose": "explica"
+    },
+    {
+     "en": "2/1210",
+     "pose": "celebra"
+    },
+    {
+     "en": "3",
+     "pose": "explica"
+    },
+    {
+     "en": "3/te",
+     "pose": "susto"
+    },
+    {
+     "en": "4",
+     "pose": "triste"
+    },
+    {
+     "en": "4/al",
+     "pose": "explica"
+    },
+    {
+     "en": "4/1060",
+     "pose": "celebra"
+    },
+    {
+     "en": "5",
+     "pose": "senala"
+    },
+    {
+     "en": "5/hacienda",
+     "pose": "triste"
+    },
+    {
+     "en": "5/pagas",
+     "pose": "senala"
+    },
+    {
+     "en": "6/850",
+     "pose": "celebra"
+    },
+    {
+     "en": "6/antes",
+     "pose": "duda"
+    },
+    {
+     "en": "7",
+     "pose": "explica"
+    },
+    {
+     "en": "7/renta",
+     "pose": "ok"
+    },
+    {
+     "en": "8",
+     "pose": "senala",
+     "x": 200,
+     "escala": 0.92
+    },
+    {
+     "en": "8/gratis",
+     "pose": "ok",
+     "x": 200,
+     "escala": 0.92
+    },
+    {
+     "en": "9",
+     "pose": "explica"
+    },
+    {
+     "en": "9/son",
+     "pose": "duda"
+    },
+    {
+     "en": "9/euros#2",
+     "pose": "hola"
+    }
+   ]
+  }
+ ],
+ "piezas": "v3",
+ "camara": [
+  {
+   "en": "1/1000",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "1/tuyo",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "2/1210",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "4/1060",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "6/850",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "7/renta",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "9/cree",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "3/15",
+   "tipo": "temblor",
+   "fuerza": 14
+  }
+ ],
+ "modelo": "M1",
+ "subsY": 290,
+ "volMusica": 0.1
+}

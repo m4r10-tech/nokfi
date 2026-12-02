@@ -408,7 +408,7 @@ function pintaMascota(e, d, t) {
   if (extra === 'brillos') extraS = [[-130, -380], [130, -360], [-100, -200], [150, -230]].map(([bx, by], i) => { const z = 0.6 + 0.5 * Math.abs(Math.sin(t * 6 + i)); return `<path transform="translate(${bx} ${by}) scale(${z})" d="M0 -26 L7 -7 L26 0 L7 7 L0 26 L-7 7 L-26 0 L-7 -7 Z" fill="#FFC531" stroke="${O}" stroke-width="4"/>`; }).join('');
   // Insignia de Nokfi en el pecho: cuadrado azul de la marca con el logo entero (el SVG anidado conserva su encuadre).
   const insignia = `<rect x="-40" y="-146" width="80" height="80" rx="22" fill="#1456A2" stroke="${O}" stroke-width="6"/>${LOGO(64).replace('<svg ', '<svg x="-32" y="-138" ')}`;
-  const svg = `<svg viewBox="-260 -520 520 560" width="520" height="560">
+  const svg = `<svg class="masc" viewBox="-260 -520 520 560" width="520" height="560">
     <ellipse cx="0" cy="10" rx="${120 - alto * 0.4}" ry="18" fill="rgba(0,0,0,.22)"/>
     <g transform="translate(${tiembla} ${-alto}) rotate(${inclina} 0 0) scale(${sx} ${sy})">
       ${brazo(-1, bi)}${brazo(1, bd)}
@@ -627,7 +627,7 @@ function pintaReparto(e, d, t) {
   for (let i = 0; i < n; i++) {
     let bx = x + i * (wt + hueco), by = y, op = 1;
     const v = e.vuelan?.[i];
-    if (v && t >= v.en) { const k = ease((t - v.en) / 0.6); bx = lerp(bx, v.a[0] - wt / 2, k); by = lerp(by, v.a[1], k) - 160 * 4 * k * (1 - k); }
+    if (v && t >= v.en) { const k = ease((t - v.en) / 0.6); bx = lerp(bx, v.a[0] - wt / 2, k); by = lerp(by, v.a[1], k); }
     const ancho = i === 0 && !parte ? W * crece : wt * (parte ? 1 : crece);
     if (!parte && i) continue;
     h += `<div style="position:absolute;left:${bx}px;top:${by}px;width:${ancho}px;height:${H}px;border-radius:10px;background:${col(e.colores?.[i] || e.color || ROJO_ED)};opacity:${op};display:flex;align-items:center;justify-content:center;font-family:P;font-weight:900;font-size:${H * 0.55}px;color:#fff">${parte > 0.5 ? (e.etiquetaTrozo || '¼') : ''}</div>`;
@@ -710,7 +710,7 @@ function pintaMesa(e, d, t) {
 
 const PINTA = { mesa: pintaMesa, movil: pintaMovil, titular: pintaTitular, dato: pintaDato, meses: pintaMeses, reparto: pintaReparto, palito: pintaPalito, trazo: pintaTrazo, nota: pintaNota, bocadillo: pintaBocadillo, dibujo: pintaDibujo, icono: pintaIcono, particulas: pintaParticulas, mascota: pintaMascota, texto: pintaTexto, cifra: pintaCifra, sello: pintaSello, tacha: pintaTacha, cascada: pintaCascada, chat: pintaChat, busca: pintaBusca, hoja: pintaHoja, barra: pintaBarra, doc: pintaDoc, resalta: pintaResalta, pasos: pintaPasos, fondo: pintaFondo };
 
-function pintaCierre(t) {
+let pintaCierre = function (t) {
   const el = $('cierre'), u = t - D.iniCierre;
   if (u < 0) { el.style.display = 'none'; return; }
   el.style.display = 'block'; el.style.background = C.fondo; el.style.opacity = out(u / 0.25);
@@ -721,6 +721,7 @@ function pintaCierre(t) {
     <div style="position:absolute;left:96px;width:888px;top:1220px;text-align:center;font-weight:600;font-size:38px;color:${C.suave};opacity:${clamp(c * 2)}">${D.cierre.pie || 'Prueba 14 días gratis'}</div>`;
 }
 
+/*PIEZAS*/
 window.pinta = async (t) => {
   let demo = false, subsY = D.subsY, sinSubs = false;
   camaraGlobal(t);
@@ -742,9 +743,36 @@ window.pinta = async (t) => {
   if (s && !sinSubs && t < D.iniCierre) {
     const pop = 1 + 0.1 * (1 - out((t - s.ini) / 0.16));
     subs.className = D.estiloSubs === 'caja' ? 'caja' : ''; subs.style.display = 'block'; subs.style.top = subsY + 'px'; subs.style.transform = `scale(${pop})`;
-    subs.innerHTML = `<p>${s.pal.map(w => { const on = t >= w.ini && t < w.fin + 0.04, ya = t >= w.ini; const k = on ? 1 + 0.1 * (1 - out((t - w.ini) / 0.12)) : 1; return `<span style="color:${on ? '#FFD43B' : '#fff'};opacity:${ya ? 1 : 0.55};transform:scale(${on ? 1.06 * k : 1})">${w.txt}</span>`; }).join(' ')}</p>`;
+    if (window.subsV3) subs.innerHTML = subsV3(s, t); else subs.innerHTML = `<p>${s.pal.map(w => { const on = t >= w.ini && t < w.fin + 0.04, ya = t >= w.ini; const k = on ? 1 + 0.1 * (1 - out((t - w.ini) / 0.12)) : 1; return `<span style="color:${on ? '#FFD43B' : '#fff'};opacity:${ya ? 1 : 0.55};transform:scale(${on ? 1.06 * k : 1})">${w.txt}</span>`; }).join(' ')}</p>`;
   } else subs.style.display = 'none';
   pintaCierre(t);
 };
+// ── Revisor (editor4.mjs --solapes): cajas de todo el texto visible y de los objetos que no se pueden pisar ──
+window.cajas = () => {
+  const R = [], op = (n) => { let o = 1; for (let x = n; x && x.nodeType === 1; x = x.parentElement) o *= parseFloat(getComputedStyle(x).opacity); return o; };
+  const texto = (raiz, dueno, tipo) => {
+    const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) {
+      if (!n.textContent.trim()) continue;
+      const pa = n.parentElement, cs = getComputedStyle(pa); if (cs.visibility === 'hidden' || pa.closest('defs,.nocuenta')) continue;
+      if (op(pa) < 0.35) continue;
+      const svg = pa.namespaceURI.includes('svg'), r = document.createRange(); r.selectNodeContents(n);
+      for (const q of svg ? [pa.getBoundingClientRect()] : r.getClientRects()) {
+        if (q.width < 4 || q.height < 4) continue;
+        const rec = q.height * 0.16;   // el interlineado no es letra
+        R.push({ dueno, tipo, txt: n.textContent.trim().slice(0, 30), x: q.left, y: q.top + rec, w: q.width, h: q.height - 2 * rec, color: svg ? cs.fill : cs.color, contorno: parseFloat(cs.webkitTextStrokeWidth) > 0 || (svg && cs.paintOrder.startsWith('stroke')) });
+      }
+    }
+  };
+  for (const e of D.els) {
+    const d = NODO[e.id]; if (d.style.display === 'none') continue;
+    if (e.tipo === 'fondo' || e.tipo === 'app') continue;
+    texto(d, e.id, e.tipo);
+    for (const n of d.querySelectorAll('.cuerpo')) { const q = n.getBoundingClientRect(); if (op(n) > 0.35 && q.width > 4) R.push({ dueno: e.id, tipo: e.tipo, cuerpo: true, txt: `[${e.tipo}]`, x: q.left, y: q.top, w: q.width, h: q.height }); }
+  }
+  for (const id of ['subs', 'demo']) if ($(id).style.display !== 'none' && $('cierre').style.display === 'none') texto($(id), id, id);
+  return R;
+};
+window.sinTexto = (si) => { let e = $('estilo-revisor'); if (!e) { e = document.createElement('style'); e.id = 'estilo-revisor'; document.head.appendChild(e); } e.textContent = si ? '*{color:transparent!important;-webkit-text-stroke-color:transparent!important;text-shadow:none!important} svg text{fill:transparent!important;stroke:transparent!important}' : ''; };
 window.lista = true;
 </script>

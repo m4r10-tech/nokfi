@@ -77,6 +77,7 @@ els.forEach((e, i) => {
   else if (e.tipo === 'app' || e.tipo === 'fondo') { const sig = els.slice(i + 1).find(x => x.tipo === e.tipo && !x.caja === !e.caja); e.fin = sig ? sig.ini + (e.tipo === 'fondo' && sig.trans ? (sig.durTrans ?? 0.42) + 0.05 : 0) : iniCierre; }
   else if (e.tipo === 'mascota') e.fin = iniCierre + 0.3;
   else if (e.tipo === 'particulas') e.fin = e.ini + (e.dura ?? 1.4);
+  else if (e.tipo === 'onda') e.fin = e.ini + 0.6;
   else e.fin = Math.min(iniCierre, finFrase(e.ini));
   for (const k of ['para', 'cambia', 'apagaEn']) if (e[k] != null) e[k] = ancla(e[k]);
   for (const lista of ['pasos', 'mensajes', 'lineas', 'luego', 'subraya', 'camaras', 'filas', 'poses']) for (const p of e[lista] || []) if (p && p.en != null) p.en = ancla(p.en);
@@ -84,6 +85,9 @@ els.forEach((e, i) => {
   if (e.vuela?.en != null) e.vuela.en = ancla(e.vuela.en);
   for (const mk of e.marcas || []) { mk.en = ancla(mk.en); if (mk.quita != null) mk.quita = ancla(mk.quita); }
   if (e.parte != null) e.parte = ancla(e.parte);
+  for (const k of ['arranca', 'hablaDe', 'hablaA']) if (e[k] != null) e[k] = ancla(e[k]);
+  for (const P of e.pilas || []) if (P.de != null) P.de = ancla(P.de);
+  for (const c of [e, ...(e.estados || [])]) for (const m of c.cal?.marcas || []) m.en = ancla(m.en);
   for (const n of e.notis || []) { n.en = ancla(n.en); if (n.quita != null) n.quita = ancla(n.quita); }
   for (const c of e.estados || []) c.en = ancla(c.en);
   if (e.vibra) e.vibra = e.vibra.map(x => ancla(x));
@@ -109,7 +113,7 @@ els.forEach((e, i) => {
     e.dir = `file://${e.dir}`;
     const ant = els.slice(0, i).reverse().find(x => x.tipo === 'app' && !!x.caja === !!e.caja);
     if (i && !e.caja && !e.mudo) efectos.push([e.ini, ant && Math.abs(ant.fin - e.ini) < 0.05 ? 'corte' : 'paso']);
-  } else if (['texto', 'cifra', 'resalta'].includes(e.tipo) && !e.mudo) efectos.push([e.ini, 'pop']);
+  } else if (['texto', 'cifra', 'resalta', 'ficha', 'marco'].includes(e.tipo) && !e.mudo) efectos.push([e.ini, 'pop']);
   else if (e.tipo === 'sello') efectos.push([e.ini, 'golpe']);
   else if (e.tipo === 'fondo' && !e.mudo) efectos.push([e.ini, 'barrido']);
   else if (e.tipo === 'chat') for (const m of e.mensajes) efectos.push([m.en, m.de === 'yo' ? 'envio' : 'mensaje']);
@@ -124,6 +128,8 @@ els.forEach(e => {
   if (e.tipo === 'icono' && e.vuela) efectos.push([e.vuela.en, 'vuelo']);
   if (e.tipo === 'particulas') efectos.push([e.ini, e.sonido || 'brillo']);
   if (e.tipo === 'mesa') for (const P of e.pilas || []) { if (P.cae != null) efectos.push([P.cae + 0.42, 'caida']); for (const k of P.cambios || []) efectos.push([k.en, 'brillo']); }
+  if (e.tipo === 'onda') efectos.push([e.ini, 'golpe']);
+  if (e.tipo === 'hojaCal' && e.arranca != null) efectos.push([e.arranca, 'vuelo']);
   if (e.tipo === 'movil') { for (const n of e.notis || []) efectos.push([n.en, 'mensaje']); for (const v of e.vibra || []) efectos.push([v, 'zumbido']); }
   if (e.tipo === 'fondo' && e.trans && !e.mudo) efectos.push([e.ini, 'barrido']);
   if (e.tipo === 'mascota') for (const p of e.poses || []) if (['sorpresa', 'celebra'].includes(p.pose)) efectos.push([p.en, 'boing']);
@@ -156,7 +162,7 @@ T.frases.forEach((dicha, i) => {
 });
 
 fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, total, iniCierre, tema: TEMA, acento: g.acento, camara: g.camara || [], subsY: g.subsY || 360, estiloSubs: g.estiloSubs || 'contorno', cierre: g.cierre || {}, els, subs })};`);
-fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'editor4-pagina.html'), 'utf8').replaceAll('FUENTES', `file://${path.join(VIDEO, 'recursos/fuentes')}`).replaceAll('RECURSOS', `file://${path.join(VIDEO, 'recursos')}`));
+fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'editor4-pagina.html'), 'utf8').replace('/*PIEZAS*/', () => g.piezas === 'v3' ? fs.readFileSync(path.join(AQUI, 'editor4-piezas.js'), 'utf8') : '').replaceAll('FUENTES', `file://${path.join(VIDEO, 'recursos/fuentes')}`).replaceAll('RECURSOS', `file://${path.join(VIDEO, 'recursos')}`));
 
 // ── Dibujo fotograma a fotograma ──
 const require = createRequire(import.meta.url);
@@ -179,6 +185,41 @@ if (args.includes('--foto')) {
     await page.screenshot({ path: f });
     console.log('✓', path.relative(process.cwd(), f));
   }
+  await browser.close(); fs.rmSync(tmp, { recursive: true, force: true }); process.exit(0);
+}
+
+if (args.includes('--tiempo')) { for (let t = 1; t < iniCierre; t += 5) { const a = Date.now(); for (let k = 0; k < 4; k++) { await page.evaluate((x) => window.pinta(x), t + k / 30); await captura(path.join(tmp, 'x.jpg')); } console.log(t, ((Date.now() - a) / 4).toFixed(0), 'ms'); } await browser.close(); fs.rmSync(tmp, { recursive: true, force: true }); process.exit(0); }
+
+// --solapes: recorre el vídeo cada 0,2 s y avisa de texto que pisa texto u objetos, que se sale o que contrasta poco.
+if (args.includes('--solapes')) {
+  const avisos = new Map(), lum = (c) => { const f = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+  const apunta = (k, t) => { const v = avisos.get(k) || [t, t, 0]; v[1] = t; v[2]++; avisos.set(k, v); };
+  for (let t = 0.1, vez = 0; t < iniCierre; t += 0.25, vez++) {
+    await page.evaluate((x) => window.pinta(x), t);
+    const R = await page.evaluate(() => window.cajas()), T2 = R.filter(r => !r.cuerpo);
+    for (const a of T2) {
+      if (a.x < 24 || a.x + a.w > 1056 || a.y < 0 || a.y + a.h > 1560) apunta(`FUERA  «${a.txt}» (${a.tipo}) x ${Math.round(a.x)}-${Math.round(a.x + a.w)} y ${Math.round(a.y)}-${Math.round(a.y + a.h)}`.replace(/x .*/, ''), t);
+      for (const b of R) {
+        if (a === b || a.dueno === b.dueno || (!b.cuerpo && a.dueno > b.dueno)) continue;
+        const ix = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), iy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+        if (ix > 8 && iy > 8) apunta(`SOLAPE «${a.txt}» (${a.tipo}) con «${b.txt}» (${b.tipo})`, t);
+      }
+    }
+    if (vez % 3) continue;   // el contraste, cada 0,75 s
+    await page.evaluate(() => window.sinTexto(true));
+    const png = path.join(tmp, 'rev.jpg'); await captura(png); await page.evaluate(() => window.sinTexto(false));
+    const raw = sh('ffmpeg', ['-v', 'error', '-i', png, '-vf', 'scale=270:480', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']);
+    for (const a of T2) {
+      if (a.contorno) continue;
+      const x0 = Math.max(0, a.x / 4 | 0), x1 = Math.min(269, (a.x + a.w) / 4 | 0), y0 = Math.max(0, a.y / 4 | 0), y1 = Math.min(479, (a.y + a.h) / 4 | 0); const L = [];
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = (y * 270 + x) * 3; L.push(lum([raw[k], raw[k + 1], raw[k + 2]])); }
+      if (!L.length) continue; L.sort((p, q) => p - q);
+      const l = lum((a.color.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number)), med = L[L.length >> 1], c = (Math.max(l, med) + 0.05) / (Math.min(l, med) + 0.05);
+      if (c < 3.2) apunta(`CONTRASTE «${a.txt}» (${a.tipo})`, t);
+    }
+  }
+  for (const [k, [a, b, n]] of [...avisos].sort((p, q) => p[1][0] - q[1][0])) if (n > 1 || k.startsWith('SOLAPE')) console.log(`${a.toFixed(1)}-${b.toFixed(1)} s  ${k}`);
+  console.log(`== ${g.carpeta}: ${[...avisos.values()].length} avisos`);
   await browser.close(); fs.rmSync(tmp, { recursive: true, force: true }); process.exit(0);
 }
 
