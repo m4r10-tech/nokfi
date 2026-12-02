@@ -52,6 +52,7 @@ const DevKeys = lazy(() => import('./pages/dev/DevKeys'));
 const DevTemplates = lazy(() => import('./pages/dev/DevTemplates'));
 const DevWebhooks = lazy(() => import('./pages/dev/DevWebhooks'));
 const DevPlayground = lazy(() => import('./pages/dev/DevPlayground'));
+const DevAgents = lazy(() => import('./pages/dev/DevAgents'));
 const DevLogs = lazy(() => import('./pages/dev/DevLogs'));
 const DevClients = lazy(() => import('./pages/dev/DevClients'));
 const Ayuda = lazy(() => import('./pages/Ayuda'));
@@ -137,6 +138,7 @@ export default function App() {
               <Route path="dev/plantillas" element={<DevTemplates />} />
               <Route path="dev/webhooks" element={<DevWebhooks />} />
               <Route path="dev/playground" element={<DevPlayground />} />
+              <Route path="dev/agentes" element={<DevAgents />} />
               <Route path="dev/registro" element={<DevLogs />} />
               <Route path="dev/clientes" element={<DevClients />} />
             </Route>

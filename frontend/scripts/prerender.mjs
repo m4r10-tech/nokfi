@@ -101,7 +101,7 @@ function llmsTxt(plans) {
         `- ${t.noLock}`, `- [${t.pricing}](${url(byId('pricing'))})`, ''] : []),
       `## ${t.tools}`, '', ...tools, '',
       `## ${t.guides}`, '', ...guides, '',
-      `## ${t.more}`, '', `- [${t.api}](${url(byId('api-docs'))})`, ''
+      `## ${t.more}`, '', `- [${t.api}](${url(byId('api-docs'))})`, `- [OpenAPI](${SITE}/api/v1/openapi.json)`, `- [${l === 'es' ? 'Nokfi para agentes de IA' : 'Nokfi for AI agents'}](${SITE}/skills/nokfi.md)`, ''
     ].join('\n');
   };
   return `# Nokfi\n\n${block('es')}\n---\n\n# Nokfi (English)\n\n${block('en')}`;

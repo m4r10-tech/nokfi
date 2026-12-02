@@ -261,6 +261,13 @@ export const devApi = {
   resend: (id) => request(`/dev/deliveries/${encodeURIComponent(id)}/resend`, { method: 'POST', auth: true }),
   calls: (params) => request(`/dev/calls${qs(params)}`, { auth: true }),
   clients: () => request('/dev/clients', { auth: true }),
+  agents: () => request('/dev/agents', { auth: true }),
+  saveAgent: (id, body) => request(`/dev/agents/keys/${encodeURIComponent(id)}`, { method: 'PUT', auth: true, body }),
+  removeAgent: (id) => request(`/dev/agents/keys/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true }),
+  saveAgentRules: (body) => request('/dev/agents/rules', { method: 'PUT', auth: true, body }),
+  decideApproval: (id, approve) => request(`/dev/agents/approvals/${encodeURIComponent(id)}`, { method: 'POST', auth: true, body: { approve } }),
+  undoAgentEntry: (id) => request(`/dev/agents/entries/${encodeURIComponent(id)}/undo`, { method: 'POST', auth: true }),
+  forgetIban: (party_key) => request('/dev/agents/ibans', { method: 'DELETE', auth: true, body: { party_key } }),
   playground: (body) => request('/dev/playground', { method: 'POST', auth: true, body })
 };
 export const shareApi = {
