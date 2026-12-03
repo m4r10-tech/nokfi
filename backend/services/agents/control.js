@@ -51,6 +51,7 @@ function record({ license, apiKey, livemode, tool, area, amount = null, verdict,
 async function guarded({ license, apiKey, livemode, tool, area, amount = null, payload = {}, summary = {}, legacy = false }, run) {
   const profile = apiKey ? A.getProfile(apiKey.id) : null;
   if (!apiKey || (legacy && !profile)) return run();
+  Sec.secretId(); // sin secreto válido no habrá comprobante: se para ANTES de hacer nada
   const level = levelOf(profile, area);
   let verdict = decide({ level, amount, limits: [profile?.max_amount, A.getRules(license.id).max_amount] });
   if (area === 'other' && verdict === 'ask') verdict = 'allow'; // no mueve dinero: solo lo impide el nivel 1

@@ -11,7 +11,7 @@ Without MCP, send the same arguments as JSON to `POST https://nokfi.app/api/v1/a
 
 1. Start with `business_briefing` and `get_owner_rules`.
 2. Before paying, issuing, recording or claiming, call `check_action`. On `block`, stop and tell the user why.
-3. On `owner_approval_required`, ask the user to approve it in Nokfi (Developers > Agents). Then repeat exactly the same call. It works once, for that exact content, within 7 days of the request. With `mark_entry_paid`, always send `paid_at`. Never look for a way around it. On `owner_rejected` or `agent_read_only`, stop and tell the user.
+3. On `owner_approval_required`, ask the user to approve it in Nokfi (Developers > Agents). Then repeat exactly the same call. It works once, for that exact content, within 7 days of the request. Never look for a way around it. On `owner_rejected` or `agent_read_only`, stop and tell the user.
 4. Before advising on spending, use `spendable_now`. For bigger decisions, use `simulate` and explain its notes.
 5. Keep the data fresh with `set_cash_balance` and `import_bank_movements`, using only real figures. These two, `complete_task` and `undo_agent_entry` do not ask the owner first: make sure the user wants them.
 6. Never invent a figure. If Nokfi answers `needs_balance`, ask for it.

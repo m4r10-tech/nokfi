@@ -90,7 +90,8 @@ async function markPaid(ctx) {
   const paid_at = body.paid_at ?? d.ref;
   if (!realDate(paid_at) || paid_at > d.ref || paid_at < e.invoice_date) return C.bad('"paid_at" debe ser una fecha real entre la de la factura y hoy.');
   if (e.paid) return { status: 409, body: { error: 'already_paid' } };
-  return Ctl.guarded({ ...ctx, tool: 'mark_entry_paid', area: e.type === 'income' ? 'collections' : 'expenses', amount: e.total, payload: { id: e.id, paid_at },
+  return Ctl.guarded({ ...ctx, tool: 'mark_entry_paid', area: e.type === 'income' ? 'collections' : 'expenses', amount: e.total, payload: { id: e.id, paid_at: body.paid_at ?? null }, // sin fecha: la del día en que se ejecute
+   
     summary: { party: e.party_name || e.party_nif, invoice_number: e.invoice_number, total: e.total, paid_at } }, () => {
     if (livemode) {
       const r = F.updateEntry(license.id, e.id, { paid: true, paid_at });

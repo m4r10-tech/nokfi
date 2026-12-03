@@ -23,6 +23,7 @@ const S = require('../services/invoicing');
 const { runIdempotent, INVOICE_TTL_HOURS } = require('../middleware/idempotency');
 
 const Agents = require('../services/agents'); // S19
+const safe = require('../utils/safeRoute');
 const Legacy = require('../services/agents/legacy');
 const Extras = require('../services/agents/mcpExtras');
 
@@ -338,7 +339,7 @@ async function handleMessage(req, msg) {
   }
 }
 
-router.post('/', requireApiKey, async (req, res) => {
+router.post('/', requireApiKey, safe(async (req, res) => {
   const body = req.body;
   if (Array.isArray(body)) {
     // S15: cada mensaje de un lote cuenta en el límite por minuto de la clave
@@ -359,7 +360,7 @@ router.post('/', requireApiKey, async (req, res) => {
   const reply = await handleMessage(req, body);
   if (!reply) return res.status(202).end();
   res.json(reply);
-});
+}));
 
 router.get('/', (_req, res) => res.status(405).set('Allow', 'POST').json({ error: 'method_not_allowed', message: 'Usa POST (MCP Streamable HTTP, sin SSE).' }));
 router.delete('/', (_req, res) => res.status(405).set('Allow', 'POST').end());

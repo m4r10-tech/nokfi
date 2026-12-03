@@ -239,5 +239,41 @@ module.exports = async function session19Tests({ post, put, get, call, check, ch
     check('S19 pestaña: una acción desconocida enseña su nombre técnico', () => U.toolLabel('nueva', (k) => k) === 'nueva');
   }
 
+  /* Arreglos antes de publicar */
+  {
+    const keep = Sec.secretId, bl = account(), bk = createApiKey(bl, 'b');
+    let unhandled = 0; const onU = () => { unhandled++; };
+    process.on('unhandledRejection', onU);
+    const timed = (p) => Promise.race([p, new Promise(r => setTimeout(() => r({ status: 'colgado' }), 3000))]);
+    let rs;
+    const boom = Sec.sign; Sec.sign = () => { throw new Error('secreto roto'); };
+    A.saveProfile(bl, bk.id, { name: 'b', levels: L(2), max_amount: null });
+    try {
+      rs = [await timed(tool(bk.key, 'set_cash_balance', { balance: 5 })), await timed(tool(bk.key, 'check_action', pay)), await timed(rpc(bk.key, 'tools/call', { name: 'check_action', arguments: pay })), await timed(call('POST', '/api/v1/invoices', { body: inv, auth: bk.key, headers: { 'Idempotency-Key': 's19-boom' } }))];
+    } finally { Sec.sign = boom; }
+    await new Promise(r => setTimeout(r, 50));
+    process.off('unhandledRejection', onU);
+    check('S19: si la firma falla → 500 controlado, sin tumbar el servidor ni colgarse', () => (rs.every(r => r.status === 500) && unhandled === 0) || (console.log(rs.map(r => r.status), unhandled), false));
+    const bad = Sec.secretId; Sec.secretId = () => { throw new Error('secreto roto'); };
+    let r2s; A.saveProfile(bl, bk.id, { name: 'b', levels: L(3), max_amount: 100 });
+    try { r2s = await timed(tool(bk.key, 'add_ledger_entries', { entries: [exp] })); } finally { Sec.secretId = bad; }
+    check('S19: sin secreto válido no se escribe nada en el libro', () => r2s.status === 500 && F.allEntries(bl).length === 0);
+    check('S19: se han dejado las funciones como estaban', () => Sec.secretId === keep);
+  }
+  {
+    const ml = account(), mk = createApiKey(ml, 'm');
+    balance(ml, 1000);
+    const [mid] = add(ml, { invoice_number: 'M-1', invoice_date: ago(5) });
+    const w1 = await tool(mk.key, 'mark_entry_paid', { ledger_entry_id: mid });
+    A.decideApproval(ml, w1.data.approval_id, true);
+    const RealDate = Date; const shift = 86400000;
+    global.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(RealDate.now() + shift); } static now() { return RealDate.now() + shift; } };
+    let w2; try { w2 = await tool(mk.key, 'mark_entry_paid', { ledger_entry_id: mid }); } finally { global.Date = RealDate; }
+    check('S19 cobrado sin fecha: el permiso vale aunque se apruebe al día siguiente', () => w2.status === 200 || (console.log(w2), false));
+    A.saveRules(ml, { max_amount: null, min_cash: null, blocked_parties: ['B-83925677'], notes: [] });
+    await checkAsync('S19 normas: el NIF bloqueado se reconoce con guiones', chk(pay, mk.key), r => codes(r).includes('party_blocked'));
+    await checkAsync('S19 check: pagar 0 o un importe negativo → 400', Promise.all([chk({ ...pay, amount: -900 }, mk.key), chk({ ...pay, amount: 0 }, mk.key)]), rs => rs.every(r => r.status === 400));
+  }
+
   if (rate === undefined) delete process.env.API_RATE_PER_MINUTE; else process.env.API_RATE_PER_MINUTE = rate;
 };

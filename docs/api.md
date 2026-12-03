@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.4.0** y nodo **n8n 0.4.0**. e2e: **943**.
+> **v1**, servidor **MCP 1.4.0** y nodo **n8n 0.4.0**. e2e: **949**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -871,8 +871,8 @@ Cuando hace falta permiso:
 2. El agente repite **la misma llamada con la misma clave**. Si cambia un dato, es otro permiso.
 3. Vale **una vez** y hasta **7 días desde que se pidió** (hora UTC). Si la acción falla, no se gasta.
 
-En `mark_entry_paid` conviene enviar siempre `paid_at`: sin él se usa la fecha de hoy, y repetir la
-llamada otro día pide otro permiso. Rechazado → `403 owner_rejected` hasta que caduque. Con 50
+En `mark_entry_paid`, sin `paid_at` se usa la fecha del día en que se ejecuta (el permiso sigue
+valiendo aunque se apruebe otro día). En `check_action`, `pay` exige un importe mayor que 0. Rechazado → `403 owner_rejected` hasta que caduque. Con 50
 permisos pendientes en la cuenta → `429 too_many_pending_approvals` (sin `Retry-After`).
 
 #### Comprobantes

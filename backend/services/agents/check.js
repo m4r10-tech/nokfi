@@ -41,6 +41,7 @@ function checkAction({ license, apiKey, livemode, body = {} }) {
     invoice_number: str(body.invoice_number ?? entry?.invoice_number, 60), amount: body.amount ?? entry?.total
   };
   if (typeof a.amount !== 'number') return C.bad('Envía "amount" (total en euros).');
+  if (type === 'pay' && a.amount <= 0) return C.bad('Para pagar, "amount" debe ser mayor que 0.');
   if (!a.party_name && !a.party_nif) return C.bad('Envía "party_name" o "party_nif".');
   const key = C.keyOf(a);
 
@@ -48,7 +49,7 @@ function checkAction({ license, apiKey, livemode, body = {} }) {
   const add = (severity, code, message) => reasons.push({ severity, code, message });
   const history = d.entries.filter(e => e.type === wanted && C.keyOf(e) === key && e.id !== entry?.id);
 
-  if (d.rules.blocked_parties.some(b => [a.party_nif.toLowerCase(), a.party_name.toLowerCase()].includes(String(b).toLowerCase()))) add('block', 'party_blocked', 'El dueño ha bloqueado a esta empresa en sus normas.');
+  if (d.rules.blocked_parties.some(b => String(b).toLowerCase() === a.party_name.toLowerCase() || (a.party_nif && String(b).toUpperCase().replace(/[\s.-]/g, '') === a.party_nif))) add('block', 'party_blocked', 'El dueño ha bloqueado a esta empresa en sus normas.');
   if (a.party_nif) {
     const spanish = /^(ES)?[0-9A-Z]\d{7}[0-9A-Z]$/.test(a.party_nif);
     if (spanish && !validSpanishTaxId(a.party_nif)) add('block', 'tax_id_invalid', 'El NIF no es válido (no cuadra la letra o dígito de control).');
