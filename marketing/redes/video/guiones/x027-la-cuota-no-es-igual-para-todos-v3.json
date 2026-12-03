@@ -45,7 +45,7 @@
    "icono": "maletin",
    "ini": "1/misma+0.00",
    "x": 220,
-   "y": 830,
+   "y": 880,
    "tam": 230,
    "fin": "2",
    "color": "cielo"
@@ -55,7 +55,7 @@
    "icono": "maletin",
    "ini": "1/misma+0.12",
    "x": 540,
-   "y": 830,
+   "y": 880,
    "tam": 230,
    "fin": "2",
    "color": "cielo"
@@ -65,7 +65,7 @@
    "icono": "maletin",
    "ini": "1/misma+0.24",
    "x": 860,
-   "y": 830,
+   "y": 880,
    "tam": 230,
    "fin": "2",
    "color": "cielo"
@@ -278,20 +278,20 @@
    "fin": "6",
    "tono": "blanca",
    "anim": "der",
-   "x": 760,
-   "w": 520
+   "x": 810,
+   "w": 440
   },
   {
    "tipo": "ficha",
    "txt": "máxima",
    "ini": "5/maxima",
    "y": 1250,
-   "tam": 92,
+   "tam": 84,
    "fin": "6",
    "tono": "marino",
    "anim": "der",
-   "x": 760,
-   "w": 520
+   "x": 850,
+   "w": 420
   },
   {
    "tipo": "fondo",
