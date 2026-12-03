@@ -149,6 +149,7 @@ Aprobado por Mario el 2026-12-02. Vídeo de referencia: `salida/PILOTOS/x031-te-
 
 | # | Candidato | Referencias (youtube.com/shorts/…) | Dificultad |
 |---|---|---|---|
+| A1 | «Automatización futurista» (idea de Mario, sin voz) | ninguna todavía: falta buscarla | muy alta |
 | J1 | «Encuéntrala entre 1.000» | `1p0vl1iUS_I` (1,45 M, español), `p-sIRVFrKAo` (1,31 M, español) | baja-media |
 | J2 | «¿Llega o no llega?» | `xDZodOvOlqM` (3,66 M), `P8JeOWi89kY` (1,36 M), `d7QBr7JgD88` (1,96 M); canales de 2-4 k suscriptores | media |
 | J3 | «Lo probamos todo» | `kBye-EaFyXY` (253,7 M), `dMDbSWRWRgw` (129,2 M), `tc0XUUTagzc` (82,2 M) | media-alta |
@@ -182,3 +183,27 @@ Aprobado por Mario el 2026-12-02. Vídeo de referencia: `salida/PILOTOS/x031-te-
   ventilador y recibe nota sobre 10; la buena, al final. El original es 3D vistoso: en 2D puede perder mucho.
 - **Descartado o en reserva**: «elige A o B» (`UTI0PrB6u2U`, 2,1 M) solo sin porcentajes inventados; tier list, barra de
   vida y píxel fiscal, sin pruebas sólidas.
+
+## A1 · Automatización futurista (idea de Mario, 2026-12-03)
+
+Propuesta de Mario («me parece muy bueno»); aún **sin piloto y sin vídeos de referencia**.
+
+**Lo que pide Mario**
+- **Sin voz ni locución:** solo música y efectos de sonido. Es una excepción a la regla de poner siempre voz, solo para este modelo.
+- **Textos claros y breves** en pantalla.
+- **Tema:** automatizaciones, agentes e IA.
+- **Aspecto muy futurista.**
+- **Música electrónica viral en TikTok.**
+- **Grabaciones de la app** que van apareciendo, con las ventanas en movimiento y los apartados que se resaltan. La app tiene aquí más presencia que en M1-M5.
+- **Edición muy compleja:** solo vale si queda muy bueno. Mejor tardar más que entregar algo sencillo.
+
+**Propuesta para el piloto (sin aprobar)**
+- Cortes y movimientos al ritmo de la música. Al no haber voz, los tiempos salen del ritmo y no de las frases.
+- Ventanas con profundidad: giran, se apilan, se acercan y se separan; el apartado importante sale de la ventana y se amplía.
+- Luz, reflejos y líneas que conectan ventanas, en los colores de Nokfi (azul, blanco, gris y negro).
+- Se mantienen las reglas comunes: nada superpuesto, textos arriba y con contraste, sin caras, manos ni imágenes generadas.
+- Mostrar solo funciones que existen de verdad (nodo n8n, MCP, API, chat con IA, lectura de facturas).
+
+**Por decidir**
+- **Música:** no incrustar canciones comerciales sin licencia. Opciones gratis: una pista electrónica con licencia libre dentro del vídeo, o dejarlo sin música y añadir el sonido al subirlo. Si la cuenta es de empresa, solo sirve la biblioteca comercial de TikTok ([`../metodo/08-PUBLICACION.md`](../metodo/08-PUBLICACION.md)).
+- Vídeos reales en los que fijarse y qué automatización contar en el piloto.
