@@ -152,7 +152,6 @@ Aprobado por Mario el 2026-12-02. Vídeo de referencia: `salida/PILOTOS/x031-te-
 | J1 | «Encuéntrala entre 1.000» | `1p0vl1iUS_I` (1,45 M, español), `p-sIRVFrKAo` (1,31 M, español) | baja-media |
 | J2 | «¿Llega o no llega?» | `xDZodOvOlqM` (3,66 M), `P8JeOWi89kY` (1,36 M), `d7QBr7JgD88` (1,96 M); canales de 2-4 k suscriptores | media |
 | J3 | «Lo probamos todo» | `kBye-EaFyXY` (253,7 M), `dMDbSWRWRgw` (129,2 M), `tc0XUUTagzc` (82,2 M) | media-alta |
-
 | P1 | «El caso por pistas» | `Lfcu0jmH6Nk` (6,94 M, 2026), `wjZrbkXmLpI` (1,55 M, 2026), `WBEDiqO6Xmk` (0,71 M, 2026); contenido infantil | media |
 | P2 | «El chat con giro» | `vH8gkWOpvvA` (2,31 M, 2024), `w6pXwZ3mjUY` (1,34 M, 2024) | baja-media |
 | P3 | «Causa arriba, consecuencia abajo» | `MVbBEtKNzGA` (12,5 M, 2026), `au6ixEF7ztw` (65,2 M, 2026, español), `8Dzp5oAb5WI` (100,1 M, 2026) | media-baja |
