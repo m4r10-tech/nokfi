@@ -12,11 +12,11 @@
 
 | # | Modelo | Estado | Vídeo de referencia | Montador |
 |---|---|---|---|---|
-| M1 | Explicador animado con mascota | ✅ aprobado el 2026-12-02 («el vídeo me encanta»); muñeco y logo del pecho retocados el mismo día | `salida/PILOTOS/x026-facturas-mil-cuanto-es-tuyo-v2/` | `video/herramientas/editor4.mjs` · guion `video/guiones/x026-facturas-mil-cuanto-es-tuyo-v2.json` |
-| M2 | Historia dibujada a mano | ✅ aprobado el 2026-12-02 («me gusta igual, otro muy bueno») | `salida/PILOTOS/x031-te-la-pago-esta-semana-v2/` | `editor4.mjs` · guion `video/guiones/x031-te-la-pago-esta-semana-v2.json` |
-| M3 | Noticia con datos | ✅ aprobado el 2026-12-02, **con arreglos** (ver reglas comunes) | `salida/PILOTOS/x024-el-iva-una-vez-al-año-v2/` | `editor4.mjs` · guion `x024-…-v2.json` |
-| M4 | La pantalla del móvil | ✅ aprobado el 2026-12-02, **con arreglos** | `salida/PILOTOS/x028-uno-de-febrero-v2/` | `editor4.mjs` · guion `x028-…-v2.json` |
-| M5 | Dinero visualizado | ✅ aprobado el 2026-12-02, **con arreglos** | `salida/PILOTOS/x023-casi-4700-si-acabara-hoy-v2/` | `editor4.mjs` · guion `x023-…-v2.json` |
+| M1 | Explicador animado con mascota | ✅ v3 aprobado el 2026-12-03 | `salida/PILOTOS/x026-facturas-mil-cuanto-es-tuyo-v3/` | `editor4.mjs` · guion `video/guiones/x026-facturas-mil-cuanto-es-tuyo-v3.json` |
+| M2 | Historia dibujada a mano | ✅ v3 aprobado el 2026-12-03 | `salida/PILOTOS/x031-te-la-pago-esta-semana-v3/` | `editor4.mjs` · guion `video/guiones/x031-te-la-pago-esta-semana-v3.json` |
+| M3 | Noticia con datos | ✅ v3 aprobado el 2026-12-03 (es **el que menos gusta** de los cinco: usarlo menos) | `salida/PILOTOS/x024-el-iva-una-vez-al-año-v3/` | `editor4.mjs` · guion `video/guiones/x024-el-iva-una-vez-al-año-v3.json` |
+| M4 | La pantalla del móvil | ✅ v3 aprobado el 2026-12-03 | `salida/PILOTOS/x028-uno-de-febrero-v3/` | `editor4.mjs` · guion `video/guiones/x028-uno-de-febrero-v3.json` |
+| M5 | Dinero visualizado | ✅ v3 aprobado el 2026-12-03 | `salida/PILOTOS/x023-casi-4700-si-acabara-hoy-v3/` | `editor4.mjs` · guion `video/guiones/x023-casi-4700-si-acabara-hoy-v3.json` |
 
 ## Reglas comunes a todos los modelos (Mario, 2026-12-02)
 
@@ -29,7 +29,8 @@
 6. **Subtítulos** con contraste, en la mitad superior.
 
 > Desde los v3 (2026-12-02) los cinco modelos usan `editor4-piezas.js` (`"piezas": "v3"`) y los guiones salen de `herramientas/generar-v3.py`.
-> **Vídeos de referencia al día: las carpetas `-v3`.**
+> **Los v3 están aprobados** (Mario, 2026-12-03: «todos están increíbles… los has perfeccionado»). Donde una ficha de abajo describa
+> colores, subtítulos amarillos o billetes verdes de los v2, **manda el v3** y las reglas comunes.
 >
 > Procedencia, para no engañarnos: M1 y M3 salen de Shorts verticales (los de M3 duran 92 y 164 s); M2, del primer
 > minuto de un vídeo horizontal de 10 minutos; M5, de dos vídeos horizontales de 463 k y 302 k; M4 no tiene referencia
@@ -75,9 +76,6 @@ Mario.
 - Iconos que caen con rebote, vuelan en arco de un sitio a otro (la moneda que se va a Hacienda) y flotan.
 - Monedas y confeti que saltan en las cifras buenas.
 - Un efecto por entrada (caída, vuelo, brillo, golpe, «boing» de la mascota), música a 11 %, voz a −15 LUFS.
-
-### Pendiente de retocar (Mario, 2026-12-02)
-- El muñeco en sí y el logo de Nokfi de su pecho.
 
 ## M2 · Historia dibujada a mano
 
@@ -140,3 +138,28 @@ Aprobado por Mario el 2026-12-02. Vídeo de referencia: `salida/PILOTOS/x031-te-
 - **La app**: una vez, en tarjeta con marco, con facturas que vuelan dentro («lo calcula con las facturas apuntadas»).
 - Montador: `editor4.mjs` (tipo `mesa` con `pilas`: `cambios`, `mueve`, `cae`, `etiquetas`, `fantasma`); guion
   `video/guiones/x023-casi-4700-si-acabara-hoy-v2.json`.
+
+---
+
+# Candidatos (aún no aprobados)
+
+> Formatos investigados por subagentes (Mario, 2026-12-03). **No son ganadores** hasta que Mario ve un piloto montado y lo
+> aprueba. Se miraron en hojas de imágenes pequeñas de YouTube (≈1 por segundo), **sin sonido**; lo marcado «supuesto»
+> no está comprobado. Ninguna referencia trata de facturación. Visitas consultadas el 2026-12-03.
+
+| # | Candidato | Referencias (youtube.com/shorts/…) | Dificultad |
+|---|---|---|---|
+| J1 | «Encuéntrala entre 1.000» | `1p0vl1iUS_I` (1,45 M, español), `p-sIRVFrKAo` (1,31 M, español) | baja-media |
+| J2 | «¿Llega o no llega?» | `xDZodOvOlqM` (3,66 M), `P8JeOWi89kY` (1,36 M), `d7QBr7JgD88` (1,96 M); canales de 2-4 k suscriptores | media |
+| J3 | «Lo probamos todo» | `kBye-EaFyXY` (253,7 M), `dMDbSWRWRgw` (129,2 M), `tc0XUUTagzc` (82,2 M) | media-alta |
+
+- **J1**: multitud de facturas en pantalla y «1.000 facturas · 1 sin cobrar» → zoom y contador de segundos → falsa pista
+  (5-8 s) → pista (≈9-14 s) → todo se oscurece y un foco la señala (≈15 s) → «¿en qué segundo la viste?». Retiene por el
+  reto personal (supuesto). Cuidado: la buena debe verse en un móvil y el revisor de solapes hay que adaptarlo.
+- **J2**: bola que recorre una espiral hasta la meta («20 de abril»), con intentos: aparta 0 € y cae, 210 € y cae a un
+  paso, 410 € y llega. Final que empalma con el principio. El sonido es probablemente clave y no se oyó. Antes de
+  grabar: comprobar las cifras y poner los supuestos en pantalla. Nada de personajes ni canciones de marca.
+- **J3**: cada 3 s una solución distinta (caja, clip, libreta, hoja de cálculo, Nokfi) sujeta un montón de papeles ante un
+  ventilador y recibe nota sobre 10; la buena, al final. El original es 3D vistoso: en 2D puede perder mucho.
+- **Descartado o en reserva**: «elige A o B» (`UTI0PrB6u2U`, 2,1 M) solo sin porcentajes inventados; tier list, barra de
+  vida y píxel fiscal, sin pruebas sólidas.
