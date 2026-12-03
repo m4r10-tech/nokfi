@@ -1,0 +1,299 @@
+{
+ "id": "x025-cuidado-facturas-sin-cobrar",
+ "carpeta": "x025-cuidado-facturas-sin-cobrar-v3",
+ "titulo": "Cuidado si cierras el trimestre con facturas sin cobrar",
+ "texto": "El IVA de una factura emitida se declara en su trimestre aunque el cliente no te haya pagado (salvo en el régimen especial del criterio de caja). Nokfi te enseña lo pendiente y lo vencido, y puede mandar el recordatorio por ti. Pruébalo gratis 14 días en nokfi.app\n\nEnvíaselo a quien cobra a 90 días 📤\n\n#autonomos #iva #facturas #cobros #morosidad\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "oscuro",
+ "biblio": "lote06",
+ "musica": "2-bit-shift.mp3",
+ "acento": "#2F7FE0",
+ "subtitulos": {
+  "4": "Este taller tiene casi 5.000 € pendientes de cobro.",
+  "8": "Envíaselo a quien cobra a 90 días."
+ },
+ "cierre": {
+  "linea": "Quién te debe,\n**antes de que venza**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "fondo",
+   "ini": 0,
+   "color": "negro",
+   "trans": null,
+   "queda": true,
+   "entra": "nada",
+   "patron": "luces"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "2",
+   "color": "marino",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rejilla"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "4",
+   "color": "azul",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "6",
+   "color": "marino",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "luces"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "7",
+   "color": "negro",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rejilla"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "8",
+   "color": "azul",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "onda",
+   "ini": "2/iva",
+   "x": 540,
+   "y": 1000
+  },
+  {
+   "tipo": "onda",
+   "ini": "5/vencida",
+   "x": 540,
+   "y": 1000
+  },
+  {
+   "tipo": "movil",
+   "ini": 0,
+   "x": 130,
+   "y": 440,
+   "w": 820,
+   "h": 1640,
+   "fin": "8",
+   "fecha": "jueves, 31 de diciembre",
+   "yCal": 330,
+   "yNotis": 830,
+   "vibra": [
+    0.3,
+    "1/facturas",
+    "2/iva",
+    "3/criterio",
+    "5/vencida",
+    "6/cuenta"
+   ],
+   "cal": {
+    "mes": "Diciembre 2026",
+    "primero": 1,
+    "dias": 31,
+    "alto": 480,
+    "marcas": [
+     {
+      "dia": 31,
+      "en": 0.35
+     }
+    ]
+   },
+   "estados": [
+    {
+     "en": "4",
+     "fecha": "viernes, 4 de diciembre",
+     "app": true
+    },
+    {
+     "en": "6",
+     "fecha": "jueves, 31 de diciembre",
+     "cal": {
+      "mes": "Diciembre 2026",
+      "primero": 1,
+      "dias": 31,
+      "alto": 480,
+      "marcas": [
+       {
+        "dia": 31,
+        "en": "6"
+       }
+      ]
+     }
+    }
+   ],
+   "notis": [
+    {
+     "en": "1/cierras",
+     "titulo": "Cierre del trimestre",
+     "txt": "Quedan facturas **sin cobrar**",
+     "quita": "2",
+     "app": "Calendario"
+    },
+    {
+     "en": "2/iva",
+     "titulo": "El IVA: se declara",
+     "txt": "Aunque **no te hayan pagado**",
+     "quita": "3/criterio",
+     "app": "Calendario"
+    },
+    {
+     "en": "3/criterio",
+     "titulo": "La excepción",
+     "txt": "El **criterio de caja**",
+     "quita": "4",
+     "app": "Calendario"
+    },
+    {
+     "en": "6/iva",
+     "titulo": "Factura sin cobrar",
+     "txt": "Su IVA **ya cuenta**",
+     "quita": "7",
+     "app": "Calendario"
+    },
+    {
+     "en": "7/avisa",
+     "app": "Correo",
+     "titulo": "Nokfi te avisa",
+     "txt": "Grúas Ramírez: **vencida**",
+     "quita": "7/recordatorio"
+    },
+    {
+     "en": "7/recordatorio",
+     "app": "Correo",
+     "titulo": "Recordatorio",
+     "txt": "Para el cliente, **por ti**"
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "clip": "cobros",
+   "ini": "4",
+   "desde": "lista",
+   "foco": [
+    0.45,
+    0.66
+   ],
+   "zoom": 1.15,
+   "id": "cob",
+   "caja": {
+    "x": 164,
+    "y": 648,
+    "w": 752,
+    "h": 692,
+    "r": 0
+   },
+   "fin": "6"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "**4.948,90 €** por cobrar",
+   "ini": "4/5",
+   "y": 1400,
+   "tam": 60,
+   "fin": "5",
+   "tono": "blanca",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "marco",
+   "sobre": "cob",
+   "rect": [
+    85,
+    1173,
+    330,
+    60
+   ],
+   "ini": "5/gruas",
+   "fin": "6"
+  },
+  {
+   "tipo": "marco",
+   "sobre": "cob",
+   "rect": [
+    104,
+    1318,
+    348,
+    48
+   ],
+   "ini": "5/vencida",
+   "fin": "5/gruas"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "**1.161,60 €** vencidos",
+   "ini": "5/vencida",
+   "y": 1400,
+   "tam": 72,
+   "fin": "6",
+   "tono": "blanca",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "¿Cobra a **90 días**?",
+   "ini": "8",
+   "y": 490,
+   "tam": 92,
+   "fin": "8$+0.4",
+   "tono": "blanca",
+   "anim": "golpe",
+   "w": 980
+  },
+  {
+   "tipo": "icono",
+   "icono": "avion",
+   "ini": "8",
+   "x": 540,
+   "y": 900,
+   "tam": 400,
+   "fin": "8$+0.4",
+   "vuela": {
+    "en": "8/90",
+    "hasta": [
+     1320,
+     700
+    ],
+    "escala": 0.6,
+    "dur": 1.0,
+    "arco": 0
+   }
+  }
+ ],
+ "piezas": "v3",
+ "camara": [
+  {
+   "en": "2/iva",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "4/5",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "5/vencida",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "6/cuenta",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  }
+ ],
+ "modelo": "M4",
+ "subsY": 290,
+ "volMusica": 0.1
+}

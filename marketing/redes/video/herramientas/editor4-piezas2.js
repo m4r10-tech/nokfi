@@ -4,7 +4,7 @@ const est = (e, t) => `opacity:${clamp((t - e.ini) / .12) * (1 - (e.queda ? 0 : 
 // Factura en papel (viewBox 400×520). o: { num, cli, fecha, lineas: [[texto, importe]], total, gris, malFecha, malDatos }
 const papel = (o) => {
   const tx = (x, y, s, t, a = 'start', c = '#0B1A33', w = 800) => `<text x="${x}" y="${y}" text-anchor="${a}" font-family="J" font-weight="${w}" font-size="${s}" fill="${c}">${t}</text>`;
-  let h = `<path d="M14 8 H330 L388 66 V512 H14 Z" fill="#F9FBFE" stroke="#0B1A33" stroke-width="5" stroke-linejoin="round"/><path d="M330 8 V66 H388 Z" fill="#C9D9EC" stroke="#0B1A33" stroke-width="5" stroke-linejoin="round"/><rect x="38" y="34" width="250" height="52" rx="10" fill="#1456A2"/>${tx(54, 72, 34, 'FACTURA', 'start', '#fff')}`;
+  let h = `<path d="M14 8 H330 L388 66 V512 H14 Z" fill="#F9FBFE" stroke="#0B1A33" stroke-width="5" stroke-linejoin="round"/><path d="M330 8 V66 H388 Z" fill="#C9D9EC" stroke="#0B1A33" stroke-width="5" stroke-linejoin="round"/><rect x="38" y="34" width="250" height="52" rx="10" fill="#1456A2"/>${tx(54, 72, 34, o.rotulo || 'FACTURA', 'start', '#fff')}`;
   if (o.num) h += tx(38, 130, o.tamNum || 34, o.num);
   if (o.cli) h += tx(38, 174, o.tamCli || 32, o.cli, 'start', '#33455F', 700);
   if (o.fecha != null) h += o.malFecha ? `<rect x="36" y="198" width="328" height="52" rx="10" fill="none" stroke="#8A98AB" stroke-width="4" stroke-dasharray="12 9"/>${tx(200, 235, 30, 'sin fecha', 'middle', '#6C7B90')}` : `<rect x="36" y="198" width="328" height="52" rx="10" fill="#DCEBFD"/>${tx(200, 235, 30, o.fecha, 'middle', '#1456A2')}`;

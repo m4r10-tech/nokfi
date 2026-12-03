@@ -206,6 +206,7 @@ Música: las tres pistas de [`musica-licencias.md`](musica-licencias.md).
   2026-12-02: es el modelo de referencia ([`MODELOS.md`](MODELOS.md)).
 - **Lote 7** (x033-x037, candidatos P1, J1, D1, D3 y P2 de [`MODELOS.md`](MODELOS.md)): voz recibida el 3 de diciembre (primera toma; x036, segunda); montados con
   `editor4.mjs` y `editor4-piezas2.js` desde `generar-lote07.py`. Pendientes del visto bueno de Mario.
+- **Lote 6, resto en v3** (x025 con M4, x027 con M1, x029 y x030 con M5, x032 con M2; sin voz nueva): guiones generados con `video/herramientas/generar-v3b.py`. Antes de publicar x030, comprobar si el RDL 43/2026 se ha convalidado.
 - Estado por vídeo: `REGISTRO-VARIANTES.md`.
 
 Sustituir una frase: `…/partir_audio.py --retoque <id> <nº de frase> <audio> ["texto nuevo"]`.

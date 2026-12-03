@@ -1,0 +1,578 @@
+{
+ "id": "x029-el-mismo-trimestre-dos-formas",
+ "carpeta": "x029-el-mismo-trimestre-dos-formas-v3",
+ "titulo": "El mismo trimestre, calculado de dos formas",
+ "texto": "Hoja de cálculo contra Nokfi con los mismos 18 apuntes del cuarto trimestre: IVA (303) y pago a cuenta del 130. Mismo resultado: 4.669,16 €. En Nokfi se actualiza cada vez que apuntas una factura. Pruébalo gratis 14 días en nokfi.app\n\nEnvíaselo a quien cierra el trimestre con una hoja de cálculo 📤\n\n#autonomos #excel #impuestos #iva #modelo130\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "claro",
+ "biblio": "lote06",
+ "musica": "2-bit-shift.mp3",
+ "acento": "#2F7FE0",
+ "subtitulos": {
+  "2": "A la izquierda, la hoja de cálculo: 18 facturas.",
+  "4": "Luego, ingresos menos gastos, y el 20 % de lo que queda.",
+  "6": "El mismo resultado: casi 4.700 €."
+ },
+ "cierre": {
+  "linea": "Tu trimestre,\n**sin fórmulas**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "fondo",
+   "ini": 0,
+   "color": "gris",
+   "trans": null,
+   "queda": true,
+   "entra": "nada",
+   "patron": "luces"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Mismo trimestre,<br>**dos formas**",
+   "ini": 0.1,
+   "y": 450,
+   "tam": 92,
+   "fin": "2",
+   "tono": "marino",
+   "anim": "golpe",
+   "w": 980
+  },
+  {
+   "tipo": "mesa",
+   "id": "m1",
+   "ini": 0,
+   "fin": "2",
+   "entra": "nada",
+   "cx": 540,
+   "cy": 1150,
+   "zoom": 1,
+   "pilas": [
+    {
+     "x": -182,
+     "y": 182,
+     "n": 0,
+     "cambios": [
+      {
+       "en": 0,
+       "n": 30,
+       "dura": 1.2
+      }
+     ],
+     "semilla": 1
+    },
+    {
+     "x": 104,
+     "y": -104,
+     "n": 0,
+     "cambios": [
+      {
+       "en": "1/dos",
+       "n": 30,
+       "dura": 0.7
+      }
+     ],
+     "semilla": 2
+    }
+   ]
+  },
+  {
+   "tipo": "fondo",
+   "ini": "2",
+   "color": "hielo",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rejilla"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Hoja de cálculo",
+   "ini": "2",
+   "y": 450,
+   "tam": 76,
+   "fin": "3",
+   "tono": "marino",
+   "anim": "izq"
+  },
+  {
+   "tipo": "papel",
+   "ini": "2",
+   "fin": "3",
+   "x": 540,
+   "y": 640,
+   "w": 560,
+   "datos": {
+    "num": "18 facturas",
+    "cli": "apuntadas a mano",
+    "rotulo": "MI HOJA",
+    "lineas": [
+     [
+      "Transportes",
+      "451,50"
+     ],
+     [
+      "Ruedas",
+      "−231,00"
+     ],
+     [
+      "Particulares",
+      "831,60"
+     ]
+    ],
+    "yLin": 230,
+    "total": "???",
+    "yTot": 372
+   },
+   "pasos": []
+  },
+  {
+   "tipo": "icono",
+   "icono": "factura",
+   "ini": "2/18+0.00",
+   "x": 170,
+   "y": 780,
+   "tam": 190,
+   "fin": "3",
+   "color": "azul"
+  },
+  {
+   "tipo": "icono",
+   "icono": "factura",
+   "ini": "2/18+0.13",
+   "x": 910,
+   "y": 780,
+   "tam": 190,
+   "fin": "3",
+   "color": "azul"
+  },
+  {
+   "tipo": "icono",
+   "icono": "factura",
+   "ini": "2/18+0.26",
+   "x": 170,
+   "y": 1010,
+   "tam": 190,
+   "fin": "3",
+   "color": "azul"
+  },
+  {
+   "tipo": "icono",
+   "icono": "factura",
+   "ini": "2/18+0.39",
+   "x": 910,
+   "y": 1010,
+   "tam": 190,
+   "fin": "3",
+   "color": "azul"
+  },
+  {
+   "tipo": "icono",
+   "icono": "factura",
+   "ini": "2/18+0.52",
+   "x": 170,
+   "y": 1240,
+   "tam": 190,
+   "fin": "3",
+   "color": "azul"
+  },
+  {
+   "tipo": "icono",
+   "icono": "factura",
+   "ini": "2/18+0.65",
+   "x": 910,
+   "y": 1240,
+   "tam": 190,
+   "fin": "3",
+   "color": "azul"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "3",
+   "color": "gris",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "luces"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "1 · El **IVA**",
+   "ini": "3",
+   "y": 450,
+   "tam": 84,
+   "fin": "4",
+   "tono": "marino",
+   "anim": "sube"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "+ cobrado",
+   "ini": "3/cobraste",
+   "y": 1340,
+   "tam": 68,
+   "fin": "4",
+   "x": 292,
+   "tono": "marino",
+   "anim": "sube"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "− pagado",
+   "ini": "3/pagaste",
+   "y": 1340,
+   "tam": 68,
+   "fin": "4",
+   "x": 788,
+   "tono": "azul",
+   "anim": "sube"
+  },
+  {
+   "tipo": "mesa",
+   "id": "m2",
+   "ini": "3",
+   "fin": "4",
+   "cx": 540,
+   "cy": 1040,
+   "zoom": 1,
+   "pilas": [
+    {
+     "x": -182,
+     "y": 182,
+     "n": 0,
+     "cambios": [
+      {
+       "en": "3",
+       "n": 36,
+       "dura": 1.0
+      },
+      {
+       "en": "3/pagaste",
+       "n": 24,
+       "dura": 0.7
+      }
+     ],
+     "semilla": 3
+    },
+    {
+     "x": 104,
+     "y": -104,
+     "n": 0,
+     "cambios": [
+      {
+       "en": "3/restas",
+       "n": 12,
+       "dura": 0.7
+      }
+     ],
+     "semilla": 4
+    }
+   ]
+  },
+  {
+   "tipo": "fondo",
+   "ini": "4",
+   "color": "marino",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "luces"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "2 · La **renta**",
+   "ini": "4",
+   "y": 450,
+   "tam": 84,
+   "fin": "5",
+   "tono": "blanca",
+   "anim": "sube"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Ingresos − gastos",
+   "ini": "4/ingresos",
+   "y": 600,
+   "tam": 64,
+   "fin": "5",
+   "tono": "azul",
+   "anim": "izq"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "y el **20 %**",
+   "ini": "4/20",
+   "y": 1390,
+   "tam": 76,
+   "fin": "5",
+   "x": 788,
+   "tono": "blanca",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "mesa",
+   "id": "m3",
+   "ini": "4",
+   "fin": "5",
+   "cx": 540,
+   "cy": 1090,
+   "zoom": 1,
+   "pilas": [
+    {
+     "x": -182,
+     "y": 182,
+     "n": 0,
+     "cambios": [
+      {
+       "en": "4",
+       "n": 26,
+       "dura": 0.8
+      },
+      {
+       "en": "4/gastos",
+       "n": 17,
+       "dura": 0.6
+      }
+     ],
+     "semilla": 5
+    },
+    {
+     "x": 104,
+     "y": -104,
+     "n": 0,
+     "cambios": [
+      {
+       "en": "4/20",
+       "n": 3.4,
+       "dura": 0.6
+      }
+     ],
+     "semilla": 6
+    }
+   ]
+  },
+  {
+   "tipo": "fondo",
+   "ini": "5",
+   "color": "azul",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Nokfi: **abrir y mirar**",
+   "ini": "5",
+   "y": 470,
+   "tam": 72,
+   "fin": "6",
+   "tono": "blanca",
+   "anim": "der",
+   "w": 980
+  },
+  {
+   "tipo": "app",
+   "clip": "imp",
+   "ini": "5",
+   "desde": "a",
+   "foco": [
+    0.5,
+    0.62
+   ],
+   "zoom": 1,
+   "id": "n1",
+   "caja": {
+    "x": 150,
+    "y": 640,
+    "w": 780,
+    "h": 840,
+    "r": 26,
+    "marco": "#FFFFFF",
+    "giro": 0
+   },
+   "fin": "6"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "6",
+   "color": "gris",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "luces"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "",
+   "ini": "6/casi",
+   "y": 450,
+   "tam": 120,
+   "fin": "7",
+   "tono": "marino",
+   "sobre": "El mismo resultado",
+   "cuenta": [
+    0,
+    4669.16
+   ],
+   "dec": 2,
+   "dura": 1.0,
+   "anim": "golpe"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Hoja",
+   "ini": "6",
+   "y": 1340,
+   "tam": 72,
+   "fin": "7",
+   "x": 292,
+   "tono": "marino"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Nokfi",
+   "ini": "6",
+   "y": 1340,
+   "tam": 72,
+   "fin": "7",
+   "x": 788,
+   "tono": "azul"
+  },
+  {
+   "tipo": "mesa",
+   "id": "m4",
+   "ini": "6",
+   "fin": "7",
+   "cx": 540,
+   "cy": 1080,
+   "zoom": 1,
+   "pilas": [
+    {
+     "x": -182,
+     "y": 182,
+     "n": 0,
+     "cambios": [
+      {
+       "en": "6",
+       "n": 30,
+       "dura": 1.0
+      }
+     ],
+     "semilla": 1
+    },
+    {
+     "x": 104,
+     "y": -104,
+     "n": 0,
+     "cambios": [
+      {
+       "en": "6",
+       "n": 30,
+       "dura": 1.0
+      }
+     ],
+     "semilla": 2
+    }
+   ]
+  },
+  {
+   "tipo": "fondo",
+   "ini": "7",
+   "color": "azul",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Se actualiza **solo**",
+   "ini": "7",
+   "y": 470,
+   "tam": 80,
+   "fin": "8",
+   "tono": "blanca",
+   "anim": "sube"
+  },
+  {
+   "tipo": "app",
+   "clip": "libro",
+   "ini": "7",
+   "desde": "a",
+   "foco": [
+    0.5,
+    0.45
+   ],
+   "zoom": 1,
+   "id": "n2",
+   "caja": {
+    "x": 150,
+    "y": 640,
+    "w": 780,
+    "h": 840,
+    "r": 26,
+    "marco": "#FFFFFF",
+    "giro": 0
+   },
+   "fin": "8"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "8",
+   "color": "marino",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "luces"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "¿Conoces a alguien<br>**con su hoja**?",
+   "ini": "8",
+   "y": 470,
+   "tam": 84,
+   "fin": "8$+0.4",
+   "tono": "blanca",
+   "anim": "golpe",
+   "w": 980
+  },
+  {
+   "tipo": "icono",
+   "icono": "avion",
+   "ini": "8",
+   "x": 540,
+   "y": 1000,
+   "tam": 380,
+   "fin": "8$+0.4",
+   "vuela": {
+    "en": "8/hoja",
+    "hasta": [
+     1320,
+     800
+    ],
+    "escala": 0.6,
+    "dur": 1.0,
+    "arco": 0
+   }
+  }
+ ],
+ "subsY": 290,
+ "piezas": "v3",
+ "camara": [
+  {
+   "en": "1/dos",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "3/pagaste",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "4/20",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "6/4",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  }
+ ],
+ "modelo": "M5",
+ "volMusica": 0.1
+}

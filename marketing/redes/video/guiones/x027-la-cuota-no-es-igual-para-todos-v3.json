@@ -1,0 +1,654 @@
+{
+ "id": "x027-la-cuota-no-es-igual-para-todos",
+ "carpeta": "x027-la-cuota-no-es-igual-para-todos-v3",
+ "titulo": "«La cuota de autónomos es la misma para todos»: desfasado",
+ "texto": "Desde 2023 la cuota de autónomos va por tramos según el rendimiento neto (ingresos menos gastos), con 15 tramos, y se regulariza al año siguiente con lo que ganaste. Ejemplo de la calculadora: 1.200 € de ingresos y 200 de gastos al mes → tramo 3, unos 268 € al mes. Mira tu tramo gratis en nokfi.app\n\nEnvíaselo a quien todavía paga la cuota sin saber por qué 📤\n\n#autonomos #cuotaautonomos #seguridadsocial #tramos #emprendedores\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "claro",
+ "biblio": "lote06",
+ "musica": "1-chill-lofi-theme.mp3",
+ "acento": "#2F7FE0",
+ "subtitulos": {
+  "1": "«La cuota de autónomos es la misma para todos.»",
+  "3": "Desde 2023, se paga por tramos.",
+  "5": "Hay 15 tramos, de la cuota mínima a la máxima.",
+  "6": "Con 1.200 € de ingresos y 200 de gastos al mes, estás en el tramo 3.",
+  "7": "Te toca una cuota de unos 268 €.",
+  "9": "Mira tu tramo gratis en nokfi.app"
+ },
+ "cierre": {
+  "linea": "Mira **tu tramo**",
+  "pie": "Calculadora gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "fondo",
+   "ini": 0,
+   "color": "azul",
+   "trans": null,
+   "queda": true,
+   "entra": "nada",
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "«La **misma** cuota<br>para todos»",
+   "ini": 0.15,
+   "y": 490,
+   "tam": 96,
+   "fin": "2",
+   "tono": "blanca",
+   "anim": "golpe",
+   "w": 980
+  },
+  {
+   "tipo": "icono",
+   "icono": "maletin",
+   "ini": "1/misma+0.00",
+   "x": 220,
+   "y": 830,
+   "tam": 230,
+   "fin": "2",
+   "color": "cielo"
+  },
+  {
+   "tipo": "icono",
+   "icono": "maletin",
+   "ini": "1/misma+0.12",
+   "x": 540,
+   "y": 830,
+   "tam": 230,
+   "fin": "2",
+   "color": "cielo"
+  },
+  {
+   "tipo": "icono",
+   "icono": "maletin",
+   "ini": "1/misma+0.24",
+   "x": 860,
+   "y": 830,
+   "tam": 230,
+   "fin": "2",
+   "color": "cielo"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "2",
+   "color": "negro",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "DESFASADO",
+   "ini": "2",
+   "y": 520,
+   "tam": 140,
+   "fin": "3",
+   "tono": "azul",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "icono",
+   "icono": "cruz",
+   "ini": "2/desfasado+0.25",
+   "x": 540,
+   "y": 840,
+   "tam": 240,
+   "fin": "3",
+   "flota": false
+  },
+  {
+   "tipo": "onda",
+   "ini": "2",
+   "x": 540,
+   "y": 640,
+   "color": "#8CC5FF"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "3",
+   "color": "hielo",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rejilla"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Desde **2023**",
+   "ini": "3",
+   "y": 480,
+   "tam": 104,
+   "fin": "4",
+   "tono": "marino",
+   "anim": "izq"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "por **tramos**",
+   "ini": "3/tramos",
+   "y": 660,
+   "tam": 104,
+   "fin": "4",
+   "tono": "azul",
+   "color2": "#fff",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "1",
+   "ini": "3/paga+0.00",
+   "y": 1000,
+   "tam": 84,
+   "fin": "4",
+   "x": 560,
+   "tono": "marino",
+   "anim": "sube"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "2",
+   "ini": "3/paga+0.12",
+   "y": 940,
+   "tam": 84,
+   "fin": "4",
+   "x": 720,
+   "tono": "marino",
+   "anim": "sube"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "3",
+   "ini": "3/paga+0.24",
+   "y": 880,
+   "tam": 84,
+   "fin": "4",
+   "x": 880,
+   "tono": "marino",
+   "anim": "sube"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "4",
+   "color": "marino",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "luces"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Lo que ganas de verdad",
+   "ini": "4",
+   "y": 470,
+   "tam": 72,
+   "fin": "5",
+   "tono": "blanca",
+   "anim": "sube",
+   "w": 980
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Ingresos",
+   "ini": "4/ingresos",
+   "y": 680,
+   "tam": 72,
+   "fin": "5",
+   "x": 250,
+   "tono": "blanca",
+   "anim": "izq"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "−",
+   "ini": "4/menos",
+   "y": 680,
+   "tam": 72,
+   "fin": "5",
+   "tono": "azul",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "gastos",
+   "ini": "4/gastos",
+   "y": 680,
+   "tam": 72,
+   "fin": "5",
+   "x": 800,
+   "tono": "blanca",
+   "anim": "der"
+  },
+  {
+   "tipo": "icono",
+   "icono": "hucha",
+   "ini": "4/gastos",
+   "x": 790,
+   "y": 1120,
+   "tam": 300,
+   "fin": "5"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "5",
+   "color": "azul",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "",
+   "ini": "5",
+   "y": 480,
+   "tam": 190,
+   "fin": "6",
+   "tono": "blanca",
+   "sobre": "Hay",
+   "cuenta": [
+    1,
+    15
+   ],
+   "suf": "",
+   "dura": 0.9,
+   "anim": "golpe"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "tramos",
+   "ini": "5/tramos",
+   "y": 850,
+   "tam": 92,
+   "fin": "6",
+   "tono": "marino",
+   "anim": "sube"
+  },
+  {
+   "tipo": "particulas",
+   "ini": "5/15",
+   "x": 540,
+   "y": 640,
+   "n": 30
+  },
+  {
+   "tipo": "ficha",
+   "txt": "mínima",
+   "ini": "5/minima",
+   "y": 1080,
+   "tam": 72,
+   "fin": "6",
+   "tono": "blanca",
+   "anim": "der",
+   "x": 760,
+   "w": 520
+  },
+  {
+   "tipo": "ficha",
+   "txt": "máxima",
+   "ini": "5/maxima",
+   "y": 1250,
+   "tam": 92,
+   "fin": "6",
+   "tono": "marino",
+   "anim": "der",
+   "x": 760,
+   "w": 520
+  },
+  {
+   "tipo": "fondo",
+   "ini": "6",
+   "color": "gris",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "luces"
+  },
+  {
+   "tipo": "app",
+   "clip": "cuota1200_200",
+   "ini": "6",
+   "desde": "calc",
+   "juega": 5,
+   "foco": [
+    0.5,
+    0.48
+   ],
+   "zoom": 1,
+   "id": "q1",
+   "caja": {
+    "x": 430,
+    "y": 470,
+    "w": 590,
+    "h": 830,
+    "r": 30,
+    "marco": "#FFFFFF",
+    "giro": 0
+   },
+   "camaras": [
+    {
+     "en": "6/tramo",
+     "foco": [
+      0.5,
+      0.75
+     ],
+     "zoom": 1.08
+    }
+   ],
+   "fin": "7"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Tramo **3 de 15**",
+   "ini": "6/tramo",
+   "y": 1340,
+   "tam": 72,
+   "fin": "7",
+   "x": 740,
+   "w": 560,
+   "tono": "marino",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "7",
+   "color": "marino",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "luces"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "",
+   "ini": "7",
+   "y": 490,
+   "tam": 180,
+   "fin": "8",
+   "tono": "azul",
+   "sobre": "Cuota al mes, unos",
+   "cuenta": [
+    0,
+    268
+   ],
+   "dura": 1.0,
+   "anim": "golpe"
+  },
+  {
+   "tipo": "onda",
+   "ini": "7/268",
+   "x": 540,
+   "y": 660,
+   "color": "#8CC5FF"
+  },
+  {
+   "tipo": "particulas",
+   "ini": "7/268",
+   "x": 540,
+   "y": 760,
+   "clase": "monedas",
+   "n": 18
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Ejemplo de la calculadora",
+   "ini": "7",
+   "y": 850,
+   "tam": 56,
+   "fin": "8",
+   "tono": "blanca",
+   "anim": "sube"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "8",
+   "color": "hielo",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rejilla"
+  },
+  {
+   "tipo": "icono",
+   "icono": "calendario",
+   "ini": "8",
+   "x": 280,
+   "y": 680,
+   "tam": 320,
+   "fin": "9"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Al año siguiente",
+   "ini": "8",
+   "y": 880,
+   "tam": 56,
+   "fin": "9",
+   "x": 280,
+   "tono": "marino"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "→",
+   "ini": "8/regulariza-0.3",
+   "y": 640,
+   "tam": 110,
+   "fin": "9",
+   "tono": "marino"
+  },
+  {
+   "tipo": "icono",
+   "icono": "grafico",
+   "ini": "8/regulariza",
+   "x": 800,
+   "y": 680,
+   "tam": 320,
+   "fin": "9",
+   "color": "azul"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "se ajusta",
+   "ini": "8/regulariza",
+   "y": 880,
+   "tam": 56,
+   "fin": "9",
+   "x": 800,
+   "tono": "marino"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "9",
+   "color": "azul",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Mira **tu tramo**",
+   "ini": "9",
+   "y": 490,
+   "tam": 112,
+   "fin": "10",
+   "tono": "blanca",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "icono",
+   "icono": "lupa",
+   "ini": "9/tramo",
+   "x": 540,
+   "y": 820,
+   "tam": 330,
+   "fin": "10",
+   "color": "cielo"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "nokfi.app",
+   "ini": "9/nokfi",
+   "y": 1180,
+   "tam": 84,
+   "fin": "10",
+   "tono": "marino",
+   "x": 760,
+   "w": 520
+  },
+  {
+   "tipo": "fondo",
+   "ini": "10",
+   "color": "marino",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "luces"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "¿Paga sin saber<br>**por qué**?",
+   "ini": "10/quien",
+   "y": 490,
+   "tam": 96,
+   "fin": "10$+0.4",
+   "tono": "blanca",
+   "anim": "golpe",
+   "w": 980
+  },
+  {
+   "tipo": "icono",
+   "icono": "avion",
+   "ini": "10",
+   "x": 760,
+   "y": 980,
+   "tam": 300,
+   "fin": "10$+0.4",
+   "vuela": {
+    "en": "10/por",
+    "hasta": [
+     1320,
+     800
+    ],
+    "escala": 0.6,
+    "dur": 0.9
+   }
+  },
+  {
+   "tipo": "mascota",
+   "id": "masc",
+   "ini": 0.1,
+   "x": 275,
+   "y": 1490,
+   "escala": 1.0,
+   "poses": [
+    {
+     "en": 0.1,
+     "pose": "hola"
+    },
+    {
+     "en": "1/misma",
+     "pose": "duda"
+    },
+    {
+     "en": "2",
+     "pose": "sorpresa"
+    },
+    {
+     "en": "3",
+     "pose": "explica"
+    },
+    {
+     "en": "3/tramos",
+     "pose": "senala"
+    },
+    {
+     "en": "4",
+     "pose": "piensa"
+    },
+    {
+     "en": "4/ingresos",
+     "pose": "explica"
+    },
+    {
+     "en": "5",
+     "pose": "celebra"
+    },
+    {
+     "en": "5/minima",
+     "pose": "senala"
+    },
+    {
+     "en": "6",
+     "pose": "senala",
+     "x": 200,
+     "escala": 0.92
+    },
+    {
+     "en": "7",
+     "pose": "sorpresa",
+     "x": 275,
+     "escala": 1.0
+    },
+    {
+     "en": "7/268",
+     "pose": "ok"
+    },
+    {
+     "en": "8",
+     "pose": "explica"
+    },
+    {
+     "en": "9",
+     "pose": "celebra"
+    },
+    {
+     "en": "9/nokfi",
+     "pose": "senala"
+    },
+    {
+     "en": "10",
+     "pose": "duda"
+    },
+    {
+     "en": "10/por",
+     "pose": "hola"
+    }
+   ]
+  }
+ ],
+ "piezas": "v3",
+ "camara": [
+  {
+   "en": "1/misma",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "2",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "3/tramos",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "5/15",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "7/268",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "9/tramo",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "2",
+   "tipo": "temblor",
+   "fuerza": 14
+  }
+ ],
+ "modelo": "M1",
+ "subsY": 290,
+ "volMusica": 0.1
+}
