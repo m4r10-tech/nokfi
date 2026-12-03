@@ -1,0 +1,277 @@
+{
+ "id": "x037-el-cliente-de-manana",
+ "carpeta": "x037-el-cliente-de-manana",
+ "titulo": "«Te iba a pagar hoy, pero ha pasado algo rarísimo»",
+ "texto": "Conversación inventada. Lo del viernes, por desgracia, no tanto. Envíaselo a quien tiene un cliente así 📤\n\n#autonomos #cobros #facturas #humor #nokfi\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "claro",
+ "biblio": "lote06",
+ "musica": "2-bit-shift.mp3",
+ "acento": "#2F7FE0",
+ "piezas": "v3",
+ "modelo": "P2",
+ "subsY": 290,
+ "volMusica": 0.1,
+ "subtitulos": {
+  "8": "La de 480 €."
+ },
+ "cierre": {
+  "linea": "Los recordatorios,\n**por ti**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "fondo",
+   "ini": 0,
+   "color": "azul",
+   "trans": null,
+   "queda": true,
+   "entra": "nada",
+   "patron": "rayos"
+  },
+  {
+   "tipo": "corredor",
+   "ini": 0,
+   "fin": "6",
+   "entra": "nada"
+  },
+  {
+   "tipo": "chat2",
+   "ini": 0,
+   "fin": "6",
+   "sinSubs": true,
+   "pasos": [
+    {
+     "en": "4-0.25",
+     "limpia": 1
+    }
+   ],
+   "mensajes": [
+    {
+     "en": 0.15,
+     "de": "cli",
+     "txt": "Te iba a pagar hoy, pero ha<br>pasado algo rarísimo",
+     "lin": 2
+    },
+    {
+     "en": "2",
+     "de": "yo",
+     "txt": "¿Qué ha pasado?",
+     "lin": 1
+    },
+    {
+     "en": "3",
+     "de": "cli",
+     "txt": "Que es viernes",
+     "lin": 1
+    },
+    {
+     "en": "4",
+     "de": "yo",
+     "txt": "¿Y el lunes?",
+     "lin": 1
+    },
+    {
+     "en": "5",
+     "de": "cli",
+     "txt": "El lunes es para<br>organizar el martes",
+     "lin": 2
+    }
+   ]
+  },
+  {
+   "tipo": "fondo",
+   "ini": "6",
+   "color": "negro",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "hojaCal",
+   "ini": "6",
+   "x": 540,
+   "y": 1080,
+   "w": 420,
+   "pagina": [
+    "SEMANA",
+    "1",
+    "te pago"
+   ],
+   "despues": [
+    "SEMANA",
+    "4",
+    "te pago"
+   ],
+   "arranca": "6/semanas",
+   "va": [
+    700,
+    -60
+   ],
+   "fin": "7"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Tres semanas **después**",
+   "ini": "6",
+   "y": 640,
+   "tam": 80,
+   "fin": "7",
+   "tono": "blanca",
+   "anim": "golpe",
+   "w": 980
+  },
+  {
+   "tipo": "fondo",
+   "ini": "7",
+   "color": "marino",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "luces"
+  },
+  {
+   "tipo": "corredor",
+   "ini": "7",
+   "fin": "11"
+  },
+  {
+   "tipo": "chat2",
+   "ini": "7",
+   "fin": "11",
+   "sinSubs": true,
+   "pasos": [
+    {
+     "en": "9-0.25",
+     "limpia": 1
+    }
+   ],
+   "mensajes": [
+    {
+     "en": "7",
+     "de": "cli",
+     "txt": "¿Qué factura era?",
+     "lin": 1
+    },
+    {
+     "en": "8",
+     "de": "yo",
+     "txt": "La de 480 €",
+     "lin": 1
+    },
+    {
+     "en": "9",
+     "de": "cli",
+     "txt": "Ah, esa. ¿Me la<br>mandas otra vez?",
+     "lin": 2
+    },
+    {
+     "en": "10",
+     "de": "yo",
+     "txt": "Es la cuarta vez<br>que te la mando",
+     "lin": 2
+    }
+   ]
+  },
+  {
+   "tipo": "fondo",
+   "ini": "11",
+   "color": "hielo",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rejilla"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Que lo recuerde **Nokfi**",
+   "ini": "11",
+   "y": 470,
+   "tam": 72,
+   "fin": "12",
+   "tono": "marino",
+   "anim": "sube"
+  },
+  {
+   "tipo": "app",
+   "clip": "cobros",
+   "ini": "11",
+   "desde": "auto",
+   "foco": [
+    0.5,
+    0.55
+   ],
+   "zoom": 1,
+   "id": "aut",
+   "caja": {
+    "x": 150,
+    "y": 630,
+    "w": 780,
+    "h": 840,
+    "r": 28,
+    "marco": "#FFFFFF",
+    "giro": 0
+   },
+   "fin": "12"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "12",
+   "color": "azul",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "corredor",
+   "ini": "12",
+   "fin": "12$+0.5"
+  },
+  {
+   "tipo": "chat2",
+   "ini": "12",
+   "fin": "12$+0.5",
+   "sinSubs": true,
+   "pasos": [
+    {
+     "en": "12$",
+     "escribe": "cli"
+    }
+   ],
+   "mensajes": [
+    {
+     "en": "12",
+     "de": "cli",
+     "txt": "Vale, vale",
+     "lin": 1
+    },
+    {
+     "en": "12/manana",
+     "de": "cli",
+     "txt": "Mañana te pago",
+     "lin": 1
+    }
+   ]
+  }
+ ],
+ "camara": [
+  {
+   "en": "3",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "6",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "10",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "12/manana",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  }
+ ],
+ "portada": 1.2
+}

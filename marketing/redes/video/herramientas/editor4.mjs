@@ -134,6 +134,11 @@ els.forEach(e => {
   if (e.tipo === 'fondo' && e.trans && !e.mudo) efectos.push([e.ini, 'barrido']);
   if (e.tipo === 'mascota') for (const p of e.poses || []) if (['sorpresa', 'celebra'].includes(p.pose)) efectos.push([p.en, 'boing']);
 });
+els.forEach(e => {   // piezas2: cada paso puede llevar su sonido; los mensajes y las cuentas atrás suenan solos
+  for (const p of e.pasos || []) { if (p.son) efectos.push([p.en, p.son]); else if (p.muerde || p.golpe) efectos.push([p.en, 'golpe']); else if (e.tipo === 'cuenta') efectos.push([p.en, 'hecho']); else if (p.hace === 'tacha') efectos.push([p.en, 'golpe']); else if (p.marca) efectos.push([p.en, 'brillo']); }
+  if (e.tipo === 'chat2') for (const m of e.mensajes) efectos.push([m.en, m.de === 'yo' ? 'envio' : 'mensaje']);
+  if (e.tipo === 'carta' || e.tipo === 'papel') efectos.push([e.ini, 'caida']);
+});
 efectos.push([iniCierre + 0.1, 'campana']);
 
 // ── Subtítulos: trozos cortos con el tiempo de cada palabra ──
@@ -153,7 +158,7 @@ T.frases.forEach((dicha, i) => {
   let c = 0, trozo = [];
   const cerrar = () => { if (trozo.length) { subs.push({ ini: trozo[0].ini, fin: trozo.at(-1).fin, pal: trozo }); trozo = []; } };
   for (const w of pal) {
-    const ini = enT(c / sumaP); c += largo(w); const fin = enT(c / sumaP);
+    const pre = puntos.filter(([f]) => Math.abs(f - c / sumaP) < 1e-6).at(-1), ini = pre ? pre[1] : enT(c / sumaP); c += largo(w); const fin = enT(c / sumaP);
     if (trozo.length && (trozo.length >= 3 || trozo.reduce((s, x) => s + x.txt.length + 1, 0) + w.length > 16)) cerrar();
     trozo.push({ txt: w, ini: +ini.toFixed(3), fin: +fin.toFixed(3) });
     if (/[.,:;?!»]$/.test(w)) cerrar();
@@ -162,7 +167,7 @@ T.frases.forEach((dicha, i) => {
 });
 
 fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, total, iniCierre, tema: TEMA, acento: g.acento, camara: g.camara || [], subsY: g.subsY || 360, estiloSubs: g.estiloSubs || 'contorno', cierre: g.cierre || {}, els, subs })};`);
-fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'editor4-pagina.html'), 'utf8').replace('/*PIEZAS*/', () => g.piezas === 'v3' ? fs.readFileSync(path.join(AQUI, 'editor4-piezas.js'), 'utf8') : '').replaceAll('FUENTES', `file://${path.join(VIDEO, 'recursos/fuentes')}`).replaceAll('RECURSOS', `file://${path.join(VIDEO, 'recursos')}`));
+fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'editor4-pagina.html'), 'utf8').replace('/*PIEZAS*/', () => g.piezas === 'v3' ? fs.readFileSync(path.join(AQUI, 'editor4-piezas.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas2.js'), 'utf8') : '').replaceAll('FUENTES', `file://${path.join(VIDEO, 'recursos/fuentes')}`).replaceAll('RECURSOS', `file://${path.join(VIDEO, 'recursos')}`));
 
 // ── Dibujo fotograma a fotograma ──
 const require = createRequire(import.meta.url);

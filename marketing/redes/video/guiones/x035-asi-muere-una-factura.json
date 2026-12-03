@@ -1,0 +1,388 @@
+{
+ "id": "x035-asi-muere-una-factura",
+ "carpeta": "x035-asi-muere-una-factura",
+ "titulo": "Así muere una factura",
+ "texto": "Sin fecha, con un dato mal y en el cajón de «ya te la pago». Ahora, al revés. Guárdalo para tu próxima factura 📌\n\n#autonomos #facturas #cobros #pymes #nokfi\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "claro",
+ "biblio": "lote06",
+ "musica": "2-bit-shift.mp3",
+ "acento": "#2F7FE0",
+ "piezas": "v3",
+ "modelo": "D1",
+ "subsY": 290,
+ "volMusica": 0.1,
+ "subtitulos": {},
+ "cierre": {
+  "linea": "Facturas completas,\n**cobros a tiempo**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "fondo",
+   "ini": 0,
+   "color": "gris",
+   "trans": null,
+   "queda": true,
+   "entra": "nada",
+   "patron": "luces"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "6",
+   "color": "azul",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "particulas",
+   "ini": "10/muchas",
+   "x": 540,
+   "y": 800,
+   "n": 44,
+   "fuerza": 1.3
+  },
+  {
+   "tipo": "cinta",
+   "ini": 0,
+   "fin": "11",
+   "entra": "nada",
+   "maquinas": [
+    {
+     "s": 0,
+     "txt": "PRENSA"
+    },
+    {
+     "s": 1,
+     "txt": "FECHA"
+    },
+    {
+     "s": 2,
+     "txt": "DATOS"
+    },
+    {
+     "s": 3,
+     "tipo": "cajon",
+     "txt": "Ya te la pago"
+    },
+    {
+     "s": 4,
+     "txt": "AVISO"
+    }
+   ],
+   "pasos": [
+    {
+     "en": 0.55,
+     "golpe": 0.001
+    },
+    {
+     "en": "1$",
+     "s": 1,
+     "son": "vuelo"
+    },
+    {
+     "en": "2/fecha",
+     "golpe": 1
+    },
+    {
+     "en": "2/fecha",
+     "estado": {
+      "fecha": true
+     }
+    },
+    {
+     "en": "3-0.25",
+     "s": 2,
+     "son": "vuelo"
+    },
+    {
+     "en": "3/dato",
+     "golpe": 2
+    },
+    {
+     "en": "3/dato",
+     "estado": {
+      "datos": true
+     }
+    },
+    {
+     "en": "4-0.25",
+     "s": 3,
+     "son": "vuelo"
+    },
+    {
+     "en": "4/cajon",
+     "estado": {
+      "hunde": true
+     },
+     "son": "caida"
+    },
+    {
+     "en": "5",
+     "estado": {
+      "polvo": true,
+      "gris": true
+     }
+    },
+    {
+     "en": "6",
+     "estado": {
+      "polvo": false,
+      "gris": false,
+      "hunde": false
+     },
+     "son": "brillo"
+    },
+    {
+     "en": "7-0.25",
+     "s": 2,
+     "dur": 0.5,
+     "son": "vuelo"
+    },
+    {
+     "en": "7/datos",
+     "golpe": 2
+    },
+    {
+     "en": "7/datos",
+     "estado": {
+      "datos": false
+     }
+    },
+    {
+     "en": "8-0.2",
+     "s": 1,
+     "dur": 0.45,
+     "son": "vuelo"
+    },
+    {
+     "en": "8/fecha",
+     "golpe": 1
+    },
+    {
+     "en": "8/fecha",
+     "estado": {
+      "fecha": false
+     }
+    },
+    {
+     "en": "9",
+     "s": 4,
+     "dur": 1.1,
+     "son": "vuelo"
+    },
+    {
+     "en": "9/recordatorio",
+     "golpe": 4
+    },
+    {
+     "en": "9/recordatorio",
+     "estado": {
+      "sobre": true
+     }
+    },
+    {
+     "en": "10",
+     "s": 4.9,
+     "dur": 0.8
+    },
+    {
+     "en": "10/muchas",
+     "estado": {
+      "sello": true
+     },
+     "son": "golpe"
+    }
+   ]
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Así **muere** una factura",
+   "ini": 0.2,
+   "y": 460,
+   "tam": 76,
+   "fin": "1$",
+   "tono": "blanca",
+   "anim": "golpe",
+   "w": 980
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Sin fecha de pago",
+   "ini": "2",
+   "y": 460,
+   "tam": 80,
+   "fin": "3",
+   "tono": "marino",
+   "anim": "izq"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Un dato mal",
+   "ini": "3",
+   "y": 460,
+   "tam": 88,
+   "fin": "4",
+   "tono": "marino",
+   "anim": "der"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Al cajón",
+   "ini": "4",
+   "y": 460,
+   "tam": 92,
+   "fin": "5",
+   "tono": "marino",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Y nadie la reclama",
+   "ini": "5",
+   "y": 460,
+   "tam": 80,
+   "fin": "6",
+   "tono": "marino",
+   "anim": "sube"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Ahora, **al revés**",
+   "ini": "6",
+   "y": 460,
+   "tam": 92,
+   "fin": "7",
+   "tono": "blanca",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Datos bien",
+   "ini": "7",
+   "y": 460,
+   "tam": 92,
+   "fin": "8",
+   "tono": "blanca",
+   "anim": "der"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Con su fecha",
+   "ini": "8",
+   "y": 460,
+   "tam": 92,
+   "fin": "9",
+   "tono": "blanca",
+   "anim": "izq"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Con **recordatorio**",
+   "ini": "9",
+   "y": 460,
+   "tam": 84,
+   "fin": "10",
+   "tono": "blanca",
+   "anim": "sube"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Más opciones de cobrar",
+   "ini": "10",
+   "y": 460,
+   "tam": 72,
+   "fin": "11",
+   "tono": "blanca",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "11",
+   "color": "marino",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "papel",
+   "ini": "11",
+   "fin": "11$+0.4",
+   "x": 540,
+   "y": 640,
+   "w": 480,
+   "datos": {
+    "num": "Nº 015",
+    "cli": "Tu próxima",
+    "fecha": "Vence: 30 días",
+    "lineas": [
+     [
+      "Trabajo",
+      "480 €"
+     ]
+    ],
+    "yLin": 320,
+    "total": "480 €",
+    "yTot": 372
+   },
+   "pasos": []
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Guárdalo",
+   "ini": "11",
+   "y": 460,
+   "tam": 96,
+   "fin": "11$+0.4",
+   "tono": "blanca",
+   "anim": "golpe"
+  }
+ ],
+ "camara": [
+  {
+   "en": "6",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "10/muchas",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": 0.55,
+   "tipo": "temblor",
+   "fuerza": 14
+  },
+  {
+   "en": "2/fecha",
+   "tipo": "temblor",
+   "fuerza": 14
+  },
+  {
+   "en": "3/dato",
+   "tipo": "temblor",
+   "fuerza": 14
+  },
+  {
+   "en": "4/cajon",
+   "tipo": "temblor",
+   "fuerza": 14
+  },
+  {
+   "en": "7/datos",
+   "tipo": "temblor",
+   "fuerza": 14
+  },
+  {
+   "en": "8/fecha",
+   "tipo": "temblor",
+   "fuerza": 14
+  },
+  {
+   "en": "9/recordatorio",
+   "tipo": "temblor",
+   "fuerza": 14
+  }
+ ]
+}

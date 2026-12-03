@@ -1,0 +1,374 @@
+{
+ "id": "x034-encuentrala-entre-mil",
+ "carpeta": "x034-encuentrala-entre-mil",
+ "titulo": "Encuéntrala: 1.000 facturas y solo una está vencida",
+ "texto": "¿En qué segundo la has visto? Dímelo en los comentarios 👇 Todas llevan una marca de cobrada… menos una.\n\n#reto #autonomos #facturas #encuentralo #nokfi\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "claro",
+ "biblio": "lote06",
+ "musica": "2-bit-shift.mp3",
+ "acento": "#2F7FE0",
+ "piezas": "v3",
+ "modelo": "J1",
+ "subsY": 290,
+ "volMusica": 0.1,
+ "subtitulos": {
+  "1": "Aquí hay 1.000 facturas, y solo una está vencida.",
+  "3": "5. 4. 3.",
+  "6": "2. 1.",
+  "7": "Ahí estaba. Más de 1.100 € sin cobrar."
+ },
+ "cierre": {
+  "linea": "Lo vencido,\n**a la vista**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "multitud",
+   "ini": 0,
+   "fin": "9",
+   "buena": [
+    8,
+    27
+   ],
+   "entra": "nada",
+   "pasos": [
+    {
+     "en": 0,
+     "z": 3.2,
+     "cx": 540,
+     "cy": 620,
+     "dur": 0.01
+    },
+    {
+     "en": 0.4,
+     "z": 1,
+     "dur": 1.5,
+     "son": "vuelo"
+    },
+    {
+     "en": "4",
+     "z": 11,
+     "cx": 756.0000000000001,
+     "cy": 840,
+     "dur": 0.5,
+     "son": "vuelo"
+    },
+    {
+     "en": "5",
+     "z": 1,
+     "dur": 0.5,
+     "son": "vuelo"
+    },
+    {
+     "en": "5/mitad",
+     "mitad": 1,
+     "son": "golpe"
+    },
+    {
+     "en": "7",
+     "mitad": 0
+    },
+    {
+     "en": "7",
+     "z": 12,
+     "cx": 367.20000000000005,
+     "cy": 1320,
+     "dur": 0.6,
+     "son": "vuelo"
+    },
+    {
+     "en": "7",
+     "foco": [
+      367.20000000000005,
+      1320,
+      330
+     ],
+     "son": "golpe"
+    },
+    {
+     "en": "8",
+     "quita": 1
+    },
+    {
+     "en": "8",
+     "z": 1,
+     "dur": 0.5
+    },
+    {
+     "en": "8",
+     "caos": 1,
+     "son": "zumbido"
+    }
+   ]
+  },
+  {
+   "tipo": "ficha",
+   "txt": "1.000 facturas · **1 vencida**",
+   "ini": 0.2,
+   "y": 440,
+   "tam": 60,
+   "fin": "3",
+   "tono": "blanca",
+   "anim": "golpe",
+   "w": 980
+  },
+  {
+   "tipo": "ficha",
+   "txt": "¿Dónde está?",
+   "ini": "3",
+   "y": 440,
+   "tam": 64,
+   "fin": "4",
+   "tono": "blanca"
+  },
+  {
+   "tipo": "cuenta",
+   "ini": "3/5",
+   "fin": "4",
+   "x": 540,
+   "y": 690,
+   "r": 130,
+   "pasos": [
+    {
+     "en": "3/5",
+     "n": 5
+    },
+    {
+     "en": "3/4",
+     "n": 4
+    },
+    {
+     "en": "3/3",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Esta no",
+   "ini": "4",
+   "y": 450,
+   "tam": 92,
+   "fin": "5",
+   "tono": "marino",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Cobrada",
+   "ini": "4/cobrada-0.3",
+   "y": 1250,
+   "tam": 84,
+   "fin": "5",
+   "tono": "azul",
+   "anim": "sube"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Pista: **mitad de abajo**",
+   "ini": "5",
+   "y": 440,
+   "tam": 64,
+   "fin": "6",
+   "tono": "blanca",
+   "anim": "izq",
+   "w": 980
+  },
+  {
+   "tipo": "cuenta",
+   "ini": "6/2",
+   "fin": "7",
+   "x": 540,
+   "y": 690,
+   "r": 150,
+   "pasos": [
+    {
+     "en": "6/2",
+     "n": 2
+    },
+    {
+     "en": "6/1",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "tipo": "ficha",
+   "txt": "¿La ves?",
+   "ini": "6",
+   "y": 440,
+   "tam": 64,
+   "fin": "7",
+   "tono": "blanca"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "¡Ahí estaba!",
+   "ini": "7",
+   "y": 450,
+   "tam": 96,
+   "fin": "8",
+   "tono": "blanca",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "1.161,60 €",
+   "ini": "7/mas",
+   "y": 1330,
+   "tam": 110,
+   "fin": "8",
+   "tono": "azul",
+   "sobre": "Vencida y sin cobrar",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "¿Cada mes **así**?",
+   "ini": "8",
+   "y": 450,
+   "tam": 88,
+   "fin": "9",
+   "tono": "blanca",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "9",
+   "color": "azul",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Quién, cuánto y **desde cuándo**",
+   "ini": "9",
+   "y": 470,
+   "tam": 60,
+   "fin": "10",
+   "tono": "blanca",
+   "anim": "sube",
+   "w": 980
+  },
+  {
+   "tipo": "app",
+   "clip": "cobros",
+   "ini": "9",
+   "desde": "lista",
+   "foco": [
+    0.45,
+    0.66
+   ],
+   "zoom": 1.15,
+   "id": "cob",
+   "caja": {
+    "x": 130,
+    "y": 620,
+    "w": 820,
+    "h": 850,
+    "r": 26,
+    "marco": "#FFFFFF",
+    "giro": 0
+   },
+   "fin": "10"
+  },
+  {
+   "tipo": "marco",
+   "sobre": "cob",
+   "rect": [
+    85,
+    1173,
+    330,
+    60
+   ],
+   "ini": "9/quien",
+   "fin": "9/cuanto"
+  },
+  {
+   "tipo": "marco",
+   "sobre": "cob",
+   "rect": [
+    482,
+    1310,
+    246,
+    62
+   ],
+   "ini": "9/cuanto",
+   "fin": "9/desde"
+  },
+  {
+   "tipo": "marco",
+   "sobre": "cob",
+   "rect": [
+    104,
+    1318,
+    348,
+    48
+   ],
+   "ini": "9/desde",
+   "fin": "10"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "10",
+   "color": "marino",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "icono",
+   "icono": "reloj",
+   "ini": "10",
+   "x": 540,
+   "y": 860,
+   "tam": 420,
+   "fin": "10$+0.4",
+   "color": "cielo"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "¿En qué segundo?",
+   "ini": "10",
+   "y": 470,
+   "tam": 96,
+   "fin": "10$+0.4",
+   "tono": "blanca",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Dímelo en comentarios",
+   "ini": "10/visto",
+   "y": 1200,
+   "tam": 70,
+   "fin": "10$+0.4",
+   "tono": "azul",
+   "anim": "sube"
+  }
+ ],
+ "camara": [
+  {
+   "en": 0.4,
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "7/mas",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "4",
+   "tipo": "temblor",
+   "fuerza": 14
+  },
+  {
+   "en": "8",
+   "tipo": "temblor",
+   "fuerza": 14
+  }
+ ],
+ "portada": 2.2
+}

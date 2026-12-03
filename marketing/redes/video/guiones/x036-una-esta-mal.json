@@ -1,0 +1,590 @@
+{
+ "id": "x036-una-esta-mal",
+ "carpeta": "x036-una-esta-mal",
+ "titulo": "Una de estas cuatro facturas está mal. ¿La ves?",
+ "texto": "Tres rondas, tres segundos cada una. ¿Cuántas has acertado? Dímelo 👇 Facturas inventadas, sin datos reales.\n\n#reto #autonomos #facturas #quiz #nokfi\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "claro",
+ "biblio": "lote06",
+ "musica": "2-bit-shift.mp3",
+ "acento": "#2F7FE0",
+ "piezas": "v3",
+ "modelo": "D3",
+ "subsY": 290,
+ "volMusica": 0.1,
+ "subtitulos": {
+  "1": "Una de estas 4 facturas está mal. Tienes 3 segundos.",
+  "2": "3. 2. 1.",
+  "3": "Era esta: 100 más 50 no son 160.",
+  "5": "3. 2. 1.",
+  "6": "Mismo cliente y mismo número. La 2 y la 4.",
+  "8": "3. 2. 1.",
+  "9": "2 horas a 80 € no son 80."
+ },
+ "cierre": {
+  "linea": "Menos despistes,\n**más cuentas claras**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "fondo",
+   "ini": 0,
+   "color": "marino",
+   "trans": null,
+   "queda": true,
+   "entra": "nada",
+   "patron": "luces"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Una está **mal**",
+   "ini": 0.1,
+   "y": 445,
+   "tam": 64,
+   "fin": "3",
+   "tono": "blanca",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "cuatro",
+   "ini": 0,
+   "fin": "4",
+   "cartas": [
+    {
+     "cab": "Luz",
+     "filas": [
+      [
+       "Cable",
+       "80 €"
+      ],
+      [
+       "Horas",
+       "40 €"
+      ]
+     ],
+     "total": "120 €"
+    },
+    {
+     "cab": "Baño",
+     "filas": [
+      [
+       "Grifo",
+       "90 €"
+      ],
+      [
+       "Horas",
+       "60 €"
+      ]
+     ],
+     "total": "150 €"
+    },
+    {
+     "cab": "Pintura",
+     "filas": [
+      [
+       "Bote",
+       "100 €"
+      ],
+      [
+       "Horas",
+       "50 €"
+      ]
+     ],
+     "total": "160 €"
+    },
+    {
+     "cab": "Jardín",
+     "filas": [
+      [
+       "Tierra",
+       "30 €"
+      ],
+      [
+       "Horas",
+       "70 €"
+      ]
+     ],
+     "total": "100 €"
+    }
+   ],
+   "pasos": [
+    {
+     "en": 1.2,
+     "barra": 4.9
+    },
+    {
+     "en": "3",
+     "marca": [
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "tipo": "ficha",
+   "txt": "100 + 50 = 150",
+   "ini": "3",
+   "y": 445,
+   "tam": 64,
+   "fin": "4",
+   "tono": "azul",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "particulas",
+   "ini": "3",
+   "x": 295,
+   "y": 1250,
+   "n": 26
+  },
+  {
+   "tipo": "fondo",
+   "ini": "4",
+   "color": "azul",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Ronda 2: **la repetida**",
+   "ini": "4",
+   "y": 445,
+   "tam": 60,
+   "fin": "6",
+   "tono": "blanca",
+   "anim": "izq"
+  },
+  {
+   "tipo": "cuatro",
+   "ini": "4",
+   "fin": "7",
+   "cartas": [
+    {
+     "cab": "Nº 021",
+     "filas": [
+      [
+       "Bar Sol",
+       "90 €"
+      ],
+      [
+       "Envío",
+       "10 €"
+      ]
+     ],
+     "total": "100 €"
+    },
+    {
+     "cab": "Nº 014",
+     "filas": [
+      [
+       "Ferrer",
+       "200 €"
+      ],
+      [
+       "Envío",
+       "20 €"
+      ]
+     ],
+     "total": "220 €"
+    },
+    {
+     "cab": "Nº 033",
+     "filas": [
+      [
+       "Ferrer",
+       "150 €"
+      ],
+      [
+       "Envío",
+       "20 €"
+      ]
+     ],
+     "total": "170 €"
+    },
+    {
+     "cab": "Nº 014",
+     "filas": [
+      [
+       "Ferrer",
+       "200 €"
+      ],
+      [
+       "Envío",
+       "20 €"
+      ]
+     ],
+     "total": "220 €"
+    }
+   ],
+   "pasos": [
+    {
+     "en": "4/aqui",
+     "barra": 4.2
+    },
+    {
+     "en": "6",
+     "marca": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "tipo": "ficha",
+   "txt": "La 2 y la 4",
+   "ini": "6",
+   "y": 445,
+   "tam": 64,
+   "fin": "7",
+   "tono": "marino",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "particulas",
+   "ini": "6",
+   "x": 790,
+   "y": 1000,
+   "n": 26
+  },
+  {
+   "tipo": "fondo",
+   "ini": "7",
+   "color": "negro",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Ronda 3: **difícil**",
+   "ini": "7",
+   "y": 445,
+   "tam": 60,
+   "fin": "9",
+   "tono": "blanca",
+   "anim": "der"
+  },
+  {
+   "tipo": "cuatro",
+   "ini": "7",
+   "fin": "10",
+   "cartas": [
+    {
+     "cab": "Web",
+     "filas": [
+      [
+       "Horas",
+       "3"
+      ],
+      [
+       "Precio",
+       "50 €"
+      ]
+     ],
+     "total": "150 €"
+    },
+    {
+     "cab": "Fotos",
+     "filas": [
+      [
+       "Horas",
+       "4"
+      ],
+      [
+       "Precio",
+       "30 €"
+      ]
+     ],
+     "total": "120 €"
+    },
+    {
+     "cab": "Textos",
+     "filas": [
+      [
+       "Horas",
+       "5"
+      ],
+      [
+       "Precio",
+       "20 €"
+      ]
+     ],
+     "total": "100 €"
+    },
+    {
+     "cab": "Diseño",
+     "filas": [
+      [
+       "Horas",
+       "2"
+      ],
+      [
+       "Precio",
+       "80 €"
+      ]
+     ],
+     "total": "80 €"
+    }
+   ],
+   "pasos": [
+    {
+     "en": "7/la",
+     "barra": 4.0
+    },
+    {
+     "en": "9",
+     "marca": [
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "tipo": "ficha",
+   "txt": "2 × 80 = 160 €",
+   "ini": "9",
+   "y": 445,
+   "tam": 64,
+   "fin": "10",
+   "tono": "azul",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "particulas",
+   "ini": "9",
+   "x": 790,
+   "y": 1250,
+   "n": 26
+  },
+  {
+   "tipo": "cuenta",
+   "ini": "2/3",
+   "fin": "2$",
+   "x": 955,
+   "y": 482,
+   "r": 62,
+   "pasos": [
+    {
+     "en": "2/3",
+     "n": 3
+    },
+    {
+     "en": "2/2",
+     "n": 2
+    },
+    {
+     "en": "2/1",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "tipo": "cuenta",
+   "ini": "5/3",
+   "fin": "5$",
+   "x": 955,
+   "y": 482,
+   "r": 62,
+   "pasos": [
+    {
+     "en": "5/3",
+     "n": 3
+    },
+    {
+     "en": "5/2",
+     "n": 2
+    },
+    {
+     "en": "5/1",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "tipo": "cuenta",
+   "ini": "8/3",
+   "fin": "8$",
+   "x": 955,
+   "y": 482,
+   "r": 62,
+   "pasos": [
+    {
+     "en": "8/3",
+     "n": 3
+    },
+    {
+     "en": "8/2",
+     "n": 2
+    },
+    {
+     "en": "8/1",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "tipo": "fondo",
+   "ini": "10",
+   "color": "hielo",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rejilla"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "¿Ya estaba apuntada?",
+   "ini": "10",
+   "y": 460,
+   "tam": 76,
+   "fin": "11",
+   "tono": "marino",
+   "anim": "sube"
+  },
+  {
+   "tipo": "papel",
+   "ini": "10",
+   "fin": "11",
+   "x": 540,
+   "y": 620,
+   "w": 450,
+   "datos": {
+    "num": "Nº 014",
+    "cli": "Ferrer",
+    "lineas": [
+     [
+      "Material",
+      "200 €"
+     ],
+     [
+      "Envío",
+      "20 €"
+     ]
+    ],
+    "yLin": 262,
+    "total": "220 €",
+    "yTot": 372
+   },
+   "pasos": []
+  },
+  {
+   "tipo": "ficha",
+   "txt": "1 factura ya estaba en el libro",
+   "ini": "10/libro",
+   "y": 1280,
+   "tam": 56,
+   "fin": "11",
+   "tono": "azul",
+   "anim": "golpe",
+   "w": 980
+  },
+  {
+   "tipo": "onda",
+   "ini": "10/libro",
+   "x": 540,
+   "y": 1000,
+   "color": "#1456A2",
+   "radio": 0.5
+  },
+  {
+   "tipo": "fondo",
+   "ini": "11",
+   "color": "azul",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "¿Cuántas?",
+   "ini": "11",
+   "y": 480,
+   "tam": 130,
+   "fin": "11$+0.4",
+   "tono": "blanca",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "0",
+   "ini": "11+0.15",
+   "y": 900,
+   "tam": 150,
+   "fin": "11$+0.4",
+   "x": 180,
+   "tono": "marino"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "1",
+   "ini": "11+0.27",
+   "y": 900,
+   "tam": 150,
+   "fin": "11$+0.4",
+   "x": 420,
+   "tono": "marino"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "2",
+   "ini": "11+0.39",
+   "y": 900,
+   "tam": 150,
+   "fin": "11$+0.4",
+   "x": 660,
+   "tono": "marino"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "3",
+   "ini": "11+0.51",
+   "y": 900,
+   "tam": 150,
+   "fin": "11$+0.4",
+   "x": 900,
+   "tono": "marino"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Dímelo en comentarios",
+   "ini": "11/acertado",
+   "y": 1220,
+   "tam": 66,
+   "fin": "11$+0.4",
+   "tono": "blanca",
+   "anim": "sube"
+  }
+ ],
+ "camara": [
+  {
+   "en": "3",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "6",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "9",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "2/1",
+   "tipo": "temblor",
+   "fuerza": 14
+  },
+  {
+   "en": "5/1",
+   "tipo": "temblor",
+   "fuerza": 14
+  },
+  {
+   "en": "8/1",
+   "tipo": "temblor",
+   "fuerza": 14
+  }
+ ]
+}

@@ -1,0 +1,594 @@
+{
+ "id": "x033-quien-se-ha-comido-210",
+ "carpeta": "x033-quien-se-ha-comido-210",
+ "titulo": "¿Quién se ha comido 210 € de esta factura?",
+ "texto": "Si el IVA va dentro del total, no es el 21 % del total. Caso inventado con cifras de ejemplo: 1.000 € con IVA incluido son 826,45 € + 173,55 € de IVA. Envíaselo a quien siempre hace esta cuenta al revés 📤\n\n#autonomos #iva #facturas #pymes #nokfi\n\nCuenta de ejemplo con datos ficticios. Cálculos orientativos.",
+ "tema": "claro",
+ "biblio": "lote06",
+ "musica": "2-bit-shift.mp3",
+ "acento": "#2F7FE0",
+ "piezas": "v3",
+ "modelo": "P1",
+ "subsY": 290,
+ "volMusica": 0.1,
+ "subtitulos": {
+  "1": "¿Quién se ha comido 210 € de esta factura?",
+  "2": "El cliente pagó 1.000 €, y faltan 210.",
+  "7": "Esos 1.000 € ya llevaban el IVA dentro.",
+  "8": "¿Cuánto era de verdad? 3. 2. 1.",
+  "9": "Eran casi 174 €. No 210.",
+  "10": "El culpable era la cuenta: calculó el 21 % del total."
+ },
+ "cierre": {
+  "linea": "La base y el IVA,\n**cada uno en su sitio**",
+  "pie": "Prueba 14 días gratis"
+ },
+ "elementos": [
+  {
+   "tipo": "fondo",
+   "ini": 0,
+   "color": "marino",
+   "trans": null,
+   "queda": true,
+   "entra": "nada",
+   "patron": "luces"
+  },
+  {
+   "tipo": "papel",
+   "ini": 0,
+   "fin": "3",
+   "x": 540,
+   "y": 690,
+   "w": 520,
+   "quieta": true,
+   "datos": {
+    "num": "Nº 014",
+    "cli": "Reforma del baño",
+    "lineas": [
+     [
+      "Total",
+      "1.000 €"
+     ],
+     [
+      "IVA incluido",
+      ""
+     ]
+    ],
+    "yLin": 256,
+    "total": "1.000 €"
+   },
+   "pasos": [
+    {
+     "en": 0.35,
+     "muerde": [
+      392,
+      500,
+      62
+     ]
+    },
+    {
+     "en": 0.75,
+     "muerde": [
+      392,
+      400,
+      58
+     ]
+    },
+    {
+     "en": 1.2,
+     "muerde": [
+      300,
+      512,
+      60
+     ]
+    },
+    {
+     "en": "2/faltan",
+     "muerde": [
+      388,
+      300,
+      56
+     ]
+    }
+   ]
+  },
+  {
+   "tipo": "ficha",
+   "txt": "¿Quién se ha comido **210 €**?",
+   "ini": 0.15,
+   "y": 470,
+   "tam": 64,
+   "fin": "2",
+   "tono": "blanca",
+   "anim": "golpe",
+   "w": 980
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Cobrado: 1.000 €",
+   "ini": "2",
+   "y": 460,
+   "tam": 72,
+   "fin": "2/faltan",
+   "tono": "blanca",
+   "anim": "izq"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Faltan 210 €",
+   "ini": "2/faltan",
+   "y": 460,
+   "tam": 88,
+   "fin": "3",
+   "tono": "azul",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "3",
+   "color": "negro",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Tres **sospechosos**",
+   "ini": "3",
+   "y": 470,
+   "tam": 84,
+   "fin": "4",
+   "tono": "blanca",
+   "anim": "sube"
+  },
+  {
+   "tipo": "carta",
+   "icono": "banco",
+   "txt": "El banco",
+   "ini": "3/banco",
+   "x": 208,
+   "y": 690,
+   "w": 296,
+   "h": 520,
+   "fin": "7",
+   "pasos": [
+    {
+     "en": "5/descartado",
+     "hace": "tacha"
+    }
+   ],
+   "giro": -3,
+   "color": "cielo"
+  },
+  {
+   "tipo": "carta",
+   "icono": "maletin",
+   "txt": "El cliente",
+   "ini": "3/cliente",
+   "x": 540,
+   "y": 690,
+   "w": 296,
+   "h": 520,
+   "fin": "7",
+   "pasos": [
+    {
+     "en": "4/descartado",
+     "hace": "tacha"
+    }
+   ],
+   "giro": 1
+  },
+  {
+   "tipo": "carta",
+   "icono": "hacienda",
+   "txt": "El IVA",
+   "ini": "3/iva",
+   "x": 872,
+   "y": 690,
+   "w": 296,
+   "h": 520,
+   "fin": "7",
+   "pasos": [
+    {
+     "en": "6",
+     "hace": "marca"
+    }
+   ],
+   "giro": 3
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Lo pagó todo",
+   "ini": "4",
+   "y": 470,
+   "tam": 80,
+   "fin": "5",
+   "tono": "marino",
+   "anim": "izq"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "No cobró comisión",
+   "ini": "5",
+   "y": 470,
+   "tam": 80,
+   "fin": "6",
+   "tono": "marino",
+   "anim": "der"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Queda **el IVA**",
+   "ini": "6",
+   "y": 470,
+   "tam": 88,
+   "fin": "7",
+   "tono": "blanca",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "icono",
+   "icono": "lupa",
+   "ini": "6/pista",
+   "x": 540,
+   "y": 1390,
+   "tam": 230,
+   "fin": "7",
+   "color": "cielo"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "7",
+   "color": "hielo",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rejilla"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "La pista",
+   "ini": "7",
+   "y": 450,
+   "tam": 56,
+   "fin": "8",
+   "tono": "azul",
+   "anim": "sube"
+  },
+  {
+   "tipo": "papel",
+   "ini": "7",
+   "fin": "8",
+   "x": 540,
+   "y": 580,
+   "w": 560,
+   "datos": {
+    "num": "Nº 014",
+    "cli": "Reforma del baño",
+    "lineas": [
+     [
+      "IVA incluido",
+      "✓"
+     ]
+    ],
+    "yLin": 264,
+    "tamLin": 44,
+    "total": "1.000 €",
+    "yTot": 350,
+    "tamTot": 52
+   },
+   "pasos": []
+  },
+  {
+   "tipo": "ficha",
+   "txt": "El IVA va **dentro**",
+   "ini": "7/dentro-0.4",
+   "y": 1370,
+   "tam": 84,
+   "fin": "8",
+   "tono": "marino",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "onda",
+   "ini": "7/dentro-0.4",
+   "x": 540,
+   "y": 1200,
+   "color": "#1456A2",
+   "radio": 0.35
+  },
+  {
+   "tipo": "fondo",
+   "ini": "8",
+   "color": "azul",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "¿Cuánto IVA había?",
+   "ini": "8",
+   "y": 470,
+   "tam": 84,
+   "fin": "9",
+   "tono": "blanca",
+   "anim": "sube"
+  },
+  {
+   "tipo": "cuenta",
+   "ini": "8/tres",
+   "fin": "9",
+   "x": 540,
+   "y": 930,
+   "r": 230,
+   "pasos": [
+    {
+     "en": "8/tres",
+     "n": 3
+    },
+    {
+     "en": "8/dos",
+     "n": 2
+    },
+    {
+     "en": "8/uno",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "tipo": "ficha",
+   "txt": "1.000 € con IVA dentro",
+   "ini": "8",
+   "y": 1260,
+   "tam": 62,
+   "fin": "9",
+   "tono": "marino"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "9",
+   "color": "marino",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "luces"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "",
+   "ini": "9",
+   "y": 500,
+   "tam": 170,
+   "fin": "10",
+   "tono": "azul",
+   "sobre": "IVA de verdad",
+   "cuenta": [
+    0,
+    173.55
+   ],
+   "dec": 2,
+   "dura": 1.2,
+   "anim": "golpe"
+  },
+  {
+   "tipo": "particulas",
+   "ini": "9/174",
+   "x": 540,
+   "y": 800,
+   "n": 34
+  },
+  {
+   "tipo": "ficha",
+   "txt": "826,45 €",
+   "ini": "9/174",
+   "y": 930,
+   "tam": 92,
+   "fin": "10",
+   "tono": "blanca",
+   "sobre": "Base"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "No eran **210 €**",
+   "ini": "9/no",
+   "y": 1230,
+   "tam": 84,
+   "fin": "10",
+   "tono": "blanca",
+   "anim": "der"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "10",
+   "color": "negro",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "La cuenta mal hecha",
+   "ini": "10",
+   "y": 470,
+   "tam": 72,
+   "fin": "10/calculo",
+   "tono": "azul",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "21 % **del total**",
+   "ini": "10/calculo",
+   "y": 470,
+   "tam": 92,
+   "fin": "11",
+   "tono": "azul",
+   "anim": "golpe"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "1.000 × 0,21 = 210",
+   "ini": "10/calculo",
+   "y": 740,
+   "tam": 72,
+   "fin": "11",
+   "tono": "marino",
+   "sobre": "Mal",
+   "anim": "izq"
+  },
+  {
+   "tipo": "icono",
+   "icono": "cruz",
+   "ini": "10/calculo+0.4",
+   "x": 540,
+   "y": 985,
+   "tam": 130,
+   "fin": "11",
+   "flota": false
+  },
+  {
+   "tipo": "ficha",
+   "txt": "1.000 ÷ 1,21 = 826,45",
+   "ini": "10/total",
+   "y": 1080,
+   "tam": 72,
+   "fin": "11",
+   "tono": "blanca",
+   "sobre": "Bien: la base",
+   "anim": "der"
+  },
+  {
+   "tipo": "icono",
+   "icono": "check",
+   "ini": "10/total+0.3",
+   "x": 540,
+   "y": 1345,
+   "tam": 150,
+   "fin": "11"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "11",
+   "color": "azul",
+   "trans": "barrido",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "Base e IVA, **por separado**",
+   "ini": "11",
+   "y": 470,
+   "tam": 66,
+   "fin": "12",
+   "tono": "blanca",
+   "anim": "sube"
+  },
+  {
+   "tipo": "app",
+   "clip": "irpf1000",
+   "ini": "11",
+   "desde": "r",
+   "foco": [
+    0.5,
+    0.6
+   ],
+   "zoom": 1,
+   "id": "calc",
+   "caja": {
+    "x": 170,
+    "y": 640,
+    "w": 740,
+    "h": 830,
+    "r": 30,
+    "marco": "#FFFFFF",
+    "giro": 0
+   },
+   "fin": "12"
+  },
+  {
+   "tipo": "fondo",
+   "ini": "12",
+   "color": "marino",
+   "trans": "circulo",
+   "queda": true,
+   "patron": "rayos"
+  },
+  {
+   "tipo": "ficha",
+   "txt": "¿Conoces a alguien?",
+   "ini": "12",
+   "y": 480,
+   "tam": 84,
+   "fin": "12$+0.4",
+   "tono": "blanca",
+   "anim": "sube"
+  },
+  {
+   "tipo": "icono",
+   "icono": "avion",
+   "ini": "12",
+   "x": 540,
+   "y": 900,
+   "tam": 380,
+   "fin": "12$+0.4",
+   "vuela": {
+    "en": "12/cuenta",
+    "hasta": [
+     1320,
+     700
+    ],
+    "escala": 0.6,
+    "dur": 1.0,
+    "arco": 0
+   }
+  }
+ ],
+ "camara": [
+  {
+   "en": "2/faltan",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "6",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": "10/calculo",
+   "tipo": "golpe",
+   "fuerza": 0.06
+  },
+  {
+   "en": 0.35,
+   "tipo": "temblor",
+   "fuerza": 14
+  },
+  {
+   "en": 0.75,
+   "tipo": "temblor",
+   "fuerza": 14
+  },
+  {
+   "en": 1.2,
+   "tipo": "temblor",
+   "fuerza": 14
+  },
+  {
+   "en": "2/faltan",
+   "tipo": "temblor",
+   "fuerza": 14
+  },
+  {
+   "en": "4/descartado",
+   "tipo": "temblor",
+   "fuerza": 14
+  },
+  {
+   "en": "5/descartado",
+   "tipo": "temblor",
+   "fuerza": 14
+  }
+ ]
+}
