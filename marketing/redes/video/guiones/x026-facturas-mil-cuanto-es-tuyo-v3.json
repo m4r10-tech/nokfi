@@ -82,8 +82,8 @@
    "tipo": "ficha",
    "txt": "¿Cuánto es<br>**tuyo**?",
    "ini": "1/cuanto",
-   "y": 520,
-   "tam": 150,
+   "y": 510,
+   "tam": 124,
    "fin": "2",
    "tono": "blanca",
    "anim": "golpe"
@@ -652,7 +652,7 @@
    "tipo": "mascota",
    "id": "masc",
    "ini": 0.1,
-   "x": 245,
+   "x": 275,
    "y": 1490,
    "escala": 1.0,
    "poses": [

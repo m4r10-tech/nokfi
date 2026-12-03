@@ -69,6 +69,20 @@
    "patron": "rayos"
   },
   {
+   "tipo": "onda",
+   "ini": "3/lunes",
+   "x": 540,
+   "y": 1000
+  },
+  {
+   "tipo": "particulas",
+   "ini": "3/lunes",
+   "x": 540,
+   "y": 900,
+   "n": 44,
+   "fuerza": 1.3
+  },
+  {
    "tipo": "movil",
    "ini": 0,
    "x": 130,
@@ -153,6 +167,10 @@
      }
     },
     {
+     "en": "5/sabe",
+     "app": true
+    },
+    {
      "en": "7",
      "fecha": "lunes, 25 de enero",
      "cal": {
@@ -202,22 +220,9 @@
      "en": "7/avisa",
      "app": "Correo",
      "titulo": "Nokfi te recuerda",
-     "txt": "303 y 130: hasta el **1 de febrero**"
+     "txt": "303 y 130: **1 de febrero**"
     }
    ]
-  },
-  {
-   "tipo": "onda",
-   "ini": "3/lunes",
-   "x": 540,
-   "y": 1000
-  },
-  {
-   "tipo": "particulas",
-   "ini": "3/lunes",
-   "x": 540,
-   "y": 900,
-   "n": 34
   },
   {
    "tipo": "app",
@@ -231,11 +236,11 @@
    "zoom": 1,
    "id": "imp",
    "caja": {
-    "x": 156,
-    "y": 466,
-    "w": 768,
-    "h": 860,
-    "r": 70
+    "x": 164,
+    "y": 648,
+    "w": 752,
+    "h": 692,
+    "r": 0
    },
    "fin": "7"
   },
@@ -244,9 +249,9 @@
    "sobre": "imp",
    "rect": [
     95,
-    1290,
+    1280,
     560,
-    78
+    86
    ],
    "ini": "5/4",
    "fin": "6"
@@ -255,7 +260,7 @@
    "tipo": "ficha",
    "txt": "Hoy: **≈ 4.669 €**",
    "ini": "5/4",
-   "y": 1358,
+   "y": 1420,
    "tam": 76,
    "fin": "6",
    "tono": "blanca",
@@ -277,7 +282,7 @@
    "tipo": "ficha",
    "txt": "Le faltan **1.569 €**",
    "ini": "6/falta",
-   "y": 1358,
+   "y": 1420,
    "tam": 76,
    "fin": "7",
    "tono": "blanca",

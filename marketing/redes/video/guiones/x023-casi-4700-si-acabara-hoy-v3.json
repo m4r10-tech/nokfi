@@ -66,6 +66,21 @@
    "sobre": "Si el trimestre acabara hoy"
   },
   {
+   "tipo": "onda",
+   "ini": "1/euros",
+   "x": 540,
+   "y": 900,
+   "color": "#1456A2"
+  },
+  {
+   "tipo": "particulas",
+   "ini": "1/euros",
+   "x": 540,
+   "y": 900,
+   "clase": "monedas",
+   "n": 16
+  },
+  {
    "tipo": "mesa",
    "id": "mesa1",
    "ini": 0,
@@ -131,26 +146,11 @@
    ]
   },
   {
-   "tipo": "onda",
-   "ini": "1/euros",
-   "x": 540,
-   "y": 900,
-   "color": "#1456A2"
-  },
-  {
-   "tipo": "particulas",
-   "ini": "1/euros",
-   "x": 540,
-   "y": 900,
-   "clase": "monedas",
-   "n": 16
-  },
-  {
    "tipo": "ficha",
    "txt": "Se reparte en **dos impuestos**",
    "ini": "2",
    "y": 500,
-   "tam": 66,
+   "tam": 56,
    "fin": "3",
    "tono": "blanca",
    "anim": "sube"
@@ -356,27 +356,6 @@
    "anim": "sube"
   },
   {
-   "tipo": "app",
-   "clip": "imp",
-   "ini": "7",
-   "desde": "a",
-   "foco": [
-    0.5,
-    0.62
-   ],
-   "zoom": 1,
-   "caja": {
-    "x": 170,
-    "y": 640,
-    "w": 740,
-    "h": 840,
-    "r": 34,
-    "marco": "#FFFFFF",
-    "giro": 0
-   },
-   "fin": "8"
-  },
-  {
    "tipo": "icono",
    "icono": "factura",
    "ini": "7+0.50",
@@ -463,6 +442,27 @@
     "desaparece": true,
     "gira": 40
    }
+  },
+  {
+   "tipo": "app",
+   "clip": "imp",
+   "ini": "7",
+   "desde": "a",
+   "foco": [
+    0.5,
+    0.62
+   ],
+   "zoom": 1,
+   "caja": {
+    "x": 170,
+    "y": 640,
+    "w": 740,
+    "h": 840,
+    "r": 34,
+    "marco": "#FFFFFF",
+    "giro": 0
+   },
+   "fin": "8"
   },
   {
    "tipo": "fondo",

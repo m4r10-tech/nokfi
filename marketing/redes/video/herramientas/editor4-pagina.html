@@ -613,7 +613,7 @@ function pintaMeses(e, d, t) {
     const k = muelle((t - mk.en) / 0.45), fuera = mk.quita != null && t >= mk.quita ? ease((t - mk.quita) / 0.35) : 0, xc = px(mk.mes), cc = col(mk.color || ROJO_ED);
     if (mk.tipo === 'barra') { const H = (mk.alto || 220) * k; h += `<rect x="${xc - 30}" y="${y - H}" width="60" height="${H}" rx="6" fill="${cc}" opacity="${1 - fuera}"/>`; }
     else h += `<circle cx="${xc}" cy="${y}" r="${24 * k}" fill="${cc}" stroke="#fff" stroke-width="6" opacity="${1 - fuera}"/>`;
-    if (mk.txt) h += `<text x="${xc}" y="${y - (mk.tipo === 'barra' ? (mk.alto || 220) + 26 : 48)}" text-anchor="middle" font-family="J" font-weight="800" font-size="${mk.tam || 40}" fill="${cc}" opacity="${clamp(k * 2) * (1 - fuera)}">${mk.txt}</text>`;
+    if (mk.txt) h += `<text x="${xc}" y="${y - (mk.tipo === 'barra' ? (mk.alto || 220) * 1.16 + 26 : 48)}" text-anchor="middle" font-family="J" font-weight="800" font-size="${mk.tam || 40}" fill="${cc}" opacity="${clamp(k * 2) * (1 - fuera)}">${mk.txt}</text>`;
     if (fuera) h += `<path d="M${xc - 34} ${y - 34} L${xc - 34 + 68 * clamp(fuera * 2)} ${y - 34 + 68 * clamp(fuera * 2)}" stroke="${c}" stroke-width="8" stroke-linecap="round" opacity="${1 - clamp((fuera - 0.6) / 0.4)}"/>`;
   }
   d.style.cssText += `;left:0;top:0;width:1080px;height:1920px;opacity:${1 - b}`;

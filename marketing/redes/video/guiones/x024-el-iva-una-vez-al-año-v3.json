@@ -213,7 +213,8 @@
    "tipo": "particulas",
    "ini": "3/voluntario",
    "x": 540,
-   "y": 1120
+   "y": 1120,
+   "fuerza": 0.45
   },
   {
    "tipo": "fondo",
@@ -462,8 +463,9 @@
    "tipo": "onda",
    "ini": "8/congreso",
    "x": 540,
-   "y": 1080,
-   "color": "#8CC5FF"
+   "y": 1110,
+   "color": "#8CC5FF",
+   "radio": 0.3
   },
   {
    "tipo": "fondo",
