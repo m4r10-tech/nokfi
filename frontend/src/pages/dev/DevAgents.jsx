@@ -6,6 +6,8 @@ import { apiErrorMessage, isConnectivityError } from '../../middleware/errors';
 import { useLang } from '../../context/LangContext';
 import { useToast } from '../../context/ToastContext';
 import { shortDateTime } from '../../utils/dates';
+import { eur, isoDate } from '../../utils/money';
+import { summaryLines, entryLine, toolLabel, effectiveLimit } from '../../utils/agentSummary';
 import PageHeader from '../../components/PageHeader';
 import ErrorState from '../../components/ErrorState';
 import Skeleton from '../../components/Skeleton';
@@ -24,14 +26,6 @@ const num = (s) => {
 };
 const lines = (s) => s.split('\n').map(x => x.trim()).filter(Boolean);
 
-/** Datos de una acción en una línea: «cliente · 121 € · F-1». */
-function summaryLines(s) {
-  // Con la lista de conceptos ya se ve el tipo, cuántos y el total.
-  const hide = s?.items ? ['type', 'count', 'total'] : [];
-  const shown = Object.fromEntries(Object.entries(s || {}).filter(([k]) => !hide.includes(k)));
-  return Object.values(shown).filter(v => v !== null && v !== '' && v !== undefined).flatMap(v => (Array.isArray(v) ? v : [v])).map(String);
-}
-
 /**
  * S19 — Desarrolladores › Agentes: permisos pendientes, nivel de cada agente,
  * normas del dueño, lo que han hecho (con comprobante) y deshacer.
@@ -39,6 +33,7 @@ function summaryLines(s) {
 export default function DevAgents() {
   const { t, lang } = useLang();
   const toast = useToast();
+  const fmt = { eur: (n) => eur(n, lang), date: (d) => isoDate(d, lang) };
   const [data, setData] = useState(null);
   const [failure, setFailure] = useState(null);
   const [error, setError] = useState(null);
@@ -83,8 +78,8 @@ export default function DevAgents() {
             {data.approvals.map((a, i) => (
               <li key={a.id} className="flex flex-wrap items-center gap-3 py-3" style={row(i)}>
                 <div className="flex-1 min-w-0" style={{ flexBasis: '14rem' }}>
-                  <p><strong>{keyName(a.key_id)}</strong> · <code className="text-xs">{a.tool}</code>{!a.livemode && <> <Badge>{t('dev.ag_test')}</Badge></>}</p>
-                  <p className="text-xs break-words" style={muted}>{summaryLines(a.summary).join(' · ')}</p>
+                  <p><strong>{keyName(a.key_id)}</strong> · {toolLabel(a.tool, t)}{!a.livemode && <> <Badge>{t('dev.ag_test')}</Badge></>}</p>
+                  <p className="text-xs break-words" style={muted}>{summaryLines(a.summary, fmt).join(' · ')}</p>
                   <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{shortDateTime(a.created_at, lang)}</p>
                 </div>
                 <button disabled={busy} className="btn btn-ghost btn-sm" onClick={() => run(devApi.decideApproval(a.id, false), t('dev.ag_rejected'))}><X size={14} /> {t('dev.ag_reject')}</button>
@@ -105,6 +100,7 @@ export default function DevAgents() {
                 <div className="flex-1 min-w-0" style={{ flexBasis: '12rem' }}>
                   <p className="truncate"><strong>{k.profile?.name || k.name || k.prefix}</strong> <code className="text-xs" style={muted}>{k.prefix}…</code>{k.mode === 'test' && <> <Badge>{t('dev.ag_test')}</Badge></>}</p>
                   {k.profile && <p className="text-xs" style={muted}>{data.areas.map(a => `${t(`dev.ag_a_${a}`)}: ${t(`dev.ag_l${k.profile.levels[a]}`)}`).join(' · ')}</p>}
+                  {k.profile && data.areas.some(a => k.profile.levels[a] === 3) && <p className="text-xs" style={muted}>{effectiveLimit(k.profile, data.rules) === null ? t('dev.ag_limitNone') : t('dev.ag_limitNow', { x: fmt.eur(effectiveLimit(k.profile, data.rules)) })}</p>}
                 </div>
                 {k.profile && <button disabled={busy} className="btn btn-ghost btn-sm" onClick={() => run(devApi.removeAgent(k.id), t('dev.ag_removed'))}>{t('dev.ag_remove')}</button>}
                 <button className="btn btn-ghost btn-sm" onClick={() => edit(k)}>{k.profile ? t('dev.ag_edit') : t('dev.ag_setup')}</button>
@@ -145,7 +141,7 @@ export default function DevAgents() {
           <ul className="flex flex-col text-sm">
             {data.entries.map((x, i) => (
               <li key={x.ledger_entry_id} className="flex flex-wrap items-center gap-2 py-2" style={row(i)}>
-                <span className="flex-1 min-w-0 break-words" style={{ flexBasis: '12rem' }}>{x.summary} <span className="text-xs" style={muted}>· {x.agent_name}</span></span>
+                <span className="flex-1 min-w-0 break-words" style={{ flexBasis: '12rem' }}>{entryLine(x.summary, fmt)} <span className="text-xs" style={muted}>· {x.agent_name}</span></span>
                 {x.undone_at ? <Badge>{t('dev.ag_undone')}</Badge> : !x.present ? <Badge>{t('dev.ag_deleted')}</Badge>
                   : <button disabled={busy} className="btn btn-ghost btn-sm" onClick={() => run(devApi.undoAgentEntry(x.ledger_entry_id), t('dev.ag_undone'))}><Undo2 size={14} /> {t('dev.ag_undo')}</button>}
               </li>
@@ -174,7 +170,7 @@ export default function DevAgents() {
             {data.actions.map((a, i) => (
               <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2" style={row(i)}>
                 <Badge tone={TONE[a.receipt.verdict] || 'muted'}>{t(`dev.ag_v_${a.receipt.verdict}`)}</Badge>
-                <span className="flex-1 min-w-0 break-words" style={{ flexBasis: '12rem' }}><strong>{a.receipt.agent}</strong> · <code className="text-xs">{a.receipt.tool}</code> <span className="text-xs" style={muted}>{summaryLines(a.receipt.summary).slice(0, 4).join(' · ')}</span></span>
+                <span className="flex-1 min-w-0 break-words" style={{ flexBasis: '12rem' }}><strong>{a.receipt.agent}</strong> · {toolLabel(a.receipt.tool, t)} <span className="text-xs" style={muted}>{summaryLines(a.receipt.summary, fmt).slice(0, 4).join(' · ')}</span></span>
                 <span className="text-xs tabular" style={{ color: 'var(--text-muted)' }}>{shortDateTime(a.created_at, lang)}</span>
               </li>
             ))}

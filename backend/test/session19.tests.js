@@ -219,5 +219,25 @@ module.exports = async function session19Tests({ post, put, get, call, check, ch
   await checkAsync('S19 MCP: recurso y atajo desconocidos → error, no 500', Promise.all([rpc(key, 'resources/read', { uri: 'file:///etc/passwd' }), rpc(key, 'prompts/get', { name: 'constructor' }), rpc(key, 'prompts/get', { name: 'before_paying' })]), ([a, b, c]) => a.data.error && b.data.error && c.data.result.messages.length === 1);
   check('S19: borrar la licencia borra todo lo de agentes', () => { const id = account(); const k = createApiKey(id, 'x'); A.saveProfile(id, k.id, { name: 'x', levels: L(2), max_amount: null }); A.saveRules(id, { max_amount: 1, min_cash: 1, blocked_parties: [], notes: [] }); A.savePartyIban(id, 'k', 'n', 's', 'h', '1234'); db.deleteLicense(id); return ['agent_profiles', 'owner_rules', 'party_ibans'].every(t => getDB().prepare(`SELECT COUNT(*) c FROM ${t} WHERE license_id = ?`).get(id).c === 0); });
 
+  /* Pestaña Agentes: textos claros */
+  const path = require('path'), { pathToFileURL } = require('url');
+  const front = (f) => import(pathToFileURL(path.join(__dirname, '../../frontend/src', f)).href);
+  const U = await front('utils/agentSummary.js');
+  const fmt = { eur: (x) => `E${x}`, date: (x) => `D${x}` };
+  check('S19 pestaña: importes y fechas con formato; el texto del cliente no se toca', () =>
+    U.summaryLines({ type: 'expense', count: 1, total: 5, items: ['−50.82 € · Bar 1.000 € · 2026-12-02', '2 × Pack 1.000 € · 99.5 €'] }, fmt).join('|') === 'E-50.82 · Bar 1.000 € · D2026-12-02|2 × Pack 1.000 € · E99.5'
+    && U.summaryLines({ party: 'X', total: 2286.9, paid_at: '2026-12-03' }, fmt).join('|') === 'X|E2286.9|D2026-12-03'
+    && U.summaryLines({ balance: 0 }, fmt)[0] === 'E0' && U.summaryLines({ task_id: 'action:7' }, fmt)[0] === '#7' && U.summaryLines(null, fmt).length === 0);
+  check('S19 pestaña: manda el máximo más bajo; sin ninguno, null', () => U.effectiveLimit({ max_amount: 200 }, { max_amount: 50 }) === 50 && U.effectiveLimit({ max_amount: 200 }, { max_amount: null }) === 200 && U.effectiveLimit({ max_amount: 0 }, {}) === 0 && U.effectiveLimit({ max_amount: null }, { max_amount: null }) === null);
+  {
+    const fs = require('fs'), read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+    const names = [...read('services/agents/write.js').matchAll(/tool: '(\w+)'/g), ...read('services/agents/legacy.js').matchAll(/'(\w+_invoice\w*)'/g), ...(read('routes/v1.js') + read('routes/mcp.js')).matchAll(/Legacy\.other\([^,]+, '(\w+)'/g)].map(x => x[1])
+      .concat(['pay', 'issue_invoice', 'record_expense', 'claim_payment'].map(x => `check_action:${x}`));
+    const missing = [];
+    for (const l of ['es', 'en', 'fr', 'de', 'it', 'pl']) { const m = await front(`i18n/${l}.js`); const d = (m.default || m[l]).dev; for (const x of names) if (U.toolLabel(x, (k) => d[k.slice(4)] ?? k) === x) missing.push(`${l}:${x}`); }
+    check('S19 pestaña: toda acción tiene nombre claro en los 6 idiomas', () => (names.length > 18 && !missing.length) || (console.log(names.length, missing), false));
+    check('S19 pestaña: una acción desconocida enseña su nombre técnico', () => U.toolLabel('nueva', (k) => k) === 'nueva');
+  }
+
   if (rate === undefined) delete process.env.API_RATE_PER_MINUTE; else process.env.API_RATE_PER_MINUTE = rate;
 };
