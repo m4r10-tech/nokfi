@@ -32,8 +32,9 @@ Stripe).
   IA: NIF, IVA, retención, 130, trimestre, calendario), con modo asíncrono,
   `Idempotency-Key` y claves de prueba `nk_test_`.
 - **Webhooks firmados** (HMAC, reintentos) y servidor **MCP** (`/api/mcp`).
-- **Ayudante de agentes de IA** (pestaña Agentes): resumen del negocio, revisión antes de
-  actuar, gemelo financiero, permisos del dueño y comprobantes firmados.
+- **Ayudante de agentes de IA** (pestaña Agentes): 14 herramientas sin IA ni créditos, por
+  MCP (31 en total) o REST. Resumen del negocio, revisión antes de actuar, gemelo financiero,
+  permisos del dueño y comprobantes firmados. Detalle y límites en [`docs/api.md`](docs/api.md) §13 bis.
 - **Nodo de n8n**: [`n8n-nodes-nokfi`](https://www.npmjs.com/package/n8n-nodes-nokfi)
   (código en `integrations/n8n`).
 - Panel con claves, Playground, registro de llamadas y clientes.
@@ -124,6 +125,7 @@ npm run dev            # → http://localhost:5173
 - ✅ Sesiones 6-10 completadas: libro, impuestos, cobros, previsión, diagnóstico,
   asistente con datos, API v1 + webhooks + MCP + nodo n8n, pulido de la interfaz
 - ✅ e2e **943/943**
+- 🔜 Probar las herramientas de agentes en clientes reales de Claude y ChatGPT
 - 🔜 Factura electrónica B2B y VERI\*FACTU (app y API), posicionamiento, y
   apps para Play Store y App Store
 

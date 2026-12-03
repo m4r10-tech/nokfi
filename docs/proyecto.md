@@ -18,12 +18,17 @@
   factura electrónica (UBL 2.5, Facturae 3.2.2, Factur-X, CII), cuestionario y
   análisis de Excel con IA, asistente, calculadoras y enlaces para la gestoría.
 - **Espacios**: Negocio y Desarrolladores (claves `nk_live_`/`nk_test_`,
-  webhooks, Playground, registro, clientes).
+  webhooks, Playground, agentes, registro, clientes).
 - **IA**: Groq → Cloudflare Workers AI → **IA local** (llama.cpp en el VPS,
   último respaldo desde 2026-10; ver `docs/deploy.md` «IA local»). Cerebras
   salió el 2026-10-22. Topes de gasto opcionales en `utils/aiBudget.js`. Gemini
   ya no se usa por defecto (queda como proveedor opcional en el código).
-- **Integraciones**: API pública v1, servidor MCP 1.4.0, nodo n8n 0.4.0 (en npm, 0.3.0 hasta publicar la 0.4.0).
+- **Integraciones**: API pública v1, servidor MCP 1.4.0, nodo n8n 0.4.0
+  (publicado en npm; sin las herramientas de agentes).
+- **Agentes de IA (S19)**: 14 herramientas sin IA ni créditos para el agente del
+  usuario (ver, revisar, simular y escribir), con permisos del dueño y comprobantes
+  firmados. 31 herramientas en total en el MCP. Ver `docs/api.md` §13 bis y, sobre
+  lo que aún no hace, sus «Límites conocidos».
 - **Web pública (sesión 12)**: landing, precios, 5 calculadoras, calendario
   fiscal, validador de NIF y 9 guías (la novena, una comparativa de programas de
   facturación), en castellano (raíz) e inglés (`/en/…`), prerenderizadas en el
@@ -181,9 +186,10 @@ nokfi/
 │   ├── routes/         # auth, payments, webhooks (Stripe), admin, profile, analyses,
 │   │                   # ai, chat, finance, invoicing, account (keys, me, client-errors,
 │   │                   # events), share, v1, mcp, dev
-│   ├── services/       # ai/, invoicing/ (PDF, XML), verifactu/, einvoice, taxTools,
+│   ├── services/       # agents/ (S19), ai/, invoicing/ (PDF, XML), verifactu/, einvoice, taxTools,
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents
-│   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance
+│   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
+│   │                   # simulate (gemelo financiero, S19)
 │   └── test/           # e2e.test.js + session*.tests.js (943)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
@@ -211,7 +217,7 @@ nokfi/
 `webhook_endpoints`, `webhook_deliveries`, `event_marks`, `billing_profiles`,
 `customers`, `invoice_series`, `invoices`, `invoice_lines`, `invoice_events`,
 `verifactu_records`, `verifactu_flow` y `web_events` (sesión 12: día, evento,
-ruta y recuento; sin datos personales). Las de la sesión 4 en adelante se crean
+ruta y recuento; sin datos personales). Las de agentes (S19) están más abajo. Las de la sesión 4 en adelante se crean
 con `CREATE TABLE IF NOT EXISTS` al arrancar (`db/schema4.js` y módulos).
 
 Variables de entorno: ver `backend/.env.example` (IA, Stripe, Resend, R2,
@@ -258,10 +264,14 @@ CASCADE): `company_name`, `sector`, `size`, `main_expenses` (JSON), booleans de
 onboarding.
 
 ### Agentes de IA (S19, `db/agents.js`)
-`agent_profiles` (nivel por área de cada clave), `owner_rules` (normas del dueño),
-`agent_approvals` (permisos), `agent_actions` (comprobantes firmados), `agent_entries`
+`agent_profiles` (nombre, nivel por área y máximo por acción de cada clave), `owner_rules`
+(normas del dueño), `agent_approvals` (permisos, con la huella del contenido y
+7 días de caducidad), `agent_actions` (comprobantes firmados), `agent_entries`
 (apuntes añadidos por agentes), `party_ibans` (huella y 4 últimos del IBAN de un proveedor,
-nunca entero) y `bank_movements`. Se borran con la licencia y salen en «descargar mis datos».
+nunca entero) y `bank_movements` (movimientos que pasa el agente). Son tablas nuevas: las
+anteriores no cambian. Se borran con la licencia y salen en «descargar mis datos» (de las listas largas,
+5.000 filas como mucho; del IBAN, los 4 últimos caracteres, no la huella). El secreto que firma los
+comprobantes y hace la huella **no está en la base de datos**: ver [`deploy.md`](deploy.md) §1.
 
 ### `reset_tokens` / `audit_log`
 Resets de contraseña por email (1/año, expiración 30 min) y registro de
@@ -306,7 +316,7 @@ Detalle de cada endpoint y sus códigos de error: ver [`api.md`](api.md).
 | Finanzas | `/api/ledger`, `/api/finance/*`, `/api/dashboard`, `/api/invoicing/*` | Bearer |
 | Cuenta | `/api/keys`, `/api/me`, `/api/share`, `/api/dev/*` | Bearer |
 | Público | `/api/shared/:token`, `/api/client-errors`, `/api/events`, `/api/geo` | sin auth (con límite) |
-| API v1 / MCP | `/api/v1/*`, `/api/mcp` | clave `nk_live_` / `nk_test_` |
+| API v1 / MCP | `/api/v1/*`, `/api/mcp` | clave `nk_live_` / `nk_test_` (sin clave: `openapi.json`, `agent/public-key` y `agent/verify-receipt`) |
 | Historial | `/api/analyses`, `/api/analyses/:id` | Bearer (scoped por licencia) |
 | Perfil | `GET/PUT /api/profile` | Bearer (scoped por licencia) |
 | Pagos | `GET /api/payments/plans`, `POST .../stripe/create-checkout`, `POST .../create-portal-session`, `GET/POST .../stripe/change-plan[/preview]`, `POST .../stripe/cancel`, `POST .../stripe/resume-checkout`, `GET .../stripe/reveal` | según ruta |
@@ -318,7 +328,9 @@ Detalle de cada endpoint y sus códigos de error: ver [`api.md`](api.md).
 App PWA React. Áreas: Login / Activate / Reveal / ResetPassword (fuera de sesión);
 Dashboard bajo `/app/*` (ProtectedRoute, solo licencia activa/trial) con:
 Home, Cuestionario, ExcelHub (6 subapartados), Historial, Informes, Calculadoras,
-Configuración. Sidebar + onboarding modal + welcome-card. i18n ES/EN, tema
+Configuración. En Desarrolladores, la pestaña **Agentes** (`/app/dev/agentes`, S19):
+permisos pendientes, nivel de cada agente, normas, apuntes que se pueden deshacer, IBAN
+conocidos e historial. Sidebar + onboarding modal + welcome-card. i18n ES/EN, tema
 claro/oscuro.
 
 ## 10. Formato del informe de IA
@@ -389,6 +401,7 @@ cobro real).
 Ver el árbol en §5. Fuentes puntuales:
 - `middleware/api.js`: único cliente HTTP (base URL + header Authorization).
 - `middleware/sanitize.js`: `sanitizeAiHtml` (HTML de IA) + `sanitizeFreeText`.
+- `pages/dev/DevAgents.jsx` y `utils/agentSummary.js`: pestaña Agentes y sus textos (S19).
 - `hooks/useCompanyProfile.js`: puente con `/api/profile`.
 
 > Nota: las viejas "limitaciones conocidas" del frontend (perfil en `localStorage`,
