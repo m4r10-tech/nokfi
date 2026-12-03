@@ -153,6 +153,17 @@ Aprobado por Mario el 2026-12-02. Vídeo de referencia: `salida/PILOTOS/x031-te-
 | J2 | «¿Llega o no llega?» | `xDZodOvOlqM` (3,66 M), `P8JeOWi89kY` (1,36 M), `d7QBr7JgD88` (1,96 M); canales de 2-4 k suscriptores | media |
 | J3 | «Lo probamos todo» | `kBye-EaFyXY` (253,7 M), `dMDbSWRWRgw` (129,2 M), `tc0XUUTagzc` (82,2 M) | media-alta |
 
+| P1 | «El caso por pistas» | `Lfcu0jmH6Nk` (6,94 M, 2026), `wjZrbkXmLpI` (1,55 M, 2026), `WBEDiqO6Xmk` (0,71 M, 2026); contenido infantil | media |
+| P2 | «El chat con giro» | `vH8gkWOpvvA` (2,31 M, 2024), `w6pXwZ3mjUY` (1,34 M, 2024) | baja-media |
+| P3 | «Causa arriba, consecuencia abajo» | `MVbBEtKNzGA` (12,5 M, 2026), `au6ixEF7ztw` (65,2 M, 2026, español), `8Dzp5oAb5WI` (100,1 M, 2026) | media-baja |
+
+- **P1**: un objeto grande se queda sin trozos («¿quién se ha comido 210 €?») → 3 sospechosos (objetos) → pista con lupa →
+  descartar con X y cuenta atrás → solución sobre el 70 % → «próximo caso». Ejemplo: cobras 1.000 € con IVA incluido; el
+  IVA es 173,55 € (1.000 − 1.000 ÷ 1,21), no 210 €: la culpa es del cálculo. Rótulo «caso inventado · cifras de ejemplo».
+- **P2**: conversación inventada y rotulada, sin copiar WhatsApp; cada mensaje es el subtítulo; salto de tiempo y giro.
+  Abajo, un bucle propio en movimiento. Riesgo: se parece al tema de M2 y a la interfaz de M4.
+- **P3**: chiste en bucle de 5-8 s: arriba «Lo apunto luego»; abajo, un cajón que se llena de tiques y revienta. Los
+  originales usan clips ajenos: que funcione con objetos propios es un supuesto.
 - **J1**: multitud de facturas en pantalla y «1.000 facturas · 1 sin cobrar» → zoom y contador de segundos → falsa pista
   (5-8 s) → pista (≈9-14 s) → todo se oscurece y un foco la señala (≈15 s) → «¿en qué segundo la viste?». Retiene por el
   reto personal (supuesto). Cuidado: la buena debe verse en un móvil y el revisor de solapes hay que adaptarlo.
