@@ -155,6 +155,9 @@ Aprobado por Mario el 2026-12-02. Vídeo de referencia: `salida/PILOTOS/x031-te-
 | P1 | «El caso por pistas» | `Lfcu0jmH6Nk` (6,94 M, 2026), `wjZrbkXmLpI` (1,55 M, 2026), `WBEDiqO6Xmk` (0,71 M, 2026); contenido infantil | media |
 | P2 | «El chat con giro» | `vH8gkWOpvvA` (2,31 M, 2024), `w6pXwZ3mjUY` (1,34 M, 2024) | baja-media |
 | P3 | «Causa arriba, consecuencia abajo» | `MVbBEtKNzGA` (12,5 M, 2026), `au6ixEF7ztw` (65,2 M, 2026, español), `8Dzp5oAb5WI` (100,1 M, 2026) | media-baja |
+| D1 | «La cadena de montaje» | `uiLAXLyBwlY` (13,1 M, 2026), `pIyqJblEqbo` (7,6 M, 2026); son 3D con personajes ajenos: solo la mecánica | media-alta |
+| D2 | «Novato contra experto» | `OtQhRzSWnL4` (11,6 M, 2025), `n0Ds_oA7KYE` (4,2 M, 2024); cada canal acertó una sola vez | baja |
+| D3 | «Encuentra el fallo» | `vxB0q7v9-7k` (648 k, canal de 551 suscriptores), `gmvLwZc-0Qo` (536 k, canal de 1,5 k), 2026 | baja |
 
 - **P1**: un objeto grande se queda sin trozos («¿quién se ha comido 210 €?») → 3 sospechosos (objetos) → pista con lupa →
   descartar con X y cuenta atrás → solución sobre el 70 % → «próximo caso». Ejemplo: cobras 1.000 € con IVA incluido; el
@@ -163,6 +166,12 @@ Aprobado por Mario el 2026-12-02. Vídeo de referencia: `salida/PILOTOS/x031-te-
   Abajo, un bucle propio en movimiento. Riesgo: se parece al tema de M2 y a la interfaz de M4.
 - **P3**: chiste en bucle de 5-8 s: arriba «Lo apunto luego»; abajo, un cajón que se llena de tiques y revienta. Los
   originales usan clips ajenos: que funcione con objetos propios es un supuesto.
+- **D1**: una factura avanza por una cinta; cada máquina la estropea (sin fecha, datos mal, «ya te la pago»); la cinta
+  va al revés, se arregla y sale «COBRADA». Plano fijo, una estación cada 2-3 s, final que empalma con el principio.
+- **D2**: la misma tarea hecha dos veces: copiando la factura anterior (con su fecha vieja) y bien. Contador de clics
+  (contar los reales). La app, 3-4 s como mucho.
+- **D3**: tres rondas de cuatro facturas con una mal (suma, número repetido, cantidad × precio), barra de tiempo y «¿cuántas
+  has visto?». No afirmar que Nokfi detecta el fallo sin comprobarlo.
 - **J1**: multitud de facturas en pantalla y «1.000 facturas · 1 sin cobrar» → zoom y contador de segundos → falsa pista
   (5-8 s) → pista (≈9-14 s) → todo se oscurece y un foco la señala (≈15 s) → «¿en qué segundo la viste?». Retiene por el
   reto personal (supuesto). Cuidado: la buena debe verse en un móvil y el revisor de solapes hay que adaptarlo.
