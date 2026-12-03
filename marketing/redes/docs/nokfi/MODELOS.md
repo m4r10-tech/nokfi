@@ -27,6 +27,8 @@
 4. **Texturas realistas** y volúmenes completos (que no falten caras a los objetos).
 5. **Animación cuidada** de los muñecos, más efectos y más cambios en pantalla para mantener la atención.
 6. **Subtítulos** con contraste, en la mitad superior.
+7. **Temas variados e interesantes de Nokfi** (Mario, 2026-12-03, tras ver todos los vídeos): no solo impuestos y cobros; también
+   API, MCP, conexión con agentes, etc. Ver «Temas pendientes de contar».
 
 > Desde los v3 (2026-12-02) los cinco modelos usan `editor4-piezas.js` (`"piezas": "v3"`) y los guiones salen de `herramientas/generar-v3.py`.
 > **Los v3 están aprobados** (Mario, 2026-12-03: «todos están increíbles… los has perfeccionado»). Donde una ficha de abajo describa
@@ -207,3 +209,21 @@ Propuesta de Mario («me parece muy bueno»); aún **sin piloto y sin vídeos de
 **Por decidir**
 - **Música:** no incrustar canciones comerciales sin licencia. Opciones gratis: una pista electrónica con licencia libre dentro del vídeo, o dejarlo sin música y añadir el sonido al subirlo. Si la cuenta es de empresa, solo sirve la biblioteca comercial de TikTok ([`../metodo/08-PUBLICACION.md`](../metodo/08-PUBLICACION.md)).
 - Vídeos reales en los que fijarse y qué automatización contar en el piloto.
+
+# Temas pendientes de contar (Mario, 2026-12-03)
+
+Mario, tras ver todos los vídeos: hay que hablar de **temas interesantes de Nokfi: API, MCP, conexión con agentes, etc.**
+Valen para cualquier modelo, no solo para el A1. Los ángulos son propuestas, sin guion ni aprobación.
+
+| Tema | Ángulo propuesto |
+|---|---|
+| Conexión con agentes (MCP) | «Tu agente ya puede mirar tus cuentas» |
+| Permisos de los agentes | «Que la IA te pida permiso antes de actuar» |
+| API | «Llega una factura y sale ordenada, con las cuentas comprobadas» |
+| n8n | «Esta factura se emite sola» |
+| Avisos automáticos (webhooks) | «Que tu flujo se entere solo de cada plazo» |
+| Pruebas sin riesgo (`nk_test_`) | «Pruébalo con datos inventados antes de usar los tuyos» |
+| Cifras comprobadas | «La IA lee; Nokfi comprueba las cuentas» |
+
+Antes de escribir cada guion: comprobar en producción y en `docs/api.md` que la función existe y cómo funciona. Decir en qué plan está
+(claves reales: Pro y Max; de prueba: todos). No prometer que cualquier agente se conecta si no se ha probado.
