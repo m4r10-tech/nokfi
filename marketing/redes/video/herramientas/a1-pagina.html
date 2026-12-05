@@ -28,8 +28,8 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #03060
 .marco { position: absolute; border: 4px solid #4C9BFF; border-radius: 18px; box-shadow: 0 0 24px #2F7FE0, inset 0 0 24px rgba(47,127,224,.4); }
 .lupa { border-radius: 24px; overflow: hidden; border: 3px solid #7DB6FF; box-shadow: 0 0 0 10px rgba(3,6,13,.75), 0 0 70px rgba(76,155,255,.75), 0 40px 90px rgba(0,0,0,.8); background: #0B111D; }
 .lupa img { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.chip { font: 600 31px 'DejaVu Sans Mono', monospace; color: #DCEBFF; padding: 16px 22px; border-radius: 16px; background: rgba(14,23,41,.92);
-        border: 2px solid rgba(120,170,255,.4); white-space: nowrap; width: 476px; text-align: left; }
+.chip { font: 600 23px 'DejaVu Sans Mono', monospace; color: #DCEBFF; padding: 11px 14px; border-radius: 12px; background: rgba(14,23,41,.92);
+        border: 2px solid rgba(120,170,255,.4); white-space: nowrap; width: 318px; text-align: left; }
 .chip b { color: #4C9BFF; font-weight: 600; }
 .codigo { width: 900px; border-radius: 30px; background: #0A0F1A; border: 2px solid rgba(120,170,255,.45); overflow: hidden;
           box-shadow: 0 0 60px rgba(47,127,224,.35), 0 50px 120px rgba(0,0,0,.7); }
@@ -179,7 +179,10 @@ function linea(x1, y1, x2, y2, t, a = 1, paquetes = 3) {   // conexión con paqu
 const ESC = {
   gancho(e, t, pe) {
     const carga = prog(pe, .1, 3.15);
-    let s = orbe(540, 1030, 220, t, carga);
+    const arco = eo(prog(pe, 0, 1.1));
+    let s = `<svg width="1080" height="400" style="position:absolute;left:0;top:1270px;overflow:visible"><defs><linearGradient id="ga" x1="0" x2="1"><stop offset="0" stop-color="#1456A2"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#1456A2"/></linearGradient></defs>
+      <path d="M 40 360 Q 540 -40 1040 360" fill="none" stroke="url(#ga)" stroke-width="6" stroke-dasharray="${1400 * arco} 9999" style="filter:drop-shadow(0 0 18px #4C9BFF) drop-shadow(0 0 40px #2F7FE0)"/></svg>`;
+    s += orbe(540, lerp(1250, 1030, eo(prog(pe, .3, 1.2))), 220, t, carga);
     s += `<div class="mono" style="left:240px;top:1330px;width:600px;text-align:center;font:600 30px 'DejaVu Sans Mono',monospace;color:#9CC3FF;letter-spacing:3px">conectando con nokfi… ${Math.round(carga * 100)} %</div>`;
     return s;
   },
@@ -201,21 +204,26 @@ const ESC = {
     return s;
   },
   chips(e, t, pe) {
-    let s = '';
-    e.chips.forEach((c, i) => {
-      const col = i % 2, fila = Math.floor(i / 2), ini = .1 + i * .11, p = eo(prog(pe, ini, ini + .45));
-      const x = col ? 552 : 52, y = 640 + fila * 92 + (col ? 46 : 0) * 0;
-      const luz = Math.exp(-Math.max(0, pe - ini - .4) * 5) * (pe > ini + .4 ? 1 : 0);
-      const flot = Math.sin(t * 2 + i) * 4;
-      if (pe < ini) return;
-      s += `<div class="chip" style="left:${x}px;top:${y + flot}px;opacity:${p};transform:${tf({ z: lerp(-1600, 0, p), ry: lerp(col ? -60 : 60, 0, p), rx: lerp(30, 0, p) })};
-        ${luz > .05 ? `border-color:rgba(160,205,255,${.4 + .6 * luz});box-shadow:0 0 ${36 * luz}px #4C9BFF;` : ''}"><b>›</b> ${c}</div>`;
+    // Rejilla fija de 3 columnas: cada zona se enciende en su medio tiempo y sus baldosas aparecen en su sitio.
+    let s = '', k = 0;
+    e.zonas.forEach((z, zi) => {
+      const ini = .15 + zi * .4;
+      z.h.forEach((nom) => {
+        const col = k % 3, fila = Math.floor(k / 3), x = 45 + col * 336, y = 660 + fila * 64; k++;
+        const p = eo(prog(pe, ini, ini + .3)), luz = pe > ini ? Math.exp(-(pe - ini) * 3.5) : 0;
+        if (pe < ini) return;
+        s += `<div class="chip" style="left:${x}px;top:${y}px;opacity:${p};transform:scale(${.85 + .15 * p});${luz > .05 ? `border-color:rgba(170,210,255,${.4 + .6 * luz});box-shadow:0 0 ${34 * luz}px #4C9BFF;` : ''}"><b>›</b> ${nom}</div>`;
+      });
+      const pz = eo(prog(pe, ini, ini + .3));
     });
+    // nombre de la zona que se acaba de encender, abajo
+    const zi = cl(Math.floor((pe - .15) / .4), 0, e.zonas.length - 1);
+    if (pe > .15) s += `<div class="mono" style="left:0;top:1395px;width:1080px;text-align:center;font:600 34px 'DejaVu Sans Mono',monospace;color:#9CC3FF;letter-spacing:5px">${e.zonas[zi].z.toUpperCase()}</div>`;
     return s;
   },
   ventana(e, t, pe) {
     const C = D.clips[e.clip], V = e.v;     // V: recorte, velocidad, resaltado (de a1.mjs)
-    const ent = back(prog(pe, 0, .55)), sale = eio(prog(pe, 2.95, 3.2));
+    const luzE = e.entra === 'luz', ent = luzE ? 1 : back(prog(pe, 0, .55)), sale = eio(prog(pe, 2.95, 3.2)), abre = luzE ? eo(prog(pe, .05, .5)) : 1;
     const dx = e.entra === 'izquierda' ? -1 : e.entra === 'derecha' ? 1 : 0, dy = e.entra === 'abajo' ? 1 : 0;
     const seg = V.desde + Math.max(0, pe - .25) * V.vel;
     const pop = eo(prog(pe, V.lupa, V.lupa + .35)), marcoOp = prog(pe, V.lupa - .25, V.lupa);
@@ -223,7 +231,8 @@ const ESC = {
     let s = `<div style="left:${(1080 - W) / 2}px;top:${V.top ?? 620}px">${ventana({ clip: e.clip, seg, w: W, crop: V.crop, titulo: 'nokfi · ' + e.titulo,
       marco: { ...V.marca, op: marcoOp },
       trans: { x: dx * lerp(1100, 0, ent) - sale * 900 * (dx || 1), y: dy * lerp(1200, 0, ent), z: lerp(-500, 0, ent) - pop * 260, ry: dx * lerp(55, 0, ent) - pop * 8 + sale * 40, rx: lerp(dy * 30, 0, ent) + 4 * Math.sin(pe * 1.3), rz: dx * lerp(6, 0, ent) },
-      filtro: `brightness(${1 - pop * .5})`, brillo: lerp(-120, 140, prog(pe, .35, 1.3)) })}</div>`;
+      filtro: `brightness(${1 - pop * .5})`, brillo: lerp(-120, 140, prog(pe, .35, 1.3)), estilo: abre < 1 ? `clip-path:inset(${(1 - abre) * 50}% 0 ${(1 - abre) * 50}% 0);box-shadow:0 0 ${120 * (1 - abre)}px #7DB6FF;` : '' })}</div>`;
+    if (luzE && pe < .7) s += `<div style="left:${lerp(540, 60, eo(prog(pe, 0, .2)))}px;top:${(V.top ?? 620) + 470}px;width:${lerp(0, 960, eo(prog(pe, 0, .2)))}px;height:6px;border-radius:3px;background:#E6F0FF;box-shadow:0 0 30px #4C9BFF,0 0 60px #2F7FE0;opacity:${1 - prog(pe, .45, .7)}"></div>`;
     if (pop > 0) {   // el apartado importante sale de la ventana y se amplía
       const m = V.marca, z = V.zoom || 1.25, Wl = m.w * k * z, Hl = m.h * k * z;
       const x0 = (1080 - W) / 2 + m.x * k, y0 = (V.top ?? 620) + 64 + (m.y - V.crop.y) * k;

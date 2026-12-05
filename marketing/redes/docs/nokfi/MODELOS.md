@@ -208,7 +208,7 @@ Propuesta de Mario («me parece muy bueno»); piloto montado el 2026-12-05, aún
 
 **Piloto `a1-mcp-agente` (2026-12-05, pendiente de que Mario lo vea)**
 - Tema: «Tu agente de IA ya mira tus cuentas» (MCP). 25,6 s, 8 escenas de 3,2 s (4 tiempos a 75 BPM): gancho con el núcleo
-  del agente cargando → «drop» en el 3,2 → `mcp.json` → 17 herramientas → IVA, 130 y plazos ejecutados en el Playground
+  del agente cargando → «drop» en el 3,2 → `mcp.json` → 31 herramientas en 6 zonas → IVA, 130 y plazos ejecutados en el Playground
   (modo prueba) con el dato clave ampliado → «La IA pregunta. Nokfi calcula.» → cierre con logo y «Claves reales en Pro y Max».
 - Montador propio: [`../../video/herramientas/a1.mjs`](../../video/herramientas/a1.mjs) + `a1-pagina.html`; guion
   `video/guiones/a1-mcp-agente.json`; grabaciones `a1-hd.json` (espacio de desarrolladores, 30 fps).

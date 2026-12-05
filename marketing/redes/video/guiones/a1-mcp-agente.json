@@ -9,7 +9,7 @@
   "primerTiempo": 3.2,
   "total": 25.6,
   "rotulo": "Datos de ejemplo · modo prueba",
-  "texto": "Tu agente de IA se conecta a Nokfi por MCP: 17 herramientas para leer facturas, calcular el IVA, estimar el 130 y saber cada plazo. La IA pregunta; Nokfi hace las cuentas. Claves reales en Pro y Max.\n\n#mcp #agentesia #ia #automatizacion #autonomos",
+  "texto": "Tu agente de IA se conecta a Nokfi por MCP: 31 herramientas: lee facturas, calcula el IVA, estima el 130, conoce cada plazo y te pide permiso antes de tocar tu caja. La IA pregunta; Nokfi hace las cuentas. Claves reales en Pro y Max.\n\n#mcp #agentesia #ia #automatizacion #autonomos",
   "escenas": [
     {
       "tipo": "gancho",
@@ -41,27 +41,71 @@
       "fin": 9.6,
       "etiqueta": "// 02 · HERRAMIENTAS",
       "lineas": [
-        "*17* herramientas",
-        "listas para usar"
+        "*31* herramientas",
+        "en una conexión"
       ],
-      "chips": [
-        "extract_invoices",
-        "list_invoices",
-        "get_invoice",
-        "issue_invoice",
-        "cancel_invoice",
-        "set_invoice_status",
-        "calculate_vat",
-        "calculate_withholding",
-        "estimate_model_130",
-        "fiscal_calendar",
-        "validate_tax_id",
-        "analyze",
-        "list_analyses",
-        "get_analysis",
-        "rename_analysis",
-        "delete_analysis",
-        "get_usage"
+      "zonas": [
+        {
+          "z": "Facturas",
+          "h": [
+            "extract_invoices",
+            "list_invoices",
+            "get_invoice",
+            "issue_invoice",
+            "cancel_invoice",
+            "set_invoice_status"
+          ]
+        },
+        {
+          "z": "Impuestos",
+          "h": [
+            "calculate_vat",
+            "calculate_withholding",
+            "estimate_model_130",
+            "fiscal_calendar",
+            "validate_tax_id"
+          ]
+        },
+        {
+          "z": "Análisis",
+          "h": [
+            "analyze",
+            "list_analyses",
+            "get_analysis",
+            "rename_analysis",
+            "delete_analysis",
+            "get_usage"
+          ]
+        },
+        {
+          "z": "Tu negocio",
+          "h": [
+            "business_briefing",
+            "spendable_now",
+            "get_client",
+            "get_tasks",
+            "complete_task"
+          ]
+        },
+        {
+          "z": "Antes de actuar",
+          "h": [
+            "check_action",
+            "get_owner_rules",
+            "list_agent_actions",
+            "simulate"
+          ]
+        },
+        {
+          "z": "Apuntes",
+          "h": [
+            "add_ledger_entries",
+            "undo_agent_entry",
+            "mark_entry_paid",
+            "set_cash_balance",
+            "import_bank_movements"
+          ]
+        }
       ]
     },
     {
@@ -91,7 +135,7 @@
           "w": 540,
           "h": 150
         },
-        "zoom": 1.75
+        "zoom": 1.5
       }
     },
     {
@@ -121,7 +165,7 @@
           "w": 440,
           "h": 58
         },
-        "zoom": 2.2
+        "zoom": 1.7
       }
     },
     {
@@ -134,7 +178,7 @@
       ],
       "clip": "plazos",
       "titulo": "fiscal_calendar",
-      "entra": "abajo",
+      "entra": "luz",
       "v": {
         "desde": "a+1.3",
         "vel": 2.4,
@@ -151,7 +195,7 @@
           "w": 480,
           "h": 52
         },
-        "zoom": 2.0
+        "zoom": 1.6
       }
     },
     {

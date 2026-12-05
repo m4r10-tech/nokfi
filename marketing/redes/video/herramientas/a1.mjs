@@ -88,7 +88,7 @@ const ev = [['subida', 0], ['ruido', 0], ['impacto', g.primerTiempo]];
 for (const e of g.escenas) {
   ev.push(['glitch', e.ini + 0.1]);
   if (e.ini > g.primerTiempo) ev.push(['zas', Math.max(0, e.ini - 0.05)]);
-  if (e.tipo === 'chips') e.chips.forEach((_, i) => ev.push(['blip', e.ini + 0.5 + i * 0.11]));
+  if (e.tipo === 'chips') e.zonas.forEach((_, i) => ev.push(['ping', e.ini + 0.15 + i * 0.4]));
   if (e.tipo === 'codigo') for (let k = 0; k < 8; k++) ev.push(['tecla', e.ini + 0.35 + k * 0.144]);
   if (e.tipo === 'codigo') ev.push(['ping', e.ini + 1.7]);
   if (e.tipo === 'ventana' && e.v) ev.push(['ping', e.ini + e.v.lupa]);
