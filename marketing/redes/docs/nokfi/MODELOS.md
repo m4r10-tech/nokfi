@@ -151,7 +151,7 @@ Aprobado por Mario el 2026-12-02. Vídeo de referencia: `salida/PILOTOS/x031-te-
 
 | # | Candidato | Referencias (youtube.com/shorts/…) | Dificultad |
 |---|---|---|---|
-| A1 | «Automatización futurista» (idea de Mario, sin voz) | ninguna todavía: falta buscarla | muy alta |
+| A1 | «Automatización futurista» (idea de Mario, sin voz) | ninguna todavía; piloto `a1-mcp-agente` montado | muy alta |
 | J1 | «Encuéntrala entre 1.000» | `1p0vl1iUS_I` (1,45 M, español), `p-sIRVFrKAo` (1,31 M, español) | baja-media |
 | J2 | «¿Llega o no llega?» | `xDZodOvOlqM` (3,66 M), `P8JeOWi89kY` (1,36 M), `d7QBr7JgD88` (1,96 M); canales de 2-4 k suscriptores | media |
 | J3 | «Lo probamos todo» | `kBye-EaFyXY` (253,7 M), `dMDbSWRWRgw` (129,2 M), `tc0XUUTagzc` (82,2 M) | media-alta |
@@ -188,7 +188,7 @@ Aprobado por Mario el 2026-12-02. Vídeo de referencia: `salida/PILOTOS/x031-te-
 
 ## A1 · Automatización futurista (idea de Mario, 2026-12-03)
 
-Propuesta de Mario («me parece muy bueno»); aún **sin piloto y sin vídeos de referencia**.
+Propuesta de Mario («me parece muy bueno»); piloto montado el 2026-12-05, aún sin vídeos de referencia.
 
 **Lo que pide Mario**
 - **Sin voz ni locución:** solo música y efectos de sonido. Es una excepción a la regla de poner siempre voz, solo para este modelo.
@@ -206,9 +206,17 @@ Propuesta de Mario («me parece muy bueno»); aún **sin piloto y sin vídeos de
 - Se mantienen las reglas comunes: nada superpuesto, textos arriba y con contraste, sin caras, manos ni imágenes generadas.
 - Mostrar solo funciones que existen de verdad (nodo n8n, MCP, API, chat con IA, lectura de facturas).
 
-**Por decidir**
-- **Música:** no incrustar canciones comerciales sin licencia. Opciones gratis: una pista electrónica con licencia libre dentro del vídeo, o dejarlo sin música y añadir el sonido al subirlo. Si la cuenta es de empresa, solo sirve la biblioteca comercial de TikTok ([`../metodo/08-PUBLICACION.md`](../metodo/08-PUBLICACION.md)).
-- Vídeos reales en los que fijarse y qué automatización contar en el piloto.
+**Piloto `a1-mcp-agente` (2026-12-05, pendiente de que Mario lo vea)**
+- Tema: «Tu agente de IA ya mira tus cuentas» (MCP). 25,6 s, 8 escenas de 3,2 s (4 tiempos a 75 BPM): gancho con el núcleo
+  del agente cargando → «drop» en el 3,2 → `mcp.json` → 17 herramientas → IVA, 130 y plazos ejecutados en el Playground
+  (modo prueba) con el dato clave ampliado → «La IA pregunta. Nokfi calcula.» → cierre con logo y «Claves reales en Pro y Max».
+- Montador propio: [`../../video/herramientas/a1.mjs`](../../video/herramientas/a1.mjs) + `a1-pagina.html`; guion
+  `video/guiones/a1-mcp-agente.json`; grabaciones `a1-hd.json` (espacio de desarrolladores, 30 fps).
+- **Música:** Bit Shift (Pixabay, ya en [`musica-licencias.md`](musica-licencias.md)) desde el 73,55 s, para que el «drop»
+  caiga en el 3,2. Se entregan dos versiones: `video.mp4` (con música) y `video-sin-musica.mp4` (solo efectos), por si se
+  sube con un sonido de la biblioteca de TikTok. Si la cuenta es de empresa, solo vale la biblioteca comercial
+  ([`../metodo/08-PUBLICACION.md`](../metodo/08-PUBLICACION.md)).
+- Falta: que Mario lo vea y lo oiga; buscar vídeos reales de referencia si hay que subir el nivel.
 
 # Temas pendientes de contar (Mario, 2026-12-03)
 
