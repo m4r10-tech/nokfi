@@ -243,6 +243,30 @@ sesión. Análisis completo en `salida/_equipo/1-investigacion/sintaxio-analisis
 
 No copiar: tacos, estereotipos, voz de adolescente, vídeos que son solo producto.
 
+**Cómo lo aplicamos (revisor, 2026-12-05):**
+
+Revisión del 2026-12-05 (aprobadas r017, r018, r019, r021 con voz y r013 sin voz; planes en `_equipo/2-aprobados/`).
+
+1. **Primero el error, luego la regla.** Cada guion nombra el fallo que comete casi todo el mundo (210 € de IVA en
+   1.000 € con IVA incluido, borrar una factura) y lo corrige con **una frase que se pueda decir en voz alta y usar hoy**
+   sin Nokfi. Si la regla no cabe en una línea, el tema no vale para este formato.
+2. **Personaje con nombre y escena, nunca la app como tema.** Monigote dibujado con nombre neutro (Marta, Dani, Rubén,
+   Inés) y un rasgo; el chiste es la situación, no la persona: sin burla, tacos ni estereotipos.
+3. **Nokfi entra entre el 75 % y el 87 %**, como «compruébalo en Nokfi» o «en Nokfi es un botón», con **una** grabación
+   de 2-2,5 s dentro de un marco o un móvil dibujado. Si la función no existe tal cual (p. ej. porcentaje deducible de
+   un gasto), solo se nombra de palabra y no se dibuja.
+4. **Cifras: una fuente oficial por cifra y una cuenta que cuadre en pantalla** (826,45 + 173,55 = 1.000). En el plan,
+   el enlace al BOE o la AEAT con el artículo; en el vídeo, un rótulo fijo con el alcance («cliente empresa», «vivienda
+   habitual», «ejemplo»). Tipos que cambian (interés del BCE) se nombran sin cifra.
+5. **22-25 s, una frase de voz cada 2-4 s**, siete bloques: gancho (0-3) · error (3-8) · regla (8-15) · ejemplo
+   (15-18) · Nokfi (18-21) · llamada social (21-25). El cierre vuelve a la escena del principio.
+6. **Llamada a la acción social, nunca «descárgate»**: «envíaselo a quien…», «comenta antes de mirar», o un segundo
+   caso sin resolver cuya respuesta va en el texto de la publicación (Mario no tiene que contestar comentarios).
+7. **No reciclar el contenido de un vídeo ya aprobado** (x026, x028, x024): mismo formato sí, mismo truco no. Alternar
+   temas: IVA, cobros, gastos, facturas y también agentes/MCP/API, estos con el formato sin voz (A1-A4).
+8. **Voz para ElevenLabs con números escritos como se dicen** («ochocientos veintiséis con cuarenta y cinco»), frases
+   cortas y una idea por línea, para que cada línea sea un subtítulo.
+
 # Temas pendientes de contar (Mario, 2026-12-03)
 
 Mario, tras ver todos los vídeos: hay que hablar de **temas interesantes de Nokfi: API, MCP, conexión con agentes, etc.**
