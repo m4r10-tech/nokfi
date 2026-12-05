@@ -218,6 +218,16 @@ Propuesta de Mario («me parece muy bueno»); piloto montado el 2026-12-05, aún
   ([`../metodo/08-PUBLICACION.md`](../metodo/08-PUBLICACION.md)).
 - Falta: que Mario lo vea y lo oiga; buscar vídeos reales de referencia si hay que subir el nivel.
 
+## A2 · El mapa que se recorre y A3 · Micro-demo en bucle (equipo de subagentes, 2026-12-05)
+
+Propuestos por el investigador, aprobados por el revisor y montados por el montador ([`EQUIPO.md`](EQUIPO.md)); pendientes de
+que Mario los vea. Los dos sin voz, con el montador del A1 (`a1.mjs` + `a1-piezas.js`).
+- **A2** `salida/PILOTOS/a2-mapa-agente/` (28,8 s; referencia `youtube.com/shorts/z0BHjqFYwWg`, 466 k): el mapa de las 31
+  herramientas del MCP, ilegible al principio a propósito; la cámara recorre cada zona con su respuesta real (modo prueba)
+  y vuelve al mapa entero.
+- **A3** `salida/PILOTOS/a3-ia-lee-nokfi-comprueba/` (12,8 s, en bucle, tema claro; referencia
+  `youtube.com/shorts/y0DMsRT2U1U`, 397 k): tres facturas «Leyendo…» → «La IA lee. Nokfi comprueba.» con las comprobaciones.
+
 # Temas pendientes de contar (Mario, 2026-12-03)
 
 Mario, tras ver todos los vídeos: hay que hablar de **temas interesantes de Nokfi: API, MCP, conexión con agentes, etc.**
