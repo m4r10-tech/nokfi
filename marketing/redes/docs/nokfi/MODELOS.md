@@ -228,6 +228,21 @@ Propuestos por el investigador, aprobados por el revisor y montados por el monta
 - **A3** `salida/PILOTOS/a3-ia-lee-nokfi-comprueba/` (12,8 s, en bucle, tema claro; referencia
   `youtube.com/shorts/y0DMsRT2U1U`, 397 k): tres facturas «Leyendo…» → «La IA lee. Nokfi comprueba.» con las comprobaciones.
 
+# Cómo lo hace sintaxio.es: resolver un problema, no anunciar (2026-12-05)
+
+Mario pidió estudiar la cuenta de TikTok `@sintaxio.es` (analizador sintáctico gratuito para estudiantes; 3,8 k
+seguidores, 75 vídeos, éxito de 316,6 k). Se vieron sus 10 vídeos más recientes por el widget público, sin iniciar
+sesión. Análisis completo en `salida/_equipo/1-investigacion/sintaxio-analisis.md`.
+
+1. **El problema es una escena que el espectador ha vivido** (las 8 de la mañana, el examen), nunca la web.
+2. **Se resuelve con una regla de una línea que vale ya**, aunque no se use el producto. Los vídeos con truco funcionan
+   (316 k, 7,9 k); los que solo anuncian la web, no (920 y 1.245).
+3. **La marca entra al 70-85 %**, como «su secreto» o «compruébalo en…»; la web casi no sale (2-3 s como mucho).
+4. **Personajes con nombre y ganchos de identidad:** «Todos tenemos ese…», «¿Por qué X nunca…?», antes y después.
+5. **Vídeos de 14-30 s con una llamada a la acción social** («etiqueta a…», «comenta antes de mirarlo»), no «descárgate».
+
+No copiar: tacos, estereotipos, voz de adolescente, vídeos que son solo producto.
+
 # Temas pendientes de contar (Mario, 2026-12-03)
 
 Mario, tras ver todos los vídeos: hay que hablar de **temas interesantes de Nokfi: API, MCP, conexión con agentes, etc.**
