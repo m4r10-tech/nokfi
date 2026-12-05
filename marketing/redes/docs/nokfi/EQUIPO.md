@@ -32,7 +32,9 @@ Claude principal los lanza, les pasa el trabajo de uno a otro y le enseña a Mar
 
 ## Reglas comunes
 
-- Solo lo pedido; commits locales en español, de archivos concretos (`git add` con ruta), cada subagente en su
-  worktree y su rama; Claude principal integra.
+- Solo lo pedido. **Sin worktree:** la bandeja está fuera de git. Un worktree aislado no puede escribir en ella, y lo
+  que deja en su `salida/` se borra al terminar (pasó el 2026-12-05 con las primeras 8 fichas). Los subagentes no
+  hacen commits: el montador deja guiones y cambios en el repo principal y los integra Claude principal, en commits
+  locales en español de archivos concretos.
 - Nunca claves, contraseñas ni el contenido de un `.env`.
 - No tocar `salida/PARA-SUBIR/` ni Buffer.
