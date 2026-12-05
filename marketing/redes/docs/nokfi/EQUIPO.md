@@ -1,0 +1,38 @@
+# Equipo de vídeos: tres subagentes en cadena
+
+Mario lo pidió el 2026-12-05 para no tardar tanto: separar la investigación, la aprobación y el montaje.
+Claude principal los lanza, les pasa el trabajo de uno a otro y le enseña a Mario los vídeos montados.
+**Mario sigue teniendo la última palabra:** el revisor aprueba ideas para montar, no vídeos para publicar.
+
+## Bandeja compartida
+
+`marketing/redes/salida/_equipo/` (fuera de git):
+
+| Carpeta | Quién escribe | Qué hay |
+|---|---|---|
+| `1-investigacion/` | Investigador | Una ficha `.md` por vídeo viral encontrado |
+| `2-aprobados/` | Revisor | Ficha aprobada + guion propuesto para Nokfi + texto para ElevenLabs si lleva voz |
+| `3-montados/` | Montador | Nota de cada vídeo montado (ruta del vídeo y comprobaciones) |
+| `descartados/` | Revisor | Fichas rechazadas, con el motivo en una línea |
+
+## Papeles
+
+1. **Investigador.** Busca vídeos virales reales (TikTok, Instagram, YouTube Shorts) que se puedan replicar con
+   animación, texto y grabaciones de la app. Por cada uno: enlace, visualizaciones, fecha, mecánica (qué pasa
+   segundo a segundo), por qué engancha y cómo se aplicaría a Nokfi. No descarga vídeos, no inicia sesión ni
+   resuelve CAPTCHA. Solo trabajo ligero: no sobrecarga el equipo.
+2. **Revisor.** Lee las fichas y las compara con las reglas de [`MODELOS.md`](MODELOS.md) y de la memoria (sin caras,
+   manos ni personas reales; sin imágenes generadas; subtítulos contrastados en la mitad superior; nada superpuesto;
+   colores de Nokfi; voz siempre salvo el modelo A1; música solo con licencia; temas variados, también API, MCP y
+   agentes; funciones que existan de verdad). Aprueba o descarta. Para los aprobados escribe el guion y, si lleva voz,
+   el texto para ElevenLabs que Claude principal le pasa a Mario.
+3. **Montador.** Monta los aprobados con `editor4.mjs` (modelos M1-M5) o `a1.mjs` (A1). **Un solo montaje cada vez**,
+   con `taskset -c 0,1 nice -n 19 ionice -c 3`, pausa por temperatura, y espera si otro proceso pesado está en
+   marcha. Los que llevan voz esperan al audio de Mario.
+
+## Reglas comunes
+
+- Solo lo pedido; commits locales en español, de archivos concretos (`git add` con ruta), cada subagente en su
+  worktree y su rama; Claude principal integra.
+- Nunca claves, contraseñas ni el contenido de un `.env`.
+- No tocar `salida/PARA-SUBIR/` ni Buffer.
