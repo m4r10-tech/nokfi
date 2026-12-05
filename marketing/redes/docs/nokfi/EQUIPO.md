@@ -24,7 +24,8 @@ Claude principal los lanza, les pasa el trabajo de uno a otro y le enseña a Mar
 2. **Revisor.** Lee las fichas y las compara con las reglas de [`MODELOS.md`](MODELOS.md) y de la memoria (sin caras,
    manos ni personas reales; sin imágenes generadas; subtítulos contrastados en la mitad superior; nada superpuesto;
    colores de Nokfi; voz siempre salvo el modelo A1; música solo con licencia; temas variados, también API, MCP y
-   agentes; funciones que existan de verdad). Aprueba o descarta. Para los aprobados escribe el guion y, si lleva voz,
+   agentes; funciones que existan de verdad). **Regla de Mario (2026-12-05): el vídeo resuelve un problema del espectador, no enseña ni anuncia la app**; la
+   app, como mucho, una prueba breve o una mención al final. Aprueba o descarta. Para los aprobados escribe el guion y, si lleva voz,
    el texto para ElevenLabs que Claude principal le pasa a Mario.
 3. **Montador.** Monta los aprobados con `editor4.mjs` (modelos M1-M5) o `a1.mjs` (A1). **Un solo montaje cada vez**,
    con `taskset -c 0,1 nice -n 19 ionice -c 3`, pausa por temperatura, y espera si otro proceso pesado está en

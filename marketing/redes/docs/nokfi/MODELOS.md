@@ -151,7 +151,7 @@ Aprobado por Mario el 2026-12-02. Vídeo de referencia: `salida/PILOTOS/x031-te-
 
 | # | Candidato | Referencias (youtube.com/shorts/…) | Dificultad |
 |---|---|---|---|
-| A1 | «Automatización futurista» (idea de Mario, sin voz) | ninguna todavía; piloto `a1-mcp-agente` montado | muy alta |
+| A1 | «Automatización futurista» (idea de Mario, sin voz) | ✅ aprobado 2026-12-05 (`a1-mcp-agente`) | muy alta |
 | J1 | «Encuéntrala entre 1.000» | `1p0vl1iUS_I` (1,45 M, español), `p-sIRVFrKAo` (1,31 M, español) | baja-media |
 | J2 | «¿Llega o no llega?» | `xDZodOvOlqM` (3,66 M), `P8JeOWi89kY` (1,36 M), `d7QBr7JgD88` (1,96 M); canales de 2-4 k suscriptores | media |
 | J3 | «Lo probamos todo» | `kBye-EaFyXY` (253,7 M), `dMDbSWRWRgw` (129,2 M), `tc0XUUTagzc` (82,2 M) | media-alta |
@@ -206,7 +206,7 @@ Propuesta de Mario («me parece muy bueno»); piloto montado el 2026-12-05, aún
 - Se mantienen las reglas comunes: nada superpuesto, textos arriba y con contraste, sin caras, manos ni imágenes generadas.
 - Mostrar solo funciones que existen de verdad (nodo n8n, MCP, API, chat con IA, lectura de facturas).
 
-**Piloto `a1-mcp-agente` (2026-12-05, pendiente de que Mario lo vea)**
+**Piloto `a1-mcp-agente` — ✅ APROBADO por Mario el 2026-12-05 («los vídeos son increíbles»)**
 - Tema: «Tu agente de IA ya mira tus cuentas» (MCP). 25,6 s, 8 escenas de 3,2 s (4 tiempos a 75 BPM): gancho con el núcleo
   del agente cargando → «drop» en el 3,2 → `mcp.json` → 31 herramientas en 6 zonas → IVA, 130 y plazos ejecutados en el Playground
   (modo prueba) con el dato clave ampliado → «La IA pregunta. Nokfi calcula.» → cierre con logo y «Claves reales en Pro y Max».
@@ -220,8 +220,8 @@ Propuesta de Mario («me parece muy bueno»); piloto montado el 2026-12-05, aún
 
 ## A2 · El mapa que se recorre y A3 · Micro-demo en bucle (equipo de subagentes, 2026-12-05)
 
-Propuestos por el investigador, aprobados por el revisor y montados por el montador ([`EQUIPO.md`](EQUIPO.md)); pendientes de
-que Mario los vea. Los dos sin voz, con el montador del A1 (`a1.mjs` + `a1-piezas.js`).
+Propuestos por el investigador, aprobados por el revisor y montados por el montador ([`EQUIPO.md`](EQUIPO.md)).
+✅ **APROBADOS por Mario el 2026-12-05** junto con el A1 («los vídeos son increíbles»). Los dos sin voz, con el montador del A1 (`a1.mjs` + `a1-piezas.js`).
 - **A2** `salida/PILOTOS/a2-mapa-agente/` (28,8 s; referencia `youtube.com/shorts/z0BHjqFYwWg`, 466 k): el mapa de las 31
   herramientas del MCP, ilegible al principio a propósito; la cámara recorre cada zona con su respuesta real (modo prueba)
   y vuelve al mapa entero.
