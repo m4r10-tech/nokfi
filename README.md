@@ -32,6 +32,9 @@ Stripe).
   IA: NIF, IVA, retención, 130, trimestre, calendario), con modo asíncrono,
   `Idempotency-Key` y claves de prueba `nk_test_`.
 - **Webhooks firmados** (HMAC, reintentos) y servidor **MCP** (`/api/mcp`).
+- **Ayudante de agentes de IA** (pestaña Agentes): 14 herramientas sin IA ni créditos, por
+  MCP (31 en total) o REST. Resumen del negocio, revisión antes de actuar, gemelo financiero,
+  permisos del dueño y comprobantes firmados. Detalle y límites en [`docs/api.md`](docs/api.md) §13 bis.
 - **Nodo de n8n**: [`n8n-nodes-nokfi`](https://www.npmjs.com/package/n8n-nodes-nokfi)
   (código en `integrations/n8n`).
 - Panel con claves, Playground, registro de llamadas y clientes.
@@ -77,7 +80,7 @@ formulario de Stripe incrustado (Embedded Checkout), que empieza a cargar nada m
 
 ```
 nokfi/
-├── backend/            # API — Express + SQLite; test/ (e2e 851/851)
+├── backend/            # API — Express + SQLite; test/ (e2e 949/949)
 ├── frontend/           # PWA — React + Vite + Tailwind (build same-origin /api)
 ├── integrations/n8n/   # nodo de n8n (publicado en npm)
 ├── deploy/             # nginx-nokfi.conf + nginx-cloudflare-realip.conf
@@ -103,7 +106,7 @@ cp .env.example .env   # ADMIN_SECRET (≥32), claves de IA, Stripe, Resend, PLA
 npm install --omit=optional
 npm run dev            # → http://localhost:3001
 ```
-Tests: `cd backend && node test/e2e.test.js` (**851/851**, sin red: la IA se simula).
+Tests: `cd backend && node test/e2e.test.js` (**949/949**, sin red: la IA se simula).
 
 ### Frontend
 ```bash
@@ -121,7 +124,8 @@ npm run dev            # → http://localhost:5173
 - ✅ En producción con pagos reales, emails y copia diaria de la base de datos
 - ✅ Sesiones 6-10 completadas: libro, impuestos, cobros, previsión, diagnóstico,
   asistente con datos, API v1 + webhooks + MCP + nodo n8n, pulido de la interfaz
-- ✅ e2e **851/851**
+- ✅ e2e **949/949**
+- 🔜 Probar las herramientas de agentes en clientes reales de Claude y ChatGPT
 - 🔜 Factura electrónica B2B y VERI\*FACTU (app y API), posicionamiento, y
   apps para Play Store y App Store
 

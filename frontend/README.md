@@ -99,7 +99,7 @@ Capturas de la landing (`public/screens/`): `<pantalla>-<tema>.jpg` (1920×1200)
 con React en Node cada página pública de `src/seo/routes.js` y escribe
 `dist/<ruta>/index.html` (contenido + title, canonical, hreflang, JSON-LD) y
 `dist/sitemap.xml`, además de `dist/llms.txt` (resumen de Nokfi para los asistentes
-de IA, a partir de `src/seo/about.js`) y `dist/404.html` (la página NotFound con
+de IA, a partir de `src/seo/about.js`, con enlace a `public/skills/nokfi.md`, las instrucciones para agentes) y `dist/404.html` (la página NotFound con
 `noindex` en el HTML, que Nginx sirve con estado 404 a las rutas que no existen; sin
 `data-prerendered`, así que `main.jsx` la repinta en el idioma del visitante). Los precios los pide a `https://nokfi.app/api/payments/plans`
 (`PRERENDER_API=<url>` para usar otro backend); los de los paquetes de créditos (S18) van
@@ -148,9 +148,11 @@ src/
 ├── components/           calculators.jsx, PublicChrome, Sidebar, PlanCards…
 ├── layouts/              DashboardLayout (sidebar + onboarding + outlet)
 ├── i18n/                 es (en el bundle), en, fr, it, de, pl (bajo demanda; main.jsx espera al idioma inicial)
+├── utils/                fechas, importes, agentSummary (textos de la pestaña Agentes)…
 └── pages/
     ├── Landing, Pricing, Pago, Legal, ApiDocs, Login, Reveal…   (públicas)
     ├── seo/              herramientas (ToolPage), guías (GuidePage, GuidesIndex)
+    ├── dev/DevAgents     pestaña Agentes, /app/dev/agentes (permisos, niveles, normas e historial; S19)
     └── Home, finance/, excel/, dev/, Historial, Calculadoras, Configuracion  (dentro de /app)
 ```
 

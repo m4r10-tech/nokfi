@@ -22,7 +22,12 @@ const T = require('../services/taxTools');
 const S = require('../services/invoicing');
 const { runIdempotent, INVOICE_TTL_HOURS } = require('../middleware/idempotency');
 
-const SERVER_INFO = { name: 'nokfi', title: 'Nokfi', version: '1.3.0' };
+const Agents = require('../services/agents'); // S19
+const safe = require('../utils/safeRoute');
+const Legacy = require('../services/agents/legacy');
+const Extras = require('../services/agents/mcpExtras');
+
+const SERVER_INFO = { name: 'nokfi', title: 'Nokfi', version: '1.4.0' };
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const LANGS = ['es', 'en', 'fr', 'it', 'de', 'pl'];
 
@@ -248,6 +253,8 @@ const TOOLS = [
   }
 ];
 
+TOOLS.push(...Agents.MCP_TOOLS.map(Extras.withUi)); // S19
+
 const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 const rpcResult = (id, result) => ({ jsonrpc: '2.0', id, result });
 
@@ -264,6 +271,7 @@ const withNotFoundMessage = (out) => (out.status === 404 ? { status: 404, body: 
 async function callTool(req, name, args = {}) {
   const license = req.license;
   const livemode = req.livemode;
+  const actx = { license, livemode, ip: req.ip, apiKey: req.apiKey };
   switch (name) {
     case 'extract_invoices': return toolResult(await H.extractInvoices({ license, body: args, ip: req.ip, source: 'mcp', livemode }));
     case 'analyze': return toolResult(await H.analyze({ license, body: args, ip: req.ip, source: 'mcp', livemode }));
@@ -277,23 +285,26 @@ async function callTool(req, name, args = {}) {
       if (!key) return toolResult({ status: 400, body: { error: 'idempotency_key_required', message: 'issue_invoice needs idempotency_key so a retry never issues the invoice twice.' } });
       const out = await runIdempotent({
         license_id: license.id, mode: livemode ? 'live' : 'test', key, scope: 'issue_invoice', payload: body, ttlHours: INVOICE_TTL_HOURS,
-        run: async () => (body.rectifies_id ? H.rectifyInvoice({ license, id: body.rectifies_id, body, livemode, ip: req.ip, source: 'mcp' }) : H.issueInvoice({ license, body, livemode, ip: req.ip, source: 'mcp' }))
+        run: () => Legacy.issue(actx, body, async () => (body.rectifies_id ? H.rectifyInvoice({ license, id: body.rectifies_id, body, livemode, ip: req.ip, source: 'mcp' }) : H.issueInvoice({ license, body, livemode, ip: req.ip, source: 'mcp' })))
       });
       return toolResult(out);
     }
     case 'list_invoices': return toolResult(S.list({ license, query: args, livemode }));
     case 'get_invoice': return toolResult(S.get({ license, id: args.id, livemode }));
-    case 'cancel_invoice': return toolResult(S.cancel({ license, id: args.id, reason: args.reason, livemode, ip: req.ip }));
-    case 'set_invoice_status': return toolResult(H.setInvoiceStatus({ license, id: args.id, body: args, livemode, ip: req.ip }));
+    case 'cancel_invoice': return toolResult(await Legacy.cancel(actx, args.id, args.reason, () => S.cancel({ license, id: args.id, reason: args.reason, livemode, ip: req.ip })));
+    case 'set_invoice_status': return toolResult(await Legacy.status(actx, args.id, args, () => H.setInvoiceStatus({ license, id: args.id, body: args, livemode, ip: req.ip })));
     case 'get_usage': return toolResult({ status: 200, body: H.usage(license, livemode) });
     case 'list_analyses': return toolResult({ status: 200, body: H.listApiAnalyses(license, args.limit, livemode) });
     case 'get_analysis': {
       const a = H.getApiAnalysis(license, args.id, livemode);
       return toolResult(a ? { status: 200, body: a } : { status: 404, body: { error: 'not_found', message: 'No existe un análisis con ese id.' } });
     }
-    case 'rename_analysis': return toolResult(withNotFoundMessage(H.renameApiAnalysis(license, args.id, args.title, livemode)));
-    case 'delete_analysis': return toolResult(withNotFoundMessage(H.deleteApiAnalysis(license, args.id, livemode)));
-    default: return null;
+    case 'rename_analysis': return toolResult(withNotFoundMessage(await Legacy.other(actx, 'rename_analysis', args, () => H.renameApiAnalysis(license, args.id, args.title, livemode))));
+    case 'delete_analysis': return toolResult(withNotFoundMessage(await Legacy.other(actx, 'delete_analysis', args, () => H.deleteApiAnalysis(license, args.id, livemode))));
+    default: {
+      const out = await Agents.call(name, { ...actx, body: args });
+      return out ? toolResult(out) : null;
+    }
   }
 }
 
@@ -305,7 +316,7 @@ async function handleMessage(req, msg) {
   switch (msg.method) {
     case 'initialize': {
       const version = PROTOCOL_VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : PROTOCOL_VERSIONS[0];
-      return rpcResult(msg.id, { protocolVersion: version, capabilities: { tools: { listChanged: false } }, serverInfo: SERVER_INFO, instructions: INSTRUCTIONS });
+      return rpcResult(msg.id, { protocolVersion: version, capabilities: { tools: { listChanged: false }, resources: {}, prompts: {}, extensions: Extras.EXTENSIONS }, serverInfo: SERVER_INFO, instructions: `${INSTRUCTIONS} ${Extras.INSTRUCTIONS}` });
     }
     case 'ping': return rpcResult(msg.id, {});
     case 'tools/list': return rpcResult(msg.id, { tools: TOOLS });
@@ -313,11 +324,22 @@ async function handleMessage(req, msg) {
       const result = await callTool(req, p.name, p.arguments && typeof p.arguments === 'object' ? p.arguments : {});
       return result ? rpcResult(msg.id, result) : rpcError(msg.id, -32602, `Unknown tool: ${p.name}`);
     }
+    case 'resources/list': return rpcResult(msg.id, { resources: Extras.RESOURCES });
+    case 'resources/templates/list': return rpcResult(msg.id, { resourceTemplates: [] });
+    case 'prompts/list': return rpcResult(msg.id, { prompts: Extras.PROMPTS });
+    case 'resources/read': {
+      const r = await Extras.readResource(p.uri, { license: req.license, livemode: req.livemode, apiKey: req.apiKey, ip: req.ip });
+      return r ? rpcResult(msg.id, r) : rpcError(msg.id, -32002, 'Resource not found');
+    }
+    case 'prompts/get': {
+      const r = Extras.getPrompt(p.name);
+      return r ? rpcResult(msg.id, r) : rpcError(msg.id, -32602, `Unknown prompt: ${p.name}`);
+    }
     default: return rpcError(msg.id, -32601, `Method not found: ${msg.method}`);
   }
 }
 
-router.post('/', requireApiKey, async (req, res) => {
+router.post('/', requireApiKey, safe(async (req, res) => {
   const body = req.body;
   if (Array.isArray(body)) {
     // S15: cada mensaje de un lote cuenta en el límite por minuto de la clave
@@ -338,7 +360,7 @@ router.post('/', requireApiKey, async (req, res) => {
   const reply = await handleMessage(req, body);
   if (!reply) return res.status(202).end();
   res.json(reply);
-});
+}));
 
 router.get('/', (_req, res) => res.status(405).set('Allow', 'POST').json({ error: 'method_not_allowed', message: 'Usa POST (MCP Streamable HTTP, sin SSE).' }));
 router.delete('/', (_req, res) => res.status(405).set('Allow', 'POST').end());

@@ -68,6 +68,13 @@ Cadena de tráfico: **Cliente → TLS → Cloudflare (edge, valida LE) → TLS �
 - **SSH**: deploy autónomo por llave (sin credenciales en chat). El usuario hace
   `git push` fuera de Claude Code; Claude hace `git pull --ff-only` al VPS suele
   ir + `pm2 restart --update-env`.
+- **Secreto de los agentes (S19)**: `AGENT_SECRET` (64 hex) en el `.env`; si falta, se crea solo
+  la primera vez que se usa en `<DB_PATH>.agent-secret` (600, git-ignored; por defecto,
+  `backend/db/nokfi.db.agent-secret`). **No va en la copia de la BD ni en R2**: hay que guardarlo
+  aparte y reponerlo al cambiar de servidor. Si se pierde o cambia (también al poner `AGENT_SECRET`
+  cuando ya existía el archivo), los comprobantes antiguos dejan de comprobarse y los IBAN vuelven a
+  salir como nuevos. **Comprobar que son 64 hex exactos**: el arranque
+  no lo valida, y con un valor malo, las rutas de agentes dan 500 y no se escribe nada.
 - **`.env` (con secretos) NUNCA se commitea** (gitignored, mode 600). Backups
   con timestamp (`cp .env .env.bak.$(date…)`). Reiniciar con `pm2 restart
   --update-env` tras tocar env.
@@ -352,6 +359,8 @@ Notas:
 - Requiere el binario `sqlite3` en el VPS (`sudo apt install sqlite3` si falta).
 - Las copias locales viven en el mismo disco (corrupción o borrado accidental);
   la copia **fuera del VPS** es la de R2 (abajo).
+- Ninguna de las dos incluye el secreto de los agentes (`<DB_PATH>.agent-secret` o
+  `AGENT_SECRET`): ver §1.
 
 ### Copia fuera del VPS: Cloudflare R2 (activa desde la S14, 2026-10-15)
 Tras cada copia local verificada, `backup-db.sh` llama a

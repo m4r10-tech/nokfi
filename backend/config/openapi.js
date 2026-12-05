@@ -477,6 +477,20 @@ for (const p of ['/analyze', '/invoices/extract']) {
   };
 }
 
+/* ── S19: herramientas para agentes de IA ── */
+P['/agent/public-key'] = { get: { summary: 'Clave pública Ed25519 de los comprobantes (pública, sin clave)', security: [], responses: { 200: { description: '{ key, algorithm, public_key_pem }' } } } };
+P['/agent/verify-receipt'] = { post: { summary: 'Comprobar un comprobante (pública, sin clave)', security: [],
+  requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['receipt', 'signature'], properties: { receipt: { type: 'object' }, signature: { type: 'string' } } } } } },
+  responses: { 200: { description: '{ valid }' } } } };
+P['/agent/{tool}'] = { post: {
+  summary: 'Herramientas para agentes de IA (sin IA ni créditos)',
+  description: 'Las mismas que por MCP. Herramientas y cuerpo de cada una:\n\n' + require('../services/agents').MCP_TOOLS.map(t => `- \`${t.name}\`: ${t.description}`).join('\n'),
+  parameters: [{ name: 'tool', in: 'path', required: true, schema: { type: 'string', enum: require('../services/agents').MCP_TOOLS.map(t => t.name) } }],
+  requestBody: { content: { 'application/json': { schema: { oneOf: require('../services/agents').MCP_TOOLS.map(t => ({ title: t.name, ...t.inputSchema })) } } } },
+  responses: { 200: { description: 'Resultado' }, 400: { description: 'invalid_input', content: errorContent },
+    403: { description: 'owner_approval_required (el dueño tiene que aprobarlo; después se repite la misma llamada), owner_rejected o agent_read_only', content: errorContent },
+    404: { description: 'unknown_tool o no encontrado', content: errorContent } } } };
+
 // Errores comunes en todas las operaciones con clave; 4xx sin esquema → Error.
 for (const item of Object.values(P)) {
   for (const op of Object.values(item)) {
@@ -485,5 +499,8 @@ for (const item of Object.values(P)) {
     for (const [code, r] of Object.entries(op.responses)) if (code >= 400 && !r.content) r.content = errorContent;
   }
 }
+
+// S19: el 403 común más los de agentes.
+P['/agent/{tool}'].post.responses[403] = { ...COMMON_RESPONSES[403], description: `${COMMON_RESPONSES[403].description}; owner_approval_required (el dueño tiene que aprobarlo y después se repite la misma llamada), owner_rejected o agent_read_only` };
 
 module.exports = spec;

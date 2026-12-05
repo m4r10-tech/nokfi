@@ -568,7 +568,7 @@ module.exports = async function session4Tests({ post, put, get, call, check, che
     await checkAsync('S7 MCP: notificación → 202 sin cuerpo',
       post('/api/mcp', { jsonrpc: '2.0', method: 'notifications/initialized' }, apiKey), r => r.status === 202);
     await checkAsync('S7 MCP: tools/list → herramientas con inputSchema (5 de la sesión 7 + 5 fiscales de la 9 + 5 de facturas de la 11 + renombrar y borrar análisis de la S15b)',
-      rpc('tools/list', {}), r => r.status === 200 && r.data.result.tools.length === 17
+      rpc('tools/list', {}), r => r.status === 200 && r.data.result.tools.length === 31
         && ['extract_invoices', 'analyze', 'get_usage', 'list_analyses', 'get_analysis'].every(n => r.data.result.tools.some(t => t.name === n && t.inputSchema)));
     await checkAsync('S7 MCP: tools/call get_usage → structuredContent con la cuota',
       rpc('tools/call', { name: 'get_usage', arguments: {} }), r => r.status === 200 && r.data.result.structuredContent.daily_quota === 50 && !r.data.result.isError);
@@ -576,7 +576,7 @@ module.exports = async function session4Tests({ post, put, get, call, check, che
       rpc('tools/call', { name: 'extract_invoices', arguments: { files: [] } }),
       r => r.status === 200 && r.data.result.isError === true && JSON.parse(r.data.result.content[0].text).error === 'invalid_input');
     await checkAsync('S7 MCP: herramienta desconocida → error -32602; método desconocido → -32601',
-      Promise.all([rpc('tools/call', { name: 'nope' }), rpc('resources/list', {})]),
+      Promise.all([rpc('tools/call', { name: 'nope' }), rpc('no/existe', {})]),
       ([a, b]) => a.data.error?.code === -32602 && b.data.error?.code === -32601);
     await checkAsync('S7 MCP: GET → 405', get('/api/mcp', apiKey), r => r.status === 405);
   }

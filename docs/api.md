@@ -10,10 +10,10 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.3.0** y nodo **n8n 0.4.0**. e2e: **851**.
+> **v1**, servidor **MCP 1.4.0** y nodo **n8n 0.4.0**. e2e: **949**.
 >
-> §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido de la
-> sesión 4 a la 12. El detalle de la API pública está en
+> §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
+> sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
 > `GET /api/v1/openapi.json` y en la página pública `/api-docs`.
 
 ---
@@ -635,7 +635,7 @@ está **apagado**: los registros se generan y quedan pendientes, no se envían.
 | `GET/POST /api/keys`, `GET /api/keys/summary`, `PATCH/DELETE /api/keys/:id` | Bearer | Claves de API: `nk_live_` (Pro y Max) y `nk_test_` (todos los planes) |
 | `GET /api/me/export` · `DELETE /api/me` | Bearer | Descargar todos mis datos · borrar la cuenta (RGPD) |
 | `GET/POST /api/share`, `DELETE /api/share/:id` · `GET /api/shared/:token` | Bearer · público | Enlaces de solo lectura para la gestoría (la página `/compartido/:token` lleva `noindex`). El token sale como `***` en el log de peticiones (URL y Referer) |
-| `/api/dev/*` (webhooks, deliveries, calls, clients, jobs, playground) | Bearer | Panel de Desarrolladores de la app |
+| `/api/dev/*` (webhooks, deliveries, calls, clients, jobs, playground, agents) | Bearer | Panel de Desarrolladores de la app |
 | `POST /api/client-errors` | público, 20/min | Errores técnicos del frontend (`client_errors`). La tabla guarda como mucho 60 errores por minuto entre todas las fuentes (frontend y servidor) y 5.000 filas (se borran las más antiguas) |
 | `POST /api/events` | público, 30/min | **Sesión 12**: `{ name: 'cta_trial'|'checkout_start'|'tool_use', path }` → recuento por día, evento y ruta en `web_events` (sin IP, sin user-agent, sin cookies). Sale en el informe diario. `checkout_start` (S18d) = **página de pago abierta**: `/pago/<plan>` lo manda una sola vez por visita, cuando el formulario de Stripe se monta (o se sale a la página de Stripe); no se repite al cambiar de idioma, con «Reintentar» ni al volver con «atrás». En el informe sale como «páginas de pago abiertas». 204 / 400 |
 | `GET /api/geo` | público | País de la conexión (cabecera de Cloudflare) para el idioma inicial; no se guarda |
@@ -691,6 +691,7 @@ hueco; la cuota diaria, hasta las 00:00 UTC).
 | Facturas recibidas | `POST /invoices/extract` (PDF, imagen o texto con IA; XML UBL/Facturae/CII y Factur-X sin IA ni cuota) |
 | Emisión | `POST/GET /invoices`, `GET /invoices/:id`, `POST /invoices/:id/rectify`, `/cancel`, `/status`, `GET /invoices/:id/pdf`, `/xml?format=` · `GET/POST /customers` |
 | Herramientas sin IA | `GET/POST /tax/nif`, `POST /tax/vat` (tipos 0, 4, 10 y 21 %; el 5 % ya no se aplica), `/tax/withholding`, `/tax/model-130`, `GET /tax/quarter`, `/tax/calendar` |
+| Agentes de IA (S19) | `POST /agent/:tool`, `GET /agent/public-key` y `POST /agent/verify-receipt` (las dos últimas, públicas). Ver §13 bis |
 | Jobs y webhooks | `GET /jobs[/:id]` · `GET/POST /webhooks`, `GET/PATCH/DELETE /webhooks/:id`, `POST /webhooks/:id/test` |
 
 ## 12. Webhooks salientes
@@ -702,6 +703,20 @@ creciente (1 min → 12 h) y reenvío manual desde el panel. Eventos:
 `fiscal.deadline` (7 y 1 días antes) · `invoice.issued` · `invoice.cancelled` ·
 `invoice.rejected` · `invoice.accepted` · `invoice.paid` · `invoice.unpaid` ·
 `verifactu.accepted` · `verifactu.rejected`.
+
+Agentes de IA (S19). Los webhooks suscritos a `*` los reciben también, sin cambiar nada:
+
+| Evento | Cuándo | `data` |
+|---|---|---|
+| `cash.low` | La previsión a 90 días baja del colchón (una vez al día; necesita saldo de caja) | `date`, `balance`, `cushion` |
+| `invoice.overdue` | Una factura emitida sin cobrar está vencida (una vez por factura) | `ledger_entry_id`, `client`, `total`, `due_date`, `days_overdue` |
+| `leak.detected` | Este mes hay un cargo repetido o una subida de precio (una vez por caso) | `kind` (`duplicate`: `supplier`, `total`, `ledger_entry_id`; `price_increase`: `supplier`, `pct`, `from`, `to`) |
+| `agent.entry_added` | Un agente añade apuntes al libro | `agent`, `ledger_entry_ids`, `type`, `total` |
+| `agent.approval_requested` | Un agente pide permiso | `approval_id`, `tool`, `area`, `amount`, `summary`, `agent` |
+| `agent.approval_decided` | El dueño aprueba o rechaza | `approval_id`, `tool`, `status` |
+
+Los tres primeros se calculan cada hora, solo con datos reales, en Pro y Max y como mucho 20 por
+pasada y cuenta. `agent.entry_added` solo sale con clave real; los de permisos, en el modo de la clave.
 
 Cada endpoint tiene modo (`livemode`): el que se crea con una clave `nk_test_` solo
 recibe eventos de prueba y el que se crea con una real, solo eventos reales. Desde el
@@ -718,9 +733,10 @@ modo → `400 too_many_endpoints`.
 
 (No confundir con `POST /api/webhooks/stripe`, el webhook **entrante** de Stripe de §4.)
 
-## 13. Servidor MCP (`/api/mcp`, versión 1.3.0)
+## 13. Servidor MCP (`/api/mcp`, versión 1.4.0)
 
-MCP por HTTP (`POST /api/mcp`, JSON-RPC) con la misma clave de API. Herramientas:
+MCP por HTTP (`POST /api/mcp`, JSON-RPC) con la misma clave de API. 31 herramientas: las 14 de
+agentes (§13 bis) y estas 17:
 `extract_invoices`, `analyze`, `validate_tax_id`, `calculate_vat`,
 `calculate_withholding`, `estimate_model_130`, `fiscal_calendar`, `get_usage`,
 `issue_invoice`, `list_invoices`, `get_invoice`, `cancel_invoice`,
@@ -731,6 +747,180 @@ devuelve el crédito) — S15b T4. Misma separación de modos que la API REST (c
 minuto de la clave: si no caben todos → `429 rate_limited` con `Retry-After` y no se
 ejecuta ninguno. Los mensajes de un lote se ejecutan **en orden, uno tras otro** (S15b T4).
 
+### 13 bis. Agentes de IA (S19)
+
+Nokfi ayuda al agente de IA de cada usuario: le da cifras comprobadas, revisa lo que va a
+hacer y le pide permiso al dueño cuando hace falta. Son **14 herramientas** (31 en total en el
+MCP), **sin IA y sin créditos**.
+
+- Por MCP (`tools/call`) o por REST: `POST /api/v1/agent/<herramienta>` con un cuerpo JSON.
+- Claves reales en Pro y Max; `nk_test_` en todos los planes.
+- Cuentan en el límite por minuto de la clave. No usan `Idempotency-Key`.
+- Esquema de cada una en `GET /api/v1/openapi.json` (`/agent/{tool}`) y en `tools/list`.
+- En el MCP, un error llega como resultado con `isError: true` y el mismo JSON que en REST.
+
+**Con clave de prueba** se responde con un negocio de ejemplo y no se toca nada real: ni libro,
+ni saldo, ni movimientos, ni IBAN (`saved: false`). Sí se guardan los permisos pedidos y los
+comprobantes, marcados como de prueba. `complete_task` siempre da `404 task_not_found`.
+
+#### Herramientas
+
+| Herramienta | Entrada | Respuesta y errores propios |
+|---|---|---|
+| `business_briefing` | — | Caja y previsión, impuestos abiertos, cobros, gastos fijos y prioridades de hoy. Sin saldo: `cash.needs_balance: true` |
+| `spendable_now` | `days?` (1-90; 30 por defecto) | `spendable` y sus partes: `cash`, `taxes`, `payables`, `recurring`, `cushion`. Sin saldo: `needs_balance` |
+| `get_client` | `query` (NIF o nombre) | Facturado, pendiente, vencido, puntualidad, `tone` (`friendly`, `firm`, `formal`) y hasta 10 facturas pendientes. `404 client_not_found`, `409 several_clients` (con la lista) |
+| `get_owner_rules` | — | `rules`, `agent` (nombre, niveles y máximo; `null` si la clave no está configurada) y `default_level` |
+| `get_tasks` | — | `tasks`, ordenadas por `priority` (1 = más urgente) |
+| `list_agent_actions` | `limit?` (1-200; 50 por defecto), `before?` | Comprobantes de **esta** clave y de su modo |
+| `check_action` | `type` y `amount`, más `party_name` o `party_nif`. Opcionales: `invoice_number`, `invoice_date`, `due_date`, `base`, `vat_rate`, `vat_amount`, `irpf_amount`, `iban`, `ledger_entry_id` (obligatorio en `claim_payment`; rellena el resto) | `verdict`, `reasons`, `needs_owner_confirmation`, `agent_can_write`, `receipt_id`. `404 ledger_entry_not_found` |
+| `simulate` | `decisions` (1-10) | `baseline`, `simulated` (un punto por semana en `series`), `difference`, `assumed_monthly_income`, `notes`. Sin saldo: `needs_balance`. `404 client_not_found` |
+| `add_ledger_entries` | `entries` (1-20, todos gastos o todos ingresos): `type`, `invoice_date`, `base`, `total` y `party_name` o `party_nif` | `added`, `ledger_entry_ids`, `duplicates`, `needs_review`, `saved`. Los repetidos se saltan |
+| `undo_agent_entry` | `ledger_entry_id` | `undone`. `404 agent_entry_not_found` si no lo añadió esta clave o ya se deshizo |
+| `mark_entry_paid` | `ledger_entry_id`, `paid_at?` (hoy por defecto) | `paid`, `paid_at`, `saved`. `404 ledger_entry_not_found`, `409 already_paid` |
+| `set_cash_balance` | `balance` | `balance`, `date`, `saved` |
+| `import_bank_movements` | `movements` (1-200): `date`, `amount` (+ entra, − sale), `concept?`, `id?` | `added`, `already_known`, `matches`, `saved`. Solo propone facturas del mismo importe; no marca nada como pagado |
+| `complete_task` | `task_id` (`action:…`) | `done`. Solo tareas del plan de acción; si no, `404 task_not_found` |
+
+Comunes: `400 invalid_input` (dato que falta o no vale), `404 unknown_tool` (REST; en MCP, error
+`-32602`) y los de permisos de abajo, que solo afectan a las que escriben.
+`needs_balance` es un `200`: Nokfi no se inventa el saldo. Las cifras principales llevan
+`value`, `source`, `as_of` (fecha) y `method`.
+
+Ejemplo: `POST /api/v1/agent/check_action`
+
+```json
+{ "type": "pay", "party_name": "Alquiler Local SL", "party_nif": "B76543214", "amount": 605, "invoice_number": "A-3" }
+```
+
+```json
+{
+  "verdict": "block",
+  "reasons": [{ "severity": "block", "code": "already_paid", "message": "Esta factura ya consta como pagada." }],
+  "needs_owner_confirmation": true,
+  "agent_can_write": true,
+  "receipt_id": 1,
+  "checked_at": "2026-12-03T19:48:04.190Z",
+  "note": "Nokfi solo revisa: no ejecuta nada ni puede impedir un pago hecho fuera de Nokfi."
+}
+```
+
+**Motivos de `check_action`** (`type`: `issue_invoice`, `record_expense`, `pay`, `claim_payment`).
+Un `block` manda; si no, cualquier aviso da `warn`:
+
+- `block`: `party_blocked`, `tax_id_invalid`, `already_paid`, `amount_differs`, `duplicate`,
+  `totals_mismatch`, `cash_below_cushion`, `iban_invalid`, `iban_changed`, `already_collected`,
+  `not_collectable`.
+- `warn`: `tax_id_not_spanish`, `similar_recent`, `vat_amount_mismatch`, `vat_rate_unusual`,
+  `due_before_issue`, `date_in_future`, `date_very_old`, `unusual_amount`, `client_overdue`,
+  `client_pays_late`, `not_due_yet`, `needs_balance`, `cash_tight_later`, `balance_set_by_agent`,
+  `balance_old`, `iban_new`.
+
+**Decisiones de `simulate`** (`kind`): `lose_client` (`client`), `one_off_expense` (`amount`,
+`in_days?`), `recurring_expense`, `hire` y `extra_income` (`amount` al mes), `price_change`
+(`pct`, −100 a 200), `no_work_month` (`in_days?`) y `payment_delay` (`days`, 1-180). Compara con
+no hacer nada durante 90 días. Supone que se sigue facturando la media de los 3 meses anteriores,
+sin IVA y cobrada a 30 días; no incluye los impuestos de ese trabajo futuro ni los de las decisiones.
+
+#### Niveles y permisos
+
+El dueño los elige en Desarrolladores → Agentes, por clave y área (cobros, gastos, facturas e
+impuestos):
+
+| Nivel | Qué puede hacer |
+|---|---|
+| 1 | Solo leer: escribir da `403 agent_read_only` |
+| 2 (por defecto) | Preparar y preguntar: cada acción necesita permiso |
+| 3 | Actuar solo hasta un importe; por encima, pregunta |
+
+- El máximo es **por acción, no por día**: varias acciones pequeñas pueden sumar más. Manda el más
+  bajo entre el del agente y el de las normas del dueño. Sin máximo, el nivel 3 siempre pregunta.
+- **Una clave sin configurar funciona como antes** de la S19 en todo lo que ya existía. Solo las
+  herramientas nuevas que escriben le piden permiso (nivel 2).
+- Una clave **configurada** aplica los niveles también a lo anterior: emitir, rectificar y anular
+  facturas, cambiar su estado, renombrar y borrar análisis, crear, cambiar y borrar webhooks, y
+  crear clientes. No limitan leer, `analyze`, `invoices/extract` (gastan créditos) ni
+  `webhooks/:id/test`.
+
+| Acción | Área |
+|---|---|
+| Emitir, rectificar o anular factura · `add_ledger_entries` de ingresos | Facturas |
+| `add_ledger_entries` de gastos · `mark_entry_paid` de un gasto | Gastos |
+| Estado de una factura · `mark_entry_paid` de un ingreso | Cobros |
+| `set_cash_balance`, `import_bank_movements`, `complete_task`, `undo_agent_entry` · análisis, webhooks y clientes | Otras (`other`) |
+
+- **Las del área `other` nunca piden permiso.** Solo se impiden si las **cuatro** áreas están en
+  nivel 1. Como Impuestos no tiene aún ninguna acción propia, su nivel solo cuenta para esto.
+- **Normas del dueño**: máximo por acción, caja mínima, empresas bloqueadas y notas. Al escribir
+  solo se impone el **máximo**. La caja mínima y las empresas bloqueadas cambian lo que responde
+  `check_action`, pero no frenan una escritura. Las notas solo se enseñan al agente.
+
+Cuando hace falta permiso:
+
+```json
+{
+  "error": "owner_approval_required",
+  "approval_id": 1,
+  "status": "pending",
+  "expires_at": "2026-12-10 19:48:04",
+  "message": "El dueño tiene que aprobarlo en Nokfi (Desarrolladores → Agentes). Cuando lo apruebe, repite exactamente la misma llamada."
+}
+```
+
+1. El dueño lo aprueba o lo rechaza en la web.
+2. El agente repite **la misma llamada con la misma clave**. Si cambia un dato, es otro permiso.
+3. Vale **una vez** y hasta **7 días desde que se pidió** (hora UTC). Si la acción falla, no se gasta.
+
+En `mark_entry_paid`, sin `paid_at` se usa la fecha del día en que se ejecuta (el permiso sigue
+valiendo aunque se apruebe otro día). En `check_action`, `pay` exige un importe mayor que 0. Rechazado → `403 owner_rejected` hasta que caduque. Con 50
+permisos pendientes en la cuenta → `429 too_many_pending_approvals` (sin `Retry-After`).
+
+#### Comprobantes
+
+Cada revisión, permiso pedido, acción hecha o denegada deja un comprobante firmado con Ed25519.
+Las acciones de una clave sin configurar que ya existían antes de la S19 no dejan comprobante. Dos rutas públicas,
+sin clave (con el límite general por IP):
+
+- `GET /api/v1/agent/public-key` → `{ key, algorithm, public_key_pem }`.
+- `POST /api/v1/agent/verify-receipt` con `{ receipt, signature }` → `{ valid }`.
+
+Para comprobarlo por cuenta propia: JSON de `receipt` sin espacios y con las claves ordenadas en
+todos los niveles, en UTF-8; la firma va en base64url. Prueba que lo firmó Nokfi y que no se ha cambiado; no
+prueba que un pago se hiciera.
+
+**IBAN de proveedores**: se envía a `check_action` con `type: "pay"`. Nokfi guarda una huella
+(HMAC) y los 4 últimos caracteres, nunca el IBAN entero. Solo lo guarda la primera vez y si no hay
+ningún `block`. El dueño puede olvidarlo en la pestaña Agentes.
+
+#### MCP: recursos, atajos y vistas
+
+- Recursos: `nokfi://business/briefing` y `nokfi://owner/rules`.
+- Atajos (*prompts*): `daily_summary`, `close_quarter`, `claim_overdue` y `before_paying`.
+- Vista MCP Apps `ui://nokfi/view.html` (extensión `io.modelcontextprotocol/ui`, `2026-01-26`) para
+  `business_briefing`, `check_action` y `simulate`. Un cliente que no la admita recibe el mismo JSON.
+- Instrucciones para agentes: `https://nokfi.app/skills/nokfi.md`.
+
+#### Panel (sesión web del dueño, `/api/dev/agents`)
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /api/dev/agents` | Claves y perfiles, normas, permisos pendientes, comprobantes, apuntes e IBAN |
+| `PUT /rules` | `{ max_amount, min_cash, blocked_parties, notes }`. Sustituye todas las normas (listas de hasta 50) |
+| `PUT` / `DELETE /keys/:id` | Configurar una clave como agente (`{ name, levels, max_amount }`) o quitarlo |
+| `POST /approvals/:id` | `{ approve: true \| false }` |
+| `POST /entries/:id/undo` | Deshacer un apunte de un agente |
+| `DELETE /ibans` | `{ party_key }`: olvidar el IBAN de un proveedor |
+
+Dato no válido → `400 invalid_input` con `field`; no existe, no es tuyo o ya está decidido → `404 not_found`.
+
+#### Límites conocidos
+
+- `check_action` no ejecuta nada y no frena un pago hecho fuera de Nokfi. Tampoco obliga: un
+  `block` no impide que el agente llame después a una herramienta que escribe.
+- Impuestos: solo España (303 y 130), estimados con lo que hay en el libro.
+- Los mensajes de revisión, permisos, tareas y supuestos salen solo en español; los códigos son estables.
+- Está cubierto por los e2e, pero aún no se ha probado en clientes reales de Claude o ChatGPT.
+
 ## 14. Nodo de n8n (`n8n-nodes-nokfi` 0.4.0)
 
 La copia buena es la del repositorio, `integrations/n8n/`; el repositorio hermano
@@ -738,8 +928,8 @@ La copia buena es la del repositorio, `integrations/n8n/`; el repositorio herman
 cómo se publica: «Source and publishing» en `integrations/n8n/README.md`). Nodo de
 acciones (análisis, facturas recibidas, emisión, clientes, trabajos, herramientas
 fiscales) y Trigger por webhooks (crea y borra su endpoint con `/api/v1/webhooks`;
-«Only Live Events» activado por defecto). 0.3.0 publicada en npm el 2026-10-02;
-0.4.0 pendiente de publicar (cambios en `integrations/n8n/CHANGELOG.md`).
+«Only Live Events» activado por defecto). 0.4.0 publicada en npm el 2026-11-08 (cambios en
+`integrations/n8n/CHANGELOG.md`). No incluye las herramientas ni los eventos de agentes (S19).
 
 ---
 

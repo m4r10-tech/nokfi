@@ -62,12 +62,12 @@ module.exports = async function session15ApiTests({ post, put, get, call, check,
     {
       const spec = (await get('/api/v1/openapi.json')).data;
       const src = require('fs').readFileSync(require('path').join(__dirname, '../routes/v1.js'), 'utf8');
-      const routes = [...src.matchAll(/router\.(get|post|patch|delete)\('([^']+)'/g)].map(m => [m[1], m[2].replace(/:id/g, '{id}')]);
+      const routes = [...src.matchAll(/router\.(get|post|patch|delete)\('([^']+)'/g)].map(m => [m[1], m[2].replace(/:(id|tool)/g, '{$1}')]);
       const ops = Object.entries(spec.paths).flatMap(([p, item]) => Object.entries(item).map(([m, op]) => ({ p, m, op })));
       check('S15 OpenAPI: todas las rutas de /api/v1 están en la especificación (POST /tax/nif incluido)', () =>
         routes.length > 25 && routes.every(([m, p]) => spec.paths[p]?.[m]) && !!spec.paths['/tax/nif'].post);
       check('S15 OpenAPI: errores comunes (401/403 api_plan_required/429 con Retry-After) en cada operación; /openapi.json sin seguridad', () =>
-        ops.filter(o => o.p !== '/openapi.json').every(o => o.op.responses[401] && /api_plan_required/.test(o.op.responses[403]?.description) && o.op.responses[429]?.headers?.['Retry-After'])
+        ops.filter(o => !['/openapi.json', '/agent/public-key', '/agent/verify-receipt'].includes(o.p)).every(o => o.op.responses[401] && /api_plan_required/.test(o.op.responses[403]?.description) && o.op.responses[429]?.headers?.['Retry-After'])
         && Array.isArray(spec.paths['/openapi.json'].get.security) && spec.paths['/openapi.json'].get.security.length === 0 && !!spec.components.schemas.Error);
       check('S15 OpenAPI: /usage declara mode, PATCH/DELETE de webhooks declaran 404 y POST /customers el 200 de prueba', () =>
         !!spec.paths['/usage'].get.responses[200].content['application/json'].schema.properties.mode

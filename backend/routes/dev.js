@@ -36,6 +36,7 @@ const jobs = require('../services/jobs');
 const T = require('../services/taxTools');
 const { listApiCalls, clientsSummary, logApiCall } = require('../db/apikeys');
 const { handlers: H } = require('./v1');
+const { audit } = require('../db/database');
 
 const router = express.Router();
 router.use(requireLicense);
@@ -88,6 +89,64 @@ router.post('/deliveries/:id/resend', async (req, res) => {
 router.get('/calls', (req, res) => res.json(listApiCalls(req.license.id, req.query)));
 router.get('/clients', (req, res) => res.json({ clients: clientsSummary(req.license.id) }));
 router.get('/jobs', (req, res) => res.json({ jobs: jobs.listJobs(req.license.id, req.query.limit) }));
+
+/* ── S19: agentes de IA (lo maneja el dueño con su sesión web) ── */
+const AG = require('../db/agents');
+const { sanitizeFreeText } = require('../utils/sanitize');
+const limitOf = (v) => (v === null || v === undefined || v === '' ? null : (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1e8 ? Math.round(v * 100) / 100 : undefined));
+const textList = (v) => (v === undefined ? [] : Array.isArray(v) && v.length <= 50 && v.every(x => typeof x === 'string') ? v.map(x => sanitizeFreeText(x).trim().slice(0, 200)).filter(Boolean) : undefined);
+const badInput = (res, field) => res.status(400).json({ error: 'invalid_input', field });
+
+router.get('/agents', (req, res) => {
+  const id = req.license.id;
+  const profiles = new Map(AG.listProfiles(id).map(p => [p.key_id, p]));
+  res.json({
+    keys: require('../db/apikeys').listApiKeys(id).filter(k => !k.revoked_at).map(k => ({ id: k.id, name: k.name, prefix: k.prefix, mode: k.mode, last_used_at: k.last_used_at, profile: profiles.get(k.id) || null })),
+    rules: AG.getRules(id), approvals: AG.listApprovals(id, { pending: true }), actions: AG.listActions(id, { limit: 50 }),
+    entries: AG.listAgentEntries(id, 50), ibans: AG.listPartyIbans(id), areas: AG.AREAS
+  });
+});
+router.put('/agents/rules', (req, res) => {
+  const b = req.body || {};
+  const r = { max_amount: limitOf(b.max_amount), min_cash: limitOf(b.min_cash), blocked_parties: textList(b.blocked_parties), notes: textList(b.notes) };
+  for (const k of Object.keys(r)) if (r[k] === undefined) return badInput(res, k);
+  audit('AGENT_RULES_SAVED', { license_id: req.license.id, ip: req.ip });
+  res.json(AG.saveRules(req.license.id, r));
+});
+router.put('/agents/keys/:id', (req, res) => {
+  const b = req.body || {};
+  const max_amount = limitOf(b.max_amount);
+  if (max_amount === undefined) return badInput(res, 'max_amount');
+  if (b.name !== undefined && typeof b.name !== 'string') return badInput(res, 'name');
+  if (!b.levels || AG.AREAS.some(a => ![1, 2, 3].includes(b.levels[a]))) return badInput(res, 'levels');
+  const p = AG.saveProfile(req.license.id, idParam(req), { name: sanitizeFreeText(b.name || '').trim().slice(0, 60), levels: b.levels, max_amount });
+  if (!p) return res.status(404).json({ error: 'not_found' });
+  audit('AGENT_PROFILE_SAVED', { license_id: req.license.id, ip: req.ip, detail: `key=${p.key_id}` });
+  res.json(p);
+});
+router.delete('/agents/keys/:id', (req, res) => {
+  if (!AG.removeProfile(req.license.id, idParam(req))) return res.status(404).json({ error: 'not_found' });
+  audit('AGENT_PROFILE_REMOVED', { license_id: req.license.id, ip: req.ip, detail: `key=${idParam(req)}` });
+  res.json({ success: true });
+});
+router.post('/agents/approvals/:id', (req, res) => {
+  if (typeof req.body?.approve !== 'boolean') return badInput(res, 'approve');
+  const id = idParam(req);
+  if (!AG.decideApproval(req.license.id, id, req.body.approve)) return res.status(404).json({ error: 'not_found' });
+  const a = AG.getApproval(req.license.id, id);
+  audit('AGENT_APPROVAL_DECIDED', { license_id: req.license.id, ip: req.ip, detail: `id=${id} ${a.status}` });
+  webhooks.emit(req.license.id, 'agent.approval_decided', { approval_id: id, tool: a.tool, status: a.status }, { livemode: a.livemode });
+  res.json(a);
+});
+router.post('/agents/entries/:id/undo', (req, res) => {
+  const row = AG.getAgentEntry(req.license.id, idParam(req));
+  if (!row || row.undone_at) return res.status(404).json({ error: 'not_found' });
+  send(res, require('../services/agents/write').undo(req.license, idParam(req)));
+});
+router.delete('/agents/ibans', (req, res) => {
+  const key = typeof req.body?.party_key === 'string' ? req.body.party_key : '';
+  return AG.removePartyIban(req.license.id, key) ? res.json({ success: true }) : res.status(404).json({ error: 'not_found' });
+});
 
 /* ── Playground ──
  * Ejecuta la MISMA función que la API con la sesión web (no hace falta pegar
