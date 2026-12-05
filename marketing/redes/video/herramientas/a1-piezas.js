@@ -254,4 +254,63 @@
       return s;
     };
   }
+
+  // ── Modelo A4 «Pausa y elige» (2026-12-05): ruleta de opciones y ficha del agente que se rellena ──
+  // G.ficha = { filas: [{ etq, de: índice de la escena ruleta que la rellena }], aviso: { txt, en } }.
+  //   escena «ruleta»: { opciones, cada, para, paraEn (s absolutos), fila (índice en la ficha) }
+  //   escena «pausa» (gancho: ficha vacía y el icono de pausa) · escena «final» (ficha completa, consejo y logo)
+  // La ficha se dibuja igual en todas esas escenas, así parece una sola que se va llenando.
+  if (G.ficha) {
+    const css2 = document.createElement('style');
+    css2.textContent = `
+    .a4f { width: 860px; border-radius: 34px; background: linear-gradient(#FFFFFF, #EAF2FC); box-shadow: 0 0 0 3px rgba(125,182,255,.5), 0 0 60px rgba(47,127,224,.35), 0 40px 90px rgba(0,0,0,.6); padding: 26px 40px 18px; }
+    .a4f .cab { font: 600 28px 'DejaVu Sans Mono', monospace; color: #1456A2; letter-spacing: 4px; margin-bottom: 8px; display: flex; align-items: center; gap: 14px; }
+    .a4f .fila { display: flex; align-items: center; justify-content: space-between; height: 98px; border-top: 2px solid #D5E1F0; }
+    .a4f .etq { font: 600 38px J; color: #33455F; }
+    .a4f .val { font: 800 46px J; color: #0B1A33; }
+    .a4f .hueco { width: 300px; height: 62px; border-radius: 16px; border: 4px dashed #9DB0C9; }
+    .a4r { width: 860px; height: 200px; border-radius: 36px; border: 5px solid #2F7FE0; background: rgba(8,16,32,.92); overflow: hidden;
+           box-shadow: 0 0 50px rgba(47,127,224,.45), inset 0 0 40px rgba(47,127,224,.25); }
+    .a4r .op { position: absolute; left: 0; right: 0; text-align: center; font: 800 88px/200px J; color: #fff; letter-spacing: -2px; white-space: nowrap; }
+    .a4aviso { font: 800 40px J; color: #CFE3FF; text-align: center; }`;
+    document.head.appendChild(css2);
+    const RU = G.escenas.filter(x => x.tipo === 'ruleta');
+    const valor = (k, t) => { const r = RU.find(x => x.fila === k); return r && t >= r.paraEn + .65 ? r.para : null; };
+    const ficha = (x, y, t, s = 1) => {
+      let h = `<div class="a4f" style="left:${x}px;top:${y}px;transform:scale(${s});transform-origin:50% 0"><div class="cab"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#2F7FE0"/><circle cx="15" cy="15" r="5" fill="#fff"/></svg>MI AGENTE DE IA</div>`;
+      G.ficha.filas.forEach((f, k) => {
+        const v = valor(k, t), r = RU.find(z => z.fila === k), lleg = r ? eo(prog(t, r.paraEn + .65, r.paraEn + .95)) : 0;
+        h += `<div class="fila"><span class="etq">${f.etq}</span>${v ? `<span class="val" style="transform:scale(${1 + .25 * (1 - lleg)});display:inline-block;color:${lleg < 1 ? '#1456A2' : '#0B1A33'}">${v}</span>` : '<span class="hueco"></span>'}</div>`;
+      });
+      return h + '</div>';
+    };
+    const aviso = (t, y) => { const A = G.ficha.aviso; if (!A || t < A.en) return ''; const p = back(prog(t, A.en, A.en + .45)); return `<div class="a4aviso" style="left:60px;width:960px;top:${y}px;opacity:${cl(p * 2)};transform:scale(${.7 + .3 * p})">${A.txt}</div>`; };
+    ESC.pausa = function (e, t, pe) {
+      const g = golpe(t), p = back(prog(pe, 0, .5));
+      let s = `<div style="left:${540 - 120}px;top:${660}px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#5FA8F5,#2F7FE0 55%,#1456A2);box-shadow:0 0 ${50 + 60 * g}px rgba(76,155,255,.8);transform:scale(${(.6 + .4 * p) * (1 + .08 * g)});display:flex;align-items:center;justify-content:center;gap:30px"><i style="width:34px;height:110px;border-radius:10px;background:#fff"></i><i style="width:34px;height:110px;border-radius:10px;background:#fff"></i></div>`;
+      return s + ficha(110, 1000, t);
+    };
+    ESC.ruleta = function (e, t, pe) {
+      const n = e.opciones.length, iPara = e.opciones.indexOf(e.para), parado = t >= e.paraEn;
+      const u = Math.max(0, t - e.ini - .15), k = parado ? iPara : Math.floor(u / e.cada) % n, f = parado ? 1 : (u / e.cada) % 1;
+      const dz = f < .25 ? (1 - eo(f / .25)) * 60 : 0;   // desplazamiento corto hacia arriba, sin destellos
+      const rb = parado ? back(prog(t, e.paraEn, e.paraEn + .4)) : 1, vuela = prog(t, e.paraEn + .2, e.paraEn + .65);
+      let s = `<div class="a4r" style="left:110px;top:660px;transform:scale(${parado ? .92 + .08 * rb : 1})"><div class="op" style="top:${dz}px;opacity:${parado ? 1 - vuela : 1}">${e.opciones[k]}</div></div>`;
+      if (parado && vuela > 0 && vuela < 1) {   // la palabra vuela a su hueco de la ficha
+        const y0 = 660 + 56, y1 = 1000 + 26 + 44 + (e.vuelaA ?? e.fila) * 98 + 18, x0 = 540, x1 = 110 + 860 - 40 - 150, q = eio(vuela);
+        s += `<div style="left:${lerp(x0, x1, q) - 300}px;top:${lerp(y0, y1, q) - 10 * Math.sin(q * Math.PI) * 20}px;width:600px;text-align:center;font:800 ${lerp(88, 46, q)}px J;color:#fff;text-shadow:0 0 30px #4C9BFF">${e.para}</div>`;
+      }
+      return s + ficha(110, 1000, t) + aviso(t, 1418);
+    };
+    // Tamaño de letra por línea del título («tamL»: [px, px]); las demás escenas, el de siempre.
+    const pintaA4 = window.pinta;
+    window.pinta = async (t) => { await pintaA4(t); const e = G.escenas.find(x => t >= x.ini && t < x.fin) || G.escenas.at(-1); [...document.querySelectorAll('#lineas .l')].forEach((l, i) => { l.style.fontSize = e.tamL?.[i] ? e.tamL[i] + 'px' : ''; }); };
+    ESC.final = function (e, t, pe) {
+      const p = eo(prog(pe, 0, .6));
+      let s = ficha(110, lerp(1000, 640, p), t);
+      s += `<div style="left:80px;width:920px;top:1110px;text-align:center;font:800 48px/1.18 J;color:#fff;opacity:${prog(pe, .4, .8)}">${e.consejo}</div>`;
+      s += nodo(540, 1390, 110, t, '');
+      return s;
+    };
+  }
 })();

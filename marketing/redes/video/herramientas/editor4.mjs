@@ -167,7 +167,7 @@ T.frases.forEach((dicha, i) => {
 });
 
 fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, total, iniCierre, tema: TEMA, acento: g.acento, camara: g.camara || [], subsY: g.subsY || 360, estiloSubs: g.estiloSubs || 'contorno', cierre: g.cierre || {}, els, subs })};`);
-fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'editor4-pagina.html'), 'utf8').replace('/*PIEZAS*/', () => g.piezas === 'v3' ? fs.readFileSync(path.join(AQUI, 'editor4-piezas.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas2.js'), 'utf8') : '').replaceAll('FUENTES', `file://${path.join(VIDEO, 'recursos/fuentes')}`).replaceAll('RECURSOS', `file://${path.join(VIDEO, 'recursos')}`));
+fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'editor4-pagina.html'), 'utf8').replace('/*PIEZAS*/', () => g.piezas === 'v3' ? fs.readFileSync(path.join(AQUI, 'editor4-piezas.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas2.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas3.js'), 'utf8') : '').replaceAll('FUENTES', `file://${path.join(VIDEO, 'recursos/fuentes')}`).replaceAll('RECURSOS', `file://${path.join(VIDEO, 'recursos')}`));
 
 // ── Dibujo fotograma a fotograma ──
 const require = createRequire(import.meta.url);
@@ -254,7 +254,9 @@ const FX = {
   caida: ['sine=f=140:d=0.22', 'afade=t=out:st=0.02:d=0.2,volume=0.7'],
   vuelo: ['anoisesrc=d=0.45:c=pink:a=0.9', 'bandpass=f=2600:w=2000,afade=t=in:d=0.2,afade=t=out:st=0.2:d=0.25,volume=0.32'],
   brillo: ['sine=f=1760:d=0.35', 'vibrato=f=18:d=0.6,afade=t=out:st=0.05:d=0.3,volume=0.18'],
-  boing: ['sine=f=330:d=0.3', 'vibrato=f=12:d=0.8,afade=t=out:st=0.05:d=0.25,volume=0.3']
+  boing: ['sine=f=330:d=0.3', 'vibrato=f=12:d=0.8,afade=t=out:st=0.05:d=0.25,volume=0.3'],
+  clic: ['anoisesrc=d=0.06:c=white:a=0.8', 'highpass=f=3000,afade=t=out:st=0.01:d=0.05,volume=0.5'],
+  subida: ['aevalsrc=sin(2*PI*(260+700*t)*t):d=0.45', 'afade=t=in:d=0.05,afade=t=out:st=0.25:d=0.2,volume=0.22']
 };
 for (const [n, [fuente, filtro]] of Object.entries(FX)) sh('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', fuente, '-af', filtro, '-ar', '48000', '-ac', '2', path.join(tmp, `${n}.wav`)]);
 const musica = path.join(VIDEO, 'recursos/musica', g.musica || '1-chill-lofi-theme.mp3');

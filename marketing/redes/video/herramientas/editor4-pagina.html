@@ -732,6 +732,7 @@ window.pinta = async (t) => {
     if (e.tipo === 'app') { await pintaApp(e, d, t, i); if (e.ejemplo !== false && !e.caja) demo = true; }
     else if (e.tipo === 'doc') await pintaDoc(e, d, t);
     else PINTA[e.tipo](e, d, t);
+    if (e.demo) demo = true;   // rótulo «Datos de ejemplo» sin grabación (V1, V2)
     if (e.subsY != null) subsY = e.subsY;
     if (e.sinSubs) sinSubs = true;
   }
