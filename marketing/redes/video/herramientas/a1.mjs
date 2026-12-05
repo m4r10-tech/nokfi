@@ -28,7 +28,7 @@ async function enfriar() { if (temperatura() >= 72) { console.log('  … enfrian
 
 // ── Fotogramas de las grabaciones que usa el guion ──
 const usados = new Set();
-for (const e of g.escenas) { if (e.clip) usados.add(e.clip); for (const c of e.clips || []) usados.add(c); if (e.fondo) usados.add(e.fondo.clip); }
+for (const e of g.escenas) { if (e.clip) usados.add(e.clip); for (const c of e.clips || []) usados.add(c); if (e.fondo) usados.add(e.fondo.clip); if (e.tarjeta?.clip) usados.add(e.tarjeta.clip); }
 const clips = {};
 for (const c of usados) {
   const meta = JSON.parse(fs.readFileSync(path.join(BIBLIO, `${c}.json`), 'utf8'));
@@ -40,8 +40,13 @@ for (const c of usados) {
 for (const e of g.escenas) if (e.v && typeof e.v.desde === 'string') {
   const [m, mas] = e.v.desde.split(/(?=[+-])/); e.v.desde = clips[e.clip].marcas[m] + (+mas || 0);
 }
+// Igual en las tarjetas del mapa (A2) que llevan grabación.
+for (const e of g.escenas) if (e.tarjeta?.clip && typeof e.tarjeta.desde === 'string') {
+  const [m, mas] = e.tarjeta.desde.split(/(?=[+-])/); e.tarjeta.desde = clips[e.tarjeta.clip].marcas[m] + (+mas || 0);
+}
 
 fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, guion: g, clips })};`);
+fs.copyFileSync(path.join(AQUI, 'a1-piezas.js'), path.join(tmp, 'piezas.js'));
 fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'a1-pagina.html'), 'utf8').replaceAll('FUENTES', `file://${path.join(VIDEO, 'recursos/fuentes')}`));
 
 const require = createRequire(import.meta.url);
@@ -81,10 +86,13 @@ const FX = {
   glitch: ['anoisesrc=d=0.12:c=white:a=0.7', 'highpass=f=3000,tremolo=f=60:d=1,afade=t=out:st=0.04:d=0.08,volume=0.22'],
   blip: ['sine=f=1480:d=0.07', 'afade=t=out:st=0.01:d=0.06,volume=0.16'],
   ping: ['sine=f=1975:d=0.5', 'afade=t=out:st=0.02:d=0.48,volume=0.22'],
-  tecla: ['anoisesrc=d=0.03:c=white:a=0.6', 'highpass=f=2500,afade=t=out:st=0.005:d=0.025,volume=0.18']
+  tecla: ['anoisesrc=d=0.03:c=white:a=0.6', 'highpass=f=2500,afade=t=out:st=0.005:d=0.025,volume=0.18'],
+  suave: ['aevalsrc=0.9*sin(2*PI*(70*t))*exp(-6*t):d=0.8:s=48000', 'volume=0.45'],
+  tic: ['sine=f=2400:d=0.04', 'afade=t=out:st=0.005:d=0.035,volume=0.14']
 };
 for (const [n, [src, fil]] of Object.entries(FX)) ff(['-f', 'lavfi', '-i', src, '-af', fil, '-ar', '48000', '-ac', '2', path.join(tmp, `${n}.wav`)]);
-const ev = [['subida', 0], ['ruido', 0], ['impacto', g.primerTiempo]];
+// En bucle (A3) no hay subida de entrada: el vídeo empieza ya «en marcha».
+const ev = g.bucle ? [] : [['subida', 0], ['ruido', 0], ['impacto', g.primerTiempo]];
 for (const e of g.escenas) {
   ev.push(['glitch', e.ini + 0.1]);
   if (e.ini > g.primerTiempo) ev.push(['zas', Math.max(0, e.ini - 0.05)]);
@@ -93,6 +101,7 @@ for (const e of g.escenas) {
   if (e.tipo === 'codigo') ev.push(['ping', e.ini + 1.7]);
   if (e.tipo === 'ventana' && e.v) ev.push(['ping', e.ini + e.v.lupa]);
   if (e.tipo === 'cierre') ev.push(['impacto', e.ini]);
+  for (const [n, dt] of e.fx || []) ev.push([n, e.ini + dt]);   // efectos puestos a mano en el guion (A2, A3)
 }
 const ent = [], fil = [];
 ev.forEach(([n, t], i) => { ent.push('-i', path.join(tmp, `${n}.wav`)); fil.push(`[${i}:a]adelay=${Math.round(t * 1000)}|${Math.round(t * 1000)}[e${i}]`); });
@@ -102,14 +111,14 @@ ff([...ent, '-filter_complex', mezclaFx, '-map', '[fx]', '-t', String(g.total), 
 const musica = path.join(VIDEO, 'recursos/musica', g.musica);
 const conMusica = path.join(tmp, 'audio.wav'), sinMusica = path.join(tmp, 'audio-fx.wav');
 ff(['-ss', String(g.musicaDesde), '-t', String(g.total), '-i', musica, '-i', fx, '-filter_complex',
-  `[0:a]aresample=48000,volume=1.0,afade=t=out:st=${g.total - 1.3}:d=1.3[m];[1:a]volume=0.8[f];[m][f]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]`, '-map', '[a]', '-ar', '48000', conMusica]);
+  `[0:a]aresample=48000,volume=1.0,${g.bucle ? `afade=t=in:d=0.06,afade=t=out:st=${g.total - 0.06}:d=0.06` : `afade=t=out:st=${g.total - 1.3}:d=1.3`}[m];[1:a]volume=0.8[f];[m][f]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]`, '-map', '[a]', '-ar', '48000', conMusica]);
 ff(['-i', fx, '-af', `apad,loudnorm=I=-16:TP=-1.5`, '-t', String(g.total), '-ar', '48000', sinMusica]);
 
 const video = path.join(tmp, 'v.mp4');
 ff(['-framerate', String(FPS), '-i', path.join(cuadros, '%05d.jpg'), '-vf', 'gradfun=1.5:16,format=yuv420p', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-tune', 'animation', '-movflags', '+faststart', video]);
 ff(['-i', video, '-i', conMusica, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', path.join(SALIDA, 'video.mp4')]);
 ff(['-i', video, '-i', sinMusica, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', path.join(SALIDA, 'video-sin-musica.mp4')]);
-ff(['-ss', '4.6', '-i', path.join(SALIDA, 'video.mp4'), '-frames:v', '1', path.join(SALIDA, 'portada.png')]);
+ff(['-ss', String(g.portada ?? 4.6), '-i', path.join(SALIDA, 'video.mp4'), '-frames:v', '1', path.join(SALIDA, 'portada.png')]);
 fs.writeFileSync(path.join(SALIDA, 'texto.txt'), g.texto + '\n');
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('✓', path.relative(process.cwd(), SALIDA), `· ${((Date.now() - t0) / 60000).toFixed(1)} min`);

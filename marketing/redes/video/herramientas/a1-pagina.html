@@ -103,10 +103,13 @@ function fondo(t) {
 const GLIFOS = '01<>/#_*+=[]{}';
 function textos(t) {
   const e = G.escenas.find(s => t >= s.ini && t < s.fin) || G.escenas.at(-1);
-  const pe = t - e.ini, quedan = e.fin - t;
+  let pe = t - e.ini, quedan = e.fin - t;
+  // Vídeo en bucle (A3): la primera escena ya está escrita y la última no se corta al salir (último fotograma = primero).
+  if (G.bucle && e === G.escenas[0]) pe = 99;
+  if (G.bucle && e === G.escenas.at(-1)) quedan = 99;
   // etiqueta mono que se escribe
   const et = e.etiqueta, n = Math.floor(cl(pe / .35) * et.length);
-  $('#etq').textContent = et.slice(0, n) + (n < et.length || (Math.floor(t * 4) % 2) ? '▍' : ' ');
+  $('#etq').textContent = et.slice(0, n) + (n < et.length || (Math.floor(t * (G.bucle ? 2.5 : 4)) % 2) ? '▍' : ' ');
   let html = '', c = 0;
   e.lineas.forEach((ln, li) => {
     const acento = /^\*.*\*$/.test(ln) || ln.includes('*');
@@ -271,20 +274,22 @@ const ESC = {
 };
 
 window.pinta = async (t) => {
-  fondo(t);
+  (G.tema === 'claro' && window.fondoClaro ? window.fondoClaro : fondo)(t);
   textos(t);
   const e = G.escenas.find(s => t >= s.ini && t < s.fin) || G.escenas.at(-1);
   // cámara: un pequeño temblor al entrar cada escena y un balanceo continuo
   const ent = Math.exp(-(t - e.ini) * 9) * (e.ini > 0 ? 1 : 0);
-  esc.style.transform = `translate(${(hash(Math.floor(t * 30)) - .5) * 28 * ent}px,${(hash(Math.floor(t * 30) + 5) - .5) * 28 * ent}px) rotate(${Math.sin(t * .7) * .6}deg)`;
+  esc.style.transform = `translate(${(hash(Math.floor(t * 30)) - .5) * 28 * ent}px,${(hash(Math.floor(t * 30) + 5) - .5) * 28 * ent}px) rotate(${Math.sin(G.bucle ? 2 * Math.PI * t / G.total : t * .7) * .6}deg)`;
   esc.innerHTML = ESC[e.tipo](e, t, t - e.ini);
   // desdoble de color (glitch) los primeros 0,12 s de cada escena
   const gl = e.ini > 0 && t - e.ini < .12 ? 1 - (t - e.ini) / .12 : 0;
   esc.style.filter = gl ? `drop-shadow(${14 * gl}px 0 0 rgba(76,155,255,.75)) drop-shadow(${-10 * gl}px 0 0 rgba(255,255,255,.45))` : 'none';
-  $('#rotulo').textContent = ['ventana', 'abanico', 'codigo'].includes(e.tipo) ? G.rotulo : '';
+  $('#rotulo').textContent = ['ventana', 'abanico', 'codigo'].includes(e.tipo) || e.rotulo || e.tarjeta ? G.rotulo : '';
   // destello del «drop» y de cada cambio de escena
-  const fl = Math.max(Math.exp(-Math.abs(t - T0) * 9) * (t >= T0 - .05 ? 1 : 0) * .9, ...G.escenas.map(s => s.ini > T0 ? Math.exp(-Math.max(0, t - s.ini) * 14) * (t >= s.ini ? .35 : 0) : 0));
+  const fl = Math.max(G.bucle ? 0 : Math.exp(-Math.abs(t - T0) * 9) * (t >= T0 - .05 ? 1 : 0) * .9, ...G.escenas.map(s => s.ini > T0 ? Math.exp(-Math.max(0, t - s.ini) * 14) * (t >= s.ini ? .35 : 0) : 0));
   $('#flash').style.opacity = fl;
   await Promise.all([...document.images].map(i => i.complete ? null : i.decode().catch(() => null)));
 };
-</script></body></html>
+</script>
+<!-- Escenas nuevas (A2 «mapa», A3 «tarjetas» y tema claro): a1-piezas.js, que a1.mjs copia como piezas.js. -->
+<script src="piezas.js"></script></body></html>
