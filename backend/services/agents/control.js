@@ -48,13 +48,15 @@ function record({ license, apiKey, livemode, tool, area, amount = null, verdict,
  * Ejecuta `run` si el agente puede. Sin apiKey (la web: es el dueño) no hay control.
  * @returns {Promise<{status, body}>}
  */
-async function guarded({ license, apiKey, livemode, tool, area, amount = null, payload = {}, summary = {}, legacy = false }, run) {
+async function guarded({ license, apiKey, livemode, tool, area, amount = null, payload = {}, summary = {}, legacy = false, alwaysAsk = false }, run) {
   const profile = apiKey ? A.getProfile(apiKey.id) : null;
   if (!apiKey || (legacy && !profile)) return run();
   Sec.secretId(); // sin secreto válido no habrá comprobante: se para ANTES de hacer nada
   const level = levelOf(profile, area);
   let verdict = decide({ level, amount, limits: [profile?.max_amount, A.getRules(license.id).max_amount] });
-  if (area === 'other' && verdict === 'ask') verdict = 'allow'; // no mueve dinero: solo lo impide el nivel 1
+  if (area === 'other' && verdict === 'ask' && !alwaysAsk) verdict = 'allow'; // no mueve dinero: solo lo impide el nivel 1
+  // El saldo de caja cambia todos los cálculos: pide permiso siempre, sin importar el máximo.
+  if (alwaysAsk && verdict !== 'deny') verdict = 'ask';
   const base = { license, apiKey, livemode, tool, area, amount, summary };
   if (verdict === 'deny') {
     record({ ...base, verdict: 'denied', reasons: ['level_read_only'] });

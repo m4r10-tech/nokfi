@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.4.0** y nodo **n8n 0.4.0**. e2e: **949**.
+> **v1**, servidor **MCP 1.4.0** y nodo **n8n 0.4.0**. e2e: **951**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -849,7 +849,9 @@ impuestos):
 | Estado de una factura · `mark_entry_paid` de un ingreso | Cobros |
 | `set_cash_balance`, `import_bank_movements`, `complete_task`, `undo_agent_entry` · análisis, webhooks y clientes | Otras (`other`) |
 
-- **Las del área `other` nunca piden permiso.** Solo se impiden si las **cuatro** áreas están en
+- **`set_cash_balance` pide permiso siempre**, aunque el agente esté en nivel 3 y el saldo quepa en su
+  máximo: un saldo falso estropea todos los cálculos. Solo «solo leer» en las cuatro áreas lo impide.
+- **El resto del área `other` nunca pide permiso.** Solo se impiden si las **cuatro** áreas están en
   nivel 1. Como Impuestos no tiene aún ninguna acción propia, su nivel solo cuenta para esto.
 - **Normas del dueño**: máximo por acción, caja mínima, empresas bloqueadas y notas. Al escribir
   solo se impone el **máximo**. La caja mínima y las empresas bloqueadas cambian lo que responde
