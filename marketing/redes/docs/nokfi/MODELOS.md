@@ -228,6 +228,14 @@ Propuestos por el investigador, aprobados por el revisor y montados por el monta
 - **A3** `salida/PILOTOS/a3-ia-lee-nokfi-comprueba/` (12,8 s, en bucle, tema claro; referencia
   `youtube.com/shorts/y0DMsRT2U1U`, 397 k): tres facturas «Leyendo…» → «La IA lee. Nokfi comprueba.» con las comprobaciones.
 
+### Pilotos de la ronda 2 (2026-12-05, pendientes de Mario)
+- **V1** `salida/PILOTOS/v1-viaje-del-dato/` (45,4 s, con voz del lote 08, toma 3): el viaje de una pregunta del agente
+  por la API (clave, reglas fijas sin IA, 1.210 € ÷ 1,21, `check_action`). Piezas de `editor4-piezas3.js`.
+- **V2** `salida/PILOTOS/v2-dos-torres/` (34,2 s, con voz del lote 08): «POV: tu agente de IA lleva tus cuentas»; torre
+  sin revisar que se cae frente a la torre con Nokfi y permiso del dueño.
+- **A4** `salida/PILOTOS/a4-pausa-y-elige/` (20,8 s, sin voz): reto «pausa el vídeo y monta tu agente» (área, nivel,
+  máximo por acción) con llamada a comentar.
+
 # Cómo lo hace sintaxio.es: resolver un problema, no anunciar (2026-12-05)
 
 Mario pidió estudiar la cuenta de TikTok `@sintaxio.es` (analizador sintáctico gratuito para estudiantes; 3,8 k
