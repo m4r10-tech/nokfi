@@ -47,6 +47,8 @@ for (const e of g.escenas) if (e.tarjeta?.clip && typeof e.tarjeta.desde === 'st
 
 fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, guion: g, clips })};`);
 fs.copyFileSync(path.join(AQUI, 'a1-piezas.js'), path.join(tmp, 'piezas.js'));
+// Escenas de los A5-A10 (2026-12-06): solo se usan si el guion las pide; no cambian A1-A4.
+fs.copyFileSync(path.join(AQUI, 'a1-piezas2.js'), path.join(tmp, 'piezas2.js'));
 fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'a1-pagina.html'), 'utf8').replaceAll('FUENTES', `file://${path.join(VIDEO, 'recursos/fuentes')}`));
 
 const require = createRequire(import.meta.url);
@@ -88,7 +90,13 @@ const FX = {
   ping: ['sine=f=1975:d=0.5', 'afade=t=out:st=0.02:d=0.48,volume=0.22'],
   tecla: ['anoisesrc=d=0.03:c=white:a=0.6', 'highpass=f=2500,afade=t=out:st=0.005:d=0.025,volume=0.18'],
   suave: ['aevalsrc=0.9*sin(2*PI*(70*t))*exp(-6*t):d=0.8:s=48000', 'volume=0.45'],
-  tic: ['sine=f=2400:d=0.04', 'afade=t=out:st=0.005:d=0.035,volume=0.14']
+  tic: ['sine=f=2400:d=0.04', 'afade=t=out:st=0.005:d=0.035,volume=0.14'],
+  // A5-A10 (2026-12-06)
+  ding: ['aevalsrc=0.5*sin(2*PI*1320*t)*exp(-5*t)+0.3*sin(2*PI*1980*t)*exp(-7*t):d=0.8:s=48000', 'volume=0.5'],
+  zumbido: ['aevalsrc=0.5*sin(2*PI*92*t)+0.25*sin(2*PI*184*t+1)+0.12*sin(2*PI*276*t):d=0.38:s=48000', 'afade=t=in:d=0.02,afade=t=out:st=0.25:d=0.13,volume=0.45'],
+  clic: ['anoisesrc=d=0.025:c=white:a=0.8', 'bandpass=f=3200:w=2600,afade=t=out:st=0.004:d=0.021,volume=0.32'],
+  timbre: ['aevalsrc=0.4*sin(2*PI*1400*t)*(0.5+0.5*sin(2*PI*22*t)):d=0.7:s=48000', 'afade=t=out:st=0.55:d=0.15,volume=0.35'],
+  golpe: ['aevalsrc=0.9*sin(2*PI*(80*t))*exp(-9*t):d=0.5:s=48000', 'volume=0.8']
 };
 for (const [n, [src, fil]] of Object.entries(FX)) ff(['-f', 'lavfi', '-i', src, '-af', fil, '-ar', '48000', '-ac', '2', path.join(tmp, `${n}.wav`)]);
 // En bucle (A3) no hay subida de entrada: el vídeo empieza ya «en marcha».

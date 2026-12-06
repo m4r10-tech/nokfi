@@ -1,0 +1,41 @@
+{
+ "id": "r026-saldo-no-es-gastable",
+ "modelo": "A7",
+ "titulo": "El mismo encargo, cuatro métodos: ¿cuánto puedo gastar?",
+ "p2": true,
+ "bucle": true,
+ "biblio": "a1",
+ "musica": "2-bit-shift.mp3",
+ "musicaDesde": 99.15,
+ "pulso": 0.8,
+ "primerTiempo": 0.8,
+ "total": 12.0,
+ "portada": 8.6,
+ "rotulo": "Negocio de ejemplo de Nokfi · clave de prueba · 06-12-2026",
+ "rotuloTam": 24,
+ "texto": "Mismo encargo, cuatro métodos: ¿cuánto puedo gastar si tengo 8.000 € en el banco? El saldo no es lo que puedes gastar: resta impuestos, pagos, gastos fijos y colchón. El 4 es el único que no te da un susto en abril. ¿Cuál usas tú?\n\n#autonomos #dinero #finanzas #ia #nokfi\n\nNegocio de ejemplo de Nokfi con clave de prueba; respuesta real de spendable_now del 06-12-2026.",
+ "escenas": [
+  {
+   "tipo": "cuadricula", "ini": 0, "fin": 12.0, "etiqueta": "// ENCARGO",
+   "lineas": ["Tengo 8.000 € en el banco.", "*¿Cuánto puedo gastar*", "*este mes?*"], "tamL": [60, 60, 60],
+   "rotulo": true,
+   "top": 612, "cuenta": 1.6, "brilla": 8.0,
+   "paneles": [
+    { "n": 1, "metodo": "A ojo: el saldo", "desde": 8000, "hasta": 8000, "paraEn": 2.4 },
+    { "n": 2, "metodo": "− impuestos", "desde": 8000, "hasta": 7385, "paraEn": 4.0 },
+    { "n": 3, "metodo": "− impuestos − gastos fijos", "desde": 8000, "hasta": 6780, "paraEn": 5.6 },
+    { "n": 4, "metodo": "− impuestos − pagos − fijos − colchón", "desde": 8000, "hasta": 5780, "paraEn": 7.2 }
+   ],
+   "abajo": [
+    { "en": 8.0, "hasta": 9.6, "txt": "Saldo − impuestos − pagos − fijos − colchón", "tam": 40, "azul": true },
+    { "en": 9.6, "hasta": 11.9, "txt": "¿Cuál usas tú? Vota 1-4", "tam": 54 }
+   ],
+   "gira": {
+    "en": 9.6, "vuelve": 11.6, "titulo": "nokfi · spendable_now",
+    "codigo": ["{", "  \"spendable\": 5780,", "  \"cash\": 8000,", "  \"taxes\": 615,", "  \"payables\": 0,", "  \"recurring\": 605,", "  \"cushion\": 1000", "}"],
+    "hl": [1]
+   },
+   "fx": [["golpe", 0.8], ["blip", 2.4], ["blip", 4.0], ["blip", 5.6], ["blip", 7.2], ["impacto", 8.0], ["zas", 9.55], ["ping", 10.0], ["zas", 11.55]]
+  }
+ ]
+}

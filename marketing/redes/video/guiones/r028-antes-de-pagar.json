@@ -1,0 +1,287 @@
+{
+ "id": "r028-antes-de-pagar",
+ "modelo": "A8",
+ "titulo": "4 cosas que miro antes de pagar una factura de proveedor",
+ "p2": true,
+ "biblio": "a1",
+ "musica": "3-music-promotion.mp3",
+ "musicaDesde": 41.04,
+ "pulso": 0.51,
+ "primerTiempo": 0.8,
+ "total": 25.6,
+ "portada": 4.4,
+ "rotulo": "Ejemplo inventado · consejo de seguridad, no norma",
+ "rotuloTam": 26,
+ "texto": "4 cosas que miro antes de pagar una factura de proveedor: ¿ya la pagué?, ¿me la mandan dos veces?, ¿base + IVA = total?, ¿el IBAN es el de siempre? Si te cambian el IBAN por correo, llama al número de siempre antes de pagar (lo recomienda INCIBE). Envíaselo a quien paga las facturas en tu empresa.\n\n#autonomos #pymes #fraude #facturas #nokfi\n\nEjemplo inventado. Consejo de seguridad, no norma.",
+ "inspeccion": {
+  "lista": [
+   "¿Ya pagada?",
+   "¿Repetida?",
+   "¿Cuadra?",
+   "¿IBAN?"
+  ],
+  "marcas": [
+   4.2,
+   8.2,
+   12.2,
+   16.2
+  ]
+ },
+ "escenas": [
+  {
+   "tipo": "inspeccion",
+   "fase": "intro",
+   "ini": 0,
+   "fin": 2.4,
+   "etiqueta": "// ANTES DE PAGAR",
+   "lineas": [
+    "4 cosas que miro",
+    "*antes de pagar una*",
+    "*factura de proveedor*"
+   ],
+   "tamL": [
+    64,
+    64,
+    64
+   ],
+   "rotulo": true,
+   "revela": 1.6
+  },
+  {
+   "tipo": "inspeccion",
+   "fase": "check",
+   "ini": 2.4,
+   "fin": 6.4,
+   "etiqueta": "// CHECK 1/4",
+   "lineas": [
+    "¿Ya la pagué?"
+   ],
+   "tamL": [
+    80,
+    80
+   ],
+   "paso": 0,
+   "rodea": "numero",
+   "prueba": {
+    "tipo": "extracto"
+   },
+   "sello": "Ya pagada",
+   "selloEn": 1.5,
+   "rotulo": true,
+   "fx": [
+    [
+     "golpe",
+     1.5
+    ],
+    [
+     "ping",
+     0.95
+    ]
+   ]
+  },
+  {
+   "tipo": "inspeccion",
+   "fase": "check",
+   "ini": 6.4,
+   "fin": 10.4,
+   "etiqueta": "// CHECK 2/4",
+   "lineas": [
+    "¿Me la mandan",
+    "*dos veces?*"
+   ],
+   "tamL": [
+    80,
+    80
+   ],
+   "paso": 1,
+   "rodea": "numero",
+   "prueba": {
+    "tipo": "sobre"
+   },
+   "sello": "Repetida",
+   "selloEn": 1.5,
+   "rotulo": true,
+   "fx": [
+    [
+     "golpe",
+     1.5
+    ],
+    [
+     "ping",
+     0.95
+    ]
+   ]
+  },
+  {
+   "tipo": "inspeccion",
+   "fase": "check",
+   "ini": 10.4,
+   "fin": 14.4,
+   "etiqueta": "// CHECK 3/4",
+   "lineas": [
+    "¿Base + IVA",
+    "*= total?*"
+   ],
+   "tamL": [
+    80,
+    80
+   ],
+   "paso": 2,
+   "rodea": "total",
+   "prueba": {
+    "tipo": "cuenta"
+   },
+   "sello": "No cuadra",
+   "selloEn": 1.5,
+   "rotulo": true,
+   "fx": [
+    [
+     "golpe",
+     1.5
+    ],
+    [
+     "ping",
+     0.95
+    ]
+   ],
+   "total": "650 €"
+  },
+  {
+   "tipo": "inspeccion",
+   "fase": "check",
+   "ini": 14.4,
+   "fin": 18.4,
+   "etiqueta": "// CHECK 4/4",
+   "lineas": [
+    "¿El IBAN es",
+    "*el de siempre?*"
+   ],
+   "tamL": [
+    80,
+    80
+   ],
+   "paso": 3,
+   "rodea": "iban",
+   "prueba": {
+    "tipo": "correo"
+   },
+   "sello": "IBAN cambiado",
+   "selloEn": 1.5,
+   "rotulo": true,
+   "fx": [
+    [
+     "golpe",
+     1.5
+    ],
+    [
+     "ping",
+     0.95
+    ],
+    [
+     "timbre",
+     2.3
+    ],
+    [
+     "timbre",
+     3.0
+    ]
+   ],
+   "telefono": true
+  },
+  {
+   "tipo": "inspeccion",
+   "fase": "regla",
+   "ini": 18.4,
+   "fin": 20.0,
+   "etiqueta": "// LA REGLA",
+   "lineas": [
+    "¿Te cambian el IBAN",
+    "por correo?",
+    "*Llama al número de siempre*",
+    "*antes de pagar*"
+   ],
+   "tamL": [
+    56,
+    56,
+    56,
+    56
+   ],
+   "fx": [
+    [
+     "impacto",
+     0
+    ]
+   ],
+   "revela": 2.5
+  },
+  {
+   "tipo": "inspeccion",
+   "fase": "nokfi",
+   "ini": 20.0,
+   "fin": 22.4,
+   "etiqueta": "// NOKFI",
+   "lineas": [
+    "Mi agente de IA",
+    "*lo mira antes que yo*"
+   ],
+   "tamL": [
+    72,
+    72
+   ],
+   "rotulo": true,
+   "barra": "nokfi · check_action · ejemplo",
+   "codigo": [
+    "{",
+    "  \"verdict\": \"block\",",
+    "  \"reasons\": [{",
+    "    \"code\": \"already_paid\",",
+    "    \"message\": \"Esta factura ya consta como pagada.\"",
+    "  }],",
+    "  \"needs_owner_confirmation\": true",
+    "}"
+   ],
+   "hl": [
+    1,
+    3
+   ],
+   "chips": [
+    "already_paid",
+    "duplicate",
+    "totals_mismatch",
+    "iban_changed"
+   ],
+   "nota": "Nokfi solo revisa: no paga ni<br>frena un pago hecho fuera",
+   "fx": [
+    [
+     "ping",
+     1.0
+    ]
+   ],
+   "revela": 1.6
+  },
+  {
+   "tipo": "inspeccion",
+   "fase": "cierre",
+   "ini": 22.4,
+   "fin": 25.6,
+   "etiqueta": "// GUÁRDALO",
+   "lineas": [
+    "Envíaselo a quien",
+    "*paga las facturas*",
+    "*en tu empresa*"
+   ],
+   "tamL": [
+    64,
+    64,
+    64
+   ],
+   "fx": [
+    [
+     "impacto",
+     0
+    ]
+   ],
+   "revela": 1.6
+  }
+ ]
+}

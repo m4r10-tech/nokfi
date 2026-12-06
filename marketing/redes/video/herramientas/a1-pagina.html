@@ -116,7 +116,7 @@ function textos(t) {
     let parte = '', dentro = false;
     for (const ch of ln) {
       if (ch === '*') { dentro = !dentro; continue; }
-      const rev = (e.ini === 0 ? .05 : .1) + li * .1 + c * (e.ini === 0 ? .011 : .016);   // instante en que la letra se fija
+      const rev = ((e.ini === 0 ? .05 : .1) + li * .1 + c * (e.ini === 0 ? .011 : .016)) / (e.revela || 1);   // instante en que la letra se fija («revela», A5-A10: más deprisa)
       let car = ch, col = '';
       if (pe < rev) car = ch === ' ' ? ' ' : (pe < rev - .25 ? '' : GLIFOS[Math.floor(hash(c + Math.floor(t * 24)) * GLIFOS.length)]), col = 'color:#4C9BFF;';
       else if (pe < rev + .12) col = 'color:#CFE3FF;text-shadow:0 0 24px #4C9BFF;';
@@ -292,4 +292,6 @@ window.pinta = async (t) => {
 };
 </script>
 <!-- Escenas nuevas (A2 «mapa», A3 «tarjetas» y tema claro): a1-piezas.js, que a1.mjs copia como piezas.js. -->
-<script src="piezas.js"></script></body></html>
+<script src="piezas.js"></script>
+<!-- Escenas de los A5-A10 (cuadrícula, inspección, calculadora, examen, mal/bien): a1-piezas2.js, copiado como piezas2.js. -->
+<script src="piezas2.js"></script></body></html>

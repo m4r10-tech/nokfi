@@ -16,6 +16,18 @@ Este documento es para retomar el trabajo de vídeos **sin depender de ninguna s
 | v2-dos-torres | V2 (lote 08, toma 3) | `salida/VIDEOS-TOP/` | sí |
 | a4-pausa-y-elige | A4 reto | `salida/VIDEOS-TOP/` | no |
 
+Montados el 2026-12-06, **pendientes del visto bueno de Mario** (en `salida/PILOTOS/`, sin voz, `a1.mjs` + `a1-piezas2.js`):
+
+| Vídeo | Modelo | Dónde | Voz |
+|---|---|---|---|
+| r026-saldo-no-es-gastable | A7 cuadrícula (12 s, bucle) | `PILOTOS/` | no |
+| r028-antes-de-pagar | A8 inspección (25,6 s) | `PILOTOS/` | no |
+| r029-coge-tu-calculadora | A9 calculadora (24 s) | `PILOTOS/` | no |
+| r023-examen-del-autonomo | A6 examen (28,8 s) | `PILOTOS/` | no |
+| r022-factura-mal-bien | A5 mal/bien (28 s) | `PILOTOS/` | no |
+
+Defectos menores: [`equipo/montados/`](equipo/montados/). Falta r031 (A10, serie API 1/3-3/3).
+
 `salida/VIDEOS-TOP/` guarda **los que más le gustan a Mario** (copias; los originales siguen en `PILOTOS/`).
 Ninguno se ha pasado a `PARA-SUBIR/`: eso lo decide Mario. No tocar `PARA-SUBIR/` ni Buffer.
 
@@ -55,7 +67,7 @@ Rondas hechas:
 - **Ronda 3 (2026-12-05):** estudio de sintaxio.es ([`equipo/investigacion/sintaxio-analisis.md`](equipo/investigacion/sintaxio-analisis.md))
   y banco de problemas b01-b16 ([`equipo/investigacion/banco-problemas.md`](equipo/investigacion/banco-problemas.md));
   aprobados b03, b04, b06, b10, b12, b16 (lote 10).
-- **Ronda 4 (2026-12-06):** investigador: 10 fichas nuevas r022-r031 (6 sin voz: r022, r023, r026, r027, r028, r029), en [`equipo/investigacion/`](equipo/investigacion/); referencias de YouTube Shorts (TikTok no deja buscar sin sesión). Revisor: aprobadas 6, todas sin voz con `a1.mjs`:
+- **Ronda 4 (2026-12-06):** investigador (ronda 5 en marcha: vídeos CON VOZ sobre la IA de Nokfi, fichas r032+ e inventario de la IA). Ronda 4: 10 fichas nuevas r022-r031 (6 sin voz: r022, r023, r026, r027, r028, r029), en [`equipo/investigacion/`](equipo/investigacion/); referencias de YouTube Shorts (TikTok no deja buscar sin sesión). Revisor: aprobadas 6, todas sin voz con `a1.mjs`:
   - r022 → A5 mal/bien;
   - r023 → A6 examen con barra;
   - r026 → A7 cuadrícula «el saldo no es lo que puedes gastar»;

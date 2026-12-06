@@ -214,6 +214,21 @@ async function grabarClip(browser, demo, clip, dir) {
   return info;
 }
 
+/** Petición a la API de la réplica local (por el proxy del servidor web de la demo), con la sesión de la cuenta de ejemplo. */
+function llamar(demo, method, ruta, body) {
+  const http = require('http');
+  const u = new URL(ruta, demo.webUrl), data = body ? JSON.stringify(body) : null;
+  return new Promise((resolve, reject) => {
+    const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method, headers: {
+      'Content-Type': 'application/json', Authorization: `Bearer ${demo.token}`, Origin: demo.webUrl,
+      ...(data ? { 'Content-Length': Buffer.byteLength(data) } : {}), ...(method === 'POST' ? { 'Idempotency-Key': `video-${Date.now()}-${Math.random()}` } : {})
+    } }, (res) => { let b = ''; res.on('data', (d) => { b += d; }); res.on('end', () => { let j; try { j = JSON.parse(b); } catch { j = b; } resolve({ status: res.statusCode, data: j }); }); });
+    req.on('error', reject);
+    if (data) req.write(data);
+    req.end();
+  });
+}
+
 async function main() {
   const guionPath = process.argv[2];
   if (!guionPath) throw new Error('Uso: node scripts/redes-clips-hd.js <guion.json> [clip]');
@@ -222,6 +237,16 @@ async function main() {
   fs.mkdirSync(dir, { recursive: true });
   const solo = process.argv[3];
   const demo = await prepareDemo();
+  // «preparar» (opcional, 2026-12-06): llamadas a la API de la réplica local antes de grabar (p. ej. emitir una factura de
+  // ejemplo). Cada paso: { metodo, ruta, cuerpo, guarda }; lo guardado se usa en las rutas de los clips como {nombre.campo}.
+  const guardado = {};
+  for (const paso of guion.preparar || []) {
+    const r = await llamar(demo, paso.metodo || 'POST', paso.ruta, paso.cuerpo);
+    if (r.status >= 300) throw new Error(`preparar ${paso.ruta}: ${r.status} ${JSON.stringify(r.data).slice(0, 300)}`);
+    if (paso.guarda) guardado[paso.guarda] = r.data;
+  }
+  const sustituye = (s) => String(s).replace(/\{(\w+)\.(\w+)\}/g, (m, a, b) => guardado[a]?.[b] ?? m);
+  for (const clip of guion.clips) for (const paso of clip.pasos) if (paso.ir) paso.ir = sustituye(paso.ir);
   const browser = await chromium.launch({ executablePath: CHROME, args: process.env.HD_HINTING === 'none' ? ['--font-render-hinting=none'] : [] });
   for (const clip of guion.clips) {
     if (solo && clip.id !== solo) continue;
