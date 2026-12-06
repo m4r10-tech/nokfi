@@ -16,9 +16,14 @@ registradas en Content ID (para evitar reclamaciones automáticas).
 |---|---|---|---|---|---|
 | 4-tokyo-sunset.mp3 | Tokyo Sunset (Lofi, Peaceful, Soft) | HoliznaCC0 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (dominio público; comprobado en la página de la pista el 2026-12-06) | https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/tokyo-sunset-lofi-peaceful-soft/ | M4 y escenas S |
 
+| 5-technology-synthpop.mp3 | Technology Synthpop No Copyright | MiroMaxMusic | [Pixabay Content License](https://pixabay.com/service/license-summary/) | https://pixabay.com/music/synth-pop-technology-synthpop-no-copyright-633148/ | modelos A |
+| 6-dark-synthwave.mp3 | Dark Synthwave | Kulakovka | [Pixabay Content License](https://pixabay.com/service/license-summary/) | https://pixabay.com/music/synthwave-dark-synthwave-624644/ | A1, A2 |
+
+Las dos de Pixabay se comprobaron el 2026-12-06 antes de descargarlas: su página **no** lleva la etiqueta «Content ID
+Registered» (MiroMaxMusic figura en BMI como compositor, igual que nuestra pista 3; eso no es Content ID).
+
 Content ID de Tokyo Sunset: Free Music Archive no lo indica; riesgo bajo (CC0, pero un tercero podría registrarla).
 
-**Pendientes de descargar (Pixabay bloquea la descarga automática; las baja Mario o con Chrome conectado):** Technology
-Synthpop No Copyright (MiroMaxMusic), Dark Synthwave (Kulakovka), Business Technology No Copyright (MiroMaxMusic), Pizzicato
+**Pendientes de descargar:** Business Technology No Copyright (MiroMaxMusic), Pizzicato
 Flow (VitMatNotes) y Time_is_Ticking_138 (ChaoticWinds); enlaces en `musica-01.md`. El día de la descarga: comprobar que su
 página NO dice «Content ID Registered», guardar captura en `video/recursos/musica/licencias/` y nombrarlas `5-…`, `6-…`.
