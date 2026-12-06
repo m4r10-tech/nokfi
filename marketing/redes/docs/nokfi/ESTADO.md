@@ -42,9 +42,12 @@ Mario locuta fuera con ElevenLabs y deja el audio en la carpeta del lote. Los te
 | Lote | Vídeos | Plan del revisor |
 |---|---|---|
 | lote-09 | s1-iva-incluido, s2-fecha-de-pago, s1-luz-de-casa, s1-rectificativa | r017, r018, r019, r021 |
+| lote-11 (IA de Nokfi, ronda 5) | s2-tres-formas-de-meter-una-factura, s1-consejos-para-todos, m4-tres-preguntas-antes-de-subir, m1-no-dejes-que-la-ia-sume, m5-una-carpeta-una-frase | r041, r038, r040, r034, r037 |
 | lote-10 | s2-sin-nif-400, s1-particular-sin-retencion, s1-pago-en-efectivo, s1-iva-fuera-de-plazo, s1-iva-negativo, s1-cuanto-guardar-facturas | b10, b06, b03, b04, b12, b16 |
 
-Los planes completos están en [`equipo/aprobados/`](equipo/aprobados/).
+Los planes completos están en [`equipo/aprobados/`](equipo/aprobados/); el texto del lote 11 también en
+[`equipo/aprobados/lote-11-texto-elevenlabs.txt`](equipo/aprobados/lote-11-texto-elevenlabs.txt). Ronda 5: inventario de lo que hace la IA de Nokfi en
+[`equipo/investigacion/inventario-ia.md`](equipo/investigacion/inventario-ia.md); r039 (cliente que no existe) en espera de probar el chat en la réplica local.
 
 Cuando llegue el audio:
 1. Si Mario pasa varias tomas, escucharlas todas con Whisper (`video/herramientas/revisa_audio.py` o Whisper `small`

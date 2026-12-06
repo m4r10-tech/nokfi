@@ -1,0 +1,42 @@
+Te llega la factura de un proveedor. ¿Cómo la metes en tus cuentas?
+Uno: a mano. Lento. Y una cifra mal te descuadra el trimestre.
+Dos: una foto, y que la lea la IA. Rápido. Pero revisa lo que ha leído.
+Tres: la factura electrónica. El archivo ya trae los datos. Se leen exactos, sin IA.
+La regla: si tu proveedor puede mandarte la factura electrónica, pídesela.
+En Nokfi entran las tres. Y la electrónica no gasta créditos.
+¿Tú cuál usas? ¿Uno, dos o tres? Comenta.
+
+Nuria le pide a la IA consejo para su peluquería. Y le dice esto.
+Controla tus gastos. Mejora tu liquidez. Es fundamental planificar.
+Eso vale para cualquier negocio. Así que no vale para el suyo.
+La prueba: un buen consejo lleva un nombre, una cifra o una fecha.
+Tu proveedor de tintes se lleva novecientos euros al mes: pide otro presupuesto. Eso sí es un consejo.
+Pásale esta prueba a cualquier consejo. También a los de las personas.
+En Nokfi, el diagnóstico tiene prohibidas esas frases. Te habla de tus clientes, tus importes y tus plazos. Y el plan se va marcando.
+Envíaselo a quien todavía pide consejos genéricos a la IA.
+
+Antes de subirle tus facturas a una IA, hazle tres preguntas.
+Cada factura lleva NIF, nombres y lo que cobras.
+Una: ¿guarda el archivo, o solo los datos?
+Dos: ¿lo usa para entrenar sus modelos? Míralo en sus condiciones, no en su anuncio.
+Tres: ¿guarda lo que le preguntas?
+En Nokfi, el archivo de la factura no se guarda: solo los datos que confirmas. Y el chat tampoco se guarda.
+Los proveedores de IA están elegidos porque sus condiciones no les dejan entrenar con tus datos.
+Envíaselo a quien le pasa sus facturas a la IA sin mirar.
+
+Si quieres que la IA acierte con tus números, no la dejes sumar.
+Lee muy bien. Pero sumar, dividir y sacar porcentajes no es lo suyo. A veces se equivoca.
+Y con una tabla larga, a veces solo mira un trozo. Y te da el total de ese trozo.
+La regla: las cuentas, con fórmula. La IA, para explicarlas.
+Una fórmula suma todas las filas. Siempre igual.
+En Nokfi es así: el programa suma todas las filas, hasta cinco mil. Y la IA solo copia esos totales para explicártelos.
+¿Tú le pasas tus Excel a la IA? Comenta.
+
+Ochenta facturas en una carpeta. ¿Cuánto le has pagado a cada proveedor?
+Abrirlas una a una es una tarde perdida.
+El truco: no preguntes cosa a cosa. Pídelo todo en una frase.
+Nivel uno: el total por proveedor.
+Nivel dos: en la misma frase, cuáles están sin pagar.
+Nivel tres: qué hacer primero.
+En Nokfi abres la carpeta, escribes esa frase, y gasta un solo crédito. Aunque sean doscientos archivos.
+¿Qué le preguntarías tú a tu carpeta? Comenta.
