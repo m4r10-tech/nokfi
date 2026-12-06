@@ -15,6 +15,10 @@ Claude principal los lanza, les pasa el trabajo de uno a otro y le enseña a Mar
 | `3-montados/` | Montador | Nota de cada vídeo montado (ruta del vídeo y comprobaciones) |
 | `descartados/` | Revisor | Fichas rechazadas, con el motivo en una línea |
 
+**Copia en git:** al acabar cada ronda, Claude principal copia los `.md` de la bandeja a [`equipo/`](equipo/)
+(`investigacion/`, `aprobados/`, `montados/`, `descartados/`), para no depender de ninguna sesión. Estado general y
+siguiente paso: [`ESTADO.md`](ESTADO.md).
+
 ## Papeles
 
 1. **Investigador.** Busca vídeos virales reales (TikTok, Instagram, YouTube Shorts) que se puedan replicar con

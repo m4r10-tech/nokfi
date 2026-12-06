@@ -1,0 +1,91 @@
+# Estado de los vídeos y cómo seguir (actualizado 2026-12-06)
+
+Este documento es para retomar el trabajo de vídeos **sin depender de ninguna sesión de Claude**. Léelo primero; después
+[`MODELOS.md`](MODELOS.md) (qué modelos hay y sus reglas), [`EQUIPO.md`](EQUIPO.md) (los tres subagentes) y
+[`APLICACION.md`](APLICACION.md) (carpetas, órdenes y el portátil).
+
+## 1. Qué está aprobado
+
+| Vídeo | Modelo | Dónde | Voz |
+|---|---|---|---|
+| M1-M5 v3 (x023, x024, x026, x028…) | M1-M5 | `salida/PILOTOS/x0NN-…-v3/` | sí |
+| a1-mcp-agente | A1 futurista | `salida/VIDEOS-TOP/` | no |
+| a2-mapa-agente | A2 mapa | `salida/VIDEOS-TOP/` | no |
+| a3-ia-lee-nokfi-comprueba | A3 bucle | `salida/VIDEOS-TOP/` | no |
+| v1-viaje-del-dato | V1 (lote 08, toma 3) | `salida/VIDEOS-TOP/` | sí |
+| v2-dos-torres | V2 (lote 08, toma 3) | `salida/VIDEOS-TOP/` | sí |
+| a4-pausa-y-elige | A4 reto | `salida/VIDEOS-TOP/` | no |
+
+`salida/VIDEOS-TOP/` guarda **los que más le gustan a Mario** (copias; los originales siguen en `PILOTOS/`).
+Ninguno se ha pasado a `PARA-SUBIR/`: eso lo decide Mario. No tocar `PARA-SUBIR/` ni Buffer.
+
+Defectos menores conocidos (sin arreglar, Mario no los pidió): en V1 el paquete roza la puerta a 27,8 y 32,0 s y la
+vista final queda pequeña; en V2 un bloque baja un instante bajo las etiquetas al caer.
+
+## 2. Qué espera la voz de Mario (ElevenLabs)
+
+Mario locuta fuera con ElevenLabs y deja el audio en la carpeta del lote. Los textos que hay que pegar están en
+`salida/lotes-voz/<lote>/texto.txt` y las frases de cada vídeo, en `salida/lotes-voz/_indice/lotes.json`.
+
+| Lote | Vídeos | Plan del revisor |
+|---|---|---|
+| lote-09 | s1-iva-incluido, s2-fecha-de-pago, s1-luz-de-casa, s1-rectificativa | r017, r018, r019, r021 |
+| lote-10 | s2-sin-nif-400, s1-particular-sin-retencion, s1-pago-en-efectivo, s1-iva-fuera-de-plazo, s1-iva-negativo, s1-cuanto-guardar-facturas | b10, b06, b03, b04, b12, b16 |
+
+Los planes completos están en [`equipo/aprobados/`](equipo/aprobados/).
+
+Cuando llegue el audio:
+1. Si Mario pasa varias tomas, escucharlas todas con Whisper (`video/herramientas/revisa_audio.py` o Whisper `small`
+   int8, 2 hilos) y elegir la que dice bien las cifras y «Nokfi». `faster_whisper` no decodifica algunos mp3: pasarle el
+   audio ya decodificado con ffmpeg (array numpy).
+2. Partir: `marketing/redes/video/.asr/bin/python marketing/redes/video/herramientas/partir_audio.py lote-09 <audio> --prueba`
+   y, si sale bien, sin `--prueba`. Deja `video/voz/<id>.wav` y sus tiempos.
+3. El montador monta cada vídeo con `editor4.mjs` (`"piezas":"v3"`) siguiendo su plan; salida en `salida/PILOTOS/<id>/`.
+4. Revisar fotogramas y volumen (unos −14/−16 LUFS) y enseñárselos a Mario.
+
+## 3. El equipo de subagentes
+
+Investigador → revisor → montador, explicado en [`EQUIPO.md`](EQUIPO.md). Las fichas y planes en Markdown se guardan en
+[`equipo/`](equipo/) (en git). La bandeja de trabajo `salida/_equipo/` sigue siendo el sitio donde escriben los
+subagentes mientras trabajan; al acabar cada ronda se copian sus `.md` a `docs/nokfi/equipo/`.
+
+Rondas hechas:
+- **Ronda 1-2 (2026-12-05):** fichas r001-r021; aprobadas r002 (→A2), r003 (→V1), r005 (→A3), r006 (→V2), r013 (→A4),
+  r017, r018, r019, r021; el resto, descartadas con su motivo.
+- **Ronda 3 (2026-12-05):** estudio de sintaxio.es ([`equipo/investigacion/sintaxio-analisis.md`](equipo/investigacion/sintaxio-analisis.md))
+  y banco de problemas b01-b16 ([`equipo/investigacion/banco-problemas.md`](equipo/investigacion/banco-problemas.md));
+  aprobados b03, b04, b06, b10, b12, b16 (lote 10).
+- **Ronda 4 (2026-12-06, en marcha):** investigador buscando 10 ideas nuevas (r022+), al menos 4 sin voz; el montador
+  prepara las piezas que faltan para los lotes 09 y 10 (`opciones`, `plano`, `caja`…).
+
+## 4. Herramientas
+
+Todas en `marketing/redes/video/herramientas/` (lo de marketing se queda en marketing; nada en `backend/`):
+
+| Archivo | Para qué |
+|---|---|
+| `editor4.mjs` + `editor4-pagina.html` + `editor4-piezas*.js` | Montador de M1-M5, V1, V2 y los S (con voz) |
+| `a1.mjs` + `a1-pagina.html` + `a1-piezas.js` | Montador de A1-A4 (sin voz, música y efectos sintetizados) |
+| `partir_audio.py`, `revisa_audio.py` | Partir y revisar la voz de ElevenLabs |
+| `grabar-clips-hd.js`, `grabar-agentes.js` | Grabar escenas de la app en la réplica local (cuenta demo). Usan `demo-account.js` de una copia de trabajo en `.claude/worktrees/`; si se borra, cambiar esa ruta por `backend/scripts/demo-account` |
+
+Grabaciones ya hechas: `salida/video/_biblio-hd/` (`a1/` y `agentes/`).
+
+## 5. Reglas que no se olvidan
+
+- **El vídeo resuelve un problema del espectador**; la app, como mucho, una prueba breve o la mención al final.
+- Sin caras, manos ni personas reales; sin imágenes generadas. Subtítulos contrastados en la mitad superior; nada
+  superpuesto; colores Nokfi. Voz siempre, salvo los modelos A (sin voz). Música solo con licencia
+  ([`musica-licencias.md`](musica-licencias.md)).
+- **El PC no se puede sobrecargar** (se apagó el 2026-12-05): un proceso pesado cada vez,
+  `taskset -c 0,1 nice -n 19 ionice -c 3`, ffmpeg con `-threads 2`, pausa por encima de 72 °C hasta bajar de 62 °C;
+  si otra sesión está pasando tests (`uptime` alto), esperar.
+- Subagentes sin worktree y sin commits; los commits los hace la sesión principal, en español y con archivos concretos.
+- Todo gratis. No iniciar sesión en TikTok ni descargar vídeos.
+- Antes de publicar x024/x030: comprobar si el RDL 43/2026 se ha convalidado.
+
+## 6. Siguiente paso
+
+1. Esperar la ronda 4 → pasar las fichas nuevas al revisor → montar las aprobadas **sin voz** (se pueden hacer ya).
+2. Cuando lleguen los audios de los lotes 09 y 10 → partir → montar con las piezas nuevas.
+3. Actualizar este documento y [`MODELOS.md`](MODELOS.md) al acabar cada paso.

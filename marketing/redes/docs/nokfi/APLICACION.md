@@ -192,6 +192,8 @@ Música: las tres pistas de [`musica-licencias.md`](musica-licencias.md).
 
 ## 11. Dónde estamos
 
+**Estado actual (diciembre de 2026) y cómo seguir: [`ESTADO.md`](ESTADO.md).** Lo de abajo es el histórico de octubre-diciembre.
+
 - **x001** aprobado (F1 Recorrido). Tiene dos mejoras preparadas sin remontar.
 - **x002-x009** (lotes 1 y 2): montados, cada uno en un formato distinto; pendientes del visto
   bueno de Mario. x002 ya lleva la frase 3 nueva («Finanzas e Impuestos»).
