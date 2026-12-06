@@ -22,6 +22,8 @@
  * Tiempos («ancla»): número (s) o texto "<frase>[/<palabra>[#n]][$][±s]": "3" = empieza la frase 3; "3$" = acaba;
  *   "4/doscientos" = cuando suena esa palabra en la frase 4; "4/doscientos$" = cuando acaba; "2+0.4" = 0,4 s después.
  * Tipos: app · fondo · texto · cifra · sello · tacha · cascada · chat · busca · hoja · barra · doc · resalta · pasos.
+ * Con "piezas": "v3" se cargan también editor4-piezas.js, -piezas2.js, -piezas3.js y -piezas4.js (opciones · linea · plano · objeto · apunte;
+ *   tacha con «rect»; palito con «lleva» y el casco).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -139,6 +141,14 @@ els.forEach(e => {   // piezas2: cada paso puede llevar su sonido; los mensajes 
   if (e.tipo === 'chat2') for (const m of e.mensajes) efectos.push([m.en, m.de === 'yo' ? 'envio' : 'mensaje']);
   if (e.tipo === 'carta' || e.tipo === 'papel') efectos.push([e.ini, 'caida']);
 });
+els.forEach(e => {   // piezas4 (S1/S2): sonidos de las piezas nuevas; un paso con «son», «marca» o «golpe» ya suena arriba
+  const libre = (p) => !p.son && !p.marca && !p.golpe;
+  if (e.tipo === 'opciones') { e.items.forEach((_, k) => efectos.push([e.ini + k * 0.15, 'pop'])); for (const p of (e.pasos || []).filter(libre)) efectos.push([p.en, p.tacha != null ? 'golpe' : 'brillo']); }
+  if (e.tipo === 'objeto') { if (e.anim === 'cae') efectos.push([e.ini + 0.3, 'caida']); for (const p of (e.pasos || []).filter(libre)) { const s = p.mueve ? 'vuelo' : p.rompe || p.tiembla ? 'golpe' : p.parte ? 'brillo' : p.oculta ? 'pop' : null; if (s) efectos.push([p.en, s]); } }
+  if (e.tipo === 'apunte') for (const p of (e.pasos || []).filter(libre)) { const s = p.escribe != null ? 'paso' : p.tacha != null ? 'golpe' : p.limpia ? 'barrido' : p.rodea != null ? 'pop' : null; if (s) efectos.push([p.en, s]); }
+  if (e.tipo === 'linea') for (const p of (e.pasos || []).filter(libre)) { const s = p.tramo ? 'subida' : p.candado != null ? 'clic' : null; if (s) efectos.push([p.en, s]); }
+  if (e.tipo === 'plano') { efectos.push([e.ini, 'pop']); for (const p of (e.pasos || []).filter(p => p.zona && libre(p))) efectos.push([p.en, 'barrido']); }
+});
 efectos.push([iniCierre + 0.1, 'campana']);
 
 // ── Subtítulos: trozos cortos con el tiempo de cada palabra ──
@@ -167,7 +177,7 @@ T.frases.forEach((dicha, i) => {
 });
 
 fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, total, iniCierre, tema: TEMA, acento: g.acento, camara: g.camara || [], subsY: g.subsY || 360, estiloSubs: g.estiloSubs || 'contorno', cierre: g.cierre || {}, els, subs })};`);
-fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'editor4-pagina.html'), 'utf8').replace('/*PIEZAS*/', () => g.piezas === 'v3' ? fs.readFileSync(path.join(AQUI, 'editor4-piezas.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas2.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas3.js'), 'utf8') : '').replaceAll('FUENTES', `file://${path.join(VIDEO, 'recursos/fuentes')}`).replaceAll('RECURSOS', `file://${path.join(VIDEO, 'recursos')}`));
+fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'editor4-pagina.html'), 'utf8').replace('/*PIEZAS*/', () => g.piezas === 'v3' ? fs.readFileSync(path.join(AQUI, 'editor4-piezas.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas2.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas3.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas4.js'), 'utf8') : '').replaceAll('FUENTES', `file://${path.join(VIDEO, 'recursos/fuentes')}`).replaceAll('RECURSOS', `file://${path.join(VIDEO, 'recursos')}`));
 
 // ── Dibujo fotograma a fotograma ──
 const require = createRequire(import.meta.url);

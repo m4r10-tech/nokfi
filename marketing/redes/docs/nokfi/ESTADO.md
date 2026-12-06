@@ -55,8 +55,12 @@ Rondas hechas:
 - **Ronda 3 (2026-12-05):** estudio de sintaxio.es ([`equipo/investigacion/sintaxio-analisis.md`](equipo/investigacion/sintaxio-analisis.md))
   y banco de problemas b01-b16 ([`equipo/investigacion/banco-problemas.md`](equipo/investigacion/banco-problemas.md));
   aprobados b03, b04, b06, b10, b12, b16 (lote 10).
-- **Ronda 4 (2026-12-06, en marcha):** investigador buscando 10 ideas nuevas (r022+), al menos 4 sin voz; el montador
-  prepara las piezas que faltan para los lotes 09 y 10 (`opciones`, `plano`, `caja`…).
+- **Ronda 4 (2026-12-06):** investigador buscando 10 ideas nuevas (r022+), al menos 4 sin voz (en marcha). El montador
+  ya hizo las piezas de los lotes 09 y 10 en `editor4-piezas4.js`: `opciones`, `linea`, `plano`, `objeto` (caja,
+  papelera, cajón, calendario, tique, sobre, factura…), `apunte`, `tacha` con `rect` y complementos del `palito`
+  (`casco`, `lleva`). Qué pieza usa cada plan y avisos para montarlos: [`equipo/montados/piezas4.md`](equipo/montados/piezas4.md).
+  Avisos: `piensa`, `ok` y `duda` no son poses del palito (usar `espera` o `contento`); el «marco con la grabación» de los
+  planes es un `app` con `caja:{…, marco:"#FFFFFF", giro:2}`; pasar `--solapes` antes del montaje final.
 
 ## 4. Herramientas
 
@@ -64,7 +68,7 @@ Todas en `marketing/redes/video/herramientas/` (lo de marketing se queda en mark
 
 | Archivo | Para qué |
 |---|---|
-| `editor4.mjs` + `editor4-pagina.html` + `editor4-piezas*.js` | Montador de M1-M5, V1, V2 y los S (con voz) |
+| `editor4.mjs` + `editor4-pagina.html` + `editor4-piezas*.js` | Montador de M1-M5, V1, V2 y los S (con voz); `piezas4` = piezas de los lotes 09-10 |
 | `a1.mjs` + `a1-pagina.html` + `a1-piezas.js` | Montador de A1-A4 (sin voz, música y efectos sintetizados) |
 | `partir_audio.py`, `revisa_audio.py` | Partir y revisar la voz de ElevenLabs |
 | `grabar-clips-hd.js`, `grabar-agentes.js` | Grabar escenas de la app en la réplica local (cuenta demo). Usan `demo-account.js` de una copia de trabajo en `.claude/worktrees/`; si se borra, cambiar esa ruta por `backend/scripts/demo-account` |
