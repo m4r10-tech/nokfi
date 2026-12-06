@@ -1,3 +1,5 @@
+> **Descartada (revisor, 2026-12-06):** lleva voz; el caso 1 (gasto olvidado) no se puede usar mientras otra sesión cambia cómo trata Nokfi los gastos metidos tarde, y el caso 2 (IVA de impagados) necesita dos plazos y requisitos que no caben en una línea y roza r021; reserva: los 40 € de la Ley 3/2004 como tema suelto.
+
 # r025 · «Crees que no se puede… y sí se puede», con voz
 
 ## Referencias

@@ -1,3 +1,5 @@
+> **Descartada (revisor, 2026-12-06):** repite el mensaje de A1, A3 y V1 («La IA pregunta. Nokfi calcula», reglas fijas sin IA), lleva voz y el estilo editorial se acerca a M3, el que menos gusta.
+
 # r024 · Explicador editorial mínimo: titular con serifa, tarjeta de interfaz y diagrama (MCP), con voz
 
 ## Referencia

@@ -1,3 +1,5 @@
+> **Descartada (revisor, 2026-12-06):** repite el A4 (permisos y niveles del agente, misma pantalla de Agentes) y el A2 ya enseña set_cash_balance: poca variedad.
+
 # r027 · Ranking con huecos que se van llenando («de menos a más peligroso»), sin voz o con voz
 
 ## Referencias

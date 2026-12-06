@@ -55,7 +55,19 @@ Rondas hechas:
 - **Ronda 3 (2026-12-05):** estudio de sintaxio.es ([`equipo/investigacion/sintaxio-analisis.md`](equipo/investigacion/sintaxio-analisis.md))
   y banco de problemas b01-b16 ([`equipo/investigacion/banco-problemas.md`](equipo/investigacion/banco-problemas.md));
   aprobados b03, b04, b06, b10, b12, b16 (lote 10).
-- **Ronda 4 (2026-12-06):** investigador: 10 fichas nuevas r022-r031 (6 sin voz: r022, r023, r026, r027, r028, r029), en [`equipo/investigacion/`](equipo/investigacion/); referencias de YouTube Shorts (TikTok no deja buscar sin sesión). El revisor las está revisando. El montador
+- **Ronda 4 (2026-12-06):** investigador: 10 fichas nuevas r022-r031 (6 sin voz: r022, r023, r026, r027, r028, r029), en [`equipo/investigacion/`](equipo/investigacion/); referencias de YouTube Shorts (TikTok no deja buscar sin sesión). Revisor: aprobadas 6, todas sin voz con `a1.mjs`:
+  - r022 → A5 mal/bien;
+  - r023 → A6 examen con barra;
+  - r026 → A7 cuadrícula «el saldo no es lo que puedes gastar»;
+  - r028 → A8 inspección antes de pagar a un proveedor;
+  - r029 → A9 coge tu calculadora (× 1,06);
+  - r031 → A10, serie cerrada «API en 30 s», 1/3-3/3.
+
+  Descartadas: r024, r025, r027 y r030. Los planes están en [`equipo/aprobados/`](equipo/aprobados/).
+
+  Orden de montaje: r026, r028 (sin grabación), r029 y r023 (grabar `calc-ret-15` y `calc-ret-7`), r022 (`factura-emitida`) y r031 (`webhooks`, `idem`).
+
+  En r026 hay que volver a pedir la respuesta real de `spendable_now` el día de montar, porque los impuestos cambian con la fecha. El montador
   ya hizo las piezas de los lotes 09 y 10 en `editor4-piezas4.js`: `opciones`, `linea`, `plano`, `objeto` (caja,
   papelera, cajón, calendario, tique, sobre, factura…), `apunte`, `tacha` con `rect` y complementos del `palito`
   (`casco`, `lleva`). Qué pieza usa cada plan y avisos para montarlos: [`equipo/montados/piezas4.md`](equipo/montados/piezas4.md).

@@ -1,3 +1,5 @@
+> **Descartada (revisor, 2026-12-06):** lleva voz y repite el «cuánto apartar» de x023 y el calendario de x028; la rutina mensual no deja una regla nueva.
+
 # r030 · La lista ancla que se va rellenando («la rutina del día 1»), con voz
 
 ## Referencia
