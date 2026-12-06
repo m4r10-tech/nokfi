@@ -102,8 +102,10 @@ Grabaciones ya hechas: `salida/video/_biblio-hd/` (`a1/` y `agentes/`).
 
 ## 6. Siguiente paso
 
-0. **Música (pedido de Mario, 2026-12-06):** solo hay 3 pistas (`musica-licencias.md`). El investigador de música busca
-   pistas gratis con licencia comercial y fuera de Content ID para cada tipo de vídeo; Mario aprueba cuáles se descargan.
+0. **Música (pedido de Mario, 2026-12-06):** solo hay 3 pistas (`musica-licencias.md`). Ronda 1 hecha: 19 pistas en
+   [`equipo/investigacion/musica-01.md`](equipo/investigacion/musica-01.md), 6 recomendadas; **pendiente de que Mario apruebe
+   cuáles se descargan**. Al descargar: mirar ese día que la página NO diga «Content ID Registered», guardar captura y
+   enlace en `musica-licencias.md`.
 
 1. Esperar la ronda 4 → pasar las fichas nuevas al revisor → montar las aprobadas **sin voz** (se pueden hacer ya).
 2. Cuando lleguen los audios de los lotes 09 y 10 → partir → montar con las piezas nuevas.
