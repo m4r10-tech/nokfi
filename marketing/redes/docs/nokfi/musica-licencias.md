@@ -9,3 +9,16 @@ registradas en Content ID (para evitar reclamaciones automáticas).
 | 1-chill-lofi-theme.mp3 | Chill LoFi Theme | Howling_Hound_Music | https://pixabay.com/music/beats-chill-lofi-theme-188421/ |
 | 2-bit-shift.mp3 | Bit Shift | Turning_Pages | https://pixabay.com/music/beats-bit-shift-607367/ |
 | 3-music-promotion.mp3 | Music Promotion | MiroMaxMusic | https://pixabay.com/music/corporate-music-promotion-513944/ |
+
+## Pistas añadidas el 2026-12-06 (investigador de música, [`equipo/investigacion/musica-01.md`](equipo/investigacion/musica-01.md))
+
+| Archivo | Pista | Autor | Licencia | Página | Para |
+|---|---|---|---|---|---|
+| 4-tokyo-sunset.mp3 | Tokyo Sunset (Lofi, Peaceful, Soft) | HoliznaCC0 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (dominio público; comprobado en la página de la pista el 2026-12-06) | https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/tokyo-sunset-lofi-peaceful-soft/ | M4 y escenas S |
+
+Content ID de Tokyo Sunset: Free Music Archive no lo indica; riesgo bajo (CC0, pero un tercero podría registrarla).
+
+**Pendientes de descargar (Pixabay bloquea la descarga automática; las baja Mario o con Chrome conectado):** Technology
+Synthpop No Copyright (MiroMaxMusic), Dark Synthwave (Kulakovka), Business Technology No Copyright (MiroMaxMusic), Pizzicato
+Flow (VitMatNotes) y Time_is_Ticking_138 (ChaoticWinds); enlaces en `musica-01.md`. El día de la descarga: comprobar que su
+página NO dice «Content ID Registered», guardar captura en `video/recursos/musica/licencias/` y nombrarlas `5-…`, `6-…`.
