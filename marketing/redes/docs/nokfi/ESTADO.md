@@ -45,7 +45,7 @@ Cuando llegue el audio:
 
 ## 3. El equipo de subagentes
 
-Investigador → revisor → montador, explicado en [`EQUIPO.md`](EQUIPO.md). Las fichas y planes en Markdown se guardan en
+Investigador de vídeos y de música → revisor → montador; ficha de cada uno en [`SUBAGENTES.md`](SUBAGENTES.md) y circuito en [`EQUIPO.md`](EQUIPO.md). Las fichas y planes en Markdown se guardan en
 [`equipo/`](equipo/) (en git). La bandeja de trabajo `salida/_equipo/` sigue siendo el sitio donde escriben los
 subagentes mientras trabajan; al acabar cada ronda se copian sus `.md` a `docs/nokfi/equipo/`.
 
@@ -101,6 +101,9 @@ Grabaciones ya hechas: `salida/video/_biblio-hd/` (`a1/` y `agentes/`).
 - Antes de publicar x024/x030: comprobar si el RDL 43/2026 se ha convalidado.
 
 ## 6. Siguiente paso
+
+0. **Música (pedido de Mario, 2026-12-06):** solo hay 3 pistas (`musica-licencias.md`). El investigador de música busca
+   pistas gratis con licencia comercial y fuera de Content ID para cada tipo de vídeo; Mario aprueba cuáles se descargan.
 
 1. Esperar la ronda 4 → pasar las fichas nuevas al revisor → montar las aprobadas **sin voz** (se pueden hacer ya).
 2. Cuando lleguen los audios de los lotes 09 y 10 → partir → montar con las piezas nuevas.

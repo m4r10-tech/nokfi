@@ -1,4 +1,6 @@
-# Equipo de vídeos: tres subagentes en cadena
+# Equipo de vídeos: subagentes en cadena
+
+**Ficha de cada subagente (investigador de vídeos, investigador de música, revisor y montador): [`SUBAGENTES.md`](SUBAGENTES.md).**
 
 Mario lo pidió el 2026-12-05 para no tardar tanto: separar la investigación, la aprobación y el montaje.
 Claude principal los lanza, les pasa el trabajo de uno a otro y le enseña a Mario los vídeos montados.
