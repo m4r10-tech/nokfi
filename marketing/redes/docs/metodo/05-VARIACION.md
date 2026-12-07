@@ -7,11 +7,12 @@ La solución: **unas cosas no se tocan nunca y otras rotan con método**.
 ## 1. Lo que no cambia (la marca)
 
 Tipografía y pesos · paleta y color por serie · producto enmarcado con aire · subtítulos
-(tamaño, sitio, palabra activa) · cierre · voz · criterio de calidad.
+(tamaño, sitio, palabra activa) · cierre · voz (salvo los modelos A, sin voz) · criterio de calidad.
 
 ## 2. Primero el formato, luego los mandos
 
-La variedad de verdad la da el **formato** (documento 12): diez recetas completas que
+La variedad de verdad la da el **modelo** ([`../nokfi/MODELOS.md`](../nokfi/MODELOS.md)) y, dentro de él, el
+**formato** (documento 12): diez recetas completas que
 cambian composición, estructura y desarrollo. Los mandos de abajo afinan **dentro** de un
 formato; por sí solos no bastan (lección I1: un vídeo con otra apertura y otra transición
 sobre la misma composición se ve igual).

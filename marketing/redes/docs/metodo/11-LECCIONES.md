@@ -28,7 +28,6 @@
 | V8 | Una frase entera desaparece o sale cortada aunque el locutor la dijo | En una pasada larga el reconocedor a veces se salta una frase y coloca mal las vecinas | El cortador vuelve a escuchar, él solo, cada tramo con frases flojas y se queda con la lectura que reconoce más palabras; ninguna frase dudosa pasa a montaje sin esa segunda escucha | `partir_audio.py` |
 | V9 | En un plano con cifras, el zoom corta los números del borde | Encuadre demasiado cerrado en ventanas estrechas (dos casos) | En ventanas de media anchura, zoom máximo 1,2 y foco centrado: ninguna cifra a medias | documento 04 · guiones |
 | V10 | El pico de sonido pasa de 0 dB al comprimir | La mezcla llegaba al techo del limitador y la compresión añade un poco | 1,2 dB de margen después del limitador; el pico real del vídeo final se mide siempre (≤ −1 dB) | `editor.mjs` · documento 09 |
-| I9 | En una lista, el plano no enseña el número del que se habla | Se usó la pantalla de inicio ampliada, con el texto cortado y otra cifra | Cada punto de una lista enseña la pantalla donde ese dato se ve mejor, a tamaño completo; la pantalla resumen, solo cuando se nombra | guiones · documento 12 |
 
 ## Imagen y montaje
 
@@ -42,8 +41,14 @@
 | I6 | Cifras a medio teclear en pantalla (12,10 € en vez de 1.210 €) | El plano empezaba durante la escritura | Un plano de «resultado» empieza cuando la cifra ya está completa | guion visual |
 | I7 | El reloj de «60 s» salía en una portada que no iba de tiempo | Estaba fijo en la plantilla de título | Los adornos de portada son opcionales y los pide el guion | `editor.mjs` |
 | I8 | En el cierre, el botón pisaba la frase cuando esta ocupaba tres líneas | El botón tenía una posición fija | Frase, botón y pie van en columna y se recolocan solos; todo texto variable se prueba con su versión más larga | `editor.mjs` y documento 09 |
-
 | I9 | Pilotos de la etapa 3 «aburridos e iguales que los de antes» (2026-12-01) | Solo se cambió la calidad de imagen: seguía siendo grabación de la app de principio a fin + voz, a pantalla completa | **Subtítulos con contraste y en la mitad superior** (obligatorio); la app solo en los momentos clave, en tarjeta con margen; efectos, movimiento y ritmo en todo el vídeo; un gancho que entretenga; probar un presentador animado (silueta de avatar) | montador de la etapa 3 y documento 04 |
+| I10 | En una lista, el plano no enseña el número del que se habla | Se usó la pantalla de inicio ampliada, con el texto cortado y otra cifra | Cada punto de una lista enseña la pantalla donde ese dato se ve mejor, a tamaño completo; la pantalla resumen, solo cuando se nombra | guiones · documento 12 |
+| I11 | La regla seguía con letras revueltas en el 19,6 s (r028) | El efecto de descifrar duraba casi toda la escena | Todo texto que hay que leer queda fijo al menos 1 s antes de cambiar (opción `revela`) | `a1-piezas2.js` · documento 09 |
+| I12 | El ✓ tapaba la palabra «que» en una opción larga (r023) | No se reservó sitio para el icono | El hueco del icono se reserva en el diseño, no se superpone | documento 09 |
+| I13 | «Fecha de la operación» cortada en el borde de la factura (r022) | Objeto demasiado justo para su texto | Márgenes internos y probar siempre la versión más larga del texto | documento 09 |
+| I14 | Código y rótulos «se leen justo» en el móvil (r026, r028, r029) | Letra de 22-26 px | Mínimo 27 px en código y 30 px en rótulos | documentos 04 y 09 |
+| I15 | Un bloque que cae baja bajo las etiquetas o cruza el título (V2, piezas4) | `anim: "cae"` sin límites de trayectoria | Las caídas pasan por fuera de las zonas de texto; `--solapes` antes del montaje final | `editor4-piezas*.js` |
+| I16 | Planes que pedían poses `piensa`, `ok` o `duda` al palito | Son poses de la mascota | El plan usa solo poses que existen (lista en `../nokfi/equipo/montados/piezas4.md`) | revisor · planes |
 
 ## Publicación
 
@@ -58,6 +63,8 @@
 |---|---|---|---|---|
 | R1 | Decenas de vídeos que hubo que tirar | Se fabricó en masa antes de aprobar la voz y el estilo | Lotes pequeños con visto bueno | documento 01 |
 | R2 | Media hora perdida por cada cambio pequeño | Se montaba entero para ver un detalle | Fotogramas fijos primero; cambios agrupados | documentos 01 y 09 |
+| R3 | Se perdieron las 8 primeras fichas del equipo (2026-12-05) | Un subagente en worktree escribió en su `salida/`, que se borró al terminar | Subagentes sin worktree; la bandeja es `salida/_equipo/` del repo principal | `../nokfi/SUBAGENTES.md` |
+| R4 | El PC se apagó (2026-12-05) | Dos procesos pesados a la vez | Un proceso pesado cada vez, 2 núcleos, `nice`, pausa por encima de 72 °C | `../nokfi/SUBAGENTES.md` |
 
 ## Antes de cada lote
 

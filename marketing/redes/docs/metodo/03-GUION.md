@@ -9,6 +9,9 @@
 | Caracteres de voz | 400-650 | 750-850 |
 | Palabras por frase | 14 como mucho (17 de tope) | igual |
 
+Modelos de diciembre ([`../nokfi/MODELOS.md`](../nokfi/MODELOS.md)): escena con truco (S) 22-25 s y 7 frases, una cada
+2-4 s; sin voz (A) 12-30 s; técnico con voz (V) hasta 45 s.
+
 Referencia medida: 800 caracteres ≈ 55 s con una voz de locutor a ritmo natural, contando
 0,3 s de pausa entre frases. Más largo no es más lento: **cada frase añade un dato o un
 paso**; si se puede quitar sin que se note, sobra.
@@ -20,6 +23,7 @@ paso**; si se puede quitar sin que se note, sobra.
 | 0-3 s | **Gancho** (documento 02) | El resultado o la tensión, ya en pantalla. Cero presentación |
 | 3-6 s | **Contexto en una frase** | Para quién es o dónde estamos |
 | centro | **Demostración** | Un paso o un dato por frase, en el orden en que se haría de verdad |
+| tras el error | **Regla de una línea** | Lo que el espectador se lleva aunque no use el producto; cabe en una frase |
 | antes del final | **Recompensa** | La cifra, el resultado, el «ajá». Tarde, para que se vea entero |
 | últimos 3-5 s | **Cierre** | Una sola llamada: compartir o guardar, y dónde probarlo |
 
@@ -54,7 +58,7 @@ paso**; si se puede quitar sin que se note, sobra.
 ## Cierre
 
 Una sola acción, la que más pesa en el algoritmo: **compartir** («envíaselo a quien…») o
-**guardar** («guárdalo para antes de…»). Después, dónde probarlo. Nunca tres peticiones.
+**guardar** («guárdalo para antes de…»). Después, dónde probarlo. Nunca tres peticiones, y nunca «descárgate».
 
 ## Texto de la publicación
 

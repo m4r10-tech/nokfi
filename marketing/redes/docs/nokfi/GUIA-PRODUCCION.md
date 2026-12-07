@@ -4,6 +4,7 @@
 > documentos y se enlaza. Si algo de aquí choca con otro documento, manda lo más reciente de Mario (fecha en
 > [`MODELOS.md`](MODELOS.md) y [`ESTADO.md`](ESTADO.md)) y se apunta la contradicción para la sesión principal.
 > Escrita el 2026-12-08 por el editor de documentación a partir de todo `docs/` y de las notas del equipo.
+> Pendiente de Mario: confirmar la cuenta de TikTok ([`ESTADO.md`](ESTADO.md) §6).
 
 Orden de lectura para empezar: esta guía → [`ESTADO.md`](ESTADO.md) (en qué punto estamos) →
 [`MODELOS.md`](MODELOS.md) (recetas) → [`SUBAGENTES.md`](SUBAGENTES.md) (quién hace qué).
@@ -43,13 +44,13 @@ Un vídeo nuevo parte **siempre** de un modelo aprobado. Receta completa en [`MO
 |---|---|---|---|---|
 | **M1** Explicador con mascota | Mascota abajo a la izquierda, un icono por frase, fondos lisos | hay un concepto con cifra (cuánto de esta factura es tuyo) | `editor4.mjs` | [§ M1](MODELOS.md#m1--explicador-animado-con-mascota) · `PILOTOS/x026-…-v3/` |
 | **M2** Historia dibujada a mano | Monigotes de palo, trazos, bocadillos | una situación con dos personajes (el cliente que «te la paga esta semana») | `editor4.mjs` | [§ M2](MODELOS.md#m2--historia-dibujada-a-mano) · `PILOTOS/x031-…-v3/` |
-| **M3** Noticia con datos | Periodismo de datos, titular, fuente bajo cada cifra | una norma o un cambio del BOE. **El que menos gusta: usarlo poco** | `editor4.mjs` | [§ M3](MODELOS.md#m3--noticia-con-datos-piloto-salidapilotosx024-el-iva-una-vez-al-año-v2) · `PILOTOS/x024-…-v3/` |
-| **M4** Pantalla del móvil | Se cuenta con un móvil dibujado: fechas, avisos | plazos y avisos (el 1 de febrero) | `editor4.mjs` | [§ M4](MODELOS.md#m4--la-pantalla-del-móvil-piloto-salidapilotosx028-uno-de-febrero-v2) · `PILOTOS/x028-…-v3/` |
-| **M5** Dinero visualizado | Pilas de billetes inventados en 3D sencillo | una cantidad que hay que ver como volumen | `editor4.mjs` | [§ M5](MODELOS.md#m5--dinero-visualizado-piloto-salidapilotosx023-casi-4700-si-acabara-hoy-v2) · `PILOTOS/x023-…-v3/` |
-| **S1** Escena con truco | Familia sintaxio: personaje con nombre → error común → regla de una línea → Nokfi al 75-85 % → llamada social. Variantes «Todos tenemos ese…», «Este es X: antes y después», «¿Por qué X nunca…?» | el error lo comete casi todo el mundo y la regla cabe en una frase | `editor4.mjs` (piezas de M2 + `piezas4`) | [`r017-plan.md`](equipo/aprobados/r017-plan.md), [`r019`](equipo/aprobados/r019-plan.md), [`r021`](equipo/aprobados/r021-plan.md) |
-| **S2** Reto | «Comenta antes de mirar»: pregunta, pausa, respuesta | hay una duda con respuesta que sorprende | `editor4.mjs` | [`r018-plan.md`](equipo/aprobados/r018-plan.md), [`b10`](equipo/aprobados/b10-plan.md) |
-| **V1, V2** Técnico con voz | Animación técnica (el viaje de una pregunta por la API; dos torres) | API, agentes y permisos contados con voz | `editor4.mjs` (`piezas3`) | [MODELOS, «Pilotos de la ronda 2»](MODELOS.md#pilotos-de-la-ronda-2-2026-12-05-pendientes-de-mario) · `VIDEOS-TOP/v1-…`, `v2-…` |
-| **A1-A10** Sin voz | Música + efectos, texto breve, cortes al ritmo | agentes, MCP, API y retos visuales (A5 mal/bien, A6 examen, A7 cuadrícula, A8 inspección, A9 calculadora, A10 serie) | `a1.mjs` | [§ A1](MODELOS.md#a1--automatización-futurista-idea-de-mario-2026-12-03) · `VIDEOS-TOP/a1…a4` · planes `r022-r031` |
+| **M3** Noticia con datos | Periodismo de datos, titular, fuente bajo cada cifra | una norma o un cambio del BOE. **El que menos gusta: usarlo poco** | `editor4.mjs` | [§ M3](MODELOS.md#m3--noticia-con-datos) · `PILOTOS/x024-…-v3/` |
+| **M4** Pantalla del móvil | Se cuenta con un móvil dibujado: fechas, avisos | plazos y avisos (el 1 de febrero) | `editor4.mjs` | [§ M4](MODELOS.md#m4--la-pantalla-del-móvil) · `PILOTOS/x028-…-v3/` |
+| **M5** Dinero visualizado | Pilas de billetes inventados en 3D sencillo | una cantidad que hay que ver como volumen | `editor4.mjs` | [§ M5](MODELOS.md#m5--dinero-visualizado) · `PILOTOS/x023-…-v3/` |
+| **S1** Escena con truco | Familia sintaxio: personaje con nombre → error común → regla de una línea → Nokfi al 75-85 % → llamada social. Variantes «Todos tenemos ese…», «Este es X: antes y después», «¿Por qué X nunca…?» | el error lo comete casi todo el mundo y la regla cabe en una frase | `editor4.mjs` (piezas de M2 + `piezas4`) | [§ S1 y S2](MODELOS.md#s1--escena-con-truco-y-s2--reto-familia-sintaxio-2026-12-05) · [`r017-plan.md`](equipo/aprobados/r017-plan.md) |
+| **S2** Reto | «Comenta antes de mirar»: pregunta, pausa, respuesta | hay una duda con respuesta que sorprende | `editor4.mjs` | [§ S1 y S2](MODELOS.md#s1--escena-con-truco-y-s2--reto-familia-sintaxio-2026-12-05) · [`r018-plan.md`](equipo/aprobados/r018-plan.md). r041 usa «S2» para otra mecánica: pendiente de Mario |
+| **V1, V2** Técnico con voz | Animación técnica (el viaje de una pregunta por la API; dos torres) | API, agentes y permisos contados con voz | `editor4.mjs` (`piezas3`) | [MODELOS, «Pilotos de la ronda 2»](MODELOS.md#pilotos-de-la-ronda-2-2026-12-05-aprobados-y-en-videos-top) · `VIDEOS-TOP/v1-…`, `v2-…` |
+| **A1-A10** Sin voz | Música + efectos, texto breve, cortes al ritmo | agentes, MCP, API y retos visuales (A5 mal/bien, A6 examen, A7 cuadrícula, A8 inspección, A9 calculadora, A10 serie) | `a1.mjs` | [§ A1](MODELOS.md#a1--automatización-futurista-idea-de-mario-2026-12-03) · [§ A5-A10](MODELOS.md#a5-a10--sin-voz-de-la-ronda-4-2026-12-06) · `VIDEOS-TOP/a1…a4` |
 | **G1** El dueño al límite | Personaje animado que grita y luego se calma; muchos efectos de tensión | el tiempo que se pierde con facturas y cobros | por decidir | [§ G1](MODELOS.md#g1--el-dueño-al-límite-idea-de-mario-2026-12-07-en-investigación) · **en investigación** |
 
 **Ojo con los sin voz:** A1-A9 salieron todos «futurista/hacker». Los próximos cambian de estilo (papel, pizarra,
@@ -265,7 +266,9 @@ ffmpeg -hide_banner -threads 2 -i video.mp4 -vf blackdetect=d=0.1 -an -f null - 
   `editor4.mjs`; `video-sin-musica.mp4` de `a1.mjs`).
 - Nota del montador en `salida/_equipo/3-montados/<id>.md`: ruta, duración, LUFS (con y sin música), comprobaciones,
   cambios respecto al plan y **defectos pendientes numerados**. Modelo: [`r028-antes-de-pagar.md`](equipo/montados/r028-antes-de-pagar.md).
-- La sesión principal copia los `.md` a `docs/nokfi/equipo/`, actualiza [`ESTADO.md`](ESTADO.md) y le enseña el vídeo a Mario.
+- La sesión principal copia los `.md` a `docs/nokfi/equipo/`, actualiza [`ESTADO.md`](ESTADO.md) (se escribe a mano) y le
+  enseña el vídeo a Mario. `video/herramientas/estado.py` genera aparte un tablero automático en `docs/nokfi/TABLERO.md`
+  con datos de la etapa 2; no sustituye a `ESTADO.md`.
 - `salida/VIDEOS-TOP/`: copias de los que **más le gustan a Mario** (lo decide él).
 - `salida/PARA-SUBIR/NNN-tema/`: **solo con el visto bueno de Mario y lo mueve él o lo pide él.** Ni subagentes ni
   sesiones lo tocan por iniciativa propia.
@@ -324,7 +327,6 @@ De los motivos de descarte ([`equipo/descartados/`](equipo/descartados/)), las n
 | Grabar y montar a la vez, o dos montajes | El PC se apagó el 2026-12-05 | regla fija |
 | Normalización dinámica del volumen | El volumen sube y baja (lección V3) | `editor.mjs` |
 | Una pasada completa por cada cambio | 30 min perdidos cada vez (lección R2) | — |
-| Ejecutar `video/herramientas/estado.py` | **Sobrescribe `ESTADO.md`** con un tablero automático de la etapa 2 | — |
 
 **Al publicar**
 

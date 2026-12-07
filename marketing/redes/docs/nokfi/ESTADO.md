@@ -1,7 +1,7 @@
-# Estado de los vídeos y cómo seguir (actualizado 2026-12-06)
+# Estado de los vídeos y cómo seguir (actualizado 2026-12-08)
 
 Este documento es para retomar el trabajo de vídeos **sin depender de ninguna sesión de Claude**. Léelo primero; después
-[`MODELOS.md`](MODELOS.md) (qué modelos hay y sus reglas), [`EQUIPO.md`](EQUIPO.md) (los tres subagentes) y
+[`MODELOS.md`](MODELOS.md) (qué modelos hay y sus reglas), [`GUIA-PRODUCCION.md`](GUIA-PRODUCCION.md) (cómo se hace un vídeo de principio a fin), [`EQUIPO.md`](EQUIPO.md) (el circuito de los subagentes) y
 [`APLICACION.md`](APLICACION.md) (carpetas, órdenes y el portátil).
 
 ## 1. Qué está aprobado
@@ -68,9 +68,11 @@ Rondas hechas:
 - **Ronda 1-2 (2026-12-05):** fichas r001-r021; aprobadas r002 (→A2), r003 (→V1), r005 (→A3), r006 (→V2), r013 (→A4),
   r017, r018, r019, r021; el resto, descartadas con su motivo.
 - **Ronda 3 (2026-12-05):** estudio de sintaxio.es ([`equipo/investigacion/sintaxio-analisis.md`](equipo/investigacion/sintaxio-analisis.md))
-  y banco de problemas b01-b16 ([`equipo/investigacion/banco-problemas.md`](equipo/investigacion/banco-problemas.md));
+  y banco de problemas b01-b20 ([`equipo/investigacion/banco-problemas.md`](equipo/investigacion/banco-problemas.md));
   aprobados b03, b04, b06, b10, b12, b16 (lote 10).
-- **Ronda 4 (2026-12-06):** investigador (ronda 5 en marcha: vídeos CON VOZ sobre la IA de Nokfi, fichas r032+ e inventario de la IA). Ronda 4: 10 fichas nuevas r022-r031 (6 sin voz: r022, r023, r026, r027, r028, r029), en [`equipo/investigacion/`](equipo/investigacion/); referencias de YouTube Shorts (TikTok no deja buscar sin sesión). Revisor: aprobadas 6, todas sin voz con `a1.mjs`:
+- **Ronda 5 (2026-12-06):** vídeos CON VOZ sobre la IA de Nokfi: fichas r032-r041 e inventario de la IA; aprobadas r034, r037,
+  r038, r040 y r041 (lote 11); r039 en espera de probar el chat en la réplica local; el resto, descartadas.
+- **Ronda 4 (2026-12-06):** 10 fichas nuevas r022-r031 (6 sin voz: r022, r023, r026, r027, r028, r029), en [`equipo/investigacion/`](equipo/investigacion/); referencias de YouTube Shorts (TikTok no deja buscar sin sesión). Revisor: aprobadas 6, todas sin voz con `a1.mjs`:
   - r022 → A5 mal/bien;
   - r023 → A6 examen con barra;
   - r026 → A7 cuadrícula «el saldo no es lo que puedes gastar»;
@@ -95,12 +97,17 @@ Todas en `marketing/redes/video/herramientas/` (lo de marketing se queda en mark
 
 | Archivo | Para qué |
 |---|---|
-| `editor4.mjs` + `editor4-pagina.html` + `editor4-piezas*.js` | Montador de M1-M5, V1, V2 y los S (con voz); `piezas4` = piezas de los lotes 09-10 |
-| `a1.mjs` + `a1-pagina.html` + `a1-piezas.js` | Montador de A1-A4 (sin voz, música y efectos sintetizados) |
+| `editor4.mjs` + `editor4-pagina.html` + `editor4-piezas*.js` | Montador de M1-M5, V1, V2 y los S (con voz). Piezas: `editor4-piezas.js` (v3), `-piezas2` (lote 7), `-piezas3` (V1, V2), `-piezas4` (lotes 09-10); `-piezas5` (lote 11) a medias y aún sin cargar |
+| `generar-v3.py`, `generar-v3b.py`, `generar-lote07.py` | Generan los guiones JSON de M1-M5 v3 y del lote 7 |
+| `estado.py` | Genera `docs/nokfi/TABLERO.md` (tablero automático, con datos de la etapa 2). Este `ESTADO.md` se escribe a mano |
+| `a1.mjs` + `a1-pagina.html` + `a1-piezas.js` (A2-A4) + `a1-piezas2.js` (A5-A10) | Montador de los modelos A (sin voz, música y efectos sintetizados; sin `--solapes`) |
 | `partir_audio.py`, `revisa_audio.py` | Partir y revisar la voz de ElevenLabs |
 | `grabar-clips-hd.js`, `grabar-agentes.js` | Grabar escenas de la app en la réplica local (cuenta demo). Usan `demo-account.js` de una copia de trabajo en `.claude/worktrees/`; si se borra, cambiar esa ruta por `backend/scripts/demo-account` |
 
-Grabaciones ya hechas: `salida/video/_biblio-hd/` (`a1/` y `agentes/`).
+Exportar siempre `HD_SALIDA` con ruta absoluta: el valor por defecto de los grabadores apunta a una carpeta que no existe.
+Órdenes exactas: [`GUIA-PRODUCCION.md`](GUIA-PRODUCCION.md) §3.
+
+Grabaciones ya hechas: `salida/video/_biblio-hd/` (`a1/`, `agentes/`, `ia/`, `lote06/`, `piloto/`).
 
 ## 5. Reglas que no se olvidan
 
@@ -121,11 +128,13 @@ Grabaciones ya hechas: `salida/video/_biblio-hd/` (`a1/` y `agentes/`).
   un paso `adjuntar` en `grabar-clips-hd.js`, SIN COMMIT y sin revisar. Al retomar: revisarlo o pedirle que siga.
 - **Los sin voz cambian de estilo** (Mario, 2026-12-07): no todos futurista/hacker; ver `MODELOS.md`.
 
-0. **Música (pedido de Mario, 2026-12-06):** solo hay 3 pistas (`musica-licencias.md`). Ronda 1 hecha: 19 pistas en
-   [`equipo/investigacion/musica-01.md`](equipo/investigacion/musica-01.md), 6 recomendadas; **pendiente de que Mario apruebe
-   cuáles se descargan**. Al descargar: mirar ese día que la página NO diga «Content ID Registered», guardar captura y
-   enlace en `musica-licencias.md`.
+- **Música (pedido de Mario, 2026-12-06):** hay 6 pistas (`musica-licencias.md`). De las 6 recomendadas en
+  [`equipo/investigacion/musica-01.md`](equipo/investigacion/musica-01.md) (19 pistas) se descargaron 3; quedan Business
+  Technology, Pizzicato Flow y Time is Ticking, que serán la 7, la 8 y la 9. Al descargar: mirar ese día que la página NO
+  diga «Content ID Registered» y apuntar enlace y fecha de comprobación en `musica-licencias.md`.
+- **Pregunta para Mario: ¿cuál es la cuenta de TikTok?** `APLICACION.md` y `marketing/redes/README.md` dicen @nokfi4;
+  `guia-estilo.md` dice @nokfiapp desde el 2026-10-18 («@nokfi4 quedó marcada como bot»). No se ha cambiado ninguna.
 
-1. Esperar la ronda 4 → pasar las fichas nuevas al revisor → montar las aprobadas **sin voz** (se pueden hacer ya).
+1. Visto bueno de Mario a r022-r029 (en `PILOTOS/`) y montaje de r031 (A10; falta grabar `webhooks` e `idem`).
 2. Cuando lleguen los audios de los lotes 09 y 10 → partir → montar con las piezas nuevas.
 3. Actualizar este documento y [`MODELOS.md`](MODELOS.md) al acabar cada paso.

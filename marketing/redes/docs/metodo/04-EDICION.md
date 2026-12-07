@@ -5,6 +5,10 @@ intención**. Medidas sobre un lienzo de 1080×1920 a 30 fps; son las del vídeo
 
 ## 1. Composición
 
+> **Composición de la etapa 2** (teléfono enmarcado, subtítulos abajo). Desde diciembre: subtítulos en la mitad
+> superior (290-420), título ≈ 440-600, escena 600-1500 y rótulo fijo ≈ 1530; la app solo como prueba breve
+> ([`../nokfi/MODELOS.md`](../nokfi/MODELOS.md), [`../nokfi/GUIA-PRODUCCION.md`](../nokfi/GUIA-PRODUCCION.md)).
+
 ```
 ┌──────────────────────────┐ 0
 │  zona de la plataforma   │      nada importante por encima de 220
@@ -38,7 +42,7 @@ intención**. Medidas sobre un lienzo de 1080×1920 a 30 fps; son las del vídeo
 | Título de sección | 96 px | con número grande en contorno |
 | Título de escena | 60 px | 2-5 palabras; entra palabra a palabra |
 | Rótulos | 38 px | tarjeta blanca, 1-4 palabras, punto del color de la serie |
-| Subtítulos | 54 px | 1-3 palabras por golpe, 19 caracteres como mucho |
+| Subtítulos | 54 px (v3: 70 px) | 1-3 palabras por golpe, 19 caracteres como mucho; desde diciembre, en la mitad superior y en caja o con contorno |
 
 - Una tipografía, dos pesos. Blanco sobre oscuro; un solo color de acento por escena.
 - Los subtítulos marcan la palabra que suena (fondo de color) y dejan en gris las que faltan.

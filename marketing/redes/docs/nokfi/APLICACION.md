@@ -1,7 +1,11 @@
 # Nokfi · cómo aplicamos el método
 
+> **Desde diciembre de 2026, para producir un vídeo se sigue [`GUIA-PRODUCCION.md`](GUIA-PRODUCCION.md)**; el estado,
+> en [`ESTADO.md`](ESTADO.md). Este documento conserva las decisiones fijas, las carpetas y el histórico de la etapa 2
+> (§4-§7 y §10-§11 describen esa etapa).
+>
 > El método general está en [`../metodo/`](../metodo/00-INDICE.md). Aquí solo va lo propio de
-> Nokfi: decisiones de Mario, herramientas, carpetas, voz y estado. Última revisión: 2026-10-12.
+> Nokfi: decisiones de Mario, herramientas, carpetas, voz y estado. Última revisión: 2026-12-08.
 >
 > **Vídeo de referencia**: `x001` («Todo lo que ofrece Nokfi en 60 segundos»), aprobado por
 > Mario el 2026-10-12. A partir de él se varían ganchos, movimientos y velocidad
@@ -10,9 +14,10 @@
 ## 1. Decisiones fijas de Mario
 
 1. **Solo TikTok** (@nokfi4). Sin publicidad de pago.
-2. **Se enseña la app real** con la cuenta de ejemplo («Taller García», datos ficticios). Sin
-   caras ni imágenes generadas. Solo lo que Nokfi ya hace.
-3. **Todo vídeo lleva voz.**
+2. **El vídeo resuelve un problema del espectador** (Mario, 2026-12-05); la app real (cuenta de
+   ejemplo, datos ficticios) aparece como prueba breve al 70-85 %. Sin caras, manos ni imágenes
+   generadas. Solo lo que Nokfi ya hace. (Hasta diciembre: «se enseña la app real».)
+3. **Todo vídeo lleva voz**, salvo los modelos A (sin voz, con música y efectos).
 4. **Voz**: ElevenLabs, voz «Martin Osborne – Deep and Passionate», con el plan de Mario para
    uso publicitario. La genera él. Publicaciones marcadas como contenido con IA.
 5. **Gratis por defecto**: la voz es la única herramienta de pago.
@@ -41,21 +46,26 @@ Ningún archivo suelto: solo `README.md` vive en la raíz de `marketing/redes/`.
 marketing/redes/
 ├── README.md
 ├── docs/
-│   ├── metodo/        el método general (00-10)
+│   ├── metodo/        el método general (00-12)
 │   └── nokfi/         esta aplicación, banco de ganchos, registro de variantes, estilo, música, estado
 ├── video/
 │   ├── guiones/       un JSON por vídeo (x001…) + _biblio.json (índice de grabaciones)
-│   ├── herramientas/  editor.mjs, editor-pagina.html, partir_audio.py, revisa_audio.py, estado.py
-│   │                  y, de la etapa 1, montar.mjs, tarjetas.mjs y serie.py
+│   ├── herramientas/  editor4.mjs y a1.mjs (montadores actuales), grabar-clips-hd.js, grabar-agentes.js,
+│   │                  partir_audio.py, revisa_audio.py, generar-*.py, estado.py (escribe docs/nokfi/TABLERO.md);
+│   │                  histórico: editor.mjs, editor3.mjs y, de la etapa 1, montar.mjs, tarjetas.mjs y serie.py
 │   ├── recursos/      fuentes/ y musica/
 │   └── voz/           audio cortado por vídeo (no versionado)
 ├── plantillas/        tarjetas de imagen de la etapa 1
 ├── buffer/            viaje.mjs, .env (claves) y publicaciones/ (historial de la etapa 1)
 └── salida/            no versionado
-    ├── PARA-SUBIR/    un vídeo aprobado por carpeta, en orden
+    ├── PILOTOS/       todo lo montado, aprobado o no (una carpeta por vídeo)
+    ├── VIDEOS-TOP/    copias de los favoritos de Mario
+    ├── _equipo/       bandeja de los subagentes (ver EQUIPO.md)
+    ├── PARA-SUBIR/    un vídeo aprobado por carpeta, en orden (solo Mario)
     ├── SUBIDOS/       lo ya publicado
     ├── lotes-voz/     una carpeta por lote (texto.txt + el audio) y _indice/ (lotes.json, VOZ.txt)
-    ├── video/_biblio/ grabaciones de la app
+    ├── video/_biblio/ grabaciones de la app (etapa 2)
+    ├── video/_biblio-hd/ grabaciones HD actuales (a1, agentes, ia, lote06, piloto)
     ├── _control/      estado del modo viaje
     ├── _registro/     versiones anteriores y hojas de revisión
     └── _PAPELERA/     etapa 1 y motores de voz retirados; se puede borrar entera
@@ -64,7 +74,10 @@ marketing/redes/
 Carpeta de entrega: `PARA-SUBIR/NNN-tema/` con `video.mp4`, `portada.png`, `texto.txt`,
 `titulo.txt` y `portada-ms.txt`.
 
-## 4. Existencias
+## 4. Existencias (etapa 2, histórico)
+
+> Inventario de octubre. Las grabaciones actuales van a `salida/video/_biblio-hd/` y los lotes de voz llegan ya al 11
+> ([`ESTADO.md`](ESTADO.md)).
 
 **Grabaciones** (`salida/video/_biblio/clips/`, índice en `video/guiones/_biblio.json`): 66
 planos a 1080×2340 y 30 fps, unos 28 minutos.
@@ -84,7 +97,9 @@ y montados, `explicativo-60s/`, `lote-01/` (x002-x006), `lote-02/` (x007-x009) `
 (x010-x014) y `lote-04/` (x015-x017). Escrito y pendiente de leer y locutar: `lote-05/` (x018-x022). El audio se guarda **dentro de la carpeta de su lote**, con
 cualquier nombre. `_indice/lotes.json` dice qué vídeos y frases lleva cada lote.
 
-## 5. Órdenes
+## 5. Órdenes (etapa 2)
+
+> Las órdenes actuales (`grabar-clips-hd.js`, `editor4.mjs`, `a1.mjs`): [`GUIA-PRODUCCION.md`](GUIA-PRODUCCION.md) §3.
 
 Desde la raíz del repositorio. **Un solo proceso pesado a la vez.**
 
@@ -149,7 +164,10 @@ Añade a `editor3.mjs` los tipos `mascota` (poses por ancla), `icono` (bibliotec
 la cámara global del guion (`camara`: golpe y temblor), fondos con `trans` (círculo, barrido, sube) y `patron`, y
 subtítulos arriba con contorno. Mismo uso que `editor3.mjs`; sale a `salida/PILOTOS/<carpeta>/`.
 
-## 7. Series
+## 7. Series (etapa 2, histórico)
+
+> Desde el 2026-12-02 los colores siguen la regla 3 de [`MODELOS.md`](MODELOS.md): blanco, azules, gris y negro; nada
+> verde ni morado.
 
 | Serie | Etiqueta | Color |
 |---|---|---|

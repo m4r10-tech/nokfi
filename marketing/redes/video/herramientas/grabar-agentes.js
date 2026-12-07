@@ -1,5 +1,6 @@
 /**
- * scripts/redes-clips-hd.js — grabación HD y determinista de la app para los vídeos de redes (piloto 2026-11).
+ * marketing/redes/video/herramientas/grabar-agentes.js — grabación HD y determinista de la app (pantalla Agentes; copia de
+ * redes-clips-hd.js, piloto 2026-11). Carga demo-account desde el worktree .claude/worktrees/s19 (ver el require).
  *
  * Mismo formato de guion y de pasos que redes-clips.js (ir, esperar, tocar, escribir, elegir, bajar, subir, leer,
  * marca), pero en vez de grabar la pantalla en tiempo real (screencast, que pierde fotogramas con la CPU cargada)
@@ -10,8 +11,8 @@
  *   - captura de cada fotograma por CDP y envío directo a ffmpeg (sin pasar por disco).
  * El resultado tiene FPS exactos y el mismo movimiento aunque el portátil vaya lento: solo tarda más.
  *
- * Uso (desde backend/, con el frontend compilado):
- *   PLAYWRIGHT_CORE=… node scripts/redes-clips-hd.js <guion.json> [clip]
+ * Uso (desde backend/, con el frontend compilado; HD_SALIDA siempre con ruta absoluta, el valor por defecto no existe):
+ *   PLAYWRIGHT_CORE=… HD_SALIDA=…/marketing/redes/salida/video/_biblio-hd/<biblio> node ../marketing/redes/video/herramientas/grabar-agentes.js <guion.json> [clip]
  * Variables:
  *   HD_SALIDA   carpeta de salida (por defecto marketing/redes/salida/video/_biblio-hd/<id del guion>)
  *   HD_FPS      fotogramas por segundo (60)

@@ -34,7 +34,7 @@ Música ───────┘                                              �
   que aún no tenemos y vídeos que funcionen sin voz.
 - **Entrega:** una ficha por vídeo en `salida/_equipo/1-investigacion/rNNN-slug.md` con enlace, cuenta, visualizaciones
   y fecha (sin inventar), mecánica segundo a segundo, por qué engancha, con o sin voz, y cómo se aplicaría a Nokfi con
-  funciones que existan (comprobadas con grep o en `docs/api.md`). Numeración seguida: la última es r031.
+  funciones que existan (comprobadas con grep o en `docs/api.md`). Numeración seguida: la última es r041 (mirar `equipo/` y la bandeja antes de numerar).
 - **No:** repetir ideas o enlaces de `aprobados/` y `descartados/`; caras, manos o imágenes generadas (de esas
   referencias solo se toma la mecánica).
 
@@ -72,12 +72,13 @@ Música ───────┘                                              �
 ## 4. Montador
 
 - **Monta** los aprobados de uno en uno:
-  - `editor4.mjs` (`"piezas":"v3"`, con las piezas 1-4) para M1-M5, V y S;
-  - `a1.mjs` + `a1-piezas.js` para los modelos A.
+  - `editor4.mjs` (`"piezas":"v3"`, con las piezas 1-4; las piezas 5 del lote 11 aún no se cargan) para M1-M5, V y S;
+  - `a1.mjs` + `a1-piezas.js` y `a1-piezas2.js` para los modelos A (no tiene `--solapes`: revisar a ojo).
 - **Graba** escenas de la app con `video/herramientas/grabar-clips-hd.js` o `grabar-agentes.js`, siempre con
   `HD_SALIDA` apuntando a `salida/video/_biblio-hd/…` del repo principal. Nunca graba y monta a la vez.
 - **Comprueba** una hoja de fotogramas de cada vídeo (nada superpuesto ni cortado, cifras bien) y el volumen (unos
-  −14/−16 LUFS). Sin romper lo aprobado: compara fotogramas de un vídeo ya aprobado antes y después de tocar el código.
+  −14/−16 LUFS). Lista completa: [`GUIA-PRODUCCION.md`](GUIA-PRODUCCION.md) §3, paso 7.
+  Sin romper lo aprobado: compara fotogramas de un vídeo ya aprobado antes y después de tocar el código.
 - **Entrega:** el vídeo en `salida/PILOTOS/<id>/` (`video.mp4`, `portada.png`, `texto.txt`) y una nota en
   `3-montados/<id>.md` con la ruta, la duración, los LUFS, las comprobaciones y los defectos pendientes.
 - Los vídeos que llevan voz esperan el audio de Mario. La sesión principal lo parte con `partir_audio.py`.

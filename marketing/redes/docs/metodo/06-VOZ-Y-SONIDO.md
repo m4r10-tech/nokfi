@@ -4,6 +4,7 @@
 
 - **Una sola voz para toda la cuenta**, con los mismos ajustes siempre. Es parte de la marca.
 - Del idioma y el acento del público. Tono de explicación cercana, no de anuncio.
+- Voz con emoción (grito, calma) solo si el modelo lo pide (G1 en [`../nokfi/MODELOS.md`](../nokfi/MODELOS.md)).
 - Si es sintética: licencia que permita uso comercial, y la publicación se marca como
   contenido generado con IA donde la plataforma lo pida.
 
@@ -45,8 +46,9 @@ Una frase que no pasa se vuelve a locutar; no se parchea en el montaje.
 | Pista | Nivel | Notas |
 |---|---|---|
 | Voz | −15 LUFS, pico −1,5 dB | siempre delante; **ganancia fija**, nunca normalización automática sobre la marcha |
-| Música | 8-10 % del volumen | entra en 0,8 s, se va en 1,4 s; sin letra |
+| Música | 8-10 % del volumen (M1: 11 %) | entra en 0,8 s, se va en 1,4 s; sin letra |
 | Efectos | 25-75 % según el efecto | nunca tapan una sílaba |
+| Mezcla final | −14 a −16 LUFS integrados, pico ≤ −1 dB | se mide en el vídeo final, con y sin música |
 
 ## 6. Efectos de sonido
 

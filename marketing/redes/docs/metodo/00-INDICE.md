@@ -6,10 +6,12 @@
 > carpetas, voz, cuenta) está en [`../nokfi/APLICACION.md`](../nokfi/APLICACION.md).
 >
 > **Modelos ganadores** (lo que hoy funciona, con su receta y vídeo de referencia): [`../nokfi/MODELOS.md`](../nokfi/MODELOS.md).
-> Desde el 2026-12-02 el modelo de referencia es **M1 · Explicador animado con mascota** (`x026` v2).
+> Desde el 2026-12-03 hay varios modelos aprobados (M1-M5 v3, V y A; S en camino). Cómo producir un vídeo de principio
+> a fin: [`../nokfi/GUIA-PRODUCCION.md`](../nokfi/GUIA-PRODUCCION.md).
 >
 > Vídeo de referencia de la etapa 2: `x001` («Todo lo que ofrece Nokfi en 60 segundos»),
-> aprobado el 2026-10-12. Lo que aquí se da por bueno es lo que ese vídeo hace.
+> aprobado el 2026-10-12. Las medidas de los documentos 04 y 09 salen de él; donde choquen con los modelos de
+> diciembre, mandan los modelos.
 
 | # | Documento | Responde a |
 |---|---|---|
@@ -26,7 +28,7 @@
 | 11 | [LECCIONES](11-LECCIONES.md) | ¿Qué se ha corregido ya y qué regla lo evita? **Se relee antes de cada lote** |
 | 12 | [FORMATOS](12-FORMATOS.md) | ¿Qué diez maneras completas hay de estructurar, editar y desarrollar un vídeo? |
 
-## Las siete ideas que sostienen el método
+## Las nueve ideas que sostienen el método
 
 1. **Existencias antes que vídeos.** Primero se acumula material (grabaciones del producto,
    voz, música); montar es rápido cuando la despensa está llena.
@@ -39,3 +41,4 @@
 7. **Lotes pequeños con visto bueno.** Un defecto no aprobado se multiplica por todos.
 8. **Cada corrección se vuelve norma** (documento 11): lo que se arregla a mano una vez, la
    siguiente lo comprueba una herramienta.
+9. **El vídeo resuelve un problema del espectador**; el producto es la prueba, no el tema.

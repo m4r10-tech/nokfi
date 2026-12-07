@@ -6,7 +6,7 @@ Tres puertas. Un vídeo que no pasa una no llega a la siguiente.
 
 - [ ] Todas las frases se parecen al menos un 80 % a lo escrito.
 - [ ] Ninguna frase con un silencio interno de más de 0,6 s.
-- [ ] Voz en torno a −15 LUFS; pico por debajo de −1 dB; sin saturación.
+- [ ] Voz en torno a −15 LUFS; mezcla final entre −14 y −16 LUFS integrados; pico por debajo de −1 dB; sin saturación.
 - [ ] La música no tapa la voz y los efectos no caen sobre una sílaba.
 - [ ] Revisados los avisos del cortador: frases «sin pausa antes» y «pausas abiertas tras :».
 - [ ] Ganancia de voz fija en todo el vídeo.
@@ -27,6 +27,10 @@ y el último.
 - [ ] Ninguna pantalla vacía, a medio cargar, con avisos de error ni con datos reales.
 - [ ] Las cifras de voz, rótulos y pantalla coinciden.
 - [ ] Un solo color de acento por escena, el de su serie.
+- [ ] `editor4.mjs --solapes` sin avisos (o solo «FUERA» pasajeros explicados); con `a1.mjs`, revisado a ojo.
+- [ ] Subtítulos en la mitad superior; letra de código ≥ 27 px y rótulos ≥ 30 px.
+- [ ] Un texto que se descifra se lee entero al menos 1 s antes de cambiar.
+- [ ] Ningún icono tapa texto y ningún texto queda cortado en el borde de un objeto.
 
 ## Puerta 3 · Vídeo reproducido
 
@@ -40,6 +44,7 @@ Lo ve entero **una persona**, con sonido y sin él.
 - [ ] Duración dentro de lo previsto por el guion.
 - [ ] El formato es distinto al del vídeo anterior (documento 12).
 - [ ] Ninguna pausa o corte que suene a montaje entre dos frases.
+- [ ] Resuelve un problema y Nokfi entra entre el 70 y el 85 %.
 
 ## Defectos: qué se hace con ellos
 

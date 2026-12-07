@@ -1,5 +1,9 @@
 # Nokfi en redes — guía de estilo
 
+> **Histórico de la S13 (octubre de 2026).** Para los vídeos mandan [`APLICACION.md`](APLICACION.md),
+> [`MODELOS.md`](MODELOS.md) y [`GUIA-PRODUCCION.md`](GUIA-PRODUCCION.md). Lo de abajo sigue valiendo para el tono, lo que
+> nunca decimos y las respuestas a comentarios. La cuenta de TikTok está pendiente de confirmar ([`ESTADO.md`](ESTADO.md) §6).
+>
 > Sesión 13 (2026-10-03). Redes: **X, Instagram y TikTok**. Se publica con
 > **Buffer** y **nada sale sin el ok del usuario** (borrador → revisión →
 > programado). Sin publicidad de pago por ahora.

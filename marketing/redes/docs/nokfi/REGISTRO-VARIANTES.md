@@ -72,6 +72,14 @@ x017 es el primer vídeo en F9: revisarlo con más cuidado.
 Orden de construcción: F2 → F8 → F4 → F3 → F6 → F7 → F5 → F10 → F9. Cada formato se enseña
 primero en fotogramas fijos y luego en un vídeo, antes de usarlo en más.
 
+## Diciembre de 2026: modelos M, S, V y A
+
+Una fila por vídeo cuando se publique; las cifras, a los 3 y a los 7 días. Modelos en [`MODELOS.md`](MODELOS.md).
+
+| Vídeo | Modelo | Gancho | Dur. | Publicado | Visual. | Ret. 3 s | % visto | Compart. | Guard. |
+|---|---|---|---|---|---|---|---|---|---|
+| | | | | | | | | | |
+
 ## Mandos construidos dentro de F1 (`editor.mjs`)
 
 | Mando | Construido (campo del guion) | Pendiente de construir |

@@ -17,6 +17,13 @@
 | M3 | Noticia con datos | ✅ v3 aprobado el 2026-12-03 (es **el que menos gusta** de los cinco: usarlo menos) | `salida/PILOTOS/x024-el-iva-una-vez-al-año-v3/` | `editor4.mjs` · guion `video/guiones/x024-el-iva-una-vez-al-año-v3.json` |
 | M4 | La pantalla del móvil | ✅ v3 aprobado el 2026-12-03 | `salida/PILOTOS/x028-uno-de-febrero-v3/` | `editor4.mjs` · guion `video/guiones/x028-uno-de-febrero-v3.json` |
 | M5 | Dinero visualizado | ✅ v3 aprobado el 2026-12-03 | `salida/PILOTOS/x023-casi-4700-si-acabara-hoy-v3/` | `editor4.mjs` · guion `video/guiones/x023-casi-4700-si-acabara-hoy-v3.json` |
+| S1 | Escena con truco (familia sintaxio) | planes aprobados, esperan la voz de Mario | [`equipo/aprobados/r017-plan.md`](equipo/aprobados/r017-plan.md) | `editor4.mjs` (piezas de M2 + `piezas4`) |
+| S2 | Reto: comenta antes de mirar | planes aprobados, esperan la voz | [`r018-plan.md`](equipo/aprobados/r018-plan.md), [`b10-plan.md`](equipo/aprobados/b10-plan.md) | `editor4.mjs` |
+| V1, V2 | Técnico con voz (viaje del dato, dos torres) | ✅ en `VIDEOS-TOP/` | `salida/VIDEOS-TOP/v1-viaje-del-dato/`, `v2-dos-torres/` | `editor4.mjs` (`piezas3`) |
+| A1-A4 | Sin voz (futurista, mapa, bucle, reto) | ✅ aprobados el 2026-12-05 | `salida/VIDEOS-TOP/a1…a4` | `a1.mjs` + `a1-piezas.js` |
+| A5-A9 | Sin voz (mal/bien, examen, cuadrícula, inspección, calculadora) | montados, pendientes de Mario | `salida/PILOTOS/r022…r029` | `a1.mjs` + `a1-piezas2.js` |
+| A10 | Serie cerrada «API en 30 s» | plan r031, sin montar | — | `a1.mjs` + `a1-piezas2.js` |
+| G1 | El dueño al límite | en investigación | — | por decidir |
 
 ## Reglas comunes a todos los modelos (Mario, 2026-12-02)
 
@@ -67,11 +74,13 @@ Mario.
 - **Centro (y 520-1000)**: icono dibujado (factura, moneda, billete, banco, Hacienda, maletín, empresa, hucha,
   calendario, avión de papel, check…), cifra que cuenta o texto cinético con contorno. Lo secundario, **abajo a la
   derecha** (x 520-1040, y 1050-1450).
-- **Fondos lisos de color**, uno por escena (azul Nokfi, marino, amarillo, coral, verde, morado, claro), con patrón
+- **Fondos lisos** en la gama Nokfi, uno por escena (azul Nokfi, marino, azul claro, gris, blanco; en los v2 había
+  amarillo, coral, verde y morado, ya no), con patrón
   suave en movimiento (rayos, puntos, rayas) y transición en **círculo** o **barrido**.
 - **La app solo en tarjeta con marco blanco y margen**, inclinada 2°, con la mascota delante señalándola.
-- **Subtítulos en la mitad superior** (y ≈ 330), 80 px, blancos con contorno negro grueso; la palabra que suena, en
-  amarillo y algo más grande.
+- **Subtítulos en la mitad superior** (franja 290-420). En v3 (`editor4-piezas.js`, `subsV3`): 70 px, en una caja marino
+  casi opaca; la palabra que suena, blanca sobre una píldora azul `#2F7FE0`, y las que faltan, en gris azulado. (En los
+  v2 eran 80 px blancos con contorno negro y la palabra activa en amarillo.)
 
 ### Movimiento y sonido
 - Golpe de zoom en cada cifra clave; temblor en los sustos; deriva lenta siempre (nunca quieto).
@@ -81,7 +90,7 @@ Mario.
 
 ## M2 · Historia dibujada a mano
 
-Aprobado por Mario el 2026-12-02. Vídeo de referencia: `salida/PILOTOS/x031-te-la-pago-esta-semana-v2/`.
+Aprobado por Mario el 2026-12-02 (v2) y en v3 el 2026-12-03. Vídeo de referencia: `salida/PILOTOS/x031-te-la-pago-esta-semana-v3/`.
 
 
 - **Referencia**: The Paint Explainer (vídeos de 5-9 M de visualizaciones, p. ej. «Scariest Urban Legends That Turned
@@ -100,7 +109,9 @@ Aprobado por Mario el 2026-12-02. Vídeo de referencia: `salida/PILOTOS/x031-te-
   escena con 2 personajes; el chiste visual en el primer segundo; la app como prueba en el centro; la escena vuelve al
   final para cerrar el círculo.
 
-## M3 · Noticia con datos (piloto: `salida/PILOTOS/x024-el-iva-una-vez-al-año-v2/`)
+## M3 · Noticia con datos
+
+Referencia: `salida/PILOTOS/x024-el-iva-una-vez-al-año-v3/` (piloto v2: `…-v2/`).
 
 - **Referencias** (analizadas el 2026-12-02): The Economist, «India's surprising baby bust» (YouTube Shorts
   `uEyDuIKEkNY`, 2,9 M): gráficos de línea que se dibujan solos sobre fondo de color, la fuente citada en cada
@@ -116,7 +127,9 @@ Aprobado por Mario el 2026-12-02. Vídeo de referencia: `salida/PILOTOS/x031-te-
 - Montador: `editor4.mjs` (tipos `titular`, `dato`, `meses`, `reparto`); guion
   `video/guiones/x024-el-iva-una-vez-al-año-v2.json`.
 
-## M4 · La pantalla del móvil (piloto: `salida/PILOTOS/x028-uno-de-febrero-v2/`)
+## M4 · La pantalla del móvil
+
+Referencia: `salida/PILOTOS/x028-uno-de-febrero-v3/` (piloto v2: `…-v2/`).
 
 - **Idea**: el vídeo se cuenta a través de un móvil dibujado (genérico, sin marca): pantalla de bloqueo con la fecha
   que cambia (sábado 30 de enero → lunes 1 de febrero → «hoy»), notificaciones que se apilan con vibración y sonido,
@@ -128,7 +141,9 @@ Aprobado por Mario el 2026-12-02. Vídeo de referencia: `salida/PILOTOS/x031-te-
   cada plazo, sin cifras en el correo).
 - Montador: `editor4.mjs` (tipo `movil`: `estados`, `notis`, `vibra`); guion `video/guiones/x028-uno-de-febrero-v2.json`.
 
-## M5 · Dinero visualizado (piloto: `salida/PILOTOS/x023-casi-4700-si-acabara-hoy-v2/`)
+## M5 · Dinero visualizado
+
+Referencia: `salida/PILOTOS/x023-casi-4700-si-acabara-hoy-v3/` (piloto v2: `…-v2/`).
 
 - **Referencias** (analizadas el 2026-12-02): «How much is 1 billion dollars in 1 dollar bills» (`EMjAfOQeiCA`, 463 k) y
   «How Much Space Would a Trillion One-Dollar Bills Take Up» (`WBxWdD9YKdY`, 302 k): el dinero hecho objeto (un
@@ -140,6 +155,25 @@ Aprobado por Mario el 2026-12-02. Vídeo de referencia: `salida/PILOTOS/x031-te-
 - **La app**: una vez, en tarjeta con marco, con facturas que vuelan dentro («lo calcula con las facturas apuntadas»).
 - Montador: `editor4.mjs` (tipo `mesa` con `pilas`: `cambios`, `mueve`, `cae`, `etiquetas`, `fantasma`); guion
   `video/guiones/x023-casi-4700-si-acabara-hoy-v2.json`.
+
+## S1 · Escena con truco y S2 · Reto (familia sintaxio, 2026-12-05)
+
+Nacen del estudio de sintaxio.es (ver «Cómo lo hace sintaxio.es» más abajo, puntos 1-8 de «Cómo lo aplicamos», que son su
+receta). Se montan con `editor4.mjs` y las piezas de M2 (`palito`, `bocadillo`, `trazo`, `nota`, `tacha`, `marco`) más
+las de `editor4-piezas4.js` ([`equipo/montados/piezas4.md`](equipo/montados/piezas4.md)). Fondo blanco con suelo gris;
+acentos en azul Nokfi, tachas en gris oscuro (nada de rojo).
+
+- **Estructura (22-25 s):** gancho (0-3) · error que comete casi todo el mundo (3-8) · **regla de una línea** (8-15) ·
+  ejemplo con la cuenta en pantalla (15-18) · Nokfi en un marco, 2-2,5 s (18-21) · llamada social (21-25). El cierre
+  vuelve a la escena del principio.
+- **S1 · Escena con truco**: personaje con nombre y oficio («MARTA · diseñadora»). Variantes: «Todos tenemos ese…»
+  (r019, b03, b16), «Este es X: antes y después» (r021, b04), «¿Por qué X nunca…?» (b06). Plan modelo:
+  [`equipo/aprobados/r017-plan.md`](equipo/aprobados/r017-plan.md).
+- **S2 · Reto «comenta antes de mirar»**: la pregunta, una pausa con cuenta atrás y la respuesta
+  ([`r018-plan.md`](equipo/aprobados/r018-plan.md), [`b10-plan.md`](equipo/aprobados/b10-plan.md)).
+  El plan [`r041-plan.md`](equipo/aprobados/r041-plan.md) usa el nombre «S2 · Tres formas por turnos», que es otra
+  mecánica: **pendiente de que Mario decida** si es una variante de S2 o un S3.
+- **Estado:** planes aprobados (lotes 09, 10 y 11); esperan la voz de Mario. Ninguno montado todavía.
 
 ---
 
@@ -183,6 +217,8 @@ Aprobado por Mario el 2026-12-02. Vídeo de referencia: `salida/PILOTOS/x031-te-
   grabar: comprobar las cifras y poner los supuestos en pantalla. Nada de personajes ni canciones de marca.
 - **J3**: cada 3 s una solución distinta (caja, clip, libreta, hoja de cálculo, Nokfi) sujeta un montón de papeles ante un
   ventilador y recibe nota sobre 10; la buena, al final. El original es 3D vistoso: en 2D puede perder mucho.
+- **Lote 7** (x033 P1, x034 J1, x035 D1, x036 D3, x037 P2): montado el 2026-12-03 con `editor4-piezas2.js`, pendiente del
+  visto bueno de Mario.
 - **Descartado o en reserva**: «elige A o B» (`UTI0PrB6u2U`, 2,1 M) solo sin porcentajes inventados; tier list, barra de
   vida y píxel fiscal, sin pruebas sólidas.
 
@@ -216,7 +252,6 @@ Propuesta de Mario («me parece muy bueno»); piloto montado el 2026-12-05, aún
   caiga en el 3,2. Se entregan dos versiones: `video.mp4` (con música) y `video-sin-musica.mp4` (solo efectos), por si se
   sube con un sonido de la biblioteca de TikTok. Si la cuenta es de empresa, solo vale la biblioteca comercial
   ([`../metodo/08-PUBLICACION.md`](../metodo/08-PUBLICACION.md)).
-- Falta: que Mario lo vea y lo oiga; buscar vídeos reales de referencia si hay que subir el nivel.
 
 ## A2 · El mapa que se recorre y A3 · Micro-demo en bucle (equipo de subagentes, 2026-12-05)
 
@@ -228,13 +263,28 @@ Propuestos por el investigador, aprobados por el revisor y montados por el monta
 - **A3** `salida/PILOTOS/a3-ia-lee-nokfi-comprueba/` (12,8 s, en bucle, tema claro; referencia
   `youtube.com/shorts/y0DMsRT2U1U`, 397 k): tres facturas «Leyendo…» → «La IA lee. Nokfi comprueba.» con las comprobaciones.
 
-### Pilotos de la ronda 2 (2026-12-05, pendientes de Mario)
+### Pilotos de la ronda 2 (2026-12-05, aprobados y en VIDEOS-TOP)
 - **V1** `salida/PILOTOS/v1-viaje-del-dato/` (45,4 s, con voz del lote 08, toma 3): el viaje de una pregunta del agente
   por la API (clave, reglas fijas sin IA, 1.210 € ÷ 1,21, `check_action`). Piezas de `editor4-piezas3.js`.
 - **V2** `salida/PILOTOS/v2-dos-torres/` (34,2 s, con voz del lote 08): «POV: tu agente de IA lleva tus cuentas»; torre
   sin revisar que se cae frente a la torre con Nokfi y permiso del dueño.
 - **A4** `salida/PILOTOS/a4-pausa-y-elige/` (20,8 s, sin voz): reto «pausa el vídeo y monta tu agente» (área, nivel,
   máximo por acción) con llamada a comentar.
+
+## A5-A10 · Sin voz de la ronda 4 (2026-12-06)
+
+Propuestos por el investigador (fichas r022-r031) y aprobados por el revisor. Montador: `a1.mjs` con las escenas de
+`a1-piezas2.js`. Montados el 2026-12-06 y **pendientes del visto bueno de Mario** (`salida/PILOTOS/`); notas de montaje
+en [`equipo/montados/`](equipo/montados/).
+
+| # | Modelo | Plan | Piloto | Qué hace |
+|---|---|---|---|---|
+| A5 | Mal / Bien | [`r022-plan.md`](equipo/aprobados/r022-plan.md) | `r022-factura-mal-bien` (28 s) | La misma factura hecha mal y bien, alternando |
+| A6 | Examen con barra de tiempo | [`r023-plan.md`](equipo/aprobados/r023-plan.md) | `r023-examen-del-autonomo` (28,8 s) | Tres preguntas tipo test con barra que se vacía |
+| A7 | Cuadrícula, en bucle | [`r026-plan.md`](equipo/aprobados/r026-plan.md) | `r026-saldo-no-es-gastable` (12 s) | «El saldo no es lo que puedes gastar» (`spendable_now`) |
+| A8 | Inspección | [`r028-plan.md`](equipo/aprobados/r028-plan.md) | `r028-antes-de-pagar` (25,6 s) | Cuatro cosas que mirar antes de pagar a un proveedor |
+| A9 | Coge tu calculadora | [`r029-plan.md`](equipo/aprobados/r029-plan.md) | `r029-coge-tu-calculadora` (24 s) | La cuenta que el espectador hace a la vez (× 1,06) |
+| A10 | Serie cerrada «API en 30 s» | [`r031-plan.md`](equipo/aprobados/r031-plan.md) | sin montar | Tres capítulos 1/3-3/3; falta grabar `webhooks` e `idem` |
 
 ### Variar el estilo de los vídeos sin voz (Mario, 2026-12-07)
 
@@ -258,7 +308,7 @@ choque: temblor, zoom brusco, flash, alarma, contador de horas perdidas, ruido.
 
 Mario pidió estudiar la cuenta de TikTok `@sintaxio.es` (analizador sintáctico gratuito para estudiantes; 3,8 k
 seguidores, 75 vídeos, éxito de 316,6 k). Se vieron sus 10 vídeos más recientes por el widget público, sin iniciar
-sesión. Análisis completo en `salida/_equipo/1-investigacion/sintaxio-analisis.md`.
+sesión. Análisis completo en [`equipo/investigacion/sintaxio-analisis.md`](equipo/investigacion/sintaxio-analisis.md).
 
 1. **El problema es una escena que el espectador ha vivido** (las 8 de la mañana, el examen), nunca la web.
 2. **Se resuelve con una regla de una línea que vale ya**, aunque no se use el producto. Los vídeos con truco funcionan
@@ -271,14 +321,14 @@ No copiar: tacos, estereotipos, voz de adolescente, vídeos que son solo product
 
 **Cómo lo aplicamos (revisor, 2026-12-05):**
 
-Revisión del 2026-12-05 (aprobadas r017, r018, r019, r021 con voz y r013 sin voz; planes en `_equipo/2-aprobados/`).
+Revisión del 2026-12-05 (aprobadas r017, r018, r019, r021 con voz y r013 sin voz; planes en [`equipo/aprobados/`](equipo/aprobados/)).
 
 1. **Primero el error, luego la regla.** Cada guion nombra el fallo que comete casi todo el mundo (210 € de IVA en
    1.000 € con IVA incluido, borrar una factura) y lo corrige con **una frase que se pueda decir en voz alta y usar hoy**
    sin Nokfi. Si la regla no cabe en una línea, el tema no vale para este formato.
 2. **Personaje con nombre y escena, nunca la app como tema.** Monigote dibujado con nombre neutro (Marta, Dani, Rubén,
    Inés) y un rasgo; el chiste es la situación, no la persona: sin burla, tacos ni estereotipos.
-3. **Nokfi entra entre el 75 % y el 87 %**, como «compruébalo en Nokfi» o «en Nokfi es un botón», con **una** grabación
+3. **Nokfi entra entre el 70 % y el 85 %** (ideal, 75-85 %), como «compruébalo en Nokfi» o «en Nokfi es un botón», con **una** grabación
    de 2-2,5 s dentro de un marco o un móvil dibujado. Si la función no existe tal cual (p. ej. porcentaje deducible de
    un gasto), solo se nombra de palabra y no se dibuja.
 4. **Cifras: una fuente oficial por cifra y una cuenta que cuadre en pantalla** (826,45 + 173,55 = 1.000). En el plan,
