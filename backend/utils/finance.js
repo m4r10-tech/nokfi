@@ -33,13 +33,28 @@ function quarterRange(year, q) {
 
 const inRange = (e, from, to) => e.invoice_date >= from && e.invoice_date <= to;
 
+/** '2026-Q2': trimestre de una fecha. */
+const periodKey = (dateIso) => { const { year, quarter } = quarterOf(dateIso); return `${year}-Q${quarter}`; };
+// El IVA de un gasto metido tarde se desgrava en el trimestre que eligió el dueño (art. 99 LIVA);
+// si no eligió ninguno, en el de la fecha de la factura (como siempre).
+const vatPeriodOf = (e) => (e.type === 'expense' && e.vat_period) || periodKey(e.invoice_date);
+
+/**
+ * Gasto de un trimestre cuyo plazo del 303 ya acabó: propone desgravarlo en el trimestre de hoy.
+ * Devuelve '2026-Q2' o null si aún se puede meter en el suyo.
+ */
+function lateVatPeriod(invoiceDate, todayIso = today()) {
+  const { year, quarter } = quarterOf(invoiceDate);
+  return todayIso > quarterlyDueDate(year, quarter) ? periodKey(todayIso) : null;
+}
+
 /* ── V2: 303 + 130 ── */
 // IVA del trimestre solo (repercutido − soportado), sin compensaciones.
 function vatOwnQuarter(entries, year, q) {
-  const { from, to } = quarterRange(year, q);
+  const key = `${year}-Q${q}`;
   let output = 0, input = 0;
   for (const e of entries) {
-    if (!inRange(e, from, to)) continue;
+    if (vatPeriodOf(e) !== key) continue;
     if (e.type === 'income') output += e.vat_amount;
     else input += e.vat_amount;
   }
@@ -365,4 +380,4 @@ function formatEur(n, lang = 'es') {
   return s.replace(/[\u00a0\u202f]/g, ' ');
 }
 
-module.exports = { formatEur, isSubscriptionCategory, quarterOf, quarterRange, vatForQuarter, irpf130ForQuarter, taxSummary, receivables, leaks, forecast, addDays, r2 };
+module.exports = { formatEur, isSubscriptionCategory, quarterOf, quarterRange, periodKey, lateVatPeriod, vatForQuarter, irpf130ForQuarter, taxSummary, receivables, leaks, forecast, addDays, r2 };

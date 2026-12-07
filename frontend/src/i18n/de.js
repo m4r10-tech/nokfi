@@ -546,7 +546,7 @@ export default {
       flat: 'Ich habe den Pauschalbeitrag (erstes Jahr)',
       quota: 'Ungefährer Monatsbeitrag',
       bracket: 'Stufe {n} von {total} nach deinem Nettoeinkommen',
-      flatHint: 'Pauschalbeitrag: {v} pro Monat in den ersten 12 Monaten.',
+      flatHint: 'Pauschalbeitrag: etwa {v} pro Monat in den ersten 12 Monaten ({base} Beitrag + {mei} MEI-Zuschlag, der zusätzlich anfällt).',
       netYield: 'Nettoeinkommen pro Monat (−7 % Pauschalausgaben)',
       perYear: 'Pro Jahr',
       note: 'Tabelle der Mindestbeiträge {y}. Sie wird mit der Einkommensteuererklärung ausgeglichen: Verdienst du am Ende mehr, zahlst du die Differenz. Selbstständige Gesellschafter haben eine höhere Mindestbemessung.'
@@ -1230,7 +1230,7 @@ export default {
     markCollected: 'Erhalten', markPaid: 'Bezahlt', collected: 'Erhalten', paid: 'Bezahlt', pendingCollection: 'Offen', pendingPayment: 'Zu zahlen',
     totalMismatch: 'Netto + USt. − Einbehalt entspricht nicht dem Gesamtbetrag. Bitte prüfen.',
     duplicateEntry: 'Im Journal gibt es bereits eine Rechnung mit dieser Nummer vom selben Kunden oder Lieferanten.',
-    noResults: 'Keine Buchung entspricht deiner Suche.', quarterShort: 'Q{n}', paidAtIncome: 'Zahlungseingang am', paidAtExpense: 'Bezahlt am', collectTitle: 'Als bezahlt markieren · {name}', collectText: 'Gib den Tag an, an dem du bezahlt wurdest: Daraus wird die durchschnittliche Zahlungsdauer berechnet.',
+    noResults: 'Keine Buchung entspricht deiner Suche.', quarterShort: 'Q{n}', lateVatText: 'Die USt.-Frist für {q} ist abgelaufen: Die Vorsteuer dieser Ausgabe kann in einem späteren Quartal abgezogen werden (Art. 99 des spanischen USt.-Gesetzes).', lateVatApply: 'Vorsteuer im aktuellen Quartal abziehen ({q})', lateVatImport: 'Einige Ausgaben gehören zu bereits erklärten Quartalen: ihre Vorsteuer im aktuellen Quartal abziehen ({q})', vatIn: 'USt. in {q}', vatPeriodError: 'Das Quartal für den Vorsteuerabzug ist ungültig: nur bei Ausgaben, vom Quartal der Rechnung bis zum aktuellen.', paidAtIncome: 'Zahlungseingang am', paidAtExpense: 'Bezahlt am', collectTitle: 'Als bezahlt markieren · {name}', collectText: 'Gib den Tag an, an dem du bezahlt wurdest: Daraus wird die durchschnittliche Zahlungsdauer berechnet.',
     emptyPeriodTitle: 'Keine Buchungen in diesem Zeitraum', emptyPeriodDesc: 'Dein Buch hat Buchungen in anderen Quartalen oder Jahren: Wähle oben einen anderen Zeitraum oder füge eine neue hinzu.', exportEmpty: 'Keine Buchungen in diesem Zeitraum: Es gibt nichts zu exportieren.', exportNoneFiltered: 'Keine Buchung entspricht dem Filter: Es gibt nichts zu exportieren.', filteredTotals: 'Summen und Export umfassen nur die gefilterten Buchungen: {n} von {total}.', companyNoIrpf: 'Gesellschaften stellen normalerweise ohne IRPF-Einbehalt in Rechnung, daher wird er hier nicht abgefragt.',
     confirmDelete: 'Diese Buchung aus dem Journal löschen?', deleted: 'Buchung gelöscht', delete: 'Löschen',
     incomeBase: 'Einnahmen (netto)', expenseBase: 'Ausgaben (netto)', vatBalance: 'USt.-Zahllast', vatBalanceNeg: 'USt. zur Verrechnung', result: 'Ergebnis',

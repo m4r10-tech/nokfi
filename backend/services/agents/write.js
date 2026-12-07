@@ -12,13 +12,13 @@ const A = require('../../db/agents');
 const C = require('./context');
 const Ctl = require('./control');
 const { getDB, upsertCompanyProfile } = require('../../db/database');
-const { receivables, addDays, r2, leaks } = require('../../utils/finance');
+const { receivables, addDays, r2, leaks, lateVatPeriod } = require('../../utils/finance');
 const { upcoming } = require('../../utils/fiscalCalendar');
 const { listActions, setActionDone } = require('../../db/actions');
 const { sanitizeFreeText } = require('../../utils/sanitize');
 
 const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
-const ENTRY_FIELDS = ['type', 'party_name', 'party_nif', 'invoice_number', 'invoice_date', 'due_date', 'concept', 'category', 'base', 'vat_rate', 'vat_amount', 'irpf_rate', 'irpf_amount', 'total', 'paid', 'paid_at'];
+const ENTRY_FIELDS = ['type', 'party_name', 'party_nif', 'invoice_number', 'invoice_date', 'due_date', 'concept', 'category', 'base', 'vat_rate', 'vat_amount', 'irpf_rate', 'irpf_amount', 'total', 'paid', 'paid_at', 'vat_period'];
 const NUMS = ['base', 'vat_rate', 'vat_amount', 'irpf_rate', 'irpf_amount', 'total'];
 const realDate = (s) => { const d = new Date(`${s}T00:00:00Z`); return /^\d{4}-\d{2}-\d{2}$/.test(String(s)) && !isNaN(d) && d.toISOString().slice(0, 10) === s; };
 const agentName = (apiKey) => A.getProfile(apiKey.id)?.name || apiKey.name || '';
@@ -62,7 +62,11 @@ async function addEntries(ctx) {
       })();
       require('../webhooks').emit(license.id, 'agent.entry_added', { agent: agentName(apiKey), ledger_entry_ids: ids, type, total: r2(fresh.reduce((s, e) => s + e.total, 0)) });
     }
-    return { status: 200, body: { added: fresh.length, ledger_entry_ids: ids, duplicates, needs_review: fresh.filter(e => e.needs_review).length, saved: !!livemode } };
+    // Gastos de un trimestre ya cerrado sin trimestre elegido: se avisa (se pueden desgravar en el actual).
+    // Los duplicados no se guardan: no se avisa de ellos.
+    const skipped = new Set(duplicates.map(d => d.index));
+    const late_vat = list.map((e, index) => ({ index, suggested_vat_period: e.type === 'expense' && !e.vat_period && !skipped.has(index) ? lateVatPeriod(e.invoice_date) : null })).filter(x => x.suggested_vat_period);
+    return { status: 200, body: { added: fresh.length, ledger_entry_ids: ids, duplicates, needs_review: fresh.filter(e => e.needs_review).length, late_vat, saved: !!livemode } };
   });
 }
 

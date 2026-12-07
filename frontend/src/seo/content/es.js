@@ -111,10 +111,10 @@ export default {
             'Por eso conviene revisar tu tramo cuando cambien tus ingresos. Puedes cambiarlo hasta seis veces al año desde Import@ss.'
           ] },
         { h: 'Tarifa plana de 80 €',
-          ps: ['Si te das de alta por primera vez (o no has sido autónomo en los dos años anteriores, tres si ya la disfrutaste), pagas 80 € al mes durante los primeros 12 meses, sin importar tu tramo. Se puede alargar otros 12 meses si tus rendimientos netos del primer año quedan por debajo del salario mínimo.'] }
+          ps: ['Si te das de alta por primera vez (o no has sido autónomo en los dos años anteriores, tres si ya la disfrutaste), pagas 80 € al mes durante los primeros 12 meses, sin importar tu tramo. A eso se suma el MEI (0,90 % en 2026), así que en el recibo son unos 88,64 €. Se puede alargar otros 12 meses si tus rendimientos netos del primer año quedan por debajo del salario mínimo.'] }
       ],
       faq: [
-        { q: '¿Cuánto paga un autónomo en 2026?', a: 'Depende de sus rendimientos netos. La cuota mínima va de 205,88 € al mes (tramo 1, hasta 670 € de rendimiento) a 607,35 € (tramo 15, más de 6.000 €). Con la tarifa plana se pagan 80 € al mes el primer año.' },
+        { q: '¿Cuánto paga un autónomo en 2026?', a: 'Depende de sus rendimientos netos. La cuota mínima va de 205,88 € al mes (tramo 1, hasta 670 € de rendimiento) a 607,35 € (tramo 15, más de 6.000 €). Con la tarifa plana se pagan 80 € al mes el primer año, más el MEI: unos 88,64 €.' },
         { q: '¿Qué gastos se restan para calcular el rendimiento neto?', a: 'Los gastos deducibles de tu actividad según las normas del IRPF: material, alquiler del local, suministros, seguros, asesoría, programas… Después se resta un 7 % más de gastos genéricos (3 % si eres autónomo societario).' },
         { q: '¿Puedo cambiar de tramo durante el año?', a: 'Sí, hasta seis veces al año desde el portal Import@ss de la Seguridad Social. El cambio se aplica a partir del primer día del bimestre siguiente.' },
         { q: '¿El resultado de la calculadora es exacto?', a: 'Es la cuota mínima de tu tramo con la tabla oficial de 2026. La cifra definitiva se fija en la regularización, cuando Hacienda comunica tus rendimientos reales del año.' }

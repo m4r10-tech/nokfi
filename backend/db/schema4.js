@@ -283,6 +283,8 @@ function runSession4Schema(db) {
   // Sesión 8: cada tarea del plan enlaza a la herramienta de Nokfi que la resuelve.
   ensureColumn(db, 'action_items', 'link', "TEXT NOT NULL DEFAULT ''");
   allowEinvoiceSource(db);
+  // Gasto metido tarde: trimestre en que se desgrava su IVA ('2026-Q2'); NULL = el de la fecha de la factura (art. 99 LIVA).
+  ensureColumn(db, 'ledger_entries', 'vat_period', 'TEXT DEFAULT NULL');
 }
 
 /**

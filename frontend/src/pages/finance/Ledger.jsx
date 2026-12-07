@@ -6,7 +6,7 @@ import { apiErrorMessage, isConnectivityError } from '../../middleware/errors';
 import { useLang } from '../../context/LangContext';
 import { useToast } from '../../context/ToastContext';
 import InvoiceImport from '../../components/finance/InvoiceImport';
-import EntryForm, { emptyEntry, categoryLabel, PaidDateModal } from '../../components/finance/EntryForm';
+import EntryForm, { emptyEntry, categoryLabel, PaidDateModal, vatPeriodTag } from '../../components/finance/EntryForm';
 import ExportMenu from '../../components/ExportMenu';
 import EmptyState from '../../components/EmptyState';
 import ErrorState from '../../components/ErrorState';
@@ -81,6 +81,7 @@ export default function Ledger() {
     const res = data.id ? await ledgerApi.update(data.id, data) : await ledgerApi.create([data], false);
     setSaving(false);
     if (res.status === 409) { setFormError(t('finance.duplicateEntry')); return; }
+    if (res.data?.field === 'vat_period') { setFormError(t('finance.vatPeriodError')); return; }
     if (!res.ok) { setFormError(apiErrorMessage(t, res)); return; }
     setEditing(null);
     toast.success(t('config.saved'));
@@ -211,6 +212,7 @@ export default function Ledger() {
                   <p className="text-sm font-medium truncate flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
                     {e.party_name || e.party_nif || '—'}
                     {e.needs_review && <AlertTriangle size={13} style={{ color: 'var(--warning)' }} aria-label={t('finance.totalMismatch')} />}
+                    {vatPeriodTag(t, e) && <Badge tone="accent">{vatPeriodTag(t, e)}</Badge>}
                   </p>
                   <p className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>
                     {isoDate(e.invoice_date, lang)}{e.invoice_number ? ` · ${e.invoice_number}` : ''}{e.category ? ` · ${categoryLabel(t, e.category)}` : ''}

@@ -5,9 +5,9 @@ import { useLang } from '../context/LangContext';
 import { shareApi } from '../middleware/api';
 import { useSeo } from '../seo/useSeo';
 import { PublicHeader, PublicFooter } from '../components/PublicChrome';
-import { Section, Kpi } from '../components/ui';
+import { Section, Kpi, Badge } from '../components/ui';
 import ExportMenu from '../components/ExportMenu';
-import { categoryLabel } from '../components/finance/EntryForm';
+import { categoryLabel, vatPeriodTag } from '../components/finance/EntryForm';
 import { eur, isoDate } from '../utils/money';
 
 /**
@@ -148,6 +148,7 @@ export default function Compartido() {
                           <td className="p-2 min-w-[160px]">
                             <span className="block truncate max-w-[260px]">{e.party_name || e.party_nif || '—'}</span>
                             <span className="text-xs" style={{ color: e.type === 'income' ? 'var(--positive)' : 'var(--text-muted)' }}>{e.type_label}</span>
+                            {vatPeriodTag(t, e) && <span className="ml-2"><Badge tone="accent">{vatPeriodTag(t, e)}</Badge></span>}
                           </td>
                           <td className="p-2 text-right">{eur(e.base, lang)}</td>
                           <td className="p-2 text-right">{eur(e.vat_amount, lang)}</td>

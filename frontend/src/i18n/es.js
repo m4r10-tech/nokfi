@@ -546,7 +546,7 @@ export default {
       flat: 'Estoy en la tarifa plana (primer año)',
       quota: 'Cuota mensual aproximada',
       bracket: 'Tramo {n} de {total} según tu rendimiento neto',
-      flatHint: 'Tarifa plana: {v} al mes durante los primeros 12 meses.',
+      flatHint: 'Tarifa plana: unos {v} al mes durante los primeros 12 meses ({base} de cuota + {mei} del MEI, que se paga aparte).',
       netYield: 'Rendimiento neto al mes (−7 % de gastos genéricos)',
       perYear: 'Al año',
       note: 'Tabla de cuotas mínimas de {y}. Se regulariza con la declaración de la renta: si al final ganas más, pagarás la diferencia. Los autónomos societarios tienen una base mínima más alta.'
@@ -1233,7 +1233,7 @@ export default {
     markCollected: 'Cobrada', markPaid: 'Pagada', collected: 'Cobrada', paid: 'Pagada', pendingCollection: 'Por cobrar', pendingPayment: 'Por pagar',
     totalMismatch: 'Base + IVA − retención no coincide con el total. Revísalo.',
     duplicateEntry: 'Ya hay en el libro una factura con ese número del mismo cliente o proveedor.',
-    noResults: 'Ningún apunte coincide con tu búsqueda.', quarterShort: '{n}T', paidAtIncome: 'Fecha de cobro', paidAtExpense: 'Fecha de pago', collectTitle: 'Marcar como cobrada · {name}', collectText: 'Indica el día en que te pagaron: con él se calculan los días medios de cobro.',
+    noResults: 'Ningún apunte coincide con tu búsqueda.', quarterShort: '{n}T', lateVatText: 'El plazo del IVA de {q} ya acabó: el IVA de este gasto se puede desgravar en un trimestre posterior (art. 99 LIVA).', lateVatApply: 'Desgravar el IVA en el trimestre actual ({q})', lateVatImport: 'Hay gastos de trimestres ya presentados: desgravar su IVA en el trimestre actual ({q})', vatIn: 'IVA en {q}', vatPeriodError: 'El trimestre para desgravar el IVA no es válido: solo en gastos, y desde el trimestre de la factura hasta el actual.', paidAtIncome: 'Fecha de cobro', paidAtExpense: 'Fecha de pago', collectTitle: 'Marcar como cobrada · {name}', collectText: 'Indica el día en que te pagaron: con él se calculan los días medios de cobro.',
     emptyPeriodTitle: 'No hay apuntes en este periodo', emptyPeriodDesc: 'Tu libro tiene apuntes en otros trimestres o años: elige otro periodo arriba o añade uno nuevo.', exportEmpty: 'No hay apuntes en este periodo: no hay nada que exportar.', exportNoneFiltered: 'Ningún apunte coincide con el filtro: no hay nada que exportar.', filteredTotals: 'Los totales y la exportación incluyen solo lo filtrado: {n} de {total} apuntes.', companyNoIrpf: 'Las sociedades normalmente facturan sin retención de IRPF, así que aquí no se pide.',
     confirmDelete: '¿Borrar este apunte del libro?', deleted: 'Apunte borrado', delete: 'Borrar',
     incomeBase: 'Ingresos (base)', expenseBase: 'Gastos (base)', vatBalance: 'IVA a pagar', vatBalanceNeg: 'IVA a compensar', result: 'Resultado',

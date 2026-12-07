@@ -34,7 +34,7 @@
   facturación), en castellano (raíz) e inglés (`/en/…`), prerenderizadas en el
   build y con `sitemap.xml` y `llms.txt`. Ver §24.
 - **Idiomas de la app**: es, en, fr, it, de, pl.
-- **Tests**: `cd backend && node test/e2e.test.js` → **951**. Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **981**. Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo).
 
@@ -190,7 +190,7 @@ nokfi/
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19)
-│   └── test/           # e2e.test.js + session*.tests.js (951)
+│   └── test/           # e2e.test.js + session*.tests.js (981)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -664,3 +664,21 @@ emails de OTP salen por Resend con el dominio ya verificado — sin config nueva
   avisa a Bing por IndexNow tras cada despliegue (clave pública en
   `public/<clave>.txt`).
 
+## 25. Sesión 20 — arreglos fiscales (2026-12)
+
+- **N2 a empresa de la UE**: una factura «No sujeta por reglas de localización» a un
+  cliente con NIF de otro país de la UE (no ES ni XI) lleva en el PDF «Inversión del
+  sujeto pasivo» en su idioma (art. 6.1.m del Reglamento de facturación). El XML
+  (UBL/CII) se queda con la categoría `O`.
+- **Gastos metidos tarde (art. 99 LIVA)**: columna `ledger_entries.vat_period`
+  (`'2026-Q2'`; `NULL` = el trimestre de la fecha). Si el plazo del 303 del trimestre
+  de un gasto ya acabó, el formulario del libro avisa y propone (casilla marcada en los
+  gastos nuevos) desgravar el IVA en el trimestre actual; al importar facturas, una
+  casilla para todos los gastos de trimestres cerrados. El 303 cuenta ese IVA en el
+  trimestre elegido; el 130 no cambia. La lista del libro y la página compartida
+  marcan «IVA en 2T». La API devuelve `late_vat` en `POST /api/ledger` y en
+  `add_ledger_entries` (ver `docs/api.md` §8). El plazo del 303 está en
+  `quarterlyDueDate` de las dos copias de `fiscalCalendar.js` (comprobadas con
+  `npm run check:seo`, junto con `lateVatPeriod`).
+- **Tarifa plana**: la calculadora de cuota de autónomos muestra 88,64 €/mes (80 € +
+  MEI 0,90 % en 2026); `AUTONOMO_FLAT_BASE` y `AUTONOMO_FLAT_MEI` en `utils/spainRates.js`.

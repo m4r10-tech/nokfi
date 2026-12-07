@@ -105,10 +105,10 @@ export default {
             'So it pays to update your bracket when your income changes. You can change it up to six times a year through the Import@ss portal.'
           ] },
         { h: 'The €80 flat rate',
-          ps: ['If you register as self-employed for the first time (or have not been self-employed in the previous two years, three if you already had it), you pay €80 a month for the first 12 months, whatever your bracket. It can be extended for another 12 months if your net income in the first year is below the minimum wage.'] }
+          ps: ['If you register as self-employed for the first time (or have not been self-employed in the previous two years, three if you already had it), you pay €80 a month for the first 12 months, whatever your bracket. The MEI surcharge (0.90 % in 2026) is added on top, so the actual bill is about €88.64. It can be extended for another 12 months if your net income in the first year is below the minimum wage.'] }
       ],
       faq: [
-        { q: 'How much does an autónomo pay in Spain in 2026?', a: 'It depends on net income. The minimum quota ranges from €205.88 a month (bracket 1, up to €670 of net income) to €607.35 (bracket 15, over €6,000). With the flat rate, you pay €80 a month in your first year.' },
+        { q: 'How much does an autónomo pay in Spain in 2026?', a: 'It depends on net income. The minimum quota ranges from €205.88 a month (bracket 1, up to €670 of net income) to €607.35 (bracket 15, over €6,000). With the flat rate, you pay €80 a month in your first year, plus the MEI surcharge: about €88.64.' },
         { q: 'Which expenses reduce my net income?', a: 'Your deductible business expenses under Spanish income tax rules: materials, office rent, utilities, insurance, accountant, software… Then a further 7 % is deducted for general expenses.' },
         { q: 'Can I change bracket during the year?', a: 'Yes, up to six times a year through Social Security’s Import@ss portal. The change applies from the first day of the next two-month period.' },
         { q: 'Is the result exact?', a: 'It is the minimum quota for your bracket under the official 2026 table. The final amount is set in the year-end adjustment, based on your actual income.' }
