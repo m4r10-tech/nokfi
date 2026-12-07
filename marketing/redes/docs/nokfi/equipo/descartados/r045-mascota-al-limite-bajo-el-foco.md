@@ -1,3 +1,5 @@
+**DESCARTADO (revisor, 2026-12-08):** referencia violenta (solo luz y ritmo): el foco cenital, el acercamiento lento y el encendido de luces pasan a g2 (efectos T5, T6, T18); no da un vídeo aparte.
+
 # r045 · La mascota al límite bajo un foco: tensión con luz, acercamiento lento y negro · encargo A
 
 ## Referencia

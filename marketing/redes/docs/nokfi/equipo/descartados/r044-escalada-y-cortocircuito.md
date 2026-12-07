@@ -1,3 +1,5 @@
+**DESCARTADO (revisor, 2026-12-08):** mecánica del cortocircuito (línea que se enreda hasta tapar todo) absorbida en g1-g3 como efecto T10; como vídeo aparte repetiría el mismo «dueño al límite».
+
 # r044 · Escalada y cortocircuito: el personaje que se adelanta, grita y se rompe en garabatos · encargo A
 
 ## Referencia

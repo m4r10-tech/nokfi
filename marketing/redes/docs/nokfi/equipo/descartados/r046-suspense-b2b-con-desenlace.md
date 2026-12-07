@@ -1,3 +1,5 @@
+**DESCARTADO (revisor, 2026-12-08):** las cartelas a negro y los planos que se acortan pasan al catálogo de tensión (T12, T13) y a g1; como vídeo aparte, el «thriller de empresa» repite la estructura de los g sin personaje y con fondo negro casi todo el tiempo.
+
 # r046 · Suspense de empresa: pistas, cartelas a negro y un desenlace con la solución · encargo A
 
 ## Referencia

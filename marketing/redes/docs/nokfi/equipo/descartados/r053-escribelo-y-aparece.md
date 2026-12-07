@@ -1,3 +1,5 @@
+**DESCARTADO (revisor, 2026-12-08):** roza r033/r034/r038/r039 (lo que hace la IA) y la referencia es un anuncio pagado de 18 M basado en imagen generada (estudio que se materializa): no se puede replicar sin generar imágenes.
+
 # r053 · «Escríbelo y aparece»: una frase escrita que se convierte en el resultado (anuncio de IA de un SaaS) · encargo B
 
 ## Referencia

@@ -1,3 +1,5 @@
+**DESCARTADO (revisor, 2026-12-08):** persona real grabándose (solo mecánica): su escalada (calma falsa → grito con zoom → corte seco) ya está dentro de los planes g1 y g3 del «dueño al límite»; no da un vídeo aparte.
+
 # r042 · La queja que escala a gritos (rant a cámara), con voz · encargo A
 
 ## Referencia

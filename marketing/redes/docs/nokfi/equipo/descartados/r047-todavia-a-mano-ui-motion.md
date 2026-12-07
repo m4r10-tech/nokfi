@@ -1,3 +1,5 @@
+**DESCARTADO (revisor, 2026-12-08):** mismo tema y regla que g1 y r051 (n8n: una factura por pedido pagado), y su estilo (motion de interfaz oscuro con tarjetas 3D) es el más cercano al futurista/hacker; r051 cuenta lo mismo en un estilo más distinto.
+
 # r047 · «¿Todavía metes los datos a mano?»: queja tipográfica → la IA extrae → aprobado → «ahorra tiempo» (motion de interfaz, sin voz) · encargo B
 
 ## Referencia

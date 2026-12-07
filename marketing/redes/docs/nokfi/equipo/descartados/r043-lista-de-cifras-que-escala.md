@@ -1,3 +1,5 @@
+**DESCARTADO (revisor, 2026-12-08):** estructura de lista de cifras que se restan absorbida en g2 (contador de horas, rotulado «ejemplo»); la referencia no es viral (23 k) y su estilo (subtítulo en franja negra, plano fijo) no aporta nada nuevo.
+
 # r043 · La lista de cifras que escala hasta la pregunta («¿cuánto tengo que cobrar yo?»), con voz · encargo A
 
 ## Referencia

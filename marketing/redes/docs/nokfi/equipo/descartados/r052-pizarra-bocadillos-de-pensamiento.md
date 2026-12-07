@@ -1,3 +1,5 @@
+**DESCARTADO (revisor, 2026-12-08):** la pizarra con trazo que se dibuja se confunde con M2 (historia dibujada a mano) y su aplicación es el mismo tema que g2 y r050 (cierre de mes / resumen mensual); los bocadillos que aplastan y la diagonal pasan a g2 (T15, T19).
+
 # r052 · Pizarra blanca con bocadillos de pensamiento y pantalla partida en diagonal · encargo B
 
 ## Referencia

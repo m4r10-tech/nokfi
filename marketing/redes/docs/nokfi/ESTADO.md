@@ -42,6 +42,7 @@ Mario locuta fuera con ElevenLabs y deja el audio en la carpeta del lote. Los te
 | Lote | Vídeos | Plan del revisor |
 |---|---|---|
 | lote-09 | s1-iva-incluido, s2-fecha-de-pago, s1-luz-de-casa, s1-rectificativa | r017, r018, r019, r021 |
+| lote-12 (G, el dueño al límite, ronda 6) | g1-ciento-veinte-facturas, g2-dia-uno-otra-vez-el-excel, g3-dos-veces-la-misma-factura | g1-plan, g2-plan, g3-plan (voz con etiquetas de emoción de ElevenLabs v3; dos tomas) |
 | lote-11 (IA de Nokfi, ronda 5) | s2-tres-formas-de-meter-una-factura, s1-consejos-para-todos, m4-tres-preguntas-antes-de-subir, m1-no-dejes-que-la-ia-sume, m5-una-carpeta-una-frase | r041, r038, r040, r034, r037 |
 | lote-10 | s2-sin-nif-400, s1-particular-sin-retencion, s1-pago-en-efectivo, s1-iva-fuera-de-plazo, s1-iva-negativo, s1-cuanto-guardar-facturas | b10, b06, b03, b04, b12, b16 |
 
@@ -123,6 +124,13 @@ Grabaciones ya hechas: `salida/video/_biblio-hd/` (`a1/`, `agentes/`, `ia/`, `lo
 - Antes de publicar x024/x030: comprobar si el RDL 43/2026 se ha convalidado.
 
 ## 6. Siguiente paso
+
+- **Ronda 6 revisada (2026-12-08):**
+  - G1, G2 y G3 aprobados, con voz (lote 12).
+  - Sin voz y con estilos nuevos, cada uno hermano de un G: A11 tipográfico (r051), A12 móvil 3D (r050), A13 ilustración plana (r048) y A14 mapa de luz (r054).
+  - Al publicar, dejar una semana entre cada G y su hermano.
+  - Lo que el montador necesita nuevo (poses `grita`, `cortocircuito`, `respira`; efectos `flash`, `apagon`…) está en los planes `equipo/aprobados/g*-plan.md`.
+  - G3 y A13 necesitan cargos duplicados en la réplica local, o se dibujan con el rótulo «Ejemplo».
 
 - **Montador cortado por el límite semanal (2026-12-06):** dejó a medias `video/herramientas/editor4-piezas5.js` (nuevo) y
   un paso `adjuntar` en `grabar-clips-hd.js`, SIN COMMIT y sin revisar. Al retomar: revisarlo o pedirle que siga.

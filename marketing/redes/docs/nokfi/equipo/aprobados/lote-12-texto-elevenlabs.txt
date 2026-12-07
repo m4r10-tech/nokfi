@@ -1,0 +1,30 @@
+[calm] Bueno… otro pedido.
+[shouting] ¡CIENTO VEINTE PEDIDOS! ¡Y CIENTO VEINTE FACTURAS! ¡A MANO!
+[frustrated] Copio el nombre. El importe. El IVA. Saco el PDF. Lo mando por correo. ¡Y el siguiente! ¡Y el siguiente!
+[shouting] ¡¿CUÁNDO TRABAJO YO?!
+[sighs] Vale. Respira.
+[calm] La regla: si cada factura sale de un pedido, que la haga el pedido.
+Mira si tu tienda o tu programa la puede emitir sola cuando cobras.
+Con n8n y el nodo de Nokfi: pedido pagado, factura emitida, PDF enviado. Sin tocar nada.
+Y si el mismo pedido llega dos veces, no sale una factura repetida.
+¿Cuántas facturas haces tú a mano al mes? Comenta.
+
+[whispers] Día uno… otra vez.
+[shouting] ¡DOS HORAS CON EL EXCEL PARA SABER SI HE GANADO DINERO!
+[frustrated] ¿Cuánto he ganado? ¿Cuánto va para Hacienda? ¿Quién me debe? ¿Qué pago fijo? ¿Cuándo es el próximo plazo?
+[shouting] ¡CADA MES LO MISMO!
+[sighs] Vale.
+[calm] La regla: cierra el mes el día uno con cinco cifras. Siempre las mismas.
+El resultado del mes, los impuestos del trimestre, lo que te deben, tus gastos fijos y el próximo plazo.
+Nokfi te las manda solas el día uno por correo. Sin IA: salen de tus facturas.
+¿Tú cuánto tardas en cerrar el mes? Comenta.
+
+[calm] Repasando facturas de proveedores…
+[shouting] ¡¿CUARENTA Y NUEVE NOVENTA… DOS VECES?!
+[frustrated] ¡Y el programa de la tienda ha subido un doce por ciento sin avisar! ¡Y yo una hora mirando línea a línea!
+[shouting] ¡NO TENGO TIEMPO PARA ESTO!
+[sighs] Vale.
+[calm] La regla: una vez al mes, compara cada proveedor con los meses anteriores.
+Mismo importe dos veces en una semana, o una subida sin avisar: pregunta antes de pagar.
+Nokfi lo mira solo con las facturas que ya tienes dentro, y te marca los posibles duplicados y las subidas.
+Envíaselo a quien paga facturas sin mirarlas.

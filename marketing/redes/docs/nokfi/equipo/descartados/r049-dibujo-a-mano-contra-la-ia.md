@@ -1,3 +1,5 @@
+**DESCARTADO (revisor, 2026-12-08):** roza r033/r034 («no dejes que la IA haga X») y A1/A3; la referencia es mitad imagen generada y el monigote a mano se confunde con M2.
+
 # r049 · Dibujo a mano contra la IA: el monigote le pide a la IA y la IA se pasa de rosca · encargo B
 
 ## Referencia
