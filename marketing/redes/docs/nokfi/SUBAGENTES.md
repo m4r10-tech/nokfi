@@ -82,6 +82,16 @@ Música ───────┘                                              �
   `3-montados/<id>.md` con la ruta, la duración, los LUFS, las comprobaciones y los defectos pendientes.
 - Los vídeos que llevan voz esperan el audio de Mario. La sesión principal lo parte con `partir_audio.py`.
 
+## 5. Editor de documentación
+
+- **Mantiene** los `.md` de `marketing/redes/docs/` claros, al día y sin contradicciones. Pedido de Mario el 2026-12-07:
+  «que cada vez tengamos unos `.md` más profesionales para crear vídeos top».
+- **Entrega:**
+  - [`GUIA-PRODUCCION.md`](GUIA-PRODUCCION.md): la guía única para hacer un vídeo top de principio a fin.
+  - Un informe en `salida/_equipo/docs-revision.md` con contradicciones, datos viejos y propuestas.
+- **No:** borra ni reescribe por su cuenta `ESTADO.md`, `MODELOS.md`, `EQUIPO.md` ni `SUBAGENTES.md`. Son de la sesión
+  principal, que aplica los cambios propuestos.
+
 ## Cómo lanzarlos (para la sesión principal)
 
 Tipo `general-purpose`, en segundo plano y sin `isolation`. Al principio de cada encargo, el subagente lee este

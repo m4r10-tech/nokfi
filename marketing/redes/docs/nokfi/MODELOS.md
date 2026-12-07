@@ -244,6 +244,16 @@ pizarra, fondo claro limpio, tarjetas tipo nota, collage de papel, pantalla del 
 grande sin rejilla. El efecto de descifrar y la rejilla quedan para los que hablan de agentes, MCP o API, y aun así no en
 todos. Colores Nokfi siempre.
 
+## G1 · El dueño al límite (idea de Mario, 2026-12-07, en investigación)
+
+El dueño de un negocio, **al límite**, grita y se queja de todo el tiempo que pierde (facturas, cobros, plazos, papeles).
+Luego se calma y cuenta cómo lo ahorra con Nokfi: automatizaciones, IA, recordatorios. **Muchos efectos de tensión** para que
+choque: temblor, zoom brusco, flash, alarma, contador de horas perdidas, ruido.
+- El dueño es un **personaje animado** (palito, mascota o ilustración de formas simples), nunca una persona real.
+- **Voz de ElevenLabs con emoción:** grito al principio y calma después.
+- Sigue la regla de siempre: la queja es real, la solución sirve aunque no se use Nokfi, y Nokfi aparece al 70-85 %.
+- El investigador busca referencias y un catálogo de efectos en la ronda 6 (`equipo/investigacion/`).
+
 # Cómo lo hace sintaxio.es: resolver un problema, no anunciar (2026-12-05)
 
 Mario pidió estudiar la cuenta de TikTok `@sintaxio.es` (analizador sintáctico gratuito para estudiantes; 3,8 k
