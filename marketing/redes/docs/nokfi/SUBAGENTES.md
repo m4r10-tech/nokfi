@@ -18,6 +18,8 @@ Música ───────┘                                              �
 - Lo de marketing se queda en `marketing/`: nada en `backend/` ni en `frontend/`.
 - Nunca claves, contraseñas ni el contenido de un `.env`. Nada en producción: la app solo en la réplica local con la
   cuenta de demo (`backend/scripts/demo-account.js`).
+- **Nada de `yt-dlp`** (tampoco para leer solo los datos de un vídeo): Mario lo denegó. Visualizaciones y fechas, de la página
+  pública con WebFetch.
 - Todo gratis. No iniciar sesión en TikTok, Instagram ni otras redes; no resolver CAPTCHA; **no descargar** vídeos ni
   audios sin que Mario lo apruebe.
 - **No sobrecargar el PC** (se apagó el 2026-12-05): un proceso pesado cada vez,
