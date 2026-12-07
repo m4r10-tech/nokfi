@@ -236,6 +236,14 @@ Propuestos por el investigador, aprobados por el revisor y montados por el monta
 - **A4** `salida/PILOTOS/a4-pausa-y-elige/` (20,8 s, sin voz): reto «pausa el vídeo y monta tu agente» (área, nivel,
   máximo por acción) con llamada a comentar.
 
+### Variar el estilo de los vídeos sin voz (Mario, 2026-12-07)
+
+Los A1-A9 salieron todos con el mismo aspecto «futurista/hacker» (fondo azul oscuro con rejilla, texto que se descifra,
+código). **No tienen que ser todos iguales.** Los próximos sin voz cambian de estilo: por ejemplo papel y rotulador,
+pizarra, fondo claro limpio, tarjetas tipo nota, collage de papel, pantalla del móvil, maqueta 3D sencilla, tipográfico
+grande sin rejilla. El efecto de descifrar y la rejilla quedan para los que hablan de agentes, MCP o API, y aun así no en
+todos. Colores Nokfi siempre.
+
 # Cómo lo hace sintaxio.es: resolver un problema, no anunciar (2026-12-05)
 
 Mario pidió estudiar la cuenta de TikTok `@sintaxio.es` (analizador sintáctico gratuito para estudiantes; 3,8 k

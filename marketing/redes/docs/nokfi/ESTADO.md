@@ -117,6 +117,10 @@ Grabaciones ya hechas: `salida/video/_biblio-hd/` (`a1/` y `agentes/`).
 
 ## 6. Siguiente paso
 
+- **Montador cortado por el límite semanal (2026-12-06):** dejó a medias `video/herramientas/editor4-piezas5.js` (nuevo) y
+  un paso `adjuntar` en `grabar-clips-hd.js`, SIN COMMIT y sin revisar. Al retomar: revisarlo o pedirle que siga.
+- **Los sin voz cambian de estilo** (Mario, 2026-12-07): no todos futurista/hacker; ver `MODELOS.md`.
+
 0. **Música (pedido de Mario, 2026-12-06):** solo hay 3 pistas (`musica-licencias.md`). Ronda 1 hecha: 19 pistas en
    [`equipo/investigacion/musica-01.md`](equipo/investigacion/musica-01.md), 6 recomendadas; **pendiente de que Mario apruebe
    cuáles se descargan**. Al descargar: mirar ese día que la página NO diga «Content ID Registered», guardar captura y

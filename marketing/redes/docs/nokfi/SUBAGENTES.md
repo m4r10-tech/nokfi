@@ -60,7 +60,8 @@ Música ───────┘                                              �
   - subtítulos contrastados en la mitad superior, nada superpuesto, colores Nokfi;
   - voz siempre, salvo en los modelos A;
   - música con licencia;
-  - temas variados;
+  - temas variados **y estilos variados**: los sin voz no pueden salir todos con el estilo futurista/hacker (Mario,
+    2026-12-07; ver `MODELOS.md`);
   - funciones que existan;
   - cifras y normas comprobadas.
 - **Aprueba o descarta.** Para cada aprobado escribe `2-aprobados/rNNN-plan.md`: modelo y montador, duración, guion
