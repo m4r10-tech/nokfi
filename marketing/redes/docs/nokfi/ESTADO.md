@@ -105,7 +105,7 @@ Todas en `marketing/redes/video/herramientas/` (lo de marketing se queda en mark
 | `partir_audio.py`, `revisa_audio.py` | Partir y revisar la voz de ElevenLabs |
 | `grabar-clips-hd.js`, `grabar-agentes.js` | Grabar escenas de la app en la réplica local (cuenta demo). Usan `demo-account.js` de una copia de trabajo en `.claude/worktrees/`; si se borra, cambiar esa ruta por `backend/scripts/demo-account` |
 
-Exportar siempre `HD_SALIDA` con ruta absoluta: el valor por defecto de los grabadores apunta a una carpeta que no existe.
+`HD_SALIDA` elige la carpeta de la grabación; sin ella va a `salida/video/_biblio-hd/<id del guion>/` (ruta por defecto arreglada el 2026-12-08).
 Órdenes exactas: [`GUIA-PRODUCCION.md`](GUIA-PRODUCCION.md) §3.
 
 Grabaciones ya hechas: `salida/video/_biblio-hd/` (`a1/`, `agentes/`, `ia/`, `lote06/`, `piloto/`).
@@ -124,6 +124,15 @@ Grabaciones ya hechas: `salida/video/_biblio-hd/` (`a1/`, `agentes/`, `ia/`, `lo
 - Antes de publicar x024/x030: comprobar si el RDL 43/2026 se ha convalidado.
 
 ## 6. Siguiente paso
+
+- **Montador (2026-12-08):**
+  - Ya hecho:
+    - piezas5: `opciones` con `activa`, `hojaCalculo`, `mesa` de papeles y `movil` con pantallas;
+    - grabaciones del lote 11 en `_biblio-hd/ia/` (import-xml, import-aviso, chat-privacidad, diagnostico, carpeta-frase).
+  - Falta:
+    - r034 (la réplica no tiene IA: decidir si se graba con IA o solo el Excel cargado);
+    - r031 (A10, con un estilo no futurista).
+  - Fallo visto en la cuenta de demo: las «Cifras clave» del diagnóstico de ejemplo salen como 3,45 €, 4,65 € y 2,91 € (miles mal formateados en `sampleReport` de `demo-account.js`; es código del backend, no se ha tocado).
 
 - **Ronda 6 revisada (2026-12-08):**
   - G1, G2 y G3 aprobados, con voz (lote 12).

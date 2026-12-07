@@ -26,6 +26,8 @@
  * Pasos añadidos (opcionales, el formato viejo sigue valiendo):
  *   { "bajar": 1200, "ms": 2500 }   duración del desplazamiento (por defecto min(1400, 500 + px) ms, como antes)
  *   { "tocar": "…", "ms": 900 }     espera tras el toque (por defecto 700 ms)
+ *   { "adjuntar": { "en": "input[type=file]…", "archivos": ["ruta", …], "n": 0 }, "ms": 1200 }   entrega archivos (o una
+ *     carpeta, a un input webkitdirectory) al n-ésimo input de archivo, sin abrir el diálogo; rutas relativas al guion
  */
 
 'use strict';
@@ -195,6 +197,10 @@ async function grabarClip(browser, demo, clip, dir) {
       await durante(350);
       await loc.selectOption(paso.elegir.valor, { force: true });
       await durante(700);
+    } else if (paso.adjuntar) {
+      const a = paso.adjuntar, base = path.dirname(path.resolve(process.argv[2]));
+      await page.locator(a.en).nth(a.n || 0).setInputFiles(a.archivos.map(f => path.resolve(base, f)));
+      await durante(paso.ms ?? 1200);
     } else if (paso.leer) {
       leido[paso.como || paso.leer] = (await page.locator(paso.leer).first().innerText()).replace(/\s+/g, ' ').slice(0, 900);
     } else if (paso.bajarDentro) {
@@ -233,7 +239,7 @@ async function main() {
   const guionPath = process.argv[2];
   if (!guionPath) throw new Error('Uso: node scripts/redes-clips-hd.js <guion.json> [clip]');
   const guion = JSON.parse(fs.readFileSync(guionPath, 'utf8'));
-  const dir = process.env.HD_SALIDA || path.join(__dirname, '../../marketing/redes/salida/video/_biblio-hd', guion.id);
+  const dir = process.env.HD_SALIDA || path.join(__dirname, '../../salida/video/_biblio-hd', guion.id);
   fs.mkdirSync(dir, { recursive: true });
   const solo = process.argv[3];
   const demo = await prepareDemo();

@@ -11,7 +11,7 @@
  *   - captura de cada fotograma por CDP y envío directo a ffmpeg (sin pasar por disco).
  * El resultado tiene FPS exactos y el mismo movimiento aunque el portátil vaya lento: solo tarda más.
  *
- * Uso (desde backend/, con el frontend compilado; HD_SALIDA siempre con ruta absoluta, el valor por defecto no existe):
+ * Uso (desde backend/, con el frontend compilado; HD_SALIDA opcional; por defecto, salida/video/_biblio-hd/<id del guion>):
  *   PLAYWRIGHT_CORE=… HD_SALIDA=…/marketing/redes/salida/video/_biblio-hd/<biblio> node ../marketing/redes/video/herramientas/grabar-agentes.js <guion.json> [clip]
  * Variables:
  *   HD_SALIDA   carpeta de salida (por defecto marketing/redes/salida/video/_biblio-hd/<id del guion>)
@@ -219,7 +219,7 @@ async function main() {
   const guionPath = process.argv[2];
   if (!guionPath) throw new Error('Uso: node scripts/redes-clips-hd.js <guion.json> [clip]');
   const guion = JSON.parse(fs.readFileSync(guionPath, 'utf8'));
-  const dir = process.env.HD_SALIDA || path.join(__dirname, '../../marketing/redes/salida/video/_biblio-hd', guion.id);
+  const dir = process.env.HD_SALIDA || path.join(__dirname, '../../salida/video/_biblio-hd', guion.id);
   fs.mkdirSync(dir, { recursive: true });
   const solo = process.argv[3];
   const demo = await prepareDemo();

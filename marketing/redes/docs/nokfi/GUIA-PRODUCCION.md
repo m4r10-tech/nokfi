@@ -150,8 +150,8 @@ no pasa a montaje. Para cambiar una sola frase:
   datos reales. Tema claro u oscuro según el plan.
 - Grabadores: `video/herramientas/grabar-clips-hd.js` (general) y `grabar-agentes.js` (pantalla Agentes). Graban
   fotograma a fotograma con reloj virtual: el resultado es el mismo aunque el portátil vaya lento.
-- **Siempre `HD_SALIDA` con ruta absoluta** a `marketing/redes/salida/video/_biblio-hd/<biblio>/`: el valor por defecto
-  del script apunta a una ruta que ya no existe desde que se movió a `marketing/`.
+- **`HD_SALIDA`** con ruta absoluta a `marketing/redes/salida/video/_biblio-hd/<biblio>/`. Sin ella, el grabador
+  escribe en `salida/video/_biblio-hd/<id del guion>/` (arreglado el 2026-12-08). Nunca desde un worktree.
 - Variables útiles: `HD_TEMA` (`dark` | `light`), `HD_FPS` (60 por defecto; las bibliotecas A van a 30), `HD_CODEC`.
   Pasos del guion de grabación: `ir`, `esperar`, `tocar`, `escribir`, `elegir`, `bajar`, `subir`, `leer`, `marca`,
   `adjuntar` (archivos a un `input[type=file]`; añadido el 2026-12-06, **sin revisar**).

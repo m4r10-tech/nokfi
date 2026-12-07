@@ -14,7 +14,9 @@
  * barra de progreso, recorte de documento, resaltado sobre la app). Grabaciones de _biblio-hd/<lote>/<tema>/.
  *
  * Uso (desde la raíz del repo, con la voz ya cortada por partir_audio.py):
- *   PLAYWRIGHT_CORE=… node marketing/redes/video/herramientas/editor3.mjs marketing/redes/video/guiones/<id>.json [--foto 1 5.5 …] [--rehacer-sonido]
+ *   PLAYWRIGHT_CORE=… taskset -c 0,1 nice -n 19 ionice -c 3 node marketing/redes/video/herramientas/editor4.mjs marketing/redes/video/guiones/<id>.json
+ *     [--foto 1 5.5 …] [--solapes] [--rehacer-sonido] [--tiempo]
+ *   --solapes avisa de texto que pisa texto u objetos, que se sale o que contrasta poco. Paso a paso: docs/nokfi/GUIA-PRODUCCION.md
  * Salida: salida/PILOTOS/<carpeta>/ (o g.destino) video.mp4 · portada.png · texto.txt · titulo.txt · portada-ms.txt
  *
  * Guion: { id, carpeta, titulo, texto, tema: "oscuro|claro", biblio: "lote06", musica, acento, subtitulos: { "n": "texto leído" },
@@ -23,7 +25,8 @@
  *   "4/doscientos" = cuando suena esa palabra en la frase 4; "4/doscientos$" = cuando acaba; "2+0.4" = 0,4 s después.
  * Tipos: app · fondo · texto · cifra · sello · tacha · cascada · chat · busca · hoja · barra · doc · resalta · pasos.
  * Con "piezas": "v3" se cargan también editor4-piezas.js, -piezas2.js, -piezas3.js y -piezas4.js (opciones · linea · plano · objeto · apunte;
- *   tacha con «rect»; palito con «lleva» y el casco).
+ *   tacha con «rect»; palito con «lleva» y el casco) y -piezas5.js (lote 11: opciones con activa/golpe, hojaCalculo, objeto calculadora,
+ *   mesa con papel, movil con pantallas y notis con ✓).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -90,10 +93,11 @@ els.forEach((e, i) => {
   for (const k of ['arranca', 'hablaDe', 'hablaA']) if (e[k] != null) e[k] = ancla(e[k]);
   for (const P of e.pilas || []) if (P.de != null) P.de = ancla(P.de);
   for (const c of [e, ...(e.estados || [])]) for (const m of c.cal?.marcas || []) m.en = ancla(m.en);
-  for (const n of e.notis || []) { n.en = ancla(n.en); if (n.quita != null) n.quita = ancla(n.quita); }
+  for (const n of e.notis || []) { n.en = ancla(n.en); if (n.quita != null) n.quita = ancla(n.quita); if (n.ok != null) n.ok = ancla(n.ok); }
+  for (const c of e.pantallas || []) { c.en = ancla(c.en); for (const k of c.cuenta || []) k.en = ancla(k.en); }   // piezas5: móvil
   for (const c of e.estados || []) c.en = ancla(c.en);
   if (e.vibra) e.vibra = e.vibra.map(x => ancla(x));
-  for (const P of e.pilas || []) { for (const k of [...(P.cambios || []), ...(P.mueve || []), ...(P.etiquetas || [])]) k.en = ancla(k.en); if (P.cae != null) P.cae = ancla(P.cae); if (P.etiquetaEn != null) P.etiquetaEn = ancla(P.etiquetaEn); }
+  for (const P of e.pilas || []) { for (const k of [...(P.cambios || []), ...(P.mueve || []), ...(P.etiquetas || []), ...(P.grises || [])]) k.en = ancla(k.en); if (P.cae != null) P.cae = ancla(P.cae); if (P.etiquetaEn != null) P.etiquetaEn = ancla(P.etiquetaEn); }
   for (const v of e.vuelan || []) if (v) v.en = ancla(v.en);
   if (e.tipo === 'doc') e.src = `file://${path.resolve(path.dirname(BIBLIO), e.src)}`;
   // Las calculadoras de la web pública no llevan datos de la cuenta de ejemplo.
@@ -177,7 +181,7 @@ T.frases.forEach((dicha, i) => {
 });
 
 fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, total, iniCierre, tema: TEMA, acento: g.acento, camara: g.camara || [], subsY: g.subsY || 360, estiloSubs: g.estiloSubs || 'contorno', cierre: g.cierre || {}, els, subs })};`);
-fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'editor4-pagina.html'), 'utf8').replace('/*PIEZAS*/', () => g.piezas === 'v3' ? fs.readFileSync(path.join(AQUI, 'editor4-piezas.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas2.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas3.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas4.js'), 'utf8') : '').replaceAll('FUENTES', `file://${path.join(VIDEO, 'recursos/fuentes')}`).replaceAll('RECURSOS', `file://${path.join(VIDEO, 'recursos')}`));
+fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'editor4-pagina.html'), 'utf8').replace('/*PIEZAS*/', () => g.piezas === 'v3' ? fs.readFileSync(path.join(AQUI, 'editor4-piezas.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas2.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas3.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas4.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas5.js'), 'utf8') : '').replaceAll('FUENTES', `file://${path.join(VIDEO, 'recursos/fuentes')}`).replaceAll('RECURSOS', `file://${path.join(VIDEO, 'recursos')}`));
 
 // ── Dibujo fotograma a fotograma ──
 const require = createRequire(import.meta.url);
