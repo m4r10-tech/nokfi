@@ -29,6 +29,12 @@ export function periodLabel(t, key, sameYear) {
   return quarterLabel(t, Number(String(key).slice(-1)), year === String(sameYear) ? undefined : year);
 }
 
+/** S20: trimestre en que cuenta el IVA de un apunte, con el año («2T 2026»): columna de las exportaciones. */
+export function vatQuarterOf(t, e) {
+  if (!e.invoice_date) return '';
+  return periodLabel(t, (e.type === 'expense' && e.vat_period) || periodKey(e.invoice_date));
+}
+
 /** S20 (art. 99 LIVA): etiqueta «IVA en 2T» para un gasto cuyo IVA se desgrava en otro trimestre; null si no. */
 export function vatPeriodTag(t, e) {
   if (e.type !== 'expense' || !e.vat_period || !e.invoice_date || e.vat_period === periodKey(e.invoice_date)) return null;
@@ -202,7 +208,7 @@ export default function EntryForm({ initial, onSave, onClose, onDelete, saving, 
             <p className="flex items-start gap-1.5"><AlertTriangle size={13} className="shrink-0 mt-px" style={{ color: 'var(--warning)' }} /> {t('finance.lateVatText', { q: periodLabel(t, periodKey(e.invoice_date)) })}</p>
             <label className="flex items-center gap-2 text-sm" style={{ color: 'var(--text-primary)' }}>
               <input type="checkbox" checked={lateOn} onChange={(ev) => setLateOn(ev.target.checked)} className="w-4 h-4" />
-              {t('finance.lateVatApply', { q: periodLabel(t, lateTarget, late.slice(0, 4)) })}
+              {t(lateTarget === late ? 'finance.lateVatApply' : 'finance.lateVatKeep', { q: periodLabel(t, lateTarget, late.slice(0, 4)) })}
             </label>
           </div>
         )}

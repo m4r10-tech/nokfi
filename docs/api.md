@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.4.0** y nodo **n8n 0.4.0**. e2e: **981**.
+> **v1**, servidor **MCP 1.4.1** y nodo **n8n 0.4.0**. e2e: **987**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -594,7 +594,7 @@ Aplica a `/api/proxy/ai`, `/api/analyses`, `/api/profile`,
 
 | Ruta | Qué hace |
 |---|---|
-| `GET/POST /api/ledger`, `PATCH/DELETE /api/ledger/:id` | Libro de facturas recibidas y emitidas (base, IVA, IRPF, total, cobro y su fecha `paid_at`). Fechas reales (`2026-02-30` → 400); la retención se guarda en positivo; un `paid_at` vacío sobre un apunte que sigue cobrado no borra su fecha de cobro. `GET` devuelve además `has_any` (el libro tiene apuntes aunque el periodo pedido no tenga ninguno). **S20, gastos metidos tarde (art. 99 LIVA)**: `vat_period` (`'2026-Q2'`, opcional, solo en gastos) es el trimestre en que se desgrava el IVA; `null` = el de la fecha de la factura. Va desde el trimestre de la factura hasta el actual; si no, `400 invalid_input` con `field: 'vat_period'` (también en un ingreso al crearlo; al editar, en un ingreso se borra). Al editar solo se comprueba si cambian el trimestre o la fecha. `POST` devuelve además `late_vat`: `[{ index, suggested_vat_period }]` con los gastos de un trimestre cuyo 303 ya venció y sin `vat_period` (se propone el trimestre actual) |
+| `GET/POST /api/ledger`, `PATCH/DELETE /api/ledger/:id` | Libro de facturas recibidas y emitidas (base, IVA, IRPF, total, cobro y su fecha `paid_at`). Fechas reales (`2026-02-30` → 400); la retención se guarda en positivo; un `paid_at` vacío sobre un apunte que sigue cobrado no borra su fecha de cobro. `GET` devuelve además `has_any` (el libro tiene apuntes aunque el periodo pedido no tenga ninguno). **S20, gastos metidos tarde (art. 99 LIVA)**: `vat_period` (`'2026-Q2'`, opcional, solo en gastos) es el trimestre en que se desgrava el IVA; `null` = el de la fecha de la factura. Va desde el trimestre de la factura hasta el actual; si no, `400 invalid_input` con `field: 'vat_period'` (también en un ingreso, al crearlo o al editarlo; si un gasto pasa a ingreso, se borra). Al editar solo se comprueba si cambian el trimestre o la fecha. `POST` devuelve además `late_vat`: `[{ index, suggested_vat_period }]` con los gastos de un trimestre cuyo 303 ya venció y sin `vat_period` (se propone el trimestre actual). `GET ?from&to` devuelve `vat_moved_in`: el IVA de los gastos con fecha fuera del periodo que se desgravan en él (0 sin `from` y `to`), para que la pantalla del libro cuadre con el 303 |
 | `GET /api/finance/taxes` · `PUT /api/finance/reserve` | 303 (descontando la cuota a compensar de trimestres anteriores del año: `vat.previous_compensation`) y 130 del trimestre desde el libro; lo apartado para Hacienda. El IVA de un gasto con `vat_period` cuenta en ese trimestre (no en el de su fecha); el 130 no cambia (es acumulado por fecha) |
 | `GET /api/finance/receivables` · `POST /api/finance/collection-email` | Cobros pendientes y email de reclamación (amable, firme, formal; sin `tone`, amable). La IA sabe si es el primer aviso o cuántos recordatorios automáticos se han enviado; la web lo redacta solo al pulsar «Redactar el email» |
 | `GET /api/finance/leaks` · `POST/DELETE /api/finance/leaks/dismiss` | Fugas de dinero (suscripciones, subidas de proveedores…) |
@@ -735,7 +735,7 @@ modo → `400 too_many_endpoints`.
 
 (No confundir con `POST /api/webhooks/stripe`, el webhook **entrante** de Stripe de §4.)
 
-## 13. Servidor MCP (`/api/mcp`, versión 1.4.0)
+## 13. Servidor MCP (`/api/mcp`, versión 1.4.1)
 
 MCP por HTTP (`POST /api/mcp`, JSON-RPC) con la misma clave de API. 31 herramientas: las 14 de
 agentes (§13 bis) y estas 17:

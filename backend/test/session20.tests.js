@@ -30,6 +30,10 @@ module.exports = async function session20Tests({ post, put, get, call, check, ch
   check('S20 otra exención (E5) a empresa de la UE: su texto, sin añadir nada',
     () => exemptionNote(n2({ tax_id: 'DE123456789', country: 'DE' }, 'E5'), 'es') === 'Entrega intracomunitaria exenta (art. 25 LIVA)' && exemptionNote({ customer: {} }, 'es') === '');
 
+  /* ── Zona horaria: el «hoy» del libro es el de España, como la fecha de emisión de las facturas ── */
+  check('S20 libro: hoy es la fecha de España (23:30 UTC del 7-12 → 8-12; 22:30 UTC del 7-07 → 8-07 en verano)',
+    () => F.todayIso(new Date('2026-12-07T23:30:00Z')) === '2026-12-08' && F.todayIso(new Date('2026-07-07T22:30:00Z')) === '2026-07-08' && F.todayIso(new Date('2026-12-07T12:00:00Z')) === '2026-12-07');
+
   /* ── 2. Gastos metidos tarde ── */
   check('S20 lateVatPeriod: plazo del 303 del 1T acaba el 20-04 → al día siguiente propone el trimestre actual',
     () => lateVatPeriod('2026-02-10', '2026-04-20') === null && lateVatPeriod('2026-02-10', '2026-04-21') === '2026-Q2');
@@ -73,6 +77,13 @@ module.exports = async function session20Tests({ post, put, get, call, check, ch
       return [o, n].every(({ year, q }) => JSON.stringify(irpf130ForQuarter(entries, year, q)) === JSON.stringify(irpf130ForQuarter(plain, year, q)));
     });
     await checkAsync('S20 /api/finance/taxes del trimestre actual incluye el gasto movido', get(`/api/finance/taxes?year=${n.year}&quarter=${n.q}`, tok), r => r.status === 200 && r.data.summary.vat.input === 42);
+    // Pantalla del libro: «IVA a pagar» cuadra con el 303 gracias a vat_moved_in.
+    const qStart = (k) => `${k.slice(0, 4)}-${String((Number(k.slice(-1)) - 1) * 3 + 1).padStart(2, '0')}-01`;
+    await checkAsync('S20 GET /api/ledger del trimestre actual: vat_moved_in = IVA del gasto movido desde otra fecha',
+      get(`/api/ledger?from=${qStart(now)}&to=${today}`, tok), r => r.status === 200 && r.data.vat_moved_in === 21);
+    await checkAsync('S20 GET /api/ledger del trimestre de la factura: vat_moved_in = 0 (el gasto está en la lista)',
+      get(`/api/ledger?from=${qStart(oldQ)}&to=${old}`, tok), r => r.status === 200 && r.data.vat_moved_in === 0 && r.data.entries.some(e => e.id === idMoved));
+    await checkAsync('S20 GET /api/ledger sin periodo: vat_moved_in = 0', get('/api/ledger', tok), r => r.status === 200 && r.data.vat_moved_in === 0);
   }
 
   const row = F.getEntry(lid, idLate);
@@ -80,7 +91,8 @@ module.exports = async function session20Tests({ post, put, get, call, check, ch
   await checkAsync('S20 editar: elegir el trimestre actual en un gasto viejo → se guarda', patch(`/api/ledger/${idLate}`, { vat_period: now }, tok), r => r.status === 200 && r.data.entry.vat_period === now);
   await checkAsync('S20 editar: quitarlo (null) → vuelve al de la fecha', patch(`/api/ledger/${idLate}`, { vat_period: null }, tok), r => r.status === 200 && r.data.entry.vat_period === null);
   await checkAsync('S20 editar: trimestre futuro → 400', patch(`/api/ledger/${idLate}`, { vat_period: future }, tok), bad);
-  await checkAsync('S20 editar: en un ingreso el trimestre del IVA no se guarda', patch(`/api/ledger/${idIncome}`, { vat_period: now }, tok), r => r.status === 200 && r.data.entry.vat_period === null);
+  await checkAsync('S20 editar: en un ingreso pedir trimestre del IVA → 400 (como al crear)', patch(`/api/ledger/${idIncome}`, { vat_period: now }, tok), bad);
+  check('S20 editar: el ingreso sigue sin trimestre del IVA', () => F.getEntry(lid, idIncome).vat_period === null);
   await checkAsync('S20 editar: pasar la fecha más allá del trimestre elegido → 400', patch(`/api/ledger/${idMoved}`, { invoice_date: today, paid_at: today, vat_period: oldQ }, tok), bad);
   await checkAsync('S20 editar: cambiar a ingreso borra el trimestre del IVA', patch(`/api/ledger/${idMoved}`, { type: 'income' }, tok), r => r.status === 200 && r.data.entry.vat_period === null);
 
@@ -104,6 +116,8 @@ module.exports = async function session20Tests({ post, put, get, call, check, ch
     const m = await post('/api/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'add_ledger_entries', arguments: { entries: [exp({ invoice_number: 'AG-4' })] } } }, k.key);
     check('S20 MCP add_ledger_entries: late_vat en la respuesta', () => { const s = m.data.result?.structuredContent; return !!s && s.late_vat.length === 1 && s.late_vat[0].suggested_vat_period === now; });
     const list = await post('/api/mcp', { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }, k.key);
+    const init = await post('/api/mcp', { jsonrpc: '2.0', id: 3, method: 'initialize', params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 's20', version: '1' } } }, k.key);
+    check('S20 MCP: versión del servidor 1.4.1', () => init.data.result?.serverInfo?.version === '1.4.1');
     check('S20 MCP: el esquema de add_ledger_entries tiene vat_period', () => !!list.data.result?.tools.find(x => x.name === 'add_ledger_entries')?.inputSchema.properties.entries.items.properties.vat_period);
   }
 

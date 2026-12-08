@@ -6,7 +6,8 @@ import { apiErrorMessage, isConnectivityError } from '../../middleware/errors';
 import { useLang } from '../../context/LangContext';
 import { useToast } from '../../context/ToastContext';
 import InvoiceImport from '../../components/finance/InvoiceImport';
-import EntryForm, { emptyEntry, categoryLabel, PaidDateModal, vatPeriodTag } from '../../components/finance/EntryForm';
+import EntryForm, { emptyEntry, categoryLabel, PaidDateModal, vatPeriodTag, vatQuarterOf } from '../../components/finance/EntryForm';
+import { periodKey } from '../../utils/fiscalCalendar';
 import ExportMenu from '../../components/ExportMenu';
 import EmptyState from '../../components/EmptyState';
 import ErrorState from '../../components/ErrorState';
@@ -46,6 +47,7 @@ export default function Ledger() {
   const [q, setQ] = useState('');
   const [entries, setEntries] = useState(null);
   const [hasAny, setHasAny] = useState(true);
+  const [vatMovedIn, setVatMovedIn] = useState(0);
   const [failure, setFailure] = useState(null);
   const [importing, setImporting] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -56,7 +58,7 @@ export default function Ledger() {
   const load = useCallback(async () => {
     setFailure(null);
     const res = await ledgerApi.list({ from: range.from, to: range.to });
-    if (res.ok) { setEntries(res.data.entries); setHasAny(res.data.has_any !== false); }
+    if (res.ok) { setEntries(res.data.entries); setHasAny(res.data.has_any !== false); setVatMovedIn(Number(res.data.vat_moved_in) || 0); }
     else setFailure(res);
   }, [range.from, range.to]);
   useEffect(() => { setEntries(null); load(); }, [load]);
@@ -68,13 +70,22 @@ export default function Ledger() {
   // S15b T4: totales y exportación siguen el filtro y la búsqueda activos.
   const filtered = type !== 'all' || !!q;
   const totals = useMemo(() => {
-    const s = { incomeBase: 0, expenseBase: 0, vatOut: 0, vatIn: 0, review: 0 };
+    const s = { incomeBase: 0, expenseBase: 0, vatOut: 0, vatIn: 0, review: 0, moved: false };
+    // S20 (art. 99 LIVA): el IVA soportado cuenta en su trimestre del IVA, como en el 303: fuera el de los
+    // gastos de este periodo que se desgravan en otro, y dentro el de gastos de otras fechas que se desgravan aquí.
+    const pFrom = periodKey(range.from), pTo = periodKey(range.to);
     for (const e of visible) {
-      if (e.type === 'income') { s.incomeBase += e.base; s.vatOut += e.vat_amount; } else { s.expenseBase += e.base; s.vatIn += e.vat_amount; }
+      if (e.type === 'income') { s.incomeBase += e.base; s.vatOut += e.vat_amount; }
+      else {
+        s.expenseBase += e.base;
+        const p = e.vat_period || periodKey(e.invoice_date);
+        if (p >= pFrom && p <= pTo) s.vatIn += e.vat_amount; else s.moved = true;
+      }
       if (e.needs_review) s.review++;
     }
+    if (type !== 'income' && !q && vatMovedIn) { s.vatIn += vatMovedIn; s.moved = true; }
     return s;
-  }, [visible]);
+  }, [visible, range.from, range.to, type, q, vatMovedIn]);
 
   const save = async (data) => {
     setSaving(true); setFormError(null);
@@ -119,12 +130,14 @@ export default function Ledger() {
       ['invoice_date', t('finance.date'), 'date'], ['type_label', t('finance.type')], ['invoice_number', t('finance.invoiceNumber')],
       ['party_name', t('finance.party')], ['party_nif', t('finance.nif')], ['concept', t('finance.concept')], ['category_label', t('finance.category')],
       ['base', t('finance.base'), 'money'], ['vat_rate', t('finance.vatRate')], ['vat_amount', t('finance.vat'), 'money'],
-      ['irpf_rate', t('finance.irpfRate')], ['irpf_amount', t('finance.irpf'), 'money'], ['total', t('finance.total'), 'money'], ['paid_label', t('finance.paidCol')]
+      ['irpf_rate', t('finance.irpfRate')], ['irpf_amount', t('finance.irpf'), 'money'], ['total', t('finance.total'), 'money'], ['paid_label', t('finance.paidCol')],
+      ['vat_quarter', t('finance.vatQuarterCol')]
     // S15b L2: `type` = cómo sale en el CSV (fecha DD/MM/AAAA, importes con 2 decimales).
     ].map(([key, label, type]) => ({ key, label, type })),
     rows: visible.slice().sort((a, b) => a.invoice_date.localeCompare(b.invoice_date)).map(e => ({
       ...e, type_label: e.type === 'income' ? t('finance.income') : t('finance.expense'),
-      category_label: e.category ? categoryLabel(t, e.category) : '', paid_label: e.paid ? t('common.yes') : t('common.no')
+      category_label: e.category ? categoryLabel(t, e.category) : '', paid_label: e.paid ? t('common.yes') : t('common.no'),
+      vat_quarter: vatQuarterOf(t, e)
     }))
   };
   const periodLabel = quarter ? `${t('finance.quarterShort', { n: quarter })}_${year}` : `${year}`;
@@ -172,7 +185,7 @@ export default function Ledger() {
           <Kpi label={t('finance.incomeBase')} value={signedEur(totals.incomeBase, lang)} />
           <Kpi label={t('finance.expenseBase')} value={signedEur(totals.expenseBase, lang)} />
           <Kpi label={t(totals.vatOut - totals.vatIn < 0 ? 'finance.vatBalanceNeg' : 'finance.vatBalance')} value={eur(Math.abs(totals.vatOut - totals.vatIn), lang)}
-            hint={t('finance.vatSplit').replace('{out}', signedEur(totals.vatOut, lang)).replace('{in}', signedEur(totals.vatIn, lang))} />
+            hint={t('finance.vatSplit').replace('{out}', signedEur(totals.vatOut, lang)).replace('{in}', signedEur(totals.vatIn, lang)) + (totals.moved ? ` · ${t('finance.vatMovedNote')}` : '')} />
           <Kpi label={t('finance.result')} value={signedEur(totals.incomeBase - totals.expenseBase, lang)}
             tone={totals.incomeBase - totals.expenseBase > 0 ? 'var(--positive)' : totals.incomeBase - totals.expenseBase < 0 ? 'var(--negative)' : undefined} />
         </div>

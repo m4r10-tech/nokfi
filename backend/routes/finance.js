@@ -45,7 +45,8 @@ const dashboard = express.Router();
 ledger.get('/', requireLicense, (req, res) => {
   const entries = F.listLedger(req.license.id, req.query);
   // S15b T4: has_any = el libro tiene apuntes aunque este periodo no tenga ninguno.
-  res.json({ entries, has_any: entries.length > 0 || F.hasEntries(req.license.id) });
+  // S20: IVA de gastos de otras fechas que se desgravan en este periodo (solo con from y to).
+  res.json({ entries, has_any: entries.length > 0 || F.hasEntries(req.license.id), vat_moved_in: F.vatMovedIn(req.license.id, req.query.from, req.query.to) });
 });
 
 ledger.post('/', requireLicense, (req, res) => {

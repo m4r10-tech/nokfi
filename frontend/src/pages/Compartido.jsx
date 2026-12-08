@@ -7,7 +7,7 @@ import { useSeo } from '../seo/useSeo';
 import { PublicHeader, PublicFooter } from '../components/PublicChrome';
 import { Section, Kpi, Badge } from '../components/ui';
 import ExportMenu from '../components/ExportMenu';
-import { categoryLabel, vatPeriodTag } from '../components/finance/EntryForm';
+import { categoryLabel, vatPeriodTag, vatQuarterOf } from '../components/finance/EntryForm';
 import { eur, isoDate } from '../utils/money';
 
 /**
@@ -50,11 +50,13 @@ export default function Compartido() {
       ['invoice_date', t('finance.date')], ['type_label', t('finance.type')], ['invoice_number', t('finance.invoiceNumber')],
       ['party_name', t('finance.party')], ['party_nif', t('finance.nif')], ['concept', t('finance.concept')], ['category_label', t('finance.category')],
       ['base', t('finance.base')], ['vat_rate', t('finance.vatRate')], ['vat_amount', t('finance.vat')],
-      ['irpf_rate', t('finance.irpfRate')], ['irpf_amount', t('finance.irpf')], ['total', t('finance.total')], ['paid_label', t('finance.paidCol')]
+      ['irpf_rate', t('finance.irpfRate')], ['irpf_amount', t('finance.irpf')], ['total', t('finance.total')], ['paid_label', t('finance.paidCol')],
+      ['vat_quarter', t('finance.vatQuarterCol')]
     ].map(([key, label]) => ({ key, label })),
     rows: entries.slice().sort((a, b) => a.invoice_date.localeCompare(b.invoice_date)).map(e => ({
       ...e, type_label: e.type === 'income' ? t('finance.income') : t('finance.expense'),
-      category_label: e.category ? categoryLabel(t, e.category) : '', paid_label: e.paid ? t('common.yes') : t('common.no')
+      category_label: e.category ? categoryLabel(t, e.category) : '', paid_label: e.paid ? t('common.yes') : t('common.no'),
+      vat_quarter: vatQuarterOf(t, e)
     }))
   };
 

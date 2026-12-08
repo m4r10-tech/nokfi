@@ -23,7 +23,7 @@
   último respaldo desde 2026-10; ver `docs/deploy.md` «IA local»). Cerebras
   salió el 2026-10-22. Topes de gasto opcionales en `utils/aiBudget.js`. Gemini
   ya no se usa por defecto (queda como proveedor opcional en el código).
-- **Integraciones**: API pública v1, servidor MCP 1.4.0, nodo n8n 0.4.0
+- **Integraciones**: API pública v1, servidor MCP 1.4.1, nodo n8n 0.4.0
   (publicado en npm; sin las herramientas de agentes).
 - **Agentes de IA (S19)**: 14 herramientas sin IA ni créditos para el agente del
   usuario (ver, revisar, simular y escribir), con permisos del dueño y comprobantes
@@ -34,7 +34,7 @@
   facturación), en castellano (raíz) e inglés (`/en/…`), prerenderizadas en el
   build y con `sitemap.xml` y `llms.txt`. Ver §24.
 - **Idiomas de la app**: es, en, fr, it, de, pl.
-- **Tests**: `cd backend && node test/e2e.test.js` → **981**. Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **987**. Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo).
 
@@ -190,7 +190,7 @@ nokfi/
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19)
-│   └── test/           # e2e.test.js + session*.tests.js (981)
+│   └── test/           # e2e.test.js + session*.tests.js (987)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -679,6 +679,12 @@ emails de OTP salen por Resend con el dominio ya verificado — sin config nueva
   marcan «IVA en 2T». La API devuelve `late_vat` en `POST /api/ledger` y en
   `add_ledger_entries` (ver `docs/api.md` §8). El plazo del 303 está en
   `quarterlyDueDate` de las dos copias de `fiscalCalendar.js` (comprobadas con
-  `npm run check:seo`, junto con `lateVatPeriod`).
+  `npm run check:seo`, junto con `lateVatPeriod`). En la pantalla del libro, «IVA a pagar»
+  cuenta cada gasto en su trimestre del IVA (con `vat_moved_in` de `GET /api/ledger`), y las
+  exportaciones del libro y de la página compartida llevan la columna «Trimestre del IVA».
+  MCP 1.4.1 por el campo nuevo de `add_ledger_entries`.
+- **Zona horaria del libro**: el «hoy» de `db/finance.js` (fecha de cobro por defecto) es el de
+  España (`todayMadrid`), como la fecha de emisión de las facturas. Con UTC, entre las 00:00 y la
+  01:00 (02:00 en verano) marcar como cobrada una factura emitida ese día daba 400 `paid_at`.
 - **Tarifa plana**: la calculadora de cuota de autónomos muestra 88,64 €/mes (80 € +
   MEI 0,90 % en 2026); `AUTONOMO_FLAT_BASE` y `AUTONOMO_FLAT_MEI` en `utils/spainRates.js`.
