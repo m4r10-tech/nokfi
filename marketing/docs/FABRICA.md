@@ -67,10 +67,10 @@ marketing/
 │   └── 4-aprobados/<id>/     aprobado por Mario (⭐ = favorito, en ESTADO.md)
 ├── lotes-voz/                lotes.json (frases de cada vídeo), VOZ.txt (ajustes de ElevenLabs), lote-NN/texto.txt + audio
 ├── fabrica/                  las herramientas (nada de herramientas de vídeo fuera de aquí)
-│   ├── montar/               editor4.mjs (con voz) · a1.mjs (sin voz) · sus páginas y piezas
+│   ├── montar/               editor4.mjs (con voz) · a1.mjs (sin voz) · sus páginas y piezas · acabado.mjs (acabado y efectos)
 │   ├── grabar/               grabar-clips-hd.js · grabar-agentes.js
 │   ├── voz/                  partir_audio.py · revisa_audio.py · requirements.txt · .venv/
-│   ├── recursos/             fuentes/ · musica/ · texturas/ · grabaciones/<biblioteca>/ (grabacion*.json en git; vídeos no)
+│   ├── recursos/             fuentes/ · musica/ · texturas/ · sfx/ (efectos propios, en git) · grabaciones/<biblioteca>/ (grabacion*.json en git; vídeos no)
 │   └── package.json          playwright-core
 ├── replicas/<plataforma>-<tema>/  vídeos de otros que replicar: ficha.md (en git) + video.mp4 (fuera de git)
 ├── publicar/                 viaje.mjs (modo viaje de Buffer) · .env (fuera de git) · historial/ · para-subir/ · subidos/
@@ -272,6 +272,23 @@ Campos comunes del guion: `biblio` (biblioteca de grabaciones), `musica` (archiv
 `acento`, `titulo`, `cierre`. Poses del `palito`: neutro, espera, habla, contento, senala, triste, sorpresa, cruza,
 telefono, relax (`piensa`, `ok` y `duda` son de la mascota). Detalle de las piezas de los lotes 09-12 en el anexo.
 
+**Acabado «pro» (opt-in, `acabado.mjs`; vale en los dos montadores).** Sin estos campos el vídeo sale idéntico, byte a byte.
+
+| Campo | Qué hace |
+|---|---|
+| `"acabado": "pro"` | Desenfoque de movimiento (8 subfotogramas), captura PNG, curva que abre las luces, saturación +6 %, viñeta 0,2 (0 en `tema: "claro"`), nitidez de texto (CAS 0,35, solo luma) y exportación para TikTok/Reels: H.264 High 4.1, CRF 15 con tope de 16 Mb/s, GOP de 2 s, `yuv420p` BT.709 de rango limitado y bien etiquetado, `+faststart`, AAC 256k. Por partes: `{ "preset": "pro", "vineta": 0, "nitidez": 0.2, "gradacion": false, "crf": 16, "captura": "jpeg" }` |
+| `"desenfoque": N` | Solo el desenfoque: N subfotogramas (2-16) en medio fotograma de obturador (`"obturador": 0.5`), promediados. Lo quieto queda igual; lo rápido deja estela. Pocos subfotogramas (4) se ven «a saltos» en los movimientos más rápidos: 8 es el valor bueno. Tarda N veces más en pintar |
+| `"sfx": [{ "t": 7.2, "s": "riser", "vol": 0.22 }]` | Efectos de la biblioteca (`fabrica/recursos/sfx/`: `whoosh`, `pop`, `clic`, `golpe`, `riser`, `tic`). **`t` es el instante del golpe** (centro del whoosh, final del riser), no el comienzo. `"cada": 0.08, "hasta": 9.1` lo repite (contador). En `editor4.mjs`, `t` admite anclas de la voz (`"3/doscientos"`) |
+| `"sfxAuto": true` | (`a1.mjs`) efectos por evento de escena: `transicion` (whoosh), `titular` (pop por línea con `en`), `salto` (tarjeta que sale de la pantalla), `golpe` (palabra o cifra gigante, cierre) y `contador` (tic por número de `cuenta`). Por partes: `{ "transicion": false, "titular": "pop" }` |
+| `"sfxBiblioteca": true` | Los efectos de siempre (`zas`, `paso`, `barrido`, `pop`, `clic`, `golpe`, `impacto`, `tic`…) suenan con la biblioteca nueva, alineados por su golpe |
+| `"ducking": true` | La música se aparta bajo la voz y los efectos (compresor con llave, 4:1). `{ "umbral": 0.03, "ratio": 4, "ataque": 15, "suelta": 300 }` |
+| `"volSfx"` | Volumen de toda la pista de la biblioteca (1) |
+
+Con cualquier campo de sonido nuevo, `a1.mjs` mezcla siempre con **ganancia fija** (también los estilos que antes usaban
+`loudnorm`). Las fotos de `--foto` con acabado salen en PNG y ya llevan desenfoque y acabado. Para probar una versión
+«pro» sin tocar el guion aprobado: copiar `guion.json` a `guion-pro.json` en la misma carpeta, añadir los campos y
+pasar esa ruta al montador. La biblioteca se regenera (igual, byte a byte) con `node fabrica/montar/acabado.mjs sfx`.
+
 - **No romper lo aprobado:** si se toca el código de una pieza, sacar con `--foto` los mismos instantes de un vídeo
   aprobado antes y después, y compararlos (PSNR):
   ```bash
@@ -289,7 +306,11 @@ ffmpeg -hide_banner -nostats -i $E/video.mp4 -af ebur128=peak=true -f null - 2>&
 ffmpeg -hide_banner -i $E/video.mp4 -vf "fps=1,scale=270:-1,tile=6x5" -frames:v 1 videos/<paso>/<id>/pruebas/hoja.png
 ffmpeg -hide_banner -i $E/video.mp4 -vf blackdetect=d=0.1 -an -f null - 2>&1 | grep black            # negros
 fabrica/voz/.venv/bin/python fabrica/voz/revisa_audio.py --transcribe $E/video.mp4                 # subtítulos contra la voz
+ffprobe -v error -select_streams v:0 -show_entries stream=profile,level,pix_fmt,color_range,color_space -of compact=p=0 $E/video.mp4   # «pro»: High 41, yuv420p, tv, bt709
 ```
+
+Con `"acabado"`, mirar además en `--foto` un instante de movimiento rápido (la estela debe ser continua, no copias
+sueltas) y que el blanco siga blanco y el azul noche no se hunda.
 
 **Contenido**
 - [ ] Resuelve un problema (o cumple la promesa de su referencia); la regla se entiende sin ver Nokfi.
