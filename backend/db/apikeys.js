@@ -23,7 +23,8 @@ const hash = (k) => crypto.createHash('sha256').update(k).digest('hex');
 function createApiKey(license_id, name, { mode = 'live', client = '' } = {}) {
   const pre = PREFIXES[mode];
   if (!pre) return { error: 'invalid_mode' };
-  const active = getDB().prepare('SELECT COUNT(*) c FROM api_keys WHERE license_id = ? AND revoked_at IS NULL').get(license_id).c;
+  // S20: las conexiones OAuth (oauth = 1) tienen su propio máximo (db/oauth.js).
+  const active = getDB().prepare('SELECT COUNT(*) c FROM api_keys WHERE license_id = ? AND revoked_at IS NULL AND oauth = 0').get(license_id).c;
   if (active >= MAX_KEYS) return { error: 'too_many_keys' };
   const plain = pre + crypto.randomBytes(24).toString('base64url');
   const info = getDB().prepare('INSERT INTO api_keys (license_id, name, key_hash, prefix, mode, client) VALUES (?, ?, ?, ?, ?, ?)')
@@ -39,7 +40,7 @@ function setApiKeyClient(license_id, id, client) {
 
 function listApiKeys(license_id) {
   return getDB().prepare(`
-    SELECT id, name, prefix, mode, client, created_at, last_used_at, revoked_at FROM api_keys
+    SELECT id, name, prefix, mode, client, created_at, last_used_at, revoked_at, oauth FROM api_keys
     WHERE license_id = ? ORDER BY revoked_at IS NOT NULL, created_at DESC
   `).all(license_id);
 }

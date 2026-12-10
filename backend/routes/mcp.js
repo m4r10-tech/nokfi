@@ -9,6 +9,10 @@
  * REST. Las herramientas llaman a las mismas funciones que /api/v1
  * (routes/v1.js → handlers), así que el comportamiento es idéntico.
  *
+ * S20: también con OAuth 2.1 (routes/oauth.js → mcpAuth). Sin credenciales,
+ * 401 con WWW-Authenticate; el token vale solo aquí y cuenta como su conexión
+ * (una fila de api_keys con perfil de agente).
+ *
  * Métodos: initialize, notifications/*, ping, tools/list, tools/call.
  */
 
@@ -16,7 +20,8 @@
 
 const express = require('express');
 const router = express.Router();
-const { requireApiKey, takeRate, rateLimited } = require('../middleware/requireApiKey');
+const { takeRate, rateLimited } = require('../middleware/requireApiKey');
+const OAuth = require('./oauth'); // S20: clave nk_ o token OAuth
 const { handlers: H } = require('./v1');
 const T = require('../services/taxTools');
 const S = require('../services/invoicing');
@@ -72,7 +77,8 @@ const TOOLS = [
         lang: { type: 'string', enum: LANGS }
       },
       required: ['type', 'data']
-    }
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false } // S20: guarda el informe en el historial
   },
   {
     name: 'validate_tax_id',
@@ -339,8 +345,14 @@ async function handleMessage(req, msg) {
   }
 }
 
-router.post('/', requireApiKey, safe(async (req, res) => {
+/** S20: un token OAuth de solo lectura no puede llamar a herramientas que escriben. */
+const READ_ONLY_TOOLS = new Set();
+for (const t of TOOLS) if (t.annotations?.readOnlyHint === true) READ_ONLY_TOOLS.add(t.name);
+const needsWrite = (m) => m && m.method === 'tools/call' && TOOLS.some(t => t.name === m.params?.name) && !READ_ONLY_TOOLS.has(m.params?.name);
+
+router.post('/', OAuth.mcpAuth, safe(async (req, res) => {
   const body = req.body;
+  if (req.oauth && !req.oauth.scope.includes(OAuth.WRITE_SCOPE) && (Array.isArray(body) ? body : [body]).some(needsWrite)) return OAuth.insufficientScope(res);
   if (Array.isArray(body)) {
     // S15: cada mensaje de un lote cuenta en el límite por minuto de la clave
     // (requireApiKey ya contó uno). Si no caben todos, 429 y no se ejecuta ninguno.

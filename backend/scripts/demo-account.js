@@ -20,7 +20,9 @@ const DB = path.join(os.tmpdir(), `nokfi-screens-${Date.now()}.db`);
 Object.assign(process.env, {
   NODE_ENV: 'test', PORT: String(PORT), DB_PATH: DB, BASE_URL: `http://localhost:${PORT}`,
   // S15b T4: el origen permitido sigue a DEMO_WEB_PORT (antes fijo en 4106: con otro puerto, CORS rechazaba los POST).
-  ADMIN_SECRET: 'f'.repeat(64), ALLOWED_ORIGINS: `http://localhost:${WEB}`, PLAN_PRICE_MINI_EUR: '5', PLAN_PRICE_PRO_EUR: '20', PLAN_PRICE_MAX_EUR: '50'
+  ADMIN_SECRET: 'f'.repeat(64), ALLOWED_ORIGINS: `http://localhost:${WEB}`, PLAN_PRICE_MINI_EUR: '5', PLAN_PRICE_PRO_EUR: '20', PLAN_PRICE_MAX_EUR: '50',
+  // S20: OAuth del MCP. El emisor es la web de la réplica (que reenvía /oauth y /.well-known/oauth-*).
+  APP_PUBLIC_URL: `http://localhost:${WEB}`
 });
 
 const DIST = path.join(__dirname, '../../frontend/dist');
@@ -126,7 +128,7 @@ function sampleReport(d) {
 function webServer() {
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
   return http.createServer((req, res) => {
-    if (req.url.startsWith('/api/')) {
+    if (req.url.startsWith('/api/') || req.url.startsWith('/oauth/') || req.url.startsWith('/.well-known/oauth-')) {
       const p = http.request({ host: 'localhost', port: PORT, path: req.url, method: req.method, headers: req.headers }, (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
       req.pipe(p);
       return;

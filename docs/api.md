@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.4.1** y nodo **n8n 0.4.0**. e2e: **987**.
+> **v1**, servidor **MCP 1.4.1** y nodo **n8n 0.4.0**. e2e: **1055**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -635,7 +635,8 @@ está **apagado**: los registros se generan y quedan pendientes, no se envían.
 | Ruta | Auth | Qué hace |
 |---|---|---|
 | `GET/POST /api/keys`, `GET /api/keys/summary`, `PATCH/DELETE /api/keys/:id` | Bearer | Claves de API: `nk_live_` (Pro y Max) y `nk_test_` (todos los planes) |
-| `GET /api/me/export` · `DELETE /api/me` | Bearer | Descargar todos mis datos · borrar la cuenta (RGPD) |
+| `GET /api/me/export` · `DELETE /api/me` | Bearer | Descargar todos mis datos · borrar la cuenta (RGPD). S20: la exportación incluye `oauth_connections` |
+| `/api/oauth/*` (request, connections) | Bearer | S20: pantalla de permiso y conexiones OAuth del MCP (§13 ter) |
 | `GET/POST /api/share`, `DELETE /api/share/:id` · `GET /api/shared/:token` | Bearer · público | Enlaces de solo lectura para la gestoría (la página `/compartido/:token` lleva `noindex`). Cada apunte lleva `vat_period` (S20; la página marca «IVA en 2T»). El token sale como `***` en el log de peticiones (URL y Referer) |
 | `/api/dev/*` (webhooks, deliveries, calls, clients, jobs, playground, agents) | Bearer | Panel de Desarrolladores de la app |
 | `POST /api/client-errors` | público, 20/min | Errores técnicos del frontend (`client_errors`). La tabla guarda como mucho 60 errores por minuto entre todas las fuentes (frontend y servidor) y 5.000 filas (se borran las más antiguas) |
@@ -924,6 +925,66 @@ Dato no válido → `400 invalid_input` con `field`; no existe, no es tuyo o ya 
 - Impuestos: solo España (303 y 130), estimados con lo que hay en el libro.
 - Los mensajes de revisión, permisos, tareas y supuestos salen solo en español; los códigos son estables.
 - Está cubierto por los e2e, pero aún no se ha probado en clientes reales de Claude o ChatGPT.
+
+### 13 ter. Conectar por OAuth (S20, fase 9)
+
+Además de la clave `nk_`, el MCP admite **OAuth 2.1** según la especificación de autorización de
+MCP **2026-07-28**: Claude, el MCP Inspector u otro cliente se conecta sin copiar ninguna clave.
+`<base>` es `APP_PUBLIC_URL` (`https://nokfi.app` en producción; en local, `http://localhost:<puerto>`).
+
+**Metadatos** (públicos, CORS abierto, caché 1 h):
+
+| Ruta | Contenido |
+|---|---|
+| `GET /.well-known/oauth-protected-resource` y `…/oauth-protected-resource/api/mcp` | RFC 9728: `resource` = `<base>/api/mcp`, `authorization_servers` = `[<base>]`, `scopes_supported` = `nokfi:read`, `nokfi:write` (sin `offline_access`) |
+| `GET /.well-known/oauth-authorization-server` | RFC 8414: `issuer` = `<base>`, `authorization_endpoint`, `token_endpoint`, `registration_endpoint`, `revocation_endpoint`, solo `S256`, `token_endpoint_auth_methods_supported: ["none"]`, `client_id_metadata_document_supported: true`, `authorization_response_iss_parameter_supported: true` |
+
+**`/api/mcp` con OAuth:**
+- Sin credenciales → `401` con `WWW-Authenticate: Bearer resource_metadata="<base>/.well-known/oauth-protected-resource/api/mcp", scope="nokfi:read nokfi:write"` (la cabecera se expone por CORS).
+- Token no válido, caducado o de una conexión cortada → `401 invalid_token` (`error="invalid_token"` en la cabecera).
+- Conexión de solo lectura (`nokfi:read`) que llama a una herramienta sin `readOnlyHint: true` → `403 insufficient_scope`.
+- Con una clave `nk_live_`/`nk_test_`, todo sigue igual. Los tokens OAuth **solo valen en `/api/mcp`** (en `/api/v1` dan `401`).
+- Cada conexión es una fila de `api_keys` (`oauth = 1`, sin clave visible) con su perfil de agente
+  (§13 bis): mismos niveles, máximo, permisos, comprobantes, plan (Pro/Max para datos reales), límite
+  por minuto y registro de llamadas. Si la cuenta es **Mini**, la conexión es **de prueba** (como `nk_test_`).
+
+**Clientes:**
+- **CIMD** (preferido): el `client_id` es una URL `https://` con el documento del cliente. Se descarga
+  con protección anti-SSRF (solo HTTPS, sin IP privadas, loopback ni link-local, 5 s, 5 KB, sin
+  redirecciones) y se cachea según `Cache-Control` (1 min-24 h). El `client_id` del documento tiene que
+  ser la URL y la `redirect_uri` tiene que estar en `redirect_uris`. Solo clientes públicos (`none`).
+- **DCR** `POST /oauth/register` (RFC 7591, compatibilidad): `{ redirect_uris, client_name?, logo_uri?, client_uri? }` →
+  `201 { client_id: "nkc_…", … }`. Sin secreto (solo `none`). 20 registros por hora e IP.
+  `400 invalid_redirect_uri` / `invalid_client_metadata`.
+- `redirect_uri`: exacta; para `http://localhost` y `http://127.0.0.1`, cualquier puerto (misma ruta).
+  Valen `https://`, loopback y esquemas de app (`cursor://…`); nunca `javascript:`, `data:`, etc.
+
+**Flujo:**
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /oauth/authorize` | `response_type=code`, `client_id`, `redirect_uri`, `code_challenge` + `code_challenge_method=S256` (obligatorio), `state`, `resource` (= `<base>/api/mcp`), `scope`. Bien → `302` a `<base>/conectar?req=<id>`. Cliente o `redirect_uri` no válidos → `302` a `/conectar?error=<código>` (nunca al cliente). Otros errores → vuelta al cliente con `error`, `state` e `iss` (`invalid_request`, `unsupported_response_type`, `invalid_target`) |
+| `GET /api/oauth/request/:id` *(sesión web)* | `client` (`name`, `client_id`, `kind`: `cimd`/`dcr`, `logo_uri`), `redirect_domain`, `scope`, `read_only`, `areas`, `levels` propuestos (nivel 2; 1 si es de solo lectura), `agent_name`, `plan`, `test_mode` (Mini), `expires_at`. `404 request_not_found` si no existe o pasaron 10 min |
+| `POST /api/oauth/request/:id/approve` *(sesión web)* | `{ levels?, max_amount?, name? }` → crea la conexión y devuelve `{ connection_id, mode, redirect_to }` (con `code`, `state` e `iss`). Una sola vez. `400 invalid_input` (`field`), `409 too_many_connections` (máximo 20) |
+| `POST /api/oauth/request/:id/deny` *(sesión web)* | `{ redirect_to }` con `error=access_denied` |
+| `POST /oauth/token` | `application/x-www-form-urlencoded` (o JSON). `authorization_code` (`code`, `redirect_uri`, `client_id`, `code_verifier`) o `refresh_token` (`refresh_token`, `client_id`, `scope?` ⊆ el concedido). → `{ access_token, token_type: "Bearer", expires_in: 3600, refresh_token, scope }`, `Cache-Control: no-store`. Errores: `invalid_request`, `invalid_grant`, `invalid_scope`, `invalid_target`, `unsupported_grant_type` |
+| `POST /oauth/revoke` | RFC 7009 (`token`, `client_id?`), siempre `200`. Revocar el token de acceso lo anula; revocar el de refresco **corta la conexión** |
+| `GET /api/oauth/connections` *(sesión web)* | Conexiones activas: `client_name`, `client_id`, `redirect_domain`, `scope`, `mode`, `created_at`, `last_used_at`, `profile` |
+| `DELETE /api/oauth/connections/:id` *(sesión web)* | Corta al momento: tokens y códigos fuera y la fila de `api_keys` revocada. `404 not_found` |
+
+**Tokens:** el código vale **una vez** y 10 min; los tokens de acceso, 1 h; el de refresco **rota en
+cada uso** y caduca a los **90 días** sin usarse. Reutilizar un código o un refresco ya usado corta la
+conexión. Solo se guarda el hash SHA-256 de códigos y tokens. Las peticiones pendientes caducan en 10 min.
+
+**Otros:** límite de peticiones propio en `/.well-known`, `/oauth` y `/api/oauth` (300 cada 15 min por IP).
+CORS abierto en los metadatos, `/oauth/token`, `/oauth/register` y `/oauth/revoke`. La pantalla de
+permiso usa la sesión web en `Authorization` (sin cookies) y CORS rechaza otros orígenes (`403
+origin_not_allowed`): no hay CSRF. Las conexiones no salen en `/api/keys` ni cuentan en su máximo
+de 10; en `GET /api/dev/agents` salen con `oauth: true`. Salen en `GET /api/me/export`
+(`oauth_connections`, sin tokens) y se borran con la cuenta.
+
+Anotaciones (S20): `analyze` lleva `readOnlyHint: false, destructiveHint: false` y `set_cash_balance`,
+`destructiveHint: true`.
 
 ## 14. Nodo de n8n (`n8n-nodes-nokfi` 0.4.0)
 

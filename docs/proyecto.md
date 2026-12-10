@@ -29,12 +29,16 @@
   usuario (ver, revisar, simular y escribir), con permisos del dueño y comprobantes
   firmados. 31 herramientas en total en el MCP. Ver `docs/api.md` §13 bis y, sobre
   lo que aún no hace, sus «Límites conocidos».
+- **Conectar por OAuth (S20, fase 9, backend)**: el MCP admite OAuth 2.1 (especificación
+  MCP 2026-07-28): metadatos en `/.well-known/oauth-*`, clientes por CIMD (con anti-SSRF) o DCR,
+  PKCE S256, tokens que rotan y conexiones que se cortan desde la web. Cada conexión es un perfil
+  de agente (en Mini, de prueba). La pantalla `/conectar` es de otra tanda. Ver `docs/api.md` §13 ter.
 - **Web pública (sesión 12)**: landing, precios, 5 calculadoras, calendario
   fiscal, validador de NIF y 9 guías (la novena, una comparativa de programas de
   facturación), en castellano (raíz) e inglés (`/en/…`), prerenderizadas en el
   build y con `sitemap.xml` y `llms.txt`. Ver §24.
 - **Idiomas de la app**: es, en, fr, it, de, pl.
-- **Tests**: `cd backend && node test/e2e.test.js` → **987**. Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **1055**. Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo).
 
@@ -185,12 +189,12 @@ nokfi/
 │   ├── middleware/     # requireLicense, requireApiKey, idempotency…
 │   ├── routes/         # auth, payments, webhooks (Stripe), admin, profile, analyses,
 │   │                   # ai, chat, finance, invoicing, account (keys, me, client-errors,
-│   │                   # events), share, v1, mcp, dev
-│   ├── services/       # agents/ (S19), ai/, invoicing/ (PDF, XML), verifactu/, einvoice, taxTools,
+│   │                   # events), share, v1, mcp, dev, oauth (S20)
+│   ├── services/       # agents/ (S19), oauth/ (S20), ai/, invoicing/ (PDF, XML), verifactu/, einvoice, taxTools,
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19)
-│   └── test/           # e2e.test.js + session*.tests.js (987)
+│   └── test/           # e2e.test.js + session*.tests.js (1055)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -273,6 +277,14 @@ anteriores no cambian. Se borran con la licencia y salen en «descargar mis dato
 5.000 filas como mucho; del IBAN, los 4 últimos caracteres, no la huella). El secreto que firma los
 comprobantes y hace la huella **no está en la base de datos**: ver [`deploy.md`](deploy.md) §1.
 
+### OAuth del MCP (S20, `db/oauth.js`)
+`oauth_clients` (clientes registrados por DCR; los de CIMD solo se cachean en memoria),
+`oauth_requests` (peticiones de permiso pendientes, 10 min), `oauth_connections` (una por cada
+«sí»: cuenta, cliente, dominio de vuelta, ámbitos y su fila de `api_keys`), `oauth_codes` (un uso,
+10 min) y `oauth_tokens` (acceso 1 h y refresco 90 días; solo el hash). Columna nueva
+`api_keys.oauth` (1 = conexión OAuth, sin clave visible). Migración idempotente al arrancar. Las
+conexiones se borran con la licencia (CASCADE) y salen en «descargar mis datos» (sin tokens).
+
 ### `reset_tokens` / `audit_log`
 Resets de contraseña por email (1/año, expiración 30 min) y registro de
 auditoría (eventos, IP real).
@@ -316,7 +328,8 @@ Detalle de cada endpoint y sus códigos de error: ver [`api.md`](api.md).
 | Finanzas | `/api/ledger`, `/api/finance/*`, `/api/dashboard`, `/api/invoicing/*` | Bearer |
 | Cuenta | `/api/keys`, `/api/me`, `/api/share`, `/api/dev/*` | Bearer |
 | Público | `/api/shared/:token`, `/api/client-errors`, `/api/events`, `/api/geo` | sin auth (con límite) |
-| API v1 / MCP | `/api/v1/*`, `/api/mcp` | clave `nk_live_` / `nk_test_` (sin clave: `openapi.json`, `agent/public-key` y `agent/verify-receipt`) |
+| API v1 / MCP | `/api/v1/*`, `/api/mcp` | clave `nk_live_` / `nk_test_` (sin clave: `openapi.json`, `agent/public-key` y `agent/verify-receipt`); en `/api/mcp`, también token OAuth (S20) |
+| OAuth (S20) | `/.well-known/oauth-*`, `/oauth/{authorize,token,register,revoke}` · `/api/oauth/*` | público (con límite) · Bearer |
 | Historial | `/api/analyses`, `/api/analyses/:id` | Bearer (scoped por licencia) |
 | Perfil | `GET/PUT /api/profile` | Bearer (scoped por licencia) |
 | Pagos | `GET /api/payments/plans`, `POST .../stripe/create-checkout`, `POST .../create-portal-session`, `GET/POST .../stripe/change-plan[/preview]`, `POST .../stripe/cancel`, `POST .../stripe/resume-checkout`, `GET .../stripe/reveal` | según ruta |

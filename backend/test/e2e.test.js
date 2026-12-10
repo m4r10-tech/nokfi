@@ -1590,6 +1590,8 @@ async function main() {
   await require('./session19.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S20: arreglos fiscales (inversión del sujeto pasivo en la N2 a la UE, gastos metidos tarde)
   await require('./session20.tests')({ post, put, get, call, check, checkAsync, getDB });
+  // S20 (fase 9): OAuth 2.1 del servidor MCP (metadatos, CIMD/DCR, PKCE, tokens, permisos, RGPD).
+  await require('./session20-oauth.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b T4 lote 9 — el backend escucha en HOST (127.0.0.1 en producción).
   {
     const { listenHost } = require('../utils/listenHost');
