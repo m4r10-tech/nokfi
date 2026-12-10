@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.5.0** y nodo **n8n 0.4.0**. e2e: **1104**.
+> **v1**, servidor **MCP 1.5.0** y nodo **n8n 0.4.0**. e2e: **1106**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -954,8 +954,8 @@ MCP **2026-07-28**: Claude, el MCP Inspector u otro cliente se conecta sin copia
 
 **Clientes:**
 - **CIMD** (preferido): el `client_id` es una URL `https://` con el documento del cliente. Se descarga
-  con protección anti-SSRF (solo HTTPS, sin IP privadas, loopback ni link-local, 5 s, 5 KB, sin
-  redirecciones) y se cachea según `Cache-Control` (1 min-24 h). El `client_id` del documento tiene que
+  con protección anti-SSRF (solo HTTPS, sin IP privadas, loopback, link-local, IPv4 compatibles ni
+  6to4; 5 s en total para toda la descarga, 5 KB, sin redirecciones) y se cachea según `Cache-Control` (1 min-24 h). El `client_id` del documento tiene que
   ser la URL y la `redirect_uri` tiene que estar en `redirect_uris`. Solo clientes públicos (`none`).
 - **DCR** `POST /oauth/register` (RFC 7591, compatibilidad): `{ redirect_uris, client_name?, logo_uri?, client_uri? }` →
   `201 { client_id: "nkc_…", … }`. Sin secreto (solo `none`). 20 registros por hora e IP.

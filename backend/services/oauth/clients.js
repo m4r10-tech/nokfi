@@ -42,11 +42,12 @@ function isBlockedIp(ip) {
   const fam = net.isIP(ip);
   if (fam === 4) return ipv4Blocked(ip);
   if (fam !== 6) return true;
-  const v = ip.toLowerCase();
-  const mapped = v.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-  if (mapped) return ipv4Blocked(mapped[1]);
-  if (v === '::' || v === '::1') return true;
-  return /^(fc|fd|fe[89ab]|ff)/.test(v) || v.startsWith('64:ff9b:') || v.startsWith('2001:db8:') || v.startsWith('::ffff:');
+  // S20 (ataque): forma canónica (0:0:0:0:0:0:0:1 → ::1), para que no se cuele escrita de otra manera.
+  let v;
+  try { v = new URL(`http://[${ip.toLowerCase().replace(/%.*$/, '')}]/`).hostname.slice(1, -1); } catch { return true; }
+  // ::/80 entero: sin especificar, loopback, IPv4 compatible (::a.b.c.d) y mapeada (::ffff:a.b.c.d).
+  if (v.startsWith('::')) return true;
+  return /^(fc|fd|fe[89ab]|ff)/.test(v) || v.startsWith('64:ff9b:') || v.startsWith('2001:db8:') || v.startsWith('2002:');
 }
 
 /** Resuelve y comprueba TODAS las IP; la conexión usa la primera. */
@@ -60,25 +61,35 @@ function safeLookup(hostname, options, cb) {
   });
 }
 
-/** Descarga real (producción). → { status, headers, body } */
-function httpsFetch(url, { maxBytes = MAX_BYTES, accept = 'application/json', binary = false } = {}) {
+/**
+ * Descarga real (producción). → { status, headers, body }
+ * S20 (ataque): `timeout` de https.request solo mide el tiempo SIN datos (se reinicia con cada
+ * byte), así que una web que manda 1 byte cada pocos segundos tenía la conexión abierta horas.
+ * Ahora hay además un plazo TOTAL (TIMEOUT_MS) para toda la descarga.
+ */
+function httpsFetch(url, { maxBytes = MAX_BYTES, accept = 'application/json', binary = false, timeoutMs = TIMEOUT_MS } = {}) {
   return new Promise((resolve, reject) => {
     const u = new URL(url);
     if (u.protocol !== 'https:') return reject(new Error('https_required'));
     if (net.isIP(u.hostname.replace(/^\[|\]$/g, ''))) return reject(new Error('ip_literal_not_allowed'));
-    const req = https.request(u, { method: 'GET', lookup: safeLookup, timeout: TIMEOUT_MS, headers: { Accept: accept, 'User-Agent': 'Nokfi-OAuth/1.0' } }, (res) => {
-      if (res.statusCode !== 200) { res.resume(); return resolve({ status: res.statusCode, headers: res.headers, body: '' }); }
+    let deadline = null;
+    const done = (fn) => (v) => { clearTimeout(deadline); fn(v); };
+    const ok = done(resolve), fail = done(reject);
+    const req = https.request(u, { method: 'GET', lookup: safeLookup, timeout: timeoutMs, headers: { Accept: accept, 'User-Agent': 'Nokfi-OAuth/1.0' } }, (res) => {
+      if (res.statusCode !== 200) { res.resume(); return ok({ status: res.statusCode, headers: res.headers, body: '' }); }
       let size = 0; const chunks = [];
       res.on('data', (d) => {
         size += d.length;
         if (size > maxBytes) { req.destroy(new Error('too_large')); return; }
         chunks.push(d);
       });
-      res.on('end', () => { const b = Buffer.concat(chunks); resolve({ status: 200, headers: res.headers, body: binary ? b : b.toString('utf8') }); });
-      res.on('error', reject);
+      res.on('end', () => { const b = Buffer.concat(chunks); ok({ status: 200, headers: res.headers, body: binary ? b : b.toString('utf8') }); });
+      res.on('error', fail);
+      res.on('aborted', () => fail(new Error('aborted')));
     });
+    deadline = setTimeout(() => req.destroy(new Error('timeout')), timeoutMs);
     req.on('timeout', () => req.destroy(new Error('timeout')));
-    req.on('error', reject);
+    req.on('error', fail);
     req.end();
   });
 }
@@ -219,7 +230,7 @@ async function resolveClient(client_id) {
 }
 
 module.exports = {
-  fetchLogo, LOGO_MAX_BYTES,
+  fetchLogo, LOGO_MAX_BYTES, httpsFetch,
   resolveClient, setFetcherForTests, isBlockedIp, validRedirectUri, redirectMatches, redirectDomain, isCimdUrl, parseCimd, cacheSeconds, text, httpsUrl,
   TIMEOUT_MS, MAX_BYTES
 };

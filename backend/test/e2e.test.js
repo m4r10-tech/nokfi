@@ -1594,6 +1594,8 @@ async function main() {
   await require('./session20-oauth.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S20 (fase 10): pasaporte financiero firmado
   await require('./session20-pasaporte.tests')({ post, put, get, call, check, checkAsync, getDB });
+  // S20 (tanda 3): fallos que encontró el atacante (descarga lenta, IPv6 no canónicas)
+  await require('./session20-ataque.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b T4 lote 9 — el backend escucha en HOST (127.0.0.1 en producción).
   {
     const { listenHost } = require('../utils/listenHost');
