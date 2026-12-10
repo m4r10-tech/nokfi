@@ -43,7 +43,10 @@ const vatPeriodOf = (e) => (e.type === 'expense' && e.vat_period) || periodKey(e
  * Gasto de un trimestre cuyo plazo del 303 ya acabó: propone desgravarlo en el trimestre de hoy.
  * Devuelve '2026-Q2' o null si aún se puede meter en el suyo.
  */
-function lateVatPeriod(invoiceDate, todayIso = today()) {
+// Tanda 3: «hoy» en España (como el libro, todayMadrid). Con UTC, entre las 00:00 y las 01:00/02:00
+// del día siguiente al plazo todavía se veía abierto y no se proponía el trimestre actual.
+const todayEs = (now = new Date()) => require('../services/invoicing/model').todayMadrid(now);
+function lateVatPeriod(invoiceDate, todayIso = todayEs()) {
   const { year, quarter } = quarterOf(invoiceDate);
   return todayIso > quarterlyDueDate(year, quarter) ? periodKey(todayIso) : null;
 }

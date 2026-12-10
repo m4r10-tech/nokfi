@@ -39,6 +39,12 @@ module.exports = async function session20Tests({ post, put, get, call, check, ch
     () => lateVatPeriod('2026-02-10', '2026-04-20') === null && lateVatPeriod('2026-02-10', '2026-04-21') === '2026-Q2');
   check('S20 lateVatPeriod: el 4T vence el 30-01 (2027-02-01 porque el 30 y 31 caen en fin de semana)',
     () => lateVatPeriod('2026-11-10', '2027-01-29') === null && lateVatPeriod('2026-11-10', '2027-02-02') === '2027-Q1');
+  check('S20 lateVatPeriod: sin fecha usa el «hoy» de España (21-04 a las 00:30 en Madrid = 20-04 22:30 UTC)', () => {
+    const RealDate = Date;
+    const fixed = RealDate.parse('2026-04-20T22:30:00Z');
+    global.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [fixed])); } static now() { return fixed; } };
+    try { return lateVatPeriod('2026-02-10') === '2026-Q2'; } finally { global.Date = RealDate; }
+  });
   check('S20 lateVatPeriod: gasto del trimestre actual o con plazo abierto → null', () => lateVatPeriod('2026-12-01', '2026-12-06') === null && lateVatPeriod('2026-09-30', '2026-10-15') === null);
 
   const today = new Date().toISOString().slice(0, 10);
