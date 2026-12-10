@@ -33,7 +33,7 @@ const Legacy = require('../services/agents/legacy');
 const Extras = require('../services/agents/mcpExtras');
 const Passports = require('../services/passports'); // S20
 
-const SERVER_INFO = { name: 'nokfi', title: 'Nokfi', version: '1.4.1' };
+const SERVER_INFO = { name: 'nokfi', title: 'Nokfi', version: '1.5.0' };
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const LANGS = ['es', 'en', 'fr', 'it', 'de', 'pl'];
 

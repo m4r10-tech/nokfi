@@ -151,6 +151,9 @@ function isOpenCorsRequest(req) {
   if (p === '/api/v1/openapi.json') return ['GET', 'HEAD', 'OPTIONS'].includes(req.method);
   // S20: metadatos OAuth y los puntos que llama el cliente (no los de la sesión web).
   if (p.startsWith('/.well-known/oauth-') || ['/oauth/token', '/oauth/register', '/oauth/revoke'].includes(p)) return true;
+  // S20: clave pública y verificación del pasaporte, para que la web de un tercero lo compruebe (sin sesión).
+  if (p === '/.well-known/nokfi-keys.json' || /^\/api\/passports\/verify\/[^/]+$/.test(p)) return ['GET', 'HEAD', 'OPTIONS'].includes(req.method);
+  if (p === '/api/passports/verify') return ['POST', 'OPTIONS'].includes(req.method);
   return p === '/api/mcp' || p === '/api/mcp/';
 }
 const openCorsOptions = {

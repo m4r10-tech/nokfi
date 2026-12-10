@@ -2,6 +2,7 @@
 
 ## Unreleased (API, no node change)
 
+- MCP server 1.5.0: OAuth 2.1 sign-in for MCP clients (no API key needed), and two new tools, `verify_passport` and `list_passports` (signed financial passport; also `POST /api/v1/passports/verify` and `GET /api/v1/passports`). 33 tools.
 - Ledger: expenses accept `vat_period` (`2026-Q2`, the quarter to deduct their VAT in, from the invoice quarter up to the current one), and `POST /api/ledger` and the `add_ledger_entries` agent tool return `late_vat` for expenses from a quarter whose VAT return is already due. `GET /api/ledger?from&to` also returns `vat_moved_in`. MCP server 1.4.1.
 - AI analyses are now called **credits** (1 credit = 1 AI analysis or invoice reading). Usage › Get also returns `daily_credits`, `daily_credits_used`, `daily_credits_left`, `pack_credits` and `credits_available`; `daily_quota` and `used_today` are kept. Credit packs (one-off, never expire) are used once the daily credits run out and share the balance with the web app.
 

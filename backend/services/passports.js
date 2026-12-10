@@ -45,7 +45,7 @@ const MIN_INVOICES = 10;
 const MAX_ACTIVE = 20;
 const CLAIM_TYPES = ['revenue_12m', 'on_time_payments', 'history'];
 
-// BORRADOR: pendiente de que lo apruebe el usuario.
+// Aviso legal (aprobado por el usuario el 2026-12-10).
 const NOTICE = {
   es: 'Afirmaciones calculadas automáticamente por Nokfi con los datos que el titular ha registrado en su libro de ingresos y gastos. Nokfi no las audita ni las contrasta con Hacienda ni con bancos. No es un certificado oficial ni un informe de solvencia, y no dice la cifra exacta: solo si se cumple cada umbral. Compruebe la firma, la caducidad y si está revocado en Nokfi antes de fiarse.',
   en: 'Statements computed automatically by Nokfi from the data the holder has recorded in their income and expense books. Nokfi does not audit them or check them against the tax agency or banks. This is not an official certificate or a credit report, and it never states the exact figure: only whether each threshold is met. Check the signature, the expiry date and whether it has been revoked in Nokfi before relying on it.'

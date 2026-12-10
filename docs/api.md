@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.4.1** y nodo **n8n 0.4.0**. e2e: **1101**.
+> **v1**, servidor **MCP 1.5.0** y nodo **n8n 0.4.0**. e2e: **1102**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -737,7 +737,7 @@ modo → `400 too_many_endpoints`.
 
 (No confundir con `POST /api/webhooks/stripe`, el webhook **entrante** de Stripe de §4.)
 
-## 13. Servidor MCP (`/api/mcp`, versión 1.4.1)
+## 13. Servidor MCP (`/api/mcp`, versión 1.5.0)
 
 MCP por HTTP (`POST /api/mcp`, JSON-RPC) con la misma clave de API. 33 herramientas: las 14 de
 agentes (§13 bis) y estas 19:
@@ -1014,6 +1014,8 @@ motivo y no va en el pasaporte. Caduca a los **30 días** y se puede revocar (ef
 Listar y revocar valen en todos los planes: quien baja a Mini puede ver y revocar lo que dejó
 publicado. Las rutas públicas llevan `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store`
 y un límite propio por IP (60 cada 15 min en producción), además del general de `/api/`.
+CORS abierto (sin credenciales) en las dos de verificación y en `/.well-known/nokfi-keys.json`, para que
+la web de un tercero compruebe un pasaporte desde el navegador; las rutas con sesión siguen cerradas.
 `status`: `valid`, `expired`, `revoked`, `invalid_signature` (solo con el JSON: firma mala, otra
 clave o documento tocado) o `not_found` (firma buena pero ya no existe, p. ej. cuenta borrada).
 
@@ -1068,8 +1070,6 @@ Si cambia la clave, los pasaportes anteriores dan `invalid_signature`.
 **MCP y API** (cualquier clave): `verify_passport` (`{ id }` o `{ passport }`) y `list_passports`
 (los del dueño; vacía con `nk_test_`), las dos `readOnlyHint`. Por REST, `POST /api/v1/passports/verify`
 y `GET /api/v1/passports`. **Ninguna para crear**: lo hace el dueño en la web.
-
-El aviso (`notice`) es un **borrador** pendiente de aprobar.
 
 ---
 

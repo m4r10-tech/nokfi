@@ -117,7 +117,7 @@ module.exports = async function session20Tests({ post, put, get, call, check, ch
     check('S20 MCP add_ledger_entries: late_vat en la respuesta', () => { const s = m.data.result?.structuredContent; return !!s && s.late_vat.length === 1 && s.late_vat[0].suggested_vat_period === now; });
     const list = await post('/api/mcp', { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }, k.key);
     const init = await post('/api/mcp', { jsonrpc: '2.0', id: 3, method: 'initialize', params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 's20', version: '1' } } }, k.key);
-    check('S20 MCP: versión del servidor 1.4.1', () => init.data.result?.serverInfo?.version === '1.4.1');
+    check('S20 MCP: versión del servidor 1.5.0', () => init.data.result?.serverInfo?.version === '1.5.0');
     check('S20 MCP: el esquema de add_ledger_entries tiene vat_period', () => !!list.data.result?.tools.find(x => x.name === 'add_ledger_entries')?.inputSchema.properties.entries.items.properties.vat_period);
   }
 

@@ -175,6 +175,21 @@ module.exports = async function session20PasaporteTests({ post, get, call, check
     rs => rs.every(r => r.status === 200 && r.data.valid === false && r.data.status === 'invalid_signature'));
   await checkAsync('S20P POST /verify: sin JSON → 400', Promise.all([post('/api/passports/verify', {}), post('/api/passports/verify', { passport: [1] })]), rs => rs.every(r => r.status === 400));
 
+  /* ── CORS: la web de un tercero puede comprobar un pasaporte (sin sesión) ── */
+  const withOrigin = (method, path, headers = {}) => new Promise((resolve, reject) => {
+    const r = http.request(`http://localhost:${process.env.PORT}${path}`, { method, headers: { Origin: 'https://banco.example', ...headers } }, (res) => { res.resume(); res.on('end', () => resolve({ status: res.statusCode, headers: res.headers })); });
+    r.on('error', reject); r.end();
+  });
+  const [cKeys, cGet, cPre, cOwn] = await Promise.all([
+    withOrigin('GET', '/.well-known/nokfi-keys.json'),
+    withOrigin('GET', `/api/passports/verify/${doc.id}`),
+    withOrigin('OPTIONS', '/api/passports/verify', { 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type' }),
+    withOrigin('OPTIONS', '/api/passports', { 'Access-Control-Request-Method': 'GET', 'Access-Control-Request-Headers': 'authorization' })
+  ]);
+  check('S20P CORS: clave pública y verificación abiertas a otras webs; las rutas con sesión no', () =>
+    cKeys.headers['access-control-allow-origin'] === '*' && cGet.headers['access-control-allow-origin'] === '*'
+    && cPre.headers['access-control-allow-origin'] === '*' && cOwn.headers['access-control-allow-origin'] !== '*');
+
   /* ── Listar y revocar ── */
   await checkAsync('S20P GET /api/passports: solo los suyos, con estado y JSON firmado', Promise.all([get('/api/passports', A.tok), get('/api/passports', B.tok)]),
     ([a, b]) => a.status === 200 && a.data.passports.length === 2 && a.data.passports.every(p => p.status === 'valid' && p.passport.proof) && b.data.passports.length === 0);
