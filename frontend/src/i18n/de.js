@@ -138,6 +138,7 @@ export default {
     ag_noKeys: "Erstelle zuerst einen Schlüssel unter Schlüssel.",
     ag_setup: "Einrichten",
     ag_edit: "Ändern",
+    ag_oauth: 'OAuth',
     ag_remove: "Grenzen entfernen",
     ag_removed: "Grenzen entfernt",
     ag_name: "Name des Agenten",

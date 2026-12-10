@@ -138,6 +138,7 @@ export default {
     ag_noKeys: "Créez d’abord une clé dans Clés.",
     ag_setup: "Configurer",
     ag_edit: "Modifier",
+    ag_oauth: 'OAuth',
     ag_remove: "Retirer les limites",
     ag_removed: "Limites retirées",
     ag_name: "Nom de l’agent",

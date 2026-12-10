@@ -259,6 +259,12 @@ module.exports = async function session20OAuthTests({ check, checkAsync, getDB }
   check('S20 solo lectura: niveles a 1 aunque se pida más', () => Object.values(roProf.levels).every(l => l === 1));
   check('S20 solo lectura: leer vale; escribir → 403 insufficient_scope con WWW-Authenticate', () => roRead.status === 200 && roWrite.status === 403 && roWrite.data.error === 'insufficient_scope' && /error="insufficient_scope"/.test(roWrite.headers['www-authenticate'] || ''));
 
+  // Quitar los límites de una conexión OAuth la dejaría sin perfil (sin límites): no se puede.
+  const roKeyId = getDB().prepare('SELECT key_id FROM oauth_connections WHERE id = ?').get(ro.connection_id).key_id;
+  const noRemove = await raw('DELETE', `/api/dev/agents/keys/${roKeyId}`, { headers: bearer(pro.session) });
+  check('S20: a una conexión OAuth no se le pueden quitar los límites (409) y conserva su perfil', () =>
+    noRemove.status === 409 && noRemove.data.error === 'oauth_profile_required' && !!require('../db/agents').getProfile(roKeyId));
+
   /* ── Mini → modo prueba ── */
   const mini = account('mini');
   const pm = pkce();

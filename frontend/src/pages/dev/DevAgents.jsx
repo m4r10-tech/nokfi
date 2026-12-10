@@ -99,11 +99,11 @@ export default function DevAgents() {
             <li key={k.id} className="py-3" style={row(i)}>
               <div className="flex flex-wrap items-center gap-2">
                 <div className="flex-1 min-w-0" style={{ flexBasis: '12rem' }}>
-                  <p className="truncate"><strong>{k.profile?.name || k.name || k.prefix}</strong> <code className="text-xs" style={muted}>{k.prefix}…</code>{k.mode === 'test' && <> <Badge>{t('dev.ag_test')}</Badge></>}</p>
+                  <p className="truncate"><strong>{k.profile?.name || k.name || k.prefix}</strong> {k.oauth ? <Badge>{t('dev.ag_oauth')}</Badge> : <code className="text-xs" style={muted}>{k.prefix}…</code>}{k.mode === 'test' && <> <Badge>{t('dev.ag_test')}</Badge></>}</p>
                   {k.profile && <p className="text-xs" style={muted}>{data.areas.map(a => `${t(`dev.ag_a_${a}`)}: ${t(`dev.ag_l${k.profile.levels[a]}`)}`).join(' · ')}</p>}
                   {k.profile && data.areas.some(a => k.profile.levels[a] === 3) && <p className="text-xs" style={muted}>{effectiveLimit(k.profile, data.rules) === null ? t('dev.ag_limitNone') : t('dev.ag_limitNow', { x: fmt.eur(effectiveLimit(k.profile, data.rules)) })}</p>}
                 </div>
-                {k.profile && <button disabled={busy} className="btn btn-ghost btn-sm" onClick={() => run(devApi.removeAgent(k.id), t('dev.ag_removed'))}>{t('dev.ag_remove')}</button>}
+                {k.profile && !k.oauth && <button disabled={busy} className="btn btn-ghost btn-sm" onClick={() => run(devApi.removeAgent(k.id), t('dev.ag_removed'))}>{t('dev.ag_remove')}</button>}
                 <button className="btn btn-ghost btn-sm" onClick={() => edit(k)}>{k.profile ? t('dev.ag_edit') : t('dev.ag_setup')}</button>
               </div>
               {editing?.id === k.id && (

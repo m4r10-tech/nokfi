@@ -125,6 +125,10 @@ router.put('/agents/keys/:id', (req, res) => {
   res.json(p);
 });
 router.delete('/agents/keys/:id', (req, res) => {
+  // S20: una conexión OAuth siempre lleva su perfil. Sin él, las herramientas de antes de la S19
+  // funcionarían sin límites (control.js): para quitarla se desconecta, no se le quitan los límites.
+  const key = require('../db/database').getDB().prepare('SELECT oauth FROM api_keys WHERE id = ? AND license_id = ?').get(idParam(req), req.license.id);
+  if (key?.oauth) return res.status(409).json({ error: 'oauth_profile_required', message: 'Una conexión OAuth siempre tiene sus permisos. Para quitarla, desconéctala en Conexiones.' });
   if (!AG.removeProfile(req.license.id, idParam(req))) return res.status(404).json({ error: 'not_found' });
   audit('AGENT_PROFILE_REMOVED', { license_id: req.license.id, ip: req.ip, detail: `key=${idParam(req)}` });
   res.json({ success: true });

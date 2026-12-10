@@ -138,6 +138,7 @@ export default {
     ag_noKeys: "Prima crea una chiave in Chiavi.",
     ag_setup: "Configura",
     ag_edit: "Modifica",
+    ag_oauth: 'OAuth',
     ag_remove: "Togli i limiti",
     ag_removed: "Limiti tolti",
     ag_name: "Nome dell’agente",

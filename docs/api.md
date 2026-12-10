@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.5.0** y nodo **n8n 0.4.0**. e2e: **1102**.
+> **v1**, servidor **MCP 1.5.0** y nodo **n8n 0.4.0**. e2e: **1103**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -915,7 +915,7 @@ ningún `block`. El dueño puede olvidarlo en la pestaña Agentes.
 |---|---|
 | `GET /api/dev/agents` | Claves y perfiles, normas, permisos pendientes, comprobantes, apuntes e IBAN |
 | `PUT /rules` | `{ max_amount, min_cash, blocked_parties, notes }`. Sustituye todas las normas (listas de hasta 50) |
-| `PUT` / `DELETE /keys/:id` | Configurar una clave como agente (`{ name, levels, max_amount }`) o quitarlo |
+| `PUT` / `DELETE /keys/:id` | Configurar una clave como agente (`{ name, levels, max_amount }`) o quitarlo. S20: a una conexión OAuth se le pueden cambiar los niveles, pero no quitar el perfil → `409 oauth_profile_required` (se desconecta en Conexiones) |
 | `POST /approvals/:id` | `{ approve: true \| false }` |
 | `POST /entries/:id/undo` | Deshacer un apunte de un agente |
 | `DELETE /ibans` | `{ party_key }`: olvidar el IBAN de un proveedor |
