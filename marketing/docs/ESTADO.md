@@ -36,7 +36,7 @@
 | a14-que-te-avise-cuando-pase | A14 mapa de luz (18 s) | no | |
 | x025, x027, x029, x030, x032 | M4, M1, M5, M5, M2 (v3 del lote 6) | sí | x030: misma duda del RDL 43/2026 |
 | x033-x037 | candidatos P1, J1, D1, D3, P2 (lote 7) | sí | no son modelos hasta que Mario apruebe uno |
-| an1-un-solo-trabajo | AN1 réplica de anuncio (44,4 s) | aún no: montado con música; la voz va en el lote 13 | réplica del anuncio que pasó Mario el 2026-12-10. Mario: «está bien», pero **revisar los recortes que salen del portátil** (algunos quedan mal cortados) y separar con jerarquía el texto del recuadro; defectos en su `plan.md` |
+| an1-un-solo-trabajo | AN1 réplica de anuncio (44,4 s) | aún no: montado con música; la voz va en el lote 13 | réplica del anuncio que pasó Mario el 2026-12-10. Mario: «está bien»; arreglados los recortes del portátil y la jerarquía texto/recuadro (2.º montaje, el 1.º en `archivo/an1-v1-2026-12-10/`). Versión con `acabado: "pro"` y efectos para comparar en `pruebas/pro/`: Mario elige |
 
 ## 2 · Preparados (plan aprobado), esperan algo
 
@@ -58,6 +58,9 @@ Los textos para ElevenLabs están en `lotes-voz/lote-NN/texto.txt`. Cuando Mario
 | r039 (en [`investigacion/`](investigacion/r039-pregunta-por-un-cliente-que-no-existe.md)) | pregunta por un cliente que no existe; espera probar el chat en la réplica local |
 
 ## Pendiente de Mario
+
+- Comparar an1 normal y «pro» (desenfoque, acabado, efectos): si gusta, el acabado pro pasa a ser el de siempre.
+- Efectos de sonido grabados de bancos CC0 (Kenney, Sonniss GDC), como recomienda [`edicion-experta.md`](investigacion/edicion-experta.md): ¿se descargan? Hoy son sintetizados.
 
 - La cuenta de TikTok la gestiona Mario (2026-12-10): no se toca ni se pregunta.
 - Voz: Mario locuta todos los lotes pendientes (09-13) y los pasa.
