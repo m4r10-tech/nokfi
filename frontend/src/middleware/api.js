@@ -273,6 +273,7 @@ export const devApi = {
 // S20 (fase 9) — «Conectar con un clic»: pantalla de permiso (/conectar) y conexiones OAuth del MCP.
 export const oauthApi = {
   request: (id) => request(`/oauth/request/${encodeURIComponent(id)}`, { auth: true }),
+  logo: (id) => request(`/oauth/request/${encodeURIComponent(id)}/logo`, { auth: true }),
   approve: (id, body) => request(`/oauth/request/${encodeURIComponent(id)}/approve`, { method: 'POST', auth: true, body }),
   deny: (id) => request(`/oauth/request/${encodeURIComponent(id)}/deny`, { method: 'POST', auth: true }),
   connections: () => request('/oauth/connections', { auth: true }),

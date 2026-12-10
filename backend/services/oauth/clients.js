@@ -61,20 +61,20 @@ function safeLookup(hostname, options, cb) {
 }
 
 /** Descarga real (producción). → { status, headers, body } */
-function httpsFetch(url) {
+function httpsFetch(url, { maxBytes = MAX_BYTES, accept = 'application/json', binary = false } = {}) {
   return new Promise((resolve, reject) => {
     const u = new URL(url);
     if (u.protocol !== 'https:') return reject(new Error('https_required'));
     if (net.isIP(u.hostname.replace(/^\[|\]$/g, ''))) return reject(new Error('ip_literal_not_allowed'));
-    const req = https.request(u, { method: 'GET', lookup: safeLookup, timeout: TIMEOUT_MS, headers: { Accept: 'application/json', 'User-Agent': 'Nokfi-OAuth/1.0' } }, (res) => {
+    const req = https.request(u, { method: 'GET', lookup: safeLookup, timeout: TIMEOUT_MS, headers: { Accept: accept, 'User-Agent': 'Nokfi-OAuth/1.0' } }, (res) => {
       if (res.statusCode !== 200) { res.resume(); return resolve({ status: res.statusCode, headers: res.headers, body: '' }); }
       let size = 0; const chunks = [];
       res.on('data', (d) => {
         size += d.length;
-        if (size > MAX_BYTES) { req.destroy(new Error('too_large')); return; }
+        if (size > maxBytes) { req.destroy(new Error('too_large')); return; }
         chunks.push(d);
       });
-      res.on('end', () => resolve({ status: 200, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') }));
+      res.on('end', () => { const b = Buffer.concat(chunks); resolve({ status: 200, headers: res.headers, body: binary ? b : b.toString('utf8') }); });
       res.on('error', reject);
     });
     req.on('timeout', () => req.destroy(new Error('timeout')));
@@ -88,6 +88,38 @@ function setFetcherForTests(fn) {
   if (process.env.NODE_ENV !== 'test') throw new Error('setFetcherForTests solo vale en los tests');
   fetcher = fn || httpsFetch;
   cache.clear();
+  logoCache.clear();
+}
+
+/* ── Logo de la app (S20) ──
+ * Lo descarga el servidor (mismo anti-SSRF que el CIMD) y la pantalla lo recibe como data: URL:
+ * el navegador del usuario no contacta con la web de la app (no le llega su IP) y la CSP de la
+ * web sigue con img-src 'self' data:. Solo imágenes de verdad (se miran los primeros bytes). */
+const LOGO_MAX_BYTES = 64 * 1024;
+const logoCache = new Map(); // url → { dataUrl, until }
+function sniffImage(buf) {
+  if (buf.length >= 8 && buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png';
+  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';
+  if (buf.length >= 6 && /^GIF8[79]a$/.test(buf.slice(0, 6).toString('latin1'))) return 'image/gif';
+  if (buf.length >= 12 && buf.slice(0, 4).toString('latin1') === 'RIFF' && buf.slice(8, 12).toString('latin1') === 'WEBP') return 'image/webp';
+  const head = buf.slice(0, 512).toString('utf8').replace(/^\uFEFF/, '').trimStart();
+  if (/^(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*(<!DOCTYPE svg[^>]*>\s*)?<svg[\s>]/i.test(head)) return 'image/svg+xml';
+  return null;
+}
+async function fetchLogo(url) {
+  if (!httpsUrl(url)) return null;
+  const hit = logoCache.get(url);
+  if (hit && hit.until > Date.now()) return hit.dataUrl;
+  let dataUrl = null;
+  try {
+    const res = await fetcher(url, { maxBytes: LOGO_MAX_BYTES, accept: 'image/*', binary: true });
+    const body = Buffer.isBuffer(res.body) ? res.body : Buffer.from(String(res.body || ''), 'utf8');
+    const type = res.status === 200 && body.length && body.length <= LOGO_MAX_BYTES ? sniffImage(body) : null;
+    if (type) dataUrl = `data:${type};base64,${body.toString('base64')}`;
+  } catch { dataUrl = null; }
+  logoCache.set(url, { dataUrl, until: Date.now() + (dataUrl ? 3600 : 300) * 1000 });
+  if (logoCache.size > 500) logoCache.delete(logoCache.keys().next().value);
+  return dataUrl;
 }
 
 /* ── URLs ── */
@@ -187,6 +219,7 @@ async function resolveClient(client_id) {
 }
 
 module.exports = {
+  fetchLogo, LOGO_MAX_BYTES,
   resolveClient, setFetcherForTests, isBlockedIp, validRedirectUri, redirectMatches, redirectDomain, isCimdUrl, parseCimd, cacheSeconds, text, httpsUrl,
   TIMEOUT_MS, MAX_BYTES
 };

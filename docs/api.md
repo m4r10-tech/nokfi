@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.5.0** y nodo **n8n 0.4.0**. e2e: **1103**.
+> **v1**, servidor **MCP 1.5.0** y nodo **n8n 0.4.0**. e2e: **1104**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -969,6 +969,7 @@ MCP **2026-07-28**: Claude, el MCP Inspector u otro cliente se conecta sin copia
 |---|---|
 | `GET /oauth/authorize` | `response_type=code`, `client_id`, `redirect_uri`, `code_challenge` + `code_challenge_method=S256` (obligatorio), `state`, `resource` (= `<base>/api/mcp`), `scope`. Bien → `302` a `<base>/conectar?req=<id>`. Cliente o `redirect_uri` no válidos → `302` a `/conectar?error=<código>` (nunca al cliente). Otros errores → vuelta al cliente con `error`, `state` e `iss` (`invalid_request`, `unsupported_response_type`, `invalid_target`) |
 | `GET /api/oauth/request/:id` *(sesión web)* | `client` (`name`, `client_id`, `kind`: `cimd`/`dcr`, `logo_uri`), `redirect_domain`, `scope`, `read_only`, `areas`, `levels` propuestos (nivel 2; 1 si es de solo lectura), `agent_name`, `plan`, `test_mode` (Mini), `expires_at`. `404 request_not_found` si no existe o pasaron 10 min |
+| `GET /api/oauth/request/:id/logo` *(sesión web)* | `{ logo }`: el logo de la app (`logo_uri`) descargado por el servidor (mismo anti-SSRF que el CIMD, máx. 64 KB, solo PNG/JPEG/GIF/WebP/SVG comprobados por sus primeros bytes, caché 1 h) como `data:` URL, o `null`. Así el navegador no contacta con la web de la app y la CSP no cambia |
 | `POST /api/oauth/request/:id/approve` *(sesión web)* | `{ levels?, max_amount?, name? }` → crea la conexión y devuelve `{ connection_id, mode, redirect_to }` (con `code`, `state` e `iss`). Una sola vez. `400 invalid_input` (`field`), `409 too_many_connections` (máximo 20) |
 | `POST /api/oauth/request/:id/deny` *(sesión web)* | `{ redirect_to }` con `error=access_denied` |
 | `POST /oauth/token` | `application/x-www-form-urlencoded` (o JSON). `authorization_code` (`code`, `redirect_uri`, `client_id`, `code_verifier`) o `refresh_token` (`refresh_token`, `client_id`, `scope?` ⊆ el concedido). → `{ access_token, token_type: "Bearer", expires_in: 3600, refresh_token, scope }`, `Cache-Control: no-store`. Errores: `invalid_request`, `invalid_grant`, `invalid_scope`, `invalid_target`, `unsupported_grant_type` |

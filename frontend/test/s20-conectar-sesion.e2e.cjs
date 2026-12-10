@@ -6,6 +6,7 @@
  *       pide la petición OAuth con esa sesión (Authorization) y la guarda en su sessionStorage
  *   C2  sin ninguna pestaña con sesión, /conectar pide entrar (como antes)
  *   C3  otra página que no es /conectar, en una pestaña nueva, no recibe la sesión de nadie
+ *   C4  el logo de la app se ve: llega del servidor como data: URL (la página no pide nada fuera)
  * Uso: npm run build && node test/s20-conectar-sesion.e2e.cjs   (DEBUG=1 enseña la consola)
  */
 'use strict';
@@ -19,6 +20,12 @@ const CHROME = process.env.CHROME || path.join(process.env.HOME, '.cache/ms-play
 const DIST = path.join(__dirname, '../dist');
 const DEBUG = !!process.env.DEBUG;
 const TOKEN = 'tok_s20_conectar';
+// PNG de 1×1 (rojo), como lo devuelve GET /api/oauth/request/:id/logo.
+const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
+const REQUEST = { id: 'req_logo_123', client: { client_id: 'https://claude.example/meta', name: 'Claude', kind: 'cimd', logo_uri: 'https://claude.example/logo.png', client_uri: null },
+  redirect_domain: 'claude.example', scope: ['nokfi:read', 'nokfi:write'], read_only: false, areas: ['collections', 'expenses', 'invoices', 'taxes'],
+  levels: { collections: 2, expenses: 2, invoices: 2, taxes: 2 }, max_amount: null, agent_name: 'Claude', plan: 'pro', test_mode: false,
+  expires_at: new Date(Date.now() + 600000).toISOString() };
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
@@ -55,6 +62,8 @@ const check = (name, ok, extra) => { if (!ok) fails++; console.log(`${ok ? '✅'
         log.verify.push(auth);
         return auth === `Bearer ${TOKEN}` ? json(200, { valid: true, license: { id: 1, plan: 'pro', email: 'ejemplo@nokfi.local', status: 'active' } }) : json(401, { error: 'invalid_session' });
       }
+      if (/\/oauth\/request\/req_logo_123\/logo$/.test(url.pathname)) return json(200, { logo: LOGO });
+      if (/\/oauth\/request\/req_logo_123$/.test(url.pathname)) return json(200, REQUEST);
       if (/\/oauth\/request\//.test(url.pathname)) { log.request.push(auth); return json(404, { error: 'request_not_found' }); }
       return json(200, {});
     });
@@ -101,6 +110,21 @@ const check = (name, ok, extra) => { if (!ok) fails++; console.log(`${ok ? '✅'
     await b.waitForTimeout(1500);
     const stored = await b.evaluate(() => sessionStorage.getItem('nokfi_session_token'));
     check('C3 otra página en pestaña nueva no recibe la sesión', stored === null && log.verify.length === before, { stored, verify: log.verify.length - before });
+    await ctx.close();
+  }
+
+  // C4: el logo de la app se ve, como data: URL (sin pedir nada a la web de la app).
+  {
+    const { ctx } = await context();
+    const outside = [];
+    ctx.on('request', (r) => { if (!r.url().startsWith(WEB) && !r.url().startsWith('data:')) outside.push(r.url()); });
+    const b = await ctx.newPage();
+    await b.goto(`${WEB}/privacidad`);
+    await b.evaluate((t) => sessionStorage.setItem('nokfi_session_token', t), TOKEN);
+    await b.goto(`${WEB}/conectar?req=req_logo_123`);
+    await b.waitForTimeout(2000);
+    const img = await b.evaluate(() => { const i = document.querySelector('img[src^="data:image/"]'); return i ? { src: i.getAttribute('src'), ok: i.complete && i.naturalWidth > 0 } : null; });
+    check('C4 el logo de la app se ve (data: URL del servidor) y la página no pide nada fuera', !!img && img.src === LOGO && img.ok && outside.length === 0, { img, outside });
     await ctx.close();
   }
 

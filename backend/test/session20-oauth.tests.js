@@ -61,8 +61,15 @@ module.exports = async function session20OAuthTests({ check, checkAsync, getDB }
     'https://big.example/meta': 'BIG'
   };
   let fetches = 0;
+  // S20: logos (los descarga el servidor). Uno de verdad (PNG) y uno que dice ser PNG y es HTML.
+  const PNG = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000', 'hex');
+  const images = {
+    'https://claude.example/logo.png': { status: 200, headers: { 'content-type': 'image/png' }, body: PNG },
+    'https://fake.example/logo.png': { status: 200, headers: { 'content-type': 'image/png' }, body: Buffer.from('<html><script>alert(1)</script></html>') }
+  };
   Cl.setFetcherForTests(async (url) => {
     fetches++;
+    if (images[url]) return images[url];
     const d = docs[url];
     if (!d) return { status: 404, headers: {}, body: '' };
     if (d === 'BIG') return { status: 200, headers: {}, body: JSON.stringify({ client_id: url, redirect_uris: ['https://big.example/cb'], pad: 'x'.repeat(6000) }) };
@@ -159,6 +166,7 @@ module.exports = async function session20OAuthTests({ check, checkAsync, getDB }
     check('S20 CIMD anti-SSRF: la descarga real a un nombre que resuelve a loopback se rechaza', () => r.error === 'client_metadata_unreachable');
     Cl.setFetcherForTests(async (url) => {
       fetches++;
+      if (images[url]) return images[url];
       const d = docs[url];
       if (!d) return { status: 404, headers: {}, body: '' };
       if (d === 'BIG') return { status: 200, headers: {}, body: JSON.stringify({ client_id: url, redirect_uris: ['https://big.example/cb'], pad: 'x'.repeat(6000) }) };
@@ -198,6 +206,11 @@ module.exports = async function session20OAuthTests({ check, checkAsync, getDB }
   check('S20 permiso: quién pide (nombre, dominio de la redirect_uri, logo), 4 áreas en nivel 2 y plan', () =>
     view.status === 200 && view.data.client.name === 'Claude' && view.data.redirect_domain === 'claude.example' && view.data.client.logo_uri === 'https://claude.example/logo.png' &&
     Object.keys(view.data.levels).length === 4 && Object.values(view.data.levels).every(l => l === 2) && view.data.plan === 'pro' && view.data.test_mode === false);
+  const logo = await raw('GET', `/api/oauth/request/${reqId}/logo`, { headers: bearer(pro.session) });
+  const logoNoSession = await raw('GET', `/api/oauth/request/${reqId}/logo`);
+  const fakeLogo = await Cl.fetchLogo('https://fake.example/logo.png');
+  check('S20 permiso: el logo lo descarga el servidor y llega como data: URL (sin sesión → 401; lo que no es imagen → null)', () =>
+    logo.status === 200 && logo.data.logo === `data:image/png;base64,${PNG.toString('base64')}` && logoNoSession.status === 401 && fakeLogo === null);
   const foreign = await raw('POST', `/api/oauth/request/${reqId}/approve`, { headers: { ...bearer(pro.session), Origin: 'https://evil.example' }, body: {} });
   check('S20 permiso (CSRF): aprobar desde otro origen → 403 origin_not_allowed', () => foreign.status === 403 && foreign.data.error === 'origin_not_allowed');
   const badLevels = await raw('POST', `/api/oauth/request/${reqId}/approve`, { headers: bearer(pro.session), body: { levels: { invoices: 7 } } });

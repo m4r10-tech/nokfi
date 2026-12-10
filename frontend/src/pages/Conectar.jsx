@@ -134,7 +134,7 @@ export default function Conectar() {
     body = (
       <form onSubmit={(e) => { e.preventDefault(); decide(true); }} noValidate className="flex flex-col gap-5">
         <div className="flex items-start gap-3">
-          <ClientMark logo={d.client.logo_uri} name={name} />
+          <ClientMark reqId={reqId} hasLogo={!!d.client.logo_uri} name={name} />
           <div className="min-w-0 flex-1">
             {h1(t('connect.title', { app: name }))}
             <p className="text-sm mt-1" style={muted}>{t('connect.account', { email: license?.email || '' })}</p>
@@ -206,13 +206,23 @@ export default function Conectar() {
   );
 }
 
-/** Logo de la app si lo trae (la CSP puede bloquearlo: entonces, su inicial). */
-function ClientMark({ logo, name }) {
+/**
+ * Logo de la app si lo trae. Lo descarga el servidor de Nokfi y llega como data: URL: el navegador
+ * no contacta con la web de la app (no le llega la IP) y la CSP sigue igual. Si no hay, su inicial.
+ */
+function ClientMark({ reqId, hasLogo, name }) {
+  const [logo, setLogo] = useState(null);
   const [broken, setBroken] = useState(false);
+  useEffect(() => {
+    if (!hasLogo) return undefined;
+    let alive = true;
+    oauthApi.logo(reqId).then((r) => { if (alive && r.ok && typeof r.data?.logo === 'string' && r.data.logo.startsWith('data:image/')) setLogo(r.data.logo); });
+    return () => { alive = false; };
+  }, [reqId, hasLogo]);
   const box = 'w-12 h-12 rounded-xl shrink-0 grid place-items-center overflow-hidden';
   if (logo && !broken) {
     return <span className={box} style={{ background: 'var(--surface-2)', border: '1px solid var(--border)' }}>
-      <img src={logo} alt="" width={40} height={40} referrerPolicy="no-referrer" onError={() => setBroken(true)} className="w-10 h-10 object-contain" />
+      <img src={logo} alt="" width={40} height={40} onError={() => setBroken(true)} className="w-10 h-10 object-contain" />
     </span>;
   }
   return <span aria-hidden="true" className={`${box} text-lg font-semibold`} style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}>{String(name || '?').trim().charAt(0).toUpperCase() || '?'}</span>;

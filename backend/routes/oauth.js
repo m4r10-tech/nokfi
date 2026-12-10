@@ -294,6 +294,14 @@ api.get('/request/:id', (req, res) => {
   });
 });
 
+/** S20: el logo de la app, descargado por el servidor (data: URL o null). */
+api.get('/request/:id/logo', safe(async (req, res) => {
+  const r = O.getRequest(req.params.id);
+  if (!r) return notFound(res);
+  res.set('Cache-Control', 'private, max-age=600');
+  res.json({ logo: await Cl.fetchLogo(r.client.logo_uri) });
+}));
+
 api.post('/request/:id/approve', (req, res) => {
   const r = O.getRequest(req.params.id);
   if (!r) return notFound(res);
