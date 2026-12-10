@@ -364,6 +364,13 @@ app.use('/api/analyses', analysesRoutes);   // historial de análisis (sección 
 app.use('/api/profile', profileRoutes);      // perfil de empresa del onboarding (sección 14)
 app.use('/api/payments', paymentsRoutes);   // checkout: /api/payments/stripe/*
 app.use('/api/webhooks', webhooksRoutes);   // confirmación: /api/webhooks/stripe
+app.use('/api/passports', require('./routes/passports')); // S20: pasaporte financiero firmado
+
+/* S20: clave pública Ed25519 del pasaporte (JWKS, kid = el de la clave). Sin datos de nadie. */
+app.get('/.well-known/nokfi-keys.json', (_req, res) => {
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.json(require('./services/passports').jwks());
+});
 
 /* ════════════════════════════════════════════════════════════
    Health check — usado por monitorización externa si se añade en el futuro

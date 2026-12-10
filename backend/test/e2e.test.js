@@ -1592,6 +1592,8 @@ async function main() {
   await require('./session20.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S20 (fase 9): OAuth 2.1 del servidor MCP (metadatos, CIMD/DCR, PKCE, tokens, permisos, RGPD).
   await require('./session20-oauth.tests')({ post, put, get, call, check, checkAsync, getDB });
+  // S20 (fase 10): pasaporte financiero firmado
+  await require('./session20-pasaporte.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b T4 lote 9 — el backend escucha en HOST (127.0.0.1 en producción).
   {
     const { listenHost } = require('../utils/listenHost');

@@ -446,8 +446,18 @@ router.post('/agent/:tool', requireApiKey, safe(async (req, res) => {
   return out ? send(res, out) : res.status(404).json({ error: 'unknown_tool', message: `Herramientas: ${Agents.TOOLS.map(t => t.name).join(', ')}.` });
 }));
 
+/* ── S20: pasaporte financiero (solo listar y comprobar; se crea en la web) ── */
+const Passports = require('../services/passports');
+function listPassports(license, livemode = true) {
+  // Con una clave de prueba no se ven datos reales.
+  return { status: 200, body: { passports: livemode ? require('../db/passports').listPassports(license.id, { withDocument: true }) : [] } };
+}
+router.get('/passports', requireApiKey, (req, res) => send(res, listPassports(req.license, req.livemode)));
+router.post('/passports/verify', requireApiKey, (req, res) => send(res, Passports.verify(body(req))));
+
 module.exports = router;
 module.exports.handlers = {
+  listPassports,
   analyze, extractInvoices, readInvoiceFiles, usage, listApiAnalyses, getApiAnalysis, renameApiAnalysis, deleteApiAnalysis, createWebhook, updateWebhook, deleteWebhook,
   issueInvoice, rectifyInvoice, setInvoiceStatus, listCustomers, createCustomer,
   TYPES, INVOICE_MAX_FILES
