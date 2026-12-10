@@ -27,6 +27,7 @@
 | A10 | Serie cerrada «API en 30 s» | plan r031, sin montar | — | `a1.mjs` + `a1-piezas2.js` |
 | A11-A14 | Sin voz con estilos nuevos (tipográfico, móvil 3D, ilustración plana, mapa de luz) | montados el 2026-12-08, pendientes de Mario | `videos/a11…a14` | `a1.mjs` + `a1-piezas3.js` |
 | G1-G3 | El dueño al límite | planes aprobados (lote 12), esperan la voz de Mario | [`g1-ciento-veinte-facturas/plan.md`](../videos/2-preparados/g1-ciento-veinte-facturas/plan.md) | `editor4.mjs` (`piezas6`) |
+| AN1 | Réplica de anuncio de producto (titular cinético, portátil y móvil con la app, tarjetas que saltan en 3D, «DOS → UN SOLO», botón) | montado el 2026-12-10 sin voz, pendiente de Mario y del lote 13 | [`an1-un-solo-trabajo/plan.md`](../videos/3-montados/an1-un-solo-trabajo/plan.md) | `a1.mjs` + `a1-piezas4.js` (`"estilo": "anuncio"`) |
 
 ## Reglas comunes a todos los modelos (Mario, 2026-12-02)
 

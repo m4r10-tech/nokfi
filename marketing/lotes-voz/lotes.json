@@ -909,5 +909,27 @@
     "Envíaselo a quien paga facturas sin mirarlas."
    ]
   }
+ ],
+ "lote-13": [
+  {
+   "id": "an1-un-solo-trabajo",
+   "gancho_tipo": "cifra exacta",
+   "formato": "AN1 réplica de anuncio",
+   "frases": [
+    "Un autónomo presenta diez declaraciones al año.",
+    "Y entre medias, facturas, gastos y cobros.",
+    "Ser autónomo no debería ser así.",
+    "Con Nokfi, es así.",
+    "Tu IVA y tu IRPF, siempre a la vista.",
+    "Sabes en todo momento cuánto apartar.",
+    "Tus facturas, al momento, y con verifactu.",
+    "Ves quién te debe, y Nokfi se lo recuerda.",
+    "Tu libro de facturas, siempre al día.",
+    "Y un calendario que te avisa de cada plazo.",
+    "Ser autónomo son dos trabajos.",
+    "Con Nokfi, vuelve a ser uno solo.",
+    "Pruébalo catorce días gratis."
+   ]
+  }
  ]
 }

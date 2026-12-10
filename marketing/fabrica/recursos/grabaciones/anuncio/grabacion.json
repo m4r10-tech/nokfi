@@ -1,0 +1,23 @@
+{
+  "id": "anuncio",
+  "nota": "Réplica de anuncio an1-un-solo-trabajo (2026-12-10). Réplica local, cuenta de ejemplo (Taller García, plan Pro), tema oscuro, 30 fps, SHOTS_DATE=2026-12-10. Vista de escritorio (pc-…: 1280×800 a escala 1,5) y de móvil (mv-…: 390×844 a escala 2). La factura se emite en la réplica antes de grabar (datos de facturación inventados); nada sale de la réplica: el registro VERI*FACTU queda «Pendiente».",
+  "vista": { "fps": 30, "tema": "dark" },
+  "preparar": [
+    { "metodo": "PUT", "ruta": "/api/invoicing/settings", "cuerpo": { "legal_name": "Taller García", "tax_id": "12345678Z", "address": "Calle Mayor 1", "postal_code": "28001", "city": "Madrid", "country": "ES" } },
+    { "metodo": "POST", "ruta": "/api/invoicing/invoices", "guarda": "f1", "cuerpo": { "customer": { "name": "Transportes López SL", "tax_id": "B12345674", "address": "Avenida del Puerto 2", "postal_code": "46001", "city": "Valencia", "country": "ES" }, "lines": [{ "description": "Revisión y cambio de neumáticos", "quantity": 1, "unit_price": 1000, "vat_rate": 21 }], "irpf_rate": 0, "issue_date": "2026-12-10", "payment_method": "transfer" } }
+  ],
+  "clips": [
+    { "id": "pc-impuestos", "vista": { "ancho": 1280, "alto": 800, "escala": 1.5, "movil": false },
+      "pasos": [{ "ir": "/app/finanzas/impuestos" }, { "marca": "a" }, { "esperar": 3500 }, { "bajar": 260, "ms": 1400 }, { "marca": "modelos" }, { "esperar": 2500 }] },
+    { "id": "pc-factura", "vista": { "ancho": 1280, "alto": 800, "escala": 1.5, "movil": false },
+      "pasos": [{ "ir": "/app/finanzas/facturas?open={f1.id}" }, { "esperar": 600 }, { "marca": "a" }, { "esperar": 4000 }] },
+    { "id": "pc-cobros", "vista": { "ancho": 1280, "alto": 800, "escala": 1.5, "movil": false },
+      "pasos": [{ "ir": "/app/finanzas/cobros" }, { "marca": "a" }, { "esperar": 4500 }] },
+    { "id": "pc-libro", "vista": { "ancho": 1280, "alto": 800, "escala": 1.5, "movil": false },
+      "pasos": [{ "ir": "/app/finanzas/libro" }, { "marca": "a" }, { "esperar": 1200 }, { "bajar": 700, "ms": 4000 }, { "marca": "abajo" }, { "esperar": 800 }] },
+    { "id": "mv-impuestos", "vista": { "ancho": 390, "alto": 844, "escala": 2 },
+      "pasos": [{ "ir": "/app/finanzas/impuestos" }, { "esperar": 300 }, { "bajar": 150, "ms": 700 }, { "marca": "a" }, { "esperar": 4500 }] },
+    { "id": "mv-calendario", "vista": { "ancho": 390, "alto": 844, "escala": 2 },
+      "pasos": [{ "ir": "/app/finanzas/calendario" }, { "esperar": 300 }, { "bajar": 150, "ms": 700 }, { "marca": "a" }, { "esperar": 4500 }] }
+  ]
+}

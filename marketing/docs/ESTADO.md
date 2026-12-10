@@ -36,6 +36,7 @@
 | a14-que-te-avise-cuando-pase | A14 mapa de luz (18 s) | no | |
 | x025, x027, x029, x030, x032 | M4, M1, M5, M5, M2 (v3 del lote 6) | sí | x030: misma duda del RDL 43/2026 |
 | x033-x037 | candidatos P1, J1, D1, D3, P2 (lote 7) | sí | no son modelos hasta que Mario apruebe uno |
+| an1-un-solo-trabajo | AN1 réplica de anuncio (44,4 s) | aún no: montado con música; la voz va en el lote 13 | réplica del anuncio que pasó Mario el 2026-12-10; defectos en su `plan.md` |
 
 ## 2 · Preparados (plan aprobado), esperan algo
 
@@ -46,6 +47,7 @@
 | s2-tres-formas-de-meter-una-factura, s1-consejos-para-todos, m4-tres-preguntas-antes-de-subir, m1-no-dejes-que-la-ia-sume, m5-una-carpeta-una-frase | voz; en m1, decidir si se graba con IA o solo el Excel (la réplica no tiene IA) | lote-11 |
 | g1-ciento-veinte-facturas, g2-dia-uno-otra-vez-el-excel, g3-dos-veces-la-misma-factura | voz con etiquetas de emoción (ElevenLabs v3, dos tomas); G3 necesita cargos duplicados en la réplica o el rótulo «Ejemplo» | lote-12 |
 | a10-api-en-30-segundos | grabar `webhooks` e `idem`; montar con un estilo no futurista | — |
+| an1-un-solo-trabajo (en 3-montados) | voz para la versión final | lote-13 |
 
 Los textos para ElevenLabs están en `lotes-voz/lote-NN/texto.txt`. Cuando Mario deje el audio: §5 de [`FABRICA.md`](FABRICA.md).
 
