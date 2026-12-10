@@ -27,14 +27,20 @@
   (publicado en npm; sin las herramientas de agentes).
 - **Agentes de IA (S19)**: 14 herramientas sin IA ni créditos para el agente del
   usuario (ver, revisar, simular y escribir), con permisos del dueño y comprobantes
-  firmados. 31 herramientas en total en el MCP. Ver `docs/api.md` §13 bis y, sobre
+  firmados. 33 herramientas en total en el MCP (con `verify_passport` y `list_passports`, S20). Ver `docs/api.md` §13 bis y, sobre
   lo que aún no hace, sus «Límites conocidos».
+- **Pasaporte financiero firmado (S20, fase 10)**: el dueño (Pro y Max) elige afirmaciones y
+  umbrales; Nokfi las calcula con su libro y firma (Ed25519, la clave de los comprobantes de la S19,
+  formato compatible con `eddsa-jcs-2022`) solo las que se cumplen, sin la cifra exacta. Caduca a los
+  30 días y se revoca al momento. Verificación pública por id o con el JSON, clave pública en
+  `/.well-known/nokfi-keys.json`. Tabla `passports` (se exporta y se borra con la cuenta). Backend
+  hecho; la pantalla, en otra tanda. Ver `docs/api.md` §15.
 - **Web pública (sesión 12)**: landing, precios, 5 calculadoras, calendario
   fiscal, validador de NIF y 9 guías (la novena, una comparativa de programas de
   facturación), en castellano (raíz) e inglés (`/en/…`), prerenderizadas en el
   build y con `sitemap.xml` y `llms.txt`. Ver §24.
 - **Idiomas de la app**: es, en, fr, it, de, pl.
-- **Tests**: `cd backend && node test/e2e.test.js` → **987**. Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **1033**. Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo).
 
@@ -185,12 +191,12 @@ nokfi/
 │   ├── middleware/     # requireLicense, requireApiKey, idempotency…
 │   ├── routes/         # auth, payments, webhooks (Stripe), admin, profile, analyses,
 │   │                   # ai, chat, finance, invoicing, account (keys, me, client-errors,
-│   │                   # events), share, v1, mcp, dev
+│   │                   # events), share, v1, mcp, dev, passports (S20)
 │   ├── services/       # agents/ (S19), ai/, invoicing/ (PDF, XML), verifactu/, einvoice, taxTools,
-│   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents
+│   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents, passports (S20)
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
-│   │                   # simulate (gemelo financiero, S19)
-│   └── test/           # e2e.test.js + session*.tests.js (987)
+│   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20)
+│   └── test/           # e2e.test.js + session*.tests.js (1033)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/

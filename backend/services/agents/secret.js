@@ -52,6 +52,13 @@ const sign = (obj) => crypto.sign(null, Buffer.from(canonical(obj)), keys().priv
 function verify(obj, signature) {
   try { return crypto.verify(null, Buffer.from(canonical(obj)), keys().pub, Buffer.from(String(signature || ''), 'base64url')); } catch { return false; }
 }
+// S20 (pasaporte): firmar y comprobar bytes con la MISMA clave Ed25519 (eddsa-jcs-2022 firma hashes, no un objeto).
+const signBytes = (buf) => crypto.sign(null, buf, keys().priv);
+function verifyBytes(buf, signature) {
+  try { return crypto.verify(null, buf, keys().pub, signature); } catch { return false; }
+}
+/** Clave pública como JWK (OKP Ed25519), con `kid` = secretId. */
+const publicJwk = () => ({ ...keys().pub.export({ format: 'jwk' }), kid: keys().secretId, alg: 'EdDSA', use: 'sig' });
 const ibanHash = (licenseId, iban) => crypto.createHmac('sha256', keys().hmac).update(`${licenseId}:${iban}`).digest('hex');
 
-module.exports = { canonical, sign, verify, ibanHash, secretId: () => keys().secretId, publicPem: () => keys().publicPem };
+module.exports = { canonical, sign, verify, ibanHash, secretId: () => keys().secretId, publicPem: () => keys().publicPem, signBytes, verifyBytes, publicJwk };

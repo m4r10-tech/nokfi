@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.4.1** y nodo **n8n 0.4.0**. e2e: **987**.
+> **v1**, servidor **MCP 1.4.1** y nodo **n8n 0.4.0**. e2e: **1033**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -635,7 +635,7 @@ está **apagado**: los registros se generan y quedan pendientes, no se envían.
 | Ruta | Auth | Qué hace |
 |---|---|---|
 | `GET/POST /api/keys`, `GET /api/keys/summary`, `PATCH/DELETE /api/keys/:id` | Bearer | Claves de API: `nk_live_` (Pro y Max) y `nk_test_` (todos los planes) |
-| `GET /api/me/export` · `DELETE /api/me` | Bearer | Descargar todos mis datos · borrar la cuenta (RGPD) |
+| `GET /api/me/export` · `DELETE /api/me` | Bearer | Descargar todos mis datos (S20: incluye `passports`) · borrar la cuenta (RGPD; borra también los pasaportes, que dejan de verificarse) |
 | `GET/POST /api/share`, `DELETE /api/share/:id` · `GET /api/shared/:token` | Bearer · público | Enlaces de solo lectura para la gestoría (la página `/compartido/:token` lleva `noindex`). Cada apunte lleva `vat_period` (S20; la página marca «IVA en 2T»). El token sale como `***` en el log de peticiones (URL y Referer) |
 | `/api/dev/*` (webhooks, deliveries, calls, clients, jobs, playground, agents) | Bearer | Panel de Desarrolladores de la app |
 | `POST /api/client-errors` | público, 20/min | Errores técnicos del frontend (`client_errors`). La tabla guarda como mucho 60 errores por minuto entre todas las fuentes (frontend y servidor) y 5.000 filas (se borran las más antiguas) |
@@ -693,6 +693,7 @@ hueco; la cuota diaria, hasta las 00:00 UTC).
 | Facturas recibidas | `POST /invoices/extract` (PDF, imagen o texto con IA; XML UBL/Facturae/CII y Factur-X sin IA ni cuota) |
 | Emisión | `POST/GET /invoices`, `GET /invoices/:id`, `POST /invoices/:id/rectify`, `/cancel`, `/status`, `GET /invoices/:id/pdf`, `/xml?format=` · `GET/POST /customers` |
 | Herramientas sin IA | `GET/POST /tax/nif`, `POST /tax/vat` (tipos 0, 4, 10 y 21 %; el 5 % ya no se aplica), `/tax/withholding`, `/tax/model-130`, `GET /tax/quarter`, `/tax/calendar` |
+| Pasaporte (S20) | `GET /passports` (los del dueño; vacío con `nk_test_`) y `POST /passports/verify` (`{ id }` o `{ passport }`). Ver §15 |
 | Agentes de IA (S19) | `POST /agent/:tool`, `GET /agent/public-key` y `POST /agent/verify-receipt` (las dos últimas, públicas). Ver §13 bis |
 | Jobs y webhooks | `GET /jobs[/:id]` · `GET/POST /webhooks`, `GET/PATCH/DELETE /webhooks/:id`, `POST /webhooks/:id/test` |
 
@@ -737,14 +738,14 @@ modo → `400 too_many_endpoints`.
 
 ## 13. Servidor MCP (`/api/mcp`, versión 1.4.1)
 
-MCP por HTTP (`POST /api/mcp`, JSON-RPC) con la misma clave de API. 31 herramientas: las 14 de
-agentes (§13 bis) y estas 17:
+MCP por HTTP (`POST /api/mcp`, JSON-RPC) con la misma clave de API. 33 herramientas: las 14 de
+agentes (§13 bis) y estas 19:
 `extract_invoices`, `analyze`, `validate_tax_id`, `calculate_vat`,
 `calculate_withholding`, `estimate_model_130`, `fiscal_calendar`, `get_usage`,
 `issue_invoice`, `list_invoices`, `get_invoice`, `cancel_invoice`,
 `set_invoice_status`, `list_analyses`, `get_analysis`, `rename_analysis` (`{ id, title }`)
 y `delete_analysis` (`{ id }`, destructiva: borra el análisis y su plan de acción; no
-devuelve el crédito) — S15b T4. Misma separación de modos que la API REST (con
+devuelve el crédito) — S15b T4, más `verify_passport` y `list_passports` (S20, de solo lectura, ver §15). Misma separación de modos que la API REST (con
 `nk_test_`, `rename_analysis`/`delete_analysis` dan `not_found` y no tocan nada real). En un lote JSON-RPC (array) **cada mensaje cuenta** en el límite por
 minuto de la clave: si no caben todos → `429 rate_limited` con `Retry-After` y no se
 ejecuta ninguno. Los mensajes de un lote se ejecutan **en orden, uno tras otro** (S15b T4).
@@ -752,7 +753,7 @@ ejecuta ninguno. Los mensajes de un lote se ejecutan **en orden, uno tras otro**
 ### 13 bis. Agentes de IA (S19)
 
 Nokfi ayuda al agente de IA de cada usuario: le da cifras comprobadas, revisa lo que va a
-hacer y le pide permiso al dueño cuando hace falta. Son **14 herramientas** (31 en total en el
+hacer y le pide permiso al dueño cuando hace falta. Son **14 herramientas** (33 en total en el
 MCP), **sin IA y sin créditos**.
 
 - Por MCP (`tools/call`) o por REST: `POST /api/v1/agent/<herramienta>` con un cuerpo JSON.
@@ -934,6 +935,80 @@ acciones (análisis, facturas recibidas, emisión, clientes, trabajos, herramien
 fiscales) y Trigger por webhooks (crea y borra su endpoint con `/api/v1/webhooks`;
 «Only Live Events» activado por defecto). 0.4.0 publicada en npm el 2026-11-08 (cambios en
 `integrations/n8n/CHANGELOG.md`). No incluye las herramientas ni los eventos de agentes (S19).
+
+## 15. Pasaporte financiero firmado (`/api/passports`, S20)
+
+El dueño elige qué afirmar y con qué umbral. Nokfi lo calcula con su libro y **firma solo lo que se
+cumple**: «al menos X», **nunca la cifra exacta**. Lo que no se cumple vuelve en `not_included` con el
+motivo y no va en el pasaporte. Caduca a los **30 días** y se puede revocar (efecto inmediato).
+
+| Ruta | Auth | Qué hace |
+|---|---|---|
+| `POST /api/passports` | Bearer, **Pro y Max** (Mini → `403 plan_required`) | `{ claims, name?, include_tax_id? }` → `201 { passport, not_included }` |
+| `GET /api/passports` | Bearer (cualquier plan) | `{ passports: [{ id, status, issued_at, expires_at, revoked_at, subject, claims, passport }] }` |
+| `DELETE /api/passports/:id` | Bearer (cualquier plan) | Revoca. `{ passport }` con `status: "revoked"`; repetirlo da lo mismo. Ajeno o no existe → `404 passport_not_found` |
+| `GET /api/passports/verify/:id` | público | `{ valid, status, id, issued_at, expires_at, revoked_at? }` y, solo si es válido, `passport`. No existe → `404 passport_not_found` |
+| `POST /api/passports/verify` | público | `{ passport }` (el JSON firmado) → `{ valid, status, signature_valid, id, … }`. Sin JSON → `400 invalid_input` |
+
+Listar y revocar valen en todos los planes: quien baja a Mini puede ver y revocar lo que dejó
+publicado. Las rutas públicas llevan `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store`
+y un límite propio por IP (60 cada 15 min en producción), además del general de `/api/`.
+`status`: `valid`, `expired`, `revoked`, `invalid_signature` (solo con el JSON: firma mala, otra
+clave o documento tocado) o `not_found` (firma buena pero ya no existe, p. ej. cuenta borrada).
+
+**Petición** (`claims`, al menos una; umbrales enteros):
+
+| Afirmación | Umbral | Qué se comprueba (últimos 12 meses hasta hoy, fecha de España) |
+|---|---|---|
+| `revenue_12m` | `threshold` (€, 1-1.000.000.000) | Suma de la **base** (sin IVA) de los ingresos del libro ≥ umbral. Las rectificativas son apuntes propios y restan (como en el 130); las facturas rechazadas por el cliente no cuentan |
+| `on_time_payments` | `threshold_pct` (1-100) | % cobrado a tiempo ≥ umbral. A tiempo = `paid_at` ≤ vencimiento + **7 días**; sin `due_date`, vencimiento = fecha + 30 días. Cuentan las cobradas con fecha y las pendientes ya vencidas (como tarde); no las que aún no vencen, las rectificativas, las rechazadas ni las anuladas del todo. Mínimo **10** facturas: si no, `not_enough_invoices` |
+| `history` | `min_months` (1-600) | Meses distintos con apuntes (ingresos o gastos) ≥ umbral; lleva `data_since` (mes del primer apunte). Sin apuntes: `no_data` |
+
+`name`: nombre comercial (por defecto, el del perfil de empresa; sin ninguno → `400 name_required`).
+`include_tax_id: true` añade el NIF del perfil (sin NIF → `400 tax_id_missing`); si no, no va.
+Otros errores: `400 invalid_input` con `field`, `422 no_claims_met` (no se cumple ninguna; con
+`not_included`, no se crea nada) y `409 too_many_passports` (como mucho 20 vigentes a la vez).
+Motivos de `not_included`: `below_threshold`, `not_enough_invoices`, `no_data` (sin cifras).
+
+**Documento firmado:**
+
+```json
+{
+  "version": 1,
+  "id": "pp_…(32 caracteres)",
+  "issuer": "https://nokfi.app",
+  "issued_at": "2026-12-10T10:00:00Z",
+  "expires_at": "2027-01-09T10:00:00Z",
+  "subject": { "name": "Taller Pérez", "tax_id": "B12345674" },
+  "claims": [
+    { "type": "revenue_12m", "met": true, "operator": "at_least", "threshold": 30000, "currency": "EUR", "basis": "income_tax_base", "period": { "from": "2025-12-11", "to": "2026-12-10" } },
+    { "type": "on_time_payments", "met": true, "operator": "at_least", "threshold_pct": 90, "grace_days": 7, "min_invoices": 10, "period": { "from": "2025-12-11", "to": "2026-12-10" } },
+    { "type": "history", "met": true, "operator": "at_least", "min_months_with_data": 12, "data_since": "2025-03" }
+  ],
+  "notice": { "es": "…", "en": "…" },
+  "proof": {
+    "type": "DataIntegrityProof", "cryptosuite": "eddsa-jcs-2022", "created": "2026-12-10T10:00:00Z",
+    "verificationMethod": "https://nokfi.app/.well-known/nokfi-keys.json#<kid>", "proofPurpose": "assertionMethod",
+    "proofValue": "z…"
+  }
+}
+```
+
+**Firma**: Ed25519 con la misma clave de los comprobantes de la S19 (`AGENT_SECRET`). Como en
+`eddsa-jcs-2022`: `SHA-256(JCS(proof sin proofValue)) ‖ SHA-256(JCS(documento sin proof))`, firmado,
+y `proofValue` = `z` + base58btc. Para pasar a W3C VC solo faltaría el `@context`. JCS (RFC 8785)
+propio, sin dependencias (`backend/utils/jcs.js`): no admite números no finitos ni `undefined`; el
+pasaporte solo lleva enteros pequeños, así que cualquier JCS de otro lenguaje da el mismo texto.
+Si cambia la clave, los pasaportes anteriores dan `invalid_signature`.
+
+**Clave pública**: `GET /.well-known/nokfi-keys.json` → `{ keys: [{ kty: "OKP", crv: "Ed25519", x, kid, alg: "EdDSA", use: "sig" }] }`
+(`kid` = el de `GET /api/v1/agent/public-key`), con `Cache-Control: public, max-age=3600`.
+
+**MCP y API** (cualquier clave): `verify_passport` (`{ id }` o `{ passport }`) y `list_passports`
+(los del dueño; vacía con `nk_test_`), las dos `readOnlyHint`. Por REST, `POST /api/v1/passports/verify`
+y `GET /api/v1/passports`. **Ninguna para crear**: lo hace el dueño en la web.
+
+El aviso (`notice`) es un **borrador** pendiente de aprobar.
 
 ---
 
