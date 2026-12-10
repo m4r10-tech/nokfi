@@ -26,6 +26,8 @@ const Pago = lazy(() => import('./pages/Pago'));
 const Privacidad = lazy(() => import('./pages/Privacidad'));
 const ApiDocs = lazy(() => import('./pages/ApiDocs'));
 const Compartido = lazy(() => import('./pages/Compartido'));
+// S20 (fase 9): pantalla de permiso de «Conectar con un clic» (OAuth del MCP).
+const Conectar = lazy(() => import('./pages/Conectar'));
 const Legal = lazy(() => import('./pages/Legal'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 // Sesión 12 (SEO): páginas públicas de herramientas y guías.
@@ -94,6 +96,8 @@ export default function App() {
             <Route path="/pago" element={<Navigate to="/pricing" replace />} />
             <Route path="/en/pago" element={<Navigate to="/en/pricing" replace />} />
             <Route path="/compartido/:token" element={<Compartido />} />
+            {/* S20: la abre GET /oauth/authorize (?req=<id>); sin sesión pide entrar y vuelve (no prerenderizada, noindex). */}
+            <Route path="/conectar" element={<Conectar />} />
 
             <Route
               path="/app"

@@ -15,6 +15,10 @@ import { formatLicenseKey, KEY_REGEX, EMAIL_REGEX } from '../utils/license';
 import { usePageMeta } from '../hooks/usePageMeta';
 import AccountBlocked from './AccountBlocked';
 
+/** S20: vuelta tras entrar (solo la pantalla de permiso de OAuth; nunca otra web). */
+const NEXT_RE = /^\/conectar\?req=[A-Za-z0-9_-]{8,200}$/;
+const nextPath = (next) => (next && NEXT_RE.test(next) ? next : '/app/home');
+
 /**
  * /login — inicio de sesión y activación inicial (primera contraseña).
  * Sesión 3, Tanda L: labels visibles con placeholders de ejemplo, clave con
@@ -86,7 +90,7 @@ export default function Login() {
 
     if (ok && data.success) {
       applySession(data.token, data.license);
-      navigate('/app/home');
+      navigate(nextPath(searchParams.get('next')));
       return;
     }
 

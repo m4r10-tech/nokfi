@@ -12,6 +12,7 @@ import PageHeader from '../../components/PageHeader';
 import ErrorState from '../../components/ErrorState';
 import Skeleton from '../../components/Skeleton';
 import { Section, Badge, ErrorBox, Field } from '../../components/ui';
+import OAuthConnections from '../../components/dev/OAuthConnections';
 
 const muted = { color: 'var(--text-secondary)' };
 const row = (i) => ({ borderTop: i ? '1px solid var(--border)' : 'none' });
@@ -123,6 +124,9 @@ export default function DevAgents() {
           ))}
         </ul>
       </Section>
+
+      {/* S20: apps conectadas con «Conectar con un clic» (OAuth del MCP). */}
+      <OAuthConnections areas={data.areas} onChange={load} />
 
       <Section title={t('dev.ag_rules')}>
         <p className="text-sm mb-3" style={muted}>{t('dev.ag_rulesHint')}</p>

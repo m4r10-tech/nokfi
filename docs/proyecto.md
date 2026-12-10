@@ -32,7 +32,10 @@
 - **Conectar por OAuth (S20, fase 9, backend)**: el MCP admite OAuth 2.1 (especificación
   MCP 2026-07-28): metadatos en `/.well-known/oauth-*`, clientes por CIMD (con anti-SSRF) o DCR,
   PKCE S256, tokens que rotan y conexiones que se cortan desde la web. Cada conexión es un perfil
-  de agente (en Mini, de prueba). La pantalla `/conectar` es de otra tanda. Ver `docs/api.md` §13 ter.
+  de agente (en Mini, de prueba). Pantalla de permiso `/conectar` (S20, frontend): quién pide acceso, el
+  **dominio de vuelta** bien visible, niveles por área, máximo y nombre del agente, aviso de modo prueba (Mini) y
+  de solo lectura; sin sesión pide entrar y vuelve; no se puede usar dentro de un marco. En Agentes, sección
+  «Conexiones» para desconectar al momento. Ver `docs/api.md` §13 ter.
 - **Pasaporte financiero firmado (S20, fase 10)**: el dueño (Pro y Max) elige afirmaciones y
   umbrales; Nokfi las calcula con su libro y firma (Ed25519, la clave de los comprobantes de la S19,
   formato compatible con `eddsa-jcs-2022`) solo las que se cumplen, sin la cifra exacta. Caduca a los
@@ -349,7 +352,9 @@ Dashboard bajo `/app/*` (ProtectedRoute, solo licencia activa/trial) con:
 Home, Cuestionario, ExcelHub (6 subapartados), Historial, Informes, Calculadoras,
 Configuración. En Desarrolladores, la pestaña **Agentes** (`/app/dev/agentes`, S19):
 permisos pendientes, nivel de cada agente, normas, apuntes que se pueden deshacer, IBAN
-conocidos e historial. Sidebar + onboarding modal + welcome-card. i18n ES/EN, tema
+conocidos e historial, y la sección **Conexiones** (S20: apps conectadas por OAuth, con «Desconectar»).
+Fuera de sesión, `/conectar` (S20) es la pantalla de permiso de «Conectar con un clic» (OAuth del MCP).
+Sidebar + onboarding modal + welcome-card. i18n ES/EN, tema
 claro/oscuro.
 
 ## 10. Formato del informe de IA
@@ -421,6 +426,8 @@ Ver el árbol en §5. Fuentes puntuales:
 - `middleware/api.js`: único cliente HTTP (base URL + header Authorization).
 - `middleware/sanitize.js`: `sanitizeAiHtml` (HTML de IA) + `sanitizeFreeText`.
 - `pages/dev/DevAgents.jsx` y `utils/agentSummary.js`: pestaña Agentes y sus textos (S19).
+- `pages/Conectar.jsx` y `components/dev/OAuthConnections.jsx`: pantalla de permiso de OAuth y sección
+  «Conexiones» de Agentes (S20; `oauthApi` en `middleware/api.js`, textos en `connect.*`).
 - `hooks/useCompanyProfile.js`: puente con `/api/profile`.
 
 > Nota: las viejas "limitaciones conocidas" del frontend (perfil en `localStorage`,
@@ -661,8 +668,8 @@ emails de OTP salen por Resend con el dominio ya verificado — sin config nueva
   React en Node y escribe `dist/<ruta>/index.html` con title, description,
   canonical, hreflang, Open Graph y JSON-LD, más `dist/sitemap.xml`. El navegador
   hidrata ese HTML (`main.jsx`). Nginx: `try_files $uri $uri/index.html =404`; lo
-  que no existe da 404 con `dist/404.html` (S17) y solo `/`, `/app`, el acceso y
-  `/compartido/` van a la SPA (ver `docs/deploy.md`).
+  que no existe da 404 con `dist/404.html` (S17) y solo `/`, `/app`, el acceso,
+  `/conectar` y `/compartido/` van a la SPA (ver `docs/deploy.md`).
 - **Contenido** en `src/seo/content/{es,en}.js` (herramientas, guías, FAQ).
   Cifras de cotización 2026 del BOE (Orden PJC/297/2026) en `utils/spainRates.js`:
   revisar cada año, igual que el calendario fiscal (dos copias comprobadas con

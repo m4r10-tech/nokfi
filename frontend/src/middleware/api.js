@@ -270,6 +270,14 @@ export const devApi = {
   forgetIban: (party_key) => request('/dev/agents/ibans', { method: 'DELETE', auth: true, body: { party_key } }),
   playground: (body) => request('/dev/playground', { method: 'POST', auth: true, body })
 };
+// S20 (fase 9) — «Conectar con un clic»: pantalla de permiso (/conectar) y conexiones OAuth del MCP.
+export const oauthApi = {
+  request: (id) => request(`/oauth/request/${encodeURIComponent(id)}`, { auth: true }),
+  approve: (id, body) => request(`/oauth/request/${encodeURIComponent(id)}/approve`, { method: 'POST', auth: true, body }),
+  deny: (id) => request(`/oauth/request/${encodeURIComponent(id)}/deny`, { method: 'POST', auth: true }),
+  connections: () => request('/oauth/connections', { auth: true }),
+  disconnect: (id) => request(`/oauth/connections/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true })
+};
 export const shareApi = {
   list: () => request('/share', { auth: true }),
   create: (label, days) => request('/share', { method: 'POST', auth: true, body: { label, days } }),
