@@ -102,6 +102,23 @@ function formatters(lang) {
   };
 }
 
+const { EU } = require('../verifactu/record');
+const REVERSE = { es: 'Inversión del sujeto pasivo', en: 'Reverse charge', fr: 'Autoliquidation', it: 'Inversione contabile', de: 'Steuerschuldnerschaft des Leistungsempfängers', pl: 'Odwrotne obciążenie' };
+/**
+ * Texto de la causa del 0 %. «No sujeta por localización» (N2) a una empresa de otro país de la UE:
+ * el IVA lo paga el cliente, así que la factura tiene que decir «Inversión del sujeto pasivo»
+ * (art. 6.1.m del Reglamento de facturación). Fuera de la UE o a un particular, no.
+ */
+function exemptionNote(inv, lang = 'es') {
+  if (!inv.exemption) return '';
+  const t = L[lang] || L.es;
+  const text = t.exemptions[inv.exemption] || inv.exemption;
+  const c = inv.customer || {};
+  const cc = String(c.country || '').toUpperCase();
+  // XI (Irlanda del Norte) es UE solo para bienes; los servicios van como Reino Unido.
+  const euBusiness = !!c.tax_id && cc !== 'ES' && cc !== 'XI' && EU.has(cc);
+  return inv.exemption === 'N2' && euBusiness ? `${text}. ${REVERSE[lang] || REVERSE.es}` : text;
+}
 const groupIban = (s) => String(s || '').replace(/(.{4})/g, '$1 ').trim();
 
 function partyLines(p, t) {
@@ -283,7 +300,7 @@ function renderInvoicePdf(inv, opts = {}) {
     doc.font('regular').fontSize(9).fillColor(INK).text(text, label ? { width } : left, label ? undefined : y, label ? undefined : { width });
     y = doc.y + 10;
   };
-  if (inv.exemption) para(t.vat, t.exemptions[inv.exemption] || inv.exemption);
+  if (inv.exemption) para(t.vat, exemptionNote(inv, inv.lang));
   if (!inv.kind.startsWith('R')) {
     const pay = [t.methods[inv.payment_method] || inv.payment_method];
     if (inv.iban) pay.push(`${t.iban}: ${groupIban(inv.iban)}`);
@@ -325,4 +342,4 @@ function renderInvoicePdf(inv, opts = {}) {
   return done;
 }
 
-module.exports = { renderInvoicePdf, labels, formatters };
+module.exports = { renderInvoicePdf, labels, formatters, exemptionNote };

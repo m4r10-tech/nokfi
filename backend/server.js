@@ -149,6 +149,11 @@ const corsOptions = {
 function isOpenCorsRequest(req) {
   const p = req.path;
   if (p === '/api/v1/openapi.json') return ['GET', 'HEAD', 'OPTIONS'].includes(req.method);
+  // S20: metadatos OAuth y los puntos que llama el cliente (no los de la sesión web).
+  if (p.startsWith('/.well-known/oauth-') || ['/oauth/token', '/oauth/register', '/oauth/revoke'].includes(p)) return true;
+  // S20: clave pública y verificación del pasaporte, para que la web de un tercero lo compruebe (sin sesión).
+  if (p === '/.well-known/nokfi-keys.json' || /^\/api\/passports\/verify\/[^/]+$/.test(p)) return ['GET', 'HEAD', 'OPTIONS'].includes(req.method);
+  if (p === '/api/passports/verify') return ['POST', 'OPTIONS'].includes(req.method);
   return p === '/api/mcp' || p === '/api/mcp/';
 }
 const openCorsOptions = {
@@ -156,7 +161,7 @@ const openCorsOptions = {
   credentials: false,
   methods: ['GET', 'POST', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'Mcp-Session-Id', 'Mcp-Protocol-Version'],
-  exposedHeaders: ['Retry-After', 'Mcp-Session-Id'],
+  exposedHeaders: ['Retry-After', 'Mcp-Session-Id', 'WWW-Authenticate'],
   maxAge: 600,
 };
 
@@ -213,6 +218,7 @@ app.use('/api/ai/', express.json({ limit: '9mb' }));
 app.use('/api/v1/invoices', express.json({ limit: '9mb' })); // sesión 7: facturas en base64 (hasta 5)
 app.use('/api/mcp', express.json({ limit: '9mb' }));          // sesión 7: servidor MCP (mismas herramientas)
 app.use('/api/dev/playground', express.json({ limit: '9mb' })); // sesión 9: Playground (facturas en base64)
+app.use('/oauth', express.urlencoded({ extended: false, limit: '16kb' })); // S20: /oauth/token y /oauth/revoke (form-urlencoded)
 app.use(express.json({ limit: '2mb' }));
 
 /* ════════════════════════════════════════════════════════════
@@ -293,6 +299,15 @@ app.use('/api/proxy/', aiLimiter);
 app.use('/api/ai/', aiLimiter);
 app.use('/api/webhooks/', webhookLimiter);
 app.use('/api/admin/', adminLimiter);
+// S20: OAuth del MCP (metadatos, autorización, tokens, pantalla de permiso).
+const oauthLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: isProduction ? 300 : 5000,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'rate_limited', message: 'Demasiadas peticiones. Inténtalo en unos minutos.' }
+});
+app.use(['/oauth', '/api/oauth', '/.well-known'], oauthLimiter);
 /* Sesión 13 (redes): imágenes y vídeos de las publicaciones programadas en
    Buffer, que solo acepta URLs públicas (no tiene subida de archivos). Carpeta
    fuera del repo (SOCIAL_MEDIA_DIR, por defecto ../media-redes), que se llena
@@ -344,10 +359,21 @@ app.use('/api/shared', shareRoutes.shared);        // vista pública del enlace 
 app.use('/api/v1', v1Routes);                       // API pública para automatizaciones (F4)
 app.use('/api/mcp', require('./routes/mcp'));        // servidor MCP remoto (sesión 7)
 app.use('/api/dev', require('./routes/dev'));        // panel de Desarrolladores: webhooks, registro, Playground (sesión 9)
+const oauthRoutes = require('./routes/oauth');       // S20: OAuth 2.1 del servidor MCP
+app.use('/.well-known', oauthRoutes.wellKnown);
+app.use('/oauth', oauthRoutes.oauth);
+app.use('/api/oauth', oauthRoutes.api);
 app.use('/api/analyses', analysesRoutes);   // historial de análisis (sección 14)
 app.use('/api/profile', profileRoutes);      // perfil de empresa del onboarding (sección 14)
 app.use('/api/payments', paymentsRoutes);   // checkout: /api/payments/stripe/*
 app.use('/api/webhooks', webhooksRoutes);   // confirmación: /api/webhooks/stripe
+app.use('/api/passports', require('./routes/passports')); // S20: pasaporte financiero firmado
+
+/* S20: clave pública Ed25519 del pasaporte (JWKS, kid = el de la clave). Sin datos de nadie. */
+app.get('/.well-known/nokfi-keys.json', (_req, res) => {
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.json(require('./services/passports').jwks());
+});
 
 /* ════════════════════════════════════════════════════════════
    Health check — usado por monitorización externa si se añade en el futuro

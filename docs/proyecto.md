@@ -23,18 +23,28 @@
   último respaldo desde 2026-10; ver `docs/deploy.md` «IA local»). Cerebras
   salió el 2026-10-22. Topes de gasto opcionales en `utils/aiBudget.js`. Gemini
   ya no se usa por defecto (queda como proveedor opcional en el código).
-- **Integraciones**: API pública v1, servidor MCP 1.4.0, nodo n8n 0.4.0
+- **Integraciones**: API pública v1, servidor MCP 1.5.0, nodo n8n 0.4.0
   (publicado en npm; sin las herramientas de agentes).
 - **Agentes de IA (S19)**: 14 herramientas sin IA ni créditos para el agente del
   usuario (ver, revisar, simular y escribir), con permisos del dueño y comprobantes
-  firmados. 31 herramientas en total en el MCP. Ver `docs/api.md` §13 bis y, sobre
+  firmados. 33 herramientas en total en el MCP (con `verify_passport` y `list_passports`, S20). Ver `docs/api.md` §13 bis y, sobre
   lo que aún no hace, sus «Límites conocidos».
+- **Conectar por OAuth (S20, fase 9, backend)**: el MCP admite OAuth 2.1 (especificación
+  MCP 2026-07-28): metadatos en `/.well-known/oauth-*`, clientes por CIMD (con anti-SSRF) o DCR,
+  PKCE S256, tokens que rotan y conexiones que se cortan desde la web. Cada conexión es un perfil
+  de agente (en Mini, de prueba). La pantalla `/conectar` es de otra tanda. Ver `docs/api.md` §13 ter.
+- **Pasaporte financiero firmado (S20, fase 10)**: el dueño (Pro y Max) elige afirmaciones y
+  umbrales; Nokfi las calcula con su libro y firma (Ed25519, la clave de los comprobantes de la S19,
+  formato compatible con `eddsa-jcs-2022`) solo las que se cumplen, sin la cifra exacta. Caduca a los
+  30 días y se revoca al momento. Verificación pública por id o con el JSON, clave pública en
+  `/.well-known/nokfi-keys.json`. Tabla `passports` (se exporta y se borra con la cuenta). Backend
+  hecho; la pantalla, en otra tanda. Ver `docs/api.md` §15.
 - **Web pública (sesión 12)**: landing, precios, 5 calculadoras, calendario
   fiscal, validador de NIF y 9 guías (la novena, una comparativa de programas de
   facturación), en castellano (raíz) e inglés (`/en/…`), prerenderizadas en el
   build y con `sitemap.xml` y `llms.txt`. Ver §24.
 - **Idiomas de la app**: es, en, fr, it, de, pl.
-- **Tests**: `cd backend && node test/e2e.test.js` → **951**. Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **1102**. Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo).
 
@@ -185,12 +195,12 @@ nokfi/
 │   ├── middleware/     # requireLicense, requireApiKey, idempotency…
 │   ├── routes/         # auth, payments, webhooks (Stripe), admin, profile, analyses,
 │   │                   # ai, chat, finance, invoicing, account (keys, me, client-errors,
-│   │                   # events), share, v1, mcp, dev
-│   ├── services/       # agents/ (S19), ai/, invoicing/ (PDF, XML), verifactu/, einvoice, taxTools,
-│   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents
+│   │                   # events), share, v1, mcp, dev, oauth y passports (S20)
+│   ├── services/       # agents/ (S19), oauth/ (S20), ai/, invoicing/ (PDF, XML), verifactu/, einvoice, taxTools,
+│   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents, passports (S20)
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
-│   │                   # simulate (gemelo financiero, S19)
-│   └── test/           # e2e.test.js + session*.tests.js (951)
+│   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20)
+│   └── test/           # e2e.test.js + session*.tests.js (1102)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -273,6 +283,14 @@ anteriores no cambian. Se borran con la licencia y salen en «descargar mis dato
 5.000 filas como mucho; del IBAN, los 4 últimos caracteres, no la huella). El secreto que firma los
 comprobantes y hace la huella **no está en la base de datos**: ver [`deploy.md`](deploy.md) §1.
 
+### OAuth del MCP (S20, `db/oauth.js`)
+`oauth_clients` (clientes registrados por DCR; los de CIMD solo se cachean en memoria),
+`oauth_requests` (peticiones de permiso pendientes, 10 min), `oauth_connections` (una por cada
+«sí»: cuenta, cliente, dominio de vuelta, ámbitos y su fila de `api_keys`), `oauth_codes` (un uso,
+10 min) y `oauth_tokens` (acceso 1 h y refresco 90 días; solo el hash). Columna nueva
+`api_keys.oauth` (1 = conexión OAuth, sin clave visible). Migración idempotente al arrancar. Las
+conexiones se borran con la licencia (CASCADE) y salen en «descargar mis datos» (sin tokens).
+
 ### `reset_tokens` / `audit_log`
 Resets de contraseña por email (1/año, expiración 30 min) y registro de
 auditoría (eventos, IP real).
@@ -316,7 +334,8 @@ Detalle de cada endpoint y sus códigos de error: ver [`api.md`](api.md).
 | Finanzas | `/api/ledger`, `/api/finance/*`, `/api/dashboard`, `/api/invoicing/*` | Bearer |
 | Cuenta | `/api/keys`, `/api/me`, `/api/share`, `/api/dev/*` | Bearer |
 | Público | `/api/shared/:token`, `/api/client-errors`, `/api/events`, `/api/geo` | sin auth (con límite) |
-| API v1 / MCP | `/api/v1/*`, `/api/mcp` | clave `nk_live_` / `nk_test_` (sin clave: `openapi.json`, `agent/public-key` y `agent/verify-receipt`) |
+| API v1 / MCP | `/api/v1/*`, `/api/mcp` | clave `nk_live_` / `nk_test_` (sin clave: `openapi.json`, `agent/public-key` y `agent/verify-receipt`); en `/api/mcp`, también token OAuth (S20) |
+| OAuth (S20) | `/.well-known/oauth-*`, `/oauth/{authorize,token,register,revoke}` · `/api/oauth/*` | público (con límite) · Bearer |
 | Historial | `/api/analyses`, `/api/analyses/:id` | Bearer (scoped por licencia) |
 | Perfil | `GET/PUT /api/profile` | Bearer (scoped por licencia) |
 | Pagos | `GET /api/payments/plans`, `POST .../stripe/create-checkout`, `POST .../create-portal-session`, `GET/POST .../stripe/change-plan[/preview]`, `POST .../stripe/cancel`, `POST .../stripe/resume-checkout`, `GET .../stripe/reveal` | según ruta |
@@ -664,3 +683,27 @@ emails de OTP salen por Resend con el dominio ya verificado — sin config nueva
   avisa a Bing por IndexNow tras cada despliegue (clave pública en
   `public/<clave>.txt`).
 
+## 25. Sesión 20 — arreglos fiscales (2026-12)
+
+- **N2 a empresa de la UE**: una factura «No sujeta por reglas de localización» a un
+  cliente con NIF de otro país de la UE (no ES ni XI) lleva en el PDF «Inversión del
+  sujeto pasivo» en su idioma (art. 6.1.m del Reglamento de facturación). El XML
+  (UBL/CII) se queda con la categoría `O`.
+- **Gastos metidos tarde (art. 99 LIVA)**: columna `ledger_entries.vat_period`
+  (`'2026-Q2'`; `NULL` = el trimestre de la fecha). Si el plazo del 303 del trimestre
+  de un gasto ya acabó, el formulario del libro avisa y propone (casilla marcada en los
+  gastos nuevos) desgravar el IVA en el trimestre actual; al importar facturas, una
+  casilla para todos los gastos de trimestres cerrados. El 303 cuenta ese IVA en el
+  trimestre elegido; el 130 no cambia. La lista del libro y la página compartida
+  marcan «IVA en 2T». La API devuelve `late_vat` en `POST /api/ledger` y en
+  `add_ledger_entries` (ver `docs/api.md` §8). El plazo del 303 está en
+  `quarterlyDueDate` de las dos copias de `fiscalCalendar.js` (comprobadas con
+  `npm run check:seo`, junto con `lateVatPeriod`). En la pantalla del libro, «IVA a pagar»
+  cuenta cada gasto en su trimestre del IVA (con `vat_moved_in` de `GET /api/ledger`), y las
+  exportaciones del libro y de la página compartida llevan la columna «Trimestre del IVA».
+  MCP 1.4.1 por el campo nuevo de `add_ledger_entries`.
+- **Zona horaria del libro**: el «hoy» de `db/finance.js` (fecha de cobro por defecto) es el de
+  España (`todayMadrid`), como la fecha de emisión de las facturas. Con UTC, entre las 00:00 y la
+  01:00 (02:00 en verano) marcar como cobrada una factura emitida ese día daba 400 `paid_at`.
+- **Tarifa plana**: la calculadora de cuota de autónomos muestra 88,64 €/mes (80 € +
+  MEI 0,90 % en 2026); `AUTONOMO_FLAT_BASE` y `AUTONOMO_FLAT_MEI` en `utils/spainRates.js`.

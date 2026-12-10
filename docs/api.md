@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.4.0** y nodo **n8n 0.4.0**. e2e: **951**.
+> **v1**, servidor **MCP 1.5.0** y nodo **n8n 0.4.0**. e2e: **1102**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -594,8 +594,8 @@ Aplica a `/api/proxy/ai`, `/api/analyses`, `/api/profile`,
 
 | Ruta | Qué hace |
 |---|---|
-| `GET/POST /api/ledger`, `PATCH/DELETE /api/ledger/:id` | Libro de facturas recibidas y emitidas (base, IVA, IRPF, total, cobro y su fecha `paid_at`). Fechas reales (`2026-02-30` → 400); la retención se guarda en positivo; un `paid_at` vacío sobre un apunte que sigue cobrado no borra su fecha de cobro. `GET` devuelve además `has_any` (el libro tiene apuntes aunque el periodo pedido no tenga ninguno) |
-| `GET /api/finance/taxes` · `PUT /api/finance/reserve` | 303 (descontando la cuota a compensar de trimestres anteriores del año: `vat.previous_compensation`) y 130 del trimestre desde el libro; lo apartado para Hacienda |
+| `GET/POST /api/ledger`, `PATCH/DELETE /api/ledger/:id` | Libro de facturas recibidas y emitidas (base, IVA, IRPF, total, cobro y su fecha `paid_at`). Fechas reales (`2026-02-30` → 400); la retención se guarda en positivo; un `paid_at` vacío sobre un apunte que sigue cobrado no borra su fecha de cobro. `GET` devuelve además `has_any` (el libro tiene apuntes aunque el periodo pedido no tenga ninguno). **S20, gastos metidos tarde (art. 99 LIVA)**: `vat_period` (`'2026-Q2'`, opcional, solo en gastos) es el trimestre en que se desgrava el IVA; `null` = el de la fecha de la factura. Va desde el trimestre de la factura hasta el actual; si no, `400 invalid_input` con `field: 'vat_period'` (también en un ingreso, al crearlo o al editarlo; si un gasto pasa a ingreso, se borra). Al editar solo se comprueba si cambian el trimestre o la fecha. `POST` devuelve además `late_vat`: `[{ index, suggested_vat_period }]` con los gastos de un trimestre cuyo 303 ya venció y sin `vat_period` (se propone el trimestre actual). `GET ?from&to` devuelve `vat_moved_in`: el IVA de los gastos con fecha fuera del periodo que se desgravan en él (0 sin `from` y `to`), para que la pantalla del libro cuadre con el 303 |
+| `GET /api/finance/taxes` · `PUT /api/finance/reserve` | 303 (descontando la cuota a compensar de trimestres anteriores del año: `vat.previous_compensation`) y 130 del trimestre desde el libro; lo apartado para Hacienda. El IVA de un gasto con `vat_period` cuenta en ese trimestre (no en el de su fecha); el 130 no cambia (es acumulado por fecha) |
 | `GET /api/finance/receivables` · `POST /api/finance/collection-email` | Cobros pendientes y email de reclamación (amable, firme, formal; sin `tone`, amable). La IA sabe si es el primer aviso o cuántos recordatorios automáticos se han enviado; la web lo redacta solo al pulsar «Redactar el email» |
 | `GET /api/finance/leaks` · `POST/DELETE /api/finance/leaks/dismiss` | Fugas de dinero (suscripciones, subidas de proveedores…) |
 | `GET /api/finance/forecast` · `GET /api/finance/benchmark` | Previsión de caja y comparación con el sector |
@@ -623,6 +623,8 @@ reintento con la misma clave y el mismo cuerpo devuelve la misma factura
 `409 idempotency_in_progress`. Se guarda **30 días**, en un espacio propio (no se cruza con
 las claves de la API v1), y solo si la respuesta es correcta.
 
+Exención **N2** («No sujeta por reglas de localización») a un cliente con NIF de otro país de la UE (no ES ni XI): el PDF añade «Inversión del sujeto pasivo» en su idioma (art. 6.1.m del Reglamento de facturación; S20, `exemptionNote()` en `services/invoicing/pdf.js`). El XML (UBL/CII) sigue con la categoría `O`.
+
 VERI*FACTU: `VERIFACTU_ENV=off|test|prod` (prod, además, `VERIFACTU_PROD_ENABLED=1`),
 `VERIFACTU_LICENSES` (licencias con envío), certificado `VERIFACTU_CERT_PATH` +
 `VERIFACTU_CERT_PASSWORD`, productor `VERIFACTU_PRODUCER_NAME` / `_NIF`. En producción
@@ -633,8 +635,9 @@ está **apagado**: los registros se generan y quedan pendientes, no se envían.
 | Ruta | Auth | Qué hace |
 |---|---|---|
 | `GET/POST /api/keys`, `GET /api/keys/summary`, `PATCH/DELETE /api/keys/:id` | Bearer | Claves de API: `nk_live_` (Pro y Max) y `nk_test_` (todos los planes) |
-| `GET /api/me/export` · `DELETE /api/me` | Bearer | Descargar todos mis datos · borrar la cuenta (RGPD) |
-| `GET/POST /api/share`, `DELETE /api/share/:id` · `GET /api/shared/:token` | Bearer · público | Enlaces de solo lectura para la gestoría (la página `/compartido/:token` lleva `noindex`). El token sale como `***` en el log de peticiones (URL y Referer) |
+| `GET /api/me/export` · `DELETE /api/me` | Bearer | Descargar todos mis datos · borrar la cuenta (RGPD). S20: la exportación incluye `oauth_connections` y `passports`; al borrar la cuenta, los pasaportes dejan de verificarse |
+| `/api/oauth/*` (request, connections) | Bearer | S20: pantalla de permiso y conexiones OAuth del MCP (§13 ter) |
+| `GET/POST /api/share`, `DELETE /api/share/:id` · `GET /api/shared/:token` | Bearer · público | Enlaces de solo lectura para la gestoría (la página `/compartido/:token` lleva `noindex`). Cada apunte lleva `vat_period` (S20; la página marca «IVA en 2T»). El token sale como `***` en el log de peticiones (URL y Referer) |
 | `/api/dev/*` (webhooks, deliveries, calls, clients, jobs, playground, agents) | Bearer | Panel de Desarrolladores de la app |
 | `POST /api/client-errors` | público, 20/min | Errores técnicos del frontend (`client_errors`). La tabla guarda como mucho 60 errores por minuto entre todas las fuentes (frontend y servidor) y 5.000 filas (se borran las más antiguas) |
 | `POST /api/events` | público, 30/min | **Sesión 12**: `{ name: 'cta_trial'|'checkout_start'|'tool_use', path }` → recuento por día, evento y ruta en `web_events` (sin IP, sin user-agent, sin cookies). Sale en el informe diario. `checkout_start` (S18d) = **página de pago abierta**: `/pago/<plan>` lo manda una sola vez por visita, cuando el formulario de Stripe se monta (o se sale a la página de Stripe); no se repite al cambiar de idioma, con «Reintentar» ni al volver con «atrás». En el informe sale como «páginas de pago abiertas». 204 / 400 |
@@ -691,6 +694,7 @@ hueco; la cuota diaria, hasta las 00:00 UTC).
 | Facturas recibidas | `POST /invoices/extract` (PDF, imagen o texto con IA; XML UBL/Facturae/CII y Factur-X sin IA ni cuota) |
 | Emisión | `POST/GET /invoices`, `GET /invoices/:id`, `POST /invoices/:id/rectify`, `/cancel`, `/status`, `GET /invoices/:id/pdf`, `/xml?format=` · `GET/POST /customers` |
 | Herramientas sin IA | `GET/POST /tax/nif`, `POST /tax/vat` (tipos 0, 4, 10 y 21 %; el 5 % ya no se aplica), `/tax/withholding`, `/tax/model-130`, `GET /tax/quarter`, `/tax/calendar` |
+| Pasaporte (S20) | `GET /passports` (los del dueño; vacío con `nk_test_`) y `POST /passports/verify` (`{ id }` o `{ passport }`). Ver §15 |
 | Agentes de IA (S19) | `POST /agent/:tool`, `GET /agent/public-key` y `POST /agent/verify-receipt` (las dos últimas, públicas). Ver §13 bis |
 | Jobs y webhooks | `GET /jobs[/:id]` · `GET/POST /webhooks`, `GET/PATCH/DELETE /webhooks/:id`, `POST /webhooks/:id/test` |
 
@@ -733,16 +737,16 @@ modo → `400 too_many_endpoints`.
 
 (No confundir con `POST /api/webhooks/stripe`, el webhook **entrante** de Stripe de §4.)
 
-## 13. Servidor MCP (`/api/mcp`, versión 1.4.0)
+## 13. Servidor MCP (`/api/mcp`, versión 1.5.0)
 
-MCP por HTTP (`POST /api/mcp`, JSON-RPC) con la misma clave de API. 31 herramientas: las 14 de
-agentes (§13 bis) y estas 17:
+MCP por HTTP (`POST /api/mcp`, JSON-RPC) con la misma clave de API. 33 herramientas: las 14 de
+agentes (§13 bis) y estas 19:
 `extract_invoices`, `analyze`, `validate_tax_id`, `calculate_vat`,
 `calculate_withholding`, `estimate_model_130`, `fiscal_calendar`, `get_usage`,
 `issue_invoice`, `list_invoices`, `get_invoice`, `cancel_invoice`,
 `set_invoice_status`, `list_analyses`, `get_analysis`, `rename_analysis` (`{ id, title }`)
 y `delete_analysis` (`{ id }`, destructiva: borra el análisis y su plan de acción; no
-devuelve el crédito) — S15b T4. Misma separación de modos que la API REST (con
+devuelve el crédito) — S15b T4, más `verify_passport` y `list_passports` (S20, de solo lectura, ver §15). Misma separación de modos que la API REST (con
 `nk_test_`, `rename_analysis`/`delete_analysis` dan `not_found` y no tocan nada real). En un lote JSON-RPC (array) **cada mensaje cuenta** en el límite por
 minuto de la clave: si no caben todos → `429 rate_limited` con `Retry-After` y no se
 ejecuta ninguno. Los mensajes de un lote se ejecutan **en orden, uno tras otro** (S15b T4).
@@ -750,7 +754,7 @@ ejecuta ninguno. Los mensajes de un lote se ejecutan **en orden, uno tras otro**
 ### 13 bis. Agentes de IA (S19)
 
 Nokfi ayuda al agente de IA de cada usuario: le da cifras comprobadas, revisa lo que va a
-hacer y le pide permiso al dueño cuando hace falta. Son **14 herramientas** (31 en total en el
+hacer y le pide permiso al dueño cuando hace falta. Son **14 herramientas** (33 en total en el
 MCP), **sin IA y sin créditos**.
 
 - Por MCP (`tools/call`) o por REST: `POST /api/v1/agent/<herramienta>` con un cuerpo JSON.
@@ -775,7 +779,7 @@ comprobantes, marcados como de prueba. `complete_task` siempre da `404 task_not_
 | `list_agent_actions` | `limit?` (1-200; 50 por defecto), `before?` | Comprobantes de **esta** clave y de su modo |
 | `check_action` | `type` y `amount`, más `party_name` o `party_nif`. Opcionales: `invoice_number`, `invoice_date`, `due_date`, `base`, `vat_rate`, `vat_amount`, `irpf_amount`, `iban`, `ledger_entry_id` (obligatorio en `claim_payment`; rellena el resto) | `verdict`, `reasons`, `needs_owner_confirmation`, `agent_can_write`, `receipt_id`. `404 ledger_entry_not_found` |
 | `simulate` | `decisions` (1-10) | `baseline`, `simulated` (un punto por semana en `series`), `difference`, `assumed_monthly_income`, `notes`. Sin saldo: `needs_balance`. `404 client_not_found` |
-| `add_ledger_entries` | `entries` (1-20, todos gastos o todos ingresos): `type`, `invoice_date`, `base`, `total` y `party_name` o `party_nif` | `added`, `ledger_entry_ids`, `duplicates`, `needs_review`, `saved`. Los repetidos se saltan |
+| `add_ledger_entries` | `entries` (1-20, todos gastos o todos ingresos): `type`, `invoice_date`, `base`, `total` y `party_name` o `party_nif`; en gastos, `vat_period?` (S20, ver §8) | `added`, `ledger_entry_ids`, `duplicates`, `needs_review`, `late_vat` (gastos guardados de un trimestre ya vencido sin `vat_period`; no incluye los repetidos), `saved`. Los repetidos se saltan |
 | `undo_agent_entry` | `ledger_entry_id` | `undone`. `404 agent_entry_not_found` si no lo añadió esta clave o ya se deshizo |
 | `mark_entry_paid` | `ledger_entry_id`, `paid_at?` (hoy por defecto) | `paid`, `paid_at`, `saved`. `404 ledger_entry_not_found`, `409 already_paid` |
 | `set_cash_balance` | `balance` | `balance`, `date`, `saved` |
@@ -923,6 +927,66 @@ Dato no válido → `400 invalid_input` con `field`; no existe, no es tuyo o ya 
 - Los mensajes de revisión, permisos, tareas y supuestos salen solo en español; los códigos son estables.
 - Está cubierto por los e2e, pero aún no se ha probado en clientes reales de Claude o ChatGPT.
 
+### 13 ter. Conectar por OAuth (S20, fase 9)
+
+Además de la clave `nk_`, el MCP admite **OAuth 2.1** según la especificación de autorización de
+MCP **2026-07-28**: Claude, el MCP Inspector u otro cliente se conecta sin copiar ninguna clave.
+`<base>` es `APP_PUBLIC_URL` (`https://nokfi.app` en producción; en local, `http://localhost:<puerto>`).
+
+**Metadatos** (públicos, CORS abierto, caché 1 h):
+
+| Ruta | Contenido |
+|---|---|
+| `GET /.well-known/oauth-protected-resource` y `…/oauth-protected-resource/api/mcp` | RFC 9728: `resource` = `<base>/api/mcp`, `authorization_servers` = `[<base>]`, `scopes_supported` = `nokfi:read`, `nokfi:write` (sin `offline_access`) |
+| `GET /.well-known/oauth-authorization-server` | RFC 8414: `issuer` = `<base>`, `authorization_endpoint`, `token_endpoint`, `registration_endpoint`, `revocation_endpoint`, solo `S256`, `token_endpoint_auth_methods_supported: ["none"]`, `client_id_metadata_document_supported: true`, `authorization_response_iss_parameter_supported: true` |
+
+**`/api/mcp` con OAuth:**
+- Sin credenciales → `401` con `WWW-Authenticate: Bearer resource_metadata="<base>/.well-known/oauth-protected-resource/api/mcp", scope="nokfi:read nokfi:write"` (la cabecera se expone por CORS).
+- Token no válido, caducado o de una conexión cortada → `401 invalid_token` (`error="invalid_token"` en la cabecera).
+- Conexión de solo lectura (`nokfi:read`) que llama a una herramienta sin `readOnlyHint: true` → `403 insufficient_scope`.
+- Con una clave `nk_live_`/`nk_test_`, todo sigue igual. Los tokens OAuth **solo valen en `/api/mcp`** (en `/api/v1` dan `401`).
+- Cada conexión es una fila de `api_keys` (`oauth = 1`, sin clave visible) con su perfil de agente
+  (§13 bis): mismos niveles, máximo, permisos, comprobantes, plan (Pro/Max para datos reales), límite
+  por minuto y registro de llamadas. Si la cuenta es **Mini**, la conexión es **de prueba** (como `nk_test_`).
+
+**Clientes:**
+- **CIMD** (preferido): el `client_id` es una URL `https://` con el documento del cliente. Se descarga
+  con protección anti-SSRF (solo HTTPS, sin IP privadas, loopback ni link-local, 5 s, 5 KB, sin
+  redirecciones) y se cachea según `Cache-Control` (1 min-24 h). El `client_id` del documento tiene que
+  ser la URL y la `redirect_uri` tiene que estar en `redirect_uris`. Solo clientes públicos (`none`).
+- **DCR** `POST /oauth/register` (RFC 7591, compatibilidad): `{ redirect_uris, client_name?, logo_uri?, client_uri? }` →
+  `201 { client_id: "nkc_…", … }`. Sin secreto (solo `none`). 20 registros por hora e IP.
+  `400 invalid_redirect_uri` / `invalid_client_metadata`.
+- `redirect_uri`: exacta; para `http://localhost` y `http://127.0.0.1`, cualquier puerto (misma ruta).
+  Valen `https://`, loopback y esquemas de app (`cursor://…`); nunca `javascript:`, `data:`, etc.
+
+**Flujo:**
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /oauth/authorize` | `response_type=code`, `client_id`, `redirect_uri`, `code_challenge` + `code_challenge_method=S256` (obligatorio), `state`, `resource` (= `<base>/api/mcp`), `scope`. Bien → `302` a `<base>/conectar?req=<id>`. Cliente o `redirect_uri` no válidos → `302` a `/conectar?error=<código>` (nunca al cliente). Otros errores → vuelta al cliente con `error`, `state` e `iss` (`invalid_request`, `unsupported_response_type`, `invalid_target`) |
+| `GET /api/oauth/request/:id` *(sesión web)* | `client` (`name`, `client_id`, `kind`: `cimd`/`dcr`, `logo_uri`), `redirect_domain`, `scope`, `read_only`, `areas`, `levels` propuestos (nivel 2; 1 si es de solo lectura), `agent_name`, `plan`, `test_mode` (Mini), `expires_at`. `404 request_not_found` si no existe o pasaron 10 min |
+| `POST /api/oauth/request/:id/approve` *(sesión web)* | `{ levels?, max_amount?, name? }` → crea la conexión y devuelve `{ connection_id, mode, redirect_to }` (con `code`, `state` e `iss`). Una sola vez. `400 invalid_input` (`field`), `409 too_many_connections` (máximo 20) |
+| `POST /api/oauth/request/:id/deny` *(sesión web)* | `{ redirect_to }` con `error=access_denied` |
+| `POST /oauth/token` | `application/x-www-form-urlencoded` (o JSON). `authorization_code` (`code`, `redirect_uri`, `client_id`, `code_verifier`) o `refresh_token` (`refresh_token`, `client_id`, `scope?` ⊆ el concedido). → `{ access_token, token_type: "Bearer", expires_in: 3600, refresh_token, scope }`, `Cache-Control: no-store`. Errores: `invalid_request`, `invalid_grant`, `invalid_scope`, `invalid_target`, `unsupported_grant_type` |
+| `POST /oauth/revoke` | RFC 7009 (`token`, `client_id?`), siempre `200`. Revocar el token de acceso lo anula; revocar el de refresco **corta la conexión** |
+| `GET /api/oauth/connections` *(sesión web)* | Conexiones activas: `client_name`, `client_id`, `redirect_domain`, `scope`, `mode`, `created_at`, `last_used_at`, `profile` |
+| `DELETE /api/oauth/connections/:id` *(sesión web)* | Corta al momento: tokens y códigos fuera y la fila de `api_keys` revocada. `404 not_found` |
+
+**Tokens:** el código vale **una vez** y 10 min; los tokens de acceso, 1 h; el de refresco **rota en
+cada uso** y caduca a los **90 días** sin usarse. Reutilizar un código o un refresco ya usado corta la
+conexión. Solo se guarda el hash SHA-256 de códigos y tokens. Las peticiones pendientes caducan en 10 min.
+
+**Otros:** límite de peticiones propio en `/.well-known`, `/oauth` y `/api/oauth` (300 cada 15 min por IP).
+CORS abierto en los metadatos, `/oauth/token`, `/oauth/register` y `/oauth/revoke`. La pantalla de
+permiso usa la sesión web en `Authorization` (sin cookies) y CORS rechaza otros orígenes (`403
+origin_not_allowed`): no hay CSRF. Las conexiones no salen en `/api/keys` ni cuentan en su máximo
+de 10; en `GET /api/dev/agents` salen con `oauth: true`. Salen en `GET /api/me/export`
+(`oauth_connections`, sin tokens) y se borran con la cuenta.
+
+Anotaciones (S20): `analyze` lleva `readOnlyHint: false, destructiveHint: false` y `set_cash_balance`,
+`destructiveHint: true`.
+
 ## 14. Nodo de n8n (`n8n-nodes-nokfi` 0.4.0)
 
 La copia buena es la del repositorio, `integrations/n8n/`; el repositorio hermano
@@ -932,6 +996,80 @@ acciones (análisis, facturas recibidas, emisión, clientes, trabajos, herramien
 fiscales) y Trigger por webhooks (crea y borra su endpoint con `/api/v1/webhooks`;
 «Only Live Events» activado por defecto). 0.4.0 publicada en npm el 2026-11-08 (cambios en
 `integrations/n8n/CHANGELOG.md`). No incluye las herramientas ni los eventos de agentes (S19).
+
+## 15. Pasaporte financiero firmado (`/api/passports`, S20)
+
+El dueño elige qué afirmar y con qué umbral. Nokfi lo calcula con su libro y **firma solo lo que se
+cumple**: «al menos X», **nunca la cifra exacta**. Lo que no se cumple vuelve en `not_included` con el
+motivo y no va en el pasaporte. Caduca a los **30 días** y se puede revocar (efecto inmediato).
+
+| Ruta | Auth | Qué hace |
+|---|---|---|
+| `POST /api/passports` | Bearer, **Pro y Max** (Mini → `403 plan_required`) | `{ claims, name?, include_tax_id? }` → `201 { passport, not_included }` |
+| `GET /api/passports` | Bearer (cualquier plan) | `{ passports: [{ id, status, issued_at, expires_at, revoked_at, subject, claims, passport }] }` |
+| `DELETE /api/passports/:id` | Bearer (cualquier plan) | Revoca. `{ passport }` con `status: "revoked"`; repetirlo da lo mismo. Ajeno o no existe → `404 passport_not_found` |
+| `GET /api/passports/verify/:id` | público | `{ valid, status, id, issued_at, expires_at, revoked_at? }` y, solo si es válido, `passport`. No existe → `404 passport_not_found` |
+| `POST /api/passports/verify` | público | `{ passport }` (el JSON firmado) → `{ valid, status, signature_valid, id, … }`. Sin JSON → `400 invalid_input` |
+
+Listar y revocar valen en todos los planes: quien baja a Mini puede ver y revocar lo que dejó
+publicado. Las rutas públicas llevan `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store`
+y un límite propio por IP (60 cada 15 min en producción), además del general de `/api/`.
+CORS abierto (sin credenciales) en las dos de verificación y en `/.well-known/nokfi-keys.json`, para que
+la web de un tercero compruebe un pasaporte desde el navegador; las rutas con sesión siguen cerradas.
+`status`: `valid`, `expired`, `revoked`, `invalid_signature` (solo con el JSON: firma mala, otra
+clave o documento tocado) o `not_found` (firma buena pero ya no existe, p. ej. cuenta borrada).
+
+**Petición** (`claims`, al menos una; umbrales enteros):
+
+| Afirmación | Umbral | Qué se comprueba (últimos 12 meses hasta hoy, fecha de España) |
+|---|---|---|
+| `revenue_12m` | `threshold` (€, 1-1.000.000.000) | Suma de la **base** (sin IVA) de los ingresos del libro ≥ umbral. Las rectificativas son apuntes propios y restan (como en el 130); las facturas rechazadas por el cliente no cuentan |
+| `on_time_payments` | `threshold_pct` (1-100) | % cobrado a tiempo ≥ umbral. A tiempo = `paid_at` ≤ vencimiento + **7 días**; sin `due_date`, vencimiento = fecha + 30 días. Cuentan las cobradas con fecha y las pendientes ya vencidas (como tarde); no las que aún no vencen, las rectificativas, las rechazadas ni las anuladas del todo. Mínimo **10** facturas: si no, `not_enough_invoices` |
+| `history` | `min_months` (1-600) | Meses distintos con apuntes (ingresos o gastos) ≥ umbral; lleva `data_since` (mes del primer apunte). Sin apuntes: `no_data` |
+
+`name`: nombre comercial (por defecto, el del perfil de empresa; sin ninguno → `400 name_required`).
+`include_tax_id: true` añade el NIF del perfil (sin NIF → `400 tax_id_missing`); si no, no va.
+Otros errores: `400 invalid_input` con `field`, `422 no_claims_met` (no se cumple ninguna; con
+`not_included`, no se crea nada) y `409 too_many_passports` (como mucho 20 vigentes a la vez).
+Motivos de `not_included`: `below_threshold`, `not_enough_invoices`, `no_data` (sin cifras).
+
+**Documento firmado:**
+
+```json
+{
+  "version": 1,
+  "id": "pp_…(32 caracteres)",
+  "issuer": "https://nokfi.app",
+  "issued_at": "2026-12-10T10:00:00Z",
+  "expires_at": "2027-01-09T10:00:00Z",
+  "subject": { "name": "Taller Pérez", "tax_id": "B12345674" },
+  "claims": [
+    { "type": "revenue_12m", "met": true, "operator": "at_least", "threshold": 30000, "currency": "EUR", "basis": "income_tax_base", "period": { "from": "2025-12-11", "to": "2026-12-10" } },
+    { "type": "on_time_payments", "met": true, "operator": "at_least", "threshold_pct": 90, "grace_days": 7, "min_invoices": 10, "period": { "from": "2025-12-11", "to": "2026-12-10" } },
+    { "type": "history", "met": true, "operator": "at_least", "min_months_with_data": 12, "data_since": "2025-03" }
+  ],
+  "notice": { "es": "…", "en": "…" },
+  "proof": {
+    "type": "DataIntegrityProof", "cryptosuite": "eddsa-jcs-2022", "created": "2026-12-10T10:00:00Z",
+    "verificationMethod": "https://nokfi.app/.well-known/nokfi-keys.json#<kid>", "proofPurpose": "assertionMethod",
+    "proofValue": "z…"
+  }
+}
+```
+
+**Firma**: Ed25519 con la misma clave de los comprobantes de la S19 (`AGENT_SECRET`). Como en
+`eddsa-jcs-2022`: `SHA-256(JCS(proof sin proofValue)) ‖ SHA-256(JCS(documento sin proof))`, firmado,
+y `proofValue` = `z` + base58btc. Para pasar a W3C VC solo faltaría el `@context`. JCS (RFC 8785)
+propio, sin dependencias (`backend/utils/jcs.js`): no admite números no finitos ni `undefined`; el
+pasaporte solo lleva enteros pequeños, así que cualquier JCS de otro lenguaje da el mismo texto.
+Si cambia la clave, los pasaportes anteriores dan `invalid_signature`.
+
+**Clave pública**: `GET /.well-known/nokfi-keys.json` → `{ keys: [{ kty: "OKP", crv: "Ed25519", x, kid, alg: "EdDSA", use: "sig" }] }`
+(`kid` = el de `GET /api/v1/agent/public-key`), con `Cache-Control: public, max-age=3600`.
+
+**MCP y API** (cualquier clave): `verify_passport` (`{ id }` o `{ passport }`) y `list_passports`
+(los del dueño; vacía con `nk_test_`), las dos `readOnlyHint`. Por REST, `POST /api/v1/passports/verify`
+y `GET /api/v1/passports`. **Ninguna para crear**: lo hace el dueño en la web.
 
 ---
 

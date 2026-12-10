@@ -546,7 +546,7 @@ export default {
       flat: 'Je bénéficie du forfait (première année)',
       quota: 'Cotisation mensuelle approximative',
       bracket: 'Tranche {n} sur {total} selon votre revenu net',
-      flatHint: 'Forfait : {v} par mois pendant les 12 premiers mois.',
+      flatHint: 'Forfait : environ {v} par mois pendant les 12 premiers mois ({base} de cotisation + {mei} de MEI, payé en plus).',
       netYield: 'Revenu net par mois (−7 % de frais génériques)',
       perYear: 'Par an',
       note: 'Barème des cotisations minimales {y}. Il est régularisé avec la déclaration de revenus : si vous gagnez plus, vous payez la différence. Les indépendants dirigeants de société ont une base minimale plus élevée.'
@@ -1230,7 +1230,7 @@ export default {
     markCollected: 'Encaissée', markPaid: 'Payée', collected: 'Encaissée', paid: 'Payée', pendingCollection: 'À encaisser', pendingPayment: 'À payer',
     totalMismatch: 'HT + TVA − retenue ne correspond pas au total. Vérifiez-le.',
     duplicateEntry: 'Une facture avec ce numéro du même client ou fournisseur figure déjà dans le registre.',
-    noResults: 'Aucune écriture ne correspond à votre recherche.', quarterShort: 'T{n}', paidAtIncome: 'Date d’encaissement', paidAtExpense: 'Date de paiement', collectTitle: 'Marquer comme encaissée · {name}', collectText: 'Indiquez le jour où vous avez été payé : il sert à calculer le délai moyen d’encaissement.',
+    noResults: 'Aucune écriture ne correspond à votre recherche.', quarterShort: 'T{n}', lateVatText: 'Le délai de TVA du {q} est passé : la TVA de cette dépense peut être déduite sur un trimestre ultérieur (art. 99 de la loi espagnole sur la TVA).', lateVatApply: 'Déduire la TVA sur le trimestre en cours ({q})', lateVatKeep: 'Déduire la TVA au {q}, le trimestre que vous avez choisi', vatQuarterCol: 'Trimestre de TVA', vatMovedNote: 'avec la TVA des dépenses déplacées de trimestre', lateVatImport: 'Certaines dépenses relèvent de trimestres déjà déclarés : déduire leur TVA sur le trimestre en cours ({q})', vatIn: 'TVA au {q}', vatPeriodError: 'Le trimestre de déduction de la TVA n’est pas valide : uniquement pour les dépenses, du trimestre de la facture jusqu’au trimestre en cours.', paidAtIncome: 'Date d’encaissement', paidAtExpense: 'Date de paiement', collectTitle: 'Marquer comme encaissée · {name}', collectText: 'Indiquez le jour où vous avez été payé : il sert à calculer le délai moyen d’encaissement.',
     emptyPeriodTitle: 'Aucune écriture sur cette période', emptyPeriodDesc: 'Votre registre contient des écritures sur d’autres trimestres ou années : choisissez une autre période ci-dessus ou ajoutez-en une.', exportEmpty: 'Aucune écriture sur cette période : rien à exporter.', exportNoneFiltered: 'Aucune écriture ne correspond au filtre : rien à exporter.', filteredTotals: 'Les totaux et l’export ne portent que sur les écritures filtrées : {n} sur {total}.', companyNoIrpf: 'Les sociétés facturent normalement sans retenue d’IRPF : elle n’est donc pas demandée ici.',
     confirmDelete: 'Supprimer cette écriture du registre ?', deleted: 'Écriture supprimée', delete: 'Supprimer',
     incomeBase: 'Recettes (HT)', expenseBase: 'Dépenses (HT)', vatBalance: 'TVA à payer', vatBalanceNeg: 'TVA à reporter', result: 'Résultat',

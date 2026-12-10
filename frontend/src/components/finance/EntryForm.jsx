@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Loader2, AlertTriangle, Trash2 } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
 import { Modal, Segmented, Field, ErrorBox } from '../ui';
-import { todayIso } from '../../utils/money';
+import { todayIso, quarterLabel } from '../../utils/money';
+import { lateVatPeriod, periodKey } from '../../utils/fiscalCalendar';
 import { IRPF_RATES } from './invoiceUtils';
 
 /**
@@ -21,6 +22,24 @@ export const categoryLabel = (t, value) => {
 };
 
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+
+/** S20: '2026-Q2' → «2T» (con el año si no es el de `sameYear`). */
+export function periodLabel(t, key, sameYear) {
+  const year = String(key).slice(0, 4);
+  return quarterLabel(t, Number(String(key).slice(-1)), year === String(sameYear) ? undefined : year);
+}
+
+/** S20: trimestre en que cuenta el IVA de un apunte, con el año («2T 2026»): columna de las exportaciones. */
+export function vatQuarterOf(t, e) {
+  if (!e.invoice_date) return '';
+  return periodLabel(t, (e.type === 'expense' && e.vat_period) || periodKey(e.invoice_date));
+}
+
+/** S20 (art. 99 LIVA): etiqueta «IVA en 2T» para un gasto cuyo IVA se desgrava en otro trimestre; null si no. */
+export function vatPeriodTag(t, e) {
+  if (e.type !== 'expense' || !e.vat_period || !e.invoice_date || e.vat_period === periodKey(e.invoice_date)) return null;
+  return t('finance.vatIn', { q: periodLabel(t, e.vat_period, e.invoice_date.slice(0, 4)) });
+}
 
 export function emptyEntry(type = 'expense') {
   return { type, invoice_date: todayIso(), due_date: '', party_name: '', party_nif: '', party_email: '', invoice_number: '', concept: '', category: '',
@@ -91,6 +110,11 @@ export default function EntryForm({ initial, onSave, onClose, onDelete, saving, 
     }
     return next;
   });
+  // S20 (art. 99 LIVA): gasto de un trimestre cuyo 303 ya se presentó. En uno nuevo se propone
+  // desgravar el IVA en el trimestre actual (casilla marcada); al editar se ve lo guardado.
+  const late = e.type === 'expense' ? lateVatPeriod(e.invoice_date, todayIso()) : null;
+  const [lateOn, setLateOn] = useState(() => (initial?.id ? !!initial.vat_period : true));
+  const lateTarget = initial?.vat_period && lateOn ? initial.vat_period : late;
   const valid = e.invoice_date && (e.party_name || e.party_nif) && e.total !== '';
   const mismatch = e.total !== '' && !checkOk(e);
 
@@ -101,6 +125,7 @@ export default function EntryForm({ initial, onSave, onClose, onDelete, saving, 
       ...e,
       due_date: e.due_date || null,
       paid_at: e.paid ? (e.paid_at || defaultPaidAt(e)) : null,
+      vat_period: late && lateOn ? lateTarget : null,
       base: r2(e.base), vat_rate: r2(e.vat_rate), vat_amount: r2(e.vat_amount),
       irpf_rate: r2(e.irpf_rate), irpf_amount: r2(e.irpf_amount), total: r2(e.total)
     });
@@ -177,6 +202,15 @@ export default function EntryForm({ initial, onSave, onClose, onDelete, saving, 
           <Field label={e.type === 'income' ? t('finance.paidAtIncome') : t('finance.paidAtExpense')} htmlFor="ef-paid_at">
             {input('paid_at', { type: 'date', required: true, min: e.invoice_date || undefined, max: todayIso() })}
           </Field>
+        )}
+        {late && (
+          <div className="sm:col-span-2 flex flex-col gap-1.5 text-xs rounded-lg p-3" style={{ background: 'var(--warning-soft)', color: 'var(--text-secondary)' }}>
+            <p className="flex items-start gap-1.5"><AlertTriangle size={13} className="shrink-0 mt-px" style={{ color: 'var(--warning)' }} /> {t('finance.lateVatText', { q: periodLabel(t, periodKey(e.invoice_date)) })}</p>
+            <label className="flex items-center gap-2 text-sm" style={{ color: 'var(--text-primary)' }}>
+              <input type="checkbox" checked={lateOn} onChange={(ev) => setLateOn(ev.target.checked)} className="w-4 h-4" />
+              {t(lateTarget === late ? 'finance.lateVatApply' : 'finance.lateVatKeep', { q: periodLabel(t, lateTarget, late.slice(0, 4)) })}
+            </label>
+          </div>
         )}
         {mismatch && (
           <p className="sm:col-span-2 text-xs flex items-center gap-1.5" style={{ color: 'var(--warning)' }}><AlertTriangle size={13} /> {t('finance.totalMismatch')}</p>

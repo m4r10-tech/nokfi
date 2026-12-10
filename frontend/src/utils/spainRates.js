@@ -27,7 +27,10 @@ const AUTONOMO_BASES = [
 ];
 /** [hasta, base mínima, cuota mínima] */
 export const AUTONOMO_TABLE = AUTONOMO_BASES.map(([upTo, base]) => [upTo, base, Math.round(base * AUTONOMO_RATE) / 100]);
-export const AUTONOMO_FLAT_RATE = 80;
+// Tarifa plana: 80 € de cuota + el MEI (0,90 % en 2026), que se paga aparte → unos 88,64 €/mes.
+export const AUTONOMO_FLAT_BASE = 80;
+export const AUTONOMO_FLAT_MEI = 8.64;
+export const AUTONOMO_FLAT_RATE = AUTONOMO_FLAT_BASE + AUTONOMO_FLAT_MEI;
 export const AUTONOMO_GENERIC_EXPENSES = 0.07; // 7 % de gastos genéricos (3 % si es societario)
 
 /**

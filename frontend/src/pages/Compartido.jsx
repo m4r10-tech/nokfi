@@ -5,9 +5,9 @@ import { useLang } from '../context/LangContext';
 import { shareApi } from '../middleware/api';
 import { useSeo } from '../seo/useSeo';
 import { PublicHeader, PublicFooter } from '../components/PublicChrome';
-import { Section, Kpi } from '../components/ui';
+import { Section, Kpi, Badge } from '../components/ui';
 import ExportMenu from '../components/ExportMenu';
-import { categoryLabel } from '../components/finance/EntryForm';
+import { categoryLabel, vatPeriodTag, vatQuarterOf } from '../components/finance/EntryForm';
 import { eur, isoDate } from '../utils/money';
 
 /**
@@ -50,11 +50,13 @@ export default function Compartido() {
       ['invoice_date', t('finance.date')], ['type_label', t('finance.type')], ['invoice_number', t('finance.invoiceNumber')],
       ['party_name', t('finance.party')], ['party_nif', t('finance.nif')], ['concept', t('finance.concept')], ['category_label', t('finance.category')],
       ['base', t('finance.base')], ['vat_rate', t('finance.vatRate')], ['vat_amount', t('finance.vat')],
-      ['irpf_rate', t('finance.irpfRate')], ['irpf_amount', t('finance.irpf')], ['total', t('finance.total')], ['paid_label', t('finance.paidCol')]
+      ['irpf_rate', t('finance.irpfRate')], ['irpf_amount', t('finance.irpf')], ['total', t('finance.total')], ['paid_label', t('finance.paidCol')],
+      ['vat_quarter', t('finance.vatQuarterCol')]
     ].map(([key, label]) => ({ key, label })),
     rows: entries.slice().sort((a, b) => a.invoice_date.localeCompare(b.invoice_date)).map(e => ({
       ...e, type_label: e.type === 'income' ? t('finance.income') : t('finance.expense'),
-      category_label: e.category ? categoryLabel(t, e.category) : '', paid_label: e.paid ? t('common.yes') : t('common.no')
+      category_label: e.category ? categoryLabel(t, e.category) : '', paid_label: e.paid ? t('common.yes') : t('common.no'),
+      vat_quarter: vatQuarterOf(t, e)
     }))
   };
 
@@ -148,6 +150,7 @@ export default function Compartido() {
                           <td className="p-2 min-w-[160px]">
                             <span className="block truncate max-w-[260px]">{e.party_name || e.party_nif || '—'}</span>
                             <span className="text-xs" style={{ color: e.type === 'income' ? 'var(--positive)' : 'var(--text-muted)' }}>{e.type_label}</span>
+                            {vatPeriodTag(t, e) && <span className="ml-2"><Badge tone="accent">{vatPeriodTag(t, e)}</Badge></span>}
                           </td>
                           <td className="p-2 text-right">{eur(e.base, lang)}</td>
                           <td className="p-2 text-right">{eur(e.vat_amount, lang)}</td>

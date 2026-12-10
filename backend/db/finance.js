@@ -14,7 +14,7 @@ const { sanitizeFreeText } = require('../utils/sanitize');
 const { nameCase } = require('../utils/names');
 
 const FIELDS = ['type', 'party_name', 'party_nif', 'party_email', 'invoice_number', 'invoice_date', 'due_date', 'concept', 'category',
-  'base', 'vat_rate', 'vat_amount', 'irpf_rate', 'irpf_amount', 'total', 'paid', 'paid_at', 'source', 'file_name'];
+  'base', 'vat_rate', 'vat_amount', 'irpf_rate', 'irpf_amount', 'total', 'paid', 'paid_at', 'source', 'file_name', 'vat_period'];
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 // S15b F8: además del formato, la fecha tiene que existir (2026-02-30 no).
@@ -25,12 +25,19 @@ const isRealDate = (v) => {
   const dt = new Date(Date.UTC(y, m - 1, d));
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 };
-const todayIso = () => new Date().toISOString().slice(0, 10);
+// Hoy en España (como la fecha de emisión de las facturas, todayMadrid): con UTC, entre las 00:00 y la
+// 01:00 (02:00 en verano) el cobro de una factura emitida ese día quedaba un día antes y daba 400 paid_at.
+const { todayMadrid } = require('../services/invoicing/model');
+const todayIso = (now = new Date()) => todayMadrid(now);
 // Margen de un día para la zona horaria (en España ya es «mañana» antes que en UTC).
 const tomorrowIso = () => new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 // S15b L1: la retención resta del total, así que va con el signo de la base
 // (positiva en un apunte normal; negativa solo en uno en negativo, como un abono).
 const signedIrpf = (irpf, base) => { const a = Math.abs(num(irpf)); return num(base) < 0 ? -a : a; };
+// Trimestre en que se desgrava el IVA de un gasto ('2026-Q2'). Va desde el de la factura hasta el actual.
+const PERIOD = /^\d{4}-Q[1-4]$/;
+const periodOf = (d) => `${String(d).slice(0, 4)}-Q${Math.floor((Number(String(d).slice(5, 7)) - 1) / 3) + 1}`;
+const vatPeriodOk = (type, invoiceDate, p) => !p || (type === 'expense' && p >= periodOf(invoiceDate) && p <= periodOf(tomorrowIso()));
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/;
 const num = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0; };
 const txt = (v, max) => sanitizeFreeText(v ?? '').slice(0, max);
@@ -75,6 +82,12 @@ function normalizeEntry(raw, { partial = false } = {}) {
     if (p && (!isRealDate(p) || p > tomorrowIso())) return { error: 'paid_at' };
     e.paid_at = p || null;
   }
+  if (has('vat_period')) {
+    const v = raw.vat_period ? String(raw.vat_period).trim().toUpperCase() : '';
+    if (v && !PERIOD.test(v)) return { error: 'vat_period' };
+    e.vat_period = v || null;
+  }
+  if (!partial && !vatPeriodOk(e.type, e.invoice_date, e.vat_period)) return { error: 'vat_period' };
   if (!partial) {
     // S15b L4: 'einvoice' = leída de una factura electrónica (XML/Factur-X), sin IA.
     e.source = ['ai', 'einvoice'].includes(raw.source) ? raw.source : 'manual';
@@ -126,6 +139,16 @@ function listLedger(license_id, { from, to, type } = {}) {
     .all(...args).map(r => ({ ...r, party_name: nameCase(r.party_name), paid: !!r.paid, needs_review: !!r.needs_review, is_rectification: !!r.is_rectification }));
 }
 
+// S20: IVA de los gastos con fecha FUERA de [from, to] que se desgravan en un trimestre de ese periodo
+// (art. 99 LIVA). La pantalla del libro lo suma para que «IVA a pagar» cuadre con el 303.
+function vatMovedIn(license_id, from, to) {
+  if (!ISO.test(String(from)) || !ISO.test(String(to))) return 0;
+  const r = getDB().prepare(`SELECT COALESCE(SUM(vat_amount), 0) v FROM ledger_entries WHERE license_id = ? AND type = 'expense'
+    AND vat_period IS NOT NULL AND (invoice_date < ? OR invoice_date > ?) AND vat_period >= ? AND vat_period <= ?`)
+    .get(license_id, from, to, periodOf(from), periodOf(to));
+  return num(r.v);
+}
+
 // S15b T4: para distinguir «este periodo no tiene apuntes» de «el libro está vacío».
 function hasEntries(license_id) {
   return !!getDB().prepare('SELECT 1 FROM ledger_entries WHERE license_id = ? LIMIT 1').get(license_id);
@@ -163,6 +186,13 @@ function updateEntry(license_id, id, partial) {
   // Recalcular needs_review con los valores finales.
   const merged = { ...current, ...entry };
   if (merged.paid_at && merged.paid_at < merged.invoice_date) return { error: 'paid_at' };
+  if (merged.type !== 'expense' && merged.vat_period) {
+    // Un ingreso no lleva trimestre del IVA: si se pide, error (como al crear); si el apunte pasa a ingreso, se borra.
+    if (entry.vat_period) return { error: 'vat_period' };
+    entry.vat_period = merged.vat_period = null;
+  }
+  // Solo se comprueba si cambia el trimestre o la fecha: un apunte viejo no falla al marcarlo pagado.
+  if ((entry.vat_period !== undefined || entry.invoice_date !== undefined) && !vatPeriodOk(merged.type, merged.invoice_date, merged.vat_period)) return { error: 'vat_period' };
   if (entry.irpf_amount !== undefined || entry.base !== undefined) entry.irpf_amount = merged.irpf_amount = signedIrpf(merged.irpf_amount, merged.base);
   entry.needs_review = Math.abs(merged.base + merged.vat_amount - merged.irpf_amount - merged.total) > 0.05 ? 1 : 0;
   const keys = Object.keys(entry);
@@ -209,4 +239,4 @@ function removeDismissal(license_id, party_key) {
 
 const dismissedSet = (license_id) => new Set(listDismissals(license_id).map(d => d.party_key));
 
-module.exports = { listDismissals, addDismissal, removeDismissal, dismissedSet, normalizeEntry, findDuplicate, insertEntries, listLedger, hasEntries, allEntries, getEntry, updateEntry, deleteEntry, getReserve, setReserve };
+module.exports = { todayIso, listDismissals, addDismissal, removeDismissal, dismissedSet, normalizeEntry, findDuplicate, insertEntries, listLedger, vatMovedIn, hasEntries, allEntries, getEntry, updateEntry, deleteEntry, getReserve, setReserve };

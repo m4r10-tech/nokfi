@@ -22,13 +22,14 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { deadlinesFor } from '../src/utils/fiscalCalendar.js';
+import { deadlinesFor, quarterlyDueDate, lateVatPeriod } from '../src/utils/fiscalCalendar.js';
 import { SEO_PAGES } from '../src/seo/routes.js';
 import es from '../src/seo/content/es.js';
 import en from '../src/seo/content/en.js';
 
 const require = createRequire(import.meta.url);
 const backend = require('../../backend/utils/fiscalCalendar.js');
+const backendFinance = require('../../backend/utils/finance.js');
 
 let problems = 0;
 const fail = (msg) => { problems++; console.log('❌', msg); };
@@ -36,6 +37,15 @@ const fail = (msg) => { problems++; console.log('❌', msg); };
 for (let y = 2025; y <= 2030; y++) {
   for (const form of [undefined, 'autonomo', 'sociedad']) {
     if (JSON.stringify(deadlinesFor(y, form)) !== JSON.stringify(backend.deadlinesFor(y, form))) fail(`calendario ${y} ${form || 'todos'}: el frontend y el backend no coinciden`);
+  }
+  // S20: plazo del 303 de cada trimestre (aviso de gasto metido tarde en el formulario del libro).
+  for (let q = 1; q <= 4; q++) {
+    if (quarterlyDueDate(y, q) !== backend.quarterlyDueDate(y, q)) fail(`plazo del 303 ${q}T ${y}: el frontend y el backend no coinciden`);
+  }
+  for (const d of [`${y}-01-15`, `${y}-03-31`, `${y}-06-30`, `${y}-09-01`, `${y}-12-31`]) {
+    for (const today of [`${y}-04-20`, `${y}-04-21`, `${y}-07-21`, `${y}-10-21`, `${y + 1}-01-31`, `${y + 1}-03-01`]) {
+      if (lateVatPeriod(d, today) !== backendFinance.lateVatPeriod(d, today)) fail(`gasto tarde ${d} visto el ${today}: el frontend y el backend no coinciden`);
+    }
   }
 }
 

@@ -64,3 +64,25 @@ function forCompany(d) {
   if (withholdings.length) out.push({ ...d, key: `${d.key}-111-115`, models: withholdings, conditional: true, kind: 'withholdings' });
   return out;
 }
+
+/** Fecha de pago del 303/130 de un trimestre (Q4 → 30 de enero del año siguiente). Igual que en el backend. */
+export function quarterlyDueDate(year, quarter) {
+  if (quarter === 4) return deadline(year + 1, 1, 30);
+  return deadline(year, quarter * 3 + 1, 20);
+}
+
+/** '2026-Q2': trimestre de una fecha ISO. */
+export function periodKey(dateIso) {
+  return `${String(dateIso).slice(0, 4)}-Q${Math.floor((Number(String(dateIso).slice(5, 7)) - 1) / 3) + 1}`;
+}
+
+/**
+ * Gasto de un trimestre cuyo plazo del 303 ya acabó (art. 99 LIVA): devuelve el trimestre
+ * de hoy ('2026-Q4') para desgravar allí su IVA, o null si aún entra en el suyo. Igual que en el backend.
+ */
+export function lateVatPeriod(invoiceDate, todayIso = iso(new Date())) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(invoiceDate || ''))) return null;
+  const key = periodKey(invoiceDate);
+  const due = quarterlyDueDate(Number(key.slice(0, 4)), Number(key.slice(-1)));
+  return todayIso > due ? periodKey(todayIso) : null;
+}

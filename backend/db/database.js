@@ -272,6 +272,8 @@ function initDB() {
       require('./verifactu').runVerifactuSchema(db); // sesión 11 (tanda 4): VERI*FACTU
       require('./credits').runCreditsSchema(db); // S15b (U1): paquetes de créditos
       require('./agents').runAgentsSchema(db); // S19: agentes de IA
+      require('./oauth').runOAuthSchema(db); // S20: OAuth del servidor MCP
+      require('./passports').runPassportsSchema(db); // S20: pasaporte financiero firmado
       require('./schema4').fixNegativeWithholdings(db); // S15b T5: retenciones negativas antiguas → positivas
 
       console.log('✅  Base de datos inicializada en', DB_PATH);

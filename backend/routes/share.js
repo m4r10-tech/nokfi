@@ -67,7 +67,7 @@ shared.get('/:token', sharedLimiter, (req, res) => {
     invoice_date: e.invoice_date, due_date: e.due_date, type: e.type, invoice_number: e.invoice_number,
     party_name: e.party_name, party_nif: e.party_nif, concept: e.concept, category: e.category,
     base: e.base, vat_rate: e.vat_rate, vat_amount: e.vat_amount, irpf_rate: e.irpf_rate, irpf_amount: e.irpf_amount,
-    total: e.total, paid: e.paid
+    total: e.total, paid: e.paid, vat_period: e.vat_period || null
   }));
   const years = [...new Set(all.map(e => Number(e.invoice_date.slice(0, 4))))].sort((a, b) => b - a);
   res.json({

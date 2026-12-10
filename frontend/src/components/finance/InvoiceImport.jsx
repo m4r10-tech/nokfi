@@ -9,7 +9,9 @@ import { useLang } from '../../context/LangContext';
 import { useToast } from '../../context/ToastContext';
 import FolderSource from '../FolderSource';
 import { Section, Segmented, ErrorBox, Notice, Badge } from '../ui';
-import { CATEGORIES } from './EntryForm';
+import { CATEGORIES, periodLabel } from './EntryForm';
+import { lateVatPeriod } from '../../utils/fiscalCalendar';
+import { todayIso } from '../../utils/money';
 import { nameCase } from '../../utils/names';
 import { invoiceDoubts } from '../../utils/invoiceDoubts';
 
@@ -48,6 +50,8 @@ export default function InvoiceImport({ profile, onSaved, onCancel }) {
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
   const [dupes, setDupes] = useState(null);
+  // S20 (art. 99 LIVA): gastos de trimestres ya presentados → su IVA en el trimestre actual (marcado por defecto).
+  const [lateOn, setLateOn] = useState(true);
   const taxId = (profile?.taxId || '').toUpperCase();
 
   // Archivo de cada factura, para la vista previa (se pinta en el navegador).
@@ -174,18 +178,21 @@ export default function InvoiceImport({ profile, onSaved, onCancel }) {
       invoice_number: r.invoice_number, concept: r.concept, category: r.category,
       base: Number(r.base) || 0, vat_rate: Number(r.vat_rate) || 0, vat_amount: Number(r.vat_amount) || 0,
       irpf_rate: Number(r.irpf_rate) || 0, irpf_amount: Number(r.irpf_amount) || 0, total: Number(r.total) || 0,
-      paid: r.paid, source: r.source_format ? 'einvoice' : 'ai', file_name: r.file_name
+      paid: r.paid, source: r.source_format ? 'einvoice' : 'ai', file_name: r.file_name,
+      vat_period: lateOn && r.type === 'expense' ? lateVatPeriod(r.invoice_date, todayIso()) : null
     }));
     if (!entries.length) { setSaving(false); onCancel(); return; }
     const res = await ledgerApi.create(entries, force);
     setSaving(false);
     if (res.status === 409) { setDupes(res.data.duplicates || []); return; }
+    if (res.data?.field === 'vat_period') { setError(t('finance.vatPeriodError')); return; }
     if (!res.ok) { setError(apiErrorMessage(t, res)); return; }
     toast.success(t('finance.import.saved', { n: res.data.ids.length }));
     onSaved(entries);
   };
 
   const selectedCount = rows.filter(r => r.include).length;
+  const lateQuarter = rows.map(r => (r.include && r.type === 'expense' ? lateVatPeriod(r.invoice_date, todayIso()) : null)).find(Boolean);
 
   return (
     <Section title={t('finance.import.title')} aside={<button onClick={onCancel} className="btn btn-ghost btn-sm !px-2" aria-label={t('common.close')}><X size={16} /></button>}>
@@ -258,6 +265,12 @@ export default function InvoiceImport({ profile, onSaved, onCancel }) {
           })()}
           {rows.length === 0 && <p className="text-sm py-4 text-center" style={{ color: 'var(--text-secondary)' }}>{t('finance.import.noneFound')}</p>}
 
+          {lateQuarter && (
+            <label className="flex items-center gap-2 text-sm rounded-lg p-3" style={{ background: 'var(--warning-soft)', color: 'var(--text-primary)' }}>
+              <input type="checkbox" checked={lateOn} onChange={(ev) => setLateOn(ev.target.checked)} className="w-4 h-4 shrink-0" />
+              {t('finance.lateVatImport', { q: periodLabel(t, lateQuarter, lateQuarter.slice(0, 4)) })}
+            </label>
+          )}
           {dupes && dupes.length > 0 ? (
             <div className="flex flex-col gap-2">
               <Notice icon={AlertTriangle} tone="warning">{t('finance.import.dupesFound', { n: dupes.length })}</Notice>

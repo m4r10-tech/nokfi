@@ -252,5 +252,5 @@ function qrUrl(base, { IDEmisorFactura, NumSerieFactura, FechaExpedicionFactura,
 
 module.exports = {
   NS, huella, altaHash, anulacionHash, fecha, fechaHoraHuso, buildAlta, buildAnulacion,
-  altaXml, anulacionXml, regFactuXml, soapEnvelope, qrUrl
+  altaXml, anulacionXml, regFactuXml, soapEnvelope, qrUrl, EU
 };

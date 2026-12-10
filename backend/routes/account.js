@@ -41,7 +41,8 @@ const telemetry = express.Router();
 keys.get('/', requireLicense, (req, res) => {
   const calls = callsTodayByKey(req.license.id);
   // available = claves reales (Pro/Max); las de prueba, en todos los planes (sesión 9).
-  res.json({ keys: listApiKeys(req.license.id).map(k => ({ ...k, calls_today: calls[k.id] || 0 })), available: API_PLANS.includes(req.license.plan), test_available: true });
+  // S20: las conexiones OAuth no son claves: van en /api/oauth/connections.
+  res.json({ keys: listApiKeys(req.license.id).filter(k => !k.oauth).map(k => ({ ...k, calls_today: calls[k.id] || 0 })), available: API_PLANS.includes(req.license.plan), test_available: true });
 });
 
 // Sesión 7 — Resumen de Desarrolladores: llamadas de hoy, cuota, claves activas y último error.
@@ -51,7 +52,7 @@ keys.get('/summary', requireLicense, (req, res) => {
     plan: req.license.plan,
     available: API_PLANS.includes(req.license.plan),
     quota: { daily: aiQuotaForPlan(req.license.plan), used_today: countAiAnalysesToday(id), pack: creditBalance(id) },
-    ...keyCounts(listApiKeys(id)),
+    ...keyCounts(listApiKeys(id).filter(k => !k.oauth)),
     webhooks_total: getDB().prepare('SELECT COUNT(*) c FROM webhook_endpoints WHERE license_id = ?').get(id).c,
     ...apiSummary(id)
   });
@@ -118,6 +119,8 @@ me.get('/export', requireLicense, (req, res) => {
     tax_reserves: db.prepare('SELECT year, quarter, amount, updated_at FROM tax_reserves WHERE license_id = ?').all(l.id),
     leak_dismissals: db.prepare('SELECT party_key, party_name, created_at FROM leak_dismissals WHERE license_id = ?').all(l.id),
     agents: require('../db/agents').exportAgents(l.id), // S19
+    oauth_connections: require('../db/oauth').exportConnections(l.id), // S20: apps conectadas por OAuth (sin tokens)
+    passports: require('../db/passports').listPassports(l.id, { withDocument: true }), // S20
     api_calls: db.prepare('SELECT key_id, method, path, status, error_code, ms, created_at FROM api_calls WHERE license_id = ? ORDER BY id DESC LIMIT 5000').all(l.id),
     api_keys: listApiKeys(l.id),
     webhook_endpoints: db.prepare('SELECT id, url, events, description, enabled, created_at FROM webhook_endpoints WHERE license_id = ?').all(l.id),

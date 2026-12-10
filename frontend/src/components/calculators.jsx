@@ -3,7 +3,7 @@ import { BookOpen } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 import { formatNumber } from '../utils/money';
 import {
-  VAT_RATES, WITHHOLDINGS, AUTONOMO_TABLE, AUTONOMO_TABLE_YEAR, AUTONOMO_FLAT_RATE, AUTONOMO_GENERIC_EXPENSES,
+  VAT_RATES, WITHHOLDINGS, AUTONOMO_TABLE, AUTONOMO_TABLE_YEAR, AUTONOMO_FLAT_RATE, AUTONOMO_FLAT_BASE, AUTONOMO_FLAT_MEI, AUTONOMO_GENERIC_EXPENSES,
   EMPLOYER_RATES, EMPLOYER_RATES_YEAR, BASE_MAX_MONTHLY, WORK_HOURS_YEAR, autonomoQuota
 } from '../utils/spainRates';
 import { Segmented } from './ui';
@@ -187,7 +187,7 @@ export function AutonomoCalc({ ledger }) {
         <input type="checkbox" checked={flat} onChange={(e) => setFlat(e.target.checked)} className="w-4 h-4" /> {t('calc.autonomo.flat')}
       </label>
       <Result label={t('calc.autonomo.quota')} value={filled(income) ? f.eur(quota) : null}
-        hint={!filled(income) ? null : flat ? t('calc.autonomo.flatHint', { v: f.eur(AUTONOMO_FLAT_RATE) }) : t('calc.autonomo.bracket', { n: q.bracket, total: AUTONOMO_TABLE.length })}
+        hint={!filled(income) ? null : flat ? t('calc.autonomo.flatHint', { v: f.eur(AUTONOMO_FLAT_RATE), base: f.eur(AUTONOMO_FLAT_BASE), mei: f.eur(AUTONOMO_FLAT_MEI) }) : t('calc.autonomo.bracket', { n: q.bracket, total: AUTONOMO_TABLE.length })}
         lines={[[t('calc.autonomo.netYield'), f.eur(r2(net))], [t('calc.autonomo.perYear'), f.eur(quota * 12), true]]} />
     </Panel>
   );

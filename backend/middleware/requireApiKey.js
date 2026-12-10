@@ -68,6 +68,15 @@ function requireApiKey(req, res, next) {
   const plain = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
   const key = findApiKey(plain);
   if (!key) return res.status(401).json({ error: 'invalid_api_key', message: 'Clave de API no válida.' });
+  return acceptKey(key, req, res, next);
+}
+
+/**
+ * S20: lo que se comprueba de una clave ya encontrada (revocada, licencia,
+ * plan, límite, registro). Lo usan las claves nk_ y, en /api/mcp, las
+ * conexiones OAuth (su fila de api_keys), para que todo valga igual.
+ */
+function acceptKey(key, req, res, next) {
   if (key.revoked_at) return res.status(401).json({ error: 'api_key_revoked', message: 'Esta clave de API ha sido revocada.' });
   const license = getLicenseById(key.license_id);
   if (!license || license.status !== 'active') {
@@ -95,10 +104,11 @@ function requireApiKey(req, res, next) {
   });
   req.license = license;
   req.apiKey = { id: key.id, name: key.name, mode: livemode ? 'live' : 'test' };
+  if (key.oauth) req.apiKey.oauth = true;
   req.livemode = livemode;
   if (!livemode) res.set('Nokfi-Mode', 'test');
   if (req.method !== 'GET') audit('API_REQUEST', { license_id: license.id, ip: req.ip, detail: `key=${key.id}${livemode ? '' : ' test'} ${req.method} ${req.path}` });
   next();
 }
 
-module.exports = { requireApiKey, API_PLANS, takeRate, rateLimited, secondsToNextDay };
+module.exports = { requireApiKey, acceptKey, API_PLANS, takeRate, rateLimited, secondsToNextDay };

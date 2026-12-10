@@ -9,6 +9,10 @@
  * REST. Las herramientas llaman a las mismas funciones que /api/v1
  * (routes/v1.js → handlers), así que el comportamiento es idéntico.
  *
+ * S20: también con OAuth 2.1 (routes/oauth.js → mcpAuth). Sin credenciales,
+ * 401 con WWW-Authenticate; el token vale solo aquí y cuenta como su conexión
+ * (una fila de api_keys con perfil de agente).
+ *
  * Métodos: initialize, notifications/*, ping, tools/list, tools/call.
  */
 
@@ -16,7 +20,8 @@
 
 const express = require('express');
 const router = express.Router();
-const { requireApiKey, takeRate, rateLimited } = require('../middleware/requireApiKey');
+const { takeRate, rateLimited } = require('../middleware/requireApiKey');
+const OAuth = require('./oauth'); // S20: clave nk_ o token OAuth
 const { handlers: H } = require('./v1');
 const T = require('../services/taxTools');
 const S = require('../services/invoicing');
@@ -26,8 +31,9 @@ const Agents = require('../services/agents'); // S19
 const safe = require('../utils/safeRoute');
 const Legacy = require('../services/agents/legacy');
 const Extras = require('../services/agents/mcpExtras');
+const Passports = require('../services/passports'); // S20
 
-const SERVER_INFO = { name: 'nokfi', title: 'Nokfi', version: '1.4.0' };
+const SERVER_INFO = { name: 'nokfi', title: 'Nokfi', version: '1.5.0' };
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const LANGS = ['es', 'en', 'fr', 'it', 'de', 'pl'];
 
@@ -72,7 +78,8 @@ const TOOLS = [
         lang: { type: 'string', enum: LANGS }
       },
       required: ['type', 'data']
-    }
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false } // S20: guarda el informe en el historial
   },
   {
     name: 'validate_tax_id',
@@ -250,6 +257,21 @@ const TOOLS = [
     description: 'Permanently delete a saved analysis and its action plan from the user\'s history (it does not give the credit back). Confirm with the user before calling it. With a test key (nk_test_) it returns not_found and never touches real data.',
     inputSchema: { type: 'object', properties: { id: { type: 'integer' } }, required: ['id'] },
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true }
+  },
+  // S20: pasaporte financiero. Solo comprobar y listar: crearlo es cosa del dueño, en la web.
+  {
+    name: 'verify_passport',
+    title: 'Verify a financial passport',
+    description: 'Check a Nokfi financial passport: pass its id (pp_…) or the signed JSON. Answers valid, expired, revoked, invalid_signature or not_found. A passport only states thresholds that are met (never exact figures), computed from the holder\'s own books, not audited. No quota.',
+    inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Passport id (pp_…)' }, passport: { type: 'object', description: 'The signed passport JSON' } }, additionalProperties: false },
+    annotations: { readOnlyHint: true, openWorldHint: false }
+  },
+  {
+    name: 'list_passports',
+    title: 'List my financial passports',
+    description: 'The financial passports the owner has issued (valid, expired or revoked) with their signed JSON. Passports are created and revoked only by the owner in the Nokfi web app. With a test key (nk_test_) the list is empty. No quota.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, openWorldHint: false }
   }
 ];
 
@@ -301,6 +323,8 @@ async function callTool(req, name, args = {}) {
     }
     case 'rename_analysis': return toolResult(withNotFoundMessage(await Legacy.other(actx, 'rename_analysis', args, () => H.renameApiAnalysis(license, args.id, args.title, livemode))));
     case 'delete_analysis': return toolResult(withNotFoundMessage(await Legacy.other(actx, 'delete_analysis', args, () => H.deleteApiAnalysis(license, args.id, livemode))));
+    case 'verify_passport': return toolResult(Passports.verify(args));
+    case 'list_passports': return toolResult(H.listPassports(license, livemode));
     default: {
       const out = await Agents.call(name, { ...actx, body: args });
       return out ? toolResult(out) : null;
@@ -339,8 +363,14 @@ async function handleMessage(req, msg) {
   }
 }
 
-router.post('/', requireApiKey, safe(async (req, res) => {
+/** S20: un token OAuth de solo lectura no puede llamar a herramientas que escriben. */
+const READ_ONLY_TOOLS = new Set();
+for (const t of TOOLS) if (t.annotations?.readOnlyHint === true) READ_ONLY_TOOLS.add(t.name);
+const needsWrite = (m) => m && m.method === 'tools/call' && TOOLS.some(t => t.name === m.params?.name) && !READ_ONLY_TOOLS.has(m.params?.name);
+
+router.post('/', OAuth.mcpAuth, safe(async (req, res) => {
   const body = req.body;
+  if (req.oauth && !req.oauth.scope.includes(OAuth.WRITE_SCOPE) && (Array.isArray(body) ? body : [body]).some(needsWrite)) return OAuth.insufficientScope(res);
   if (Array.isArray(body)) {
     // S15: cada mensaje de un lote cuenta en el límite por minuto de la clave
     // (requireApiKey ya contó uno). Si no caben todos, 429 y no se ejecuta ninguno.

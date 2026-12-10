@@ -101,7 +101,7 @@ router.get('/agents', (req, res) => {
   const id = req.license.id;
   const profiles = new Map(AG.listProfiles(id).map(p => [p.key_id, p]));
   res.json({
-    keys: require('../db/apikeys').listApiKeys(id).filter(k => !k.revoked_at).map(k => ({ id: k.id, name: k.name, prefix: k.prefix, mode: k.mode, last_used_at: k.last_used_at, profile: profiles.get(k.id) || null })),
+    keys: require('../db/apikeys').listApiKeys(id).filter(k => !k.revoked_at).map(k => ({ id: k.id, name: k.name, prefix: k.prefix, mode: k.mode, oauth: !!k.oauth, last_used_at: k.last_used_at, profile: profiles.get(k.id) || null })),
     rules: AG.getRules(id), approvals: AG.listApprovals(id, { pending: true }), actions: AG.listActions(id, { limit: 50 }),
     entries: AG.listAgentEntries(id, 50), ibans: AG.listPartyIbans(id), areas: AG.AREAS
   });

@@ -30,7 +30,7 @@ const { getCompanyProfile, getLatestAnalysisOfKind, audit, countAiAnalysesToday 
 const { creditBalance } = require('../db/credits');
 const F = require('../db/finance');
 const { sentStages } = require('../services/collections');
-const { taxSummary, receivables, leaks, forecast, quarterOf, formatEur } = require('../utils/finance');
+const { taxSummary, receivables, leaks, forecast, quarterOf, formatEur, lateVatPeriod } = require('../utils/finance');
 const { deadlinesFor, upcoming, iso } = require('../utils/fiscalCalendar');
 const { listActions, actionStats } = require('../db/actions');
 const { freeText, allowMessage } = require('../services/ai/chat');
@@ -45,7 +45,8 @@ const dashboard = express.Router();
 ledger.get('/', requireLicense, (req, res) => {
   const entries = F.listLedger(req.license.id, req.query);
   // S15b T4: has_any = el libro tiene apuntes aunque este periodo no tenga ninguno.
-  res.json({ entries, has_any: entries.length > 0 || F.hasEntries(req.license.id) });
+  // S20: IVA de gastos de otras fechas que se desgravan en este periodo (solo con from y to).
+  res.json({ entries, has_any: entries.length > 0 || F.hasEntries(req.license.id), vat_moved_in: F.vatMovedIn(req.license.id, req.query.from, req.query.to) });
 });
 
 ledger.post('/', requireLicense, (req, res) => {
@@ -70,7 +71,9 @@ ledger.post('/', requireLicense, (req, res) => {
   }
   const ids = F.insertEntries(req.license.id, entries);
   audit('LEDGER_ENTRIES_CREATED', { license_id: req.license.id, ip: req.ip, detail: `n=${ids.length}` });
-  res.status(201).json({ ids });
+  // Gastos de un trimestre ya cerrado sin trimestre elegido: el IVA se puede desgravar en el actual.
+  const late_vat = entries.map((e, index) => ({ index, suggested_vat_period: e.type === 'expense' && !e.vat_period ? lateVatPeriod(e.invoice_date) : null })).filter(x => x.suggested_vat_period);
+  res.status(201).json({ ids, late_vat });
 });
 
 function normalizeOrError(r) {
