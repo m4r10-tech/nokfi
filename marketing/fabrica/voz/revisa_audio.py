@@ -7,6 +7,9 @@ Uso (desde marketing/):  fabrica/voz/.venv/bin/python fabrica/voz/revisa_audio.p
 Lee videos/<paso>/<id>/voz/voz.wav y tiempos.json; escribe voz/revision.json y, por stdout, una línea por vídeo:
   <id> OK            |  <id> MAL 3,5   (números de frase, desde 1, que hay que volver a locutar)
 Una frase falla si lo oído se parece poco a lo escrito, si va muy lenta o muy rápida, o si tiene un hueco largo.
+
+  fabrica/voz/.venv/bin/python fabrica/voz/revisa_audio.py --transcribe <audio o vídeo> [...]
+transcribe cualquier archivo (un vídeo de referencia, una entrega) y saca cada frase con su segundo de inicio y fin.
 """
 import difflib
 import json
@@ -94,7 +97,21 @@ def revisar(modelo, vid):
     print(vid, 'MAL ' + ','.join(mal) if mal else 'OK', flush=True)
 
 
+def transcribir(modelo, ruta):
+    """Texto con tiempos de un audio o vídeo cualquiera (referencias, entregas)."""
+    pcm = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', ruta, '-vn', '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'],
+                                       capture_output=True).stdout, dtype=np.float32)
+    segs, _ = modelo.transcribe(pcm, language='es', beam_size=3, condition_on_previous_text=False)
+    print(f'## {ruta}')
+    for sg in segs:
+        print(f'{sg.start:6.1f} {sg.end:6.1f}  {sg.text.strip()}', flush=True)
+
+
 if __name__ == '__main__':
     m = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=os.cpu_count() or 4)
-    for vid in sys.argv[1:]:
-        revisar(m, vid)
+    if sys.argv[1:2] == ['--transcribe']:
+        for ruta in sys.argv[2:]:
+            transcribir(m, ruta)
+    else:
+        for vid in sys.argv[1:]:
+            revisar(m, vid)

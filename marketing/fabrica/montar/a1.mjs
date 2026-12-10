@@ -1,4 +1,5 @@
 // marketing/fabrica/montar/a1.mjs — montador de los vídeos SIN VOZ (modelos A): tiempos al ritmo de la música.
+// También monta los anuncios ("estilo": "anuncio", a1-piezas4.js), con voz en off opcional ("voz": true) y ganancia fija.
 // Uso (desde marketing/): node fabrica/montar/a1.mjs videos/<paso>/<id> [--foto t1 t2 …]   (vale también la ruta del guion.json)
 // Grabaciones: fabrica/recursos/grabaciones/<biblio>/<clip>.mp4 + .json (fabrica/grabar/grabar-clips-hd.js).
 // Salida: <carpeta del vídeo>/entrega/video.mp4 (con música) y video-sin-musica.mp4 (solo efectos, para poner un sonido
@@ -8,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 
 const AQUI = path.dirname(new URL(import.meta.url).pathname);
 const RECURSOS = path.resolve(AQUI, '../recursos');
@@ -27,6 +28,26 @@ const ff = (a) => sh('ffmpeg', ['-v', 'error', '-y', ...a]);
 const temperatura = () => Math.max(0, ...fs.readdirSync('/sys/class/thermal').map(z => { try { return +fs.readFileSync(`/sys/class/thermal/${z}/temp`, 'utf8') / 1000; } catch { return 0; } }));
 const espera = (ms) => new Promise(r => setTimeout(r, ms));
 
+// ── Voz en off (opcional, "voz": true): lee <carpeta>/voz/voz.wav y voz/tiempos.json (fabrica/voz/partir_audio.py).
+// Con voz, una escena con "frase": N (1 = la primera) empieza "antes" s (0,3) antes de que suene esa frase y acaba
+// donde empieza la siguiente; el vídeo dura hasta el final de la voz + "cola" (3 s). Todos los tiempos de dentro de las
+// escenas son relativos a su inicio, así que el montaje se ajusta solo a la voz que llegue.
+let VOZ = null;
+if (g.voz) {
+  const T = JSON.parse(fs.readFileSync(path.join(CARPETA, 'voz', 'tiempos.json'), 'utf8'));
+  const OFF = g.vozDesde ?? 0.3, tiempos = T.tiempos.map(([a, b]) => [a + OFF, b + OFF]);
+  VOZ = { wav: path.join(CARPETA, 'voz', 'voz.wav'), OFF };
+  for (const e of g.escenas) if (e.frase) {
+    if (!tiempos[e.frase - 1]) throw new Error(`escena ${e.tipo}: no hay frase ${e.frase}`);
+    e.ini = +Math.max(0, tiempos[e.frase - 1][0] - (e.antes ?? 0.3)).toFixed(3);
+  }
+  g.escenas[0].ini = 0;
+  g.total = +(tiempos.at(-1)[1] + (g.cola ?? 3)).toFixed(3);
+  g.escenas.forEach((e, i) => { e.fin = i + 1 < g.escenas.length ? g.escenas[i + 1].ini : g.total; });
+}
+// "entraMusica": true en una escena → la música empieza con ella (antes, solo los efectos).
+const musicaEn = g.escenas.find(e => e.entraMusica)?.ini ?? 0;
+
 // ── Fotogramas de las grabaciones que usa el guion ──
 const usados = new Set();
 for (const e of g.escenas) { if (e.clip) usados.add(e.clip); for (const c of e.clips || []) usados.add(c); if (e.fondo) usados.add(e.fondo.clip); if (e.tarjeta?.clip) usados.add(e.tarjeta.clip); }
@@ -35,7 +56,8 @@ for (const c of usados) {
   const meta = JSON.parse(fs.readFileSync(path.join(BIBLIO, `${c}.json`), 'utf8'));
   const dir = path.join(tmp, c); fs.mkdirSync(dir);
   ff(['-i', path.join(BIBLIO, `${c}.mp4`), '-vf', `fps=${FPS}`, '-q:v', '2', path.join(dir, '%05d.jpg')]);
-  clips[c] = { dir: `file://${dir}`, n: fs.readdirSync(dir).length, marcas: meta.marcas, fin: meta.fin };
+  const vp = /^(\d+)x(\d+)@([\d.]+)$/.exec(meta.viewport || '');   // medidas en píxeles de la grabación (piezas4)
+  clips[c] = { dir: `file://${dir}`, n: fs.readdirSync(dir).length, marcas: meta.marcas, fin: meta.fin, ...(vp ? { rec: [Math.round(vp[1] * vp[3]), Math.round(vp[2] * vp[3])] } : {}) };
 }
 // En las escenas de ventana, «desde» puede ser una marca de la grabación.
 for (const e of g.escenas) if (e.v && typeof e.v.desde === 'string') {
@@ -46,12 +68,18 @@ for (const e of g.escenas) if (e.tarjeta?.clip && typeof e.tarjeta.desde === 'st
   const [m, mas] = e.tarjeta.desde.split(/(?=[+-])/); e.tarjeta.desde = clips[e.tarjeta.clip].marcas[m] + (+mas || 0);
 }
 
-fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, guion: g, clips })};`);
+// En las escenas del estilo «anuncio», «desde» también puede ser una marca de la grabación.
+for (const e of g.escenas) if (e.clip && !e.v && typeof e.desde === 'string') {
+  const [m, mas] = e.desde.split(/(?=[+-])/); e.desde = clips[e.clip].marcas[m] + (+mas || 0);
+}
+fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, guion: g, clips, recursos: `file://${RECURSOS}` })};`);
 fs.copyFileSync(path.join(AQUI, 'a1-piezas.js'), path.join(tmp, 'piezas.js'));
 // Escenas de los A5-A10 (2026-12-06): solo se usan si el guion las pide; no cambian A1-A4.
 fs.copyFileSync(path.join(AQUI, 'a1-piezas2.js'), path.join(tmp, 'piezas2.js'));
 // Escenas de los A11-A14 (2026-12-08, estilos no futuristas): solo actúan si el guion lleva "estilo".
 fs.copyFileSync(path.join(AQUI, 'a1-piezas3.js'), path.join(tmp, 'piezas3.js'));
+// Estilo «anuncio» (2026-12-10, réplicas de anuncio): solo actúa con "estilo": "anuncio".
+fs.copyFileSync(path.join(AQUI, 'a1-piezas4.js'), path.join(tmp, 'piezas4.js'));
 fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'a1-pagina.html'), 'utf8').replaceAll('FUENTES', `file://${path.join(RECURSOS, 'fuentes')}`));
 
 const require = createRequire(import.meta.url);
@@ -132,9 +160,34 @@ ff([...ent, '-filter_complex', mezclaFx, '-map', '[fx]', '-t', String(g.total), 
 const silencio = (g.silencios || []).map(([a, b]) => `,volume='clip((abs(t-${((a + b) / 2).toFixed(3)})-${((b - a) / 2).toFixed(3)})/0.015,0,1)':eval=frame`).join('');
 const musica = path.join(RECURSOS, 'musica', g.musica);
 const conMusica = path.join(tmp, 'audio.wav'), sinMusica = path.join(tmp, 'audio-fx.wav');
+// Volumen integrado (LUFS) de un audio, para aplicar una ganancia FIJA (sin normalización dinámica: lección V3).
+const lufsDe = (f) => { const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', f, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8' }); return +[...r.stderr.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].at(-1)[1]; };   // el último «I:» es el del resumen
+const fija = (crudo, destino, objetivo) => {   // ganancia fija + limitador; segunda pasada si el limitador la ha bajado
+  let gan = objetivo - lufsDe(crudo);
+  for (let i = 0; i < 2; i++) {
+    ff(['-i', crudo, '-af', `volume=${gan.toFixed(2)}dB,alimiter=limit=0.84:attack=2:release=60:level=false${silencio}`, '-ar', '48000', destino]);
+    const d = objetivo - lufsDe(destino); if (Math.abs(d) < 0.3) break; gan += d;
+  }
+};
+if (g.estilo === 'anuncio') {
+  // música desde «entraMusica» (con fundido de entrada corto) y, con voz, por debajo de la voz ("volMusica", 0,22)
+  // "musicaAntes": v → antes de «entraMusica» la música ya suena, apagada (paso bajo) y a volumen v; se abre de golpe al entrar.
+  const crudo = path.join(tmp, 'crudo.wav'), antes = g.musicaAntes != null, ms = antes ? 0 : Math.round(musicaEn * 1000), vm = VOZ ? (g.volMusica ?? 0.22) : (g.volMusica ?? 1);
+  const desde = antes ? Math.max(0, g.musicaDesde - musicaEn) : g.musicaDesde, dur = antes ? g.total : g.total - musicaEn;
+  const ent = ['-ss', String(desde), '-t', String(dur), '-i', musica, '-i', fx, ...(VOZ ? ['-i', VOZ.wav] : [])];
+  const apagada = antes ? `,lowpass=f=420:enable='lt(t,${musicaEn})',volume='if(lt(t,${musicaEn}),${g.musicaAntes},1)':eval=frame` : '';
+  const vz = VOZ ? `;[2:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${Math.round(VOZ.OFF * 1000)}|${Math.round(VOZ.OFF * 1000)},volume=${g.volVoz ?? 1}[v]` : '';
+  ff([...ent, '-filter_complex', `[0:a]aresample=48000${apagada},volume=${vm},afade=t=in:d=${antes ? 0.6 : 0.25},afade=t=out:st=${(dur - 1.6).toFixed(2)}:d=1.6,adelay=${ms}|${ms}[m];[1:a]volume=${g.volFx ?? 0.8}[f]${vz};[m][f]${VOZ ? '[v]' : ''}amix=inputs=${VOZ ? 3 : 2}:normalize=0,apad[a]`,
+    '-map', '[a]', '-t', String(g.total), '-ar', '48000', '-ac', '2', crudo]);
+  fija(crudo, conMusica, g.lufs ?? -14);
+  const crudoFx = path.join(tmp, 'crudo-fx.wav');
+  ff(['-i', fx, ...(VOZ ? ['-i', VOZ.wav] : []), '-filter_complex', VOZ ? `[1:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${Math.round(VOZ.OFF * 1000)}|${Math.round(VOZ.OFF * 1000)}[v];[0:a][v]amix=inputs=2:normalize=0,apad[a]` : '[0:a]apad[a]', '-map', '[a]', '-t', String(g.total), '-ar', '48000', '-ac', '2', crudoFx]);
+  fija(crudoFx, sinMusica, -16);
+} else {
 ff(['-ss', String(g.musicaDesde), '-t', String(g.total), '-i', musica, '-i', fx, '-filter_complex',
   `[0:a]aresample=48000,volume=1.0,${g.bucle ? `afade=t=in:d=0.06,afade=t=out:st=${g.total - 0.06}:d=0.06` : `afade=t=out:st=${g.total - 1.3}:d=1.3`}[m];[1:a]volume=0.8[f];[m][f]amix=inputs=2:normalize=0,loudnorm=I=${g.lufs ?? -14}:TP=-1.5:LRA=11${silencio}[a]`, '-map', '[a]', '-ar', '48000', conMusica]);
 ff(['-i', fx, '-af', `apad,loudnorm=I=-16:TP=-1.5${silencio}`, '-t', String(g.total), '-ar', '48000', sinMusica]);
+}
 
 const video = path.join(tmp, 'v.mp4');
 ff(['-framerate', String(FPS), '-i', path.join(cuadros, '%05d.jpg'), '-vf', 'gradfun=1.5:16,format=yuv420p', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-tune', 'animation', '-movflags', '+faststart', video]);

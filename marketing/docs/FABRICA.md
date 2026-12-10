@@ -41,7 +41,7 @@ cumple la condición de salida del suyo.
 | 2 | **Problema real** | Una escena que el espectador ha vivido. Nunca «mira la app» |
 | 3 | **Regla de una línea** | Una frase que se puede usar hoy sin Nokfi («Si el IVA va incluido, divide entre 1,21») |
 | 4 | **Nokfi al 70-85 %** | Una grabación de 2-3 s (2-3 apariciones breves como mucho). Los A y las réplicas, como diga su plan |
-| 5 | **Duración** | Con voz 22-30 s (S: 22-25 s); sin voz 12-30 s; V hasta 45 s; réplica de anuncio, la de su referencia |
+| 5 | **Duración** | Con voz 22-30 s (S: 22-25 s); sin voz 12-30 s; V hasta 45 s; réplica de anuncio 40-50 s |
 | 6 | **Algo cambia cada 1,5 s** | Escena nueva cada 2-4 s; golpe, entrada, rótulo o subtítulo entre medias |
 | 7 | **Subtítulos** | Contrastados, en la mitad superior (franja 290-420 px), palabra que suena resaltada |
 | 8 | **Nada superpuesto** | `editor4.mjs --solapes` sin avisos; en `a1.mjs`, a ojo en la hoja de fotogramas |
@@ -91,7 +91,7 @@ Un vídeo **cambia de paso moviendo su carpeta entera** (`mv videos/3-montados/<
 aceptan la carpeta del vídeo, así que no hay rutas que tocar.
 
 **Nombres:** `<modelo><n>-<tema-corto>` (`s1-iva-incluido`, `a12-cinco-cifras-el-dia-1`). Los antiguos `x0NN` y
-`r0NN` conservan el suyo. Una réplica de anuncio: `p<n>-<tema>` (p de *publicidad*).
+`r0NN` conservan el suyo. Una réplica de anuncio: `an<n>-<tema>`.
 
 ---
 
@@ -190,7 +190,7 @@ Va a la parte «2 · Preparación» del `plan.md` y la carpeta pasa a `videos/2-
 - **Solo en la réplica local** con la cuenta de demo (`backend/scripts/demo-account.js`): base de datos propia en
   `/tmp`, datos inventados, sesión por token. Nunca producción.
 - Cada **biblioteca** es una carpeta `fabrica/recursos/grabaciones/<biblioteca>/` con su `grabacion.json` (en git) y los
-  `<clip>.mp4` + `<clip>.json` que salen (fuera de git). Bibliotecas: `a1`, `agentes`, `ia`, `lote06`, `ronda6`.
+  `<clip>.mp4` + `<clip>.json` que salen (fuera de git). Bibliotecas: `a1`, `agentes`, `ia`, `lote06`, `ronda6`, `anuncio`.
 - Graban fotograma a fotograma con reloj virtual: el resultado es el mismo aunque el PC vaya cargado.
   ```bash
   HD_TEMA=light node fabrica/grabar/grabar-clips-hd.js fabrica/recursos/grabaciones/<biblioteca>/grabacion.json [clip]
@@ -198,8 +198,11 @@ Va a la parte «2 · Preparación» del `plan.md` y la carpeta pasa a `videos/2-
   ```
   Escriben junto a su `grabacion.json` (o en `HD_SALIDA` si se da). Variables: `HD_TEMA` (`dark` | `light`), `HD_FPS`
   (60; las bibliotecas A van a 30), `HD_CODEC`. Pasos del guion de grabación: `ir`, `esperar`, `tocar`, `escribir`,
-  `elegir`, `bajar`, `subir`, `leer`, `marca`, `adjuntar` (rutas relativas al `grabacion.json`). Medidas de la vista en
-  el propio `grabacion.json` (`ancho`, `alto`, `escala`): 360×640 a escala 3 es móvil; 1280×800 a escala 2, escritorio.
+  `elegir`, `bajar`, `subir`, `leer`, `marca`, `adjuntar` (rutas relativas al `grabacion.json`). Vista en el propio
+  `grabacion.json`, del guion o de cada clip: `"vista": { ancho, alto, escala, tema, fps, movil }` (móvil 390×844 a escala 2;
+  escritorio 1280×800 a escala 1,5 con `movil: false`; ancho × escala tiene que salir par). `preparar` hace llamadas a la
+  API de la réplica antes de grabar (emitir una factura de ejemplo) y lo guardado se usa en las rutas (`{f1.id}`). Con
+  `preparar` que pone fechas, dar `SHOTS_DATE=AAAA-MM-DD` (si no, la réplica vive el 2026-09-29 y rechaza fechas futuras).
 - `grabar-clips-hd.js` usa por defecto el `demo-account.js` de la copia de trabajo local
   `.claude/worktrees/agent-ae24e263f5a0b5f13` (lleva `SHOTS_DATE`: la cuenta de demo vive en el día de la grabación;
   **eso no va a GitHub**). Otra copia: `DEMO_ACCOUNT=/ruta/demo-account.js`.
@@ -225,6 +228,15 @@ node fabrica/montar/a1.mjs videos/<paso>/<id>
 |---|---|---|
 | `editor4.mjs` | `editor4-pagina.html` + `editor4-piezas.js` (M1-M5 v3), `-piezas2.js` (lote 7), `-piezas3.js` (V1, V2), `-piezas4.js` (lotes 09-10: `opciones`, `linea`, `plano`, `objeto`, `apunte`, `tacha` con `rect`, complementos del `palito`), `-piezas5.js` (lote 11: `opciones` con `activa`, `hojaCalculo`, `mesa`, `movil` con pantallas), `-piezas6.js` (G1-G3: poses `grita`, `cortocircuito`, `respira`, `duerme` y efectos de tensión) | Tiempos por **ancla** de la voz: `"3"` (empieza la frase 3), `"3$"` (acaba), `"4/palabra"`, `"2+0.4"`. La palabra va como la escribió Whisper (cifras en número). Lee `voz/voz.wav` y `voz/tiempos.json` de la carpeta del vídeo. Opciones `--foto t…`, `--solapes`, `--rehacer-sonido`, `--tiempo` |
 | `a1.mjs` | `a1-pagina.html` + `a1-piezas.js` (A2-A4) + `a1-piezas2.js` (A5-A10) + `a1-piezas3.js` (A11-A14; solo con `"estilo"`) + `a1-piezas4.js` (anuncio: mockups, texto cinético, tarjetas 3D; solo con `"estilo":"anuncio"`) | Tiempos en segundos o al ritmo de la música (`pulso`). Efectos sintetizados. Voz en off opcional (`"voz"`: lee `voz/voz.wav` y baja la música debajo). Saca `video.mp4` y `video-sin-musica.mp4`. Opción `--foto t…` |
+
+Estilo «anuncio» (`a1-piezas4.js`, réplicas de anuncio; ejemplo: `videos/3-montados/an1-un-solo-trabajo/guion.json`):
+escenas `papeles`, `palabra`, `marca`, `dispositivo` (`disp`: `portatil` | `movil`, `clip`, `desde`, `saca`: tarjetas
+que saltan de la pantalla, cada una con `en`, `crop` [x, y, ancho, alto en píxeles de la grabación], `seg`, `a` {x, y, w}),
+`dos` y `cta`. Titular con `lineas` / `lineasAbajo` ({ t: "Tu **IVA**…", en, hasta }), `seccion: "azul"`, `pie`,
+`camara`. Todos los tiempos de dentro de una escena cuentan desde su inicio. Sonido: `entraMusica` en la escena donde
+entra la música, `musicaAntes` (volumen de la música apagada de antes), `fx` por escena, ganancia fija a `lufs`. Con
+`"voz": true` las escenas se colocan por `frase` (ver la cabecera de `a1.mjs`). Las cajas de la app para `crop` se
+miden con Playwright en la réplica (caja CSS × escala de la grabación).
 
 Campos comunes del guion: `biblio` (biblioteca de grabaciones), `musica` (archivo de `fabrica/recursos/musica/`),
 `acento`, `titulo`, `cierre`. Poses del `palito`: neutro, espera, habla, contento, senala, triste, sorpresa, cruza,

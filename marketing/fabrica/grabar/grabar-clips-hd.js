@@ -20,6 +20,8 @@
  *   HD_ANCHO / HD_ALTO   viewport CSS (360×640 = 9:16 → 1080×1920 a escala 3)
  *   HD_ESCALA   deviceScaleFactor (3)
  *   HD_TEMA     dark | light (dark)
+ *   (Sin variable, valen "vista" del clip y "vista" del guion: { ancho, alto, escala, tema, fps, movil }; movil:false para
+ *    grabar la vista de escritorio.)
  *   HD_CODEC    x264 (H.264 CRF 8, 4:2:0: lo lee cualquier programa) | x264-444 (CRF 8, color sin submuestrear) | ffv1 (sin pérdida, .mkv)
  *   HD_HINTING  none para lanzar Chromium con --font-render-hinting=none
  * Sin límites de rendimiento (PC nuevo, 2026-12-10): ffmpeg usa todos los núcleos.
@@ -45,13 +47,22 @@ if (!fs.existsSync(DEMO)) throw new Error(`No está ${DEMO}: pon DEMO_ACCOUNT=<r
 const { prepareDemo, CHROME, wait, DB } = require(DEMO);
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 
-const FPS = Number(process.env.HD_FPS) || 60;
-const ANCHO = Number(process.env.HD_ANCHO) || 360;
-const ALTO = Number(process.env.HD_ALTO) || 640;
-const ESCALA = Number(process.env.HD_ESCALA) || 3;
-const TEMA = process.env.HD_TEMA === 'light' ? 'light' : 'dark';
+// Vista de cada clip: la variable de entorno manda; si no, "vista" del clip y luego "vista" del guion de grabación
+// ({ ancho, alto, escala, tema, fps, movil }); si no, 360×640 a escala 3, oscuro, 60 fps, móvil (como siempre).
+let FPS, ANCHO, ALTO, ESCALA, TEMA, MOVIL, DT;
+function ponVista(...vs) {
+  const v = Object.assign({}, ...vs.filter(Boolean));
+  const env = process.env;
+  FPS = Number(env.HD_FPS) || v.fps || 60;
+  ANCHO = Number(env.HD_ANCHO) || v.ancho || 360;
+  ALTO = Number(env.HD_ALTO) || v.alto || 640;
+  ESCALA = Number(env.HD_ESCALA) || v.escala || 3;
+  TEMA = (env.HD_TEMA || v.tema) === 'light' ? 'light' : 'dark';
+  MOVIL = v.movil ?? true;
+  DT = 1000 / FPS;
+}
+ponVista();
 const CODEC = process.env.HD_CODEC || 'x264';
-const DT = 1000 / FPS;
 
 const TAP_JS = `
   window.__nokfiTap = (x, y) => {
@@ -89,7 +100,7 @@ function abrirCodificador(destino) {
 
 async function grabarClip(browser, demo, clip, dir) {
   const ctx = await browser.newContext({
-    viewport: { width: ANCHO, height: ALTO }, deviceScaleFactor: ESCALA, isMobile: true, hasTouch: true,
+    viewport: { width: ANCHO, height: ALTO }, deviceScaleFactor: ESCALA, isMobile: MOVIL, hasTouch: MOVIL,
     locale: 'es-ES', timezoneId: 'Europe/Madrid'
   });
   await ctx.addInitScript(([tk, js, tema]) => {
@@ -217,7 +228,7 @@ async function grabarClip(browser, demo, clip, dir) {
   await cod.cerrar();
   await ctx.close();
   const info = { inicio: 0, fin: +(n / FPS).toFixed(3), marcas, leido, fps: FPS, fotogramas: n,
-    viewport: `${ANCHO}x${ALTO}@${ESCALA}`, tema: TEMA, codec: CODEC, segundosReales: +((Date.now() - t0real) / 1000).toFixed(1) };
+    viewport: `${ANCHO}x${ALTO}@${ESCALA}`, movil: MOVIL, tema: TEMA, codec: CODEC, segundosReales: +((Date.now() - t0real) / 1000).toFixed(1) };
   fs.writeFileSync(path.join(dir, `${clip.id}.json`), JSON.stringify(info, null, 2));
   return info;
 }
@@ -259,6 +270,7 @@ async function main() {
   for (const clip of guion.clips) {
     if (solo && clip.id !== solo) continue;
     try {
+      ponVista(guion.vista, clip.vista);
       const info = await grabarClip(browser, demo, clip, dir);
       console.log('✓ clip', clip.id, `${info.fin} s, ${info.fotogramas} fotogramas en ${info.segundosReales} s reales`);
     } catch (e) { console.log('✗ clip', clip.id, String(e.message || e).split('\n')[0]); }
