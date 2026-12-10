@@ -82,7 +82,7 @@ npm run build && node test/s18d-sw.e2e.cjs        # pago integrado con el servic
 npm run build && node test/s20-conectar-sesion.e2e.cjs  # S20: /conectar abierta por la app OAuth en una pestaña nueva
                                  # recibe la sesión de otra pestaña de Nokfi (BroadcastChannel); sin ninguna, pide
                                  # entrar; otras páginas no la reciben
-npm run build && node test/s20-t3.e2e.cjs             # S20: teclado en /conectar, pestaña de Finanzas, desconectar, pasaporte no vigente
+npm run build && node test/s20-t3.e2e.cjs             # S20: teclado en /conectar, pestaña de Finanzas, desconectar, pasaporte no vigente, cajas de normas
 ```
 
 Los tests con Playwright usan `playwright-core` y el Chromium de `~/.cache/ms-playwright` (no son

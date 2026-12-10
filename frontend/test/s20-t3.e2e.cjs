@@ -7,6 +7,7 @@
  *       en escritorio, «Denegar» a la izquierda y antes en el Tab (el orden del Tab sigue al que se ve)
  *   T3  Finanzas a 1024 px y 360 px: al entrar en /app/finanzas/pasaporte la pestaña activa se ve
  *   T4  /verificar con un pasaporte de una cuenta no activa: «Pasaporte no vigente»
+ *   T5  Desarrolladores › Agentes › normas: cajas de texto sin asa ni barra; crecen solas con el texto
  * Uso: npm run build && node test/s20-t3.e2e.cjs   (DEBUG=1 enseña la consola)
  */
 'use strict';
@@ -126,6 +127,20 @@ const check = (name, ok, extra) => { if (!ok) fails++; console.log(`${ok ? '✅'
     await pg.goto(`${WEB}/verificar/pp_inactivo`);
     const ok = await pg.getByText('Pasaporte no vigente').first().waitFor({ timeout: 10000 }).then(() => true, () => false);
     check('T4 /verificar: pasaporte de una cuenta no activa → «Pasaporte no vigente»', ok);
+    await ctx.close();
+  }
+
+  // T5: normas de los agentes: cajas sin asa ni barra; crecen solas y no esconden texto.
+  {
+    const { ctx, pg } = await page();
+    await pg.goto(`${WEB}/app/dev/agentes`);
+    await pg.locator('#ag-rnotes').waitFor({ timeout: 10000 });
+    const before = await pg.locator('#ag-rnotes').evaluate(el => el.offsetHeight);
+    await pg.locator('#ag-rnotes').fill(Array.from({ length: 9 }, (_, i) => `Nota ${i + 1}`).join('\n'));
+    const v = await pg.evaluate(() => ['ag-rblocked', 'ag-rnotes'].map(id => { const el = document.getElementById(id), cs = getComputedStyle(el);
+      return { resize: cs.resize, overflowY: cs.overflowY, hidden: el.scrollHeight - el.clientHeight, h: el.offsetHeight }; }));
+    check('T5 normas: sin asa para agrandar ni barra lateral; la caja crece con el texto y no esconde nada',
+      v.every(x => x.resize === 'none' && x.overflowY === 'hidden' && x.hidden <= 1) && v[1].h > before + 60, { before, v });
     await ctx.close();
   }
 

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef, useLayoutEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, X, Undo2 } from 'lucide-react';
 import { devApi } from '../../middleware/api';
@@ -133,8 +133,8 @@ export default function DevAgents() {
         <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); run(devApi.saveAgentRules({ max_amount: num(rules.max), min_cash: num(rules.cash), blocked_parties: lines(rules.blocked), notes: lines(rules.notes) }), t('dev.ag_saved')); }}>
           <Field label={t('dev.ag_rMax')} htmlFor="ag-rmax"><input id="ag-rmax" className="input" inputMode="decimal" value={rules.max} onChange={e => setRules({ ...rules, max: e.target.value })} /></Field>
           <Field label={t('dev.ag_rCash')} htmlFor="ag-rcash"><input id="ag-rcash" className="input" inputMode="decimal" value={rules.cash} onChange={e => setRules({ ...rules, cash: e.target.value })} /></Field>
-          <Field label={t('dev.ag_rBlocked')} htmlFor="ag-rblocked" hint={t('dev.ag_perLine')}><textarea id="ag-rblocked" rows={3} className="input" value={rules.blocked} onChange={e => setRules({ ...rules, blocked: e.target.value })} /></Field>
-          <Field label={t('dev.ag_rNotes')} htmlFor="ag-rnotes" hint={t('dev.ag_perLine')}><textarea id="ag-rnotes" rows={3} className="input" value={rules.notes} onChange={e => setRules({ ...rules, notes: e.target.value })} /></Field>
+          <Field label={t('dev.ag_rBlocked')} htmlFor="ag-rblocked" hint={t('dev.ag_perLine')}><AutoTextarea id="ag-rblocked" value={rules.blocked} onChange={e => setRules({ ...rules, blocked: e.target.value })} /></Field>
+          <Field label={t('dev.ag_rNotes')} htmlFor="ag-rnotes" hint={t('dev.ag_perLine')}><AutoTextarea id="ag-rnotes" value={rules.notes} onChange={e => setRules({ ...rules, notes: e.target.value })} /></Field>
           <div className="sm:col-span-2"><button disabled={busy} className="btn btn-primary btn-sm">{t('dev.ag_save')}</button></div>
         </form>
       </Section>
@@ -183,4 +183,19 @@ export default function DevAgents() {
       </Section>
     </div>
   );
+}
+
+/**
+ * Caja de texto de las normas: sin asa para agrandarla ni barra de desplazamiento; crece sola con
+ * las líneas que se escriben (mínimo 3) para que no quede nada oculto.
+ */
+function AutoTextarea(props) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  }, [props.value]);
+  return <textarea ref={ref} rows={3} className="input" style={{ resize: 'none', overflow: 'hidden' }} {...props} />;
 }
