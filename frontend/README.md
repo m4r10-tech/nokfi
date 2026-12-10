@@ -79,6 +79,9 @@ npm run build && node test/s18d-sw.e2e.cjs        # pago integrado con el servic
                                  # un HTTPS local (certificado de un solo uso con openssl, --host-resolver-rules): 1.ª
                                  # visita, recarga y pestaña nueva controladas por el SW y «atrás» desde /reveal montan
                                  # el formulario incrustado, 1 sesión por carga, sin respaldo
+npm run build && node test/s20-conectar-sesion.e2e.cjs  # S20: /conectar abierta por la app OAuth en una pestaña nueva
+                                 # recibe la sesión de otra pestaña de Nokfi (BroadcastChannel); sin ninguna, pide
+                                 # entrar; otras páginas no la reciben
 ```
 
 Los tests con Playwright usan `playwright-core` y el Chromium de `~/.cache/ms-playwright` (no son

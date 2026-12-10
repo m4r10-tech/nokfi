@@ -9,6 +9,24 @@ const AuthContext = createContext(null);
 // (se borra al cerrar la pestaña) para no forzar re-login en cada refresco.
 const SESSION_STORAGE_KEY = 'nokfi_session_token';
 
+// S20: la app que conecta por OAuth (Claude…) abre /conectar en una pestaña NUEVA, que no ve la
+// sesión de las demás (sessionStorage es por pestaña). Esa pestaña, y solo esa, pregunta por un
+// BroadcastChannel (mismo origen) a las pestañas de Nokfi abiertas; si alguna tiene sesión, se la
+// pasa. Las pestañas solo contestan a peticiones de /conectar. Sin ninguna abierta, pide entrar.
+const SHARE_CHANNEL = 'nokfi_session_share';
+const SHARE_PATH = '/conectar';
+const canShare = () => typeof window !== 'undefined' && typeof window.BroadcastChannel === 'function';
+function askOtherTabs(ms = 700) {
+  return new Promise((resolve) => {
+    if (!canShare()) { resolve(null); return; }
+    const ch = new window.BroadcastChannel(SHARE_CHANNEL);
+    const done = (v) => { clearTimeout(timer); ch.close(); resolve(v); };
+    const timer = setTimeout(() => done(null), ms);
+    ch.onmessage = (e) => { if (e.data?.type === 'share' && typeof e.data.token === 'string' && e.data.token) done(e.data.token); };
+    ch.postMessage({ type: 'request', path: window.location.pathname });
+  });
+}
+
 export function AuthProvider({ children }) {
   const [license, setLicense] = useState(null);
   const [status, setStatus] = useState('checking'); // checking | authenticated | unauthenticated | unreachable
@@ -38,13 +56,19 @@ export function AuthProvider({ children }) {
     });
   }, [handleLogout, toast, t]);
 
+  // S20: contestar a /conectar de otra pestaña con la sesión de esta (si la hay).
   useEffect(() => {
-    const stored = sessionStorage.getItem(SESSION_STORAGE_KEY);
-    // startTransition (sesión 12): en una página prerenderizada este cambio
-    // llega mientras React aún hidrata; así no obliga a repintarla.
-    if (!stored) { startTransition(() => setStatus('unauthenticated')); return; }
-    setSessionToken(stored);
+    if (!canShare()) return undefined;
+    const ch = new window.BroadcastChannel(SHARE_CHANNEL);
+    ch.onmessage = (e) => {
+      if (e.data?.type !== 'request' || e.data.path !== SHARE_PATH) return;
+      const token = sessionStorage.getItem(SESSION_STORAGE_KEY);
+      if (token) ch.postMessage({ type: 'share', token });
+    };
+    return () => ch.close();
+  }, []);
 
+  useEffect(() => {
     // #2 (sesión 2): solo un rechazo DEFINITIVO del servidor (401/403) cierra
     // la sesión. Un error de red (status 0) o un 5xx (backend caído, 502 de
     // Cloudflare) NO deben tumbarla: antes cualquier corte de 1s de wifi
@@ -56,6 +80,7 @@ export function AuthProvider({ children }) {
     // 'unreachable' y ProtectedRoute ofrece «Reintentar» (antes: spinner infinito).
     let cancelled = false;
     let retried = false;
+    let listening = false;
 
     const attempt = () => {
       authApi.verify().then(({ ok, status: st, data }) => {
@@ -82,12 +107,29 @@ export function AuthProvider({ children }) {
     retryRef.current = () => { retried = true; setStatus('checking'); attempt(); };
 
     const onOnline = () => { retried = false; attempt(); };
-    window.addEventListener('online', onOnline);
-    attempt();
+
+    const start = (stored) => {
+      if (cancelled) return;
+      // startTransition (sesión 12): en una página prerenderizada este cambio
+      // llega mientras React aún hidrata; así no obliga a repintarla.
+      if (!stored) { startTransition(() => setStatus('unauthenticated')); return; }
+      setSessionToken(stored);
+      window.addEventListener('online', onOnline);
+      listening = true;
+      attempt();
+    };
+
+    const own = sessionStorage.getItem(SESSION_STORAGE_KEY);
+    if (own || window.location.pathname !== SHARE_PATH) start(own);
+    else askOtherTabs().then((token) => {
+      if (cancelled) return;
+      if (token) sessionStorage.setItem(SESSION_STORAGE_KEY, token);
+      start(token);
+    });
 
     return () => {
       cancelled = true;
-      window.removeEventListener('online', onOnline);
+      if (listening) window.removeEventListener('online', onOnline);
     };
   }, [handleLogout]);
 

@@ -52,9 +52,9 @@
   facturación), en castellano (raíz) e inglés (`/en/…`), prerenderizadas en el
   build y con `sitemap.xml` y `llms.txt`. Ver §24.
 - **Idiomas de la app**: es, en, fr, it, de, pl.
-- **Tests**: `cd backend && node test/e2e.test.js` → **1102**. Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **1103**. Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
-  y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo).
+  y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`).
 
 ---
 
@@ -208,7 +208,7 @@ nokfi/
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents, passports (S20)
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20)
-│   └── test/           # e2e.test.js + session*.tests.js (1102)
+│   └── test/           # e2e.test.js + session*.tests.js (1103)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -359,6 +359,8 @@ Configuración. En Desarrolladores, la pestaña **Agentes** (`/app/dev/agentes`,
 permisos pendientes, nivel de cada agente, normas, apuntes que se pueden deshacer, IBAN
 conocidos e historial, y la sección **Conexiones** (S20: apps conectadas por OAuth, con «Desconectar»).
 Fuera de sesión, `/conectar` (S20) es la pantalla de permiso de «Conectar con un clic» (OAuth del MCP).
+Como la app que conecta la abre en una pestaña nueva, `/conectar` pide la sesión a las demás pestañas de
+Nokfi abiertas (BroadcastChannel, mismo origen; solo contestan a `/conectar`); si no hay ninguna, pide entrar.
 Sidebar + onboarding modal + welcome-card. i18n ES/EN, tema
 claro/oscuro.
 
