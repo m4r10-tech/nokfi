@@ -1,3 +1,4 @@
+import { useRef, useEffect } from 'react';
 import { NavLink, Outlet, useOutletContext, useLocation } from 'react-router-dom';
 import { BookOpen, FileText, Landmark, HandCoins, Droplets, LineChart, CalendarDays, BarChart3, BadgeCheck } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
@@ -25,10 +26,19 @@ export default function FinanceLayout() {
   const { t } = useLang();
   const ctx = useOutletContext();
   const { pathname } = useLocation();
+  const nav = useRef(null);
+  // Tanda 3: si la barra no cabe (móvil, o fr/de en pantallas medianas), la pestaña activa se
+  // desplaza hasta verse al entrar (p. ej. un enlace directo a /app/finanzas/pasaporte). Sin animación.
+  useEffect(() => {
+    const n = nav.current, a = n?.querySelector('.tab-active');
+    if (!n || !a) return;
+    const left = a.getBoundingClientRect().left - n.getBoundingClientRect().left + n.scrollLeft, right = left + a.offsetWidth;
+    if (left < n.scrollLeft || right > n.scrollLeft + n.clientWidth) n.scrollLeft = Math.max(0, left - (n.clientWidth - a.offsetWidth) / 2);
+  }, [pathname]);
   return (
     <div className="max-w-5xl">
       <PageHeader title={t('finance.title')} description={t('finance.subtitle')} />
-      <nav aria-label={t('finance.title')} className="-mx-4 px-4 md:mx-0 md:px-0 mb-5 overflow-x-auto">
+      <nav ref={nav} aria-label={t('finance.title')} className="-mx-4 px-4 md:mx-0 md:px-0 mb-5 overflow-x-auto">
         <div className="inline-flex gap-1 rounded-xl p-1" style={{ background: 'var(--surface-1)', border: '1px solid var(--border)' }}>
           {FINANCE_TABS.map(({ to, icon: Icon, key }) => (
             <NavLink key={to} to={`/app/finanzas/${to}`}

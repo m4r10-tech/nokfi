@@ -131,6 +131,8 @@ export default function Conectar() {
     const d = state.data;
     const name = d.client.name || d.redirect_domain;
     const idHost = d.client.kind === 'cimd' ? hostOf(d.client.client_id) : '';
+    const denyBtn = <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => decide(false)}><X size={16} /> {t('connect.deny')}</button>;
+    const allowBtn = <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} {t('connect.allow')}</button>;
     body = (
       <form onSubmit={(e) => { e.preventDefault(); decide(true); }} noValidate className="flex flex-col gap-5">
         <div className="flex items-start gap-3">
@@ -182,10 +184,10 @@ export default function Conectar() {
 
         {error && <ErrorBox>{error}</ErrorBox>}
 
-        <div className="flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
-          <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => decide(false)}><X size={16} /> {t('connect.deny')}</button>
-          <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} {t('connect.allow')}</button>
-        </div>
+        {/* Tanda 3: el orden del teclado sigue al que se ve. En móvil «Permitir» va arriba y en
+            escritorio a la derecha; con flex-col-reverse el Tab llegaba antes a «Denegar» en móvil. */}
+        <div className="flex flex-col gap-2 sm:hidden">{allowBtn}{denyBtn}</div>
+        <div className="hidden sm:flex gap-2 justify-end">{denyBtn}{allowBtn}</div>
         <p className="text-xs flex items-start gap-1.5" style={{ color: 'var(--text-muted)' }}><ShieldCheck size={14} className="shrink-0 mt-px" /> {t('connect.footer')}</p>
       </form>
     );

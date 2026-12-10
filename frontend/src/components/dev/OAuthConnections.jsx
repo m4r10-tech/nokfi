@@ -71,7 +71,7 @@ export default function OAuthConnections({ areas, onChange }) {
         </ul>
       )}
       {confirm && (
-        <ConfirmModal danger busy={busy} title={t('connect.disconnectTitle', { app: confirm.client_name || confirm.redirect_domain })}
+        <ConfirmModal danger busy={busy} title={t('connect.disconnectTitle', { app: confirm.profile?.name || confirm.client_name || confirm.redirect_domain })}
           text={t('connect.disconnectText')} cta={t('connect.disconnect')} onConfirm={disconnect} onClose={() => setConfirm(null)} />
       )}
     </Section>

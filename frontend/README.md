@@ -80,6 +80,7 @@ npm run build && node test/s18d-sw.e2e.cjs        # pago integrado con el servic
                                  # visita, recarga y pestaña nueva controladas por el SW y «atrás» desde /reveal montan
                                  # el formulario incrustado, 1 sesión por carga, sin respaldo
 npm run build && node test/s20-conectar-sesion.e2e.cjs  # S20: /conectar abierta por la app OAuth en una pestaña nueva
+npm run build && node test/s20-t3.e2e.cjs             # S20: teclado en /conectar, pestaña de Finanzas, desconectar, pasaporte no vigente
                                  # recibe la sesión de otra pestaña de Nokfi (BroadcastChannel); sin ninguna, pide
                                  # entrar; otras páginas no la reciben
 ```
