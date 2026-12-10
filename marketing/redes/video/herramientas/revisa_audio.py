@@ -86,6 +86,6 @@ def revisar(modelo, vid):
 
 
 if __name__ == '__main__':
-    m = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2)
+    m = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=os.cpu_count() or 4)
     for vid in sys.argv[1:]:
         revisar(m, vid)

@@ -1,9 +1,9 @@
 // a1.mjs — montador del modelo A1 («automatización futurista», sin voz, cortes al ritmo de la música).
 // Uso (desde la raíz del repo):
-//   PLAYWRIGHT_CORE=… taskset -c 0,1 nice -n 19 ionice -c 3 node marketing/redes/video/herramientas/a1.mjs marketing/redes/video/guiones/<id>.json [--foto t1 t2 …]
+//   PLAYWRIGHT_CORE=… node marketing/redes/video/herramientas/a1.mjs marketing/redes/video/guiones/<id>.json [--foto t1 t2 …]
 // Grabaciones: salida/video/_biblio-hd/<biblio>/<clip>.mp4 + .json (redes-clips-hd.js).
 // Salida: salida/PILOTOS/<id>/video.mp4 (con música) y video-sin-musica.mp4 (solo efectos, para poner un sonido de TikTok).
-// No sobrecarga el equipo: un solo Chromium, ffmpeg con 2 hilos y pausa si pasa de 72 °C.
+// Sin límites de rendimiento (PC nuevo, 2026-12-10): ffmpeg usa todos los núcleos.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -20,11 +20,10 @@ const SALIDA = path.join(REDES, 'salida/PILOTOS', g.id);
 fs.mkdirSync(path.join(SALIDA), { recursive: true });
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'a1-'));
 const sh = (c, a) => execFileSync(c, a, { stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1 << 28 });
-const ff = (a) => sh('nice', ['-n', '19', 'ffmpeg', '-v', 'error', '-y', '-threads', '2', ...a]);
+const ff = (a) => sh('ffmpeg', ['-v', 'error', '-y', ...a]);
 
 const temperatura = () => Math.max(0, ...fs.readdirSync('/sys/class/thermal').map(z => { try { return +fs.readFileSync(`/sys/class/thermal/${z}/temp`, 'utf8') / 1000; } catch { return 0; } }));
 const espera = (ms) => new Promise(r => setTimeout(r, ms));
-async function enfriar() { if (temperatura() >= 72) { console.log('  … enfriando'); while (temperatura() > 62) await espera(4000); } }
 
 // ── Fotogramas de las grabaciones que usa el guion ──
 const usados = new Set();
@@ -77,7 +76,7 @@ const N = Math.round(g.total * FPS), t0 = Date.now();
 for (let n = 0; n < N; n++) {
   await page.evaluate((x) => window.pinta(x), n / FPS);
   await captura(path.join(cuadros, `${String(n + 1).padStart(5, '0')}.jpg`));
-  if (n % 30 === 0) { await enfriar(); if (n % 150 === 0) console.log(`  ${(n / FPS).toFixed(0)} / ${g.total} s · ${temperatura().toFixed(0)} °C · ${((Date.now() - t0) / 60000).toFixed(1)} min`); }
+  if (n % 30 === 0) { if (n % 150 === 0) console.log(`  ${(n / FPS).toFixed(0)} / ${g.total} s · ${temperatura().toFixed(0)} °C · ${((Date.now() - t0) / 60000).toFixed(1)} min`); }
 }
 await browser.close();
 

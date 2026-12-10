@@ -189,14 +189,12 @@ Música: las tres pistas de [`musica-licencias.md`](musica-licencias.md).
   peticiones al día (la API admite 250). Probado solo en simulación: **la primera vez de
   verdad, con Mario delante**. Buffer está a cero desde el 2026-10-12.
 
-## 9. El portátil
+## 9. El equipo
 
-4 núcleos, 8 GB, sin gráfica; se apaga por calor.
-
-- Siempre `taskset -c 0,1 nice -n 19 ionice -c 3`. Un proceso pesado cada vez.
-- `editor.mjs` se detiene a 72 °C y sigue a 62 °C. La grabación no se frena sola: vigilarla.
-- No grabar y montar a la vez (la grabación da tiempos de espera).
-- Whisper a 2 hilos. Nada de modelos de voz en local.
+Desde el 2026-12-10, PC nuevo: 12 núcleos, 14 GB. Ya no hay límites de rendimiento en los montadores actuales
+(`editor4.mjs`, `a1.mjs`), los grabadores HD ni Whisper. El portátil anterior (4 núcleos, 8 GB, se apagaba por calor)
+obligaba a `taskset -c 0,1`, `-threads 2` y pausas por encima de 72 °C; los montadores históricos (`editor.mjs`,
+`editor3.mjs`, `serie.py`) aún las llevan. Nada de modelos de voz en local.
 
 ## 10. Historia y lecciones
 

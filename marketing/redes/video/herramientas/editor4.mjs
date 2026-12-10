@@ -14,7 +14,7 @@
  * barra de progreso, recorte de documento, resaltado sobre la app). Grabaciones de _biblio-hd/<lote>/<tema>/.
  *
  * Uso (desde la raíz del repo, con la voz ya cortada por partir_audio.py):
- *   PLAYWRIGHT_CORE=… taskset -c 0,1 nice -n 19 ionice -c 3 node marketing/redes/video/herramientas/editor4.mjs marketing/redes/video/guiones/<id>.json
+ *   PLAYWRIGHT_CORE=… node marketing/redes/video/herramientas/editor4.mjs marketing/redes/video/guiones/<id>.json
  *     [--foto 1 5.5 …] [--solapes] [--rehacer-sonido] [--tiempo]
  *   --solapes avisa de texto que pisa texto u objetos, que se sale o que contrasta poco. Paso a paso: docs/nokfi/GUIA-PRODUCCION.md
  * Salida: salida/PILOTOS/<carpeta>/ (o g.destino) video.mp4 · portada.png · texto.txt · titulo.txt · portada-ms.txt
@@ -44,7 +44,6 @@ const sh = (c, a, o = {}) => execFileSync(c, a, { stdio: ['ignore', 'pipe', 'pip
 const dur = (f) => parseFloat(sh('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString());
 const espera = (ms) => new Promise(r => setTimeout(r, ms));
 const temperatura = () => Math.max(0, ...fs.readdirSync('/sys/class/thermal').map(z => { try { return +fs.readFileSync(`/sys/class/thermal/${z}/temp`, 'utf8') / 1000; } catch { return 0; } }));
-async function enfriar() { if (temperatura() >= 72) { while (temperatura() > 62) await espera(4000); } }
 
 const args = process.argv.slice(2);
 const g = JSON.parse(fs.readFileSync(args[0], 'utf8'));
@@ -267,7 +266,7 @@ const nTotal = Math.round(total * FPS), t0 = Date.now();
 for (let n = soloSonido ? nTotal : 0; n < nTotal; n++) {
   await page.evaluate((x) => window.pinta(x), n / FPS);
   await captura(path.join(cuadros, `${String(n + 1).padStart(5, '0')}.jpg`));
-  if (n % 30 === 0) { await enfriar(); if (n % 300 === 0) console.log(`  ${(n / FPS).toFixed(0)} / ${total.toFixed(0)} s · ${temperatura().toFixed(0)} °C · ${((Date.now() - t0) / 60000).toFixed(1)} min`); }
+  if (n % 30 === 0) { if (n % 300 === 0) console.log(`  ${(n / FPS).toFixed(0)} / ${total.toFixed(0)} s · ${temperatura().toFixed(0)} °C · ${((Date.now() - t0) / 60000).toFixed(1)} min`); }
 }
 await browser.close();
 
@@ -316,10 +315,9 @@ fil.push(`[v][m]${efectos.map((_, i) => `[e${i}]`).join('')}amix=inputs=${efecto
 const carpeta = path.join(SALIDA, g.destino || 'PILOTOS', g.carpeta || g.id);
 fs.mkdirSync(carpeta, { recursive: true });
 const video = path.join(carpeta, 'video.mp4');
-await enfriar();
 // Exportación (informe técnico de la etapa 3): H.264 High 4.1, CRF 16, tope 12 Mb/s, aq-mode 3 y gradfun contra las franjas.
 const X264 = ['-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-level', '4.1', '-crf', '16', '-maxrate', '12M', '-bufsize', '24M',
-  '-x264-params', 'aq-mode=3:aq-strength=0.9', '-g', '60', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-threads', '2'];
+  '-x264-params', 'aq-mode=3:aq-strength=0.9', '-g', '60', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'];
 if (soloSonido) {
   const nuevo = path.join(tmp, 'nuevo.mp4');
   sh('ffmpeg', ['-v', 'error', '-y', '-i', video, ...ent, '-filter_complex', fil.join(';'), '-map', '0:v', '-map', '[a]', '-t', total.toFixed(2),

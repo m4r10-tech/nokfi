@@ -35,9 +35,8 @@ siguiente paso: [`ESTADO.md`](ESTADO.md).
    agentes; funciones que existan de verdad). **Regla de Mario (2026-12-05): el vídeo resuelve un problema del espectador, no enseña ni anuncia la app**; la
    app, como mucho, una prueba breve o una mención al final. Aprueba o descarta. Para los aprobados escribe el guion y, si lleva voz,
    el texto para ElevenLabs que Claude principal le pasa a Mario.
-3. **Montador.** Monta los aprobados con `editor4.mjs` (M1-M5, S y V) o `a1.mjs` (A1-A10). **Un solo montaje cada vez**,
-   con `taskset -c 0,1 nice -n 19 ionice -c 3`, pausa por temperatura, y espera si otro proceso pesado está en
-   marcha. Los que llevan voz esperan al audio de Mario. Paso a paso y lista de control:
+3. **Montador.** Monta los aprobados con `editor4.mjs` (M1-M5, S y V) o `a1.mjs` (A1-A10). Sin límites de rendimiento
+   desde el PC nuevo (2026-12-10). Los que llevan voz esperan al audio de Mario. Paso a paso y lista de control:
    [`GUIA-PRODUCCION.md`](GUIA-PRODUCCION.md).
 
 ## Reglas comunes

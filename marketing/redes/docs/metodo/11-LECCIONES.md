@@ -64,7 +64,7 @@
 | R1 | Decenas de vídeos que hubo que tirar | Se fabricó en masa antes de aprobar la voz y el estilo | Lotes pequeños con visto bueno | documento 01 |
 | R2 | Media hora perdida por cada cambio pequeño | Se montaba entero para ver un detalle | Fotogramas fijos primero; cambios agrupados | documentos 01 y 09 |
 | R3 | Se perdieron las 8 primeras fichas del equipo (2026-12-05) | Un subagente en worktree escribió en su `salida/`, que se borró al terminar | Subagentes sin worktree; la bandeja es `salida/_equipo/` del repo principal | `../nokfi/SUBAGENTES.md` |
-| R4 | El PC se apagó (2026-12-05) | Dos procesos pesados a la vez | Un proceso pesado cada vez, 2 núcleos, `nice`, pausa por encima de 72 °C | `../nokfi/SUBAGENTES.md` |
+| R4 | El PC se apagó (2026-12-05) | Dos procesos pesados a la vez | Un proceso pesado cada vez, 2 núcleos, `nice`, pausa por encima de 72 °C. **Retirada el 2026-12-10** con el PC nuevo (12 núcleos, 14 GB) | `../nokfi/SUBAGENTES.md` |
 
 ## Antes de cada lote
 

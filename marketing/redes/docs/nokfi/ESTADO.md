@@ -52,7 +52,7 @@ Los planes completos están en [`equipo/aprobados/`](equipo/aprobados/); el text
 
 Cuando llegue el audio:
 1. Si Mario pasa varias tomas, escucharlas todas con Whisper (`video/herramientas/revisa_audio.py` o Whisper `small`
-   int8, 2 hilos) y elegir la que dice bien las cifras y «Nokfi». `faster_whisper` no decodifica algunos mp3: pasarle el
+   int8) y elegir la que dice bien las cifras y «Nokfi». `faster_whisper` no decodifica algunos mp3: pasarle el
    audio ya decodificado con ffmpeg (array numpy).
 2. Partir: `marketing/redes/video/.asr/bin/python marketing/redes/video/herramientas/partir_audio.py lote-09 <audio> --prueba`
    y, si sale bien, sin `--prueba`. Deja `video/voz/<id>.wav` y sus tiempos.
@@ -116,9 +116,7 @@ Grabaciones ya hechas: `salida/video/_biblio-hd/` (`a1/`, `agentes/`, `ia/`, `lo
 - Sin caras, manos ni personas reales; sin imágenes generadas. Subtítulos contrastados en la mitad superior; nada
   superpuesto; colores Nokfi. Voz siempre, salvo los modelos A (sin voz). Música solo con licencia
   ([`musica-licencias.md`](musica-licencias.md)).
-- **El PC no se puede sobrecargar** (se apagó el 2026-12-05): un proceso pesado cada vez,
-  `taskset -c 0,1 nice -n 19 ionice -c 3`, ffmpeg con `-threads 2`, pausa por encima de 72 °C hasta bajar de 62 °C;
-  si otra sesión está pasando tests (`uptime` alto), esperar.
+- **PC nuevo (2026-12-10):** 12 núcleos y 14 GB. Ya no hay límites de rendimiento: ni `taskset`, ni `-threads 2`, ni pausas por temperatura; los montadores, los grabadores y Whisper usan todos los núcleos.
 - Subagentes sin worktree y sin commits; los commits los hace la sesión principal, en español y con archivos concretos.
 - Todo gratis. No iniciar sesión en TikTok ni descargar vídeos.
 - Antes de publicar x024/x030: comprobar si el RDL 43/2026 se ha convalidado.

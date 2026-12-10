@@ -123,7 +123,7 @@ Passionate», su plan comercial), y deja el audio **dentro de la carpeta del lot
 repartido no se reescribe: el audio se corta contra ese texto exacto.
 
 **Elegir toma** (si hay varias):
-1. Transcribir cada toma con Whisper `small` int8 a 2 hilos (`video/herramientas/revisa_audio.py` o a mano).
+1. Transcribir cada toma con Whisper `small` int8 (`video/herramientas/revisa_audio.py` o a mano).
    `faster_whisper` no decodifica algunos mp3: pasarle el audio ya decodificado con ffmpeg.
 2. Quedarse con la que dice bien **todas las cifras y «Nokfi»**. Ante la duda, escucharla.
 
@@ -162,33 +162,29 @@ no pasa a montaje. Para cambiar una sola frase:
 ```bash
 cd backend && PLAYWRIGHT_CORE=$(realpath ../../n8n-nodes-nokfi/node_modules/playwright-core) \
   HD_SALIDA=$(realpath ../marketing/redes/salida/video/_biblio-hd)/a1 HD_TEMA=light \
-  taskset -c 0,1 nice -n 19 ionice -c 3 \
   node ../marketing/redes/video/herramientas/grabar-clips-hd.js ../marketing/redes/video/guiones/a1-hd.json [clip]
 ```
 
-- **Nunca grabar y montar a la vez.** Los grabadores HD se paran solos por encima de 72 °C y siguen al bajar de 62 °C
-  (el grabador viejo `backend/scripts/redes-clips.js` no lo hace).
 - Un plano de «resultado» empieza con la cifra ya completa (lección I6). Mirar cada plano en fotograma fijo antes de
   usarlo: sin avisos, sin pantallas vacías, sin nombres reales (lección I5).
 - **Sale cuando:** existen `<clip>.mp4` y `<clip>.json` en `_biblio-hd/` y se ha mirado un fotograma de cada uno.
 
 ### Paso 6 · Montaje
 
-Un montaje cada vez. Desde la raíz del repo:
+Desde la raíz del repo:
 
 ```bash
 export PLAYWRIGHT_CORE=$(realpath ../n8n-nodes-nokfi/node_modules/playwright-core)
-CARGA="taskset -c 0,1 nice -n 19 ionice -c 3"
 
 # Con voz (M1-M5, S, V): guion JSON con "piezas": "v3"
-$CARGA node marketing/redes/video/herramientas/editor4.mjs marketing/redes/video/guiones/<id>.json --foto 0.5 4 9 15 21
-$CARGA node marketing/redes/video/herramientas/editor4.mjs marketing/redes/video/guiones/<id>.json --solapes
-$CARGA node marketing/redes/video/herramientas/editor4.mjs marketing/redes/video/guiones/<id>.json
-$CARGA node marketing/redes/video/herramientas/editor4.mjs marketing/redes/video/guiones/<id>.json --rehacer-sonido
+node marketing/redes/video/herramientas/editor4.mjs marketing/redes/video/guiones/<id>.json --foto 0.5 4 9 15 21
+node marketing/redes/video/herramientas/editor4.mjs marketing/redes/video/guiones/<id>.json --solapes
+node marketing/redes/video/herramientas/editor4.mjs marketing/redes/video/guiones/<id>.json
+node marketing/redes/video/herramientas/editor4.mjs marketing/redes/video/guiones/<id>.json --rehacer-sonido
 
 # Sin voz (A): mismo esquema, sin --solapes
-$CARGA node marketing/redes/video/herramientas/a1.mjs marketing/redes/video/guiones/<id>.json --foto 0.5 3.2 9.6
-$CARGA node marketing/redes/video/herramientas/a1.mjs marketing/redes/video/guiones/<id>.json
+node marketing/redes/video/herramientas/a1.mjs marketing/redes/video/guiones/<id>.json --foto 0.5 3.2 9.6
+node marketing/redes/video/herramientas/a1.mjs marketing/redes/video/guiones/<id>.json
 ```
 
 | Montador | Archivos | Qué tiene |
@@ -208,20 +204,19 @@ $CARGA node marketing/redes/video/herramientas/a1.mjs marketing/redes/video/guio
   se agrupan; nunca una pasada completa por un detalle.
 - **No romper lo aprobado:** si se toca el código de una pieza, sacar con `--foto` los mismos instantes de un vídeo ya
   aprobado antes y después, y compararlos.
-- El PC se apaga por calor: un proceso pesado cada vez, ffmpeg con `-threads 2`, pausa por encima de 72 °C hasta bajar
-  de 62 °C, y esperar si `uptime` pasa de 3.
+- **PC nuevo (2026-12-10):** 12 núcleos y 14 GB. Ya no hay límites de rendimiento: ni `taskset`, ni `-threads 2`, ni pausas por temperatura; los montadores, los grabadores y Whisper usan todos los núcleos.
 
 ### Paso 7 · Control de calidad
 
 Tres puertas: sonido, fotogramas fijos y vídeo reproducido ([`metodo/09-CONTROL-DE-CALIDAD.md`](../metodo/09-CONTROL-DE-CALIDAD.md)).
 Esta lista añade lo que ha fallado de verdad en los montajes del equipo (notas en [`equipo/montados/`](equipo/montados/)).
 
-Medir (con 2 hilos):
+Medir:
 
 ```bash
-ffmpeg -hide_banner -nostats -threads 2 -i video.mp4 -af ebur128=peak=true -f null - 2>&1 | tail -12   # LUFS y pico
-ffmpeg -hide_banner -threads 2 -i video.mp4 -vf "fps=1,scale=270:-1,tile=6x5" -frames:v 1 hoja.png   # hoja de fotogramas
-ffmpeg -hide_banner -threads 2 -i video.mp4 -vf blackdetect=d=0.1 -an -f null - 2>&1 | grep black      # negros
+ffmpeg -hide_banner -nostats -i video.mp4 -af ebur128=peak=true -f null - 2>&1 | tail -12   # LUFS y pico
+ffmpeg -hide_banner -i video.mp4 -vf "fps=1,scale=270:-1,tile=6x5" -frames:v 1 hoja.png   # hoja de fotogramas
+ffmpeg -hide_banner -i video.mp4 -vf blackdetect=d=0.1 -an -f null - 2>&1 | grep black      # negros
 ```
 
 **Contenido**
@@ -324,7 +319,6 @@ De los motivos de descarte ([`equipo/descartados/`](equipo/descartados/)), las n
 | Fiarse de `--solapes` en `a1.mjs` | No existe: revisar a ojo | A4 |
 | Usar `piensa`, `ok` o `duda` en el `palito` | No son poses suyas | piezas4 |
 | Grabar sin `HD_SALIDA` o en un worktree | Se pierde o se borra (pasó el 2026-12-05 con 8 fichas) | EQUIPO |
-| Grabar y montar a la vez, o dos montajes | El PC se apagó el 2026-12-05 | regla fija |
 | Normalización dinámica del volumen | El volumen sube y baja (lección V3) | `editor.mjs` |
 | Una pasada completa por cada cambio | 30 min perdidos cada vez (lección R2) | — |
 
@@ -359,7 +353,7 @@ De los motivos de descarte ([`equipo/descartados/`](equipo/descartados/)), las n
 | `PARA-SUBIR/` y Buffer no se tocan; sube él, a mano | 2026-10 | [`APLICACION.md`](APLICACION.md) §1 |
 | Nunca en ráfaga: 4-5 h entre vídeos | 2026-10-12 | idem |
 | Todo gratis; la voz es la única herramienta de pago | siempre | idem |
-| No sobrecargar el PC: un proceso pesado, 2 núcleos, `nice`, pausa por calor | 2026-12-05 | [`SUBAGENTES.md`](SUBAGENTES.md) |
+| Sin límites de rendimiento en el PC nuevo (12 núcleos, 14 GB) | 2026-12-10 | [`SUBAGENTES.md`](SUBAGENTES.md) |
 | No iniciar sesión en redes, no resolver CAPTCHA, no descargar vídeos ni audios sin su visto bueno | 2026-12-05 | idem |
 | Subagentes sin worktree y sin commits | 2026-12-05 | idem |
 | Solo funciones que existen; la app solo en la réplica local con la cuenta demo | siempre | idem |

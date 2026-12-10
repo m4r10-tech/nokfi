@@ -22,9 +22,7 @@ Música ───────┘                                              �
   pública con WebFetch.
 - Todo gratis. No iniciar sesión en TikTok, Instagram ni otras redes; no resolver CAPTCHA; **no descargar** vídeos ni
   audios sin que Mario lo apruebe.
-- **No sobrecargar el PC** (se apagó el 2026-12-05): un proceso pesado cada vez,
-  `taskset -c 0,1 nice -n 19 ionice -c 3`, ffmpeg con `-threads 2`, pausa por encima de 72 °C hasta bajar de 62 °C, y
-  esperar si `uptime` pasa de 3 (otra sesión pasando tests).
+- **PC nuevo (2026-12-10):** 12 núcleos y 14 GB. Ya no hay límites de rendimiento: ni `taskset`, ni `-threads 2`, ni pausas por temperatura; los montadores, los grabadores y Whisper usan todos los núcleos.
 - No tocar `salida/PARA-SUBIR/` ni Buffer.
 - Al acabar, la sesión principal copia sus `.md` de la bandeja a [`equipo/`](equipo/) y actualiza `ESTADO.md`.
 

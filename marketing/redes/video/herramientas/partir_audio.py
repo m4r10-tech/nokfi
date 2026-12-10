@@ -162,7 +162,7 @@ def retoque():
     texto = sys.argv[i + 4] if len(sys.argv) > i + 4 and not sys.argv[i + 4].startswith('--') else F['frases'][n - 1]['texto']
     tempo = float(sys.argv[sys.argv.index('--tempo') + 1]) if '--tempo' in sys.argv else F.get('tempo', TEMPO)
     pcm = cargar(audio); e = energia(pcm); total = len(pcm) / 16000
-    modelo = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2)
+    modelo = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=os.cpu_count() or 4)
     crudas = transcribir(modelo, pcm)
     esperado, tiempo, dos = alinear([texto], crudas)
     ts = [x for x in tiempo if x]
@@ -186,7 +186,7 @@ def main():
     tempo = float(sys.argv[sys.argv.index('--tempo') + 1]) if '--tempo' in sys.argv else TEMPO
     videos = json.load(open(LOTES))[lote]
     pcm = cargar(audio); e = energia(pcm); total = len(pcm) / 16000
-    modelo = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2)
+    modelo = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=os.cpu_count() or 4)
     crudas = transcribir(modelo, pcm)
     todas = [f for v in videos for f in v['frases']]
     esperado, tiempo, dos = alinear(todas, crudas)

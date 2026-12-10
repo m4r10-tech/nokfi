@@ -21,7 +21,7 @@
  *   HD_TEMA     dark | light (dark)
  *   HD_CODEC    x264 (H.264 CRF 8, 4:2:0: lo lee cualquier programa) | x264-444 (CRF 8, color sin submuestrear) | ffv1 (sin pérdida, .mkv)
  *   HD_HINTING  none para lanzar Chromium con --font-render-hinting=none
- * Si el equipo pasa de 72 °C se para (con el reloj congelado no se pierde nada) y sigue al bajar de 62 °C.
+ * Sin límites de rendimiento (PC nuevo, 2026-12-10): ffmpeg usa todos los núcleos.
  * Salida: <clip>.mkv/.mp4 + <clip>.json ({ inicio, fin, marcas, leido, fps, fotogramas, segundosReales }).
  *
  * Pasos añadidos (opcionales, el formato viejo sigue valiendo):
@@ -65,7 +65,6 @@ const TAP_JS = `
   };`;
 
 const temperatura = () => Math.max(0, ...fs.readdirSync('/sys/class/thermal').map(z => { try { return +fs.readFileSync(`/sys/class/thermal/${z}/temp`, 'utf8') / 1000; } catch { return 0; } }));
-async function enfriar() { if (temperatura() >= 72) { console.log('  … enfriando'); while (temperatura() > 62) await wait(4000); } }
 
 const suave = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2); // ease-in-out cúbica
 
@@ -74,11 +73,10 @@ function abrirCodificador(destino) {
   const entrada = ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'png', '-framerate', String(FPS), '-i', '-'];
   const vf = `scale=${W}:${H}:flags=lanczos`;
   let sal;
-  if (CODEC === 'ffv1') sal = ['-vf', `${vf},format=yuv444p`, '-c:v', 'ffv1', '-level', '3', '-g', '1', '-threads', '2'];
-  else if (CODEC === 'x264-444') sal = ['-vf', `${vf},format=yuv444p`, '-c:v', 'libx264', '-crf', '8', '-preset', 'medium', '-tune', 'animation', '-threads', '2'];
-  else sal = ['-vf', `${vf},format=yuv420p`, '-c:v', 'libx264', '-crf', '8', '-preset', 'medium', '-tune', 'animation', '-threads', '2', '-movflags', '+faststart'];
-  // Mismo «modo amable» que el resto de herramientas: núcleos 0-1, prioridad baja.
-  const p = spawn('taskset', ['-c', '0,1', 'nice', '-n', '19', 'ffmpeg', ...entrada, ...sal, '-r', String(FPS), destino], { stdio: ['pipe', 'ignore', 'inherit'] });
+  if (CODEC === 'ffv1') sal = ['-vf', `${vf},format=yuv444p`, '-c:v', 'ffv1', '-level', '3', '-g', '1'];
+  else if (CODEC === 'x264-444') sal = ['-vf', `${vf},format=yuv444p`, '-c:v', 'libx264', '-crf', '8', '-preset', 'medium', '-tune', 'animation'];
+  else sal = ['-vf', `${vf},format=yuv420p`, '-c:v', 'libx264', '-crf', '8', '-preset', 'medium', '-tune', 'animation', '-movflags', '+faststart'];
+  const p = spawn('ffmpeg', [...entrada, ...sal, '-r', String(FPS), destino], { stdio: ['pipe', 'ignore', 'inherit'] });
   const fin = new Promise((res, rej) => p.on('close', (c) => (c === 0 ? res() : rej(new Error(`ffmpeg salió con ${c}`)))));
   return { escribir: (buf) => new Promise((res) => (p.stdin.write(buf) ? res() : p.stdin.once('drain', res))), cerrar: async () => { p.stdin.end(); await fin; } };
 }
@@ -119,7 +117,6 @@ async function grabarClip(browser, demo, clip, dir) {
     const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true });
     await cod.escribir(Buffer.from(data, 'base64'));
     n++;
-    if (n % 60 === 0) await enfriar();
   }
   const durante = async (ms, cada) => { const k = Math.max(1, Math.round(ms / DT)); for (let i = 0; i < k; i++) { if (cada) await cada((i + 1) / k); await fotograma(); } };
 
