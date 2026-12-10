@@ -341,6 +341,20 @@ intención**. Medidas sobre un lienzo de 1080×1920 a 30 fps; son las del vídeo
 - Bajo la cabecera, un **velo** del color del fondo: si la cámara sube el producto, se pierde
   por detrás del título en vez de pisarlo.
 
+**Jerarquía texto / recuadro** (anuncios, 2026-12-10; Mario: «que haya una jerarquía para que haya una separación de
+lo que sería el texto y el recuadro»). Medidas en [`FABRICA.md`](FABRICA.md), estilo anuncio.
+- **Zonas fijas**: titular arriba, objeto (dispositivo o recuadro) en el centro, rótulo debajo; todo fuera de la
+  interfaz de TikTok (arriba, abajo y la columna de iconos de la derecha).
+- **Separación mínima** de 72 px entre la última línea del titular y el objeto. Nada la cruza: ni el dispositivo al
+  acercarse (se desvanece en el borde de su zona) ni una tarjeta al saltar.
+- **El titular manda**: más peso, blanco, una o dos palabras en color; el recuadro nunca lleva un texto más grande que él.
+- **El recuadro es un objeto en su propio plano**: tarjeta con borde fino, sombra larga, radio y una leve inclinación
+  que flota; el fondo (el dispositivo) se oscurece y se desenfoca cuando el recuadro está delante.
+- **Primero se lee, luego se ve**: el titular entra antes y el recuadro salta cuando el titular ya está completo.
+- **Recortes que siguen elementos reales**: un recuadro es la caja de un elemento de la app con margen, nunca un
+  rectángulo a ojo que parta textos o meta trozos de otros elementos (ni botones flotantes).
+- **La app se lee**: si la pantalla queda pequeña, la cámara se acerca a la zona que importa antes de que salte el recuadro.
+
 ### 2. Texto en pantalla
 
 | Elemento | Tamaño | Regla |
@@ -958,6 +972,7 @@ la puerta 3 es de una persona y no se salta.
 | I14 | Código y rótulos «se leen justo» en el móvil (r026, r028, r029) | Letra de 22-26 px | Mínimo 27 px en código y 30 px en rótulos | documentos 04 y 09 |
 | I15 | Un bloque que cae baja bajo las etiquetas o cruza el título (V2, piezas4) | `anim: "cae"` sin límites de trayectoria | Las caídas pasan por fuera de las zonas de texto; `--solapes` antes del montaje final | `editor4-piezas*.js` |
 | I16 | Planes que pedían poses `piensa`, `ok` o `duda` al palito | Son poses de la mascota | El plan usa solo poses que existen (lista en `docs/FABRICA.md`, piezas4) | revisor · planes |
+| I17 | Recortes del anuncio «mal cortados» y texto y recuadro sin separación (an1) | Rectángulos puestos a mano en píxeles; tarjetas colocadas a ojo, encima del portátil y pegadas al titular | Los recuadros salen de la caja real de un elemento (`crop: { caja, margen }`) y se colocan solos en la zona del objeto, a 72 px del titular | `a1-piezas4.js` · documento 04 |
 
 ### Publicación
 

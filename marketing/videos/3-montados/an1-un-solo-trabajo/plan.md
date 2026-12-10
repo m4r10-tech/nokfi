@@ -44,7 +44,7 @@ modelos, el chat que responde (la réplica local no tiene IA) y los gastos «ded
 - **Modelo:** AN1 réplica de anuncio · `a1.mjs` con `"estilo": "anuncio"` · 44,4 s sin voz (con voz, lo que dure la voz + 3 s).
 - **Música:** `3-music-promotion.mp3` (Pixabay; 117,45 BPM). Suena apagada (paso bajo, 50 %) durante el gancho y se abre
   de golpe con la marca (7,6 s); desde ahí, un plano cada 8 tiempos (4,09 s).
-- **Zonas:** titular 250-480 · dispositivo 600-1430 · tarjetas 1080-1550 · rótulo 1560.
+- **Zonas:** titular desde 250 · 72 px de aire · objeto (dispositivo y tarjetas) hasta 1410, x de 120 a 960 · rótulo 1436.
 - **Rótulos fijos:** «Calendario fiscal 2026 · autónomo en estimación directa» (gancho), «Cuenta de ejemplo · datos
   inventados» (app) y «Plan Mini · 14 días de prueba» (cierre).
 
@@ -97,15 +97,49 @@ Pruébalo catorce días gratis.
   los cambios de escena y montar. Revisar el tramo «dos»: su tachón (1,6 s) y su cambio (2,9 s) van fijos dentro de la
   escena y quizá haya que moverlos a la frase 12.
 
-**Visto por Mario (2026-12-10): «está bien», con un arreglo pedido.**
+**Visto por Mario (2026-12-10): «está bien», con un arreglo pedido (hecho: ver «Segunda pasada»).**
 - **Recortes del portátil:** algunos recuadros que saltan del portátil (`saltos`) quedan mal cortados: el corte parte
   textos o deja trozos de otros elementos. Revisar cada `desde` para que el recorte siga los bordes de un elemento
   entero de la app, con margen.
 - **Jerarquía texto/recuadro:** el titular y el recuadro recortado no deben pisarse ni competir: separación clara (zona,
   tamaño y fondo distintos) para que se lea primero el texto y después el recuadro.
 
-**Defectos pendientes (para el visto bueno de Mario):**
+**Defectos que se vieron en el primer montaje:**
 1. En los planos de portátil la app se ve pequeña (solo se lee lo que salta). Es como en la referencia, pero se puede
    agrandar el portátil o acercar la cámara.
 2. Detrás de «ASÍ.» queda una mancha borrosa del montón de tarjetas (se ve como textura, no como texto).
 3. Sin voz, el gancho se entiende solo leyendo; con voz ganará mucho (la referencia lleva voz).
+
+### Segunda pasada: composición y recortes (2026-12-10)
+
+Mario: «Los recortes que se hacen cuando se sacan del "portátil" hay algunos que quedan mal cortados; que haya una
+jerarquía para que haya una separación de lo que sería el texto y el recuadro.»
+
+- **Recortes de elementos reales.** El grabador mide las cajas que pide `grabacion.json` (`cajas`) y cada tarjeta del
+  guion pide `crop: { caja, margen }`. Recorte a recorte:
+
+  | Escena | Antes | Ahora |
+  |---|---|---|
+  | IVA e IRPF · «te tocará pagar» | rectángulo a mano | `pagar`: importe, plazo y barra, sin el campo de «Guardar» |
+  | IVA e IRPF · 303 y 130 | cortadas por abajo (se sacaban antes de bajar la página) y el botón del chat dentro | `m303` y `m130` tras bajar: del título al «Resultado», sin la nota larga ni el botón del chat |
+  | Cuánto apartar (móvil) | toda la tarjeta, con el campo y «Guardar» | `apartar`: importe, plazo y barra |
+  | Factura · totales | «Base» cortado por la izquierda | `totales`: Base, IVA y Total completos |
+  | Factura · VERI*FACTU | metía «Huella C0…» cortado | `verifactu`: icono, «Registro VERI*FACTU · Alta» y «Pendiente» |
+  | Cobros · vencido | con un trozo vacío y bordes de otras tarjetas | `vencido`: la tarjeta entera |
+  | Cobros · reclamar | tira de lado a lado, pegada a los bordes del lienzo | `reclamar`: casilla y título (margen [4, 14] para no coger la línea de debajo) |
+  | Libro · ingresos e IVA | bien | `ingresos` e `iva`, misma fila |
+  | Calendario · plazo y avisar | bien | `plazo` y `avisar` |
+- **Jerarquía.** Zonas fijas (titular desde 250, 72 px de aire, objeto hasta 1410, rótulo a 1436, nada a la derecha de
+  960). Las tarjetas se colocan solas en la zona del objeto y en su propio plano (borde, sombra, radio, leve inclinación
+  que flota); el portátil o el móvil se oscurece y se desenfoca detrás. Primero entra el titular, luego el dispositivo, y
+  la tarjeta salta a 1,35-1,4 s, con el titular ya leído. Reglas en `docs/OFICIO.md` (04 · Composición) y medidas en
+  `docs/FABRICA.md` (estilo anuncio).
+- **App pequeña (defecto 1): arreglado.** Escritorio regrabado a 1024×640 a escala 2 (antes 1280×800 a 1,5: la app sale
+  un 25 % más grande) y la cámara se acerca (×1,6) a la caja que va a saltar.
+- **Mancha detrás de «ASÍ.» (defecto 2): arreglado.** El montón se desenfoca y desaparece del todo antes del golpe.
+- Al subir el rótulo a 1436 (zona segura de TikTok), los chips «Cobros» y «Plazos» del gancho suben a 1310 y 1240.
+- Grabaciones nuevas en la biblioteca `anuncio` (las seis; `pc-impuestos` espera 2 s y baja en 0,7 s para que los
+  modelos salgan ya enteros).
+
+**Queda:** la voz (defecto 3); el tramo «dos» con voz; `video-sin-musica.mp4` da −16,1 LUFS (igual que antes, toca al
+sonido). Las tarjetas de 303 y 130 van una al lado de otra y su letra pequeña se lee justa.

@@ -4,10 +4,11 @@
 //
 // Escenas ("tipo"), con todos sus tiempos relativos al inicio de la escena (así encajan con la voz, ver a1.mjs):
 //   · papeles     tarjetas de plazos que caen en un montón desordenado; el número del titular cuenta con ellas.
-//   · palabra     titular + una palabra gigante que entra desenfocada y golpea ("ASÍ."); detrás, el montón borroso.
+//   · palabra     titular + una palabra gigante que entra desenfocada y golpea ("ASÍ."); el montón de antes se va del todo antes del golpe.
 //   · marca       logo y nombre que se enfocan, con un destello que los cruza.
-//   · dispositivo portátil o móvil con una grabación de la app; de su pantalla «saltan» tarjetas en 3D (recortes reales
-//                 de la grabación) que se colocan delante, con estela de movimiento.
+//   · dispositivo portátil o móvil con una grabación de la app; la cámara se acerca a lo que importa y de su pantalla
+//                 «saltan» tarjetas en 3D (recortes de elementos reales: "crop": { "caja", "margen" }) que se colocan
+//                 solas en la zona del objeto, con estela de movimiento. Ver «Composición por zonas» más abajo.
 //   · dos         «Ser autónomo son DOS trabajos» → se tacha → «vuelve a ser UN SOLO trabajo».
 //   · cta         logo, botón con brillo y la web.
 // Comunes: "lineas" del titular [{ t: "Tu **IVA**…", en }] (palabra a palabra, desenfoque → nitidez; **acento** en azul
@@ -17,15 +18,21 @@
   const H = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const K = { noche: '#040A16', marino: '#0B1A33', azul: '#2F7FE0', marca: '#1456A2', cielo: '#8CC5FF', hielo: '#DCE9FA', gris: '#8FA3BF' };
   const RECURSOS = D.recursos;
+  // Zonas del lienzo 1080×1920 (FABRICA.md, estilo anuncio): titular desde tituloY; objeto (dispositivo y tarjetas) desde
+  // el final del titular + sep hasta objAbajo; rótulo en pieY. Fuera de las zonas de la interfaz de TikTok: nada importante
+  // por encima de 150, por debajo de 1490 ni a la derecha de der (columna de iconos). Tarjetas: hueco entre ellas y escala
+  // máxima lienzo/grabación (escMax) para que no se vean blandas.
+  const Z = { tituloY: 250, sep: 72, objAbajo: 1410, pieY: 1436, izq: 120, der: 960, hueco: 36, escMax: 1.3 };
   const css = document.createElement('style');
   css.textContent = `
   #titulo, #vin, #flash, #rotulo { display: none !important; }
   .q { position: absolute; }
-  .qt { position: absolute; left: 50px; width: 980px; text-align: center; font: 800 84px/1.1 J; color: #fff; letter-spacing: -2px; }
+  .qt { position: absolute; left: 50px; width: 980px; text-align: center; font: 800 84px/1.1 J; color: #fff; letter-spacing: -2px; text-shadow: 0 6px 30px rgba(4,10,22,.55); }
   .qt .w { display: inline-block; white-space: pre; }
   .qt .ac { background: linear-gradient(100deg, #5AA8FF, #B5DAFF 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .qt .ac { text-shadow: none; }
   .qt.claro .ac { background: none; color: #0B1A33; -webkit-background-clip: border-box; }
-  .qpie { position: absolute; left: 0; width: 1080px; top: 1560px; text-align: center; }
+  .qpie { position: absolute; left: 0; width: 1080px; top: ${Z.pieY}px; text-align: center; }
   .qpie span { display: inline-block; font: 600 30px J; color: rgba(205,222,245,.85); padding: 10px 24px; border-radius: 30px; background: rgba(11,26,51,.55); border: 1.5px solid rgba(140,197,255,.22); }
   .qgrano { position: absolute; inset: -200px; background: url('${RECURSOS}/texturas/grano.png'); opacity: .07; mix-blend-mode: overlay; pointer-events: none; }
   `;
@@ -78,7 +85,7 @@
     });
     return `<div class="qt${e.seccion === 'azul' && e.acentoOscuro ? ' claro' : ''}" style="top:${top}px;opacity:${1 - sal};filter:blur(${(sal * 16).toFixed(1)}px);transform:translateY(${(-sal * 30).toFixed(1)}px)">${html}</div>`;
   }
-  const titular = (e, pe) => bloque(e, pe, e.lineas, e.yTitulo ?? 250) + bloque(e, pe, e.lineasAbajo, e.yAbajo ?? 1180);
+  const titular = (e, pe) => bloque(e, pe, e.lineas, e.yTitulo ?? Z.tituloY) + bloque(e, pe, e.lineasAbajo, e.yAbajo ?? 1180);
 
   // ════════ papeles: tarjetas de plazos que caen en un montón ════════
   const papel = (c, x, y, giro, s, op, bl) => `<div class="q" style="left:${x - 190}px;top:${y - 120}px;width:380px;height:240px;border-radius:26px;background:linear-gradient(170deg,#FFFFFF,#E9F0F9);opacity:${op};filter:blur(${bl.toFixed(1)}px);transform:rotate(${giro.toFixed(2)}deg) scale(${s.toFixed(3)});box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 1px rgba(11,26,51,.06)">
@@ -108,9 +115,11 @@
 
   // ════════ palabra: «ASÍ.» gigante que golpea ════════
   ESC4.palabra = (e, t, pe) => {
-    const prev = G.escenas.find(x => x.tipo === 'papeles');
-    let s = prev ? montonPapeles(prev, 99, 6 + 6 * prog(pe, 0, 1), .7 + .25 * prog(pe, 0, 1)) : '';
-    const w = e.palabra, k = pe >= w.en ? eo(prog(pe, w.en, w.en + .32)) : 0;
+    // el montón de la escena anterior se desenfoca y se va del todo antes de que golpee la palabra (sin mancha detrás)
+    const prev = G.escenas.find(x => x.tipo === 'papeles'), w = e.palabra;
+    const va = eio(prog(pe, 0, Math.max(.3, w.en - .1)));
+    let s = prev && va < 1 ? montonPapeles(prev, 99, 6 + 14 * va, .7 + .3 * va) : '';
+    const k = pe >= w.en ? eo(prog(pe, w.en, w.en + .32)) : 0;
     if (k) {
       const sacude = Math.exp(-Math.max(0, pe - w.en - .32) * 10) * (pe > w.en + .3 ? 1 : 0);
       s += `<div class="q" style="left:0;width:1080px;top:${w.y ?? 860}px;text-align:center;font:800 ${w.tam ?? 300}px/1 J;letter-spacing:-8px;opacity:${k};filter:blur(${((1 - k) * 30).toFixed(1)}px);transform:scale(${(1.5 - .5 * k + .03 * sacude).toFixed(3)}) translateX(${((hash(Math.floor(pe * 60)) - .5) * 20 * sacude).toFixed(1)}px)">
@@ -130,17 +139,91 @@
   };
 
   // ════════ dispositivo: portátil o móvil con la app, y tarjetas que saltan ════════
-  const PORTATIL = { x: 40, y: 640, w: 1000, borde: 22, rec: [1920, 1200] };
-  const MOVIL = { x: 300, y: 600, w: 480, borde: 16, rec: [780, 1688] };
-  function pantalla(e, d, pe) {
-    // Rectángulo de la pantalla en el lienzo (sin la cámara) y factor grabación → lienzo.
-    const D0 = e.disp === 'movil' ? MOVIL : PORTATIL, rec = D.clips[e.clip].rec || D0.rec;
-    const w = (e.ancho ?? D0.w) - 2 * D0.borde, x = (e.x ?? D0.x) + D0.borde, y = (e.y ?? D0.y) + D0.borde;
-    return { x, y, w, h: w * rec[1] / rec[0], k: w / rec[0], D0 };
+  // Composición por zonas (Z, arriba): titular arriba; el dispositivo, en la zona del objeto (debajo del titular, con
+  // Z.sep de aire), entra cuando el titular ya se lee y la cámara se acerca (push-in) a la caja de la primera tarjeta;
+  // cuando salta la tarjeta, el dispositivo se aleja, se oscurece y se desenfoca (pasa a ser fondo) y la tarjeta queda
+  // delante en su propio plano (borde, sombra, radio, leve inclinación que flota). Las tarjetas se colocan solas dentro
+  // de la zona del objeto (x de Z.izq a Z.der: fuera de la columna de iconos de TikTok), sin pisar nunca el titular.
+  const PORTATIL = { w: 1000, borde: 22, base: 34, rec: [1920, 1200] };
+  const MOVIL = { w: 480, borde: 16, base: 0, rec: [780, 1688] };
+  const finTitular = (e) => (e.yTitulo ?? Z.tituloY) + (e.lineas || []).reduce((s, ln) => s + (ln.tam || e.tamTitulo || 84) * 1.1, 0);
+  const zonaObjeto = (e) => { const arriba = finTitular(e) + Z.sep; return { arriba, abajo: Z.objAbajo, alto: Z.objAbajo - arriba, cy: (arriba + Z.objAbajo) / 2 }; };
+  function pantalla(e) {
+    // Rectángulo de la pantalla en el lienzo (sin la cámara) y factor grabación → lienzo. Sin x/y/ancho en el guion, el
+    // dispositivo se centra en la zona del objeto (el móvil, con el alto de la zona).
+    const D0 = e.disp === 'movil' ? MOVIL : PORTATIL, rec = D.clips[e.clip].rec || D0.rec, zo = zonaObjeto(e), b = D0.borde;
+    let W = e.ancho ?? D0.w;
+    if (e.ancho == null && e.disp === 'movil') W = (zo.alto - 2 * b) * rec[0] / rec[1] + 2 * b;
+    const w = W - 2 * b, h = w * rec[1] / rec[0];
+    const x = (e.x ?? (540 - W / 2)) + b, y = (e.y ?? (zo.cy - (h + 2 * b + D0.base) / 2)) + b;
+    return { x, y, w, h, k: w / rec[0], D0 };
   }
   function segDe(e, pe, vel = e.vel ?? 1) {
     const C = D.clips[e.clip], d0 = typeof e.desde === 'number' ? e.desde : 0;
     return Math.min(C.fin - .05, d0 + Math.max(0, pe - (e.espera ?? 0)) * vel);
+  }
+  // Cajas medidas por el grabador (grabar-clips-hd.js, "cajas" del clip) y escala de la vista, leídas del .json del clip.
+  const JSONS = {};
+  function jsonDe(clip) {
+    if (!JSONS[clip]) {
+      const x = new XMLHttpRequest(); x.open('GET', `${RECURSOS}/grabaciones/${G.biblio}/${clip}.json`, false); x.send();
+      const j = JSON.parse(x.responseText), vp = /@([\d.]+)$/.exec(j.viewport || '');
+      JSONS[clip] = { cajas: j.cajas || [], escala: vp ? +vp[1] : 1 };
+    }
+    return JSONS[clip];
+  }
+  const segAbs = (e, s) => { if (typeof s !== 'string') return s; const [m, mas] = s.split(/(?=[+-])/); return D.clips[e.clip].marcas[m] + (+mas || 0); };
+  // Recorte de una tarjeta, en píxeles de la grabación: "crop" [x, y, ancho, alto] (como siempre) o
+  // { "caja": nombre, "margen": px CSS de la app (12; o [arriba y abajo, lados]) } → la caja del elemento medida en el
+  // primer momento ≥ seg, con margen.
+  function recorte(e, c, seg) {
+    const spec = c.crop ?? c.desde;
+    if (Array.isArray(spec)) return spec;
+    const J = jsonDe(e.clip), foto = J.cajas.find(s => s.t >= seg - 1e-3) || J.cajas.at(-1), b = foto?.c?.[spec.caja];
+    if (!b) throw new Error(`no hay caja «${spec.caja}» en ${e.clip} (pídela en "cajas" del grabacion.json y vuelve a grabar)`);
+    const mg = [].concat(spec.margen ?? 12), mv = mg[0] * J.escala, mh = (mg[1] ?? mg[0]) * J.escala, rec = D.clips[e.clip].rec;
+    const x = Math.max(0, b[0] - mh), y = Math.max(0, b[1] - mv), r = Math.min(rec[0], b[0] + b[2] + mh), ab = Math.min(rec[1], b[1] + b[3] + mv);
+    return [x, y, r - x, ab - y];
+  }
+  // Maqueta de las tarjetas (una vez por escena): cada "turno" (0 por defecto) se coloca solo; dentro, una fila por
+  // tarjeta salvo las que comparten "fila". Las filas llenan el ancho útil (Z.der − Z.izq) sin pasar de Z.escMax
+  // (lienzo/grabación) ni de "ancho", y el conjunto se centra en la zona del objeto. Con "a": { x, y, w } manda el guion.
+  function maqueta(e, P) {
+    if (e._maq) return e._maq;
+    const zo = zonaObjeto(e), util = Z.der - Z.izq, gap = Z.hueco;
+    const it = (e.saca || []).map((c, i) => { const seg = segAbs(e, c.seg ?? segDe(e, c.en)); return { c, i, seg, crop: recorte(e, c, seg) }; });
+    const turnos = {};
+    for (const x of it) (turnos[x.c.turno ?? 0] ||= []).push(x);
+    for (const lista of Object.values(turnos)) {
+      const filas = [];
+      lista.forEach((x, j) => { const f = x.c.fila ?? `#${j}`; let fi = filas.find(r => r.f === f); if (!fi) filas.push(fi = { f, xs: [] }); fi.xs.push(x); });
+      for (const fi of filas) {
+        const asp = fi.xs.map(x => x.crop[2] / x.crop[3]);
+        fi.h = Math.min((util - gap * (fi.xs.length - 1)) / asp.reduce((a, b) => a + b, 0), ...fi.xs.map(x => x.crop[3] * Z.escMax), ...fi.xs.map((x, j) => (x.c.ancho ?? 1e9) / asp[j]));
+        fi.asp = asp;
+      }
+      const libre = zo.alto - gap * (filas.length - 1), suma = filas.reduce((s, fi) => s + fi.h, 0);
+      if (suma > libre) filas.forEach(fi => { fi.h *= libre / suma; });
+      let y = zo.cy - (filas.reduce((s, fi) => s + fi.h, 0) + gap * (filas.length - 1)) / 2;
+      for (const fi of filas) {
+        const anchos = fi.asp.map(a => a * fi.h);
+        let x = 540 - (anchos.reduce((a, b) => a + b, 0) + gap * (anchos.length - 1)) / 2;
+        fi.xs.forEach((it2, j) => { it2.a = it2.c.a ?? { x: x + anchos[j] / 2, y: y + fi.h / 2, w: anchos[j] }; it2.lado = fi.xs.length > 1 ? (j === 0 ? -1 : j === fi.xs.length - 1 ? 1 : 0) : 0; x += anchos[j] + gap; });
+        y += fi.h + gap;
+      }
+    }
+    return (e._maq = it);
+  }
+  // Cámara sobre el dispositivo: se acerca (zoom "zoom", 1,6 portátil · 1,12 móvil) a la caja de la primera tarjeta
+  // hasta que salta, y se aleja a un 35 % del acercamiento cuando la tarjeta está fuera (el dispositivo pasa a fondo).
+  function camaraDisp(e, pe, P, M) {
+    const ent = e.entra ?? .3, x0 = M[0];
+    if (!x0 || e.zoom === 0) return { s: 1, tx: 0, ty: 0 };
+    const Zf = e.zoom ?? (e.disp === 'movil' ? 1.12 : 1.6), zo = zonaObjeto(e);
+    const fx = P.x + (x0.crop[0] + x0.crop[2] / 2) * P.k, fy = P.y + (x0.crop[1] + x0.crop[3] / 2) * P.k;
+    const acerca = eio(prog(pe, ent + .25, x0.c.en)), aleja = eio(prog(pe, x0.c.en, x0.c.en + (x0.c.dur ?? .55)));
+    const q = acerca * (1 - .65 * aleja), s = 1 + (Zf - 1) * q;
+    return { s, tx: lerp(fx, 540, q) - fx * s, ty: lerp(fy, zo.cy, q) - fy * s };
   }
   function dispositivo(e, pe, P) {
     const img = `<img src="${cuadro(e.clip, fot(e.clip, segDe(e, pe)))}" style="position:absolute;left:0;top:0;width:${P.w}px;height:${P.h}px">`;
@@ -155,36 +238,45 @@
     return `<div class="q" style="left:${P.x - b}px;top:${P.y - b}px;width:${W}px;height:${Hh}px;border-radius:26px 26px 8px 8px;background:#0C1019;box-shadow:inset 0 0 0 2px rgba(170,190,215,.28),0 0 90px rgba(47,127,224,.20)">
         <div style="position:absolute;left:${b}px;top:${b}px;width:${P.w}px;height:${P.h}px;border-radius:6px;overflow:hidden;background:#000">${img}${reflejo}</div>
         <div style="position:absolute;left:50%;top:8px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#2A3242"></div></div>
-      <div class="q" style="left:${P.x - b - 60}px;top:${P.y + P.h + b - 2}px;width:${W + 120}px;height:34px;border-radius:2px 2px 26px 26px;background:linear-gradient(#C7D0DC,#8994A5 55%,#5C6676);box-shadow:0 40px 80px rgba(0,0,0,.7)">
+      <div class="q" style="left:${P.x - b - 60}px;top:${P.y + P.h + b - 2}px;width:${W + 120}px;height:${P.D0.base}px;border-radius:2px 2px 26px 26px;background:linear-gradient(#C7D0DC,#8994A5 55%,#5C6676);box-shadow:0 40px 80px rgba(0,0,0,.7)">
         <div style="position:absolute;left:50%;top:0;width:180px;height:12px;margin-left:-90px;border-radius:0 0 12px 12px;background:#77818F"></div></div>`;
   }
-  function saltos(e, pe, P) {
+  function saltos(e, pe, P, M, cam) {
     let s = '', foco = 0;
-    for (const c of e.saca || []) {
+    for (const x of M) {
+      const c = x.c;
       if (pe < c.en) continue;
       if (c.hasta != null && pe > c.hasta + .3) continue;
       const p = eio(prog(pe, c.en, c.en + (c.dur ?? .55))), fuera = c.hasta != null ? eo(prog(pe, c.hasta, c.hasta + .3)) : 0;
       foco = Math.max(foco, p * (1 - fuera));
-      const [cx, cy, cw, ch] = c.crop, k0 = P.k;
-      const x0 = P.x + cx * k0, y0 = P.y + cy * k0, w0 = cw * k0;          // dónde está en la pantalla
-      const w1 = c.a.w, k1 = w1 / cw, x1 = c.a.x - w1 / 2, y1 = c.a.y - ch * k1 / 2;   // dónde acaba (centro x, y)
-      const x = lerp(x0, x1, p), y = lerp(y0, y1, p), w = lerp(w0, w1, p), k = w / cw;
+      const [cx, cy, cw, ch] = x.crop, k0 = P.k * cam.s;
+      const x0 = (P.x + cx * P.k) * cam.s + cam.tx, y0 = (P.y + cy * P.k) * cam.s + cam.ty, w0 = cw * k0;   // dónde está en la pantalla (con la cámara)
+      const w1 = x.a.w, k1 = w1 / cw, x1 = x.a.x - w1 / 2, y1 = x.a.y - ch * k1 / 2;   // dónde acaba (centro x, y)
+      const xx = lerp(x0, x1, p), yy = lerp(y0, y1, p), w = lerp(w0, w1, p), k = w / cw;
       const vel = Math.sin(Math.PI * p), z = Math.sin(Math.PI * cl(p * 1.1)) * 160;
-      const seg = c.seg ?? segDe(e, pe);
-      const giro = (c.giro ?? 0) * (1 - p) + (c.inclina ?? 0) * Math.sin(pe * 1.3) * p;
-      s += `<div class="q" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w.toFixed(1)}px;height:${(ch * k).toFixed(1)}px;border-radius:${(c.radio ?? 14) * k}px;overflow:hidden;opacity:${(1 - fuera).toFixed(3)};
-        transform:perspective(1400px) translateZ(${z.toFixed(1)}px) rotateX(${(8 * vel).toFixed(2)}deg) rotateZ(${giro.toFixed(2)}deg) scale(${(1 + .04 * fuera).toFixed(3)});filter:blur(${(vel * 7 + fuera * 10).toFixed(1)}px);
-        box-shadow:0 0 0 ${(2 / Math.max(k, .01) * k).toFixed(1)}px rgba(140,197,255,${(.55 * p).toFixed(2)}),0 ${30 * p}px ${80 * p}px rgba(0,0,0,${(.6 * p).toFixed(2)}),0 0 ${50 * p}px rgba(76,155,255,${(.5 * p).toFixed(2)})">
-        <img src="${cuadro(e.clip, fot(e.clip, seg))}" style="position:absolute;left:0;top:0;width:${(P.w / P.k * k).toFixed(1)}px;transform:translate(${(-cx * k).toFixed(1)}px,${(-cy * k).toFixed(1)}px)"></div>`;
+      // plano propio: inclinación leve hacia el centro (izquierda/derecha en una fila) que flota despacio
+      const flota = Math.sin(pe * 1.4 + x.i * 1.7);
+      const ry = ((c.inclina ?? (x.lado ? -4 * x.lado : -2.5)) + .8 * flota) * p, rx = (3 + .6 * Math.cos(pe * 1.1 + x.i)) * p + 8 * vel;
+      const giro = (c.giro ?? 0) * (1 - p), dy = 6 * flota * p;
+      const R = (c.radio ?? 22) * (p + (1 - p) * k0 / Math.max(k1, .01));
+      s += `<div class="q" style="left:${xx.toFixed(1)}px;top:${(yy + dy).toFixed(1)}px;width:${w.toFixed(1)}px;height:${(ch * k).toFixed(1)}px;border-radius:${R.toFixed(1)}px;overflow:hidden;opacity:${(1 - fuera).toFixed(3)};background:#0E131C;
+        transform:perspective(1600px) translateZ(${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${giro.toFixed(2)}deg) scale(${(1 + .04 * fuera).toFixed(3)});filter:blur(${(vel * 6 + fuera * 10).toFixed(1)}px);
+        box-shadow:0 0 0 1.5px rgba(150,200,255,${(.42 * p).toFixed(2)}),0 ${(36 * p).toFixed(1)}px ${(90 * p).toFixed(1)}px rgba(0,0,0,${(.62 * p).toFixed(2)}),0 0 ${(60 * p).toFixed(1)}px rgba(76,155,255,${(.24 * p).toFixed(2)})">
+        <img src="${cuadro(e.clip, fot(e.clip, x.seg))}" style="position:absolute;left:0;top:0;width:${(P.w / P.k * k).toFixed(1)}px;transform:translate(${(-cx * k).toFixed(1)}px,${(-cy * k).toFixed(1)}px)">
+        <div style="position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1.5px 0 rgba(255,255,255,${(.10 * p).toFixed(2)});pointer-events:none"></div></div>`;
     }
     return [s, foco];
   }
   ESC4.dispositivo = (e, t, pe) => {
-    const P = pantalla(e);
-    const ent = eo(prog(pe, e.entra ?? .05, (e.entra ?? .05) + .7));
-    const [sal, foco] = saltos(e, pe, P);
+    const P = pantalla(e), M = maqueta(e, P), cam = camaraDisp(e, pe, P, M), zo = zonaObjeto(e);
+    const ent = eo(prog(pe, e.entra ?? .3, (e.entra ?? .3) + .7));
+    const [sal, foco] = saltos(e, pe, P, M, cam);
     const dy = (1 - ent) * 260, rx = (1 - ent) * 22, bl = (1 - ent) * 18;
-    const disp = `<div class="q" style="left:0;top:0;width:1080px;height:1920px;opacity:${cl(ent * 1.6)};filter:blur(${(bl + foco * 2.5).toFixed(1)}px) brightness(${(1 - .42 * foco).toFixed(3)});transform-origin:540px 1100px;transform:perspective(1600px) translateY(${dy.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg)">${dispositivo(e, pe, P)}</div>`;
+    // el dispositivo se desvanece por arriba y por abajo de la zona del objeto: nunca entra en la del titular ni en la de abajo
+    const mascara = `linear-gradient(to bottom,transparent ${(zo.arriba - 70).toFixed(0)}px,#000 ${(zo.arriba + 10).toFixed(0)}px,#000 ${Z.objAbajo - 20}px,transparent ${Z.objAbajo + 70}px)`;
+    const disp = `<div class="q" style="left:0;top:0;width:1080px;height:1920px;-webkit-mask-image:${mascara};mask-image:${mascara}">
+      <div class="q" style="left:0;top:0;width:1080px;height:1920px;opacity:${cl(ent * 1.6)};filter:blur(${(bl + foco * 3).toFixed(1)}px) brightness(${(1 - .5 * foco).toFixed(3)});transform-origin:540px 1100px;transform:perspective(1600px) translateY(${dy.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg)">
+      <div class="q" style="left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;transform:translate(${cam.tx.toFixed(1)}px,${cam.ty.toFixed(1)}px) scale(${cam.s.toFixed(4)})">${dispositivo(e, pe, P)}</div></div></div>`;
     return disp + sal;
   };
 
@@ -226,7 +318,9 @@
     if (kf < 1) fondo(t, prev, 1);
     fondo(t, e, kf);
     // cámara: acercamiento lento durante la escena
-    const cam = 1 + (e.camara ?? .04) * eio(prog(pe, 0, e.fin - e.ini));
+    // (en «dispositivo» la cámara es el acercamiento al dispositivo, camaraDisp: el lienzo no se escala y las tarjetas no
+    // se salen de su zona)
+    const cam = e.tipo === 'dispositivo' ? 1 : 1 + (e.camara ?? .04) * eio(prog(pe, 0, e.fin - e.ini));
     // salida de la escena: desenfoque + un poco de zoom en los últimos 0,22 s (salvo "sale": "nada")
     const sal = e.sale === 'nada' ? 0 : prog(t, e.fin - .22, e.fin);
     esc.style.transform = 'none'; esc.style.filter = 'none';
