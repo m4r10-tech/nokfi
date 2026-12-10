@@ -166,7 +166,9 @@ function signatureValid(doc) {
     if (!proof || typeof proof !== 'object' || proof.type !== 'DataIntegrityProof' || proof.cryptosuite !== 'eddsa-jcs-2022') return false;
     if (typeof proof.verificationMethod !== 'string' || !proof.verificationMethod.endsWith(`#${Sec.secretId()}`)) return false;
     const { proofValue, ...proofConfig } = proof;
-    if (typeof proofValue !== 'string' || proofValue[0] !== 'z') return false;
+    // Una firma Ed25519 (64 bytes) en base58 son como mucho 88 caracteres. Más largo no vale y no se
+    // decodifica: base58decode es cuadrático y un proofValue de megas bloquearía el servidor.
+    if (typeof proofValue !== 'string' || proofValue[0] !== 'z' || proofValue.length > 90) return false;
     const sig = base58decode(proofValue.slice(1));
     if (!sig || sig.length !== 64) return false;
     return Sec.verifyBytes(hashData(proofConfig, unsecured), sig);
