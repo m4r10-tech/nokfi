@@ -37,6 +37,8 @@ marketing/fabrica/recursos/grabaciones/*/*
 marketing/publicar/para-subir/
 marketing/publicar/subidos/
 marketing/publicar/viaje.json
+marketing/replicas/*/*
+!marketing/replicas/*/ficha.md
 __pycache__/
 
 # S19: secreto de los agentes (se crea solo junto a la BD)

@@ -72,6 +72,7 @@ marketing/
 │   ├── voz/                  partir_audio.py · revisa_audio.py · requirements.txt · .venv/
 │   ├── recursos/             fuentes/ · musica/ · texturas/ · grabaciones/<biblioteca>/ (grabacion*.json en git; vídeos no)
 │   └── package.json          playwright-core
+├── replicas/<plataforma>-<tema>/  vídeos de otros que replicar: ficha.md (en git) + video.mp4 (fuera de git)
 ├── publicar/                 viaje.mjs (modo viaje de Buffer) · .env (fuera de git) · historial/ · para-subir/ · subidos/
 └── archivo/                  todo lo viejo (fuera de git): etapas 1-3, docs antiguos, versiones descartadas
 ```
@@ -108,7 +109,8 @@ aceptan la carpeta del vídeo, así que no hay rutas que tocar.
   de los [temas pendientes](MODELOS.md#temas-pendientes-de-contar-mario-2026-12-03) o de un vídeo viral (en la práctica
   YouTube Shorts: TikTok sin sesión no deja buscar). Antes de proponer, buscar el tema en [`ESTADO.md`](ESTADO.md) y en
   [`descartados.md`](investigacion/descartados.md): **no repetir** truco ni enlace.
-- **Réplica:** Mario pasa un vídeo que le gusta. Se crea `videos/1-ideas/<id>/referencia/` y se deja ahí el vídeo.
+- **Réplica:** los vídeos de otros que se encuentran se guardan primero en [`replicas/`](../replicas/README.md) (una
+  ficha por vídeo). Cuando Mario elige uno, se crea `videos/1-ideas/<id>/referencia/` y se deja ahí el vídeo.
 - **Sale cuando:** el problema (o la promesa de la réplica) cabe en una frase.
 
 ### Paso 2 · Investigación
@@ -330,7 +332,7 @@ anterior).
 
 | Papel | Hace | Entrega |
 |---|---|---|
-| Investigador de vídeos | Busca vídeos virales replicables y los desmonta (paso 2) | `videos/1-ideas/<id>/plan.md`, parte 1 |
+| Investigador de vídeos | Busca vídeos virales replicables y los desmonta (paso 2) | `replicas/<carpeta>/ficha.md`; si Mario lo elige, `videos/1-ideas/<id>/plan.md`, parte 1 |
 | Investigador de música | Música gratis, con licencia comercial y fuera de Content ID | `docs/investigacion/musica-NN.md` (Mario aprueba qué se descarga) |
 | Revisor | Comprueba la investigación contra §1-§2 y escribe el plan (paso 3), o descarta con motivo | `plan.md`, parte 2; o una línea en `descartados.md` |
 | Montador | Graba, monta y controla (paso 4); nunca graba y monta a la vez | `entrega/` y `plan.md`, parte 3 |

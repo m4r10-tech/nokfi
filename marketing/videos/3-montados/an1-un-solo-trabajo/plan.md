@@ -97,6 +97,13 @@ Pruébalo catorce días gratis.
   los cambios de escena y montar. Revisar el tramo «dos»: su tachón (1,6 s) y su cambio (2,9 s) van fijos dentro de la
   escena y quizá haya que moverlos a la frase 12.
 
+**Visto por Mario (2026-12-10): «está bien», con un arreglo pedido.**
+- **Recortes del portátil:** algunos recuadros que saltan del portátil (`saltos`) quedan mal cortados: el corte parte
+  textos o deja trozos de otros elementos. Revisar cada `desde` para que el recorte siga los bordes de un elemento
+  entero de la app, con margen.
+- **Jerarquía texto/recuadro:** el titular y el recuadro recortado no deben pisarse ni competir: separación clara (zona,
+  tamaño y fondo distintos) para que se lea primero el texto y después el recuadro.
+
 **Defectos pendientes (para el visto bueno de Mario):**
 1. En los planos de portátil la app se ve pequeña (solo se lee lo que salta). Es como en la referencia, pero se puede
    agrandar el portátil o acercar la cámara.
