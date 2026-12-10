@@ -242,7 +242,7 @@ function useRefreshToken(plain) {
 
 /** RFC 7009: el token (de cualquier tipo) → { kind, connection_id } o null. */
 function findAnyToken(plain) {
-  const r = getDB().prepare('SELECT kind, connection_id, client_id FROM oauth_tokens WHERE token_hash = ?').get(hash(String(plain || '')));
+  const r = getDB().prepare('SELECT kind, connection_id, client_id, scope FROM oauth_tokens WHERE token_hash = ?').get(hash(String(plain || '')));
   return r || null;
 }
 const deleteToken = (plain) => getDB().prepare('DELETE FROM oauth_tokens WHERE token_hash = ?').run(hash(String(plain || '')));

@@ -207,6 +207,16 @@ oauth.post('/token', (req, res) => {
   }
   if (b.grant_type === 'refresh_token') {
     if (!b.refresh_token) return tokenError(res, 'invalid_request', 'refresh_token is required');
+    // Tanda 3: client_id y scope se comprueban ANTES de gastar el refresco. Si no, una petición
+    // equivocada lo gastaba y, cuando la app legítima lo usaba, parecía un robo y se cortaba la conexión.
+    const peek = O.findAnyToken(b.refresh_token);
+    if (peek && peek.kind === 'refresh') {
+      if (b.client_id !== undefined && b.client_id !== peek.client_id) return tokenError(res, 'invalid_grant', 'client_id does not match');
+      if (b.scope !== undefined) {
+        const asked = b.scope.split(/\s+/).filter(Boolean);
+        if (!asked.length || asked.some(s => !String(peek.scope || '').split(' ').includes(s))) return tokenError(res, 'invalid_scope', 'Scope wider than granted');
+      }
+    }
     const used = O.useRefreshToken(b.refresh_token);
     if (!used) return tokenError(res, 'invalid_grant', 'Invalid or expired refresh token');
     if (used.reused) {

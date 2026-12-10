@@ -251,6 +251,15 @@ module.exports = async function session20OAuthTests({ check, checkAsync, getDB }
   const ping3b = await rpc(ref1.data.access_token, 'ping');
   check('S20 refresco: reutilizar uno ya rotado → invalid_grant y la conexión se corta', () => ping3.status === 200 && ref2.status === 400 && ref2.data.error === 'invalid_grant' && ping3b.status === 401);
 
+  // Tanda 3: un client_id ajeno o un scope más amplio no gastan el refresco (la app legítima sigue).
+  const c3b = await connect(pro);
+  const refWrong = await raw('POST', '/oauth/token', { form: { grant_type: 'refresh_token', refresh_token: c3b.refresh_token, client_id: 'https://otro.example/cliente' } });
+  const refWide = await raw('POST', '/oauth/token', { form: { grant_type: 'refresh_token', refresh_token: c3b.refresh_token, client_id: CIMD, scope: 'nokfi:read nokfi:admin' } });
+  const refGood = await raw('POST', '/oauth/token', { form: { grant_type: 'refresh_token', refresh_token: c3b.refresh_token, client_id: CIMD } });
+  const pingGood = refGood.status === 200 ? await rpc(refGood.data.access_token, 'ping') : { status: 0 };
+  check('S20 refresco: client_id ajeno o scope más amplio → error sin gastarlo; luego la app legítima refresca bien', () =>
+    refWrong.status === 400 && refWrong.data.error === 'invalid_grant' && refWide.status === 400 && refWide.data.error === 'invalid_scope' && refGood.status === 200 && pingGood.status === 200);
+
   const c4 = await connect(pro);
   const rt = getDB().prepare("SELECT (julianday(expires_at) - julianday(created_at)) d FROM oauth_tokens WHERE kind = 'refresh' AND connection_id = ?").get(c4.connection_id);
   getDB().prepare("UPDATE oauth_tokens SET expires_at = datetime('now', '-1 minute') WHERE connection_id = ?").run(c4.connection_id);
