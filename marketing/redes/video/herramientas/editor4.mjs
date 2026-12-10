@@ -26,7 +26,9 @@
  * Tipos: app · fondo · texto · cifra · sello · tacha · cascada · chat · busca · hoja · barra · doc · resalta · pasos.
  * Con "piezas": "v3" se cargan también editor4-piezas.js, -piezas2.js, -piezas3.js y -piezas4.js (opciones · linea · plano · objeto · apunte;
  *   tacha con «rect»; palito con «lleva» y el casco) y -piezas5.js (lote 11: opciones con activa/golpe, hojaCalculo, objeto calculadora,
- *   mesa con papel, movil con pantallas y notis con ✓).
+ *   mesa con papel, movil con pantallas y notis con ✓) y -piezas6.js (lote 12, G1-G3: poses grita · cortocircuito · respira · duerme,
+ *   delantal; efectos flash · apagon · cortocircuito · lluvia · reloj · bucle · foco · grano · acerca · hincha · diagonal).
+ *   Un «apagon» deja en silencio TODO el sonido (voz, música y efectos) durante su «dur».
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -81,6 +83,8 @@ els.forEach((e, i) => {
   if (e.fin != null) e.fin = ancla(e.fin);
   else if (e.tipo === 'app' || e.tipo === 'fondo') { const sig = els.slice(i + 1).find(x => x.tipo === e.tipo && !x.caja === !e.caja); e.fin = sig ? sig.ini + (e.tipo === 'fondo' && sig.trans ? (sig.durTrans ?? 0.42) + 0.05 : 0) : iniCierre; }
   else if (e.tipo === 'mascota') e.fin = iniCierre + 0.3;
+  else if (e.tipo === 'flash') e.fin = e.ini + 0.35;   // piezas6
+  else if (e.tipo === 'apagon') e.fin = e.ini + (e.dur ?? 0.5);
   else if (e.tipo === 'particulas') e.fin = e.ini + (e.dura ?? 1.4);
   else if (e.tipo === 'onda') e.fin = e.ini + 0.6;
   else e.fin = Math.min(iniCierre, finFrase(e.ini));
@@ -96,6 +100,8 @@ els.forEach((e, i) => {
   for (const n of e.notis || []) { n.en = ancla(n.en); if (n.quita != null) n.quita = ancla(n.quita); if (n.ok != null) n.ok = ancla(n.ok); }
   for (const c of e.pantallas || []) { c.en = ancla(c.en); for (const k of c.cuenta || []) k.en = ancla(k.en); }   // piezas5: móvil
   for (const c of e.estados || []) c.en = ancla(c.en);
+  if (e.tipo === 'hincha') { for (const it of e.items || []) it.en = ancla(it.en); if (e.explota != null) e.explota = ancla(e.explota); }   // piezas6
+  if (e.tipo === 'foco' && e.enciende != null) e.enciende = ancla(e.enciende);
   if (e.vibra) e.vibra = e.vibra.map(x => ancla(x));
   for (const P of e.pilas || []) { for (const k of [...(P.cambios || []), ...(P.mueve || []), ...(P.etiquetas || []), ...(P.grises || [])]) k.en = ancla(k.en); if (P.cae != null) P.cae = ancla(P.cae); if (P.etiquetaEn != null) P.etiquetaEn = ancla(P.etiquetaEn); }
   for (const v of e.vuelan || []) if (v) v.en = ancla(v.en);
@@ -153,6 +159,19 @@ els.forEach(e => {   // piezas4 (S1/S2): sonidos de las piezas nuevas; un paso c
   if (e.tipo === 'linea') for (const p of (e.pasos || []).filter(libre)) { const s = p.tramo ? 'subida' : p.candado != null ? 'clic' : null; if (s) efectos.push([p.en, s]); }
   if (e.tipo === 'plano') { efectos.push([e.ini, 'pop']); for (const p of (e.pasos || []).filter(p => p.zona && libre(p))) efectos.push([p.en, 'barrido']); }
 });
+els.forEach(e => {   // piezas6 (G1-G3): sonidos de los efectos de tensión y de las poses nuevas
+  if (e.mudo) return;
+  if (e.tipo === 'flash') efectos.push([e.ini, 'platillo']);
+  if (e.tipo === 'cortocircuito') { efectos.push([e.ini, 'rotulador']); efectos.push([e.ini + 0.1, 'pitido']); }
+  if (e.tipo === 'lluvia') { let ult = -1; const n = e.n || 12; for (let k = 0; k < n; k++) { const t = e.ini + k * (e.cada ?? 0.12) + (e.caida ?? 0.42); if (t - ult >= 0.09) { efectos.push([t, 'thud']); ult = t; } } }
+  if (e.tipo === 'reloj') { let t = e.ini, iv = 0.5; while (t < e.ini + (e.dura ?? 3)) { efectos.push([t, 'tictac']); t += iv; iv = Math.max(0.1, iv * 0.86); } }
+  if (e.tipo === 'bucle') { const n = e.vueltas ?? 3, ac = e.acelera ?? 0.7, d0 = (e.dura ?? 4.5) / ((1 - ac ** n) / (1 - ac)); let t = e.ini, dv = d0; for (let k = 0; k < n; k++) { efectos.push([t, 'vuelo']); t += dv; dv *= ac; } }
+  if (e.tipo === 'foco' && e.enciende != null) efectos.push([e.enciende, 'interruptor']);
+  if (e.tipo === 'hincha') { for (const it of e.items || []) efectos.push([it.en, 'boingGrave']); if (e.explota != null) efectos.push([e.explota, 'golpe']); }
+  if (e.tipo === 'diagonal') efectos.push([e.ini + 0.15, 'rotulador']);
+  if (e.tipo === 'palito') for (const p of e.poses || []) { if (p.mudo) continue; if (p.pose === 'grita') efectos.push([p.en, 'thud']); if (p.pose === 'cortocircuito') efectos.push([p.en + 0.1, 'olla']); }
+});
+const apagones = els.filter(e => e.tipo === 'apagon').map(e => [e.ini, e.fin]);
 efectos.push([iniCierre + 0.1, 'campana']);
 
 // ── Subtítulos: trozos cortos con el tiempo de cada palabra ──
@@ -181,7 +200,7 @@ T.frases.forEach((dicha, i) => {
 });
 
 fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, total, iniCierre, tema: TEMA, acento: g.acento, camara: g.camara || [], subsY: g.subsY || 360, estiloSubs: g.estiloSubs || 'contorno', cierre: g.cierre || {}, els, subs })};`);
-fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'editor4-pagina.html'), 'utf8').replace('/*PIEZAS*/', () => g.piezas === 'v3' ? fs.readFileSync(path.join(AQUI, 'editor4-piezas.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas2.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas3.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas4.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas5.js'), 'utf8') : '').replaceAll('FUENTES', `file://${path.join(VIDEO, 'recursos/fuentes')}`).replaceAll('RECURSOS', `file://${path.join(VIDEO, 'recursos')}`));
+fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'editor4-pagina.html'), 'utf8').replace('/*PIEZAS*/', () => g.piezas === 'v3' ? fs.readFileSync(path.join(AQUI, 'editor4-piezas.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas2.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas3.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas4.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas5.js'), 'utf8') + fs.readFileSync(path.join(AQUI, 'editor4-piezas6.js'), 'utf8') : '').replaceAll('FUENTES', `file://${path.join(VIDEO, 'recursos/fuentes')}`).replaceAll('RECURSOS', `file://${path.join(VIDEO, 'recursos')}`));
 
 // ── Dibujo fotograma a fotograma ──
 const require = createRequire(import.meta.url);
@@ -270,7 +289,16 @@ const FX = {
   brillo: ['sine=f=1760:d=0.35', 'vibrato=f=18:d=0.6,afade=t=out:st=0.05:d=0.3,volume=0.18'],
   boing: ['sine=f=330:d=0.3', 'vibrato=f=12:d=0.8,afade=t=out:st=0.05:d=0.25,volume=0.3'],
   clic: ['anoisesrc=d=0.06:c=white:a=0.8', 'highpass=f=3000,afade=t=out:st=0.01:d=0.05,volume=0.5'],
-  subida: ['aevalsrc=sin(2*PI*(260+700*t)*t):d=0.45', 'afade=t=in:d=0.05,afade=t=out:st=0.25:d=0.2,volume=0.22']
+  subida: ['aevalsrc=sin(2*PI*(260+700*t)*t):d=0.45', 'afade=t=in:d=0.05,afade=t=out:st=0.25:d=0.2,volume=0.22'],
+  // piezas6 (G1-G3): solo suenan si el guion usa los efectos nuevos
+  thud: ['aevalsrc=0.95*sin(2*PI*(62-30*t)*t)*exp(-7*t)+0.25*sin(2*PI*31*t)*exp(-5*t):d=0.6:s=48000', 'volume=0.95'],
+  platillo: ['anoisesrc=d=1.3:c=white:a=0.8', 'highpass=f=4500,afade=t=in:d=0.004,afade=t=out:st=0.02:d=1.25:curve=exp,volume=0.38'],
+  rotulador: ['anoisesrc=d=0.8:c=pink:a=0.9', 'bandpass=f=3200:width_type=h:w=2600,tremolo=f=13:d=0.85,afade=t=in:d=0.05,afade=t=out:st=0.6:d=0.2,volume=1.6'],
+  pitido: ['aevalsrc=0.35*sin(2*PI*(1100*t+700*t*t)):d=1.1:s=48000', 'afade=t=in:d=1.0:curve=exp,afade=t=out:st=1.06:d=0.04,volume=0.32'],
+  interruptor: ['aevalsrc=0.9*sin(2*PI*140*t)*exp(-45*t)+0.5*(random(0)-0.5)*exp(-70*t):d=0.18:s=48000', 'volume=0.8'],
+  olla: ['aevalsrc=0.3*sin(2*PI*(2300*t+40*sin(2*PI*7*t)))+0.12*(random(0)-0.5):d=1.0:s=48000', 'highpass=f=1200,afade=t=in:d=0.25,afade=t=out:st=0.7:d=0.3,volume=0.28'],
+  tictac: ['aevalsrc=0.7*sin(2*PI*2100*t)*exp(-130*t)+0.4*sin(2*PI*900*t)*exp(-90*t):d=0.07:s=48000', 'volume=0.5'],
+  boingGrave: ['sine=f=150:d=0.4', 'vibrato=f=9:d=0.9,afade=t=out:st=0.08:d=0.32,volume=1.3']
 };
 for (const [n, [fuente, filtro]] of Object.entries(FX)) sh('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', fuente, '-af', filtro, '-ar', '48000', '-ac', '2', path.join(tmp, `${n}.wav`)]);
 const musica = path.join(VIDEO, 'recursos/musica', g.musica || '1-chill-lofi-theme.mp3');
@@ -280,7 +308,9 @@ const GANANCIA = medida ? Math.max(-6, Math.min(10, -15 - parseFloat(medida[1]))
 const fil = [`[1:a]adelay=${OFFSET * 1000}:all=1,volume=${GANANCIA.toFixed(2)}dB,aresample=48000[v]`,
   `[2:a]atrim=0:${total.toFixed(2)},volume=${g.volMusica ?? 0.085},afade=t=in:d=0.8,afade=t=out:st=${(total - 1.4).toFixed(2)}:d=1.4,aresample=48000[m]`];
 efectos.forEach(([t, tipo], i) => { ent.push('-i', path.join(tmp, `${tipo}.wav`)); fil.push(`[${i + 3}:a]adelay=${Math.max(0, Math.round((t - 0.04) * 1000))}:all=1[e${i}]`); });
-fil.push(`[v][m]${efectos.map((_, i) => `[e${i}]`).join('')}amix=inputs=${efectos.length + 2}:normalize=0:duration=longest,alimiter=limit=0.95,volume=-1.2dB[a]`);
+// piezas6: «apagon» = silencio de TODO (voz, música y efectos) en su tramo, con rampas de 15 ms para que no chasque.
+const silencio = apagones.map(([a, b]) => `,volume='clip((abs(t-${((a + b) / 2).toFixed(3)})-${((b - a) / 2).toFixed(3)})/0.015,0,1)':eval=frame`).join('');
+fil.push(`[v][m]${efectos.map((_, i) => `[e${i}]`).join('')}amix=inputs=${efectos.length + 2}:normalize=0:duration=longest,alimiter=limit=0.95,volume=-1.2dB${silencio}[a]`);
 
 // Los pilotos van a salida/PILOTOS/ hasta que Mario los vea: PARA-SUBIR no se toca (decisión del 2026-11-30).
 const carpeta = path.join(SALIDA, g.destino || 'PILOTOS', g.carpeta || g.id);

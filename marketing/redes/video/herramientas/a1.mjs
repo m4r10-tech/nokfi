@@ -49,6 +49,8 @@ fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fp
 fs.copyFileSync(path.join(AQUI, 'a1-piezas.js'), path.join(tmp, 'piezas.js'));
 // Escenas de los A5-A10 (2026-12-06): solo se usan si el guion las pide; no cambian A1-A4.
 fs.copyFileSync(path.join(AQUI, 'a1-piezas2.js'), path.join(tmp, 'piezas2.js'));
+// Escenas de los A11-A14 (2026-12-08, estilos no futuristas): solo actúan si el guion lleva "estilo".
+fs.copyFileSync(path.join(AQUI, 'a1-piezas3.js'), path.join(tmp, 'piezas3.js'));
 fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'a1-pagina.html'), 'utf8').replaceAll('FUENTES', `file://${path.join(VIDEO, 'recursos/fuentes')}`));
 
 const require = createRequire(import.meta.url);
@@ -96,14 +98,22 @@ const FX = {
   zumbido: ['aevalsrc=0.5*sin(2*PI*92*t)+0.25*sin(2*PI*184*t+1)+0.12*sin(2*PI*276*t):d=0.38:s=48000', 'afade=t=in:d=0.02,afade=t=out:st=0.25:d=0.13,volume=0.45'],
   clic: ['anoisesrc=d=0.025:c=white:a=0.8', 'bandpass=f=3200:w=2600,afade=t=out:st=0.004:d=0.021,volume=0.32'],
   timbre: ['aevalsrc=0.4*sin(2*PI*1400*t)*(0.5+0.5*sin(2*PI*22*t)):d=0.7:s=48000', 'afade=t=out:st=0.55:d=0.15,volume=0.35'],
-  golpe: ['aevalsrc=0.9*sin(2*PI*(80*t))*exp(-9*t):d=0.5:s=48000', 'volume=0.8']
+  golpe: ['aevalsrc=0.9*sin(2*PI*(80*t))*exp(-9*t):d=0.5:s=48000', 'volume=0.8'],
+  // A11-A14 (2026-12-08): sonidos más suaves para los estilos no futuristas
+  pop: ['aevalsrc=0.6*sin(2*PI*(520+900*t)*t)*exp(-28*t):d=0.18:s=48000', 'volume=0.7'],
+  trazo: ['anoisesrc=d=0.45:c=pink:a=0.9', 'bandpass=f=3000:width_type=h:w=2400,tremolo=f=16:d=0.7,afade=t=in:d=0.04,afade=t=out:st=0.3:d=0.15,volume=1.4'],
+  zip: ['aevalsrc=0.4*sin(2*PI*(300*t+900*t*t)):d=0.35:s=48000', 'afade=t=in:d=0.05,afade=t=out:st=0.2:d=0.15,volume=0.5'],
+  acorde: ['aevalsrc=0.22*sin(2*PI*523*t)*exp(-2.2*t)+0.18*sin(2*PI*659*t)*exp(-2.2*t)+0.16*sin(2*PI*784*t)*exp(-2.2*t):d=1.6:s=48000', 'afade=t=in:d=0.02,volume=0.9'],
+  pulso: ['aevalsrc=0.8*sin(2*PI*58*t)*exp(-5*t):d=0.8:s=48000', 'volume=0.8'],
+  tictac: ['aevalsrc=0.6*sin(2*PI*2100*t)*exp(-130*t)+0.35*sin(2*PI*900*t)*exp(-90*t):d=0.07:s=48000', 'volume=0.5']
 };
 for (const [n, [src, fil]] of Object.entries(FX)) ff(['-f', 'lavfi', '-i', src, '-af', fil, '-ar', '48000', '-ac', '2', path.join(tmp, `${n}.wav`)]);
 // En bucle (A3) no hay subida de entrada: el vídeo empieza ya «en marcha».
-const ev = g.bucle ? [] : [['subida', 0], ['ruido', 0], ['impacto', g.primerTiempo]];
+// Con "estilo" (A11-A14) no hay subida, ruido, glitch ni «zas» automáticos: solo los efectos que pone el guion.
+const ev = g.bucle || g.estilo ? [] : [['subida', 0], ['ruido', 0], ['impacto', g.primerTiempo]];
 for (const e of g.escenas) {
-  ev.push(['glitch', e.ini + 0.1]);
-  if (e.ini > g.primerTiempo) ev.push(['zas', Math.max(0, e.ini - 0.05)]);
+  if (!g.estilo) ev.push(['glitch', e.ini + 0.1]);
+  if (e.ini > g.primerTiempo && !g.estilo) ev.push(['zas', Math.max(0, e.ini - 0.05)]);
   if (e.tipo === 'chips') e.zonas.forEach((_, i) => ev.push(['ping', e.ini + 0.15 + i * 0.4]));
   if (e.tipo === 'codigo') for (let k = 0; k < 8; k++) ev.push(['tecla', e.ini + 0.35 + k * 0.144]);
   if (e.tipo === 'codigo') ev.push(['ping', e.ini + 1.7]);
@@ -111,16 +121,19 @@ for (const e of g.escenas) {
   if (e.tipo === 'cierre') ev.push(['impacto', e.ini]);
   for (const [n, dt] of e.fx || []) ev.push([n, e.ini + dt]);   // efectos puestos a mano en el guion (A2, A3)
 }
+for (const [n, t] of g.fx || []) ev.push([n, t]);   // efectos con tiempo absoluto (A11-A14)
 const ent = [], fil = [];
 ev.forEach(([n, t], i) => { ent.push('-i', path.join(tmp, `${n}.wav`)); fil.push(`[${i}:a]adelay=${Math.round(t * 1000)}|${Math.round(t * 1000)}[e${i}]`); });
 const mezclaFx = `${fil.join(';')};${ev.map((_, i) => `[e${i}]`).join('')}amix=inputs=${ev.length}:normalize=0[fx]`;
 const fx = path.join(tmp, 'fx.wav');
 ff([...ent, '-filter_complex', mezclaFx, '-map', '[fx]', '-t', String(g.total), '-ar', '48000', '-ac', '2', fx]);
+// "silencios": [[a, b], …] → todo el sonido (música y efectos) fuera en ese tramo, con rampas de 15 ms (A11: corte en seco).
+const silencio = (g.silencios || []).map(([a, b]) => `,volume='clip((abs(t-${((a + b) / 2).toFixed(3)})-${((b - a) / 2).toFixed(3)})/0.015,0,1)':eval=frame`).join('');
 const musica = path.join(VIDEO, 'recursos/musica', g.musica);
 const conMusica = path.join(tmp, 'audio.wav'), sinMusica = path.join(tmp, 'audio-fx.wav');
 ff(['-ss', String(g.musicaDesde), '-t', String(g.total), '-i', musica, '-i', fx, '-filter_complex',
-  `[0:a]aresample=48000,volume=1.0,${g.bucle ? `afade=t=in:d=0.06,afade=t=out:st=${g.total - 0.06}:d=0.06` : `afade=t=out:st=${g.total - 1.3}:d=1.3`}[m];[1:a]volume=0.8[f];[m][f]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]`, '-map', '[a]', '-ar', '48000', conMusica]);
-ff(['-i', fx, '-af', `apad,loudnorm=I=-16:TP=-1.5`, '-t', String(g.total), '-ar', '48000', sinMusica]);
+  `[0:a]aresample=48000,volume=1.0,${g.bucle ? `afade=t=in:d=0.06,afade=t=out:st=${g.total - 0.06}:d=0.06` : `afade=t=out:st=${g.total - 1.3}:d=1.3`}[m];[1:a]volume=0.8[f];[m][f]amix=inputs=2:normalize=0,loudnorm=I=${g.lufs ?? -14}:TP=-1.5:LRA=11${silencio}[a]`, '-map', '[a]', '-ar', '48000', conMusica]);
+ff(['-i', fx, '-af', `apad,loudnorm=I=-16:TP=-1.5${silencio}`, '-t', String(g.total), '-ar', '48000', sinMusica]);
 
 const video = path.join(tmp, 'v.mp4');
 ff(['-framerate', String(FPS), '-i', path.join(cuadros, '%05d.jpg'), '-vf', 'gradfun=1.5:16,format=yuv420p', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-tune', 'animation', '-movflags', '+faststart', video]);
