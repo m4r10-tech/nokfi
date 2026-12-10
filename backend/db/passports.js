@@ -40,17 +40,29 @@ function insertPassport(license_id, doc) {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(doc.id, license_id, JSON.stringify(doc.claims), doc.subject.name, doc.subject.tax_id ?? null, doc.issued_at, doc.expires_at, JSON.stringify(doc));
 }
 
-const statusOf = (r, now = Date.now()) => (r.revoked_at ? 'revoked' : Date.parse(r.expires_at) <= now ? 'expired' : 'valid');
+/**
+ * ¿La cuenta del titular respalda sus pasaportes? Licencia activa y plan Pro o Max. Si no (suspendida,
+ * impagada, revocada o bajada a Mini), un pasaporte no revocado ni caducado sale «inactive»: no vale
+ * mientras tanto y vuelve a valer si la cuenta se reactiva en Pro o Max.
+ */
+function holderActive(license_id) {
+  const l = getDB().prepare('SELECT status, plan FROM licenses WHERE id = ?').get(license_id);
+  return !!l && l.status === 'active' && (l.plan === 'pro' || l.plan === 'max');
+}
 
-const shape = (r) => ({
-  id: r.id, status: statusOf(r), issued_at: r.issued_at, expires_at: r.expires_at, revoked_at: r.revoked_at,
+const statusOf = (r, now = Date.now(), active = true) =>
+  (r.revoked_at ? 'revoked' : Date.parse(r.expires_at) <= now ? 'expired' : active ? 'valid' : 'inactive');
+
+const shape = (r, active) => ({
+  id: r.id, status: statusOf(r, Date.now(), active), issued_at: r.issued_at, expires_at: r.expires_at, revoked_at: r.revoked_at,
   subject: { name: r.subject_name, ...(r.subject_tax_id ? { tax_id: r.subject_tax_id } : {}) },
   claims: JSON.parse(r.claims_json)
 });
 
 function listPassports(license_id, { withDocument = false } = {}) {
+  const active = holderActive(license_id);
   return getDB().prepare('SELECT * FROM passports WHERE license_id = ? ORDER BY issued_at DESC, rowid DESC').all(license_id)
-    .map(r => (withDocument ? { ...shape(r), passport: JSON.parse(r.document_json) } : shape(r)));
+    .map(r => (withDocument ? { ...shape(r, active), passport: JSON.parse(r.document_json) } : shape(r, active)));
 }
 
 /** Por id (público). null si el formato no vale o no existe. */
@@ -75,4 +87,4 @@ function revokePassport(license_id, id) {
   return shape(r);
 }
 
-module.exports = { runPassportsSchema, newId, ID_RE, insertPassport, listPassports, findPassport, countActive, revokePassport, statusOf };
+module.exports = { runPassportsSchema, newId, ID_RE, insertPassport, listPassports, findPassport, countActive, revokePassport, statusOf, holderActive };

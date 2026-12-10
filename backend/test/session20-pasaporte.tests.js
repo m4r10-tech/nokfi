@@ -242,6 +242,26 @@ module.exports = async function session20PasaporteTests({ post, get, call, check
     ([a, b, c]) => a.status === 200 && a.data.passports.length === 3 && b.status === 200 && b.data.status === 'revoked' && c.status === 401);
   await checkAsync('S20P OpenAPI: /passports y /passports/verify', get('/api/v1/openapi.json'), r => !!r.data.paths['/passports']?.get && !!r.data.paths['/passports/verify']?.post);
 
+  /* ── Tanda 3: la cuenta del titular tiene que estar activa y en Pro o Max ── */
+  {
+    const Y = account();
+    F.insertEntries(Y.lic, entries.slice(0, 3).map(e => ({ ...e })));
+    const made = await post('/api/passports', { claims: { history: { min_months: 1 } }, name: 'Y' }, Y.tok);
+    const pp = made.data.passport;
+    const set = (col, v) => getDB().prepare(`UPDATE licenses SET ${col} = ? WHERE id = ?`).run(v, Y.lic);
+    const states = async () => {
+      const [g, p] = await Promise.all([get(`/api/passports/verify/${pp.id}`), post('/api/passports/verify', { passport: pp })]);
+      return { g: g.data.status, gValid: g.data.valid, gDoc: !!g.data.passport, p: p.data.status, own: P.listPassports(Y.lic)[0].status };
+    };
+    const ok = (s, st) => s.g === st && s.p === st && s.own === st;
+    const s0 = await states();
+    set('plan', 'mini'); const sMini = await states();
+    set('plan', 'pro'); set('status', 'suspended'); const sSusp = await states();
+    set('status', 'active'); const sBack = await states();
+    check('S20P titular bajado a Mini o suspendido → inactive (no válido, sin el pasaporte); reactivado → válido otra vez',
+      () => made.status === 201 && ok(s0, 'valid') && ok(sMini, 'inactive') && !sMini.gValid && !sMini.gDoc && ok(sSusp, 'inactive') && ok(sBack, 'valid') && sBack.gDoc);
+  }
+
   /* ── RGPD y migración ── */
   await checkAsync('S20P RGPD: la exportación de datos incluye los pasaportes', get('/api/me/export', A.tok), r => r.status === 200 && Array.isArray(r.data.passports) && r.data.passports.length === 3 && r.data.passports[0].passport.proof);
   check('S20P RGPD: borrar la cuenta borra sus pasaportes (y ya no verifican)', () => {

@@ -262,7 +262,7 @@ const TOOLS = [
   {
     name: 'verify_passport',
     title: 'Verify a financial passport',
-    description: 'Check a Nokfi financial passport: pass its id (pp_…) or the signed JSON. Answers valid, expired, revoked, invalid_signature or not_found. A passport only states thresholds that are met (never exact figures), computed from the holder\'s own books, not audited. No quota.',
+    description: 'Check a Nokfi financial passport: pass its id (pp_…) or the signed JSON. Answers valid, expired, revoked, inactive (the holder\'s account is not active on Pro or Max), invalid_signature or not_found. A passport only states thresholds that are met (never exact figures), computed from the holder\'s own books, not audited. No quota.',
     inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Passport id (pp_…)' }, passport: { type: 'object', description: 'The signed passport JSON' } }, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false }
   },

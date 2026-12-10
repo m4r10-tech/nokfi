@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, Ban, HelpCircle, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, Clock, Ban, HelpCircle, ShieldAlert, PauseCircle } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 import { Badge } from './ui';
 import { eur, num, isoDate } from '../utils/money';
@@ -62,6 +62,7 @@ const STATUS = {
   valid: { tone: 'positive', icon: CheckCircle2 },
   expired: { tone: 'warning', icon: Clock },
   revoked: { tone: 'negative', icon: Ban },
+  inactive: { tone: 'warning', icon: PauseCircle },
   not_found: { tone: 'muted', icon: HelpCircle },
   invalid_signature: { tone: 'negative', icon: ShieldAlert }
 };

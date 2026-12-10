@@ -19,7 +19,7 @@ import { ClaimList, StatusBadge, PassportNotice, passportDate, statusMeta } from
  * contenido depende del id. El aviso legal va siempre visible.
  */
 const MAX_FILE = 200 * 1024;
-const STATES = ['valid', 'expired', 'revoked', 'not_found', 'invalid_signature'];
+const STATES = ['valid', 'expired', 'revoked', 'inactive', 'not_found', 'invalid_signature'];
 const TONE_BG = { positive: 'var(--positive-soft)', warning: 'var(--warning-soft)', negative: 'var(--negative-soft)', muted: 'var(--surface-2)' };
 const TONE_FG = { positive: 'var(--positive)', warning: 'var(--warning)', negative: 'var(--negative)', muted: 'var(--text-muted)' };
 

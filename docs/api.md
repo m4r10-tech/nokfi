@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.5.0** y nodo **n8n 0.4.0**. e2e: **1107**.
+> **v1**, servidor **MCP 1.5.0** y nodo **n8n 0.4.0**. e2e: **1108**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -1020,7 +1020,8 @@ publicado. Las rutas públicas llevan `X-Robots-Tag: noindex, nofollow`, `Cache-
 y un límite propio por IP (60 cada 15 min en producción), además del general de `/api/`.
 CORS abierto (sin credenciales) en las dos de verificación y en `/.well-known/nokfi-keys.json`, para que
 la web de un tercero compruebe un pasaporte desde el navegador; las rutas con sesión siguen cerradas.
-`status`: `valid`, `expired`, `revoked`, `invalid_signature` (solo con el JSON: firma mala, otra
+`status`: `valid`, `expired`, `revoked`, `inactive` (la cuenta del titular no está activa en Pro o Max:
+suspendida, impagada o bajada a Mini; vuelve a `valid` si se reactiva), `invalid_signature` (solo con el JSON: firma mala, otra
 clave o documento tocado) o `not_found` (firma buena pero ya no existe, p. ej. cuenta borrada).
 
 **Petición** (`claims`, al menos una; umbrales enteros):

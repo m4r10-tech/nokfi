@@ -209,7 +209,7 @@ const statusBody = (row) => ({ id: row.id, issued_at: row.issued_at, expires_at:
 function verifyById(id) {
   const row = P.findPassport(id);
   if (!row) return { status: 404, body: { error: 'passport_not_found', valid: false, status: 'not_found' } };
-  const status = P.statusOf(row);
+  const status = P.statusOf(row, Date.now(), P.holderActive(row.license_id));
   return { status: 200, body: { valid: status === 'valid', status, ...statusBody(row), ...(status === 'valid' ? { passport: JSON.parse(row.document_json) } : {}) } };
 }
 
@@ -221,7 +221,7 @@ function verifyDocument(doc) {
   const row = P.findPassport(id);
   // Firma buena pero ya no existe (p. ej. la cuenta se borró): no vale.
   if (!row) return { status: 200, body: { valid: false, status: 'not_found', signature_valid: true, id } };
-  const status = row.revoked_at ? 'revoked' : Date.parse(doc.expires_at) <= Date.now() ? 'expired' : P.statusOf(row);
+  const status = row.revoked_at ? 'revoked' : Date.parse(doc.expires_at) <= Date.now() ? 'expired' : P.statusOf(row, Date.now(), P.holderActive(row.license_id));
   return { status: 200, body: { valid: status === 'valid', status, signature_valid: true, ...statusBody(row) } };
 }
 

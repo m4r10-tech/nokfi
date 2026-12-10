@@ -496,7 +496,7 @@ P['/passports'] = { get: { summary: 'Mis pasaportes financieros (vigentes, caduc
   description: 'Con una clave de prueba la lista está vacía (los pasaportes son reales).', responses: { 200: { description: '{ passports: [{ id, status, issued_at, expires_at, revoked_at, subject, claims, passport }] }' } } } };
 P['/passports/verify'] = { post: { summary: 'Comprobar un pasaporte: por id o con el JSON firmado (firma, caducidad y revocación)',
   requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', properties: { id: { type: 'string', description: 'pp_…' }, passport: { type: 'object' } } } } } },
-  responses: { 200: { description: '{ valid, status: valid|expired|revoked|invalid_signature|not_found, id, issued_at, expires_at, revoked_at? }' }, 400: { description: 'invalid_input' }, 404: { description: 'passport_not_found (por id)' } } } };
+  responses: { 200: { description: '{ valid, status: valid|expired|revoked|inactive|invalid_signature|not_found, id, issued_at, expires_at, revoked_at? }' }, 400: { description: 'invalid_input' }, 404: { description: 'passport_not_found (por id)' } } } };
 
 // Errores comunes en todas las operaciones con clave; 4xx sin esquema → Error.
 for (const item of Object.values(P)) {
