@@ -26,6 +26,7 @@ const Pago = lazy(() => import('./pages/Pago'));
 const Privacidad = lazy(() => import('./pages/Privacidad'));
 const ApiDocs = lazy(() => import('./pages/ApiDocs'));
 const Compartido = lazy(() => import('./pages/Compartido'));
+const Verificar = lazy(() => import('./pages/Verificar'));
 const Legal = lazy(() => import('./pages/Legal'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 // Sesión 12 (SEO): páginas públicas de herramientas y guías.
@@ -66,6 +67,7 @@ const Leaks = lazy(() => import('./pages/finance/Leaks'));
 const Forecast = lazy(() => import('./pages/finance/Forecast'));
 const FiscalCalendar = lazy(() => import('./pages/finance/FiscalCalendar'));
 const Benchmark = lazy(() => import('./pages/finance/Benchmark'));
+const Passport = lazy(() => import('./pages/finance/Passport'));
 
 export default function App() {
   return (
@@ -94,6 +96,9 @@ export default function App() {
             <Route path="/pago" element={<Navigate to="/pricing" replace />} />
             <Route path="/en/pago" element={<Navigate to="/en/pricing" replace />} />
             <Route path="/compartido/:token" element={<Compartido />} />
+            {/* S20: verificar un pasaporte financiero (público, noindex, sin prerender). */}
+            <Route path="/verificar" element={<Verificar />} />
+            <Route path="/verificar/:id" element={<Verificar />} />
 
             <Route
               path="/app"
@@ -124,6 +129,7 @@ export default function App() {
                 <Route path="prevision" element={<Forecast />} />
                 <Route path="calendario" element={<FiscalCalendar />} />
                 <Route path="sector" element={<Benchmark />} />
+                <Route path="pasaporte" element={<Passport />} />
               </Route>
               <Route path="historial" element={<Historial />} />
               <Route path="historial/:id" element={<HistorialDetalle />} />
