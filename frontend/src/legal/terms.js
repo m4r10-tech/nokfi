@@ -8,7 +8,7 @@
 export const TERMS = {
   es: {
     title: 'Términos de uso',
-    updated: 'Última actualización: 7 de noviembre de 2026',
+    updated: 'Última actualización: 10 de diciembre de 2026',
     intro: 'Estos términos regulan el uso de Nokfi (nokfi.app), una aplicación web de análisis financiero y facturación para autónomos y pymes. Al activar una licencia o usar la aplicación los aceptas. Están escritos para entenderse; si algo no queda claro, escríbenos.',
     sections: [
       { h: 'Quién presta el servicio', ps: ['{OWNER}. Soporte: soporte@nokfi.app.'] },
@@ -50,7 +50,14 @@ export const TERMS = {
       ] },
       { h: 'Enlaces para tu gestoría y API', ps: [
         'Los enlaces de solo lectura que creas dan acceso, sin contraseña, a tu libro de facturas y a las estimaciones de impuestos a quien tenga el enlace. Compártelos solo con quien deba verlos; caducan y puedes revocarlos en cualquier momento.',
-        'Las claves de API son secretas: dan acceso a tus análisis y facturas y permiten emitir facturas en tu nombre. Si una clave se filtra, revócala en Configuración.'
+        'Las claves de API son secretas: dan acceso a tus análisis y facturas y permiten emitir facturas en tu nombre. Si una clave se filtra, revócala en Configuración.',
+        'También puedes conectar apps (por ejemplo, Claude) por OAuth, sin copiar ninguna clave. Tú decides qué permisos les das al conectarlas y puedes cortar la conexión en cualquier momento desde Desarrolladores → Agentes.'
+      ] },
+      { h: 'Pasaporte financiero', list: [
+        'Con el plan Pro o Max puedes generar un pasaporte financiero: un documento firmado por Nokfi que dice si tu negocio alcanza los umbrales que eliges (facturación de los últimos 12 meses, cobros a tiempo, meses con datos), sin dar la cifra exacta. Caduca a los 30 días y puedes revocarlo en cualquier momento; mientras sea válido, cualquiera que tenga el enlace puede verlo.',
+        'Las afirmaciones las calcula Nokfi automáticamente con los datos que tú registras en tu libro de ingresos y gastos. Nokfi no las audita ni las contrasta con Hacienda ni con bancos. No es un certificado oficial ni un informe de solvencia.',
+        'Tú respondes de que los datos que registras en Nokfi, y sobre los que se calcula el pasaporte, sean veraces.',
+        'Quien recibe un pasaporte debe comprobar la firma, la caducidad y si está revocado en Nokfi antes de fiarse de él.'
       ] },
       { h: 'Uso aceptable', list: [
         'No uses Nokfi para actividades ilegales, para enviar comunicaciones no deseadas ni para tratar datos que no tengas derecho a tratar.',
@@ -75,7 +82,7 @@ export const TERMS = {
   },
   en: {
     title: 'Terms of use',
-    updated: 'Last updated: 7 November 2026',
+    updated: 'Last updated: 10 December 2026',
     intro: 'These terms govern the use of Nokfi (nokfi.app), a financial analysis and invoicing web app for freelancers and small businesses. By activating a licence or using the app you accept them. The Spanish version prevails in case of discrepancy.',
     sections: [
       { h: 'Who provides the service', ps: ['{OWNER}. Support: soporte@nokfi.app.'] },
@@ -117,7 +124,14 @@ export const TERMS = {
       ] },
       { h: 'Accountant links and API', ps: [
         'Read-only links you create give anyone who has the link access, without a password, to your invoice ledger and tax estimates. Share them only with whoever needs them; they expire and you can revoke them at any time.',
-        'API keys are secret: they give access to your analyses and invoices and can issue invoices in your name. If a key leaks, revoke it in Settings.'
+        'API keys are secret: they give access to your analyses and invoices and can issue invoices in your name. If a key leaks, revoke it in Settings.',
+        'You can also connect apps (for example, Claude) via OAuth, without copying any key. You decide which permissions they get when you connect them and you can disconnect them at any time from Developers → Agents.'
+      ] },
+      { h: 'Financial passport', list: [
+        'With the Pro or Max plan you can create a financial passport: a document signed by Nokfi stating whether your business meets the thresholds you choose (revenue over the last 12 months, on-time payments, months with data), without giving the exact figure. It expires after 30 days and you can revoke it at any time; while it is valid, anyone with the link can see it.',
+        'The statements are computed automatically by Nokfi from the data you record in your income and expense books. Nokfi does not audit them or check them against the tax agency or banks. It is not an official certificate or a credit report.',
+        'You are responsible for the data you record in Nokfi, on which the passport is based, being truthful.',
+        'Anyone who receives a passport must check the signature, the expiry date and whether it has been revoked in Nokfi before relying on it.'
       ] },
       { h: 'Acceptable use', list: [
         'Do not use Nokfi for illegal activities, to send unsolicited communications or to process data you have no right to process.',

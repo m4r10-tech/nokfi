@@ -751,6 +751,9 @@ devuelve el crédito) — S15b T4, más `verify_passport` y `list_passports` (S2
 minuto de la clave: si no caben todos → `429 rate_limited` con `Retry-After` y no se
 ejecuta ninguno. Los mensajes de un lote se ejecutan **en orden, uno tras otro** (S15b T4).
 
+Ficha para el registro oficial de MCP: `integrations/mcp-registry/server.json` (`app.nokfi/nokfi`,
+remoto `streamable-http`); su `version` va siempre igual que la del servidor.
+
 ### 13 bis. Agentes de IA (S19)
 
 Nokfi ayuda al agente de IA de cada usuario: le da cifras comprobadas, revisa lo que va a
