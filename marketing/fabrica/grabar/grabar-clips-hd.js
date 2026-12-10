@@ -32,6 +32,11 @@
  *   { "tocar": "…", "ms": 900 }     espera tras el toque (por defecto 700 ms)
  *   { "adjuntar": { "en": "input[type=file]…", "archivos": ["ruta", …], "n": 0 }, "ms": 1200 }   entrega archivos (o una
  *     carpeta, a un input webkitdirectory) al n-ésimo input de archivo, sin abrir el diálogo; rutas relativas al guion
+ *
+ * Cajas (opcional, 2026-12-10, estilo «anuncio»): "cajas": { "<nombre>": "<selector>" | ["<selector>", …] } en el clip.
+ * Tras cada paso (salvo marca y leer) y al final se mide la caja de cada nombre (primer elemento visible de cada selector
+ * de Playwright; con varios, la unión) y se guarda en el .json como "cajas": [{ t, c: { <nombre>: [x, y, ancho, alto] } }],
+ * en píxeles de la grabación (caja CSS × escala) y con t = segundo del clip. Medir no cambia ningún fotograma.
  */
 
 'use strict';
@@ -123,6 +128,7 @@ async function grabarClip(browser, demo, clip, dir) {
   let grabando = false; // empieza al primer «ir»
   const marcas = {};
   const leido = {};
+  const cajas = [];     // medidas de "cajas" del clip: [{ t, c: { nombre: [x, y, w, h] } }]
   const t0real = Date.now();
   let vt = 0;           // ms virtuales desde el primer fotograma
 
@@ -165,6 +171,23 @@ async function grabarClip(browser, demo, clip, dir) {
       return y;
     });
     await durante(ms ?? Math.min(1400, 500 + Math.abs(px)), (p) => page.evaluate(([y]) => { window.__hdScroll.scrollTop = y; }, [ini + px * suave(p)]));
+  }
+
+  async function medirCajas() {
+    if (!clip.cajas || !grabando) return;
+    const c = {};
+    for (const [nombre, spec] of Object.entries(clip.cajas)) {
+      let u = null;
+      for (const sel of [].concat(spec)) {
+        const b = await page.locator(sel).filter({ visible: true }).first().boundingBox({ timeout: 300 }).catch(() => null);
+        if (!b) continue;
+        u = u ? { x: Math.min(u.x, b.x), y: Math.min(u.y, b.y), r: Math.max(u.r, b.x + b.width), b: Math.max(u.b, b.y + b.height) }
+          : { x: b.x, y: b.y, r: b.x + b.width, b: b.y + b.height };
+      }
+      c[nombre] = u ? [u.x, u.y, u.r - u.x, u.b - u.y].map(v => Math.round(v * ESCALA)) : null;
+      if (!u) console.log(`  (caja «${nombre}» sin elemento a los ${(n / FPS).toFixed(2)} s)`);
+    }
+    cajas.push({ t: +(n / FPS).toFixed(3), c });
   }
 
   for (const paso of clip.pasos) {
@@ -223,12 +246,15 @@ async function grabarClip(browser, demo, clip, dir) {
     } else if (paso.subir) {
       await desplazar(-paso.subir, paso.ms);
     }
+    if (!paso.marca && !paso.leer) await medirCajas();
   }
   await durante(400);
+  await medirCajas();
   await cod.cerrar();
   await ctx.close();
   const info = { inicio: 0, fin: +(n / FPS).toFixed(3), marcas, leido, fps: FPS, fotogramas: n,
-    viewport: `${ANCHO}x${ALTO}@${ESCALA}`, movil: MOVIL, tema: TEMA, codec: CODEC, segundosReales: +((Date.now() - t0real) / 1000).toFixed(1) };
+    viewport: `${ANCHO}x${ALTO}@${ESCALA}`, movil: MOVIL, tema: TEMA, codec: CODEC, segundosReales: +((Date.now() - t0real) / 1000).toFixed(1),
+    ...(clip.cajas ? { cajas } : {}) };
   fs.writeFileSync(path.join(dir, `${clip.id}.json`), JSON.stringify(info, null, 2));
   return info;
 }
