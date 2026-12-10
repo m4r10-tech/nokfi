@@ -37,6 +37,8 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+// Acabado opt-in (desenfoque, imagen, exportación, efectos de la biblioteca, ducking): sin sus campos, nada cambia.
+import { leeAcabado, instantes, opcionesCaptura, abreMaster, filtroImagen, x264Redes, AUDIO_REDES, eventosSfx, pistaSfx, filtroDucking, EQUIVALE } from './acabado.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RECURSOS = path.resolve(AQUI, '../recursos');
@@ -52,6 +54,7 @@ const GUION = fs.statSync(args[0]).isDirectory() ? path.join(args[0], 'guion.jso
 const CARPETA = path.resolve(path.dirname(GUION));   // la carpeta del vídeo: guion, voz/, entrega/, pruebas/
 const g = JSON.parse(fs.readFileSync(GUION, 'utf8'));
 const TEMA = g.tema || 'oscuro';
+const ACAB = leeAcabado(g, TEMA === 'claro');
 const BIBLIO = path.join(RECURSOS, 'grabaciones', g.biblio || 'lote06', TEMA);
 const voz = path.join(CARPETA, 'voz', 'voz.wav');
 const T = JSON.parse(fs.readFileSync(path.join(CARPETA, 'voz', 'tiempos.json'), 'utf8'));
@@ -174,6 +177,13 @@ els.forEach(e => {   // piezas6 (G1-G3): sonidos de los efectos de tensión y de
 });
 const apagones = els.filter(e => e.tipo === 'apagon').map(e => [e.ini, e.fin]);
 efectos.push([iniCierre + 0.1, 'campana']);
+// ── Efectos de la biblioteca (acabado.mjs): "sfx" a mano (t admite anclas) y "sfxBiblioteca" (los de siempre, con la nueva)
+const sfxEv = eventosSfx((g.sfx || []).map(e => ({ ...e, t: ancla(e.t), hasta: e.hasta != null ? ancla(e.hasta) : undefined })));
+if (g.sfxBiblioteca) for (let i = efectos.length - 1; i >= 0; i--) {
+  const [t, tipo] = efectos[i], nuevo = EQUIVALE[tipo]; if (!nuevo) continue;
+  // los de siempre suenan desde t − 0,04; los nuevos se colocan por su golpe (máximo de los soplos viejos)
+  sfxEv.push({ t: t - 0.04 + ({ paso: 0.12, corte: 0.05, barrido: 0.3, vuelo: 0.2, subida: 0.25 }[tipo] ?? 0.04), s: nuevo }); efectos.splice(i, 1);
+}
 
 // ── Subtítulos: trozos cortos con el tiempo de cada palabra ──
 const subs = [];
@@ -216,6 +226,19 @@ await page.evaluate(() => document.fonts.ready);
 const cdp = await page.context().newCDPSession(page);
 const captura = async (destino) => { const r = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 95, optimizeForSpeed: true }); fs.writeFileSync(destino, Buffer.from(r.data, 'base64')); };
 
+if (ACAB && args.includes('--foto')) {   // fotos con desenfoque y acabado: pasan por el mismo máster que el vídeo
+  const fotos = args.slice(args.indexOf('--foto') + 1).filter(x => /^[\d.]+$/.test(x)).map(Number);
+  fs.mkdirSync(path.join(CARPETA, 'pruebas/fotos'), { recursive: true });
+  for (const t of fotos) {
+    const m = abreMaster(ACAB, FPS, path.join(tmp, 'foto.mkv'));
+    for (const x of instantes(ACAB, t * FPS, FPS)) { await page.evaluate((y) => window.pinta(y), x); await m.escribe(Buffer.from((await cdp.send('Page.captureScreenshot', opcionesCaptura(ACAB))).data, 'base64')); }
+    await m.cierra();
+    const f = path.join(CARPETA, 'pruebas/fotos', `${t.toFixed(1)}.png`);
+    sh('ffmpeg', ['-v', 'error', '-y', '-i', path.join(tmp, 'foto.mkv'), '-vf', ACAB.exportar ? `${filtroImagen(ACAB)},scale=in_color_matrix=bt709:in_range=tv:out_range=pc:flags=accurate_rnd+full_chroma_int,format=rgb24` : 'null', '-frames:v', '1', f]);
+    console.log('✓', path.relative(process.cwd(), f));
+  }
+  await browser.close(); fs.rmSync(tmp, { recursive: true, force: true }); process.exit(0);
+}
 if (args.includes('--foto')) {
   const fotos = args.slice(args.indexOf('--foto') + 1).filter(x => /^[\d.]+$/.test(x)).map(Number);
   for (const t of fotos) {
@@ -266,12 +289,18 @@ if (args.includes('--solapes')) {
 const cuadros = path.join(tmp, 'cuadros'); fs.mkdirSync(cuadros);
 const soloSonido = args.includes('--rehacer-sonido');
 const nTotal = Math.round(total * FPS), t0 = Date.now();
+// Con acabado, los fotogramas (o sus subfotogramas) van por tubería a un máster sin pérdidas (acabado.mjs).
+const master = ACAB && !soloSonido && abreMaster(ACAB, FPS, path.join(tmp, 'master.mkv'));
 for (let n = soloSonido ? nTotal : 0; n < nTotal; n++) {
+  if (master) for (const x of instantes(ACAB, n, FPS)) { await page.evaluate((y) => window.pinta(y), x); await master.escribe(Buffer.from((await cdp.send('Page.captureScreenshot', opcionesCaptura(ACAB))).data, 'base64')); }
+  else {
   await page.evaluate((x) => window.pinta(x), n / FPS);
   await captura(path.join(cuadros, `${String(n + 1).padStart(5, '0')}.jpg`));
+  }
   if (n % 30 === 0) { if (n % 300 === 0) console.log(`  ${(n / FPS).toFixed(0)} / ${total.toFixed(0)} s · ${temperatura().toFixed(0)} °C · ${((Date.now() - t0) / 60000).toFixed(1)} min`); }
 }
 await browser.close();
+if (master) await master.cierra();
 
 // ── Sonido: voz (ganancia fija) + música baja + efectos sintetizados ──
 const FX = {
@@ -311,8 +340,16 @@ const fil = [`[1:a]adelay=${OFFSET * 1000}:all=1,volume=${GANANCIA.toFixed(2)}dB
   `[2:a]atrim=0:${total.toFixed(2)},volume=${g.volMusica ?? 0.085},afade=t=in:d=0.8,afade=t=out:st=${(total - 1.4).toFixed(2)}:d=1.4,aresample=48000[m]`];
 efectos.forEach(([t, tipo], i) => { ent.push('-i', path.join(tmp, `${tipo}.wav`)); fil.push(`[${i + 3}:a]adelay=${Math.max(0, Math.round((t - 0.04) * 1000))}:all=1[e${i}]`); });
 // piezas6: «apagon» = silencio de TODO (voz, música y efectos) en su tramo, con rampas de 15 ms para que no chasque.
+// Biblioteca: una pista con todos sus golpes, detrás de los efectos de siempre. "ducking": la música baja bajo voz y efectos.
+const sfxw = pistaSfx(sfxEv, total, path.join(tmp, 'sfx.wav')), iS = efectos.length + 3;
+if (sfxw) { ent.push('-i', sfxw); fil.push(`[${iS}:a]volume=${g.volSfx ?? 1}[s]`); }
+if (g.ducking) {
+  fil[0] = fil[0].replace(/\[v\]$/, ',asplit=2[v][vk]'); fil[1] = fil[1].replace(/\[m\]$/, '[m0]');
+  if (sfxw) { fil[fil.length - 1] = fil.at(-1).replace(/\[s\]$/, ',asplit=2[s][sk]'); fil.push('[vk][sk]amix=inputs=2:normalize=0[k]'); } else fil.push('[vk]anull[k]');
+  fil.push(filtroDucking(g.ducking, 'm0', 'k', 'm'));
+}
 const silencio = apagones.map(([a, b]) => `,volume='clip((abs(t-${((a + b) / 2).toFixed(3)})-${((b - a) / 2).toFixed(3)})/0.015,0,1)':eval=frame`).join('');
-fil.push(`[v][m]${efectos.map((_, i) => `[e${i}]`).join('')}amix=inputs=${efectos.length + 2}:normalize=0:duration=longest,alimiter=limit=0.95,volume=-1.2dB${silencio}[a]`);
+fil.push(`[v][m]${efectos.map((_, i) => `[e${i}]`).join('')}${sfxw ? '[s]' : ''}amix=inputs=${efectos.length + 2 + (sfxw ? 1 : 0)}:normalize=0:duration=longest,alimiter=limit=0.95,volume=-1.2dB${silencio}[a]`);
 
 // Los pilotos van a salida/PILOTOS/ hasta que Mario los vea: PARA-SUBIR no se toca (decisión del 2026-11-30).
 const carpeta = path.join(CARPETA, 'entrega');
@@ -321,14 +358,16 @@ const video = path.join(carpeta, 'video.mp4');
 // Exportación (informe técnico de la etapa 3): H.264 High 4.1, CRF 16, tope 12 Mb/s, aq-mode 3 y gradfun contra las franjas.
 const X264 = ['-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-level', '4.1', '-crf', '16', '-maxrate', '12M', '-bufsize', '24M',
   '-x264-params', 'aq-mode=3:aq-strength=0.9', '-g', '60', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'];
+const AUDIO = ACAB?.exportar || sfxw || g.ducking ? AUDIO_REDES : ['-c:a', 'aac', '-b:a', '192k', '-ar', '48000'];
 if (soloSonido) {
   const nuevo = path.join(tmp, 'nuevo.mp4');
   sh('ffmpeg', ['-v', 'error', '-y', '-i', video, ...ent, '-filter_complex', fil.join(';'), '-map', '0:v', '-map', '[a]', '-t', total.toFixed(2),
-    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', nuevo]);
+    '-c:v', 'copy', ...AUDIO, '-movflags', '+faststart', nuevo]);
   fs.copyFileSync(nuevo, video);
 } else {
-  sh('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(cuadros, '%05d.jpg'), ...ent, '-filter_complex', `[0:v]gradfun=1.5:16,format=yuv420p[vv];${fil.join(';')}`,
-    '-map', '[vv]', '-map', '[a]', '-t', total.toFixed(2), ...X264, '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', video]);
+  const imagen = ACAB ? ['-i', path.join(tmp, 'master.mkv')] : ['-framerate', String(FPS), '-i', path.join(cuadros, '%05d.jpg')];
+  sh('ffmpeg', ['-v', 'error', '-y', ...imagen, ...ent, '-filter_complex', `[0:v]${ACAB?.exportar ? filtroImagen(ACAB) : 'gradfun=1.5:16,format=yuv420p'}[vv];${fil.join(';')}`,
+    '-map', '[vv]', '-map', '[a]', '-t', total.toFixed(2), ...(ACAB?.exportar ? x264Redes(ACAB) : X264), ...AUDIO, '-movflags', '+faststart', video]);
   sh('ffmpeg', ['-v', 'error', '-y', '-ss', String(g.portada ?? 0.9), '-i', video, '-frames:v', '1', path.join(carpeta, 'portada.png')]);
   fs.writeFileSync(path.join(carpeta, 'texto.txt'), `${g.texto}\n`);
   fs.writeFileSync(path.join(carpeta, 'titulo.txt'), `${g.titulo}\n`);

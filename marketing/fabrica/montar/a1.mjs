@@ -10,6 +10,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { execFileSync, spawnSync } from 'node:child_process';
+// Acabado opt-in (desenfoque, imagen, exportación, efectos de la biblioteca, ducking): sin sus campos, nada cambia.
+import { leeAcabado, instantes, opcionesCaptura, abreMaster, filtroImagen, x264Redes, AUDIO_REDES, eventosSfx, pistaSfx, filtroDucking, EQUIVALE } from './acabado.mjs';
 
 const AQUI = path.dirname(new URL(import.meta.url).pathname);
 const RECURSOS = path.resolve(AQUI, '../recursos');
@@ -45,6 +47,8 @@ if (g.voz) {
   g.total = +(tiempos.at(-1)[1] + (g.cola ?? 3)).toFixed(3);
   g.escenas.forEach((e, i) => { e.fin = i + 1 < g.escenas.length ? g.escenas[i + 1].ini : g.total; });
 }
+const ACAB = leeAcabado(g);
+const SON = !!(g.sfx || g.sfxAuto || g.sfxBiblioteca || g.ducking);   // sonido «pro»: biblioteca, ducking y ganancia fija
 // "entraMusica": true en una escena → la música empieza con ella (antes, solo los efectos).
 const musicaEn = g.escenas.find(e => e.entraMusica)?.ini ?? 0;
 
@@ -94,6 +98,19 @@ await page.evaluate(async () => { await Promise.all([document.fonts.load('800 96
 const cdp = await page.context().newCDPSession(page);
 const captura = async (f) => { const r = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 95, optimizeForSpeed: true }); fs.writeFileSync(f, Buffer.from(r.data, 'base64')); };
 
+if (ACAB && args.includes('--foto')) {   // fotos con desenfoque y acabado: pasan por el mismo máster que el vídeo
+  const fotos = args.slice(args.indexOf('--foto') + 1).map(Number).filter(x => !Number.isNaN(x));
+  fs.mkdirSync(path.join(CARPETA, 'pruebas/fotos'), { recursive: true });
+  for (const t of fotos) {
+    const m = abreMaster(ACAB, FPS, path.join(tmp, 'foto.mkv'));
+    for (const x of instantes(ACAB, t * FPS, FPS)) { await page.evaluate((y) => window.pinta(y), x); await m.escribe(Buffer.from((await cdp.send('Page.captureScreenshot', opcionesCaptura(ACAB))).data, 'base64')); }
+    await m.cierra();
+    const f = path.join(CARPETA, 'pruebas/fotos', `${t.toFixed(2)}.png`);
+    ff(['-i', path.join(tmp, 'foto.mkv'), '-vf', ACAB.exportar ? `${filtroImagen(ACAB)},scale=in_color_matrix=bt709:in_range=tv:out_range=pc:flags=accurate_rnd+full_chroma_int,format=rgb24` : 'null', '-frames:v', '1', f]);
+    console.log('✓', f);
+  }
+  await browser.close(); fs.rmSync(tmp, { recursive: true, force: true }); process.exit(0);
+}
 if (args.includes('--foto')) {
   const fotos = args.slice(args.indexOf('--foto') + 1).map(Number).filter(x => !Number.isNaN(x));
   fs.mkdirSync(path.join(CARPETA, 'pruebas/fotos'), { recursive: true });
@@ -103,12 +120,18 @@ if (args.includes('--foto')) {
 
 const cuadros = path.join(tmp, 'cuadros'); fs.mkdirSync(cuadros);
 const N = Math.round(g.total * FPS), t0 = Date.now();
+// Con acabado, los fotogramas (o sus subfotogramas) van por tubería a un máster sin pérdidas (acabado.mjs).
+const master = ACAB && abreMaster(ACAB, FPS, path.join(tmp, 'master.mkv'));
 for (let n = 0; n < N; n++) {
+  if (master) for (const x of instantes(ACAB, n, FPS)) { await page.evaluate((y) => window.pinta(y), x); await master.escribe(Buffer.from((await cdp.send('Page.captureScreenshot', opcionesCaptura(ACAB))).data, 'base64')); }
+  else {
   await page.evaluate((x) => window.pinta(x), n / FPS);
   await captura(path.join(cuadros, `${String(n + 1).padStart(5, '0')}.jpg`));
+  }
   if (n % 30 === 0) { if (n % 150 === 0) console.log(`  ${(n / FPS).toFixed(0)} / ${g.total} s · ${temperatura().toFixed(0)} °C · ${((Date.now() - t0) / 60000).toFixed(1)} min`); }
 }
 await browser.close();
+if (master) await master.cierra();
 
 // ── Sonido: música desde el «drop» y efectos sintetizados al compás de las escenas ──
 const FX = {
@@ -151,11 +174,21 @@ for (const e of g.escenas) {
   for (const [n, dt] of e.fx || []) ev.push([n, e.ini + dt]);   // efectos puestos a mano en el guion (A2, A3)
 }
 for (const [n, t] of g.fx || []) ev.push([n, t]);   // efectos con tiempo absoluto (A11-A14)
+// ── Efectos de la biblioteca (acabado.mjs): "sfx" a mano, "sfxAuto" por escena y "sfxBiblioteca" (los de siempre, con la nueva)
+const sfxEv = eventosSfx(g.sfx);
+if (g.sfxAuto) sfxEv.push(...sfxAutoA1(g, g.sfxAuto));
+if (g.sfxBiblioteca) for (let i = ev.length - 1; i >= 0; i--) {
+  const nuevo = EQUIVALE[ev[i][0]]; if (!nuevo) continue;
+  // los viejos colocan su comienzo; los nuevos, su golpe: el «zas» llega a su máximo a 0,18 s y la «subida» a 3,1 s
+  sfxEv.push({ t: ev[i][1] + ({ zas: 0.18, subida: 3.1 }[ev[i][0]] ?? 0), s: nuevo }); ev.splice(i, 1);
+}
+const sfxw = SON ? pistaSfx(sfxEv, g.total, path.join(tmp, 'sfx.wav')) : null;
 const ent = [], fil = [];
 ev.forEach(([n, t], i) => { ent.push('-i', path.join(tmp, `${n}.wav`)); fil.push(`[${i}:a]adelay=${Math.round(t * 1000)}|${Math.round(t * 1000)}[e${i}]`); });
 const mezclaFx = `${fil.join(';')};${ev.map((_, i) => `[e${i}]`).join('')}amix=inputs=${ev.length}:normalize=0[fx]`;
 const fx = path.join(tmp, 'fx.wav');
-ff([...ent, '-filter_complex', mezclaFx, '-map', '[fx]', '-t', String(g.total), '-ar', '48000', '-ac', '2', fx]);
+if (!ev.length) ff(['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', String(g.total), fx]);   // todo pasó a la biblioteca
+else ff([...ent, '-filter_complex', mezclaFx, '-map', '[fx]', '-t', String(g.total), '-ar', '48000', '-ac', '2', fx]);
 // "silencios": [[a, b], …] → todo el sonido (música y efectos) fuera en ese tramo, con rampas de 15 ms (A11: corte en seco).
 const silencio = (g.silencios || []).map(([a, b]) => `,volume='clip((abs(t-${((a + b) / 2).toFixed(3)})-${((b - a) / 2).toFixed(3)})/0.015,0,1)':eval=frame`).join('');
 const musica = path.join(RECURSOS, 'musica', g.musica);
@@ -169,7 +202,31 @@ const fija = (crudo, destino, objetivo) => {   // ganancia fija + limitador; seg
     const d = objetivo - lufsDe(destino); if (Math.abs(d) < 0.3) break; gan += d;
   }
 };
-if (g.estilo === 'anuncio') {
+if (SON) {
+  // Sonido «pro» (acabado.mjs): efectos de siempre + biblioteca + voz por encima de la música, que se aparta (ducking)
+  // debajo de todo lo demás; ganancia FIJA al final (lección V3), con los mismos fundidos de música que el camino de siempre.
+  const anuncio = g.estilo === 'anuncio', antes = anuncio && g.musicaAntes != null;
+  const crudo = path.join(tmp, 'crudo.wav'), ms = anuncio && !antes ? Math.round(musicaEn * 1000) : 0, vm = VOZ ? (g.volMusica ?? 0.22) : (g.volMusica ?? 1);
+  const desde = antes ? Math.max(0, g.musicaDesde - musicaEn) : g.musicaDesde, dur = anuncio && !antes ? g.total - musicaEn : g.total;
+  const apagada = antes ? `,lowpass=f=420:enable='lt(t,${musicaEn})',volume='if(lt(t,${musicaEn}),${g.musicaAntes},1)':eval=frame` : '';
+  const fades = anuncio ? `afade=t=in:d=${antes ? 0.6 : 0.25},afade=t=out:st=${(dur - 1.6).toFixed(2)}:d=1.6` : g.bucle ? `afade=t=in:d=0.06,afade=t=out:st=${g.total - 0.06}:d=0.06` : `afade=t=out:st=${g.total - 1.3}:d=1.3`;
+  const ent = ['-ss', String(desde), '-t', String(dur), '-i', musica, '-i', fx, ...(sfxw ? ['-i', sfxw] : []), ...(VOZ ? ['-i', VOZ.wav] : [])];
+  const iv = 2 + (sfxw ? 1 : 0), off = VOZ ? Math.round(VOZ.OFF * 1000) : 0;
+  const resto = ['[f]', ...(sfxw ? ['[s]'] : []), ...(VOZ ? ['[v]'] : [])];
+  // la llave del ducking: todo lo que no es música
+  const llave = g.ducking ? `;${resto.map(x => x.replace(']', '0]')).join('')}amix=inputs=${resto.length}:normalize=0[k];${filtroDucking(g.ducking, 'm0', 'k', 'm')}` : '';
+  const parte = (x) => g.ducking ? `asplit=2[${x}][${x}0]` : `anull[${x}]`;
+  const tr = (x) => (g.ducking ? x.replace('[m]', '[m0]') : x);
+  const fg = [tr(`[0:a]aresample=48000${apagada},volume=${vm},${fades},adelay=${ms}|${ms}[m]`), `[1:a]volume=${g.volFx ?? 0.8},${parte('f')}`,
+    ...(sfxw ? [`[2:a]volume=${g.volSfx ?? 1},${parte('s')}`] : []),
+    ...(VOZ ? [`[${iv}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${off}|${off},volume=${g.volVoz ?? 1},${parte('v')}`] : [])];
+  ff([...ent, '-filter_complex', `${fg.join(';')}${llave};[m]${resto.join('')}amix=inputs=${resto.length + 1}:normalize=0,apad[a]`, '-map', '[a]', '-t', String(g.total), '-ar', '48000', '-ac', '2', crudo]);
+  fija(crudo, conMusica, g.lufs ?? -14);
+  const crudoFx = path.join(tmp, 'crudo-fx.wav'), e2 = ['-i', fx, ...(sfxw ? ['-i', sfxw] : []), ...(VOZ ? ['-i', VOZ.wav] : [])];
+  const f2 = [`[0:a]volume=${g.volFx ?? 0.8}[f]`, ...(sfxw ? [`[1:a]volume=${g.volSfx ?? 1}[s]`] : []), ...(VOZ ? [`[${iv - 1}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${off}|${off}[v]`] : [])];
+  ff([...e2, '-filter_complex', `${f2.join(';')};${resto.join('')}amix=inputs=${resto.length}:normalize=0,apad[a]`, '-map', '[a]', '-t', String(g.total), '-ar', '48000', '-ac', '2', crudoFx]);
+  fija(crudoFx, sinMusica, -16);
+} else if (g.estilo === 'anuncio') {
   // música desde «entraMusica» (con fundido de entrada corto) y, con voz, por debajo de la voz ("volMusica", 0,22)
   // "musicaAntes": v → antes de «entraMusica» la música ya suena, apagada (paso bajo) y a volumen v; se abre de golpe al entrar.
   const crudo = path.join(tmp, 'crudo.wav'), antes = g.musicaAntes != null, ms = antes ? 0 : Math.round(musicaEn * 1000), vm = VOZ ? (g.volMusica ?? 0.22) : (g.volMusica ?? 1);
@@ -190,11 +247,32 @@ ff(['-i', fx, '-af', `apad,loudnorm=I=-16:TP=-1.5${silencio}`, '-t', String(g.to
 }
 
 const video = path.join(tmp, 'v.mp4');
-ff(['-framerate', String(FPS), '-i', path.join(cuadros, '%05d.jpg'), '-vf', 'gradfun=1.5:16,format=yuv420p', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-tune', 'animation', '-movflags', '+faststart', video]);
+const X264 = ['-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-tune', 'animation', '-movflags', '+faststart'];
+if (ACAB) ff(['-i', path.join(tmp, 'master.mkv'), '-vf', ACAB.exportar ? filtroImagen(ACAB) : 'gradfun=1.5:16,format=yuv420p', ...(ACAB.exportar ? x264Redes(ACAB) : X264), video]);
+else ff(['-framerate', String(FPS), '-i', path.join(cuadros, '%05d.jpg'), '-vf', 'gradfun=1.5:16,format=yuv420p', ...X264, video]);
 fs.mkdirSync(SALIDA, { recursive: true });
-ff(['-i', video, '-i', conMusica, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', path.join(SALIDA, 'video.mp4')]);
-ff(['-i', video, '-i', sinMusica, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', path.join(SALIDA, 'video-sin-musica.mp4')]);
+const AUDIO = ACAB?.exportar || SON ? [...AUDIO_REDES, '-movflags', '+faststart'] : ['-c:a', 'aac', '-b:a', '192k'];
+ff(['-i', video, '-i', conMusica, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...AUDIO, '-shortest', path.join(SALIDA, 'video.mp4')]);
+ff(['-i', video, '-i', sinMusica, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...AUDIO, '-shortest', path.join(SALIDA, 'video-sin-musica.mp4')]);
 ff(['-ss', String(g.portada ?? 4.6), '-i', path.join(SALIDA, 'video.mp4'), '-frames:v', '1', path.join(SALIDA, 'portada.png')]);
 fs.writeFileSync(path.join(SALIDA, 'texto.txt'), g.texto + '\n');
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('✓', path.relative(process.cwd(), SALIDA), `· ${((Date.now() - t0) / 60000).toFixed(1)} min`);
+
+// "sfxAuto": efectos de la biblioteca por evento de escena. true = todos; o { transicion, titular, salto, golpe, contador }
+// con el nombre del efecto (o false para quitarlo). Tiempos de escena ya resueltos (también con voz).
+function sfxAutoA1(g, op) {
+  const o = { transicion: 'whoosh', titular: 'pop', salto: 'whoosh', golpe: 'golpe', contador: 'tic', ...(op === true ? {} : op) }, r = [];
+  g.escenas.forEach((e, i) => {
+    if (o.transicion && i > 0 && e.tipo !== 'blanco') r.push({ t: e.ini, s: o.transicion });
+    if (o.titular) for (const ln of [...(e.lineas || []), ...(e.lineasAbajo || [])]) if (ln && typeof ln === 'object' && ln.en != null && ln.en > 0.05) r.push({ t: e.ini + ln.en, s: o.titular, vol: 0.16 });
+    if (o.golpe) for (const x of [e.palabra, ...(e.grande || [])]) if (x?.en != null) r.push({ t: e.ini + x.en, s: o.golpe });
+    if (o.golpe && ['cta', 'cierre', 'cierre3'].includes(e.tipo)) r.push({ t: e.ini, s: o.golpe, vol: 0.4 });
+    if (o.salto) for (const c of e.saca || []) r.push({ t: e.ini + c.en + 0.12, s: o.salto, vol: 0.2 });
+    if (o.contador) for (const ln of e.lineas || []) if (ln?.cuenta) {   // el número cambia a k cuando lerp pasa de k − 0,5
+      const [a, b, ini, dur] = ln.cuenta;
+      for (let k = a + 1; k <= b; k++) r.push({ t: +(e.ini + ini + dur * (k - 0.5 - a) / (b - a)).toFixed(3), s: o.contador });
+    }
+  });
+  return r;
+}
