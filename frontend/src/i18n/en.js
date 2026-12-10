@@ -1517,6 +1517,7 @@ export default {
   },
   // S20 (phase 10): signed financial passport (Finance → Passport and /verificar/:id).
   passport: {
+    eg: 'e.g.', err_threshold_missing: 'Enter a value for each ticked statement (or untick it).',
     tab: 'Passport',
     title: 'Financial passport',
     intro: 'A document signed by Nokfi that shows a bank, a client or a supplier that your business meets certain minimums, without revealing your figures. You choose what to state and the threshold; Nokfi checks it against your books and only signs what is met. It expires after 30 days and you can revoke it at any time.',

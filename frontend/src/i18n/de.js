@@ -1517,6 +1517,7 @@ export default {
   },
   // S20 (Phase 10): signierter Finanzpass (Finanzen → Pass und /verificar/:id).
   passport: {
+    eg: 'z. B.', err_threshold_missing: 'Gib für jede markierte Aussage einen Wert ein (oder entferne das Häkchen).',
     tab: 'Pass',
     title: 'Finanzpass',
     intro: 'Ein von Nokfi signiertes Dokument, das einer Bank, einem Kunden oder einem Lieferanten zeigt, dass dein Unternehmen bestimmte Mindestwerte erfüllt, ohne deine Zahlen offenzulegen. Du wählst, was bestätigt wird, und den Schwellenwert; Nokfi prüft es anhand deines Buchs und signiert nur, was erfüllt ist. Er läuft nach 30 Tagen ab und du kannst ihn jederzeit widerrufen.',

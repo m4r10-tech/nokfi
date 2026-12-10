@@ -1517,6 +1517,7 @@ export default {
   },
   // S20 (phase 10) : passeport financier signé (Finances → Passeport et /verificar/:id).
   passport: {
+    eg: 'ex.', err_threshold_missing: 'Saisissez une valeur pour chaque affirmation cochée (ou décochez-la).',
     tab: 'Passeport',
     title: 'Passeport financier',
     intro: 'Un document signé par Nokfi qui montre à une banque, un client ou un fournisseur que votre activité atteint certains minimums, sans dévoiler vos chiffres. Vous choisissez quoi affirmer et le seuil ; Nokfi le vérifie avec votre livre et ne signe que ce qui est atteint. Il expire au bout de 30 jours et vous pouvez le révoquer à tout moment.',

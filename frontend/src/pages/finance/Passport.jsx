@@ -133,16 +133,17 @@ function PassportRow({ p, onCopy, onDownload, onRevoke }) {
 }
 
 const CLAIMS = [
-  { key: 'revenue_12m', field: 'threshold', label: 'revenueLabel', help: 'revenueHelp', unit: 'revenueUnit', def: '30000', max: 1e9 },
-  { key: 'on_time_payments', field: 'threshold_pct', label: 'onTimeLabel', help: 'onTimeHelp', unit: 'onTimeUnit', def: '90', max: 100 },
-  { key: 'history', field: 'min_months', label: 'historyLabel', help: 'historyHelp', unit: 'historyUnit', def: '12', max: 600 }
+  { key: 'revenue_12m', field: 'threshold', label: 'revenueLabel', help: 'revenueHelp', unit: 'revenueUnit', ph: 30000, max: 1e9 },
+  { key: 'on_time_payments', field: 'threshold_pct', label: 'onTimeLabel', help: 'onTimeHelp', unit: 'onTimeUnit', ph: 90, max: 100 },
+  { key: 'history', field: 'min_months', label: 'historyLabel', help: 'historyHelp', unit: 'historyUnit', ph: 12, max: 600 }
 ];
 
 function CreateForm({ onCreated, onCopy, onDownload }) {
   const { t, lang } = useLang();
   const { profile } = useOutletContext() || {};
   const [on, setOn] = useState({ revenue_12m: true, on_time_payments: true, history: true });
-  const [vals, setVals] = useState(Object.fromEntries(CLAIMS.map(c => [c.key, c.def])));
+  // S20: sin valores puestos; el ejemplo va de marcador (placeholder) y el dueño escribe el suyo.
+  const [vals, setVals] = useState(Object.fromEntries(CLAIMS.map(c => [c.key, ''])));
   const [name, setName] = useState('');
   const [nameTouched, setNameTouched] = useState(false);
   const [withTaxId, setWithTaxId] = useState(false);
@@ -160,6 +161,7 @@ function CreateForm({ onCreated, onCopy, onDownload }) {
     const claims = {};
     for (const c of CLAIMS) {
       if (!on[c.key]) continue;
+      if (String(vals[c.key]).trim() === '') { setError({ text: t('passport.err_threshold_missing') }); document.getElementById(`pp-${c.key}`)?.focus(); return; }
       const n = Number(vals[c.key]);
       if (!Number.isInteger(n) || n < 1 || n > c.max) { setError({ text: t('passport.err_invalid_input') }); return; }
       claims[c.key] = { [c.field]: n };
@@ -200,6 +202,7 @@ function CreateForm({ onCreated, onCopy, onDownload }) {
                   <div className="flex flex-wrap items-center gap-2 pl-[26px]">
                     <label htmlFor={id} className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t('passport.atLeast')}</label>
                     <input id={id} type="text" inputMode="numeric" autoComplete="off" value={v}
+                      placeholder={`${t('passport.eg')} ${new Intl.NumberFormat(lang).format(c.ph)}`}
                       onChange={(e) => setVals(s => ({ ...s, [c.key]: digits(e.target.value) }))}
                       className="input !w-28 sm:!w-32 !h-9 text-sm tabular" />
                     <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t(`passport.${c.unit}`)}</span>

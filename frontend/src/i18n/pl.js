@@ -1524,6 +1524,7 @@ export default {
   },
   // S20 (faza 10): podpisany paszport finansowy (Finanse → Paszport i /verificar/:id).
   passport: {
+    eg: 'np.', err_threshold_missing: 'Wpisz wartość dla każdego zaznaczonego stwierdzenia (albo odznacz je).',
     tab: 'Paszport',
     title: 'Paszport finansowy',
     intro: 'Dokument podpisany przez Nokfi, który pokazuje bankowi, klientowi lub dostawcy, że Twoja firma spełnia określone minimum, bez ujawniania Twoich liczb. Ty wybierasz, co potwierdzić i jaki próg; Nokfi sprawdza to w Twojej księdze i podpisuje tylko to, co jest spełnione. Wygasa po 30 dniach i możesz go w każdej chwili unieważnić.',

@@ -1520,6 +1520,7 @@ export default {
   },
   // S20 (fase 10): pasaporte financiero firmado (Finanzas → Pasaporte y /verificar/:id).
   passport: {
+    eg: 'p. ej.', err_threshold_missing: 'Escribe un valor en cada afirmación marcada (o desmárcala).',
     tab: 'Pasaporte',
     title: 'Pasaporte financiero',
     intro: 'Un documento firmado por Nokfi para demostrar a un banco, un cliente o un proveedor que tu negocio cumple ciertos mínimos, sin enseñar tus cifras. Tú eliges qué afirmar y el umbral; Nokfi lo comprueba con tu libro y solo firma lo que se cumple. Caduca a los 30 días y puedes revocarlo cuando quieras.',
