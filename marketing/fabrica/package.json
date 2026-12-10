@@ -1,0 +1,9 @@
+{
+  "name": "nokfi-fabrica-videos",
+  "private": true,
+  "description": "Fábrica de vídeos de Nokfi: montadores, grabadores y voz. Guía: ../README.md",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright-core": "1.63.0"
+  }
+}

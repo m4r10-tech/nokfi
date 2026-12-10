@@ -1,0 +1,54 @@
+Sin los datos del cliente, ¿hasta cuánto puedes facturar?
+Comenta antes de mirar.
+Sin límite: no. Mil euros: tampoco.
+Cuatrocientos euros. Con el IVA incluido.
+Eso es una factura simplificada: un tique.
+Leo hace un logo de cuatrocientos cincuenta. Y el cliente le dice: no me pongas mis datos.
+Pues no puede. Pasa de cuatrocientos: necesita su nombre, su NIF y su domicilio.
+En Nokfi, si no hay NIF y pasas de cuatrocientos, te avisa antes de emitirla.
+Ahora tú: ¿y en un bar? Respuesta en la descripción.
+
+¿Por qué Julia nunca cobra lo que pone en su presupuesto?
+Traduce unos papeles para un señor. Trescientos euros, más IVA, menos el quince por ciento de retención.
+Error.
+Un particular no retiene. A un particular, solo IVA.
+La retención, solo a empresas y a autónomos.
+Trescientos más sesenta y tres de IVA: trescientos sesenta y tres euros. Cuarenta y cinco más para Julia.
+Compruébalo en la calculadora de Nokfi: sin retención.
+Ojo: una comunidad de vecinos sí retiene. Envíaselo a quien factura a particulares.
+
+Todos tenemos ese cliente que dice: te lo pago en mano.
+Mil doscientos euros, en un sobre. ¿Y si lo partimos en dos pagos de seiscientos?
+No vale.
+Si uno de los dos es autónomo o empresa, de mil euros para arriba, nada en efectivo.
+Y si lo partes, se suma. Seiscientos más seiscientos son mil doscientos.
+La multa es del veinticinco por ciento: trescientos euros. Y la puede pagar el que paga o el que cobra.
+Mejor una transferencia. En Nokfi, la factura ya lleva tu IBAN.
+Etiqueta al que siempre dice: te lo pago en mano.
+
+Esta es Andrea. Fotógrafa. Y se le pasó el IVA.
+Antes, lo escondía en un cajón. A ver si cuela.
+Error.
+Preséntalo tú, antes de que te escriba Hacienda.
+Es un uno por ciento, más otro uno por cada mes completo. Sin multa y sin intereses.
+Ochocientos euros, dos meses tarde: un tres por ciento. Veinticuatro euros. Y si pagas a tiempo, dieciocho.
+Para que no se te pase, Nokfi te avisa por email siete días antes. Y uno antes.
+Guárdalo para el día que se te pase.
+
+Hacienda le debe seiscientos euros a Jorge. Y no se los va a dar ahora.
+Jorge se compró una máquina. Su IVA del segundo trimestre sale negativo. Y espera la transferencia en julio.
+No llega.
+En el primer, segundo y tercer trimestre, el IVA negativo se compensa. La devolución se pide en el cuarto.
+En el tercero le salen doscientos a pagar: los compensa y paga cero. Le quedan cuatrocientos.
+Y si en el cuarto sigue en negativo, ahí pide la devolución. No se pierde.
+Compruébalo en Nokfi: te dice si este trimestre toca compensar o devolver.
+Guárdalo para tu primer IVA en negativo.
+
+Todos tenemos ese amigo que en enero lo tira todo.
+Toni encuentra una caja de facturas de dos mil veintidós. Dos mil veintidós más cuatro, dos mil veintiséis. A la basura.
+Todavía no.
+Los cuatro años no empiezan el día de la factura. Empiezan cuando acaba el plazo de la declaración.
+El IVA de finales de dos mil veintidós se presentó hasta el treinta de enero de dos mil veintitrés. Así que, hasta finales de enero de dos mil veintisiete, nada.
+Y para la renta de ese año, aún más.
+Las facturas que emites en Nokfi se quedan guardadas, con su PDF.
+Etiqueta al que hace limpieza cada enero.

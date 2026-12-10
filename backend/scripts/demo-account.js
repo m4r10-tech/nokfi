@@ -1,7 +1,7 @@
 /**
  * scripts/demo-account.js — cuenta de EJEMPLO («Taller García», datos ficticios)
  * en un backend local con BD temporal. La usan las capturas de la landing
- * (landing-screens.js, sesión 10) y los vídeos de redes (redes-clips.js, sesión 13).
+ * (landing-screens.js, sesión 10) y los grabadores de vídeo (marketing/fabrica/grabar/).
  * No toca producción ni la BD de trabajo.
  *
  * prepareDemo() → { token, licId, aid, webUrl, server, close() }

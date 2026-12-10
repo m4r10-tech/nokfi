@@ -21,11 +21,22 @@ md/
 docs/sesion*.md
 docs/sesiones/
 CLAUDE.md
-marketing/redes/salida/
 media-redes/
-marketing/redes/video/voz/
-marketing/redes/video/recursos/musica/
-marketing/redes/video/.asr/
+# Fábrica de vídeos (marketing/): en git solo planes, guiones, herramientas y docs
+marketing/archivo/
+marketing/videos/*/*/referencia/
+marketing/videos/*/*/voz/
+marketing/videos/*/*/entrega/
+marketing/videos/*/*/pruebas/
+marketing/lotes-voz/*/*
+!marketing/lotes-voz/*/texto.txt
+marketing/fabrica/voz/.venv/
+marketing/fabrica/recursos/musica/
+marketing/fabrica/recursos/grabaciones/*/*
+!marketing/fabrica/recursos/grabaciones/*/grabacion*.json
+marketing/publicar/para-subir/
+marketing/publicar/subidos/
+marketing/publicar/viaje.json
 __pycache__/
 
 # S19: secreto de los agentes (se crea solo junto a la BD)

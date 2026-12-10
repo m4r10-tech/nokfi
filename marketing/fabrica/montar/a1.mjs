@@ -1,0 +1,147 @@
+// marketing/fabrica/montar/a1.mjs — montador de los vídeos SIN VOZ (modelos A): tiempos al ritmo de la música.
+// Uso (desde marketing/): node fabrica/montar/a1.mjs videos/<paso>/<id> [--foto t1 t2 …]   (vale también la ruta del guion.json)
+// Grabaciones: fabrica/recursos/grabaciones/<biblio>/<clip>.mp4 + .json (fabrica/grabar/grabar-clips-hd.js).
+// Salida: <carpeta del vídeo>/entrega/video.mp4 (con música) y video-sin-musica.mp4 (solo efectos, para poner un sonido
+// de TikTok); --foto → <carpeta del vídeo>/pruebas/fotos/.
+// Sin límites de rendimiento (PC nuevo, 2026-12-10): ffmpeg usa todos los núcleos.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+
+const AQUI = path.dirname(new URL(import.meta.url).pathname);
+const RECURSOS = path.resolve(AQUI, '../recursos');
+const args = process.argv.slice(2);
+if (!args[0]) { console.error('Uso: node fabrica/montar/a1.mjs videos/<paso>/<id> [--foto t…]'); process.exit(1); }
+const GUION = fs.statSync(args[0]).isDirectory() ? path.join(args[0], 'guion.json') : args[0];
+const CARPETA = path.resolve(path.dirname(GUION));   // la carpeta del vídeo: guion, entrega/, pruebas/
+const g = JSON.parse(fs.readFileSync(GUION, 'utf8'));
+const FPS = 30;
+const BIBLIO = path.join(RECURSOS, 'grabaciones', g.biblio);
+const SALIDA = path.join(CARPETA, 'entrega');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'a1-'));
+const sh = (c, a) => execFileSync(c, a, { stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1 << 28 });
+const ff = (a) => sh('ffmpeg', ['-v', 'error', '-y', ...a]);
+
+const temperatura = () => Math.max(0, ...fs.readdirSync('/sys/class/thermal').map(z => { try { return +fs.readFileSync(`/sys/class/thermal/${z}/temp`, 'utf8') / 1000; } catch { return 0; } }));
+const espera = (ms) => new Promise(r => setTimeout(r, ms));
+
+// ── Fotogramas de las grabaciones que usa el guion ──
+const usados = new Set();
+for (const e of g.escenas) { if (e.clip) usados.add(e.clip); for (const c of e.clips || []) usados.add(c); if (e.fondo) usados.add(e.fondo.clip); if (e.tarjeta?.clip) usados.add(e.tarjeta.clip); }
+const clips = {};
+for (const c of usados) {
+  const meta = JSON.parse(fs.readFileSync(path.join(BIBLIO, `${c}.json`), 'utf8'));
+  const dir = path.join(tmp, c); fs.mkdirSync(dir);
+  ff(['-i', path.join(BIBLIO, `${c}.mp4`), '-vf', `fps=${FPS}`, '-q:v', '2', path.join(dir, '%05d.jpg')]);
+  clips[c] = { dir: `file://${dir}`, n: fs.readdirSync(dir).length, marcas: meta.marcas, fin: meta.fin };
+}
+// En las escenas de ventana, «desde» puede ser una marca de la grabación.
+for (const e of g.escenas) if (e.v && typeof e.v.desde === 'string') {
+  const [m, mas] = e.v.desde.split(/(?=[+-])/); e.v.desde = clips[e.clip].marcas[m] + (+mas || 0);
+}
+// Igual en las tarjetas del mapa (A2) que llevan grabación.
+for (const e of g.escenas) if (e.tarjeta?.clip && typeof e.tarjeta.desde === 'string') {
+  const [m, mas] = e.tarjeta.desde.split(/(?=[+-])/); e.tarjeta.desde = clips[e.tarjeta.clip].marcas[m] + (+mas || 0);
+}
+
+fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, guion: g, clips })};`);
+fs.copyFileSync(path.join(AQUI, 'a1-piezas.js'), path.join(tmp, 'piezas.js'));
+// Escenas de los A5-A10 (2026-12-06): solo se usan si el guion las pide; no cambian A1-A4.
+fs.copyFileSync(path.join(AQUI, 'a1-piezas2.js'), path.join(tmp, 'piezas2.js'));
+// Escenas de los A11-A14 (2026-12-08, estilos no futuristas): solo actúan si el guion lleva "estilo".
+fs.copyFileSync(path.join(AQUI, 'a1-piezas3.js'), path.join(tmp, 'piezas3.js'));
+fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'a1-pagina.html'), 'utf8').replaceAll('FUENTES', `file://${path.join(RECURSOS, 'fuentes')}`));
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+const raiz = path.join(os.homedir(), '.cache/ms-playwright');
+const chrome = fs.readdirSync(raiz).filter(n => /^chromium-\d+$/.test(n)).sort().at(-1);
+const browser = await chromium.launch({ timeout: 180000, executablePath: path.join(raiz, chrome, fs.existsSync(path.join(raiz, chrome, 'chrome-linux64')) ? 'chrome-linux64/chrome' : 'chrome-linux/chrome'), args: ['--allow-file-access-from-files', '--disable-web-security'] });
+const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+page.on('pageerror', (e) => console.error('Error en la página:', e.message));
+await page.goto(`file://${path.join(tmp, 'index.html')}`);
+await page.evaluate(async () => { await Promise.all([document.fonts.load('800 96px J'), document.fonts.load('600 30px J')]); await document.fonts.ready; });
+const cdp = await page.context().newCDPSession(page);
+const captura = async (f) => { const r = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 95, optimizeForSpeed: true }); fs.writeFileSync(f, Buffer.from(r.data, 'base64')); };
+
+if (args.includes('--foto')) {
+  const fotos = args.slice(args.indexOf('--foto') + 1).map(Number).filter(x => !Number.isNaN(x));
+  fs.mkdirSync(path.join(CARPETA, 'pruebas/fotos'), { recursive: true });
+  for (const t of fotos) { await page.evaluate((x) => window.pinta(x), t); const f = path.join(CARPETA, 'pruebas/fotos', `${t.toFixed(2)}.jpg`); await captura(f); console.log('✓', f); }
+  await browser.close(); fs.rmSync(tmp, { recursive: true, force: true }); process.exit(0);
+}
+
+const cuadros = path.join(tmp, 'cuadros'); fs.mkdirSync(cuadros);
+const N = Math.round(g.total * FPS), t0 = Date.now();
+for (let n = 0; n < N; n++) {
+  await page.evaluate((x) => window.pinta(x), n / FPS);
+  await captura(path.join(cuadros, `${String(n + 1).padStart(5, '0')}.jpg`));
+  if (n % 30 === 0) { if (n % 150 === 0) console.log(`  ${(n / FPS).toFixed(0)} / ${g.total} s · ${temperatura().toFixed(0)} °C · ${((Date.now() - t0) / 60000).toFixed(1)} min`); }
+}
+await browser.close();
+
+// ── Sonido: música desde el «drop» y efectos sintetizados al compás de las escenas ──
+const FX = {
+  subida: ['aevalsrc=0.5*sin(2*PI*(120*t+260*t*t/2))*(t/3.1):d=3.15:s=48000', 'volume=0.35,afade=t=out:st=3.0:d=0.15'],
+  ruido: ['anoisesrc=d=3.15:c=pink:a=0.8', 'highpass=f=800,afade=t=in:d=3.0:curve=exp,afade=t=out:st=3.05:d=0.1,volume=0.25'],
+  impacto: ['aevalsrc=0.9*sin(2*PI*(55*t))*exp(-4*t):d=1.2:s=48000', 'volume=1.0'],
+  zas: ['anoisesrc=d=0.45:c=pink:a=0.9', 'bandpass=f=1800:w=2400,afade=t=in:d=0.18,afade=t=out:st=0.18:d=0.27,volume=0.5'],
+  glitch: ['anoisesrc=d=0.12:c=white:a=0.7', 'highpass=f=3000,tremolo=f=60:d=1,afade=t=out:st=0.04:d=0.08,volume=0.22'],
+  blip: ['sine=f=1480:d=0.07', 'afade=t=out:st=0.01:d=0.06,volume=0.16'],
+  ping: ['sine=f=1975:d=0.5', 'afade=t=out:st=0.02:d=0.48,volume=0.22'],
+  tecla: ['anoisesrc=d=0.03:c=white:a=0.6', 'highpass=f=2500,afade=t=out:st=0.005:d=0.025,volume=0.18'],
+  suave: ['aevalsrc=0.9*sin(2*PI*(70*t))*exp(-6*t):d=0.8:s=48000', 'volume=0.45'],
+  tic: ['sine=f=2400:d=0.04', 'afade=t=out:st=0.005:d=0.035,volume=0.14'],
+  // A5-A10 (2026-12-06)
+  ding: ['aevalsrc=0.5*sin(2*PI*1320*t)*exp(-5*t)+0.3*sin(2*PI*1980*t)*exp(-7*t):d=0.8:s=48000', 'volume=0.5'],
+  zumbido: ['aevalsrc=0.5*sin(2*PI*92*t)+0.25*sin(2*PI*184*t+1)+0.12*sin(2*PI*276*t):d=0.38:s=48000', 'afade=t=in:d=0.02,afade=t=out:st=0.25:d=0.13,volume=0.45'],
+  clic: ['anoisesrc=d=0.025:c=white:a=0.8', 'bandpass=f=3200:w=2600,afade=t=out:st=0.004:d=0.021,volume=0.32'],
+  timbre: ['aevalsrc=0.4*sin(2*PI*1400*t)*(0.5+0.5*sin(2*PI*22*t)):d=0.7:s=48000', 'afade=t=out:st=0.55:d=0.15,volume=0.35'],
+  golpe: ['aevalsrc=0.9*sin(2*PI*(80*t))*exp(-9*t):d=0.5:s=48000', 'volume=0.8'],
+  // A11-A14 (2026-12-08): sonidos más suaves para los estilos no futuristas
+  pop: ['aevalsrc=0.6*sin(2*PI*(520+900*t)*t)*exp(-28*t):d=0.18:s=48000', 'volume=0.7'],
+  trazo: ['anoisesrc=d=0.45:c=pink:a=0.9', 'bandpass=f=3000:width_type=h:w=2400,tremolo=f=16:d=0.7,afade=t=in:d=0.04,afade=t=out:st=0.3:d=0.15,volume=1.4'],
+  zip: ['aevalsrc=0.4*sin(2*PI*(300*t+900*t*t)):d=0.35:s=48000', 'afade=t=in:d=0.05,afade=t=out:st=0.2:d=0.15,volume=0.5'],
+  acorde: ['aevalsrc=0.22*sin(2*PI*523*t)*exp(-2.2*t)+0.18*sin(2*PI*659*t)*exp(-2.2*t)+0.16*sin(2*PI*784*t)*exp(-2.2*t):d=1.6:s=48000', 'afade=t=in:d=0.02,volume=0.9'],
+  pulso: ['aevalsrc=0.8*sin(2*PI*58*t)*exp(-5*t):d=0.8:s=48000', 'volume=0.8'],
+  tictac: ['aevalsrc=0.6*sin(2*PI*2100*t)*exp(-130*t)+0.35*sin(2*PI*900*t)*exp(-90*t):d=0.07:s=48000', 'volume=0.5']
+};
+for (const [n, [src, fil]] of Object.entries(FX)) ff(['-f', 'lavfi', '-i', src, '-af', fil, '-ar', '48000', '-ac', '2', path.join(tmp, `${n}.wav`)]);
+// En bucle (A3) no hay subida de entrada: el vídeo empieza ya «en marcha».
+// Con "estilo" (A11-A14) no hay subida, ruido, glitch ni «zas» automáticos: solo los efectos que pone el guion.
+const ev = g.bucle || g.estilo ? [] : [['subida', 0], ['ruido', 0], ['impacto', g.primerTiempo]];
+for (const e of g.escenas) {
+  if (!g.estilo) ev.push(['glitch', e.ini + 0.1]);
+  if (e.ini > g.primerTiempo && !g.estilo) ev.push(['zas', Math.max(0, e.ini - 0.05)]);
+  if (e.tipo === 'chips') e.zonas.forEach((_, i) => ev.push(['ping', e.ini + 0.15 + i * 0.4]));
+  if (e.tipo === 'codigo') for (let k = 0; k < 8; k++) ev.push(['tecla', e.ini + 0.35 + k * 0.144]);
+  if (e.tipo === 'codigo') ev.push(['ping', e.ini + 1.7]);
+  if (e.tipo === 'ventana' && e.v) ev.push(['ping', e.ini + e.v.lupa]);
+  if (e.tipo === 'cierre') ev.push(['impacto', e.ini]);
+  for (const [n, dt] of e.fx || []) ev.push([n, e.ini + dt]);   // efectos puestos a mano en el guion (A2, A3)
+}
+for (const [n, t] of g.fx || []) ev.push([n, t]);   // efectos con tiempo absoluto (A11-A14)
+const ent = [], fil = [];
+ev.forEach(([n, t], i) => { ent.push('-i', path.join(tmp, `${n}.wav`)); fil.push(`[${i}:a]adelay=${Math.round(t * 1000)}|${Math.round(t * 1000)}[e${i}]`); });
+const mezclaFx = `${fil.join(';')};${ev.map((_, i) => `[e${i}]`).join('')}amix=inputs=${ev.length}:normalize=0[fx]`;
+const fx = path.join(tmp, 'fx.wav');
+ff([...ent, '-filter_complex', mezclaFx, '-map', '[fx]', '-t', String(g.total), '-ar', '48000', '-ac', '2', fx]);
+// "silencios": [[a, b], …] → todo el sonido (música y efectos) fuera en ese tramo, con rampas de 15 ms (A11: corte en seco).
+const silencio = (g.silencios || []).map(([a, b]) => `,volume='clip((abs(t-${((a + b) / 2).toFixed(3)})-${((b - a) / 2).toFixed(3)})/0.015,0,1)':eval=frame`).join('');
+const musica = path.join(RECURSOS, 'musica', g.musica);
+const conMusica = path.join(tmp, 'audio.wav'), sinMusica = path.join(tmp, 'audio-fx.wav');
+ff(['-ss', String(g.musicaDesde), '-t', String(g.total), '-i', musica, '-i', fx, '-filter_complex',
+  `[0:a]aresample=48000,volume=1.0,${g.bucle ? `afade=t=in:d=0.06,afade=t=out:st=${g.total - 0.06}:d=0.06` : `afade=t=out:st=${g.total - 1.3}:d=1.3`}[m];[1:a]volume=0.8[f];[m][f]amix=inputs=2:normalize=0,loudnorm=I=${g.lufs ?? -14}:TP=-1.5:LRA=11${silencio}[a]`, '-map', '[a]', '-ar', '48000', conMusica]);
+ff(['-i', fx, '-af', `apad,loudnorm=I=-16:TP=-1.5${silencio}`, '-t', String(g.total), '-ar', '48000', sinMusica]);
+
+const video = path.join(tmp, 'v.mp4');
+ff(['-framerate', String(FPS), '-i', path.join(cuadros, '%05d.jpg'), '-vf', 'gradfun=1.5:16,format=yuv420p', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-tune', 'animation', '-movflags', '+faststart', video]);
+fs.mkdirSync(SALIDA, { recursive: true });
+ff(['-i', video, '-i', conMusica, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', path.join(SALIDA, 'video.mp4')]);
+ff(['-i', video, '-i', sinMusica, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', path.join(SALIDA, 'video-sin-musica.mp4')]);
+ff(['-ss', String(g.portada ?? 4.6), '-i', path.join(SALIDA, 'video.mp4'), '-frames:v', '1', path.join(SALIDA, 'portada.png')]);
+fs.writeFileSync(path.join(SALIDA, 'texto.txt'), g.texto + '\n');
+fs.rmSync(tmp, { recursive: true, force: true });
+console.log('✓', path.relative(process.cwd(), SALIDA), `· ${((Date.now() - t0) / 60000).toFixed(1)} min`);
