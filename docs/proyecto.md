@@ -24,7 +24,8 @@
   salió el 2026-10-22. Topes de gasto opcionales en `utils/aiBudget.js`. Gemini
   ya no se usa por defecto (queda como proveedor opcional en el código).
 - **Integraciones**: API pública v1, servidor MCP 1.5.0, nodo n8n 0.4.0
-  (publicado en npm; sin las herramientas de agentes).
+  (publicado en npm; sin las herramientas de agentes). Ficha del registro oficial de MCP
+  (`app.nokfi/nokfi`) en `integrations/mcp-registry/server.json`.
 - **Agentes de IA (S19)**: 14 herramientas sin IA ni créditos para el agente del
   usuario (ver, revisar, simular y escribir), con permisos del dueño y comprobantes
   firmados. 33 herramientas en total en el MCP (con `verify_passport` y `list_passports`, S20). Ver `docs/api.md` §13 bis y, sobre

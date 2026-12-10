@@ -87,6 +87,7 @@ nokfi/
 ├── backend/            # API — Express + SQLite; test/ (e2e 1102/1102)
 ├── frontend/           # PWA — React + Vite + Tailwind (build same-origin /api)
 ├── integrations/n8n/   # nodo de n8n (publicado en npm)
+├── integrations/mcp-registry/ # server.json del registro oficial de MCP
 ├── deploy/             # nginx-nokfi.conf + nginx-cloudflare-realip.conf
 ├── docs/               # proyecto, API, despliegue
 └── README.md

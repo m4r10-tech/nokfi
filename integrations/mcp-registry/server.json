@@ -1,0 +1,15 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "app.nokfi/nokfi",
+  "title": "Nokfi",
+  "description": "Finances of Spanish freelancers and small businesses: books, invoices, taxes, cash and checks.",
+  "version": "1.5.0",
+  "websiteUrl": "https://nokfi.app/api-docs",
+  "icons": [
+    { "src": "https://nokfi.app/icons/icon-192.png", "mimeType": "image/png", "sizes": ["192x192"] },
+    { "src": "https://nokfi.app/icons/icon-512.png", "mimeType": "image/png", "sizes": ["512x512"] }
+  ],
+  "remotes": [
+    { "type": "streamable-http", "url": "https://nokfi.app/api/mcp" }
+  ]
+}
