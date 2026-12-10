@@ -134,9 +134,9 @@ module.exports = async function session20PasaporteTests({ post, get, call, check
   const created = await post('/api/passports', { claims: { ...want, revenue_12m: { threshold: 10000 } } }, A.tok);
   const doc = created.data.passport || {};
   check('S20P POST: Pro crea el pasaporte (201) con las 3 afirmaciones que se cumplen', () => created.status === 201 && doc.claims.map(c => c.type).join() === 'revenue_12m,on_time_payments,history' && created.data.not_included.length === 0);
-  check('S20P pasaporte: campos (version, id largo, issuer, fechas, subject, claims, notice, proof eddsa-jcs-2022)', () =>
+  check('S20P pasaporte: campos (version, id largo, issuer, fechas, subject, claims, aviso en 6 idiomas, proof eddsa-jcs-2022)', () =>
     doc.version === 1 && P.ID_RE.test(doc.id) && /^https?:\/\//.test(doc.issuer) && doc.subject.name === 'Taller Pérez' && !('tax_id' in doc.subject)
-    && typeof doc.notice?.es === 'string' && doc.proof.type === 'DataIntegrityProof' && doc.proof.cryptosuite === 'eddsa-jcs-2022' && doc.proof.created === doc.issued_at
+    && ['es', 'en', 'fr', 'de', 'it', 'pl'].every(l => typeof doc.notice?.[l] === 'string' && doc.notice[l].length > 100) && doc.proof.type === 'DataIntegrityProof' && doc.proof.cryptosuite === 'eddsa-jcs-2022' && doc.proof.created === doc.issued_at
     && doc.proof.verificationMethod.endsWith(`/.well-known/nokfi-keys.json#${Sec.secretId()}`) && doc.proof.proofValue.startsWith('z'));
   check('S20P pasaporte: caduca a los 30 días', () => Date.parse(doc.expires_at) - Date.parse(doc.issued_at) === 30 * 86400000);
   check('S20P pasaporte: nunca la cifra exacta (ni 12000 de facturación, ni 11 de 12 cobros, ni el %)', () => {

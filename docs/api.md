@@ -1051,7 +1051,7 @@ Motivos de `not_included`: `below_threshold`, `not_enough_invoices`, `no_data` (
     { "type": "on_time_payments", "met": true, "operator": "at_least", "threshold_pct": 90, "grace_days": 7, "min_invoices": 10, "period": { "from": "2025-12-11", "to": "2026-12-10" } },
     { "type": "history", "met": true, "operator": "at_least", "min_months_with_data": 12, "data_since": "2025-03" }
   ],
-  "notice": { "es": "…", "en": "…" },
+  "notice": { "es": "…", "en": "…", "fr": "…", "de": "…", "it": "…", "pl": "…" },
   "proof": {
     "type": "DataIntegrityProof", "cryptosuite": "eddsa-jcs-2022", "created": "2026-12-10T10:00:00Z",
     "verificationMethod": "https://nokfi.app/.well-known/nokfi-keys.json#<kid>", "proofPurpose": "assertionMethod",
