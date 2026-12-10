@@ -250,9 +250,9 @@ Copias de cada archivo tocado en `/home/deploy/backups/s15b-2026-11-08/` (700/60
     («soft 404» para Google). Las páginas públicas salen de `dist/<ruta>/index.html`.
   - **Rutas de la SPA** (no prerenderizadas, las decide React Router): `location = /`
     (→ `/index.html`, conserva `?cancelled=true` de Stripe) y
-    `location ~ ^/((app|login|reset-password|recuperar|reveal|pago|en/pago|conectar)(/|$)|compartido/)` con
+    `location ~ ^/((app|login|reset-password|recuperar|reveal|pago|en/pago|conectar|verificar)(/|$)|compartido/)` con
     `try_files $uri /index.html` (`/pago/<plan>` y `/en/pago/<plan>` son la página de pago del
-    alta, S18b, con `noindex`; `/conectar` es la pantalla de permiso de OAuth, S20, con `noindex` y,
+    alta, S18b, con `noindex`; `/conectar` es la pantalla de permiso de OAuth, S20, y `/verificar[/:id]` la verificación pública del pasaporte, S20, las dos con `noindex` y,
     como todo lo que no es `/api/`, con `X-Frame-Options: DENY` y `frame-ancestors 'none'` del `server`). Es la misma lista que `App.jsx` y que
     `navigateFallbackAllowlist` del service worker: una ruta nueva de `App.jsx` fuera de
     `/app` hay que añadirla aquí o dará 404. Va detrás de la regla de los ocultos

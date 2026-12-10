@@ -41,8 +41,12 @@
   umbrales; Nokfi las calcula con su libro y firma (Ed25519, la clave de los comprobantes de la S19,
   formato compatible con `eddsa-jcs-2022`) solo las que se cumplen, sin la cifra exacta. Caduca a los
   30 días y se revoca al momento. Verificación pública por id o con el JSON, clave pública en
-  `/.well-known/nokfi-keys.json`. Tabla `passports` (se exporta y se borra con la cuenta). Backend
-  hecho; la pantalla, en otra tanda. Ver `docs/api.md` §15.
+  `/.well-known/nokfi-keys.json`. Tabla `passports` (se exporta y se borra con la cuenta). Ver `docs/api.md` §15.
+  Pantallas: **Finanzas → Pasaporte** (`/app/finanzas/pasaporte`: crear con afirmaciones, umbrales,
+  nombre comercial y NIF opcional; lo firmado y lo «no incluido» con su motivo; lista con estado,
+  copiar enlace, descargar el JSON y revocar. Mini ve y revoca, pero no crea) y la página pública
+  **`/verificar/:id`** (sin sesión, `noindex`, sin prerender ni sitemap: válido, caducado, revocado o
+  no existe, titular, afirmaciones como frases, aviso legal y verificar un JSON pegado o subido).
 - **Web pública (sesión 12)**: landing, precios, 5 calculadoras, calendario
   fiscal, validador de NIF y 9 guías (la novena, una comparativa de programas de
   facturación), en castellano (raíz) e inglés (`/en/…`), prerenderizadas en el
@@ -670,7 +674,7 @@ emails de OTP salen por Resend con el dominio ya verificado — sin config nueva
   canonical, hreflang, Open Graph y JSON-LD, más `dist/sitemap.xml`. El navegador
   hidrata ese HTML (`main.jsx`). Nginx: `try_files $uri $uri/index.html =404`; lo
   que no existe da 404 con `dist/404.html` (S17) y solo `/`, `/app`, el acceso,
-  `/conectar` y `/compartido/` van a la SPA (ver `docs/deploy.md`).
+  `/conectar`, `/compartido/` y `/verificar` (S20) van a la SPA (ver `docs/deploy.md`).
 - **Contenido** en `src/seo/content/{es,en}.js` (herramientas, guías, FAQ).
   Cifras de cotización 2026 del BOE (Orden PJC/297/2026) en `utils/spainRates.js`:
   revisar cada año, igual que el calendario fiscal (dos copias comprobadas con

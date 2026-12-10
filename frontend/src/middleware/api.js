@@ -285,6 +285,15 @@ export const shareApi = {
   // Vista pública: el token del enlace es la credencial (sin sesión).
   view: (token, year) => request(`/shared/${encodeURIComponent(token)}${qs({ year })}`)
 };
+// S20 (fase 10): pasaporte financiero firmado. Crear, listar y revocar con sesión;
+// verificar es público (sin sesión): por id (enlace) o con el JSON firmado.
+export const passportsApi = {
+  list: () => request('/passports', { auth: true }),
+  create: (body) => request('/passports', { method: 'POST', auth: true, body }),
+  revoke: (id) => request(`/passports/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true }),
+  verifyId: (id) => request(`/passports/verify/${encodeURIComponent(id)}`),
+  verifyDocument: (passport) => request('/passports/verify', { method: 'POST', body: { passport } })
+};
 export const meApi = {
   export: () => request('/me/export', { auth: true }),
   remove: (password) => request('/me', { method: 'DELETE', auth: true, body: { password } })

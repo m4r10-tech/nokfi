@@ -159,6 +159,8 @@ src/
 ├── utils/                fechas, importes, agentSummary (textos de la pestaña Agentes)…
 └── pages/
     ├── Landing, Pricing, Pago, Legal, ApiDocs, Login, Reveal…   (públicas)
+    ├── Verificar         /verificar/:id, pasaporte financiero (pública, noindex, sin prerender; S20)
+    ├── finance/Passport  Finanzas → Pasaporte, /app/finanzas/pasaporte (crear, listar y revocar; S20)
     ├── seo/              herramientas (ToolPage), guías (GuidePage, GuidesIndex)
     ├── dev/DevAgents     pestaña Agentes, /app/dev/agentes (permisos, niveles, normas e historial; S19)
     └── Home, finance/, excel/, dev/, Historial, Calculadoras, Configuracion  (dentro de /app)
