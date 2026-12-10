@@ -203,6 +203,10 @@ Va a la parte «2 · Preparación» del `plan.md` y la carpeta pasa a `videos/2-
   escritorio 1280×800 a escala 1,5 con `movil: false`; ancho × escala tiene que salir par). `preparar` hace llamadas a la
   API de la réplica antes de grabar (emitir una factura de ejemplo) y lo guardado se usa en las rutas (`{f1.id}`). Con
   `preparar` que pone fechas, dar `SHOTS_DATE=AAAA-MM-DD` (si no, la réplica vive el 2026-09-29 y rechaza fechas futuras).
+  `"cajas": { "<nombre>": "<selector>" | ["<selector>", …] }` en un clip: tras cada paso (y al final) se mide la caja
+  del primer elemento visible de cada selector de Playwright (con varios, la unión) y se guarda en el `<clip>.json` como
+  `"cajas": [{ t, c: { <nombre>: [x, y, ancho, alto] } }]`, en píxeles de la grabación. Las usa el estilo «anuncio» para
+  recortar elementos reales; medir no cambia ningún fotograma.
 - `grabar-clips-hd.js` usa por defecto el `demo-account.js` de la copia de trabajo local
   `.claude/worktrees/agent-ae24e263f5a0b5f13` (lleva `SHOTS_DATE`: la cuenta de demo vive en el día de la grabación;
   **eso no va a GitHub**). Otra copia: `DEMO_ACCOUNT=/ruta/demo-account.js`.
@@ -230,13 +234,37 @@ node fabrica/montar/a1.mjs videos/<paso>/<id>
 | `a1.mjs` | `a1-pagina.html` + `a1-piezas.js` (A2-A4) + `a1-piezas2.js` (A5-A10) + `a1-piezas3.js` (A11-A14; solo con `"estilo"`) + `a1-piezas4.js` (anuncio: mockups, texto cinético, tarjetas 3D; solo con `"estilo":"anuncio"`) | Tiempos en segundos o al ritmo de la música (`pulso`). Efectos sintetizados. Voz en off opcional (`"voz"`: lee `voz/voz.wav` y baja la música debajo). Saca `video.mp4` y `video-sin-musica.mp4`. Opción `--foto t…` |
 
 Estilo «anuncio» (`a1-piezas4.js`, réplicas de anuncio; ejemplo: `videos/3-montados/an1-un-solo-trabajo/guion.json`):
-escenas `papeles`, `palabra`, `marca`, `dispositivo` (`disp`: `portatil` | `movil`, `clip`, `desde`, `saca`: tarjetas
-que saltan de la pantalla, cada una con `en`, `crop` [x, y, ancho, alto en píxeles de la grabación], `seg`, `a` {x, y, w}),
-`dos` y `cta`. Titular con `lineas` / `lineasAbajo` ({ t: "Tu **IVA**…", en, hasta }), `seccion: "azul"`, `pie`,
-`camara`. Todos los tiempos de dentro de una escena cuentan desde su inicio. Sonido: `entraMusica` en la escena donde
-entra la música, `musicaAntes` (volumen de la música apagada de antes), `fx` por escena, ganancia fija a `lufs`. Con
-`"voz": true` las escenas se colocan por `frase` (ver la cabecera de `a1.mjs`). Las cajas de la app para `crop` se
-miden con Playwright en la réplica (caja CSS × escala de la grabación).
+escenas `papeles`, `palabra`, `marca`, `dispositivo`, `dos` y `cta`. Titular con `lineas` / `lineasAbajo`
+({ t: "Tu **IVA**…", en, hasta }), `seccion: "azul"`, `pie`, `camara`. Todos los tiempos de dentro de una escena cuentan
+desde su inicio. Sonido: `entraMusica` en la escena donde entra la música, `musicaAntes` (volumen de la música apagada
+de antes), `fx` por escena, ganancia fija a `lufs`. Con `"voz": true` las escenas se colocan por `frase` (ver la
+cabecera de `a1.mjs`).
+
+`dispositivo`: `disp` (`portatil` | `movil`), `clip`, `desde` (segundo o marca), `entra` (0,3), `zoom` (acercamiento
+de la cámara a la primera tarjeta: 1,6 portátil, 1,12 móvil; 0 = sin acercamiento) y `saca`, las tarjetas que saltan de
+la pantalla. Cada tarjeta: `en`, `hasta`, `seg` (segundo o marca del clip, `"a+0.8"`, del que sale la imagen),
+`crop` y, opcionales, `turno`, `fila`, `ancho`, `giro`, `inclina`, `radio`, `a`.
+- `crop: { "caja": "<nombre>", "margen": 12 }` recorta la caja real de un elemento (medida por el grabador, `cajas`
+  del `grabacion.json`, en el primer momento ≥ `seg`) con un margen en píxeles CSS de la app; `margen` puede ser
+  `[arriba y abajo, lados]` cuando hay otro texto muy cerca. Sigue valiendo `crop: [x, y, ancho, alto]` en píxeles de la
+  grabación. Si falta la caja, el montaje se para con un aviso.
+- Las tarjetas se colocan solas: cada `turno` (0 por defecto) se maqueta aparte; dentro, una fila por tarjeta salvo
+  las que comparten `fila`. Llenan el ancho útil sin pasar de 1,3 px de lienzo por px de grabación ni de `ancho`, y se
+  centran en la zona del objeto. Con `a: { x, y, w }` manda el guion.
+
+Zonas del estilo anuncio (lienzo 1080×1920; constantes `Z` de `a1-piezas4.js`):
+
+| Zona | Dónde | Regla |
+|---|---|---|
+| Interfaz de TikTok | arriba hasta 150; abajo desde 1490; derecha desde x = 960 | nada importante |
+| Titular | desde y = 250 (`yTitulo`) | manda: más peso (800, 74-84 px, sombra) y entra primero |
+| Separación | 72 px bajo la última línea del titular | nunca la cruza nada |
+| Objeto | del final de la separación a 1410; x de 120 a 960 | dispositivo y tarjetas; el dispositivo se desvanece por arriba y por abajo de la zona |
+| Rótulo (`pie`) | 1436 | pequeño, en píldora |
+
+Orden de entrada: titular (0,1 s) → dispositivo (0,3 s) → la cámara se acerca a la caja de la primera tarjeta →
+salta la tarjeta (≥ 1,35 s, cuando el titular ya se ha leído) y el dispositivo se aleja, se oscurece y se desenfoca.
+La tarjeta queda en su propio plano: borde fino azul, sombra larga, radio 22, leve inclinación que flota.
 
 Campos comunes del guion: `biblio` (biblioteca de grabaciones), `musica` (archivo de `fabrica/recursos/musica/`),
 `acento`, `titulo`, `cierre`. Poses del `palito`: neutro, espera, habla, contento, senala, triste, sorpresa, cruza,
