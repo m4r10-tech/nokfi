@@ -151,9 +151,10 @@ Grabaciones ya hechas: `salida/video/_biblio-hd/` (`a1/`, `agentes/`, `ia/`, `lo
 
 - **Montador (2026-12-06/08):** `editor4-piezas5.js` y el paso `adjuntar` de `grabar-clips-hd.js` están en git (commit
   `ae3007b`); las piezas de la ronda 6 (`editor4-piezas6.js`, `a1-piezas3.js`, guiones A11-A14), en `98c3c2e`.
-- **PC nuevo (2026-12-10):** se copió el Escritorio entero. Para volver a montar faltaban Node 24 (lo instala Mario),
-  el Chromium de Playwright en `~/.cache/ms-playwright` y rehacer el entorno de Whisper `video/.asr` (estaba hecho con
-  Python 3.13; el PC nuevo tiene 3.14). `grabar-clips-hd.js` sigue cargando `demo-account.js` del worktree
+- **PC nuevo (2026-12-10), listo:** se copió el Escritorio entero; se instalaron Node 24 y el Chromium de Playwright
+  (`~/.cache/ms-playwright`, con `playwright-core` 1.63 de `n8n-nodes-nokfi`) y se rehízo Whisper en `video/.asr`
+  (Python 3.14, `faster-whisper` 1.2.1 con `av` < 16). Probado: V1 (45 s) se monta entero en 1,7 min y A3 en 0,4 min,
+  con los mismos fotogramas y el mismo volumen que los aprobados. `grabar-clips-hd.js` sigue cargando `demo-account.js` del worktree
   `agent-ae24e263f5a0b5f13`, que lleva `SHOTS_DATE` (la cuenta de ejemplo vive en el día de la grabación); eso se
   queda en local, sin pasar a `main`.
 - **Los sin voz cambian de estilo** (Mario, 2026-12-07): no todos futurista/hacker; ver `MODELOS.md`.
