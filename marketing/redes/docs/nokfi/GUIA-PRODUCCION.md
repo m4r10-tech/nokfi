@@ -51,7 +51,8 @@ Un vídeo nuevo parte **siempre** de un modelo aprobado. Receta completa en [`MO
 | **S2** Reto | «Comenta antes de mirar»: pregunta, pausa, respuesta | hay una duda con respuesta que sorprende | `editor4.mjs` | [§ S1 y S2](MODELOS.md#s1--escena-con-truco-y-s2--reto-familia-sintaxio-2026-12-05) · [`r018-plan.md`](equipo/aprobados/r018-plan.md). r041 usa «S2» para otra mecánica: pendiente de Mario |
 | **V1, V2** Técnico con voz | Animación técnica (el viaje de una pregunta por la API; dos torres) | API, agentes y permisos contados con voz | `editor4.mjs` (`piezas3`) | [MODELOS, «Pilotos de la ronda 2»](MODELOS.md#pilotos-de-la-ronda-2-2026-12-05-aprobados-y-en-videos-top) · `VIDEOS-TOP/v1-…`, `v2-…` |
 | **A1-A10** Sin voz | Música + efectos, texto breve, cortes al ritmo | agentes, MCP, API y retos visuales (A5 mal/bien, A6 examen, A7 cuadrícula, A8 inspección, A9 calculadora, A10 serie) | `a1.mjs` | [§ A1](MODELOS.md#a1--automatización-futurista-idea-de-mario-2026-12-03) · [§ A5-A10](MODELOS.md#a5-a10--sin-voz-de-la-ronda-4-2026-12-06) · `VIDEOS-TOP/a1…a4` |
-| **G1** El dueño al límite | Personaje animado que grita y luego se calma; muchos efectos de tensión | el tiempo que se pierde con facturas y cobros | por decidir | [§ G1](MODELOS.md#g1--el-dueño-al-límite-idea-de-mario-2026-12-07-en-investigación) · **en investigación** |
+| **G1-G3** El dueño al límite | Personaje animado que grita y luego se calma; muchos efectos de tensión | el tiempo que se pierde con facturas y cobros | `editor4.mjs` (`piezas6`) | [§ G1](MODELOS.md#g1--el-dueño-al-límite-idea-de-mario-2026-12-07-en-investigación) · planes [`g1`](equipo/aprobados/g1-plan.md)-[`g3`](equipo/aprobados/g3-plan.md); esperan la voz (lote 12) |
+| **A11-A14** Sin voz, estilos nuevos | Tipográfico, móvil 3D, ilustración plana, mapa de luz | lo mismo que los A, sin aspecto futurista | `a1.mjs` (`a1-piezas3.js`) | `PILOTOS/a11…a14`, pendientes de Mario |
 
 **Ojo con los sin voz:** A1-A9 salieron todos «futurista/hacker». Los próximos cambian de estilo (papel, pizarra,
 fondo claro, collage, móvil, tipográfico…). La rejilla y el texto que se descifra quedan para agentes, MCP o API, y no
@@ -189,11 +190,9 @@ node marketing/redes/video/herramientas/a1.mjs marketing/redes/video/guiones/<id
 
 | Montador | Archivos | Qué tiene |
 |---|---|---|
-| `editor4.mjs` | `editor4-pagina.html` + `editor4-piezas.js` (v3, M1-M5), `-piezas2.js` (lote 7), `-piezas3.js` (V1, V2), `-piezas4.js` (lotes 09-10: `opciones`, `linea`, `plano`, `objeto`, `apunte`, `tacha` con `rect`, complementos del `palito`) | Tiempos por **ancla** de la voz: `"3"` (empieza la frase 3), `"3$"` (acaba), `"4/palabra"`, `"2+0.4"`. La palabra va como la escribió Whisper (cifras en número). Opciones: `--foto t…`, `--solapes`, `--rehacer-sonido`, `--tiempo` |
-| `a1.mjs` | `a1-pagina.html` + `a1-piezas.js` (A2-A4, tema claro) + `a1-piezas2.js` (A5-A10) | Sin voz; tiempos al ritmo de la música (A1: 75 BPM, escenas de 3,2 s). Efectos sintetizados. Saca `video.mp4` y `video-sin-musica.mp4`. Opción: `--foto t…` |
+| `editor4.mjs` | `editor4-pagina.html` + `editor4-piezas.js` (v3, M1-M5), `-piezas2.js` (lote 7), `-piezas3.js` (V1, V2), `-piezas4.js` (lotes 09-10: `opciones`, `linea`, `plano`, `objeto`, `apunte`, `tacha` con `rect`, complementos del `palito`), `-piezas5.js` (lote 11: `opciones` con `activa`, `hojaCalculo`, `mesa` de papeles, `movil` con pantallas), `-piezas6.js` (G1-G3: poses y efectos de tensión, [`piezas6.md`](equipo/montados/piezas6.md)) | Tiempos por **ancla** de la voz: `"3"` (empieza la frase 3), `"3$"` (acaba), `"4/palabra"`, `"2+0.4"`. La palabra va como la escribió Whisper (cifras en número). Opciones: `--foto t…`, `--solapes`, `--rehacer-sonido`, `--tiempo` |
+| `a1.mjs` | `a1-pagina.html` + `a1-piezas.js` (A2-A4, tema claro) + `a1-piezas2.js` (A5-A10) + `a1-piezas3.js` (A11-A14, estilos no futuristas; solo con `"estilo"` en el guion) | Sin voz; tiempos al ritmo de la música (A1: 75 BPM, escenas de 3,2 s). Efectos sintetizados. Saca `video.mp4` y `video-sin-musica.mp4`. Opción: `--foto t…` |
 
-- `editor4-piezas5.js` (lote 11) está **a medias y sin cargar** en `editor4.mjs`: no usar hasta que se revise
-  ([`ESTADO.md`](ESTADO.md) §6).
 - Las piezas de los lotes 09-10 y sus avisos: [`equipo/montados/piezas4.md`](equipo/montados/piezas4.md). Poses del
   `palito`: neutro, espera, habla, contento, senala, triste, sorpresa, cruza, telefono, relax (`piensa`, `ok` y `duda`
   son de la mascota, no del palito).

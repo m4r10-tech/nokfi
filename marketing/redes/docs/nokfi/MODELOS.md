@@ -23,7 +23,8 @@
 | A1-A4 | Sin voz (futurista, mapa, bucle, reto) | ✅ aprobados el 2026-12-05 | `salida/VIDEOS-TOP/a1…a4` | `a1.mjs` + `a1-piezas.js` |
 | A5-A9 | Sin voz (mal/bien, examen, cuadrícula, inspección, calculadora) | montados, pendientes de Mario | `salida/PILOTOS/r022…r029` | `a1.mjs` + `a1-piezas2.js` |
 | A10 | Serie cerrada «API en 30 s» | plan r031, sin montar | — | `a1.mjs` + `a1-piezas2.js` |
-| G1 | El dueño al límite | en investigación | — | por decidir |
+| A11-A14 | Sin voz con estilos nuevos (tipográfico, móvil 3D, ilustración plana, mapa de luz) | montados el 2026-12-08, pendientes de Mario | `salida/PILOTOS/a11…a14` | `a1.mjs` + `a1-piezas3.js` |
+| G1-G3 | El dueño al límite | planes aprobados (lote 12), esperan la voz de Mario | [`g1-plan.md`](equipo/aprobados/g1-plan.md) | `editor4.mjs` (`piezas6`) |
 
 ## Reglas comunes a todos los modelos (Mario, 2026-12-02)
 

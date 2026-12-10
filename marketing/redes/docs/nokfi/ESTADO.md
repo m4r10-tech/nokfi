@@ -1,4 +1,4 @@
-# Estado de los vídeos y cómo seguir (actualizado 2026-12-08)
+# Estado de los vídeos y cómo seguir (actualizado 2026-12-10)
 
 Este documento es para retomar el trabajo de vídeos **sin depender de ninguna sesión de Claude**. Léelo primero; después
 [`MODELOS.md`](MODELOS.md) (qué modelos hay y sus reglas), [`GUIA-PRODUCCION.md`](GUIA-PRODUCCION.md) (cómo se hace un vídeo de principio a fin), [`EQUIPO.md`](EQUIPO.md) (el circuito de los subagentes) y
@@ -27,6 +27,16 @@ Montados el 2026-12-06, **pendientes del visto bueno de Mario** (en `salida/PILO
 | r022-factura-mal-bien | A5 mal/bien (28 s) | `PILOTOS/` | no |
 
 Defectos menores: [`equipo/montados/`](equipo/montados/). Falta r031 (A10, serie API 1/3-3/3).
+
+Montados el 2026-12-08, ronda 6, **pendientes del visto bueno de Mario** (en `salida/PILOTOS/`, sin voz, `a1.mjs` +
+`a1-piezas3.js`, estilos no futuristas; notas en [`equipo/montados/`](equipo/montados/)):
+
+| Vídeo | Modelo | Dónde | Voz |
+|---|---|---|---|
+| a11-que-la-haga-el-pedido | A11 tipográfico sobre blanco (14,4 s, bucle) | `PILOTOS/` | no |
+| a12-cinco-cifras-el-dia-1 | A12 móvil 3D sobre fondo claro (22 s) | `PILOTOS/` | no |
+| a13-el-mismo-cafe-dos-veces | A13 ilustración plana (20 s; tarjeta «Fugas» dibujada con rótulo «Ejemplo») | `PILOTOS/` | no |
+| a14-que-te-avise-cuando-pase | A14 mapa de luz sobre marino (18 s) | `PILOTOS/` | no |
 
 `salida/VIDEOS-TOP/` guarda **los que más le gustan a Mario** (copias; los originales siguen en `PILOTOS/`).
 Ninguno se ha pasado a `PARA-SUBIR/`: eso lo decide Mario. No tocar `PARA-SUBIR/` ni Buffer.
@@ -98,10 +108,10 @@ Todas en `marketing/redes/video/herramientas/` (lo de marketing se queda en mark
 
 | Archivo | Para qué |
 |---|---|
-| `editor4.mjs` + `editor4-pagina.html` + `editor4-piezas*.js` | Montador de M1-M5, V1, V2 y los S (con voz). Piezas: `editor4-piezas.js` (v3), `-piezas2` (lote 7), `-piezas3` (V1, V2), `-piezas4` (lotes 09-10); `-piezas5` (lote 11) a medias y aún sin cargar |
+| `editor4.mjs` + `editor4-pagina.html` + `editor4-piezas*.js` | Montador de M1-M5, V1, V2 y los S (con voz). Piezas: `editor4-piezas.js` (v3), `-piezas2` (lote 7), `-piezas3` (V1, V2), `-piezas4` (lotes 09-10), `-piezas5` (lote 11) y `-piezas6` (G1-G3: poses `grita`, `cortocircuito`, `respira`, `duerme` y efectos de tensión; [`piezas6.md`](equipo/montados/piezas6.md)) |
 | `generar-v3.py`, `generar-v3b.py`, `generar-lote07.py` | Generan los guiones JSON de M1-M5 v3 y del lote 7 |
 | `estado.py` | Genera `docs/nokfi/TABLERO.md` (tablero automático, con datos de la etapa 2). Este `ESTADO.md` se escribe a mano |
-| `a1.mjs` + `a1-pagina.html` + `a1-piezas.js` (A2-A4) + `a1-piezas2.js` (A5-A10) | Montador de los modelos A (sin voz, música y efectos sintetizados; sin `--solapes`) |
+| `a1.mjs` + `a1-pagina.html` + `a1-piezas.js` (A2-A4) + `a1-piezas2.js` (A5-A10) + `a1-piezas3.js` (A11-A14; solo si el guion lleva `"estilo"`) | Montador de los modelos A (sin voz, música y efectos sintetizados; sin `--solapes`) |
 | `partir_audio.py`, `revisa_audio.py` | Partir y revisar la voz de ElevenLabs |
 | `grabar-clips-hd.js`, `grabar-agentes.js` | Grabar escenas de la app en la réplica local (cuenta demo). Usan `demo-account.js` de una copia de trabajo en `.claude/worktrees/`; si se borra, cambiar esa ruta por `backend/scripts/demo-account` |
 
@@ -139,8 +149,13 @@ Grabaciones ya hechas: `salida/video/_biblio-hd/` (`a1/`, `agentes/`, `ia/`, `lo
   - Lo que el montador necesita nuevo (poses `grita`, `cortocircuito`, `respira`; efectos `flash`, `apagon`…) está en los planes `equipo/aprobados/g*-plan.md`.
   - G3 y A13 necesitan cargos duplicados en la réplica local, o se dibujan con el rótulo «Ejemplo».
 
-- **Montador cortado por el límite semanal (2026-12-06):** dejó a medias `video/herramientas/editor4-piezas5.js` (nuevo) y
-  un paso `adjuntar` en `grabar-clips-hd.js`, SIN COMMIT y sin revisar. Al retomar: revisarlo o pedirle que siga.
+- **Montador (2026-12-06/08):** `editor4-piezas5.js` y el paso `adjuntar` de `grabar-clips-hd.js` están en git (commit
+  `ae3007b`); las piezas de la ronda 6 (`editor4-piezas6.js`, `a1-piezas3.js`, guiones A11-A14), en `98c3c2e`.
+- **PC nuevo (2026-12-10):** se copió el Escritorio entero. Para volver a montar faltaban Node 24 (lo instala Mario),
+  el Chromium de Playwright en `~/.cache/ms-playwright` y rehacer el entorno de Whisper `video/.asr` (estaba hecho con
+  Python 3.13; el PC nuevo tiene 3.14). `grabar-clips-hd.js` sigue cargando `demo-account.js` del worktree
+  `agent-ae24e263f5a0b5f13`, que lleva `SHOTS_DATE` (la cuenta de ejemplo vive en el día de la grabación); eso se
+  queda en local, sin pasar a `main`.
 - **Los sin voz cambian de estilo** (Mario, 2026-12-07): no todos futurista/hacker; ver `MODELOS.md`.
 
 - **Música (pedido de Mario, 2026-12-06):** hay 6 pistas (`musica-licencias.md`). De las 6 recomendadas en
@@ -150,6 +165,6 @@ Grabaciones ya hechas: `salida/video/_biblio-hd/` (`a1/`, `agentes/`, `ia/`, `lo
 - **Pregunta para Mario: ¿cuál es la cuenta de TikTok?** `APLICACION.md` y `marketing/redes/README.md` dicen @nokfi4;
   `guia-estilo.md` dice @nokfiapp desde el 2026-10-18 («@nokfi4 quedó marcada como bot»). No se ha cambiado ninguna.
 
-1. Visto bueno de Mario a r022-r029 (en `PILOTOS/`) y montaje de r031 (A10; falta grabar `webhooks` e `idem`).
+1. Visto bueno de Mario a r022-r029 y A11-A14 (en `PILOTOS/`) y montaje de r031 (A10; falta grabar `webhooks` e `idem`).
 2. Cuando lleguen los audios de los lotes 09 y 10 → partir → montar con las piezas nuevas.
 3. Actualizar este documento y [`MODELOS.md`](MODELOS.md) al acabar cada paso.
