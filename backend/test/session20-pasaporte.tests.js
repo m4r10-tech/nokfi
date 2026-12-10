@@ -42,6 +42,13 @@ module.exports = async function session20PasaporteTests({ post, get, call, check
     && Pass.base58decode('2NEpo7TZRRrLZSi2U').toString() === 'Hello World!'
     && Pass.base58decode(Pass.base58encode(Buffer.from([0, 0, 1, 2, 255]))).equals(Buffer.from([0, 0, 1, 2, 255]))
     && Pass.base58decode('0OIl') === null);
+  // Revisión S20: verify es público y base58decode es cuadrático; un proofValue de megas bloqueaba el servidor.
+  check('S20P verify: un proofValue enorme se rechaza al momento (sin decodificarlo)', () => {
+    const big = { id: 'pp_x', proof: { type: 'DataIntegrityProof', cryptosuite: 'eddsa-jcs-2022', verificationMethod: `x#${Sec.secretId()}`, proofValue: `z${'2'.repeat(250000)}` } };
+    const t0 = Date.now();
+    const out = Pass.verifyDocument(big);
+    return out.body.status === 'invalid_signature' && Date.now() - t0 < 1000;
+  });
 
   /* ── Cálculo de afirmaciones (sin red) ── */
   const today = F.todayIso();
