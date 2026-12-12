@@ -257,6 +257,16 @@ Copias de cada archivo tocado en `/home/deploy/backups/s15b-2026-11-08/` (700/60
     `navigateFallbackAllowlist` del service worker: una ruta nueva de `App.jsx` fuera de
     `/app` hay que añadirla aquí o dará 404. Va detrás de la regla de los ocultos
     (`/app/.env` sigue en 403). Los 404 de `/api/` siguen siendo los JSON del backend.
+  - **OAuth del MCP y clave del pasaporte (S20)**: una `location` con regex
+    `^/(oauth/|\.well-known/oauth-|\.well-known/nokfi-keys\.json$)` pasa al backend
+    `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource[/api/mcp]`,
+    `/oauth/authorize|token|register|revoke` y `/.well-known/nokfi-keys.json`, con el
+    mismo trato que `/api/` (cabeceras de la API, sin la CSP de la web, CORS de Express
+    intacto). Las rutas las fija el estándar y van fuera de `/api/`: sin esta `location`
+    caen en el 404 de la web y «conectar con un clic» no funciona. Va antes de la regex
+    de los ocultos; `/.well-known/acme-challenge` de certbot no entra en ella. Se aplica
+    como root: `sudo cp deploy/nginx-nokfi.conf /etc/nginx/sites-available/nokfi`
+    (copia antes la del VPS en `/home/deploy/backups/`) y `sudo nginx -t && sudo systemctl reload nginx`.
   - `charset utf-8` en el `server`: `text/html`, `text/plain` (`/llms.txt`,
     `/robots.txt`), `text/xml` (`/sitemap.xml`) y JS llevan `; charset=utf-8`.
   - Comprobación: `deploy/smoke-404.sh` (desde la raíz, con el `dist` desplegado):
@@ -321,7 +331,10 @@ Todo lo crítico está resuelto. Restos **no bloqueantes / opcionales**:
    (Nginx sirve `frontend/dist`; nunca se compila en el VPS) y `rsync` del `dist`. Sin
    `VITE_API_URL` el build avisa: el bundle llamaría a `http://localhost:3001/api`.
 5. Smoke: `/health` 200, `/api/payments/plans` 200, `deploy/smoke-deploy.sh` y
-   `deploy/smoke-404.sh`.
+   `deploy/smoke-404.sh`. `smoke-deploy.sh` comprueba también (S20) los metadatos OAuth y
+   `/.well-known/nokfi-keys.json` (JSON del backend, no la web), el 401 del MCP con
+   `WWW-Authenticate`, `/oauth/authorize` (302 a `/conectar`), un pasaporte inexistente
+   (404) y que `/conectar` y `/verificar` sirven la SPA.
 6. Si cambiaron páginas públicas: `cd frontend && npm run indexnow` (avisa a Bing por
    IndexNow; con rutas como argumentos, solo esas). Comprobar que `/llms.txt` responde
    texto (`# Nokfi…`) y no la SPA.
