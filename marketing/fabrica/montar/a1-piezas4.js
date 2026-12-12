@@ -129,7 +129,7 @@
   };
 
   // ════════ marca: logo + nombre ════════
-  const logoCaja = (px) => `<div style="width:${px}px;height:${px}px;border-radius:${px * .27}px;background:linear-gradient(140deg,#3F8FEE,#1456A2);display:flex;align-items:center;justify-content:center;box-shadow:0 0 60px rgba(76,155,255,.55),inset 0 0 0 3px rgba(255,255,255,.18)"><div style="width:${px * .66}px;height:${px * .66}px">${LOGO}</div></div>`;
+  const logoCaja = (px) => `<div style="width:${px}px;height:${px}px;border-radius:${px * .27}px;background:linear-gradient(140deg,#3F8FEE,#1456A2);display:flex;align-items:center;justify-content:center;box-shadow:0 0 60px rgba(76,155,255,.55),inset 0 0 0 3px rgba(255,255,255,.18)"><div style="width:${px * .66}px;height:${px * .66}px;display:flex">${LOGO.replace('<svg ', '<svg style="display:block;width:100%;height:100%" ')}</div></div>`;
   const marcaHTML = (px) => `<div style="display:flex;align-items:center;justify-content:center;gap:${px * .2}px;font:800 ${px * .86}px J;letter-spacing:-4px;color:#fff">${logoCaja(px)}nokfi</div>`;
   ESC4.marca = (e, t, pe) => {
     const k = eo(prog(pe, e.en ?? .05, (e.en ?? .05) + .55));
