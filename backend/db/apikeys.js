@@ -112,6 +112,60 @@ function listApiCalls(license_id, { key_id, client, result, mode, before, limit 
   return { calls: rows.slice(0, n).map(r => ({ ...r, livemode: !!r.livemode, client: r.client || '' })), next_before: more ? rows[n - 1].id : null };
 }
 
+/**
+ * S20 — Estadísticas del registro (Desarrolladores › Registro): totales, serie diaria (día de España),
+ * llamadas y errores más frecuentes. Mismos filtros que listApiCalls salvo «resultado» (aquí salen
+ * los dos). days: 7, 30 o 90 (lo que se guarda).
+ */
+const STATS_DAYS = [7, 30, 90];
+const madridDay = (utc) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(`${utc.replace(' ', 'T')}Z`));
+// /invoices/123 y /invoices/inv_8f2a… cuentan como la misma llamada.
+const normPath = (p) => (String(p).replace(/^\/api\/v1/, '') || '/').split('/').map(seg => (/^\d+$/.test(seg) || /^[a-z]{2,5}_[A-Za-z0-9]{6,}$/.test(seg) || /^[0-9a-f-]{16,}$/i.test(seg) ? ':id' : seg)).join('/');
+function apiCallStats(license_id, { key_id, client, mode, days } = {}) {
+  const d = STATS_DAYS.includes(Number(days)) ? Number(days) : 30;
+  const where = ['c.license_id = ?', `c.created_at >= datetime('now', '-${d} days')`];
+  const args = [license_id];
+  if (key_id === 'playground') where.push('c.key_id IS NULL');
+  else if (key_id) { where.push('c.key_id = ?'); args.push(Number(key_id)); }
+  if (client !== undefined && client !== null && client !== '') {
+    if (client === '__none__') where.push("COALESCE(k.client, '') = ''");
+    else { where.push('k.client = ?'); args.push(String(client)); }
+  }
+  if (mode === 'live') where.push('c.livemode = 1');
+  if (mode === 'test') where.push('c.livemode = 0');
+  const W = `FROM api_calls c LEFT JOIN api_keys k ON k.id = c.key_id WHERE ${where.join(' AND ')}`;
+  const db = getDB();
+  const tot = db.prepare(`SELECT COUNT(*) n, COALESCE(SUM(c.status >= 400), 0) e, AVG(c.ms) avg ${W}`).get(...args);
+  const p95 = tot.n ? db.prepare(`SELECT c.ms ${W} ORDER BY c.ms LIMIT 1 OFFSET ?`).get(...args, Math.min(tot.n - 1, Math.floor(tot.n * 0.95))).ms : null;
+  // Por hora UTC y luego al día de España (el cambio de hora no descuadra los días).
+  const byDay = new Map();
+  for (const r of db.prepare(`SELECT strftime('%Y-%m-%d %H:00:00', c.created_at) h, COUNT(*) n, SUM(c.status >= 400) e ${W} GROUP BY h`).all(...args)) {
+    const k = madridDay(r.h); const x = byDay.get(k) || { ok: 0, errors: 0 };
+    x.ok += r.n - r.e; x.errors += r.e; byDay.set(k, x);
+  }
+  const today = madridDay(new Date().toISOString().slice(0, 19).replace('T', ' '));
+  const daily = [];
+  for (let i = d - 1; i >= 0; i--) {
+    const t = new Date(`${today}T12:00:00Z`); t.setUTCDate(t.getUTCDate() - i);
+    const k = t.toISOString().slice(0, 10);
+    daily.push({ date: k, ...(byDay.get(k) || { ok: 0, errors: 0 }) });
+  }
+  const paths = new Map();
+  for (const r of db.prepare(`SELECT c.method, c.path, COUNT(*) n, SUM(c.status >= 400) e, SUM(c.ms) ms ${W} GROUP BY c.method, c.path`).all(...args)) {
+    const k = `${r.method} ${normPath(r.path)}`; const x = paths.get(k) || { method: r.method, path: normPath(r.path), calls: 0, errors: 0, ms: 0 };
+    x.calls += r.n; x.errors += r.e; x.ms += r.ms; paths.set(k, x);
+  }
+  const top_paths = [...paths.values()].sort((a, b) => b.calls - a.calls || a.path.localeCompare(b.path)).slice(0, 5)
+    .map(({ ms, ...x }) => ({ ...x, avg_ms: Math.round(ms / x.calls) }));
+  const top_errors = db.prepare(`SELECT c.status, COALESCE(NULLIF(c.error_code, ''), 'http_' || c.status) error_code, COUNT(*) calls ${W} AND c.status >= 400
+    GROUP BY c.status, error_code ORDER BY calls DESC, error_code LIMIT 5`).all(...args);
+  return {
+    days: d,
+    totals: { calls: tot.n, errors: tot.e, error_rate: tot.n ? Math.round((tot.e / tot.n) * 1000) / 10 : 0, avg_ms: tot.n ? Math.round(tot.avg) : null, p95_ms: p95, per_day: Math.round((tot.n / d) * 10) / 10 },
+    daily, top_paths, top_errors
+  };
+}
+
 /** Sesión 9 — Clientes (opción B): claves agrupadas por cliente, con su uso. */
 function clientsSummary(license_id) {
   const db = getDB();
@@ -135,7 +189,7 @@ function clientsSummary(license_id) {
 }
 
 module.exports = {
-  listApiCalls, clientsSummary,
+  listApiCalls, apiCallStats, clientsSummary,
   logApiCall, callsTodayByKey, apiSummary, createApiKey, setApiKeyClient, listApiKeys, revokeApiKey, findApiKey, touchApiKey,
   API_KEY_PREFIX: PREFIX, API_TEST_PREFIX: TEST_PREFIX
 };

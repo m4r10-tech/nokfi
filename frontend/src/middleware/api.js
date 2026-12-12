@@ -260,6 +260,7 @@ export const devApi = {
   deliveries: (params) => request(`/dev/deliveries${qs(params)}`, { auth: true }),
   resend: (id) => request(`/dev/deliveries/${encodeURIComponent(id)}/resend`, { method: 'POST', auth: true }),
   calls: (params) => request(`/dev/calls${qs(params)}`, { auth: true }),
+  callStats: (params) => request(`/dev/calls/stats${qs(params)}`, { auth: true }),
   clients: () => request('/dev/clients', { auth: true }),
   agents: () => request('/dev/agents', { auth: true }),
   saveAgent: (id, body) => request(`/dev/agents/keys/${encodeURIComponent(id)}`, { method: 'PUT', auth: true, body }),

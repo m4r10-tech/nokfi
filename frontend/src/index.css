@@ -51,6 +51,7 @@ html.theme-dark {
   --positive: #22C55E;
   --positive-soft: rgba(34, 197, 94, 0.12);
   --negative: #F25F5F; /* S15b (A3): antes #EF4444 (4,0:1 en chips pequeños sobre --negative-soft); ahora ≥ 4,7:1 */
+  --chart-ok: #5B9BF0; /* S20: barras «correctas» del registro de llamadas (el --accent oscuro no llega a 3:1 sobre la superficie) */
   --negative-soft: rgba(239, 68, 68, 0.12);
   --warning: #F59E0B;
   --warning-soft: rgba(245, 158, 11, 0.12);
@@ -80,6 +81,7 @@ html.theme-light {
   --positive: #147536;
   --positive-soft: rgba(34, 197, 94, 0.10);
   --negative: #B91C1C;
+  --chart-ok: #2563EB;
   --negative-soft: rgba(239, 68, 68, 0.10);
   --warning: #A64B07;
   --warning-soft: rgba(245, 158, 11, 0.10);

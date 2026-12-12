@@ -34,7 +34,7 @@ const W = require('../db/webhooks');
 const webhooks = require('../services/webhooks');
 const jobs = require('../services/jobs');
 const T = require('../services/taxTools');
-const { listApiCalls, clientsSummary, logApiCall } = require('../db/apikeys');
+const { listApiCalls, apiCallStats, clientsSummary, logApiCall } = require('../db/apikeys');
 const { handlers: H } = require('./v1');
 const { audit } = require('../db/database');
 
@@ -87,6 +87,7 @@ router.post('/deliveries/:id/resend', async (req, res) => {
 
 /* ── Registro de llamadas, clientes y trabajos ── */
 router.get('/calls', (req, res) => res.json(listApiCalls(req.license.id, req.query)));
+router.get('/calls/stats', (req, res) => res.json(apiCallStats(req.license.id, req.query)));
 router.get('/clients', (req, res) => res.json({ clients: clientsSummary(req.license.id) }));
 router.get('/jobs', (req, res) => res.json({ jobs: jobs.listJobs(req.license.id, req.query.limit) }));
 

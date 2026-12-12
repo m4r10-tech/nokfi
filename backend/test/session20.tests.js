@@ -127,5 +127,47 @@ module.exports = async function session20Tests({ post, put, get, call, check, ch
     check('S20 MCP: el esquema de add_ledger_entries tiene vat_period', () => !!list.data.result?.tools.find(x => x.name === 'add_ledger_entries')?.inputSchema.properties.entries.items.properties.vat_period);
   }
 
+  /* ── Desarrolladores › Registro: estadísticas (GET /api/dev/calls/stats) ── */
+  {
+    const db = getDB();
+    const sl = Number(db.prepare("INSERT INTO licenses (key, email, plan, status, password_hash) VALUES (?, ?, 'pro', 'active', 'x')").run('S20S-BBBB-CCCC-1001', 's20-stats@example.com').lastInsertRowid);
+    const stok = require('../db/database').createSession(sl).token;
+    const other = Number(db.prepare("INSERT INTO licenses (key, email, plan, status, password_hash) VALUES (?, ?, 'pro', 'active', 'x')").run('S20S-BBBB-CCCC-1002', 's20-stats2@example.com').lastInsertRowid);
+    const k = createApiKey(sl, 'Stats');
+    const kt = createApiKey(sl, 'Stats prueba', { mode: 'test' });
+    const ins = db.prepare('INSERT INTO api_calls (license_id, key_id, method, path, status, error_code, ms, livemode, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    const ago = (days, h = 10) => new Date(Date.now() - days * 86400000).toISOString().slice(0, 10) + ` ${String(h).padStart(2, '0')}:00:00`;
+    // 10 de la clave real: 8 bien (2 hoy) y 2 errores; /invoices/123 y /invoices/456 son la misma llamada.
+    for (let i = 0; i < 6; i++) ins.run(sl, k.id, 'GET', `/api/v1/invoices/${100 + i}`, 200, '', 10 * (i + 1), 1, ago(i < 2 ? 0 : 3));
+    ins.run(sl, k.id, 'POST', '/api/v1/tax/vat', 200, '', 100, 1, ago(3));
+    ins.run(sl, k.id, 'POST', '/api/v1/tax/vat', 200, '', 200, 1, ago(3));
+    ins.run(sl, k.id, 'POST', '/api/v1/invoices', 422, 'invalid_input', 5, 1, ago(3));
+    ins.run(sl, k.id, 'POST', '/api/v1/invoices', 429, 'rate_limited', 5, 1, ago(3));
+    ins.run(sl, kt.id, 'GET', '/api/v1/usage', 200, '', 1, 0, ago(1));      // modo prueba
+    ins.run(sl, null, 'POST', '/api/v1/tax/vat', 200, '', 1, 0, ago(1));    // Playground
+    ins.run(sl, k.id, 'GET', '/api/v1/usage', 200, '', 1, 1, ago(40));      // fuera de 30 días
+    ins.run(other, null, 'GET', '/api/v1/usage', 500, 'boom', 1, 1, ago(0)); // de otra cuenta
+    const [all, live, key, pg, d7, bad] = await Promise.all([
+      get('/api/dev/calls/stats', stok), get('/api/dev/calls/stats?mode=live', stok), get(`/api/dev/calls/stats?key_id=${k.id}&days=90`, stok),
+      get('/api/dev/calls/stats?key_id=playground', stok), get('/api/dev/calls/stats?days=7', stok), get('/api/dev/calls/stats?days=12345', stok)]);
+    check('S20 registro: estadísticas de 30 días (totales, errores, tiempo, solo los de la cuenta)', () =>
+      all.status === 200 && all.data.days === 30 && all.data.totals.calls === 12 && all.data.totals.errors === 2 && all.data.totals.error_rate === 16.7
+      && all.data.totals.avg_ms > 0 && all.data.totals.p95_ms === 200);
+    check('S20 registro: serie diaria con todos los días (hoy el último) y las llamadas repartidas', () => {
+      const dly = all.data.daily;
+      const mday = (u) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(`${u.replace(' ', 'T')}Z`));
+      return dly.length === 30 && dly[29].date === mday(new Date().toISOString().slice(0, 19).replace('T', ' ')) && dly.find(x => x.date === mday(ago(0)))?.ok === 2 && dly.reduce((n, x) => n + x.ok + x.errors, 0) === 12 && dly.reduce((n, x) => n + x.errors, 0) === 2
+        && dly.every((x, i) => !i || x.date > dly[i - 1].date);
+    });
+    check('S20 registro: más frecuentes con los ids agrupados (/invoices/:id) y errores por código', () =>
+      all.data.top_paths[0].method === 'GET' && all.data.top_paths[0].path === '/invoices/:id' && all.data.top_paths[0].calls === 6
+      && all.data.top_errors.length === 2 && all.data.top_errors.every(e => ['invalid_input', 'rate_limited'].includes(e.error_code)));
+    check('S20 registro: filtros de modo, clave, Playground y periodo (7, 30, 90; otro valor → 30)', () =>
+      live.data.totals.calls === 10 && key.data.totals.calls === 11 && key.data.daily.length === 90 && pg.data.totals.calls === 1
+      && d7.data.daily.length === 7 && d7.data.totals.calls === 12 && bad.data.days === 30);
+    const noAuth = await get('/api/dev/calls/stats');
+    check('S20 registro: sin sesión → 401', () => noAuth.status === 401);
+  }
+
   if (rate === undefined) delete process.env.API_RATE_PER_MINUTE; else process.env.API_RATE_PER_MINUTE = rate;
 };
