@@ -19,7 +19,8 @@ export const ABOUT = {
       'Calendario fiscal con avisos por email antes de cada plazo.',
       'Analiza hojas de Excel con IA y genera informes en PDF y Excel.',
       'App en español, inglés, francés, alemán, italiano y polaco.',
-      'API pública, servidor MCP y nodo de n8n para automatizaciones.'
+      'API pública, servidor MCP y nodo de n8n para automatizaciones. Los asistentes de IA se conectan al MCP con un clic (OAuth): el usuario aprueba en Nokfi qué puede hacer cada uno.',
+      'Pasaporte financiero firmado: afirma que el negocio cumple un umbral (por ejemplo, «ingresos de al menos X en los últimos 12 meses»), nunca la cifra exacta. Caduca a los 30 días, se puede revocar y cualquiera lo comprueba en nokfi.app/verificar. Nokfi no audita los datos.'
     ]
   },
   en: {
@@ -33,7 +34,8 @@ export const ABOUT = {
       'Tax calendar with email reminders before each deadline.',
       'Analyses Excel sheets with AI and produces PDF and Excel reports.',
       'App in Spanish, English, French, German, Italian and Polish.',
-      'Public API, MCP server and n8n node for automations.'
+      'Public API, MCP server and n8n node for automations. AI assistants connect to the MCP server in one click (OAuth): the user approves in Nokfi what each one may do.',
+      'Signed financial passport: states that the business meets a threshold (for example, "income of at least X over the last 12 months"), never the exact figure. It expires after 30 days, can be revoked and anyone can check it at nokfi.app/verificar. Nokfi does not audit the data.'
     ]
   }
 };
