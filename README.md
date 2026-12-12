@@ -31,13 +31,16 @@ Stripe).
 - **API REST** `/api/v1` (análisis, lectura de facturas, herramientas fiscales sin
   IA: NIF, IVA, retención, 130, trimestre, calendario), con modo asíncrono,
   `Idempotency-Key` y claves de prueba `nk_test_`.
-- **Webhooks firmados** (HMAC, reintentos) y servidor **MCP** (`/api/mcp`).
+- **Webhooks firmados** (HMAC, reintentos) y servidor **MCP** (`/api/mcp`), con clave `nk_` o
+  **conectar con un clic** (OAuth 2.1, S20): la app abre `/conectar`, el dueño elige qué puede hacer
+  el agente y aprueba; las conexiones se ven y se cortan en Agentes › Conexiones. Ver
+  [`docs/api.md`](docs/api.md) §13 ter.
 - **Ayudante de agentes de IA** (pestaña Agentes): 14 herramientas sin IA ni créditos, por
   MCP (33 en total) o REST. Resumen del negocio, revisión antes de actuar, gemelo financiero,
   permisos del dueño y comprobantes firmados. Detalle y límites en [`docs/api.md`](docs/api.md) §13 bis.
 - **Pasaporte financiero firmado** (S20, Pro y Max): el dueño elige qué afirmar (facturación de 12 meses,
   cobros a tiempo, meses con datos) y el umbral; Nokfi firma con Ed25519 solo lo que se cumple, sin la
-  cifra exacta, válido 30 días y revocable. Cualquiera lo comprueba en `/api/passports/verify`. Ver
+  cifra exacta, válido 30 días y revocable. Cualquiera lo comprueba en `/verificar` o en `/api/passports/verify`. Ver
   [`docs/api.md`](docs/api.md) §15.
 - **Nodo de n8n**: [`n8n-nodes-nokfi`](https://www.npmjs.com/package/n8n-nodes-nokfi)
   (código en `integrations/n8n`).
