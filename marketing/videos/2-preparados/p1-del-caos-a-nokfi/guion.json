@@ -323,7 +323,15 @@
    "vol": 0.35
   }
  ],
- "ducking": true,
+ "ducking": {
+  "umbral": 0.015,
+  "ratio": 8,
+  "ataque": 5,
+  "suelta": 250
+ },
  "portada": 21,
- "texto": "Lunes, 9:00. 47 facturas, 3 plazos, 0 tiempo. Hasta que llegan los refuerzos. 🤖 Conecta tu agente de IA a Nokfi · Pruébalo 14 días gratis en nokfi.app"
+ "texto": "Lunes, 9:00. 47 facturas, 3 plazos, 0 tiempo. Hasta que llegan los refuerzos. 🤖 Conecta tu agente de IA a Nokfi · Pruébalo 14 días gratis en nokfi.app",
+ "volSfx": 2.2,
+ "volMusica": 0.55,
+ "limite": 0.66
 }

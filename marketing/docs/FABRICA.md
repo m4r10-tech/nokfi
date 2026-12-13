@@ -318,7 +318,8 @@ forma cerrada, un muelle por cambio de destino), `ease`, `tramo`, `pulso(n)`/`go
 `palabras` (texto palabra a palabra), `cursor` (con clics), `camara` (zoom estilo Screen Studio), `icono`/`marca`
 (logo centrado), `euros` y `SEGURA` (zona segura de TikTok). Plantilla para copiar:
 [`fabrica/montar/medida-plantilla/`](../fabrica/montar/medida-plantilla/). Campos del guion: `pagina`, `total`, `bpm`,
-`pulso0`, `musica`, `musicaDesde`, `clips` (grabaciones opcionales, con `biblio`), `sfx`, `ducking`, `portada`, `texto`.
+`pulso0`, `musica`, `musicaDesde`, `clips` (grabaciones opcionales, con `biblio`), `sfx`, `volSfx`, `volMusica`, `ducking`,
+`limite` (techo del limitador, 0,84 por defecto; más bajo si los golpes secos pasan de −1 dBFS tras el AAC), `portada`, `texto`.
 Sin efectos automáticos y siempre con ganancia fija. `--borrador` monta sin el acabado «pro» (minutos en vez de media
 hora) para iterar; la entrega final, sin él.
 

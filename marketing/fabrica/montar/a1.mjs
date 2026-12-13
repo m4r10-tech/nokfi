@@ -206,7 +206,7 @@ const lufsDe = (f) => { const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats
 const fija = (crudo, destino, objetivo) => {   // ganancia fija + limitador; segunda pasada si el limitador la ha bajado
   let gan = objetivo - lufsDe(crudo);
   for (let i = 0; i < 2; i++) {
-    ff(['-i', crudo, '-af', `volume=${gan.toFixed(2)}dB,alimiter=limit=0.84:attack=2:release=60:level=false${silencio}`, '-ar', '48000', destino]);
+    ff(['-i', crudo, '-af', `volume=${gan.toFixed(2)}dB,alimiter=limit=${g.limite ?? 0.84}:attack=2:release=60:level=false${silencio}`, '-ar', '48000', destino]);
     const d = objetivo - lufsDe(destino); if (Math.abs(d) < 0.3) break; gan += d;
   }
 };
