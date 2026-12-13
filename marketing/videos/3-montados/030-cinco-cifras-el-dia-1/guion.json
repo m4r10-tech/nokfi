@@ -1,0 +1,254 @@
+{
+ "id": "030-cinco-cifras-el-dia-1",
+ "modelo": "A12",
+ "estilo": "maqueta",
+ "tema": "claro",
+ "fondo": "liso",
+ "colorFondo": "#EEF2F8",
+ "titulo": "Cierra el mes el día 1 con cinco cifras",
+ "biblio": "automatizaciones",
+ "pulso": 0.8,
+ "primerTiempo": 0,
+ "total": 22.0,
+ "portada": 11.0,
+ "musica": "tokyo-sunset.mp3",
+ "musicaDesde": 14.0,
+ "rotulo": "",
+ "texto": "Día 1: ¿cómo cerraste el mes? Cinco cifras, siempre las mismas: resultado, impuestos del trimestre, lo que te deben, gastos fijos y próximo plazo. Nokfi te las manda por correo el día 1, sin IA.\n\n#autonomos #finanzas #pymes #cierredemes",
+ "fx": [
+  [
+   "suave",
+   0.62
+  ],
+  [
+   "golpe",
+   0.62
+  ],
+  [
+   "tic",
+   2.6
+  ],
+  [
+   "tic",
+   3.1
+  ],
+  [
+   "tic",
+   3.6
+  ],
+  [
+   "tic",
+   4.1
+  ],
+  [
+   "tic",
+   4.6
+  ],
+  [
+   "zas",
+   5.0
+  ],
+  [
+   "zas",
+   7.0
+  ],
+  [
+   "clic",
+   7.75
+  ],
+  [
+   "clic",
+   9.25
+  ],
+  [
+   "clic",
+   10.75
+  ],
+  [
+   "clic",
+   12.25
+  ],
+  [
+   "clic",
+   13.75
+  ],
+  [
+   "zip",
+   15.0
+  ],
+  [
+   "ding",
+   16.35
+  ],
+  [
+   "acorde",
+   19.0
+  ],
+  [
+   "pop",
+   19.05
+  ]
+ ],
+ "escenas": [
+  {
+   "tipo": "movil3d",
+   "ini": 0,
+   "fin": 22.0,
+   "sale": "nada",
+   "rotulos": [
+    {
+     "en": 0,
+     "txt": "Día 1.\n**¿Cómo cerraste el mes?**"
+    },
+    {
+     "en": 2.5,
+     "txt": "¿Dos horas de\nhoja de cálculo?"
+    },
+    {
+     "en": 5.0,
+     "txt": "Mejor: **cinco cifras.**\nSiempre las mismas."
+    },
+    {
+     "en": 16.0,
+     "txt": "Nokfi te las manda\n**el día 1 por correo**"
+    },
+    {
+     "en": 19.0,
+     "txt": "**Sin IA** · en todos los planes"
+    }
+   ],
+   "pies": [
+    {
+     "en": 0,
+     "txt": ""
+    },
+    {
+     "en": 16.0,
+     "txt": "Sin cifras: el correo trae las tuyas"
+    },
+    {
+     "en": 19.0,
+     "txt": "Ajustes → Resumen mensual por email"
+    }
+   ],
+   "reloj": {
+    "en": 2.6,
+    "hasta": 5.2,
+    "x": 800,
+    "y": 700,
+    "txt": "2 h"
+   },
+   "etiquetas": [
+    "Resultado del mes",
+    "Impuestos del trimestre",
+    "Lo que te deben",
+    "Gastos fijos",
+    "Próximo plazo"
+   ],
+   "xEtiquetas": 560,
+   "gapCapas": 118,
+   "fechaAviso": "día 1 del mes",
+   "pasos": [
+    {
+     "en": 0.1,
+     "cae": 1
+    },
+    {
+     "en": 2.5,
+     "pantalla": "hoja"
+    },
+    {
+     "en": 2.7,
+     "tira": 1,
+     "dur": 2.0
+    },
+    {
+     "en": 5.0,
+     "tira": 0,
+     "dur": 0.7
+    },
+    {
+     "en": 5.6,
+     "pantalla": "blanco"
+    },
+    {
+     "en": 7.0,
+     "gira": [
+      58,
+      0,
+      -24
+     ],
+     "dur": 0.9
+    },
+    {
+     "en": 7.0,
+     "a": [
+      300,
+      1140,
+      0.6
+     ],
+     "dur": 0.9
+    },
+    {
+     "en": 7.6,
+     "despieza": [
+      7.6,
+      9.1,
+      10.6,
+      12.1,
+      13.6
+     ]
+    },
+    {
+     "en": 15.0,
+     "junta": 1
+    },
+    {
+     "en": 15.3,
+     "gira": [
+      14,
+      -20,
+      0
+     ],
+     "dur": 0.8
+    },
+    {
+     "en": 15.3,
+     "a": [
+      540,
+      1040,
+      1
+     ],
+     "dur": 0.8
+    },
+    {
+     "en": 16.0,
+     "pantalla": "aviso"
+    },
+    {
+     "en": 19.0,
+     "a": [
+      250,
+      1060,
+      0.66
+     ],
+     "dur": 0.7
+    }
+   ],
+   "tarjeta": {
+    "en": 19.2,
+    "clip": "ajuste-resumen",
+    "desde": "a-1.2",
+    "espera": 0.1,
+    "crop": {
+     "y": 640,
+     "h": 520
+    },
+    "x": 470,
+    "y": 900,
+    "w": 580,
+    "giro": 2
+   }
+  }
+ ]
+}

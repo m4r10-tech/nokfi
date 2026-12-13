@@ -342,7 +342,7 @@
  ],
  "lote-06": [
   {
-   "id": "x023-casi-4700-si-acabara-hoy",
+   "id": "024-casi-4700-si-acabara-hoy",
    "gancho_tipo": "cifra exacta",
    "formato": "F demo a pantalla completa",
    "frases": [
@@ -357,7 +357,7 @@
    ]
   },
   {
-   "id": "x024-el-iva-una-vez-al-año",
+   "id": "025-el-iva-una-vez-al-año",
    "gancho_tipo": "noticia",
    "formato": "F noticia del BOE",
    "frases": [
@@ -374,7 +374,7 @@
    ]
   },
   {
-   "id": "x025-cuidado-facturas-sin-cobrar",
+   "id": "039-cuidado-facturas-sin-cobrar",
    "gancho_tipo": "aviso",
    "formato": "F aviso",
    "frases": [
@@ -389,7 +389,7 @@
    ]
   },
   {
-   "id": "x026-facturas-mil-cuanto-es-tuyo",
+   "id": "026-facturas-mil-cuanto-es-tuyo",
    "gancho_tipo": "pregunta con cifra",
    "formato": "F cascada",
    "frases": [
@@ -405,7 +405,7 @@
    ]
   },
   {
-   "id": "x027-la-cuota-no-es-igual-para-todos",
+   "id": "040-la-cuota-no-es-igual-para-todos",
    "gancho_tipo": "mito roto",
    "formato": "F dicho contra BOE",
    "frases": [
@@ -422,7 +422,7 @@
    ]
   },
   {
-   "id": "x028-uno-de-febrero",
+   "id": "027-uno-de-febrero",
    "gancho_tipo": "fecha",
    "formato": "F cuenta atrás",
    "frases": [
@@ -437,7 +437,7 @@
    ]
   },
   {
-   "id": "x029-el-mismo-trimestre-dos-formas",
+   "id": "041-el-mismo-trimestre-dos-formas",
    "gancho_tipo": "comparación",
    "formato": "F la carrera (pantalla partida)",
    "frases": [
@@ -452,7 +452,7 @@
    ]
   },
   {
-   "id": "x030-como-calcular-el-130",
+   "id": "042-como-calcular-el-130",
    "gancho_tipo": "búsqueda",
    "formato": "F si buscas esto",
    "frases": [
@@ -468,7 +468,7 @@
    ]
   },
   {
-   "id": "x031-te-la-pago-esta-semana",
+   "id": "028-te-la-pago-esta-semana",
    "gancho_tipo": "frase oída (ficción)",
    "formato": "F el chat",
    "frases": [
@@ -484,7 +484,7 @@
    ]
   },
   {
-   "id": "x032-tres-cosas-antes-de-cerrar",
+   "id": "043-tres-cosas-antes-de-cerrar",
    "gancho_tipo": "lista",
    "formato": "F tres cosas",
    "frases": [
@@ -502,7 +502,7 @@
  ],
  "lote-07": [
   {
-   "id": "x033-quien-se-ha-comido-210",
+   "id": "044-quien-se-ha-comido-210",
    "gancho_tipo": "pregunta / misterio",
    "formato": "P1 el caso por pistas",
    "frases": [
@@ -521,7 +521,7 @@
    ]
   },
   {
-   "id": "x034-encuentrala-entre-mil",
+   "id": "045-encuentrala-entre-mil",
    "gancho_tipo": "reto",
    "formato": "J1 encuéntrala",
    "frases": [
@@ -538,7 +538,7 @@
    ]
   },
   {
-   "id": "x035-asi-muere-una-factura",
+   "id": "046-asi-muere-una-factura",
    "gancho_tipo": "frase rotunda",
    "formato": "D1 cadena de montaje",
    "frases": [
@@ -556,7 +556,7 @@
    ]
   },
   {
-   "id": "x036-una-esta-mal",
+   "id": "047-una-esta-mal",
    "gancho_tipo": "reto",
    "formato": "D3 encuentra el fallo",
    "frases": [
@@ -574,7 +574,7 @@
    ]
   },
   {
-   "id": "x037-el-cliente-de-manana",
+   "id": "048-el-cliente-de-manana",
    "gancho_tipo": "frase oída (ficción)",
    "formato": "P2 chat con giro",
    "frases": [
@@ -595,7 +595,7 @@
  ],
  "lote-08": [
   {
-   "id": "v1-viaje-del-dato",
+   "id": "022-viaje-del-dato",
    "gancho_tipo": "pregunta / por dentro",
    "formato": "V1 el viaje del dato (r003)",
    "frases": [
@@ -615,7 +615,7 @@
    ]
   },
   {
-   "id": "v2-dos-torres",
+   "id": "023-dos-torres",
    "gancho_tipo": "comparación / POV",
    "formato": "V2 dos torres (r006)",
    "frases": [
@@ -633,7 +633,7 @@
  ],
  "lote-09": [
   {
-   "id": "s1-iva-incluido",
+   "id": "060-iva-incluido",
    "gancho_tipo": "escena / truco",
    "formato": "S1 escena con truco (r017)",
    "frases": [
@@ -647,7 +647,7 @@
    ]
   },
   {
-   "id": "s2-fecha-de-pago",
+   "id": "066-fecha-de-pago",
    "gancho_tipo": "escena / truco",
    "formato": "S2 reto con respuesta trampa (r018)",
    "frases": [
@@ -662,7 +662,7 @@
    ]
   },
   {
-   "id": "s1-luz-de-casa",
+   "id": "062-luz-de-casa",
    "gancho_tipo": "escena / truco",
    "formato": "S1 «todos tenemos ese colega» (r019)",
    "frases": [
@@ -677,7 +677,7 @@
    ]
   },
   {
-   "id": "s1-rectificativa",
+   "id": "065-rectificativa",
    "gancho_tipo": "escena / truco",
    "formato": "S1 antes y después (r021)",
    "frases": [
@@ -693,7 +693,7 @@
  ],
  "lote-10": [
   {
-   "id": "s2-sin-nif-400",
+   "id": "067-sin-nif-400",
    "gancho_tipo": "escena / regla",
    "formato": "S banco de problemas (b10)",
    "frases": [
@@ -709,7 +709,7 @@
    ]
   },
   {
-   "id": "s1-particular-sin-retencion",
+   "id": "064-particular-sin-retencion",
    "gancho_tipo": "escena / regla",
    "formato": "S banco de problemas (b06)",
    "frases": [
@@ -724,7 +724,7 @@
    ]
   },
   {
-   "id": "s1-pago-en-efectivo",
+   "id": "063-pago-en-efectivo",
    "gancho_tipo": "escena / regla",
    "formato": "S banco de problemas (b03)",
    "frases": [
@@ -739,7 +739,7 @@
    ]
   },
   {
-   "id": "s1-iva-fuera-de-plazo",
+   "id": "059-iva-fuera-de-plazo",
    "gancho_tipo": "escena / regla",
    "formato": "S banco de problemas (b04)",
    "frases": [
@@ -754,7 +754,7 @@
    ]
   },
   {
-   "id": "s1-iva-negativo",
+   "id": "061-iva-negativo",
    "gancho_tipo": "escena / regla",
    "formato": "S banco de problemas (b12)",
    "frases": [
@@ -769,7 +769,7 @@
    ]
   },
   {
-   "id": "s1-cuanto-guardar-facturas",
+   "id": "058-cuanto-guardar-facturas",
    "gancho_tipo": "escena / regla",
    "formato": "S banco de problemas (b16)",
    "frases": [
@@ -786,7 +786,7 @@
  ],
  "lote-11": [
   {
-   "id": "s2-tres-formas-de-meter-una-factura",
+   "id": "068-tres-formas-de-meter-una-factura",
    "gancho_tipo": "turnos / voto",
    "formato": "S2 IA de Nokfi (r041)",
    "frases": [
@@ -800,7 +800,7 @@
    ]
   },
   {
-   "id": "s1-consejos-para-todos",
+   "id": "057-consejos-para-todos",
    "gancho_tipo": "escena / regla",
    "formato": "S1 IA de Nokfi (r038)",
    "frases": [
@@ -815,7 +815,7 @@
    ]
   },
   {
-   "id": "m4-tres-preguntas-antes-de-subir",
+   "id": "054-tres-preguntas-antes-de-subir",
    "gancho_tipo": "aviso / tres preguntas",
    "formato": "M4 IA de Nokfi (r040)",
    "frases": [
@@ -830,7 +830,7 @@
    ]
   },
   {
-   "id": "m1-no-dejes-que-la-ia-sume",
+   "id": "053-no-dejes-que-la-ia-sume",
    "gancho_tipo": "contraria / regla",
    "formato": "M1 IA de Nokfi (r034)",
    "frases": [
@@ -844,7 +844,7 @@
    ]
   },
   {
-   "id": "m5-una-carpeta-una-frase",
+   "id": "055-una-carpeta-una-frase",
    "gancho_tipo": "montaña / niveles",
    "formato": "M5 IA de Nokfi (r037)",
    "frases": [
@@ -861,7 +861,7 @@
  ],
  "lote-12": [
   {
-   "id": "g1-ciento-veinte-facturas",
+   "id": "050-ciento-veinte-facturas",
    "gancho_tipo": "queja a gritos / regla",
    "formato": "G1 dueño al límite (g1)",
    "frases": [
@@ -878,7 +878,7 @@
    ]
   },
   {
-   "id": "g2-dia-uno-otra-vez-el-excel",
+   "id": "051-dia-uno-otra-vez-el-excel",
    "gancho_tipo": "queja a gritos / regla",
    "formato": "G1 dueño al límite (g2)",
    "frases": [
@@ -894,7 +894,7 @@
    ]
   },
   {
-   "id": "g3-dos-veces-la-misma-factura",
+   "id": "052-dos-veces-la-misma-factura",
    "gancho_tipo": "queja a gritos / regla",
    "formato": "G1 dueño al límite (g3)",
    "frases": [
@@ -912,7 +912,7 @@
  ],
  "lote-13": [
   {
-   "id": "an1-un-solo-trabajo",
+   "id": "033-un-solo-trabajo",
    "gancho_tipo": "cifra exacta",
    "formato": "AN1 réplica de anuncio",
    "frases": [
