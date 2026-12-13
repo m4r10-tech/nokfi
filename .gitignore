@@ -32,6 +32,8 @@ marketing/lotes-voz/*/*
 !marketing/lotes-voz/*/texto.txt
 marketing/fabrica/voz/.venv/
 marketing/fabrica/recursos/musica/
+marketing/fabrica/recursos/sfx/banco/*
+!marketing/fabrica/recursos/sfx/banco/indice.json
 marketing/fabrica/recursos/grabaciones/*/*
 !marketing/fabrica/recursos/grabaciones/*/grabacion*.json
 marketing/publicar/para-subir/

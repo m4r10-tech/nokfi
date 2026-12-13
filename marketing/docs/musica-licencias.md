@@ -26,3 +26,21 @@ Content ID de Tokyo Sunset: Free Music Archive no lo indica; riesgo bajo (CC0, p
 **Pendientes de descargar** (serán la 7, la 8 y la 9): Business Technology No Copyright (MiroMaxMusic), Pizzicato
 Flow (VitMatNotes) y Time_is_Ticking_138 (ChaoticWinds); enlaces en `musica-01.md`. El día de la descarga: comprobar que su
 página NO dice «Content ID Registered», nombrarlas `7-…`, `8-…`, `9-…` y apuntar aquí el enlace y la fecha de la comprobación.
+
+## Efectos de sonido (banco, `fabrica/recursos/sfx/banco/`, descargado el 2026-12-13)
+
+El audio no se versiona; en git solo está `banco/indice.json`, que apunta la fuente y la licencia **de cada archivo**.
+Uso en el montaje: [`FABRICA.md`](FABRICA.md) §7. Investigación: [`efectos-de-sonido.md`](investigacion/efectos-de-sonido.md).
+
+| Fuente | Archivos | Licencia | Atribución | Notas |
+|---|---|---|---|---|
+| [Kenney](https://kenney.nl): Interface Sounds, UI SFX Set, Casino Audio y RPG Audio, bajados de las páginas que Kenney subió a OpenGameArt ([1](https://opengameart.org/content/interface-sounds), [2](https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks), [3](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips), [4](https://opengameart.org/content/50-rpg-sound-effects)) | 31 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (dominio público; lo dice el `License.txt` de cada paquete) | no hace falta | uso comercial libre |
+| [Mixkit](https://mixkit.co/free-sound-effects/) (Envato) | 105 | [Mixkit Sound Effects Free License](https://mixkit.co/license/#sfxFree) | no hace falta | uso comercial en vídeos, redes y anuncios; **no se pueden redistribuir sueltos** (por eso el audio va fuera de git). Prohíbe la descarga masiva o automatizada: se bajaron uno a uno, solo los elegidos, con pausa entre archivos. URL de cada archivo en `indice.json` |
+
+Fuentes miradas y no usadas:
+- **Sonniss GDC 2026** (royalty-free, sin atribución): la descarga directa pide superar un desafío de Cloudflare
+  y el espejo de Google Drive daba «cuota superada». No se forzó.
+- **Pixabay** (efectos): la web devuelve 403 (desafío de Cloudflare) a la descarga sin navegador.
+- **Freesound CC0**: descargar el original pide cuenta.
+- **Descartadas por licencia**: BBC Sound Effects (no comercial), Zapsplat gratis (atribución obligatoria),
+  videoeditingsfx.com (certificado HTTPS no válido: licencia sin comprobar) y los paquetes de Sascha Ende (atribución).

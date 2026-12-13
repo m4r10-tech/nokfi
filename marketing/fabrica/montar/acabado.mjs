@@ -12,6 +12,7 @@
 //   "sfx": [{ t, s, vol, cada, hasta }]   efectos de la biblioteca propia (fabrica/recursos/sfx/). «t» es el instante
 //                            del GOLPE del efecto (el centro de un whoosh, el final de un riser), no su comienzo.
 //                            Con «cada» y «hasta» se repite (tic de contador). En editor4, «t» admite anclas de la voz.
+//                            «s» también vale un efecto del banco grabado: "whoosh-corto-1" o "transicion/whoosh-corto-1".
 //   "sfxAuto": true | {…}    (a1) efectos automáticos por evento de escena: transicion, titular, salto, golpe, contador.
 //   "sfxBiblioteca": true    los efectos de siempre (zas, pop, clic, golpe…) suenan con la biblioteca nueva.
 //   "ducking": true | {…}    la música se aparta debajo de la voz y de los efectos (compresor con llave).
@@ -134,6 +135,29 @@ export const rutaSfx = (s) => {
   return f;
 };
 
+// Banco de efectos grabados (fabrica/recursos/sfx/banco/, audio fuera de git; índice en banco/indice.json).
+// En "sfx", «s» vale el nombre ("whoosh-corto-1") o familia/nombre ("transicion/whoosh-corto-1").
+export const BANCO_DIR = path.join(SFX_DIR, 'banco');
+let banco = null;
+const leeBanco = () => {
+  if (banco) return banco;
+  banco = {};
+  const f = path.join(BANCO_DIR, 'indice.json');
+  if (fs.existsSync(f)) for (const e of JSON.parse(fs.readFileSync(f, 'utf8')).efectos) banco[e.nombre] = banco[`${e.familia}/${e.nombre}`] = e;
+  return banco;
+};
+/** { pico, vol, ruta() } de un efecto: los 6 sintetizados (SFX) o uno del banco. */
+export function datosSfx(s) {
+  if (SFX[s]) return { pico: SFX[s].pico, vol: SFX[s].vol, ruta: () => rutaSfx(s) };
+  const e = leeBanco()[s];
+  if (!e) throw new Error(`sfx: no existe «${s}» (sintetizados: ${Object.keys(SFX).join(', ')}; banco: ${path.join(BANCO_DIR, 'indice.json')})`);
+  return { pico: e.pico, vol: e.vol, ruta: () => {
+    const f = path.join(BANCO_DIR, e.archivo);
+    if (!fs.existsSync(f)) throw new Error(`sfx: falta el archivo del banco ${f} («${s}»); el audio no está en git: ver FABRICA.md §7`);
+    return f;
+  } };
+}
+
 /** Genera la biblioteca en fabrica/recursos/sfx/ (WAV 48 kHz estéreo, 16 bits, pico a −1 dBFS). Determinista. */
 export function generaSfx() {
   fs.mkdirSync(SFX_DIR, { recursive: true });
@@ -151,7 +175,7 @@ export function generaSfx() {
 export function eventosSfx(lista) {
   const r = [];
   for (const e of lista || []) {
-    if (!SFX[e.s]) throw new Error(`sfx: no existe «${e.s}» (hay: ${Object.keys(SFX).join(', ')})`);
+    datosSfx(e.s).ruta();   // falla aquí, antes de pintar, si el nombre no existe o falta el archivo
     if (e.cada && e.hasta != null) for (let t = e.t; t <= e.hasta + 1e-6; t += e.cada) r.push({ t: +t.toFixed(3), s: e.s, vol: e.vol });
     else r.push({ t: e.t, s: e.s, vol: e.vol });
   }
@@ -165,9 +189,9 @@ export function pistaSfx(lista, total, destino) {
   if (!eventos.length) return null;
   const ent = [], fil = [];
   eventos.forEach((e, i) => {
-    const d = e.t - SFX[e.s].pico, ms = Math.max(0, Math.round(d * 1000));
-    ent.push('-i', rutaSfx(e.s));
-    fil.push(`[${i}:a]${d < 0 ? `atrim=start=${(-d).toFixed(3)},asetpts=PTS-STARTPTS,` : ''}volume=${(e.vol ?? SFX[e.s].vol).toFixed(3)},adelay=${ms}|${ms}[s${i}]`);
+    const x = datosSfx(e.s), d = e.t - x.pico, ms = Math.max(0, Math.round(d * 1000));
+    ent.push('-i', x.ruta());
+    fil.push(`[${i}:a]${d < 0 ? `atrim=start=${(-d).toFixed(3)},asetpts=PTS-STARTPTS,` : ''}volume=${(e.vol ?? x.vol).toFixed(3)},adelay=${ms}|${ms}[s${i}]`);
   });
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...ent, '-filter_complex', `${fil.join(';')};${eventos.map((_, i) => `[s${i}]`).join('')}amix=inputs=${eventos.length}:normalize=0,apad[o]`,
     '-map', '[o]', '-t', String(total), '-ar', '48000', '-ac', '2', '-c:a', 'pcm_f32le', destino]);
