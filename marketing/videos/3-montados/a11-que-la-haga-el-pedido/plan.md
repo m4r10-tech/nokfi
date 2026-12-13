@@ -40,7 +40,7 @@ puede ir de pieza hermana.
 
 ### Riesgos
 - Texto que va rápido: cada palabra clave, mínimo 0,6 s en pantalla para que se lea en el móvil.
-- Música con pulso marcado (ver `musica-01.md`), con licencia.
+- Música con pulso marcado (ver `MUSICA.md`), con licencia.
 
 ## 2 · Preparación (plan de edición aprobado)
 

@@ -107,7 +107,7 @@ Aprobado por Mario el 2026-12-02 (v2) y en v3 el 2026-12-03. Vídeo de referenci
 - **La app**: una vez, como foto pegada, con notas rojas («¿quién?», «¿cuánto?», «¿desde cuándo?») y flechas.
 - **Subtítulos**: los mismos de M1 (mitad superior, blancos con contorno).
 - Montador: `editor4.mjs` (tipos `palito`, `trazo`, `nota`, `bocadillo`, `dibujo`); guion
-  `videos/4-aprobados/x031-te-la-pago-esta-semana/guion.json (la v2 está en `archivo/`)`.
+  `videos/4-aprobados/x031-te-la-pago-esta-semana/guion.json`.
 
 - **Estructura**: una situación que todos reconocen (el cliente que «te la paga esta semana») contada como
   escena con 2 personajes; el chiste visual en el primer segundo; la app como prueba en el centro; la escena vuelve al
@@ -129,7 +129,7 @@ Referencia: `videos/4-aprobados/x024-el-iva-una-vez-al-año/entrega/` (piloto v2
 - **Subtítulos**: arriba, en cajas negras con letra blanca (`estiloSubs: "caja"`).
 - **Para**: noticias y normas (BOE, AEAT), cifras públicas, «qué cambia en 2027».
 - Montador: `editor4.mjs` (tipos `titular`, `dato`, `meses`, `reparto`); guion
-  `videos/4-aprobados/x024-el-iva-una-vez-al-año/guion.json (la v2 está en `archivo/`)`.
+  `videos/4-aprobados/x024-el-iva-una-vez-al-año/guion.json`.
 
 ## M4 · La pantalla del móvil
 
@@ -143,7 +143,7 @@ Referencia: `videos/4-aprobados/x028-uno-de-febrero/entrega/` (piloto v2: `…-v
   guías de formatos sin cara citan las capturas y avisos del móvil como recurso habitual, sin cifras verificables.
 - **Cuidado**: las notificaciones solo dicen lo que es verdad (los plazos de la AEAT; Nokfi avisa por correo antes de
   cada plazo, sin cifras en el correo).
-- Montador: `editor4.mjs` (tipo `movil`: `estados`, `notis`, `vibra`); guion `videos/4-aprobados/x028-uno-de-febrero/guion.json (la v2 está en `archivo/`)`.
+- Montador: `editor4.mjs` (tipo `movil`: `estados`, `notis`, `vibra`); guion `videos/4-aprobados/x028-uno-de-febrero/guion.json`.
 
 ## M5 · Dinero visualizado
 
@@ -158,7 +158,7 @@ Referencia: `videos/4-aprobados/x023-casi-4700-si-acabara-hoy/entrega/` (piloto 
 - **Billetes inventados**: rectángulo verde con «100 € · EJEMPLO»; no reproducen el diseño de ningún billete real.
 - **La app**: una vez, en tarjeta con marco, con facturas que vuelan dentro («lo calcula con las facturas apuntadas»).
 - Montador: `editor4.mjs` (tipo `mesa` con `pilas`: `cambios`, `mueve`, `cae`, `etiquetas`, `fantasma`); guion
-  `videos/4-aprobados/x023-casi-4700-si-acabara-hoy/guion.json (la v2 está en `archivo/`)`.
+  `videos/4-aprobados/x023-casi-4700-si-acabara-hoy/guion.json`.
 
 ## S1 · Escena con truco y S2 · Reto (familia sintaxio, 2026-12-05)
 
@@ -312,7 +312,7 @@ choque: temblor, zoom brusco, flash, alarma, contador de horas perdidas, ruido.
 
 Mario pidió estudiar la cuenta de TikTok `@sintaxio.es` (analizador sintáctico gratuito para estudiantes; 3,8 k
 seguidores, 75 vídeos, éxito de 316,6 k). Se vieron sus 10 vídeos más recientes por el widget público, sin iniciar
-sesión. Análisis completo en [`sintaxio-analisis.md`](investigacion/sintaxio-analisis.md).
+sesión. Análisis completo en [`REFERENCIAS.md`](investigacion/REFERENCIAS.md).
 
 1. **El problema es una escena que el espectador ha vivido** (las 8 de la mañana, el examen), nunca la web.
 2. **Se resuelve con una regla de una línea que vale ya**, aunque no se use el producto. Los vídeos con truco funcionan

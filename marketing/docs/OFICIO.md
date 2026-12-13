@@ -763,7 +763,7 @@ Una frase que no pasa se vuelve a locutar; no se parchea en el montaje.
 Discretos y **sincronizados al fotograma**. Si se notan como efectos, están altos.
 
 **Qué efecto para qué momento** (banco grabado, nombres de `fabrica/recursos/sfx/banco/`; investigación en
-[`efectos-de-sonido.md`](investigacion/efectos-de-sonido.md)):
+[`EFECTOS.md`](investigacion/EFECTOS.md)):
 
 | Momento | Efecto | Cuidado |
 |---|---|---|

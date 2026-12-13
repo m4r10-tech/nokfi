@@ -28,8 +28,8 @@ Una carpeta por vídeo: `replicas/<plataforma>-<tema-corto>/` (p. ej. `yt-un-sol
 | [`yt-finea-copiloto`](yt-finea-copiloto/ficha.md) | finanzas con IA (2 k, escaparate): móviles en 3D sobre azul noche con cámara con inercia, cierre de noche a día | sin elegir |
 | [`yt-360lending-hipoteca`](yt-360lending-hipoteca/ficha.md) | hipotecas (4 k, escaparate): búsqueda que se escribe sola, lo viejo en blanco y negro contra la app en color, «?» que llenan la pantalla | sin elegir |
 
-Las nueve de 2026-12-10 salen del estudio [`edicion-experta.md`](../docs/investigacion/edicion-experta.md); cada ficha
+Las nueve de 2026-12-10 salen del estudio [`EDICION.md`](../docs/investigacion/EDICION.md); cada ficha
 dice qué métodos del catálogo usa y cuáles nos faltan.
 
 Antes de añadir una: buscar el enlace aquí, en [`ESTADO.md`](../docs/ESTADO.md) y en
-[`descartados.md`](../docs/investigacion/descartados.md). No repetir.
+[`TEMAS.md`](../docs/investigacion/TEMAS.md). No repetir.

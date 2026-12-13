@@ -1,4 +1,14 @@
-# Efectos de sonido en vídeo corto profesional (2026-12-13)
+# Efectos de sonido
+
+> **Para qué lo usa el workflow:** Qué efecto va en cada evento del vídeo y cuál del banco usar (`fabrica/recursos/sfx/banco/`, por nombre en el guion; FABRICA §7).
+>
+> **Cómo se amplía:** lo nuevo se añade en su sección, con fecha; lo que cambia se corrige en el sitio. No se crean archivos sueltos por ronda o por encargo.
+
+## Índice
+
+- Efectos de sonido en vídeo corto profesional (2026-12-13)
+
+## Efectos de sonido en vídeo corto profesional (2026-12-13)
 
 > Los ~100 efectos que más se usan en anuncios de apps, motion graphics, lanzamientos de producto y vídeos
 > explicativos, por familias. Se han dejado fuera los efectos de memes y de streamer (vine boom, bruh, bocina, risas
@@ -6,7 +16,7 @@
 > (índice en `banco/indice.json`; uso en [`FABRICA.md`](../FABRICA.md) §7; licencias en
 > [`musica-licencias.md`](../musica-licencias.md)).
 
-## Qué dicen las guías (resumen)
+### Qué dicen las guías (resumen)
 
 - **El núcleo son cuatro familias: whoosh, riser, impacto y clic/pop de interfaz.** Con ellas se sonoriza casi todo
   un motion graphics. Detrás vienen stingers, pass-bys, reverse, sub drops, glitch y tecleo.
@@ -28,7 +38,7 @@
 - **Altavoz del móvil:** por debajo de ~150 Hz casi no suena; un golpe solo de graves desaparece. Los impactos
   buenos llevan chasquido o cuerpo en medios (300-5000 Hz) además del grave.
 
-## Tabla
+### Tabla
 
 Prioridad: **A** = se usa en casi todos los vídeos; **B** = a menudo; **C** = para momentos concretos.
 La columna «En el banco» dice qué archivo lo cubre (`familia/nombre`); «—» = no hay buena fuente libre.
@@ -136,7 +146,7 @@ La columna «En el banco» dice qué archivo lo cubre (`familia/nombre`); «—�
 | 99 | otros | aplauso | celebración | C | — (risas y aplausos enlatados: fuera) |
 | 100 | otros | swish de espada / katana | corte limpio | C | — (suena a videojuego) |
 
-## Reparto por momentos (receta)
+### Reparto por momentos (receta)
 
 | Momento | Efecto | Nivel bajo música |
 |---|---|---|
@@ -154,7 +164,7 @@ La columna «En el banco» dice qué archivo lo cubre (`familia/nombre`); «—�
 | Plazo, Hacienda | reloj, latido o drone bajo el texto | muy bajo |
 | Cierre | golpe cine suave, ding o carillón | medio |
 
-## Fuentes consultadas (2026-12-13)
+### Fuentes consultadas (2026-12-13)
 
 - [VidPlate: Free Motion Graphics Sound Effects](https://vidplate.app/free-tools/motion-graphics-sound-effects) (whoosh ligero/medio/pesado por duración, ping, tic de cristal, pop suave, boom, braam, sub drop, drones).
 - [Pixabay blog: Free and high quality sound effects for video editing](https://pixabay.com/blog/posts/free-and-high-quality-sound-effects-for-video-edit-453/).
@@ -165,4 +175,4 @@ La columna «En el banco» dice qué archivo lo cubre (`familia/nombre`); «—�
 - [Morphic: Sound effects for explainer videos](https://morphic.com/resources/use-cases/sound-effects-for-explainer-videos) (pop al entrar, whoosh en transiciones, snap para el dato clave; dos capas, no cinco; no repetir el mismo whoosh).
 - [Motion The Agency: Sound Design for Explainer Videos](https://www.motiontheagency.com/blog/sound-design-for-explainer-videos) y [Creative Video Production: whoosh en explicativos de empresa](https://www.creativevideoproduction.co.uk/using-whoosh-effects-to-connect-scenes-in-business-explainer-videos/) (la voz manda; contención).
 - Contenido anunciado de paquetes «esenciales» (solo para saber qué traen, no se han comprado): [InstaSounds](https://www.asoundeffect.com/sound-library/instasounds-viral-video-sound-effects-toolkit/) (whoosh y transiciones, clics de UI, notificaciones, impactos, glitch, chimes y pops), [Explainer Video Sound Kit](https://sonniss.com/sound-effects/explainer-video-sound-kit/), SoundMorph Motion Graphics (whoosh, swoosh, whip, riser, braam, burbujas, impactos, acentos, drones, downshifters).
-- Ya en casa: [`edicion-experta.md`](edicion-experta.md) §1.5 y S1-S6.
+- Ya en casa: [`EDICION.md`](EDICION.md) §1.5 y S1-S6.

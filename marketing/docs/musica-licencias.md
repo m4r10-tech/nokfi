@@ -10,7 +10,7 @@ registradas en Content ID (para evitar reclamaciones automáticas).
 | 2-bit-shift.mp3 | Bit Shift | Turning_Pages | https://pixabay.com/music/beats-bit-shift-607367/ |
 | 3-music-promotion.mp3 | Music Promotion | MiroMaxMusic | https://pixabay.com/music/corporate-music-promotion-513944/ |
 
-## Pistas añadidas el 2026-12-06 (investigador de música, [`musica-01.md`](investigacion/musica-01.md))
+## Pistas añadidas el 2026-12-06 (investigador de música, [`MUSICA.md`](investigacion/MUSICA.md))
 
 | Archivo | Pista | Autor | Licencia | Página | Para |
 |---|---|---|---|---|---|
@@ -24,13 +24,13 @@ Registered» (MiroMaxMusic figura en BMI como compositor, igual que nuestra pist
 Content ID de Tokyo Sunset: Free Music Archive no lo indica; riesgo bajo (CC0, pero un tercero podría registrarla).
 
 **Pendientes de descargar** (serán la 7, la 8 y la 9): Business Technology No Copyright (MiroMaxMusic), Pizzicato
-Flow (VitMatNotes) y Time_is_Ticking_138 (ChaoticWinds); enlaces en `musica-01.md`. El día de la descarga: comprobar que su
+Flow (VitMatNotes) y Time_is_Ticking_138 (ChaoticWinds); enlaces en `MUSICA.md`. El día de la descarga: comprobar que su
 página NO dice «Content ID Registered», nombrarlas `7-…`, `8-…`, `9-…` y apuntar aquí el enlace y la fecha de la comprobación.
 
 ## Efectos de sonido (banco, `fabrica/recursos/sfx/banco/`, descargado el 2026-12-13)
 
 El audio no se versiona; en git solo está `banco/indice.json`, que apunta la fuente y la licencia **de cada archivo**.
-Uso en el montaje: [`FABRICA.md`](FABRICA.md) §7. Investigación: [`efectos-de-sonido.md`](investigacion/efectos-de-sonido.md).
+Uso en el montaje: [`FABRICA.md`](FABRICA.md) §7. Investigación: [`EFECTOS.md`](investigacion/EFECTOS.md).
 
 | Fuente | Archivos | Licencia | Atribución | Notas |
 |---|---|---|---|---|

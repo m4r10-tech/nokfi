@@ -1,4 +1,14 @@
-# Edición experta: por qué los vídeos «se ven regular» y cómo subir de nivel (2026-12-10)
+# Edición
+
+> **Para qué lo usa el workflow:** Listón y catálogo de métodos de edición (ritmo, cámara, transiciones, tipografía, acabado) y diagnóstico de lo que falla. El paso «brief» y la revisión del workflow se miden contra esto.
+>
+> **Cómo se amplía:** lo nuevo se añade en su sección, con fecha; lo que cambia se corrige en el sitio. No se crean archivos sueltos por ronda o por encargo.
+
+## Índice
+
+- Edición experta: por qué los vídeos «se ven regular» y cómo subir de nivel (2026-12-10)
+
+## Edición experta: por qué los vídeos «se ven regular» y cómo subir de nivel (2026-12-10)
 
 > Encargo de Mario: «se ven regular»; quiere una edición buena con muchos métodos, no solo lo de siempre. Este
 > documento tiene tres partes: **diagnóstico** con pruebas medidas en los vídeos, **catálogo de métodos** y cómo se
@@ -9,7 +19,7 @@
 > siguen mandando (sin caras, manos ni imágenes generadas; colores y letra de Nokfi; subtítulos en la mitad superior;
 > −14 a −16 LUFS).
 
-## Cómo se ha medido
+### Cómo se ha medido
 
 Vídeos vistos (las `entrega/video.mp4` del árbol principal): los 11 de `4-aprobados`, `an1-un-solo-trabajo`, cuatro
 A de `3-montados` (a11, a12, a14 y r028) y dos x03x (x033 y x035). De cada uno:
@@ -49,11 +59,11 @@ fotograma igual al anterior y su mezcla respira (silencio antes del golpe, músi
 
 ---
 
-## 1 · Diagnóstico: por qué se ven «regular»
+### 1 · Diagnóstico: por qué se ven «regular»
 
 Ordenado de más grave a menos. Cada punto lleva vídeo y segundo.
 
-### 1.1 Ritmo: casi no hay cortes y los planos duran todos lo mismo
+#### 1.1 Ritmo: casi no hay cortes y los planos duran todos lo mismo
 
 - **Cortes casi a cero.** an1 no tiene ni un corte en 44 s. a3, a11, a12, a14, v1 y v2 tampoco. a1 y a2, uno. Todo
   se encadena con fundidos, deslizamientos o desenfoques. El ojo nota que no pasa nada aunque algo se mueva.
@@ -66,7 +76,7 @@ Ordenado de más grave a menos. Cada punto lleva vídeo y segundo.
   a12 está quieto el 82 % (16,4-18,9 s). a11 está congelado de 7,9 a 10,2 s. La regla «algo cambia cada 1,5 s» no
   se cumple en estos tres.
 
-### 1.2 Jerarquía de texto: dos textos dicen lo mismo y nada manda
+#### 1.2 Jerarquía de texto: dos textos dicen lo mismo y nada manda
 
 - **Subtítulo y titular repiten las mismas palabras a la vez.** En x033 (0-3 s) el subtítulo dice «¿Quién se ha» y,
   justo debajo, el titular «¿Quién se ha comido 210 €?». Igual en x035 (0-1 s: «Así muere una» / «Así muere una
@@ -79,7 +89,7 @@ Ordenado de más grave a menos. Cada punto lleva vídeo y segundo.
   Artinals ([ficha](../../replicas/yt-artinals-palabra-que-cambia/ficha.md)) y en Qityol
   ([ficha](../../replicas/yt-qityol-movil-3d/ficha.md)).
 
-### 1.3 Ganchos: el primer fotograma no engancha
+#### 1.3 Ganchos: el primer fotograma no engancha
 
 - **Texto cifrado en el fotograma 0.** a1 arranca con «Tu agente de IA ya mira tus cu1*/*_» (0 s) y a4 con «PAUSA EL
   VÍDEO y monta tu agen!*_+» (0 s). El efecto de descifrar deja el gancho ilegible justo cuando se decide si seguir.
@@ -89,7 +99,7 @@ Ordenado de más grave a menos. Cada punto lleva vídeo y segundo.
   segundo 3. En a11 (0 s), «Pedido n.º 37» va a ~40 px sobre blanco vacío. En a12 (0-2 s), un móvil negro cortado
   por arriba.
 
-### 1.4 Composición: el contenido es pequeño y medio lienzo queda vacío
+#### 1.4 Composición: el contenido es pequeño y medio lienzo queda vacío
 
 - **Objetos pequeños y aire de sobra.** La zona segura de TikTok deja libre una ventana de **896 × 1306 px** (130
   arriba, 484 abajo, 140 a la derecha). En x033 (12 s) las tres cartas acaban en y≈1215, y entre ahí y el borde de
@@ -105,7 +115,7 @@ Ordenado de más grave a menos. Cada punto lleva vídeo y segundo.
   recuadro y «Huella C0» queda cortada a la derecha. El recuadro de la derecha llega a x≈1025, bajo la columna de
   botones de TikTok (de x=940 hacia la derecha, desde la mitad de la pantalla hacia abajo).
 
-### 1.5 Sonido: pitidos de sintetizador, la misma canción y una mezcla plana
+#### 1.5 Sonido: pitidos de sintetizador, la misma canción y una mezcla plana
 
 - **Efectos sintetizados.** Todos los efectos se generan con ondas y ruido: en `a1.mjs`, `blip: sine=f=1480`,
   `ping: sine=f=1975`, `pop` con un barrido de seno; en `editor4.mjs`, `pop: sine=f=920` y `campana: sine=f=1318`.
@@ -122,7 +132,7 @@ Ordenado de más grave a menos. Cada punto lleva vídeo y segundo.
 - **Anotado, no tocado:** la rama sin estilo de `a1.mjs` (A1-A10) normaliza con un `loudnorm` de una pasada, que es
   dinámico. Choca con la lección V3 de OFICIO («una sola ganancia fija»). El estilo «anuncio» ya usa ganancia fija.
 
-### 1.6 Movimiento: sin desenfoque real y siempre la misma curva
+#### 1.6 Movimiento: sin desenfoque real y siempre la misma curva
 
 - **Cada fotograma es un instante congelado.** `a1.mjs` y `editor4.mjs` hacen una captura por fotograma en `n/30`. Un
   objeto rápido salta de sitio a sitio, sin estela. `a1-piezas4.js` lo imita con `filter: blur()`, que desenfoca
@@ -135,7 +145,7 @@ Ordenado de más grave a menos. Cada punto lleva vídeo y segundo.
   acercamiento por plano. No hay empujes rápidos a un detalle, barridos ni cambios de foco. Cuesta sentir que hay
   alguien dirigiendo la mirada.
 
-### 1.7 Acabado y variedad: todos llevan el mismo «uniforme»
+#### 1.7 Acabado y variedad: todos llevan el mismo «uniforme»
 
 - **Mismo fondo y mismo cierre.** Fondo de rayos (sunburst) azul en x026, x033, x035 y los cierres de x023, x028,
   x031, v2. El cierre es el mismo en todos: logo, frase en dos líneas y botón «nokfi.app» (x026 40 s, x028 29 s,
@@ -148,7 +158,7 @@ Ordenado de más grave a menos. Cada punto lleva vídeo y segundo.
 - **Anotado:** x024 (aprobado) usa fondo rojo a pantalla completa de 6 a 9 s; la regla de colores de §1 no lo admite
   (no se toca: lo aprobó Mario).
 
-### 1.8 Nitidez y compresión
+#### 1.8 Nitidez y compresión
 
 - **La grabación se encoge y luego se amplía.** an1 graba la app a 1920×1200, la reduce dentro del portátil y luego
   amplía un trozo para la tarjeta que salta. La tarjeta sale blanda (20,5 s, «1.000,00 €»). Sería mejor grabar el
@@ -158,7 +168,7 @@ Ordenado de más grave a menos. Cada punto lleva vídeo y segundo.
   rótulo «Datos de ejemplo · modo prueba» de a1 y a2, en letra de código fina) es lo primero que se pierde.
 - **Bien:** 30 fps, CRF 16 y `gradfun` contra las bandas. La compresión final no es el problema.
 
-### Lo que ya está bien (no tocar)
+#### Lo que ya está bien (no tocar)
 
 Colores y tipografía coherentes. Subtítulos con la palabra que suena marcada. Ideas visuales con gracia (la factura
 mordida de x033, la factura en la prensa de x035, la cuenta que se tacha). La música apagada que se abre en an1. Las
@@ -167,13 +177,13 @@ cámara, sonido) por encima de buenas piezas.
 
 ---
 
-## 2 · Catálogo de métodos de edición experta
+### 2 · Catálogo de métodos de edición experta
 
 Formato de cada método: **qué es** · **cuándo sí / cuándo no** · **en nuestro motor** (páginas HTML que se pintan
 con `pinta(t)` en Playwright con reloj virtual, captura por fotograma y ffmpeg) · **¿existe ya?** · **coste**
 (bajo = horas, medio = 1-2 días, alto = más) · **impacto** (en lo que se ve como «profesional»).
 
-### Texto
+#### Texto
 
 **T1 · Tipografía cinética con jerarquía.** Tres niveles de texto: palabra clave enorme, frase y apoyo. Entran por
 orden, uno cada vez.
@@ -207,7 +217,7 @@ paran con un pequeño rebote.
 - En el motor: columna de 0-9 por dígito con `translateY` y salida exponencial; el último dígito para el último.
 - Existe `cuenta` (cambia de golpe). Coste bajo. Impacto medio.
 
-### Cámara y espacio
+#### Cámara y espacio
 
 **C1 · Cámara virtual con inercia.** Un contenedor «mundo» con `transform` (posición, escala y giro) movido por una
 curva de muelle amortiguado (sin rebote o con un 5 %). Empuja hacia el detalle en 0,4-0,6 s y se para con suavidad.
@@ -242,7 +252,7 @@ brillo; al irse, vuelve.
 - En el motor: `filter: blur()` y `brightness()` sobre la capa de fondo, ligado a la entrada de la tarjeta.
 - Existe a medias (an1 desenfoca el montón detrás de «ASÍ.»). Coste bajo. Impacto medio.
 
-### Transiciones
+#### Transiciones
 
 **X1 · Corte seco al pulso.** Cambio de plano en un fotograma, cuadrado con un tiempo de la música o con el inicio
 de una palabra.
@@ -277,7 +287,7 @@ desde el otro con la misma velocidad, con desenfoque de movimiento en la direcci
 - En el motor: `clip-path` y `border-radius` interpolados o SVG con el mismo número de puntos.
 - No existe. Coste medio. Impacto medio.
 
-### Interfaz
+#### Interfaz
 
 **U1 · UI grande y reconstruida.** No se enseña la pantalla entera reducida: la parte que demuestra la promesa,
 ampliada o rehecha en HTML con la letra de Nokfi, nítida y a 30-40 px.
@@ -312,7 +322,7 @@ pequeña subida y fundido.
 - Cuándo sí: comparaciones. Cuándo no: textos largos a cada lado.
 - Ya existe (A5 mal/bien y T19 diagonal de ronda 6). Coste bajo. Impacto medio.
 
-### Acabado
+#### Acabado
 
 **A1 · Desenfoque de movimiento real.** Cada fotograma es la media de 8-16 subfotogramas dentro de un obturador de
 180° (medio fotograma, centrado en el instante).
@@ -346,7 +356,7 @@ sombras y bloom en los brillos.
 - En el motor: opción `--nitido` en los montadores.
 - No existe. Coste bajo-medio. Impacto medio.
 
-### Sonido
+#### Sonido
 
 **S1 · Efectos reales en capas.** Cada movimiento lleva su sonido grabado: whoosh en los barridos, clic real en la
 UI, papel en las facturas, impacto grave más chasquido agudo en los golpes. Se usan capas de frecuencias distintas y
@@ -390,7 +400,7 @@ repite en tres vídeos seguidos.
 - En el motor: es solo el guion, más una comprobación en el revisor.
 - Existe a medias (6 pistas; 17 vídeos con la misma). Coste bajo. Impacto medio.
 
-### Composición y control
+#### Composición y control
 
 **K1 · Zonas seguras de TikTok, comprobadas.** Una capa de prueba con la ventana segura de vídeo orgánico (130 px
 arriba, 484 abajo, 140 a la derecha y 44 a la izquierda), más la columna de botones (x > 940 desde y ≈ 840).
@@ -409,7 +419,7 @@ prueba: aviso por debajo del 45 %.
 
 ---
 
-## 3 · Hoja de ruta: 10 mejoras por impacto/esfuerzo
+### 3 · Hoja de ruta: 10 mejoras por impacto/esfuerzo
 
 Orden de ejecución. **(M)** = motor (render, audio, acabado); **(D)** = diseño o composición. Ninguna pide caras,
 manos ni imágenes generadas, ni cambia colores o tipografía, y todas mantienen subtítulos arriba y −14/−16 LUFS.
@@ -438,7 +448,7 @@ Primer banco de pruebas propuesto: **an1** (réplica de anuncio, la más cerca d
 
 ---
 
-## Fuentes consultadas (2026-12-10)
+### Fuentes consultadas (2026-12-10)
 
 - Zonas seguras de TikTok (130/484/140/44 orgánico; plantilla oficial de anuncios 240/660/120):
   [filmscribe.ai](https://filmscribe.ai/en/tools/tiktok-safe-zone),

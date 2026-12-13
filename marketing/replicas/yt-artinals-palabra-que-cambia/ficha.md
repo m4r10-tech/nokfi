@@ -35,7 +35,7 @@ La app sale poco: un móvil y dos pantallas, cada una con una sola palabra encim
 Tipografía: una sans geométrica, blanco con acento azul. Tres tamaños: palabra clave (~200 px), frase (~70 px) y pie
 (~25 px). Transiciones: cambio de palabra, desenfoque en el eje vertical, wipe circular y corte seco.
 
-## Métodos del catálogo ([`edicion-experta.md`](../../docs/investigacion/edicion-experta.md))
+## Métodos del catálogo ([`EDICION.md`](../../docs/investigacion/EDICION.md))
 
 - Usa: T1 jerarquía, **T3 cambio de palabra**, T2 revelado, X1 corte seco, X5 forma que crece, A4 brillo, C5 foco.
 - Nos falta: T3 como pieza general (hoy solo existe el tachón de an1), X5, y el «eco» borroso de la palabra anterior.

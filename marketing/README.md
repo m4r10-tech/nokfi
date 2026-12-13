@@ -16,7 +16,7 @@ Tres maneras de empezar un vídeo (las tres acaban en la misma carpeta y el mism
 |---|---|
 | **un prompt** | se convierte en brief en el `plan.md` y se programa a medida (`"pagina"`, [`FABRICA.md`](docs/FABRICA.md) §7) |
 | **un vídeo** | se replica: se desmonta en [`replicas/`](replicas/README.md) y se monta con las piezas o a medida |
-| **una idea** | se busca el prompt que mejor encaja en [awesome-opus5-5-videos](https://github.com/yihui-dev/awesome-opus5-5-videos) ([estudio](docs/investigacion/prompts-de-video.md)), se adapta a Nokfi y se programa a medida |
+| **una idea** | se busca el prompt que mejor encaja en [awesome-opus5-5-videos](https://github.com/yihui-dev/awesome-opus5-5-videos) ([estudio](docs/investigacion/REFERENCIAS.md)), se adapta a Nokfi y se programa a medida |
 
 Cada vídeo es **una carpeta** (`videos/<paso>/<id>/`) que avanza de paso entera. Dentro, siempre lo mismo:
 `plan.md` (investigación, plan de edición y notas de montaje), `guion.json` (lo que lee el montador) y, fuera de git,
@@ -27,13 +27,12 @@ Cada vídeo es **una carpeta** (`videos/<paso>/<id>/`) que avanza de paso entera
 | Carpeta | Qué hay |
 |---|---|
 | [`docs/`](docs/) | [`FABRICA.md`](docs/FABRICA.md) cómo se hace un vídeo, paso a paso y con las órdenes · [`OFICIO.md`](docs/OFICIO.md) ganchos, guion, edición, sonido, control y lecciones · [`MODELOS.md`](docs/MODELOS.md) recetas aprobadas · [`ESTADO.md`](docs/ESTADO.md) en qué punto está cada vídeo · [`PUBLICAR.md`](docs/PUBLICAR.md) perfil, tono, cuándo publicar y cómo leer las cifras · [`musica-licencias.md`](docs/musica-licencias.md) |
-| [`docs/investigacion/`](docs/investigacion/) | estudios que se reutilizan, [`edicion-experta.md`](docs/investigacion/edicion-experta.md) (por qué se ven «regular», catálogo de métodos de edición y hoja de ruta), [`prompts-de-video.md`](docs/investigacion/prompts-de-video.md) (vídeos desde una idea: el patrón de los prompts virales), [`efectos-de-sonido.md`](docs/investigacion/efectos-de-sonido.md) (los ~100 efectos del vídeo profesional y el banco) y [`descartados.md`](docs/investigacion/descartados.md) |
+| [`docs/investigacion/`](docs/investigacion/) | un archivo por tema que usa el workflow: [`MUSICA.md`](docs/investigacion/MUSICA.md) (pistas, BPM, golpe, licencia), [`EFECTOS.md`](docs/investigacion/EFECTOS.md) (efectos por evento y el banco), [`EDICION.md`](docs/investigacion/EDICION.md) (listón y catálogo de métodos), [`REFERENCIAS.md`](docs/investigacion/REFERENCIAS.md) (vídeos y prompts que funcionan) y [`TEMAS.md`](docs/investigacion/TEMAS.md) (qué contar: problemas, qué hace Nokfi, descartados) |
 | [`videos/`](videos/) | un vídeo por carpeta, en el paso del flujo en que está |
 | [`lotes-voz/`](lotes-voz/) | textos para ElevenLabs por lote, `lotes.json` (frases de cada vídeo) y `VOZ.txt` (ajustes de la voz) |
 | [`fabrica/`](fabrica/) | `montar/` (montadores y piezas) · `grabar/` (grabadores de la app) · `voz/` (cortar y revisar la voz) · `recursos/` (fuentes, música, efectos, texturas y grabaciones) |
 | [`replicas/`](replicas/README.md) | vídeos de otros que merece la pena replicar: una ficha por vídeo y su índice |
 | [`publicar/`](publicar/) | `viaje.mjs` (modo viaje con Buffer, solo si Mario lo pide), `historial/` y, fuera de git, `para-subir/` y `subidos/` |
-| `archivo/` | todo lo viejo, fuera de git (etapas 1-3, documentos antiguos, versiones descartadas) |
 
 ## Órdenes de cada día (desde `marketing/`)
 

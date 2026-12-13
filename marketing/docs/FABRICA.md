@@ -58,8 +58,8 @@ cumple la condición de salida del suyo.
 marketing/
 ├── README.md                 entrada: mapa y flujo en una página
 ├── docs/                     FABRICA (esto) · OFICIO · MODELOS · PUBLICAR · ESTADO · musica-licencias
-│   └── investigacion/        estudios que se reutilizan (banco de problemas, inventario de la IA, sintaxio,
-│                             efectos de la ronda 6, avisos de la app, música) y descartados.md
+│   └── investigacion/        UN archivo por tema, en mayúsculas, que el workflow usa y amplía: MUSICA · EFECTOS ·
+│                             EDICION · REFERENCIAS · TEMAS (nada de archivos por ronda o por encargo)
 ├── videos/                   UNA carpeta por vídeo, dentro del paso del flujo en que está
 │   ├── 1-ideas/<id>/         idea o vídeo de referencia que replicar (referencia/ fuera de git)
 │   ├── 2-preparados/<id>/    plan aprobado; espera voz o grabación
@@ -74,7 +74,6 @@ marketing/
 │   └── package.json          playwright-core
 ├── replicas/<plataforma>-<tema>/  vídeos de otros que replicar: ficha.md (en git) + video.mp4 (fuera de git)
 ├── publicar/                 viaje.mjs (modo viaje de Buffer) · .env (fuera de git) · historial/ · para-subir/ · subidos/
-└── archivo/                  todo lo viejo (fuera de git): etapas 1-3, docs antiguos, versiones descartadas
 ```
 
 **Dentro de la carpeta de un vídeo** (`videos/<paso>/<id>/`), siempre los mismos nombres:
@@ -105,10 +104,10 @@ aceptan la carpeta del vídeo, así que no hay rutas que tocar.
 
 ### Paso 1 · Idea o vídeo que replicar
 
-- **Idea:** del [banco de problemas](investigacion/banco-problemas.md), del [inventario de la IA](investigacion/inventario-ia.md),
+- **Idea:** del [banco de problemas](investigacion/TEMAS.md), del [inventario de la IA](investigacion/TEMAS.md),
   de los [temas pendientes](MODELOS.md#temas-pendientes-de-contar-mario-2026-12-03) o de un vídeo viral (en la práctica
   YouTube Shorts: TikTok sin sesión no deja buscar). Antes de proponer, buscar el tema en [`ESTADO.md`](ESTADO.md) y en
-  [`descartados.md`](investigacion/descartados.md): **no repetir** truco ni enlace.
+  [`TEMAS.md`](investigacion/TEMAS.md): **no repetir** truco ni enlace.
 - **Réplica:** los vídeos de otros que se encuentran se guardan primero en [`replicas/`](../replicas/README.md) (una
   ficha por vídeo). Cuando Mario elige uno, se crea `videos/1-ideas/<id>/referencia/` y se deja ahí el vídeo.
 - **Sale cuando:** el problema (o la promesa de la réplica) cabe en una frase.
@@ -410,8 +409,8 @@ anterior).
 | Papel | Hace | Entrega |
 |---|---|---|
 | Investigador de vídeos | Busca vídeos virales replicables y los desmonta (paso 2) | `replicas/<carpeta>/ficha.md`; si Mario lo elige, `videos/1-ideas/<id>/plan.md`, parte 1 |
-| Investigador de música | Música gratis, con licencia comercial y fuera de Content ID | `docs/investigacion/musica-NN.md` (Mario aprueba qué se descarga) |
-| Revisor | Comprueba la investigación contra §1-§2 y escribe el plan (paso 3), o descarta con motivo | `plan.md`, parte 2; o una línea en `descartados.md` |
+| Investigador de música | Música gratis, con licencia comercial y fuera de Content ID | `docs/investigacion/MUSICA.md` (Mario aprueba qué se descarga) |
+| Revisor | Comprueba la investigación contra §1-§2 y escribe el plan (paso 3), o descarta con motivo | `plan.md`, parte 2; o una línea en `TEMAS.md` |
 | Montador | Graba, monta y controla (paso 4); nunca graba y monta a la vez | `entrega/` y `plan.md`, parte 3 |
 
 Todos: sin worktree, sin commits, nada fuera de `marketing/` (salvo leer el código de la app para comprobar funciones).

@@ -36,7 +36,7 @@
 | a14-que-te-avise-cuando-pase | A14 mapa de luz (18 s) | no | |
 | x025, x027, x029, x030, x032 | M4, M1, M5, M5, M2 (v3 del lote 6) | sí | x030: misma duda del RDL 43/2026 |
 | x033-x037 | candidatos P1, J1, D1, D3, P2 (lote 7) | sí | no son modelos hasta que Mario apruebe uno |
-| an1-un-solo-trabajo | AN1 réplica de anuncio (44,4 s) | aún no: montado con música; la voz va en el lote 13 | réplica del anuncio que pasó Mario el 2026-12-10. Mario: «está bien»; arreglados los recortes del portátil y la jerarquía texto/recuadro (2.º montaje, el 1.º en `archivo/an1-v1-2026-12-10/`). Versión con `acabado: "pro"` y efectos para comparar en `pruebas/pro/`: Mario elige |
+| an1-un-solo-trabajo | AN1 réplica de anuncio (44,4 s) | aún no: montado con música; la voz va en el lote 13 | réplica del anuncio que pasó Mario el 2026-12-10. Mario: «está bien»; arreglados los recortes del portátil y la jerarquía texto/recuadro (2.º montaje). Versión con `acabado: "pro"` y efectos para comparar en `pruebas/pro/`: Mario elige |
 
 ## 2 · Preparados (plan aprobado), esperan algo
 
@@ -56,18 +56,18 @@ Los textos para ElevenLabs están en `lotes-voz/lote-NN/texto.txt`. Cuando Mario
 
 | Vídeo | Qué es |
 |---|---|
-| r039 (en [`investigacion/`](investigacion/r039-pregunta-por-un-cliente-que-no-existe.md)) | pregunta por un cliente que no existe; espera probar el chat en la réplica local |
+| r039 (en [`investigacion/`](../videos/1-ideas/r039-pregunta-por-un-cliente-que-no-existe/plan.md)) | pregunta por un cliente que no existe; espera probar el chat en la réplica local |
 
 ## Pendiente de Mario
 
 - Comparar an1 normal y «pro» (desenfoque, acabado, efectos): si gusta, el acabado pro pasa a ser el de siempre.
-- Efectos de sonido grabados de bancos CC0 (Kenney, Sonniss GDC), como recomienda [`edicion-experta.md`](investigacion/edicion-experta.md): ¿se descargan? Hoy son sintetizados.
+- Efectos de sonido grabados de bancos CC0 (Kenney, Sonniss GDC), como recomienda [`EDICION.md`](investigacion/EDICION.md): ¿se descargan? Hoy son sintetizados.
 
 - La cuenta de TikTok la gestiona Mario (2026-12-10): no se toca ni se pregunta.
 - Voz: Mario locuta todos los lotes pendientes (09-13) y los pasa.
 - Visto bueno de los montados (§3).
 - r041 usa «S2» para otra mecánica distinta del reto: confirmar.
-- Música: de las recomendadas en [`musica-01.md`](investigacion/musica-01.md) quedan por descargar Business Technology,
+- Música: de las recomendadas en [`MUSICA.md`](investigacion/MUSICA.md) quedan por descargar Business Technology,
   Pizzicato Flow y Time is Ticking (comprobar ese día que no digan «Content ID Registered» y apuntarlas en
   [`musica-licencias.md`](musica-licencias.md)).
 
@@ -75,3 +75,12 @@ Los textos para ElevenLabs están en `lotes-voz/lote-NN/texto.txt`. Cuando Mario
 
 - Cuenta de demo: las «Cifras clave» del diagnóstico de ejemplo salen como 3,45 €, 4,65 € y 2,91 € (miles mal
   formateados en `sampleReport` de `backend/scripts/demo-account.js`).
+
+## Avisos de la app (vistos por el equipo de vídeos, sin arreglar: decide Mario)
+
+2026-12-05, investigador del banco de problemas (sin comprobar a fondo):
+1. Factura a empresa de la UE con IVA 0 % (opción N2): imprime «Operación no sujeta por reglas de localización»; el
+   Reglamento de facturación (art. 6.1.m) pide la mención «inversión del sujeto pasivo» cuando corresponde.
+2. Tarifa plana en la calculadora de cuota: 80 € en `frontend/src/utils/spainRates.js:30`; el BOE fija esa cifra para
+   2023-2025. Falta comprobar la de 2026.
+3. Facturas de gasto metidas tarde: sin comprobar si Impuestos las cuenta en el trimestre de su fecha o en el actual.

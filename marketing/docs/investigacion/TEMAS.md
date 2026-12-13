@@ -1,10 +1,22 @@
-# Banco de 20 problemas reales de autónomos y pymes (ronda 4)
+# Temas: qué contar
+
+> **Para qué lo usa el workflow:** De qué va cada vídeo: problemas reales del autónomo con su regla y fuente, qué hace de verdad Nokfi (no prometer lo que no existe) e ideas descartadas (no repetir).
+>
+> **Cómo se amplía:** lo nuevo se añade en su sección, con fecha; lo que cambia se corrige en el sitio. No se crean archivos sueltos por ronda o por encargo.
+
+## Índice
+
+- Banco de 20 problemas reales de autónomos y pymes (ronda 4)
+- Inventario: qué hace de verdad la IA de Nokfi (ronda 5, 2026-12-06)
+- Ideas descartadas
+
+## Banco de 20 problemas reales de autónomos y pymes (ronda 4)
 
 Investigador, 2026-12-05. Encargo: problemas que la gente pregunta de verdad, cada uno con **una regla de una línea
 comprobada en fuente oficial**, para vídeos estilo sintaxio.es: escena vivida → regla → Nokfi solo como comprobación
 breve al final.
 
-## Cómo se ha hecho y límites
+### Cómo se ha hecho y límites
 
 - **Fuentes oficiales.** Cada artículo se leyó el 2026-12-05 en el **texto consolidado del BOE**, a través de su API
   pública de datos abiertos: `boe.es/datosabiertos/api/legislacion-consolidada/id/<BOE-A-…>/texto/bloque/<artículo>`.
@@ -46,7 +58,7 @@ Abreviaturas usadas en las fuentes:
 | CCom | Código de Comercio | BOE-A-1885-6627 |
 | Ley 7/2012 | Ley 7/2012 (pagos en efectivo) | BOE-A-2012-13416 |
 
-## Tabla resumen
+### Tabla resumen
 
 | Nº | Problema | Regla (una línea) | Fuente oficial | Frecuencia / origen | Función de Nokfi |
 |---|---|---|---|---|---|
@@ -73,7 +85,7 @@ Abreviaturas usadas en las fuentes:
 
 ---
 
-## 1 · La comida con el cliente
+### 1 · La comida con el cliente
 
 - **Escena:** Lucía, diseñadora de Valencia (monigote con carpeta de bocetos), va a Teruel a ver a un cliente. Come
   allí: 32 €. Paga en efectivo «porque era poco» y guarda el tique para «desgravarlo».
@@ -99,7 +111,7 @@ Abreviaturas usadas en las fuentes:
 - **Llamada social:** «Envíaselo a quien guarda todos los tiques de la comida.»
 - **Nota:** solo se afirma el IRPF. Sobre el IVA de la comida, las fuentes no coinciden: no decirlo.
 
-## 2 · El tique que no deja deducir el IVA
+### 2 · El tique que no deja deducir el IVA
 
 - **Escena:** Pablo, fontanero (monigote con llave inglesa), compra material en la ferretería: 121 €. Le dan un tique y
   lo mete en el 303 con 21 € de IVA «a deducir».
@@ -121,7 +133,7 @@ Abreviaturas usadas en las fuentes:
   «Nokfi te avisa si falta tu NIF». Valdría «compruébalo» al subir el tique, solo de palabra.
 - **Llamada social:** «Comenta "NIF" si llevas años pidiendo tiques normales.»
 
-## 3 · «¿Te lo pago en efectivo?»
+### 3 · «¿Te lo pago en efectivo?»
 
 - **Escena:** Sergio, reformista (monigote con casco), termina un baño. El cliente saca un sobre: «1.200 €, en mano y
   sin líos». Sergio propone partirlo en dos pagos de 600 €.
@@ -148,7 +160,7 @@ Abreviaturas usadas en las fuentes:
   (`backend/services/invoicing/pdf.js:35`), pero no avisa del límite.
 - **Llamada social:** «Etiqueta al que siempre dice "te lo pago en mano".»
 
-## 4 · Se te pasó el plazo del 303
+### 4 · Se te pasó el plazo del 303
 
 - **Escena:** Andrea, fotógrafa (monigote con cámara), está de boda en boda. El 25 de diciembre ve que el 303 del 3T se
   le pasó: el plazo acabó el 20 de octubre. Pánico: «¿multa?».
@@ -172,7 +184,7 @@ Abreviaturas usadas en las fuentes:
 - **Llamada social:** «Guárdalo para el día que se te pase.»
 - **Nota:** las fechas de ejemplo son genéricas, para no repetir x028.
 
-## 5 · La cuota de autónomos devuelta
+### 5 · La cuota de autónomos devuelta
 
 - **Escena:** Rafa, electricista (monigote con bombilla), vuelve de vacaciones. La cuota de agosto se devolvió: la
   cuenta estaba vacía. Deja la carta en la mesa «para después».
@@ -191,7 +203,7 @@ Abreviaturas usadas en las fuentes:
   la app.
 - **Llamada social:** «Envíaselo a quien tiene la cuota en una cuenta que nunca mira.»
 
-## 6 · ¿Retención a un particular?
+### 6 · ¿Retención a un particular?
 
 - **Escena:** Marta, traductora (monigote con diccionario), traduce unos papeles de herencia para un señor. Hace la
   factura «como siempre»: 300 € + IVA − 15 %.
@@ -220,7 +232,7 @@ Abreviaturas usadas en las fuentes:
 - **Llamada social:** «Ojo: una comunidad de vecinos **sí** retiene. ¿Lo sabías? Comenta.» Es un segundo caso, con la
   respuesta en el texto de la publicación.
 
-## 7 · El 7 % de los nuevos
+### 7 · El 7 % de los nuevos
 
 - **Escena:** Inés, programadora (monigote con portátil), deja la empresa y se hace autónoma. Primera factura a una
   empresa: 2.000 €. Pone el 15 % «porque es lo que pone en internet».
@@ -248,7 +260,7 @@ Abreviaturas usadas en las fuentes:
 - **Llamada social:** «Envíaselo a quien se acaba de dar de alta.»
 - **Nota:** solo vale para actividades **profesionales**, no empresariales. Ponerlo como rótulo de alcance.
 
-## 8 · Cliente empresa de otro país de la UE
+### 8 · Cliente empresa de otro país de la UE
 
 - **Escena:** Dani, diseñador web (monigote con tableta), consigue su primer cliente en Alemania. Le hace la factura con
   el 21 % «como a todos». El cliente le contesta: «Rehaz la factura, por favor».
@@ -279,7 +291,7 @@ Abreviaturas usadas en las fuentes:
 - **Llamada social:** «¿Y si el cliente es de Canadá? Respuesta en la descripción.» La respuesta: tampoco lleva IVA
   español, por el mismo art. 69.Uno.1.º, y no lleva esa mención.
 
-## 9 · La factura de Meta o Google sin IVA
+### 9 · La factura de Meta o Google sin IVA
 
 - **Escena:** Clara, tienda online de cerámica (monigote con jarrón), paga 100 € de anuncios en Instagram. Llega una
   factura de Irlanda sin IVA. La deja fuera del 303 «porque no tiene IVA».
@@ -302,7 +314,7 @@ Abreviaturas usadas en las fuentes:
 - **Llamada social:** «Envíaselo a quien hace anuncios en Instagram.»
 - **Nota:** la necesidad de estar en el ROI y el modelo 349 están **sin confirmar** en el BOE: no meterlos en la regla.
 
-## 10 · Factura sin los datos del cliente
+### 10 · Factura sin los datos del cliente
 
 - **Escena:** Leo, técnico de electrodomésticos (monigote con destornillador), arregla una lavadora. El cliente: «No me
   pongas mis datos». Leo hace un tique de 450 €.
@@ -326,7 +338,7 @@ Abreviaturas usadas en las fuentes:
   Es una grabación ideal de 2 s: el aviso al pasar de 400.
 - **Llamada social:** «¿Y en un bar? Comenta antes de mirar la descripción.» La respuesta: hasta 3.000 €, art. 4.2 e).
 
-## 11 · ¿Cuándo tengo que hacer la factura?
+### 11 · ¿Cuándo tengo que hacer la factura?
 
 - **Escena:** Bea, community manager (monigote con móvil), termina una campaña el 28 de marzo y deja la factura «para
   cuando me paguen».
@@ -348,7 +360,7 @@ Abreviaturas usadas en las fuentes:
   vídeo.
 - **Llamada social:** «Envíaselo a quien factura cuando le pagan.»
 
-## 12 · El 303 negativo
+### 12 · El 303 negativo
 
 - **Escena:** Jorge, carpintero (monigote con sierra), compra una máquina en el 2T y el 303 sale −600 €. Espera la
   transferencia de Hacienda en julio. No usar una profesión exenta de IVA, como la fisioterapia: no tendría 303.
@@ -374,7 +386,7 @@ Abreviaturas usadas en las fuentes:
 - **Nota:** el RDL 43/2026 (x024) crea desde 2027 un régimen voluntario de IVA anual. No se ha leído si cambia la
   devolución para quien se acoja: decir «régimen general».
 
-## 13 · El 347
+### 13 · El 347
 
 - **Escena:** Nuria, diseñadora gráfica (monigote con rotuladores), paga cada mes a la misma imprenta 300 € + IVA. En
   febrero le llega un email de la imprenta: «¿Nos confirmas los importes del 347?». Nuria: «¿El qué?».
@@ -398,7 +410,7 @@ Abreviaturas usadas en las fuentes:
   quién pasa de 3.005,06 €: solo mención o el calendario.
 - **Llamada social:** «Envíaselo a quien compra siempre al mismo proveedor.»
 
-## 14 · El IVA del coche
+### 14 · El IVA del coche
 
 - **Escena:** Alberto, comercial (monigote con maletín), se compra un coche para visitar clientes y pone el 100 % del
   IVA en el 303.
@@ -420,7 +432,7 @@ Abreviaturas usadas en las fuentes:
   publicarlo.**
 - **Nota:** solo IVA. En el IRPF, la regla del coche no se ha comprobado: no decir nada.
 
-## 15 · La tableta de menos de 300 €
+### 15 · La tableta de menos de 300 €
 
 - **Escena:** Sara, ilustradora (monigote con lápiz), se compra una tableta gráfica nueva de 280 € sin IVA. Lee en un
   foro que «hay que amortizarla en varios años».
@@ -443,7 +455,7 @@ Abreviaturas usadas en las fuentes:
 - **Nota:** que el valor se cuente **sin IVA** lo dicen las fuentes secundarias. Para quien deduce el IVA es lo lógico,
   pero **no está confirmado en el BOE**. Rótulo: «300 € sin IVA, si deduces el IVA».
 
-## 16 · ¿Cuántos años guardo las facturas?
+### 16 · ¿Cuántos años guardo las facturas?
 
 - **Escena:** Toni, peluquero (monigote con tijeras), hace limpieza de año nuevo. Saca una caja de facturas de hace 3
   años: «¿Esto ya se puede tirar?».
@@ -467,7 +479,7 @@ Abreviaturas usadas en las fuentes:
 - **Nota:** el art. 70.3 de la LGT alarga el plazo si compensas bases o cuotas de años anteriores. Se cita, no se
   desarrolla.
 
-## 17 · La tarifa plana al volver
+### 17 · La tarifa plana al volver
 
 - **Escena:** Elena, profesora de yoga (monigote en postura), se dio de baja en junio de 2025 y vuelve en enero de 2027
   contando con la tarifa plana.
@@ -496,7 +508,7 @@ Abreviaturas usadas en las fuentes:
   comprobar si sigue siendo 80 € en 2026. En el vídeo, **no decir la cantidad**.
 - **Llamada social:** «Envíaselo a quien está pensando volver.»
 
-## 18 · El cliente que no paga: recupera el IVA
+### 18 · El cliente que no paga: recupera el IVA
 
 - **Escena:** Óscar, informático (monigote con cables), facturó 1.210 € a una empresa hace 7 meses. No le paga, y él ya
   ingresó los 210 € de IVA en su 303.
@@ -533,7 +545,7 @@ Abreviaturas usadas en las fuentes:
 - **Nota:** se parece a los temas de cobros (x031, x037), pero el ángulo es otro: el IVA, no el cobro. La
   rectificativa por **error** (r021) es otro caso.
 
-## 19 · La factura de gasto olvidada
+### 19 · La factura de gasto olvidada
 
 - **Escena:** Carla, arquitecta (monigote con planos), encuentra en marzo, dentro de la funda del portátil, la factura
   del portátil de noviembre: 1.000 € + 210 € de IVA. El 4T ya está presentado.
@@ -553,7 +565,7 @@ Abreviaturas usadas en las fuentes:
 - **Llamada social:** «Comenta "funda" si tú también guardas facturas en sitios raros.»
 - **Nota:** solo IVA. En el IRPF, un gasto de otro año se trata de otra forma. Rótulo: «solo el IVA».
 
-## 20 · Alquilo un local: el 115
+### 20 · Alquilo un local: el 115
 
 - **Escena:** Mónica, abre un estudio de tatuajes (monigote con aguja dibujada, sin piel ni manos). Alquila un local a
   un casero particular: 600 € + IVA al mes. Le paga 726 € y nadie le habla del 115.
@@ -587,7 +599,7 @@ Abreviaturas usadas en las fuentes:
 
 ---
 
-## Mis 6 preferidos para vídeo
+### Mis 6 preferidos para vídeo
 
 1. **Nº 10, sin NIF, solo hasta 400 €.**
    - Escena cotidiana, el «no me pongas mis datos».
@@ -613,7 +625,7 @@ Abreviaturas usadas en las fuentes:
 - **Nº 1, la comida.** Muy buscado, pero con muchos requisitos para una sola línea.
 - **Nº 9, Meta o Google.** Muy bueno para el público de tiendas online; Nokfi no lo cubre.
 
-## Cosas para Claude principal (anotadas, no tocadas)
+### Cosas para Claude principal (anotadas, no tocadas)
 
 - **Nº 8.** La causa N2 imprime «Operación no sujeta por reglas de localización». Hay que comprobar si las facturas a
   empresas de la UE deben llevar además la mención literal «inversión del sujeto pasivo» (RF art. 6.1.m).
@@ -623,7 +635,7 @@ Abreviaturas usadas en las fuentes:
 
 ---
 
-## Decisión del revisor (2026-12-05)
+### Decisión del revisor (2026-12-05)
 
 Seis elegidos; planes en el `plan.md` de cada vídeo. Cifras recomprobadas en el BOE (API de datos abiertos).
 
@@ -647,3 +659,105 @@ Seis elegidos; planes en el `plan.md` de cada vídeo. Cifras recomprobadas en el
 - **18** · no elegido: lleva rectificativa (r021 ya la cuenta) y toca cobros; reserva fuerte para otra ronda.
 - **19** · no elegido: falta comprobar cómo imputa Nokfi un gasto metido tarde.
 - **20** · descartado por encargo: el 19 % se confunde con el 130 al 19 % que Mario no quiere tocar.
+
+
+---
+
+## Inventario: qué hace de verdad la IA de Nokfi (ronda 5, 2026-12-06)
+
+Comprobado leyendo el código y los docs el 2026-12-06 (sin abrir ningún `.env`). Solo se apunta lo que existe, con el
+archivo donde se ha visto. Lo que es de la API/MCP para agentes ya está contado en A1-A10, V1 y V2: aquí va sobre todo
+lo que usa la persona en la web.
+
+### Principio que lo atraviesa todo: «la IA lee e interpreta; Nokfi calcula»
+
+- Las cifras del libro (impuestos 303/130, cobros, caja, fugas, plazos) salen de cálculos deterministas y se le pasan
+  a la IA ya formateadas para que las **copie**, no para que las calcule: `backend/services/ai/financeContext.js`
+  (comentario de cabecera: «la IA no calcula nada, solo copia las cifras»).
+- En los Excel, Nokfi calcula sobre **todas** las filas (hasta 5.000) totales, agrupaciones, evolución mensual y
+  margen; la IA solo ve una **muestra de 80 filas** y está obligada a copiar las «CIFRAS EXACTAS»:
+  `backend/utils/tableStats.js` (cabecera: «los modelos abiertos… interpretan bien pero suman y dividen mal») y
+  `backend/services/ai/prompts.js` (`MAX_ROWS_PER_FILE = 80`, `MAX_STATS_ROWS = 5000`, `FIGURE_RULES`: «No sumes, no
+  multipliques ni calcules porcentajes nuevos tú»).
+- La nota de salud del diagnóstico la calcula Nokfi con reglas fijas, no la IA: `backend/utils/healthScore.js`
+  (`computeHealth`) y `prompts.js` («Nota de salud calculada por Nokfi con reglas fijas»).
+- El resumen mensual por correo no usa IA: `backend/services/monthlySummary.js` («la IA no interviene»).
+
+### Funciones de IA para el usuario de la web
+
+| # | Función | Qué hace | Coste | Dónde |
+|---|---|---|---|---|
+| 1 | **Lectura de facturas** (libro) | Fotos JPG/PNG/WebP o PDF, sueltos o una carpeta, hasta 60 por lectura en lotes de 5. Extrae emisor, NIF, cliente, número, fechas, concepto, categoría, base, IVA, retención y total. El archivo **no se guarda**: solo los datos que el usuario revisa y confirma, con vista previa del documento | 1 crédito por lectura | `frontend/src/components/finance/InvoiceImport.jsx`; `backend/services/ai/analyze.js` (tarea `invoices`); `prompts.js` (`INVOICE_SCHEMA`, `buildInvoices`: «Si un dato no aparece… NO lo inventes») |
+| 1b | **Comprobación de lo leído** (sin IA) | Marca **solo los campos dudosos**: base + IVA − retención ≠ total, cuota que no cuadra con el tipo, tipo de IVA raro, NIF con dígito de control mal o ausente, sin nombre, fecha inválida o futura, vencimiento antes de la fecha, sin número. Badge «Todo cuadra» o «N campos por revisar». Avisa de **duplicadas** ya en el libro | — | `frontend/src/utils/invoiceDoubts.js`; `backend/services/invoiceChecks.js`; textos en `frontend/src/i18n/es.js` (`finance.import.doubts`, `dupesFound`, `allGood`) |
+| 1c | **Facturas electrónicas sin IA** | XML Facturae/UBL/CII y PDF Factur-X/ZUGFeRD se leen «al instante, de forma exacta y sin gastar créditos» | gratis | `InvoiceImport.jsx` (`XML_EXT`, `parseEInvoiceXml`, `parseEmbeddedPdfInvoice`); `es.js` `finance.import.xmlFree` |
+| 2 | **Asistente (chat)** | Responde sobre las finanzas del negocio con las **cifras reales del libro** (impuestos del trimestre, quién debe y desde cuándo, caja a 30/90 días, próximo plazo) y termina con la **ruta de la pantalla** que lo resuelve. Puede preguntar sobre un informe concreto («Preguntar al asistente»). Responde en el idioma de la pregunta. Instrucción: «No inventes cifras: si no tienes el dato, dilo». Si el libro está vacío se le dice que no invente ninguna | **no gasta créditos**; 10 mensajes/min | `backend/routes/chat.js`; `backend/services/ai/chat.js` (`chatSystemPrompt`); `financeContext.js` |
+| 2b | **Sugerencias del chat según tus datos** | Preguntas propuestas que cambian con el libro: «¿Cómo le reclamo a {cliente} los {importe} que me debe?», «¿Cuánto tengo que apartar para Hacienda este trimestre?», «¿Qué tengo que presentar antes del {fecha}?», «¿Por qué baja mi caja el {fecha}…?», «Me sale el IVA a compensar…» | — | `frontend/src/context/ChatContext.jsx` (líneas ~110-125); `es.js` `chat.sug*` |
+| 3 | **Email de reclamación de una factura** | Redacta el correo para un cliente que no paga, en 3 tonos: **Amable, Firme, Formal** (el formal: «de no recibir el pago en 7 días, se valorarán otras medidas», sin amenazas ni lenguaje legal inventado). Sabe si es el primer aviso. Listo para copiar o abrir en el correo | no gasta créditos | `backend/routes/finance.js` (`/collection-email`, `TONES`); `frontend/src/pages/finance/Receivables.jsx` |
+| 3b | Recordatorios automáticos (sin IA) | Con el email del cliente, a los 7, 30 y 60 días del vencimiento (amable → firme → formal), plantillas fijas | — | `backend/services/collections.js` |
+| 4 | **Diagnóstico (cuestionario)** | 30 preguntas Sí/No en 5 bloques → nota de salud por reglas fijas + informe de IA con las cifras del libro. El prompt **prohíbe frases genéricas** («puede llevar a…», «es fundamental…», «problemas de liquidez» sin cifra): debe citar cliente, importe o plazo. Plan de acción de 30 días **marcable** | 1 crédito | `frontend/src/pages/Cuestionario.jsx`; `prompts.js` (`buildQuestionnaire`, líneas ~277-300); `backend/db/actions.js`, `GET/PATCH /api/actions` en `backend/routes/ai.js` |
+| 5 | **Análisis de Excel/PDF** | 6 apartados (stock, ventas, servicios, entrada de productos, caja, profit total): informe con resumen, cifras clave, prioridades con gravedad, plan de acción y glosario; gráficas; exporta a PDF, Excel, Word, PowerPoint | 1 crédito | `prompts.js` (`EXCEL_MODULES`, `buildExcel`); `docs/proyecto.md` §10 y §18 |
+| 5b | **Comparar dos periodos** | Periodo A frente a B: qué ha cambiado, con las variaciones calculadas | 1 crédito | `analyze.js` (tarea `compare`); `prompts.js` (`buildCompare`) |
+| 6 | **Analizar una carpeta entera** | Hasta 200 archivos (PDF, Excel, CSV, ODS, texto) leídos en el navegador + una petición libre («Hazme un resumen de estas facturas: total por proveedor y cuáles están sin pagar»). Abrir la carpeta no gasta | 1 crédito aunque vaya por partes | `frontend/src/pages/FolderAnalysis.jsx`; `analyze.js` (`folder_map` + `folder`); `es.js` `folder.*` |
+| 7 | **Filtro de cifras de la IA de respaldo** | Si responde la IA local, se comparan las cifras del informe (3+ dígitos) con las de los datos y **se quitan las frases con cifras que no estaban**; el informe lleva el aviso «IA de respaldo» | — | `prompts.js` (`guardFigures`, `numberKeys`); `analyze.js` línea ~219 (`ai_backup`); `frontend/src/components/ReportView.jsx` |
+| 7b | Aviso de respaldo en chat y reclamación | «Respuesta de la IA de respaldo de Nokfi… Es más sencilla: contrasta las cifras con tus pantallas» | — | `ChatContext.jsx` (`backupAi`), `Receivables.jsx` |
+| 8 | **Proveedores y privacidad** | Orden Groq → Cloudflare Workers AI → IA local en el propio servidor; se eligieron porque sus condiciones **no permiten entrenar** con los datos (decisión 2026-09-26). La conversación del chat **no se guarda**; los archivos de facturas no se guardan. Aviso fijo en el chat: «tus mensajes no se usan para entrenar modelos ni se guardan · no incluyas datos personales de terceros» | — | `chat.js` (cabecera), `es.js` `chat.privacyNote` y textos de privacidad (líneas ~838-839) |
+| 9 | Cancelar sin pagar | Si el usuario cancela un análisis, no se descuenta el crédito | — | `analyze.js` (`ai_cancelled`) |
+
+Créditos de IA al día: Mini 10, Pro 50, Max 130 (`docs/proyecto.md` §2). Packs de créditos aparte.
+
+### Lo que NO hace (para no prometerlo en un vídeo)
+
+- No calcula el Impuesto sobre Sociedades, el 202, el 111 ni el 115 (`financeContext.js`).
+- El chat no guarda historial ni «aprende» del usuario: lo que sabe sale del perfil del onboarding y del libro en cada
+  pregunta.
+- La IA no detecta por sí sola errores de la factura: lo hacen las reglas fijas de `invoiceDoubts.js`/`invoiceChecks.js`.
+- Que el chat diga «no lo sé» ante un cliente inexistente es una **instrucción** del prompt, no una garantía: probarlo
+  en la réplica local con la cuenta demo antes de grabar.
+- Los recordatorios automáticos de cobro no usan IA (plantillas fijas).
+
+### Ángulos ya usados (no repetir)
+
+A1 (MCP 31 herramientas), A2 (mapa), A3 (la IA lee, Nokfi comprueba: tres facturas «Leyendo…» con comprobaciones),
+V1 (viaje del dato por la API), V2 (agente con/sin Nokfi, permisos), A4 (configura tu agente), A7-A10 (saldo gastable,
+inspección antes de pagar, calculadora × 1,06, serie API). Ojo con A3: las fichas r032 y r041 tocan la lectura de
+facturas, pero desde el problema del espectador (copiar a mano / qué formato pedir), no desde «la IA lee, Nokfi comprueba».
+
+
+---
+
+## Ideas descartadas
+
+> Una línea por idea investigada y descartada, con el motivo. Antes de proponer una idea, buscarla aquí: no se repite
+> ni el truco ni el enlace.
+
+| Código | Idea | Motivo |
+|---|---|---|
+| r001 | Carrera de algoritmos (puntos que se ordenan con sonido) | lo que engancha es el algoritmo y el arpegio, no el tema; en Nokfi «facturas que se ordenan solas» no es una función que se pueda enseñar en la app, y la carrera «A mano» contra «Nokfi» obliga a inventar tiempos. Queda en reserva si aparece una función real de ordenar o clasificar en lote. |
+| r004 | Lanzamiento futurista de producto (interfaz oscura que brilla) | como vídeo aparte repite el piloto a1-mcp-agente (mismo tema y mismo modelo); lo útil (arco de luz, cristal, cuadrícula inclinada) va como mejora del piloto en 2-aprobados/mejoras-a1.md. |
+| r007 | La fábula con moneda inventada («explicado por patos») | demasiado cerca de M1 (fondo liso, mascota, IVA contado con monedas: ya está en x026 «facturas mil, cuánto es tuyo»); Mario pide variar de verdad respecto a M1-M5 y temas que no sean solo impuestos. |
+| r008 | Bucle perfecto en 3D de 5 segundos | no cuenta nada de Nokfi en 5 s (ni función ni marca) y depende de un 3D realista que no tenemos; el bucle exacto se aprovecha en el A3 (r005). |
+| r009 | Si las cifras sonaran (gráficos que se dibujan con sonido) | no resuelve ningún problema del espectador (enseña curvas, no deja una regla usable) y el sonido generado por código es un riesgo sin referencia oída; se parece a M3. |
+| r010 | Infografía que se va subrayando mientras se explica | repasa el calendario fiscal ya contado en M3/x024 y M4/x028; es una chuleta, no una escena con un problema concreto ni un truco de una línea. |
+| r011 | El edificio en corte: el dinero sube por tuberías y a ti te queda poco | presenta el IVA como dinero que «te quitan» (engañoso: no es del autónomo) y la cuota de autónomos varía; en 10 s no cabe una regla útil. |
+| r012 | La misma tarea, 100 días: dos caminos con contador | solapa con P3 y D2, sin regla que el espectador pueda usar; el mensaje queda en «apúntalo al momento». |
+| r014 | «No todo el mundo puede leer esto» (texto desordenado de 6 segundos) | 6 s no dejan sitio a una regla comprobable y el gancho se basa en el falso efecto «Cambridge»; legibilidad del texto desordenado dudosa en móvil. |
+| r015 | «Dibujar es difícil, así que uso código (no IA)» | es estética, no resuelve un problema; dibujar una ficha del 303 a trazos es poco atractivo y la serie «Part N» exige constancia que no hay. |
+| r016 | El acertijo del euro que falta | el acertijo mezclando con y sin IVA no tiene una trampa limpia que se pueda comprobar; su mejor idea (el IVA dentro de un precio con IVA incluido) pasa a r017 como truco de una línea. |
+| r020 | «¿Por qué X nunca…?»: se descartan explicaciones absurdas y se revela el secreto | el secreto («aparta el IVA y un 20 %», fechas) repite x026 (M1) y x028 (M4); el formato «¿por qué X nunca…?» es el que más se desliza a anuncio; el gancho se reutiliza en guiones futuros. |
+| r024 | Explicador editorial mínimo: titular con serifa, tarjeta de interfaz y diagrama (MCP), con voz | > **Descartada (revisor, 2026-12-06):** repite el mensaje de A1, A3 y V1 («La IA pregunta. Nokfi calcula», reglas fijas sin IA), lleva voz y el estilo editorial se acerca a M3, el que menos gusta. |
+| r025 | «Crees que no se puede… y sí se puede», con voz | > **Descartada (revisor, 2026-12-06):** lleva voz; el caso 1 (gasto olvidado) no se puede usar mientras otra sesión cambia cómo trata Nokfi los gastos metidos tarde, y el caso 2 (IVA de impagados) necesita dos plazos y requisitos que no caben en una línea y roza r021; reserva: los 40 € de la Ley 3/2004 como tema suelto. |
+| r027 | Ranking con huecos que se van llenando («de menos a más peligroso»), sin voz o con voz | > **Descartada (revisor, 2026-12-06):** repite el A4 (permisos y niveles del agente, misma pantalla de Agentes) y el A2 ya enseña set_cash_balance: poca variedad. |
+| r030 | La lista ancla que se va rellenando («la rutina del día 1»), con voz | > **Descartada (revisor, 2026-12-06):** lleva voz y repite el «cuánto apartar» de x023 y el calendario de x028; la rutina mensual no deja una regla nueva. |
+| r032 | «No copies los datos de la factura así»: lo mal y el truco, con voz | se pisa con A3 (leer la factura y comprobar base + IVA − retención = total, con «campos por revisar») y con r041, aprobado, que trata la lectura de facturas desde otro ángulo (qué formato pedir). |
+| r033 | «Por qué la IA se inventa cifras»: el examen tipo test, con voz | su solución («las cifras las calcula el programa, la IA las copia») es la misma que r034, aprobado, y la de A1/A3; el tema «la IA se inventa cosas» queda para r039 si pasa la prueba. La fuente sí es correcta: OpenAI, «Why language models hallucinate», 5 de septiembre de 2025 (openai.com/index/why-language-models-hallucinate/, comprobado el 2026-12-06; usa la analogía del examen tipo test). El filtro de cifras… |
+| r035 | «Haz que la IA conozca tu negocio» en tres pasos: tu asistente ya sabe quién te debe, con voz | misma tesis que r038, aprobado («sin tus datos, la IA solo da consejos de manual»); el chat queda para r039 (en espera de prueba) y su ejemplo de reclamar a un cliente vuelve al tema de cobros de x031/x037. |
+| r036 | «Paso 1/3, 2/3, 3/3»: los tres correos para cobrar una factura, con voz | repite x031 (cobro): su texto ya cuenta la escalera amable 7 días → firme 30 → formal 60; y los cobros ya tienen x025, x031, x035 y x037. |
+| r042 | La queja que escala a gritos (rant a cámara), con voz · encargo A | persona real grabándose (solo mecánica): su escalada (calma falsa → grito con zoom → corte seco) ya está dentro de los planes g1 y g3 del «dueño al límite»; no da un vídeo aparte. |
+| r043 | La lista de cifras que escala hasta la pregunta («¿cuánto tengo que cobrar yo?»), con voz · encargo A | estructura de lista de cifras que se restan absorbida en g2 (contador de horas, rotulado «ejemplo»); la referencia no es viral (23 k) y su estilo (subtítulo en franja negra, plano fijo) no aporta nada nuevo. |
+| r044 | Escalada y cortocircuito: el personaje que se adelanta, grita y se rompe en garabatos · encargo A | mecánica del cortocircuito (línea que se enreda hasta tapar todo) absorbida en g1-g3 como efecto T10; como vídeo aparte repetiría el mismo «dueño al límite». |
+| r045 | La mascota al límite bajo un foco: tensión con luz, acercamiento lento y negro · encargo A | referencia violenta (solo luz y ritmo): el foco cenital, el acercamiento lento y el encendido de luces pasan a g2 (efectos T5, T6, T18); no da un vídeo aparte. |
+| r046 | Suspense de empresa: pistas, cartelas a negro y un desenlace con la solución · encargo A | las cartelas a negro y los planos que se acortan pasan al catálogo de tensión (T12, T13) y a g1; como vídeo aparte, el «thriller de empresa» repite la estructura de los g sin personaje y con fondo negro casi todo el tiempo. |
+| r047 | «¿Todavía metes los datos a mano?»: queja tipográfica → la IA extrae → aprobado → «ahorra tiempo» (motion de interfaz, sin voz) · encargo B | mismo tema y regla que g1 y r051 (n8n: una factura por pedido pagado), y su estilo (motion de interfaz oscuro con tarjetas 3D) es el más cercano al futurista/hacker; r051 cuenta lo mismo en un estilo más distinto. |
+| r049 | Dibujo a mano contra la IA: el monigote le pide a la IA y la IA se pasa de rosca · encargo B | roza r033/r034 («no dejes que la IA haga X») y A1/A3; la referencia es mitad imagen generada y el monigote a mano se confunde con M2. |
+| r052 | Pizarra blanca con bocadillos de pensamiento y pantalla partida en diagonal · encargo B | la pizarra con trazo que se dibuja se confunde con M2 (historia dibujada a mano) y su aplicación es el mismo tema que g2 y r050 (cierre de mes / resumen mensual); los bocadillos que aplastan y la diagonal pasan a g2 (T15, T19). |
+| r053 | «Escríbelo y aparece»: una frase escrita que se convierte en el resultado (anuncio de IA de un SaaS) · encargo B | roza r033/r034/r038/r039 (lo que hace la IA) y la referencia es un anuncio pagado de 18 M basado en imagen generada (estudio que se materializa): no se puede replicar sin generar imágenes. |
