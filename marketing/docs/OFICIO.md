@@ -762,6 +762,31 @@ Una frase que no pasa se vuelve a locutar; no se parchea en el montaje.
 
 Discretos y **sincronizados al fotograma**. Si se notan como efectos, están altos.
 
+**Qué efecto para qué momento** (banco grabado, nombres de `fabrica/recursos/sfx/banco/`; investigación en
+[`efectos-de-sonido.md`](investigacion/efectos-de-sonido.md)):
+
+| Momento | Efecto | Cuidado |
+|---|---|---|
+| Gancho (0-1 s) | `golpe-seco-1` o `golpe-cine-1` en el primer fotograma; o `riser-corto-1` que acaba en el titular | uno solo |
+| Cada corte | `whoosh-corto-*`, `barrido-1`; cambio de escena `whoosh-medio-*` | rotar 2-3 variantes: el mismo whoosh en todo el vídeo suena barato |
+| Movimiento grande de cámara, entrada de sección | `whoosh-largo-*`, `zoom-succion-*` | el tamaño del sonido = el tamaño del movimiento |
+| Titular o línea que entra | `pop-*`, `blip-*`; palabra suelta `tic-*` | por debajo del pop sintetizado del titular (vol 0,14-0,2) |
+| Tarjeta que salta o se posa | `clic-raton-1` o `pop-whoosh-1` al saltar; `gota-*` o `carta-1` al posarse | |
+| Clic o toque en la app | `clic-suave-*`, `clic-raton-*`, `toque-*` en el fotograma del cursor o del dedo | |
+| Escribir | `tecleo-1` (portátil), `tecleo-movil-*` | recortado a lo que dura el texto |
+| Cifra que sube | `contador-1` o `tic-*` con `cada`, y `ding-*` al llegar | |
+| Revelado (la regla, la marca) | `riser-corto-1` o `reverse-1` que acaba en `golpe-cine-1` / `whoosh-golpe-*` | uno por vídeo; 0,2-0,4 s de hueco antes del golpe |
+| Problema / error | `error-*`, `glitch-corto-*` | suave: no es un buzzer de concurso |
+| Hecho / solución | `exito-*`, `casilla-1`, `afirmacion-tecno-1` | |
+| Papeles y facturas | `hoja-*`, `deslizar-*`, `sello-*` con el sello azul | |
+| Plazo o Hacienda | `reloj-*`, `latido-golpe-1`, `drone-1` bajo el texto | muy bajos |
+| Dinero | `monedas-*`, `fichas-*`; no hay caja registradora limpia: `monedas-*` + `ding-*` | |
+
+- **Dos capas como mucho**: whoosh + golpe en un revelado; whoosh + textura (papel, eléctrico) en una tarjeta.
+- Lo que **solo tiene graves** (`boom-1`, `golpe-bajo-1`, `caida-grave-1`, `latido-golpe-1`, `drone-1`) casi no suena en
+  el altavoz del móvil: va de capa, debajo de un golpe con medios (`golpe-cine-1`, `golpe-seco-1`).
+- Nada de efectos de meme ni cómicos (vine boom, bocina, risas, «bonk», silbato, scratch de vinilo).
+
 ### 7. Música
 
 Solo pistas con licencia para uso comercial en redes y sin reclamaciones automáticas de
