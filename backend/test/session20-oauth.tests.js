@@ -371,6 +371,8 @@ module.exports = async function session20OAuthTests({ check, checkAsync, getDB }
 
   const lim = await raw('GET', '/.well-known/oauth-authorization-server');
   check('S20: límite de peticiones en /.well-known, /oauth y /api/oauth', () => !!lim.headers['ratelimit-limit'] && !!view.headers['ratelimit-limit']);
+  const { LIMITS } = require('../routes/oauth');
+  check('S20: límites por IP de OAuth pensados para IP compartidas (≥ 3000/15 min y ≥ 200 registros/h)', () => LIMITS.oauthPer15min >= 3000 && LIMITS.registerPerHour >= 200);
 
   Cl.setFetcherForTests(null);
   if (rate === undefined) delete process.env.API_RATE_PER_MINUTE; else process.env.API_RATE_PER_MINUTE = rate;

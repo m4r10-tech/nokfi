@@ -302,7 +302,7 @@ app.use('/api/admin/', adminLimiter);
 // S20: OAuth del MCP (metadatos, autorización, tokens, pantalla de permiso).
 const oauthLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: isProduction ? 300 : 5000,
+  max: isProduction ? require('./routes/oauth').LIMITS.oauthPer15min : 5000,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'rate_limited', message: 'Demasiadas peticiones. Inténtalo en unos minutos.' }

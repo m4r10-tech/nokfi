@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.5.0** y nodo **n8n 0.4.0**. e2e: **1115**.
+> **v1**, servidor **MCP 1.5.0** y nodo **n8n 0.4.0**. e2e: **1116**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -958,7 +958,7 @@ MCP **2026-07-28**: Claude, el MCP Inspector u otro cliente se conecta sin copia
   6to4; 5 s en total para toda la descarga, 5 KB, sin redirecciones) y se cachea según `Cache-Control` (1 min-24 h). El `client_id` del documento tiene que
   ser la URL y la `redirect_uri` tiene que estar en `redirect_uris`. Solo clientes públicos (`none`).
 - **DCR** `POST /oauth/register` (RFC 7591, compatibilidad): `{ redirect_uris, client_name?, logo_uri?, client_uri? }` →
-  `201 { client_id: "nkc_…", … }`. Sin secreto (solo `none`). 20 registros por hora e IP.
+  `201 { client_id: "nkc_…", … }`. Sin secreto (solo `none`). 200 registros por hora e IP en producción.
   `400 invalid_redirect_uri` / `invalid_client_metadata`.
 - `redirect_uri`: exacta; para `http://localhost` y `http://127.0.0.1`, cualquier puerto (misma ruta).
   Valen `https://`, loopback y esquemas de app (`cursor://…`); nunca `javascript:`, `data:`, etc.
@@ -981,7 +981,7 @@ MCP **2026-07-28**: Claude, el MCP Inspector u otro cliente se conecta sin copia
 cada uso** y caduca a los **90 días** sin usarse. Reutilizar un código o un refresco ya usado corta la
 conexión. Solo se guarda el hash SHA-256 de códigos y tokens. Las peticiones pendientes caducan en 10 min.
 
-**Otros:** límite de peticiones propio en `/.well-known`, `/oauth` y `/api/oauth` (300 cada 15 min por IP).
+**Otros:** límite de peticiones propio en `/.well-known`, `/oauth` y `/api/oauth` (3000 cada 15 min por IP en producción: el backend de Claude y otros clientes en la nube llaman desde unas pocas IP compartidas).
 CORS abierto en los metadatos, `/oauth/token`, `/oauth/register` y `/oauth/revoke`. La pantalla de
 permiso usa la sesión web en `Authorization` (sin cookies) y CORS rechaza otros orígenes (`403
 origin_not_allowed`): no hay CSRF. Las conexiones no salen en `/api/keys` ni cuentan en su máximo

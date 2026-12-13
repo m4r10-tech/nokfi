@@ -253,10 +253,14 @@ oauth.post('/revoke', (req, res) => {
   res.set('Cache-Control', 'no-store').status(200).json({});
 });
 
+/* Límites por IP en producción. El backend de Claude (y de otros clientes en la nube) llama desde
+   unas pocas IP compartidas: con 300 y 20 todos sus usuarios se quedarían sin cupo a la vez. */
+const LIMITS = { oauthPer15min: 3000, registerPerHour: 200 };
+
 /* DCR (RFC 7591): solo clientes públicos (sin secreto) con PKCE. */
 const registerLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
-  max: () => (isProduction() ? 20 : 1000),
+  max: () => (isProduction() ? LIMITS.registerPerHour : 1000),
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'rate_limited', error_description: 'Too many registrations. Try again later.' }
@@ -355,4 +359,4 @@ api.delete('/connections/:id', (req, res) => {
   res.json({ success: true });
 });
 
-module.exports = { wellKnown, oauth, api, mcpAuth, insufficientScope, issuer, resource, wwwAuthenticate, SCOPES, WRITE_SCOPE, protectedResourceMetadata, authorizationServerMetadata };
+module.exports = { LIMITS, wellKnown, oauth, api, mcpAuth, insufficientScope, issuer, resource, wwwAuthenticate, SCOPES, WRITE_SCOPE, protectedResourceMetadata, authorizationServerMetadata };
