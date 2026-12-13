@@ -70,7 +70,7 @@ marketing/
 │   ├── montar/               editor4.mjs (con voz) · a1.mjs (sin voz) · sus páginas y piezas · acabado.mjs (acabado y efectos)
 │   ├── grabar/               grabar-clips-hd.js · grabar-agentes.js
 │   ├── voz/                  partir_audio.py · revisa_audio.py · requirements.txt · .venv/
-│   ├── recursos/             fuentes/ · musica/ · texturas/ · sfx/ (efectos propios, en git) · grabaciones/<biblioteca>/ (grabacion*.json en git; vídeos no)
+│   ├── recursos/             fuentes/ · musica/ · texturas/ · sfx/ (efectos propios, en git; banco/ grabado fuera de git salvo indice.json) · grabaciones/<biblioteca>/ (grabacion*.json en git; vídeos no)
 │   └── package.json          playwright-core
 ├── replicas/<plataforma>-<tema>/  vídeos de otros que replicar: ficha.md (en git) + video.mp4 (fuera de git)
 ├── publicar/                 viaje.mjs (modo viaje de Buffer) · .env (fuera de git) · historial/ · para-subir/ · subidos/
@@ -288,6 +288,17 @@ Con cualquier campo de sonido nuevo, `a1.mjs` mezcla siempre con **ganancia fija
 `loudnorm`). Las fotos de `--foto` con acabado salen en PNG y ya llevan desenfoque y acabado. Para probar una versión
 «pro» sin tocar el guion aprobado: copiar `guion.json` a `guion-pro.json` en la misma carpeta, añadir los campos y
 pasar esa ruta al montador. La biblioteca se regenera (igual, byte a byte) con `node fabrica/montar/acabado.mjs sfx`.
+
+**Banco de efectos grabados** (`fabrica/recursos/sfx/banco/<familia>/<nombre>.wav`, 136 efectos, Kenney CC0 y Mixkit;
+el audio **no está en git**, solo `banco/indice.json`). En `"sfx"` (y en `"sfxAuto"`), `s` acepta también un efecto del
+banco por nombre o por familia/nombre: `{ "t": 7.6, "s": "riser-corto-1" }`, `{ "t": 5, "s": "transicion/whoosh-corto-1" }`.
+El índice da a cada uno su `pico` (instante del golpe, igual que en los sintetizados), su `vol` recomendado bajo música
+(conservador; `vol` en el guion manda) y una línea de `uso`. Familias: `transicion` (whoosh corto/medio/largo, barrido,
+zoom, riser, reverse, bajada), `impacto`, `interfaz` (clics, toques, tecleo, éxito, error, notificación), `texto` (pop,
+blip, tic, cristal), `dinero` (monedas, contador, ding), `papel` (hoja, sello, boli), `ambiente` (reloj, latido, drone)
+y `glitch`. Qué efecto para qué momento: [`OFICIO.md`](OFICIO.md) 06 §6. Si falta un archivo, el montaje se para antes
+de pintar con la ruta que falta (en un PC nuevo, copiar `banco/` del anterior). Los nombres sin banco (`whoosh`, `pop`,
+`clic`, `golpe`, `riser`, `tic`) siguen siendo los sintetizados, y un guion sin efectos del banco sale igual.
 
 - **No romper lo aprobado:** si se toca el código de una pieza, sacar con `--foto` los mismos instantes de un vídeo
   aprobado antes y después, y compararlos (PSNR):
