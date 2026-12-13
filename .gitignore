@@ -45,3 +45,4 @@ __pycache__/
 
 # S19: secreto de los agentes (se crea solo junto a la BD)
 *.agent-secret
+marketing/fabrica/referencias/awesome-opus5-5-videos/

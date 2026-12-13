@@ -6,7 +6,7 @@ película. Sin voz; música apropiada.
 
 ## 1 · Investigación
 
-**Prompts de partida** (repositorio awesome-opus5-5-videos, copia en `archivo/`; elegidos por Mario):
+**Prompts de partida** (repositorio awesome-opus5-5-videos, copia en `fabrica/referencias/`; elegidos por Mario):
 - `daniel-haida-636937` (película de producto de Taxtello, app de contabilidad): arco **CAOS → CONTROL → CLARIDAD →
   MARCA**; «una toma, una idea»; transiciones de objeto (un recibo se convierte en un apunte); la app es la heroína;
   movimiento que se solapa; nada de efectos «porque quedan bien»; que funcione sin sonido.
