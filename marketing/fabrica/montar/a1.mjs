@@ -20,8 +20,12 @@ if (!args[0]) { console.error('Uso: node fabrica/montar/a1.mjs videos/<paso>/<id
 const GUION = fs.statSync(args[0]).isDirectory() ? path.join(args[0], 'guion.json') : args[0];
 const CARPETA = path.resolve(path.dirname(GUION));   // la carpeta del vídeo: guion, entrega/, pruebas/
 const g = JSON.parse(fs.readFileSync(GUION, 'utf8'));
+// Vídeo «a medida» ("pagina": "escena.html"): la página es del propio vídeo y define window.pinta(t) con las utilidades
+// de medida.js (window.NK). Sin escenas de piezas ni efectos automáticos; sonido con ganancia fija; "clips" opcionales.
+const MEDIDA = !!g.pagina;
+if (MEDIDA) { g.escenas ??= []; g.estilo ??= 'medida'; }
 const FPS = 30;
-const BIBLIO = path.join(RECURSOS, 'grabaciones', g.biblio);
+const BIBLIO = g.biblio ? path.join(RECURSOS, 'grabaciones', g.biblio) : null;
 const SALIDA = path.join(CARPETA, 'entrega');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'a1-'));
 const sh = (c, a) => execFileSync(c, a, { stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1 << 28 });
@@ -47,13 +51,13 @@ if (g.voz) {
   g.total = +(tiempos.at(-1)[1] + (g.cola ?? 3)).toFixed(3);
   g.escenas.forEach((e, i) => { e.fin = i + 1 < g.escenas.length ? g.escenas[i + 1].ini : g.total; });
 }
-const ACAB = leeAcabado(g);
-const SON = !!(g.sfx || g.sfxAuto || g.sfxBiblioteca || g.ducking);   // sonido «pro»: biblioteca, ducking y ganancia fija
+const ACAB = args.includes('--borrador') ? null : leeAcabado(g);   // --borrador: sin acabado, para ir rápido
+const SON = !!(MEDIDA || g.sfx || g.sfxAuto || g.sfxBiblioteca || g.ducking);   // sonido «pro»: biblioteca, ducking y ganancia fija
 // "entraMusica": true en una escena → la música empieza con ella (antes, solo los efectos).
 const musicaEn = g.escenas.find(e => e.entraMusica)?.ini ?? 0;
 
 // ── Fotogramas de las grabaciones que usa el guion ──
-const usados = new Set();
+const usados = new Set(MEDIDA ? g.clips || [] : []);
 for (const e of g.escenas) { if (e.clip) usados.add(e.clip); for (const c of e.clips || []) usados.add(c); if (e.fondo) usados.add(e.fondo.clip); if (e.tarjeta?.clip) usados.add(e.tarjeta.clip); }
 const clips = {};
 for (const c of usados) {
@@ -76,7 +80,7 @@ for (const e of g.escenas) if (e.tarjeta?.clip && typeof e.tarjeta.desde === 'st
 for (const e of g.escenas) if (e.clip && !e.v && typeof e.desde === 'string') {
   const [m, mas] = e.desde.split(/(?=[+-])/); e.desde = clips[e.clip].marcas[m] + (+mas || 0);
 }
-fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, guion: g, clips, recursos: `file://${RECURSOS}` })};`);
+fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, guion: g, clips, recursos: `file://${RECURSOS}`, ...(MEDIDA ? { carpeta: `file://${CARPETA}`, fuentes: `file://${path.join(RECURSOS, 'fuentes')}` } : {}) })};`);
 fs.copyFileSync(path.join(AQUI, 'a1-piezas.js'), path.join(tmp, 'piezas.js'));
 // Escenas de los A5-A10 (2026-12-06): solo se usan si el guion las pide; no cambian A1-A4.
 fs.copyFileSync(path.join(AQUI, 'a1-piezas2.js'), path.join(tmp, 'piezas2.js'));
@@ -84,7 +88,11 @@ fs.copyFileSync(path.join(AQUI, 'a1-piezas2.js'), path.join(tmp, 'piezas2.js'));
 fs.copyFileSync(path.join(AQUI, 'a1-piezas3.js'), path.join(tmp, 'piezas3.js'));
 // Estilo «anuncio» (2026-12-10, réplicas de anuncio): solo actúa con "estilo": "anuncio".
 fs.copyFileSync(path.join(AQUI, 'a1-piezas4.js'), path.join(tmp, 'piezas4.js'));
-fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'a1-pagina.html'), 'utf8').replaceAll('FUENTES', `file://${path.join(RECURSOS, 'fuentes')}`));
+if (MEDIDA) {   // la página del vídeo, con data.js y medida.js delante de todo
+  fs.copyFileSync(path.join(AQUI, 'medida.js'), path.join(tmp, 'medida.js'));
+  const pag = fs.readFileSync(path.join(CARPETA, g.pagina), 'utf8');
+  fs.writeFileSync(path.join(tmp, 'index.html'), pag.replace(/<head[^>]*>/i, (h) => `${h}<script src="data.js"></script><script src="medida.js"></script>`));
+} else fs.writeFileSync(path.join(tmp, 'index.html'), fs.readFileSync(path.join(AQUI, 'a1-pagina.html'), 'utf8').replaceAll('FUENTES', `file://${path.join(RECURSOS, 'fuentes')}`));
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');

@@ -10,6 +10,14 @@ herramientas, vídeos, voz, documentos y publicación. Nada de herramientas de v
   videos/1-ideas                        videos/2-preparados  videos/3-montados        videos/4-aprobados  publicar/
 ```
 
+Tres maneras de empezar un vídeo (las tres acaban en la misma carpeta y el mismo control):
+
+| Mario pasa… | Se hace |
+|---|---|
+| **un prompt** | se convierte en brief en el `plan.md` y se programa a medida (`"pagina"`, [`FABRICA.md`](docs/FABRICA.md) §7) |
+| **un vídeo** | se replica: se desmonta en [`replicas/`](replicas/README.md) y se monta con las piezas o a medida |
+| **una idea** | se busca el prompt que mejor encaja en [awesome-opus5-5-videos](https://github.com/yihui-dev/awesome-opus5-5-videos) ([estudio](docs/investigacion/prompts-de-video.md)), se adapta a Nokfi y se programa a medida |
+
 Cada vídeo es **una carpeta** (`videos/<paso>/<id>/`) que avanza de paso entera. Dentro, siempre lo mismo:
 `plan.md` (investigación, plan de edición y notas de montaje), `guion.json` (lo que lee el montador) y, fuera de git,
 `referencia/`, `voz/`, `pruebas/` y `entrega/`.
@@ -34,6 +42,7 @@ node fabrica/montar/editor4.mjs videos/<paso>/<id> --foto 0.5 4 9   # con voz: f
 node fabrica/montar/editor4.mjs videos/<paso>/<id> --solapes         # con voz: revisor de solapes
 node fabrica/montar/editor4.mjs videos/<paso>/<id>                   # con voz: vídeo entero → entrega/
 node fabrica/montar/a1.mjs      videos/<paso>/<id> [--foto t…]       # sin voz y anuncios
+node fabrica/montar/a1.mjs      videos/<paso>/<id> --borrador        # a medida ("pagina"): rápido, sin acabado «pro»
 fabrica/voz/.venv/bin/python fabrica/voz/partir_audio.py lote-NN [audio] [--prueba]   # cortar la voz de un lote
 HD_TEMA=light node fabrica/grabar/grabar-clips-hd.js fabrica/recursos/grabaciones/<biblioteca>/grabacion.json [clip]
 ```

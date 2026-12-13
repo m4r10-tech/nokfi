@@ -299,6 +299,18 @@ pasar esa ruta al montador. La biblioteca se regenera (igual, byte a byte) con `
   ```
 - Velocidad en el PC nuevo: V1 (45 s) entero en 1,7 min; x031 en 1,1 min; A11 en 0,3 min.
 
+**Vídeo a medida (`"pagina"`, 2026-12-13; métodos «prompt» e «idea» del [`README`](../README.md)).** Para ideas y prompts: en
+vez de piezas fijas, el vídeo trae **su propia página** `escena.html` que define `window.pinta(t)` (puede ser async), función
+pura de `t`. `a1.mjs` le carga antes `data.js` (`window.DATA`: guion, clips, `carpeta`, `fuentes`) y
+[`medida.js`](../fabrica/montar/medida.js) (`window.NK`): colores y fuente de Nokfi, `muelle`/`muelles` (muelles de
+forma cerrada, un muelle por cambio de destino), `ease`, `tramo`, `pulso(n)`/`golpe` (con `"bpm"` y `"pulso0"`),
+`palabras` (texto palabra a palabra), `cursor` (con clics), `camara` (zoom estilo Screen Studio), `icono`/`marca`
+(logo centrado), `euros` y `SEGURA` (zona segura de TikTok). Plantilla para copiar:
+[`fabrica/montar/medida-plantilla/`](../fabrica/montar/medida-plantilla/). Campos del guion: `pagina`, `total`, `bpm`,
+`pulso0`, `musica`, `musicaDesde`, `clips` (grabaciones opcionales, con `biblio`), `sfx`, `ducking`, `portada`, `texto`.
+Sin efectos automáticos y siempre con ganancia fija. `--borrador` monta sin el acabado «pro» (minutos en vez de media
+hora) para iterar; la entrega final, sin él.
+
 ## 8. Control de calidad
 
 Tres puertas: sonido, fotogramas fijos y vídeo reproducido ([`OFICIO.md`](OFICIO.md), «Control de calidad»).

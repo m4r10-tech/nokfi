@@ -1,0 +1,54 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Plantilla de vídeo «a medida»: copiar esta carpeta a videos/<paso>/<id>/ y reescribir pinta(t).
+     Una forma que nunca se corta: el botón «Nueva factura» crece hasta ser la factura; el cursor hace clic,
+     la cámara acompaña y todo cae al pulso (NK.pulso). Todo es función de t: nada de transiciones CSS ni timers. -->
+<style>
+  #cam { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  .t { position: absolute; left: 0; right: 0; text-align: center; font-weight: 800; letter-spacing: -2px; }
+  .a { color: #4C9BFF; }
+</style>
+</head><body>
+<div id="fondo" style="position:absolute;inset:0"></div>
+<div id="cam"></div>
+<div id="capa"></div>
+<script>
+const { K, clamp, lerp, tramo, ease, muelle, muelles, pulso, cursor, camara, palabras, marca, euros } = NK;
+const fondo = document.getElementById('fondo'), cam = document.getElementById('cam'), capa = document.getElementById('capa');
+
+window.pinta = (t) => {
+  // Fondo: noche con un halo que respira al pulso
+  fondo.style.background = `radial-gradient(900px 900px at 50% ${38 + 4 * Math.sin(t * .8)}%, rgba(47,127,224,.28), transparent 70%), ${K.noche}`;
+
+  // 1 · Titular palabra a palabra (0,2 s) y se va al pulso 8
+  const sale = muelle(t, pulso(8), 2.4, .85);
+  let html = `<div class="t" style="top:${300 - 80 * sale}px;font-size:92px;line-height:1.05;opacity:${1 - sale}">${palabras('Factura en', t, .2)}<br><span class="a">${palabras('un clic.', t, .45)}</span></div>`;
+
+  // 2 · La forma: botón (420×120) → factura (760×980), con un muelle por cambio de destino
+  const cl = pulso(2);   // el clic, en el pulso 2
+  const w = muelles(t, [[0, 420], [cl + .08, 760]]), h = muelles(t, [[0, 120], [cl + .08, 980]]);
+  const r = muelles(t, [[0, 60], [cl + .08, 36]]), y = muelles(t, [[0, 1000], [cl + .08, 1010]]);
+  const entra = muelle(t, .6, 2, .8);
+  const boton = clamp(1 - (t - cl) / .12), fact = tramo(t, cl + .35, cl + .7);   // el contenido sale antes y entra después de la forma
+  html += `<div style="position:absolute;left:${540 - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px;border-radius:${r}px;
+    background:${t < cl ? `linear-gradient(100deg,#3D95F5,${K.marca})` : '#0E1A2E'};border:2px solid rgba(140,197,255,${t < cl ? 0 : .35});
+    box-shadow:0 40px 100px rgba(0,0,0,.55);transform:scale(${entra});overflow:hidden">
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 44px J;opacity:${boton}">+ Nueva factura</div>
+    <div style="position:absolute;inset:56px;opacity:${fact};transform:translateY(${(1 - fact) * 30}px);font:600 34px/1.5 J;color:${K.hielo}">
+      <div style="font:800 52px J;color:#fff">F2026-0001</div><div style="color:${K.gris}">Transportes López SL</div><br>
+      <div style="display:flex;justify-content:space-between"><span>Base</span><span>${euros(1000)}</span></div>
+      <div style="display:flex;justify-content:space-between"><span>IVA 21 %</span><span>${euros(210)}</span></div>
+      <div style="display:flex;justify-content:space-between;font:800 46px J;color:#fff;margin-top:24px"><span>Total</span><span>${euros(1210 * tramo(t, cl + .5, cl + 1.6) ** .5)}</span></div>
+    </div></div>`;
+  cam.innerHTML = html;
+  // Cámara: se acerca un poco al clic y vuelve al plano general
+  cam.style.transform = camara(t, [[0, { x: 540, y: 960, z: 1 }], [cl - .3, { x: 540, y: 1000, z: 1.12 }], [cl + .6, { x: 540, y: 980, z: 1 }]]);
+
+  // 3 · Cursor (fuera de la cámara, como en Screen Studio): llega al botón, clic, se va
+  const cx = muelles(t, [[0, 900], [.9, 560], [cl + .4, 1000]], 1.4, .9), cy = muelles(t, [[0, 1500], [.9, 1010], [cl + .4, 1700]], 1.4, .9);
+  // 4 · Cierre con la marca en el pulso 10
+  const m = muelle(t, pulso(10), 2.2, .75);
+  capa.innerHTML = cursor(cx, cy, t, [cl]) + `<div style="position:absolute;left:0;right:0;top:1560px;display:flex;justify-content:center;opacity:${clamp(m)};transform:translateY(${(1 - m) * 40}px)">${marca(90)}</div>`;
+};
+</script>
+</body></html>
