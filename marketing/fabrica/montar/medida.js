@@ -58,14 +58,34 @@
   // Texto palabra a palabra: cada palabra sube desde una línea-máscara con su muelle.
   function palabras(texto, t, t0, cada = .09, estilo = '') {
     return texto.split(' ').map((w, i) => { const p = muelle(t, t0 + i * cada, 2.6, .8);
-      return `<span style="display:inline-block;overflow:hidden;vertical-align:bottom"><span style="display:inline-block;transform:translateY(${(1 - p) * 110}%);opacity:${clamp(p * 3)};${estilo}">${w}&nbsp;</span></span>`; }).join('');
+      return `<span style="display:inline-block;overflow:hidden;vertical-align:bottom;padding:.14em .06em .26em;margin:-.14em -.06em -.26em"><span style="display:inline-block;transform:translateY(${(1 - p) * 110}%);opacity:${clamp(p * 3)};${estilo}">${w}&nbsp;</span></span>`; }).join('');
   }
   // Precarga de imágenes: la página debe esperar a que estén decodificadas antes del primer fotograma (si no, la
   // captura sale con el hueco vacío). Uso: const listo = NK.carga([url…]); window.pinta = async (t) => { await listo; … }
-  const carga = (urls) => Promise.all(urls.map((u) => { const i = new Image(); i.src = u; return i.decode().catch(() => { throw new Error('no carga ' + u); }); }));
+  const IMGS = new Map();
+  const carga = (urls) => Promise.all(urls.map((u) => { const i = new Image(); i.src = u; IMGS.set(u, i); return i.decode().catch(() => { throw new Error('no carga ' + u); }); }));
+  // Recorte de una grabación de la app: SIEMPRE con hueco entre el borde del recuadro y el contenido (regla de Mario).
+  // El hueco se rellena con el color de fondo de la app medido en las esquinas de la caja, así no se cuela nada vecino
+  // (ni texto cortado de al lado ni bordes de otras tarjetas). caja = [x, y, ancho, alto] en píxeles de la grabación;
+  // margen en píxeles de salida (por defecto 26, mínimo 16). La imagen tiene que estar cargada con NK.carga.
+  function colorFondo(img, caja) {
+    let cv = colorFondo.cv || (colorFondo.cv = document.createElement('canvas')); cv.width = 8; cv.height = 8;
+    const g = cv.getContext('2d', { willReadFrequently: true }), m = [];
+    for (const [x, y] of [[caja[0] + 3, caja[1] + 3], [caja[0] + caja[2] - 4, caja[1] + 3], [caja[0] + 3, caja[1] + caja[3] - 4], [caja[0] + caja[2] - 4, caja[1] + caja[3] - 4]]) {
+      g.drawImage(img, x, y, 1, 1, 0, 0, 1, 1); m.push([...g.getImageData(0, 0, 1, 1).data].slice(0, 3)); }
+    m.sort((a, b) => (a[0] + a[1] + a[2]) - (b[0] + b[1] + b[2]));   // mediana: aguanta una esquina con texto
+    const c = m[1].map((v, k) => Math.round((v + m[2][k]) / 2)); return `rgb(${c.join(',')})`;
+  }
+  function recorte(clip, caja, ancho, { margen = 26, foto, radio = 20, borde = 'rgba(140,197,255,.35)' } = {}) {
+    if (!(margen >= 16)) throw new Error(`recorte de ${clip}: margen mínimo 16 px (regla de Mario)`);
+    const c = D.clips[clip], [rw] = c.rec, url = foto || `${c.dir}/${String(c.n).padStart(5, '0')}.jpg`;
+    const img = IMGS.get(url); if (!img) throw new Error(`recorte de ${clip}: carga antes ${url} con NK.carga`);
+    const s = (ancho - 2 * margen) / caja[2];
+    return `<div style="width:${ancho}px;padding:${margen}px;border-radius:${radio}px;background:${colorFondo(img, caja)};box-shadow:0 0 0 2px ${borde},0 18px 40px rgba(0,0,0,.5)"><div style="width:${caja[2] * s}px;height:${caja[3] * s}px;background:url('${url}') ${-caja[0] * s}px ${-caja[1] * s}px / ${rw * s}px auto no-repeat"></div></div>`;
+  }
   const euros = (n, dec = 2) => n.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: 'always' }) + ' €';
   // Zonas seguras de TikTok/Reels (lienzo 1080×1920): nada importante fuera de esta caja.
   const SEGURA = { x: 60, y: 160, ancho: 900, alto: 1300 };
 
-  window.NK = { K, FUENTE, clamp, lerp, tramo, ease, muelle, muelles, pulso, golpe, LOGO, icono, marca, cursor, camara, palabras, euros, carga, SEGURA, carpeta: D.carpeta, recursos: D.recursos, clips: D.clips };
+  window.NK = { K, FUENTE, clamp, lerp, tramo, ease, muelle, muelles, pulso, golpe, LOGO, icono, marca, cursor, camara, palabras, recorte, euros, carga, SEGURA, carpeta: D.carpeta, recursos: D.recursos, clips: D.clips };
 })();

@@ -315,7 +315,8 @@ vez de piezas fijas, el vídeo trae **su propia página** `escena.html` que defi
 pura de `t`. `a1.mjs` le carga antes `data.js` (`window.DATA`: guion, clips, `carpeta`, `fuentes`) y
 [`medida.js`](../fabrica/montar/medida.js) (`window.NK`): colores y fuente de Nokfi, `muelle`/`muelles` (muelles de
 forma cerrada, un muelle por cambio de destino), `ease`, `tramo`, `pulso(n)`/`golpe` (con `"bpm"` y `"pulso0"`),
-`palabras` (texto palabra a palabra), `cursor` (con clics), `camara` (zoom estilo Screen Studio), `icono`/`marca`
+`palabras` (texto palabra a palabra; la máscara deja sitio a colas y tildes), `recorte` (recorte de una grabación de la app con hueco
+obligatorio relleno con el color de fondo de la app: nunca la caja a pelo), `carga` (precarga de imágenes), `cursor` (con clics), `camara` (zoom estilo Screen Studio), `icono`/`marca`
 (logo centrado), `euros` y `SEGURA` (zona segura de TikTok). Plantilla para copiar:
 [`fabrica/montar/medida-plantilla/`](../fabrica/montar/medida-plantilla/). Campos del guion: `pagina`, `total`, `bpm`,
 `pulso0`, `musica`, `musicaDesde`, `clips` (grabaciones opcionales, con `biblio`), `sfx`, `volSfx`, `volMusica`, `ducking`,
