@@ -102,7 +102,7 @@ function agente(a, i, t) {
     <circle cx="-20" cy="-14" r="${t > tl + .1 ? 8 : 2}" fill="${a.c === '#16181D' ? '#fff' : a.c}"/><circle cx="20" cy="-14" r="${t > tl + .1 ? 8 : 2}" fill="${a.c === '#16181D' ? '#fff' : a.c}"/>
     <rect x="-44" y="40" width="88" height="62" rx="22" fill="${a.c}" stroke="#0B1A33" stroke-width="7"/>
     <g transform="translate(0 71)">${a.em(46)}</g></svg>
-  <div class="abs" style="left:${a.x - 100}px;top:${y + 112}px;width:200px;text-align:center;font:800 28px J;color:#fff;text-shadow:0 0 2px #040A16,0 2px 10px #040A16,0 0 18px #040A16;opacity:${clamp((t - tl - .2) * 3)}">${a.n}</div>`;
+  <div class="abs" style="left:${a.x - 100}px;top:${y + 110}px;width:200px;text-align:center;opacity:${clamp((t - tl - .2) * 3)}"><span style="display:inline-block;padding:6px 16px;border-radius:20px;background:#0B1A33;border:2px solid ${a.c === '#16181D' ? '#C9D3E0' : a.c};font:800 26px J;color:#fff">${a.n}</span></div>`;
 }
 
 // ── Ventana de Nokfi con los recortes reales de la app (cajas de las grabaciones de anuncio/) ──
