@@ -272,11 +272,14 @@ Campos comunes del guion: `biblio` (biblioteca de grabaciones), `musica` (archiv
 `acento`, `titulo`, `cierre`. Poses del `palito`: neutro, espera, habla, contento, senala, triste, sorpresa, cruza,
 telefono, relax (`piensa`, `ok` y `duda` son de la mascota). Detalle de las piezas de los lotes 09-12 en el anexo.
 
-**Acabado «pro» (opt-in, `acabado.mjs`; vale en los dos montadores).** Sin estos campos el vídeo sale idéntico, byte a byte.
+**Acabado «pro» (`acabado.mjs`; vale en los dos montadores). Desde 2026-12-13 es el normal:** un guion sin `"acabado"`
+sale con el preset «pro»; `"acabado": false` lo quita (los vídeos de `4-aprobados` lo llevan para salir idénticos, byte
+a byte, a su entrega). Cuesta tiempo: an1 (44 s) tarda unos 27 min. Los efectos de la biblioteca y el ducking siguen
+siendo opt-in.
 
 | Campo | Qué hace |
 |---|---|
-| `"acabado": "pro"` | Desenfoque de movimiento (8 subfotogramas), captura PNG, curva que abre las luces, saturación +6 %, viñeta 0,2 (0 en `tema: "claro"`), nitidez de texto (CAS 0,35, solo luma) y exportación para TikTok/Reels: H.264 High 4.1, CRF 15 con tope de 16 Mb/s, GOP de 2 s, `yuv420p` BT.709 de rango limitado y bien etiquetado, `+faststart`, AAC 256k. Por partes: `{ "preset": "pro", "vineta": 0, "nitidez": 0.2, "gradacion": false, "crf": 16, "captura": "jpeg" }` |
+| `"acabado": "pro"` (o sin campo) | Desenfoque de movimiento (8 subfotogramas), captura PNG, curva que abre las luces, saturación +6 %, viñeta 0,2 (0 en `tema: "claro"`), nitidez de texto (CAS 0,35, solo luma) y exportación para TikTok/Reels: H.264 High 4.1, CRF 15 con tope de 16 Mb/s, GOP de 2 s, `yuv420p` BT.709 de rango limitado y bien etiquetado, `+faststart`, AAC 256k. Por partes: `{ "preset": "pro", "vineta": 0, "nitidez": 0.2, "gradacion": false, "crf": 16, "captura": "jpeg" }` |
 | `"desenfoque": N` | Solo el desenfoque: N subfotogramas (2-16) en medio fotograma de obturador (`"obturador": 0.5`), promediados. Lo quieto queda igual; lo rápido deja estela. Pocos subfotogramas (4) se ven «a saltos» en los movimientos más rápidos: 8 es el valor bueno. Tarda N veces más en pintar |
 | `"sfx": [{ "t": 7.2, "s": "riser", "vol": 0.22 }]` | Efectos de la biblioteca (`fabrica/recursos/sfx/`: `whoosh`, `pop`, `clic`, `golpe`, `riser`, `tic`). **`t` es el instante del golpe** (centro del whoosh, final del riser), no el comienzo. `"cada": 0.08, "hasta": 9.1` lo repite (contador). En `editor4.mjs`, `t` admite anclas de la voz (`"3/doscientos"`) |
 | `"sfxAuto": true` | (`a1.mjs`) efectos por evento de escena: `transicion` (whoosh), `titular` (pop por línea con `en`), `salto` (tarjeta que sale de la pantalla), `golpe` (palabra o cifra gigante, cierre) y `contador` (tic por número de `cuenta`). Por partes: `{ "transicion": false, "titular": "pop" }` |

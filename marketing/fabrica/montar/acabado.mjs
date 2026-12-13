@@ -32,8 +32,9 @@ export const PRESETS = {
 
 /** Opciones de imagen del guion, o null si no pide nada (entonces el montador sigue por el camino de siempre). */
 export function leeAcabado(g, claro = g.tema === 'claro') {
-  if (g.acabado == null && g.desenfoque == null) return null;
-  const a = g.acabado;
+  // Desde 2026-12-13 el acabado «pro» es el normal: sin campo, «pro»; "acabado": false lo quita (los aprobados lo llevan).
+  if (g.acabado === false && g.desenfoque == null) return null;
+  const a = g.acabado === false ? null : (g.acabado ?? 'pro');
   const base = typeof a === 'string' ? a : a?.preset;
   if (base && !PRESETS[base]) throw new Error(`acabado: no existe el preset «${base}» (hay: ${Object.keys(PRESETS).join(', ')})`);
   const o = { ...(base ? PRESETS[base] : {}), ...(typeof a === 'object' && a ? a : {}) };

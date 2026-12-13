@@ -37,7 +37,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-// Acabado opt-in (desenfoque, imagen, exportación, efectos de la biblioteca, ducking): sin sus campos, nada cambia.
+// Acabado (acabado.mjs): «pro» por defecto ("acabado": false lo quita); efectos de la biblioteca y ducking, opt-in.
 import { leeAcabado, instantes, opcionesCaptura, abreMaster, filtroImagen, x264Redes, AUDIO_REDES, eventosSfx, pistaSfx, filtroDucking, EQUIVALE } from './acabado.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
