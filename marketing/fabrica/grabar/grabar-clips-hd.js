@@ -11,7 +11,7 @@
  * El resultado tiene FPS exactos y el mismo movimiento aunque el portátil vaya lento: solo tarda más.
  *
  * Uso (desde marketing/, con el frontend de la app compilado en frontend/dist):
- *   node fabrica/grabar/grabar-clips-hd.js fabrica/recursos/grabaciones/<biblio>/grabacion.json [clip]
+ *   node fabrica/grabar/grabar-clips-hd.js biblioteca/grabaciones/<biblio>/grabacion.json [clip]
  * Variables:
  *   HD_SALIDA   carpeta de salida (por defecto, la carpeta del guion de grabación: grabaciones/<biblio>/)
  *   DEMO_ACCOUNT  demo-account.js que levanta la réplica (por defecto el del worktree agent-ae24e263f5a0b5f13, que
@@ -276,7 +276,7 @@ function llamar(demo, method, ruta, body) {
 
 async function main() {
   const guionPath = process.argv[2];
-  if (!guionPath) throw new Error('Uso: node fabrica/grabar/grabar-clips-hd.js fabrica/recursos/grabaciones/<biblio>/grabacion.json [clip]');
+  if (!guionPath) throw new Error('Uso: node fabrica/grabar/grabar-clips-hd.js biblioteca/grabaciones/<biblio>/grabacion.json [clip]');
   const guion = JSON.parse(fs.readFileSync(guionPath, 'utf8'));
   const dir = path.resolve(process.env.HD_SALIDA || path.dirname(path.resolve(guionPath)));
   fs.mkdirSync(dir, { recursive: true });

@@ -1,4 +1,4 @@
-// marketing/fabrica/montar/acabado.mjs — acabado común de los montadores (a1.mjs y editor4.mjs), todo opt-in por guion.
+// marketing/fabrica/montar/acabado.mjs — acabado común de los montadores (sin-voz.mjs y con-voz.mjs), todo opt-in por guion.
 // Si el guion no lleva ninguno de estos campos, los montadores no llaman a nada de aquí y el vídeo sale idéntico.
 //
 //   "desenfoque": N          desenfoque de movimiento real: N subfotogramas por fotograma (2-16), promediados.
@@ -9,9 +9,9 @@
 //                            { preset, desenfoque, obturador, captura: "png"|"jpeg", calidad (JPEG), gradacion:
 //                            { contraste: 0-0.1 (curva que abre las luces sin tocar los negros), saturacion } | false, vineta: 0-1,
 //                            nitidez: 0-1, crf }
-//   "sfx": [{ t, s, vol, cada, hasta }]   efectos de la biblioteca propia (fabrica/recursos/sfx/). «t» es el instante
+//   "sfx": [{ t, s, vol, cada, hasta }]   efectos de biblioteca/sfx/ (índice: biblioteca/sfx/indice.json). «t» es el instante
 //                            del GOLPE del efecto (el centro de un whoosh, el final de un riser), no su comienzo.
-//                            Con «cada» y «hasta» se repite (tic de contador). En editor4, «t» admite anclas de la voz.
+//                            Con «cada» y «hasta» se repite (tic de contador). En con-voz.mjs, «t» admite anclas de la voz.
 //                            «s» también vale un efecto del banco grabado: "whoosh-corto-1" o "transicion/whoosh-corto-1".
 //   "sfxAuto": true | {…}    (a1) efectos automáticos por evento de escena: transicion, titular, salto, golpe, contador.
 //   "sfxBiblioteca": true    los efectos de siempre (zas, pop, clic, golpe…) suenan con la biblioteca nueva.
@@ -24,7 +24,8 @@ import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
-export const SFX_DIR = path.resolve(AQUI, '../recursos/sfx');
+export const SFX_RAIZ = path.resolve(AQUI, '../../biblioteca/sfx');   // indice.json · propios/ (sintetizados aquí) · banco/ (grabados)
+export const SFX_DIR = path.join(SFX_RAIZ, 'propios');
 
 // ── Imagen ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 export const PRESETS = {
@@ -125,7 +126,7 @@ export const SFX = {
   // tic de contador: nota seca y aguda
   tic: { pico: 0, vol: 0.22, grafo: `aevalsrc='0.6*sin(2*PI*3400*t)*exp(-170*t)+0.35*sin(2*PI*1700*t)*exp(-110*t)+0.3*(random(0)-0.5)*exp(-600*t)':d=0.05:s=48000,${ESTEREO}[o]` }
 };
-// Equivalencias de los efectos de siempre (a1.mjs y editor4.mjs) con la biblioteca ("sfxBiblioteca": true).
+// Equivalencias de los efectos de siempre (sin-voz.mjs y con-voz.mjs) con la biblioteca ("sfxBiblioteca": true).
 export const EQUIVALE = { zas: 'whoosh', paso: 'whoosh', corte: 'whoosh', barrido: 'whoosh', vuelo: 'whoosh', pop: 'pop', clic: 'clic', tecla: 'clic', tic: 'tic', tictac: 'tic', golpe: 'golpe', impacto: 'golpe', thud: 'golpe', subida: 'riser' };
 
 export const rutaSfx = (s) => {
@@ -135,14 +136,15 @@ export const rutaSfx = (s) => {
   return f;
 };
 
-// Banco de efectos grabados (fabrica/recursos/sfx/banco/, audio fuera de git; índice en banco/indice.json).
+// Banco de efectos grabados (biblioteca/sfx/banco/<familia>/, audio fuera de git; índice en biblioteca/sfx/indice.json,
+// con «archivo» relativo a biblioteca/sfx/).
 // En "sfx", «s» vale el nombre ("whoosh-corto-1") o familia/nombre ("transicion/whoosh-corto-1").
-export const BANCO_DIR = path.join(SFX_DIR, 'banco');
+export const BANCO_DIR = path.join(SFX_RAIZ, 'banco');
 let banco = null;
 const leeBanco = () => {
   if (banco) return banco;
   banco = {};
-  const f = path.join(BANCO_DIR, 'indice.json');
+  const f = path.join(SFX_RAIZ, 'indice.json');
   if (fs.existsSync(f)) for (const e of JSON.parse(fs.readFileSync(f, 'utf8')).efectos) banco[e.nombre] = banco[`${e.familia}/${e.nombre}`] = e;
   return banco;
 };
@@ -150,15 +152,15 @@ const leeBanco = () => {
 export function datosSfx(s) {
   if (SFX[s]) return { pico: SFX[s].pico, vol: SFX[s].vol, ruta: () => rutaSfx(s) };
   const e = leeBanco()[s];
-  if (!e) throw new Error(`sfx: no existe «${s}» (sintetizados: ${Object.keys(SFX).join(', ')}; banco: ${path.join(BANCO_DIR, 'indice.json')})`);
+  if (!e) throw new Error(`sfx: no existe «${s}» (sintetizados: ${Object.keys(SFX).join(', ')}; banco: ${path.join(SFX_RAIZ, 'indice.json')})`);
   return { pico: e.pico, vol: e.vol, ruta: () => {
-    const f = path.join(BANCO_DIR, e.archivo);
+    const f = path.join(SFX_RAIZ, e.archivo);
     if (!fs.existsSync(f)) throw new Error(`sfx: falta el archivo del banco ${f} («${s}»); el audio no está en git: ver FABRICA.md §7`);
     return f;
   } };
 }
 
-/** Genera la biblioteca en fabrica/recursos/sfx/ (WAV 48 kHz estéreo, 16 bits, pico a −1 dBFS). Determinista. */
+/** Genera los efectos propios en biblioteca/sfx/propios/ (WAV 48 kHz estéreo, 16 bits, pico a −1 dBFS). Determinista. */
 export function generaSfx() {
   fs.mkdirSync(SFX_DIR, { recursive: true });
   for (const [n, { grafo }] of Object.entries(SFX)) {
@@ -206,5 +208,5 @@ export function filtroDucking(d, m, k, salida) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === 'sfx') generaSfx();
-  else console.log('Uso: node fabrica/montar/acabado.mjs sfx   (genera la biblioteca de efectos en fabrica/recursos/sfx/)');
+  else console.log('Uso: node fabrica/montar/acabado.mjs sfx   (genera los efectos propios en biblioteca/sfx/propios/)');
 }

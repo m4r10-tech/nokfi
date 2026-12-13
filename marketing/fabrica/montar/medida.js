@@ -1,6 +1,6 @@
 // Utilidades para las páginas «a medida» (un vídeo = su propia escena.html; ver FABRICA.md §7, «Vídeo a medida»).
 // Todo es función pura del tiempo t (segundos): nada de transiciones CSS, temporizadores ni estado entre fotogramas.
-// a1.mjs carga antes data.js (window.DATA) y este archivo; la página define window.pinta(t) (puede ser async).
+// sin-voz.mjs carga antes data.js (window.DATA) y este archivo; la página define window.pinta(t) (puede ser async).
 (() => {
   const D = window.DATA || {};
   // ── Marca Nokfi ──

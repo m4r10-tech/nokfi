@@ -12,7 +12,7 @@
  * El resultado tiene FPS exactos y el mismo movimiento aunque el portátil vaya lento: solo tarda más.
  *
  * Uso (desde marketing/, con el frontend de la app compilado en frontend/dist):
- *   node fabrica/grabar/grabar-agentes.js fabrica/recursos/grabaciones/<biblio>/grabacion.json [clip]
+ *   node fabrica/grabar/grabar-agentes.js biblioteca/grabaciones/<biblio>/grabacion.json [clip]
  * Variables:
  *   HD_SALIDA   carpeta de salida (por defecto, la carpeta del guion de grabación: grabaciones/<biblio>/)
  *   HD_FPS      fotogramas por segundo (60)
@@ -215,7 +215,7 @@ async function grabarClip(browser, demo, clip, dir) {
 
 async function main() {
   const guionPath = process.argv[2];
-  if (!guionPath) throw new Error('Uso: node fabrica/grabar/grabar-agentes.js fabrica/recursos/grabaciones/<biblio>/grabacion.json [clip]');
+  if (!guionPath) throw new Error('Uso: node fabrica/grabar/grabar-agentes.js biblioteca/grabaciones/<biblio>/grabacion.json [clip]');
   const guion = JSON.parse(fs.readFileSync(guionPath, 'utf8'));
   const dir = path.resolve(process.env.HD_SALIDA || path.dirname(path.resolve(guionPath)));
   fs.mkdirSync(dir, { recursive: true });

@@ -22,8 +22,7 @@ docs/sesion*.md
 docs/sesiones/
 CLAUDE.md
 media-redes/
-# Fábrica de vídeos (marketing/): en git solo planes, guiones, herramientas y docs
-marketing/archivo/
+# Fábrica de vídeos (marketing/): en git solo planes, guiones, herramientas, índices y docs
 marketing/videos/*/*/referencia/
 marketing/videos/*/*/voz/
 marketing/videos/*/*/entrega/
@@ -31,18 +30,19 @@ marketing/videos/*/*/pruebas/
 marketing/lotes-voz/*/*
 !marketing/lotes-voz/*/texto.txt
 marketing/fabrica/voz/.venv/
-marketing/fabrica/recursos/musica/
-marketing/fabrica/recursos/sfx/banco/*
-!marketing/fabrica/recursos/sfx/banco/indice.json
-marketing/fabrica/recursos/grabaciones/*/*
-!marketing/fabrica/recursos/grabaciones/*/grabacion*.json
+marketing/biblioteca/musica/pistas/
+marketing/biblioteca/sfx/banco/
+marketing/biblioteca/grabaciones/*/*
+!marketing/biblioteca/grabaciones/*/grabacion*.json
+marketing/biblioteca/referencias/videos/*/*
+!marketing/biblioteca/referencias/videos/*/ficha.md
+marketing/biblioteca/referencias/prompts/
 marketing/publicar/para-subir/
 marketing/publicar/subidos/
 marketing/publicar/viaje.json
-marketing/replicas/*/*
-!marketing/replicas/*/ficha.md
+marketing/workflow/node_modules/
+marketing/workflow/datos/
 __pycache__/
 
 # S19: secreto de los agentes (se crea solo junto a la BD)
 *.agent-secret
-marketing/fabrica/referencias/awesome-opus5-5-videos/

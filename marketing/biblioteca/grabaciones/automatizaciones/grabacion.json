@@ -1,0 +1,71 @@
+{
+ "id": "automatizaciones",
+ "nota": "Grabaciones de la ronda 6 (A12 r050 ajuste-resumen, A14 r054 eventos-webhook), 2026-12-08. Réplica local, cuenta de ejemplo (plan Pro), tema claro, 360×640 a escala 3, 30 fps. En ajuste-resumen se marca la casilla «Resumen mensual por email» (la demo la trae sin marcar). Nada se envía: el webhook no se crea.",
+ "clips": [
+  {
+   "id": "ajuste-resumen",
+   "pasos": [
+    {
+     "ir": "/app/configuracion"
+    },
+    {
+     "esperar": 700
+    },
+    {
+     "bajar": 570,
+     "ms": 1500
+    },
+    {
+     "esperar": 300
+    },
+    {
+     "tocar": "label:has-text(\"Resumen mensual por email\")",
+     "ms": 600
+    },
+    {
+     "marca": "a"
+    },
+    {
+     "esperar": 2600
+    }
+   ]
+  },
+  {
+   "id": "eventos-webhook",
+   "pasos": [
+    {
+     "ir": "/app/dev/webhooks"
+    },
+    {
+     "esperar": 800
+    },
+    {
+     "tocar": "button:has-text(\"Prueba\")",
+     "ms": 700
+    },
+    {
+     "tocar": "label:has-text(\"Todos los eventos\")",
+     "ms": 800
+    },
+    {
+     "tocar": "label:has-text(\"Factura cobrada\")",
+     "ms": 600
+    },
+    {
+     "tocar": "label:has-text(\"Factura emitida\")",
+     "ms": 600
+    },
+    {
+     "tocar": "label:has-text(\"Plazo fiscal\")",
+     "ms": 700
+    },
+    {
+     "marca": "ev"
+    },
+    {
+     "esperar": 2600
+    }
+   ]
+  }
+ ]
+}
