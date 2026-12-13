@@ -46,6 +46,7 @@
 | s2-sin-nif-400, s1-particular-sin-retencion, s1-pago-en-efectivo, s1-iva-fuera-de-plazo, s1-iva-negativo, s1-cuanto-guardar-facturas | voz | lote-10 |
 | s2-tres-formas-de-meter-una-factura, s1-consejos-para-todos, m4-tres-preguntas-antes-de-subir, m1-no-dejes-que-la-ia-sume, m5-una-carpeta-una-frase | voz; en m1, decidir si se graba con IA o solo el Excel (la réplica no tiene IA) | lote-11 |
 | g1-ciento-veinte-facturas, g2-dia-uno-otra-vez-el-excel, g3-dos-veces-la-misma-factura | voz con etiquetas de emoción (ElevenLabs v3, dos tomas); G3 necesita cargos duplicados en la réplica o el rótulo «Ejemplo» | lote-12 |
+| p1-del-caos-a-nokfi (método 3, a medida) | la música (pista de tráiler sin Content ID: Mario la descarga) y saber qué es «Muse»; borrador montado | — |
 | a10-api-en-30-segundos | grabar `webhooks` e `idem`; montar con un estilo no futurista | — |
 | an1-un-solo-trabajo (en 3-montados) | voz para la versión final | lote-13 |
 

@@ -1,0 +1,230 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- p1 · Del caos a Nokfi. Idea formal: EL MONTÓN. Todo el caos es un montón de papeles que crece al pulso y le tapa;
+     los agentes lo deshacen papel a papel y cada papel, al entrar en Nokfi, se convierte en su recorte real de la app.
+     Función pura de t (NK de medida.js). Tiempos en T; los efectos del guion usan los mismos instantes. -->
+<style>
+  #mundo, #cam { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  #cam { transform-origin: 0 0; }
+  .abs { position: absolute; }
+  .papel { position: absolute; width: 230px; height: 290px; border-radius: 12px; background: #F3F6FB; color: #0B1A33;
+           box-shadow: 0 10px 28px rgba(0,0,0,.45), inset 0 0 0 1px rgba(11,26,51,.08); padding: 22px; overflow: hidden; }
+  .papel .r { height: 10px; border-radius: 5px; background: #D3DCE8; margin: 12px 0; }
+  .tit { position: absolute; left: 60px; right: 60px; text-align: center; font-weight: 800; color: #fff; letter-spacing: -3px; line-height: 1;
+         text-shadow: 0 0 2px #040A16, 0 4px 18px rgba(4,10,22,.95), 0 0 40px rgba(4,10,22,.8); }
+  .a { color: #4C9BFF; }
+</style>
+</head><body>
+<div id="fondo" class="abs" style="inset:0"></div>
+<div id="mundo"><div id="cam"></div></div>
+<div id="capa" class="abs" style="inset:0"></div>
+<script>
+const { K, clamp, lerp, tramo, ease, muelle, muelles, palabras, icono, marca } = NK;
+const fondo = document.getElementById('fondo'), mundo = document.getElementById('mundo'), cam = document.getElementById('cam'), capa = document.getElementById('capa');
+
+// ── Tiempos (s) ──
+const T = { tapa: 7.0, luz: 8.0, agentes: [8.0, 8.5, 9.0, 9.5], ventana: 10.4, cat0: 10.6, cat: 2.25, calma: 19.6, marca: 22.6, total: 26 };
+const CAT = (i) => T.cat0 + i * T.cat;
+
+// ── Aleatorio con semilla (determinista) ──
+function rnd(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+const R = rnd(47);
+
+// ── Los papeles: caen al pulso (1 por golpe, luego 2 y 3) y forman un montón que tapa al autónomo ──
+const TIPOS = ['factura', 'vencida', 'modelo', 'iva', 'recibo', 'aviso', 'calendario', 'factura', 'vencida', 'factura'];
+const aterrizajes = [];
+for (let t = 0.25; t <= 4.0 + 1e-6; t += 0.5) aterrizajes.push(t);
+for (let t = 4.25; t <= 5.5 + 1e-6; t += 0.25) aterrizajes.push(t, t + 0.05);
+for (let t = 5.75; t <= 7.0 + 1e-6; t += 0.25) aterrizajes.push(t, t + 0.05, t + 0.1);
+const PAPELES = aterrizajes.map((tl, k) => {
+  const n = aterrizajes.length, spread = lerp(520, 170, k / n);
+  const lado = k < 9 ? (k % 2 ? -1 : 1) * (215 + R() * 90) : (R() - .5) * spread;   // los primeros, a los lados: que se le vea
+  return { k, tl, tipo: TIPOS[k % TIPOS.length], x: 540 + lado, y: k < 9 ? 1210 - (k >> 1) * 14 : 1170 - (k - 9) * 7.2 - R() * 12,
+    x0: k % 2 ? -260 : 1340, y0: 840 + R() * 280, rot: (R() - .5) * 50, rot0: (R() - .5) * 220, esc: lerp(1, .92, R()) };
+});
+// Al deshacer el montón, cada categoría se lleva su tanda, de arriba abajo.
+const orden = [...PAPELES].sort((a, b) => b.k - a.k);
+orden.forEach((p, i) => { const c = Math.min(3, Math.floor(i / Math.ceil(orden.length / 4))); const j = i % Math.ceil(orden.length / 4);
+  p.cat = c; p.tv = CAT(c) + 0.1 + j * 0.13; p.dx = (R() - .5) * 360; p.dy = (R() - .5) * 120; });
+
+function papelHTML(p) {
+  const big = (s, c = K.marino) => `<div style="font:800 46px J;color:${c};letter-spacing:-1px">${s}</div>`;
+  const sub = (s) => `<div style="font:600 24px J;color:#526178;margin-top:6px">${s}</div>`;
+  const rayas = (n) => Array.from({ length: n }, (_, i) => `<div class="r" style="width:${[92, 70, 84, 60, 76][i % 5]}%"></div>`).join('');
+  switch (p.tipo) {
+    case 'factura': return big('FACTURA') + sub(`#00${40 + (p.k % 50)}`) + rayas(3) + `<div style="font:800 34px J;text-align:right;margin-top:10px">${NK.euros(240 + (p.k * 137) % 1900, 0)}</div>`;
+    case 'vencida': return big('FACTURA') + sub(`#00${30 + p.k}`) + rayas(4) + `<div style="position:absolute;left:24px;top:132px;transform:rotate(-16deg);border:6px solid ${K.error};color:${K.error};font:800 44px J;padding:4px 14px;border-radius:10px">VENCIDA</div>`;
+    case 'modelo': return big('MODELO') + `<div style="font:800 92px J;color:${K.marca};letter-spacing:-4px;line-height:1">303</div>` + sub('Plazo: 20 ene') + rayas(2);
+    case 'iva': return `<div style="font:800 120px J;color:${K.marca};letter-spacing:-6px;margin-top:20px">IVA</div>` + rayas(4);
+    case 'recibo': return big('RECIBO') + sub('Luz · enero') + rayas(3) + `<div style="font:800 34px J;text-align:right;margin-top:10px">84 €</div>`;
+    case 'calendario': return `<div style="margin:-22px -22px 14px;height:70px;background:${K.error};color:#fff;font:800 34px J;display:flex;align-items:center;justify-content:center">ENERO</div><div style="font:800 120px J;text-align:center;letter-spacing:-6px">20</div>`;
+    case 'aviso': return `<div style="font:600 24px J;color:#526178">Aviso</div>` + big('Te debe', K.marino) + `<div style="font:800 54px J;color:${K.error};letter-spacing:-2px">1.210 €</div>` + rayas(2);
+  }
+}
+
+// ── Mascota del autónomo (estilo M1: dibujada, no es una persona) ──
+function autonomo(t, gesto) {
+  const resp = Math.sin(t * (gesto === 'agobio' ? 9 : 2.2)) * (gesto === 'agobio' ? 3 : 5);
+  const ojos = gesto === 'calma' ? `<path d="M-38 -8 q14 -14 28 0 M10 -8 q14 -14 28 0" stroke="#0B1A33" stroke-width="7" fill="none" stroke-linecap="round"/>`
+    : gesto === 'sorpresa' ? `<circle cx="-24" cy="-8" r="11" fill="#0B1A33"/><circle cx="24" cy="-8" r="11" fill="#0B1A33"/>`
+    : `<circle cx="-24" cy="-6" r="9" fill="#0B1A33"/><circle cx="24" cy="-6" r="9" fill="#0B1A33"/><path d="M-44 -30 l26 10 M44 -30 l-26 10" stroke="#0B1A33" stroke-width="7" stroke-linecap="round"/>`;
+  const boca = gesto === 'calma' ? `<path d="M-26 26 q26 24 52 0" stroke="#0B1A33" stroke-width="7" fill="none" stroke-linecap="round"/>`
+    : gesto === 'sorpresa' ? `<ellipse cx="0" cy="32" rx="12" ry="15" fill="#0B1A33"/>`
+    : `<path d="M-28 34 q7 -10 14 0 t14 0 t14 0 t14 0" stroke="#0B1A33" stroke-width="7" fill="none" stroke-linecap="round" transform="translate(-14 0)"/>`;
+  let sudor = '';
+  if (gesto === 'agobio') for (let i = 0; i < 2; i++) { const s = (t * 1.3 + i * .5) % 1; sudor += `<path d="M${70 + i * 16} ${-40 + s * 60} q8 14 0 22 q-8 -8 0 -22" fill="#8CC5FF" opacity="${1 - s}"/>`; }
+  return `<svg class="abs" style="left:${540 - 160}px;top:${900 + resp}px;overflow:visible" width="320" height="440" viewBox="-160 -150 320 440">
+    <path d="M-120 290 Q-120 90 0 90 Q120 90 120 290 Z" fill="#F3F6FB" stroke="#0B1A33" stroke-width="10"/>
+    <g transform="translate(0 175)"><rect x="-26" y="-26" width="52" height="52" rx="14" fill="${K.marca}"/>${NK.LOGO(36).replace('<svg ', '<svg x="-18" y="-18" ')}</g>
+    <circle cx="0" cy="0" r="92" fill="#F3F6FB" stroke="#0B1A33" stroke-width="10"/>${ojos}${boca}${sudor}</svg>`;
+}
+
+// ── Agentes (mascotas dibujadas aquí que evocan cada marca; sin arte oficial) ──
+const AG = [
+  { n: 'Claude', c: '#D97757', x: 165, y: 1010, em: (s) => `<g stroke="#fff" stroke-width="${s * .11}" stroke-linecap="round">${Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5; return `<line x1="${Math.cos(a) * s * .12}" y1="${Math.sin(a) * s * .12}" x2="${Math.cos(a) * s * .42}" y2="${Math.sin(a) * s * .42}"/>`; }).join('')}</g>` },
+  { n: 'ChatGPT', c: '#10A37F', x: 335, y: 1190, em: (s) => `<g fill="none" stroke="#fff" stroke-width="${s * .08}">${Array.from({ length: 6 }, (_, i) => `<ellipse cx="0" cy="${-s * .17}" rx="${s * .13}" ry="${s * .25}" transform="rotate(${i * 60})"/>`).join('')}</g>` },
+  { n: 'Grok', c: '#16181D', x: 745, y: 1190, em: (s) => `<g fill="none" stroke="#fff" stroke-width="${s * .09}" stroke-linecap="round"><circle r="${s * .3}"/><line x1="${-s * .42}" y1="${s * .42}" x2="${s * .42}" y2="${-s * .42}"/></g>` },
+  { n: 'Muse', c: '#7C5CFF', x: 915, y: 1010, em: (s) => `<path d="M${-s * .34} ${s * .22} L${-s * .34} ${-s * .2} L0 ${s * .12} L${s * .34} ${-s * .2} L${s * .34} ${s * .22}" fill="none" stroke="#fff" stroke-width="${s * .1}" stroke-linejoin="round" stroke-linecap="round"/>` },
+];
+function agente(a, i, t) {
+  const tl = T.agentes[i], p = muelle(t, tl, 2.1, .62);
+  if (p <= 0) return '';
+  const lanza = t >= CAT(i) && t < CAT(i) + 1.6 ? Math.abs(Math.sin((t - CAT(i)) * 7)) * 18 : 0;
+  const choque = t > T.calma + .35 ? Math.max(0, Math.sin((t - T.calma - .35) * 9)) * 26 * Math.exp(-(t - T.calma - .35) * 2.4) : 0;
+  const y = lerp(-400, a.y, p) + Math.sin(t * 2.6 + i) * 8 - lanza - choque;
+  const brillo = clamp((t - tl) / .25) * (1 - .4 * clamp((t - T.luz - 2) / 1));
+  return `<div class="abs" style="left:${a.x - 150}px;top:${y - 150}px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle, ${a.c}66, transparent 65%);opacity:${brillo}"></div>
+  <svg class="abs" style="left:${a.x - 80}px;top:${y - 95}px;overflow:visible" width="160" height="200" viewBox="-80 -95 160 200">
+    <ellipse cx="0" cy="108" rx="${30 + 10 * Math.sin(t * 20 + i)}" ry="8" fill="${a.c}" opacity=".45"/>
+    <line x1="0" y1="-78" x2="0" y2="-58" stroke="#C9D3E0" stroke-width="6"/><circle cx="0" cy="-84" r="9" fill="${a.c}"/>
+    <rect x="-62" y="-60" width="124" height="96" rx="30" fill="#EEF3FA" stroke="#0B1A33" stroke-width="7"/>
+    <rect x="-46" y="-42" width="92" height="56" rx="18" fill="#0B1A33"/>
+    <circle cx="-20" cy="-14" r="${t > tl + .1 ? 8 : 2}" fill="${a.c === '#16181D' ? '#fff' : a.c}"/><circle cx="20" cy="-14" r="${t > tl + .1 ? 8 : 2}" fill="${a.c === '#16181D' ? '#fff' : a.c}"/>
+    <rect x="-44" y="40" width="88" height="62" rx="22" fill="${a.c}" stroke="#0B1A33" stroke-width="7"/>
+    <g transform="translate(0 71)">${a.em(46)}</g></svg>
+  <div class="abs" style="left:${a.x - 100}px;top:${y + 112}px;width:200px;text-align:center;font:800 28px J;color:#fff;opacity:${clamp((t - tl - .2) * 3)}">${a.n}</div>`;
+}
+
+// ── Ventana de Nokfi con los recortes reales de la app (cajas de las grabaciones de anuncio/) ──
+const G = DATA.guion.recortes;
+const fotoDe = (clip) => `${NK.clips[clip].dir}/${String(NK.clips[clip].n).padStart(5, '0')}.jpg`;
+const listo = NK.carga([...new Set(G.flat().map((r) => fotoDe(r.clip)))]);
+function recorte(r, ancho) {
+  const c = NK.clips[r.clip], s = ancho / r.caja[2], [rw] = c.rec;
+  const img = fotoDe(r.clip);
+  return `<div style="width:${ancho}px;height:${r.caja[3] * s}px;border-radius:14px;background:url('${img}') ${-r.caja[0] * s}px ${-r.caja[1] * s}px / ${rw * s}px auto no-repeat;box-shadow:0 0 0 2px rgba(140,197,255,.35),0 18px 40px rgba(0,0,0,.5)"></div>`;
+}
+const VX = 540, VY = 600, VW = 900, VH = 480;
+function ventana(t) {
+  const p = muelle(t, T.ventana, 2.2, .8);
+  if (p <= 0) return '';
+  let dentro = '';
+  for (let i = 0; i < 4; i++) {
+    const a = CAT(i) + .55, b = i < 3 ? CAT(i + 1) + .45 : T.calma;
+    if (t < a - .05 || t > b + .3) continue;
+    const e = muelle(t, a, 2.6, .8), s = 1 - muelle(t, b, 3, .9);
+    const filas = G[i].map((r) => recorte(r, r.ancho)).join(`<div style="width:24px;height:24px"></div>`);
+    const ok = muelle(t, CAT(i) + 1.3, 2.4, .6);
+    dentro += `<div class="abs" style="inset:80px 30px 30px;display:flex;${G[i][0].junto ? '' : 'flex-direction:column;'}align-items:center;justify-content:center;opacity:${clamp(e * 2) * clamp(s * 2)};transform:scale(${.85 + .15 * e - .1 * (1 - s)})">${filas}
+      <div class="abs" style="right:-6px;top:-50px;width:84px;height:84px;border-radius:50%;background:${K.ok};display:flex;align-items:center;justify-content:center;transform:scale(${ok});box-shadow:0 0 30px ${K.ok}88"><svg width="48" height="48" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>`;
+  }
+  // Calma: el resumen, todo en verde
+  const q = muelle(t, T.calma + .15, 2.4, .8);
+  if (q > 0) dentro += `<div class="abs" style="inset:96px 60px 40px;display:grid;grid-template-columns:1fr 1fr;gap:22px;opacity:${clamp(q * 2)}">${['Facturas', 'Cobros', 'Impuestos', 'Plazos'].map((n, i) => {
+    const r = muelle(t, T.calma + .15 + i * .12, 2.6, .7);
+    return `<div style="display:flex;align-items:center;gap:18px;background:#13233D;border-radius:22px;padding:0 26px;font:800 40px J;color:#fff;transform:scale(${r})"><span style="width:52px;height:52px;border-radius:50%;background:${K.ok};display:flex;align-items:center;justify-content:center"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>${n}</div>`; }).join('')}</div>`;
+  return `<div class="abs" style="left:${VX - VW / 2}px;top:${VY - VH / 2}px;width:${VW}px;height:${VH}px;border-radius:34px;background:#0B1424;border:2px solid rgba(140,197,255,.4);
+    box-shadow:0 0 80px rgba(47,127,224,.35),0 60px 120px rgba(0,0,0,.6);transform:scale(${p});overflow:hidden">
+    <div class="abs" style="left:0;right:0;top:0;height:70px;background:#0F1C33;display:flex;align-items:center;gap:16px;padding:0 26px;font:800 32px J;color:#fff">${icono(42)}Nokfi
+      <span style="margin-left:auto;display:flex;gap:10px"><i style="width:14px;height:14px;border-radius:50%;background:#2B3A55"></i><i style="width:14px;height:14px;border-radius:50%;background:#2B3A55"></i><i style="width:14px;height:14px;border-radius:50%;background:#2B3A55"></i></span></div>${dentro}</div>`;
+}
+
+// ── Titulares: uno a la vez; la palabra clave, grande ──
+const TITULOS = [
+  [-0.6, 1.6, ['Lunes,', ' 9:00.'], [84, 150]], [1.75, 3.6, ['47', ' facturas.'], [200, 84]], [3.75, 5.4, ['3', ' plazos.'], [200, 84]],
+  [5.55, 7.0, ['0', ' tiempo.'], [200, 84]], [8.25, 10.5, ['Llegan', ' refuerzos.'], [84, 120]],
+  [CAT(0), CAT(1) - .1, ['Facturas:', ' hechas.'], [80, 120]], [CAT(1), CAT(2) - .1, ['Cobros:', ' reclamados.'], [80, 112]],
+  [CAT(2), CAT(3) - .1, ['Impuestos:', ' calculados.'], [76, 108]], [CAT(3), T.calma - .1, ['Plazos:', ' avisados.'], [80, 120]],
+  [T.calma + .1, T.marca - .1, ['Tú,', ' a lo tuyo.'], [96, 130]],
+];
+function titulares(t) {
+  let h = '';
+  for (const [a, b, [w1, w2], [s1, s2]] of TITULOS) {
+    if (t < a - .01 && a >= 0 || t > b + .4) continue;
+    const sale = muelle(t, b, 3, .9), y = (T.cat0 <= a && a < T.calma) ? 150 : a < T.tapa ? 150 : 220;
+    const pal = (txt, sz, cls, d) => `<span class="${cls}" style="font-size:${sz}px">${palabras(txt.trim(), t, a + d, .08)}</span>`;
+    const una = s1 + s2 < 230;   // dos palabras cortas en una línea
+    h += `<div class="tit" style="top:${y - 30 * sale}px;opacity:${1 - sale}">${pal(w1, s1, s1 > s2 ? 'a' : '', 0)}${una ? ' ' : '<br>'}${pal(w2, s2, s2 > s1 ? 'a' : '', .12)}</div>`;
+  }
+  return h;
+}
+
+window.pinta = async (t) => {
+  await listo;
+  // ── Fondo: noche; en el caos, un rojo ahogado que late; en la calma, azul ──
+  const caos = 1 - tramo(t, T.tapa, T.luz), calma = tramo(t, T.calma, T.calma + 1.2);
+  const late = caos * (.12 + .1 * Math.max(0, Math.sin(t * Math.PI * 2)) * tramo(t, 2, 7));
+  fondo.style.background = `radial-gradient(1100px 900px at 50% 62%, rgba(229,72,77,${late}), transparent 70%), radial-gradient(1000px 1000px at 50% 40%, rgba(47,127,224,${.16 + .2 * calma}), transparent 72%), ${K.noche}`;
+
+  // ── Cámara: se acerca durante el caos con sacudidas al caer cada papel; se abre al llegar los agentes ──
+  let sx = 0, sy = 0;
+  for (const p of PAPELES) { const s = t - p.tl; if (s >= 0 && s < .14) { const f = (1 - s / .14) * lerp(3, 14, p.k / PAPELES.length); sx += Math.sin(p.k * 7.1) * f; sy += f; } }
+  const empuje = ease.inOut(tramo(t, 0, T.tapa));
+  const cz = muelles(t, [[0, 1.1 + .15 * empuje], [T.luz, .98], [T.calma, 1.0], [T.marca, .9]], 1.2, .9);
+  const cy = muelles(t, [[0, lerp(1060, 1080, empuje)], [T.luz, 880], [T.calma, 900], [T.marca, 960]], 1.2, .9);
+  cam.style.transform = `translate(${sx}px,${sy}px) translate(540px,960px) scale(${cz}) translate(-540px,${-cy}px)`;
+
+  // ── Mundo ──
+  let h = `<div class="abs" style="left:-200px;right:-200px;top:1330px;height:900px;background:linear-gradient(#13233D,#0A1528 40%)"></div>
+    <div class="abs" style="left:-200px;right:-200px;top:1326px;height:6px;background:#2B4468"></div>`;
+  const gesto = t < T.luz ? 'agobio' : t < T.calma ? 'sorpresa' : 'calma';
+  h += autonomo(t, gesto);
+  // portátil delante
+  h += `<div class="abs" style="left:380px;top:1238px;width:320px;height:96px;border-radius:14px 14px 4px 4px;background:#1B2B47;border:3px solid #2B4468"></div><div class="abs" style="left:350px;top:1326px;width:380px;height:16px;border-radius:0 0 12px 12px;background:#2B4468"></div>`;
+  // café en la calma
+  const cf = muelle(t, T.calma + .3, 2.4, .7);
+  if (cf > 0) h += `<svg class="abs" style="left:770px;top:${1226 + 40 * (1 - cf)}px;opacity:${clamp(cf * 2)};overflow:visible" width="90" height="104" viewBox="0 0 90 104"><path d="M10 34 h56 v46 q0 18 -18 18 h-20 q-18 0 -18 -18z" fill="#F3F6FB" stroke="#0B1A33" stroke-width="6"/><path d="M66 46 q20 0 20 14 t-20 14" fill="none" stroke="#0B1A33" stroke-width="6"/>${[0, 1, 2].map((i) => `<path d="M${22 + i * 16} ${26 - ((t * 20 + i * 9) % 18)} q6 -8 0 -16" stroke="#C9D3E0" stroke-width="4" fill="none" opacity=".7"/>`).join('')}</svg>`;
+
+  // papeles: caen, se apilan y, en el acto 3, vuelan a la ventana
+  const enVuelo = [];
+  for (const p of PAPELES) {
+    const t0 = p.tl - .55; if (t < t0) continue;
+    let x, y, r, e = p.esc, o = 1, z = p.k;
+    if (t < p.tl) { const q = (t - t0) / .55; x = lerp(p.x0, p.x, ease.out(q)); y = lerp(p.y0, p.y, q) - Math.sin(Math.PI * q) * 130; r = lerp(p.rot0, p.rot, ease.out(q)); }
+    else if (t < p.tv) { const b = muelle(t, p.tl, 3.2, .5); x = p.x; y = p.y; r = p.rot + (1 - b) * 6; }
+    else { const q = clamp((t - p.tv) / .6); if (q >= 1) continue;
+      const k = ease.inOut(q), tx = VX + p.dx * .5, ty = VY + p.dy * .5;
+      x = lerp(p.x, tx, k); y = lerp(p.y, ty, k) - Math.sin(Math.PI * q) * 260; r = p.rot + q * 280 * (p.k % 2 ? 1 : -1); e = p.esc * lerp(1, .22, k); o = 1 - tramo(q, .8, 1); z = 200 + p.k; enVuelo.push(p); }
+    h += `<div class="papel" style="left:${x - 115}px;top:${y - 145}px;transform:rotate(${r}deg) scale(${e});opacity:${o};z-index:${z}">${papelHTML(p)}</div>`;
+  }
+  // sombra que lo tapa todo en el silencio
+  const oscuro = muelle(t, T.tapa, 3, .9) * (1 - muelle(t, T.luz + .2, 1.6, .9));
+  h += `<div class="abs" style="left:-400px;right:-400px;top:-400px;bottom:-400px;background:#000;opacity:${.86 * oscuro};z-index:300"></div>`;
+  h += `<div style="position:absolute;inset:0;z-index:310">${ventana(t)}</div>`;
+  // hilos MCP: del agente a la ventana mientras lanza
+  let hilos = '';
+  AG.forEach((a, i) => { const s = t - CAT(i); if (s < 0 || s > 1.9) return; const o = Math.sin(Math.PI * clamp(s / 1.9));
+    hilos += `<path d="M${a.x} ${a.y - 40} Q${(a.x + VX) / 2} ${Math.min(a.y, VY) - 160} ${VX} ${VY + VH / 2 - 20}" stroke="${a.c === '#16181D' ? '#C9D3E0' : a.c}" stroke-width="6" fill="none" stroke-dasharray="14 16" stroke-dashoffset="${-t * 160}" opacity="${o}"/>`; });
+  h += `<svg class="abs" style="left:0;top:0;z-index:315;overflow:visible" width="1080" height="1920">${hilos}</svg>`;
+  h += `<div style="position:absolute;inset:0;z-index:320">${AG.map((a, i) => agente(a, i, t)).join('')}</div>`;
+  cam.innerHTML = h;
+  // el mundo se apaga para la marca
+  const m = muelle(t, T.marca, 1.8, .9);
+  mundo.style.opacity = 1 - .78 * m; mundo.style.filter = m > .01 ? `blur(${10 * m}px)` : 'none';
+
+  // ── Capa: titulares, marca y pie ──
+  let c = t < T.marca ? titulares(t) : '';
+  if (m > 0) {
+    const e = (d) => muelle(t, T.marca + d, 2.2, .75);
+    c += `<div class="abs" style="left:0;right:0;top:660px;display:flex;justify-content:center;transform:scale(${.8 + .2 * e(0)});opacity:${clamp(e(0) * 2)}">${marca(130)}</div>
+      <div class="tit" style="top:900px;font-size:64px;letter-spacing:-2px;line-height:1.1;opacity:${clamp(e(.35) * 2)};transform:translateY(${(1 - e(.35)) * 30}px)">Conecta tu agente de IA<br>a <span class="a">Nokfi</span>.</div>
+      <div class="abs" style="left:0;right:0;top:1120px;display:flex;justify-content:center;opacity:${clamp(e(.7) * 2)};transform:scale(${e(.7)})"><div style="padding:30px 64px;border-radius:60px;background:linear-gradient(100deg,#3D95F5,${K.marca});font:800 54px J;color:#fff;letter-spacing:-1px;box-shadow:0 0 50px rgba(76,155,255,.6)">Pruébalo 14 días gratis</div></div>
+      <div class="tit" style="top:1270px;font-size:40px;letter-spacing:0;font-weight:600;color:${K.cielo};opacity:${clamp(e(.9) * 2)}">nokfi.app</div>`;
+  }
+  // pie legal, desde que salen los agentes
+  const pie = clamp((t - T.agentes[0] - .5) * 2);
+  c += `<div class="abs" style="left:0;right:0;top:1452px;text-align:center;font:600 24px J;color:#8FA3BF;opacity:${.85 * pie}">Claude, ChatGPT, Grok y Muse son marcas de sus dueños · Nokfi no está afiliada</div>`;
+  capa.innerHTML = c;
+};
+</script>
+</body></html>

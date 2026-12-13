@@ -60,9 +60,12 @@
     return texto.split(' ').map((w, i) => { const p = muelle(t, t0 + i * cada, 2.6, .8);
       return `<span style="display:inline-block;overflow:hidden;vertical-align:bottom"><span style="display:inline-block;transform:translateY(${(1 - p) * 110}%);opacity:${clamp(p * 3)};${estilo}">${w}&nbsp;</span></span>`; }).join('');
   }
+  // Precarga de imágenes: la página debe esperar a que estén decodificadas antes del primer fotograma (si no, la
+  // captura sale con el hueco vacío). Uso: const listo = NK.carga([url…]); window.pinta = async (t) => { await listo; … }
+  const carga = (urls) => Promise.all(urls.map((u) => { const i = new Image(); i.src = u; return i.decode().catch(() => { throw new Error('no carga ' + u); }); }));
   const euros = (n, dec = 2) => n.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: 'always' }) + ' €';
   // Zonas seguras de TikTok/Reels (lienzo 1080×1920): nada importante fuera de esta caja.
   const SEGURA = { x: 60, y: 160, ancho: 900, alto: 1300 };
 
-  window.NK = { K, FUENTE, clamp, lerp, tramo, ease, muelle, muelles, pulso, golpe, LOGO, icono, marca, cursor, camara, palabras, euros, SEGURA, carpeta: D.carpeta, recursos: D.recursos, clips: D.clips };
+  window.NK = { K, FUENTE, clamp, lerp, tramo, ease, muelle, muelles, pulso, golpe, LOGO, icono, marca, cursor, camara, palabras, euros, carga, SEGURA, carpeta: D.carpeta, recursos: D.recursos, clips: D.clips };
 })();

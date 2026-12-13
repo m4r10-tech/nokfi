@@ -1,0 +1,329 @@
+{
+ "id": "p1-del-caos-a-nokfi",
+ "pagina": "escena.html",
+ "total": 26,
+ "bpm": 120,
+ "pulso0": 0.25,
+ "musica": "3-music-promotion.mp3",
+ "musicaDesde": 0,
+ "_musica": "provisional: falta la pista de tráiler sin Content ID (plan.md)",
+ "silencios": [
+  [
+   7.05,
+   7.95
+  ]
+ ],
+ "biblio": "anuncio",
+ "clips": [
+  "pc-factura",
+  "pc-cobros",
+  "pc-impuestos",
+  "mv-calendario"
+ ],
+ "recortes": [
+  [
+   {
+    "clip": "pc-factura",
+    "caja": [
+     1174,
+     724,
+     576,
+     146
+    ],
+    "ancho": 760
+   },
+   {
+    "clip": "pc-factura",
+    "caja": [
+     298,
+     902,
+     499,
+     40
+    ],
+    "ancho": 620
+   }
+  ],
+  [
+   {
+    "clip": "pc-cobros",
+    "caja": [
+     1032,
+     444,
+     464,
+     196
+    ],
+    "ancho": 640
+   },
+   {
+    "clip": "pc-cobros",
+    "caja": [
+     578,
+     708,
+     744,
+     40
+    ],
+    "ancho": 760
+   }
+  ],
+  [
+   {
+    "clip": "pc-impuestos",
+    "caja": [
+     586,
+     488,
+     620,
+     382
+    ],
+    "ancho": 400,
+    "junto": true
+   },
+   {
+    "clip": "pc-impuestos",
+    "caja": [
+     1322,
+     488,
+     620,
+     526
+    ],
+    "ancho": 300
+   }
+  ],
+  [
+   {
+    "clip": "mv-calendario",
+    "caja": [
+     32,
+     292,
+     716,
+     312
+    ],
+    "ancho": 620
+   },
+   {
+    "clip": "mv-calendario",
+    "caja": [
+     66,
+     898,
+     648,
+     92
+    ],
+    "ancho": 580
+   }
+  ]
+ ],
+ "sfx": [
+  {
+   "t": 0.25,
+   "s": "hoja-1",
+   "vol": 0.5
+  },
+  {
+   "t": 0.75,
+   "s": "hoja-4",
+   "vol": 0.5
+  },
+  {
+   "t": 1.25,
+   "s": "carta-1",
+   "vol": 0.5
+  },
+  {
+   "t": 1.75,
+   "s": "hoja-1",
+   "vol": 0.5
+  },
+  {
+   "t": 2.25,
+   "s": "hoja-4",
+   "vol": 0.5
+  },
+  {
+   "t": 2.75,
+   "s": "carta-1",
+   "vol": 0.5
+  },
+  {
+   "t": 3.25,
+   "s": "hoja-1",
+   "vol": 0.5
+  },
+  {
+   "t": 3.75,
+   "s": "hoja-4",
+   "vol": 0.5
+  },
+  {
+   "t": 4.25,
+   "s": "hoja-3",
+   "vol": 0.5
+  },
+  {
+   "t": 4.5,
+   "s": "deslizar-1",
+   "vol": 0.5
+  },
+  {
+   "t": 4.75,
+   "s": "hoja-3",
+   "vol": 0.5
+  },
+  {
+   "t": 5.0,
+   "s": "deslizar-1",
+   "vol": 0.5
+  },
+  {
+   "t": 5.25,
+   "s": "hoja-3",
+   "vol": 0.5
+  },
+  {
+   "t": 5.5,
+   "s": "deslizar-1",
+   "vol": 0.5
+  },
+  {
+   "t": 5.75,
+   "s": "deslizar-2",
+   "vol": 0.55
+  },
+  {
+   "t": 6.0,
+   "s": "hoja-4",
+   "vol": 0.55
+  },
+  {
+   "t": 6.25,
+   "s": "hoja-1",
+   "vol": 0.55
+  },
+  {
+   "t": 6.5,
+   "s": "deslizar-2",
+   "vol": 0.55
+  },
+  {
+   "t": 6.75,
+   "s": "hoja-4",
+   "vol": 0.55
+  },
+  {
+   "t": 7.0,
+   "s": "hoja-1",
+   "vol": 0.55
+  },
+  {
+   "t": 7.0,
+   "s": "golpe-bajo-1",
+   "vol": 0.7
+  },
+  {
+   "t": 8.0,
+   "s": "afirmacion-tecno-1",
+   "vol": 0.45
+  },
+  {
+   "t": 8.5,
+   "s": "afirmacion-tecno-1",
+   "vol": 0.45
+  },
+  {
+   "t": 9.0,
+   "s": "afirmacion-tecno-1",
+   "vol": 0.45
+  },
+  {
+   "t": 9.5,
+   "s": "afirmacion-tecno-1",
+   "vol": 0.45
+  },
+  {
+   "t": 10.4,
+   "s": "abrir-1",
+   "vol": 0.5
+  },
+  {
+   "t": 10.95,
+   "s": "whoosh-medio-1",
+   "vol": 0.35
+  },
+  {
+   "t": 11.15,
+   "s": "clic-suave-1",
+   "vol": 0.5
+  },
+  {
+   "t": 11.9,
+   "s": "exito-4",
+   "vol": 0.45
+  },
+  {
+   "t": 13.2,
+   "s": "whoosh-medio-1",
+   "vol": 0.35
+  },
+  {
+   "t": 13.4,
+   "s": "clic-suave-1",
+   "vol": 0.5
+  },
+  {
+   "t": 14.15,
+   "s": "exito-4",
+   "vol": 0.45
+  },
+  {
+   "t": 15.45,
+   "s": "whoosh-medio-1",
+   "vol": 0.35
+  },
+  {
+   "t": 15.65,
+   "s": "clic-suave-1",
+   "vol": 0.5
+  },
+  {
+   "t": 16.4,
+   "s": "exito-4",
+   "vol": 0.45
+  },
+  {
+   "t": 17.7,
+   "s": "whoosh-medio-1",
+   "vol": 0.35
+  },
+  {
+   "t": 17.9,
+   "s": "clic-suave-1",
+   "vol": 0.5
+  },
+  {
+   "t": 18.65,
+   "s": "exito-4",
+   "vol": 0.45
+  },
+  {
+   "t": 19.75,
+   "s": "campanilla-1",
+   "vol": 0.3
+  },
+  {
+   "t": 20.0,
+   "s": "pop-2",
+   "vol": 0.35
+  },
+  {
+   "t": 22.6,
+   "s": "golpe-cine-1",
+   "vol": 0.45
+  },
+  {
+   "t": 22.6,
+   "s": "revelado-1",
+   "vol": 0.35
+  }
+ ],
+ "ducking": true,
+ "portada": 21,
+ "texto": "Lunes, 9:00. 47 facturas, 3 plazos, 0 tiempo. Hasta que llegan los refuerzos. 🤖 Conecta tu agente de IA a Nokfi · Pruébalo 14 días gratis en nokfi.app"
+}
