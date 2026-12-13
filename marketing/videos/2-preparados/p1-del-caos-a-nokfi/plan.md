@@ -19,7 +19,7 @@ Claude ni ChatGPT** (`docs/api.md`): en pantalla, nada de «probado con», «ofi
 
 **Marcas:** Mario eligió mascotas y logos de los agentes (2026-12-13), avisado del riesgo de marca. Se dibujan aquí,
 evocando cada marca (colores y símbolo), sin pegar arte oficial; pie fijo «Marcas de sus dueños · sin afiliación».
-Pendiente: qué es «Muse».
+«Muse» es el de Meta (Mario, 2026-12-13): azul de Meta y símbolo de infinito.
 
 ## 2 · Preparación (brief)
 
