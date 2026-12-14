@@ -1,18 +1,19 @@
 // Paso «Control de calidad» del vídeo montado (entrega/video.mp4). Lo que se mide con números; lo que se ve (recortes
 // con hueco, letras enteras) lo revisan Claude, a tamaño real, y Mario.
-// Uso: node workflow/pasos/control.mjs <número>
+// Uso: node workflow/pasos/control.mjs <número> [--abrir]
+//   --abrir: si no pasa, abre el vídeo y avisa en el escritorio (si pasa, lo abre «mover» ya en 3-montados).
 // Fallos (el vídeo no sale así): medidas, fps, códec, sonoridad, pico, música con Content ID o sin licencia apuntada.
 // Avisos (mirar): negros, duración distinta del guion, música repetida en los tres vídeos anteriores, portada o texto.
 // Deja pruebas/control.json y devuelve { aprobado, fallos, avisos, medidas, mensaje, html }.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { argumentos, paso, buscaVideo, leeGuion, ETAPAS, VIDEOS, BIBLIOTECA, apunta, rel, aHtml } from './comun.mjs';
+import { argumentos, paso, buscaVideo, leeGuion, ETAPAS, VIDEOS, BIBLIOTECA, apunta, avisa, abre, rel, aHtml } from './comun.mjs';
 
 const LUFS = [-15, -13], PICO = -1.0;
 
 paso(() => {
-  const [clave] = argumentos()._;
+  const a = argumentos(), [clave] = a._;
   const v = buscaVideo(clave), g = leeGuion(v.carpeta) || {};
   const video = path.join(v.carpeta, 'entrega/video.mp4');
   if (!fs.existsSync(video)) throw new Error(`${v.id}: no hay ${rel(video)}; primero hay que montarlo`);
@@ -68,5 +69,6 @@ paso(() => {
   const html = `<b>Control de calidad: ${fallos.length ? 'no pasa' : 'pasa'}</b> · ${dur.toFixed(1)} s · ${lufs} LUFS · pico ${pico} dBTP`
     + (fallos.length ? `\n\n<b>Fallos</b> (así no sale):\n${fallos.map(x => `✗ ${aHtml(x)}`).join('\n')}` : '')
     + (avisos.length ? `\n\n<b>Avisos</b> (míralos):\n${avisos.map(x => `! ${aHtml(x)}`).join('\n')}` : '');
+  if (fallos.length && a.abrir) { abre(video); avisa(`Vídeo ${v.numero}: no pasa el control`, 'Revísalo y contesta en el formulario'); }
   return { ...informe, mensaje, html };
 });

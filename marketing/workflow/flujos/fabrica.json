@@ -1115,7 +1115,7 @@
    "onError": "continueErrorOutput",
    "parameters": {
     "executeOnce": true,
-    "command": "=node workflow/pasos/montar.mjs '{{ $('Vídeo').first().json.numero }}' final --abrir --formulario '{{ $execution.resumeFormUrl }}'"
+    "command": "=node workflow/pasos/montar.mjs '{{ $('Vídeo').first().json.numero }}' final"
    }
   },
   {
@@ -1130,7 +1130,7 @@
    "onError": "continueErrorOutput",
    "parameters": {
     "executeOnce": true,
-    "command": "=node workflow/pasos/control.mjs '{{ $('Vídeo').first().json.numero }}'"
+    "command": "=node workflow/pasos/control.mjs '{{ $('Vídeo').first().json.numero }}' --abrir --formulario '{{ $execution.resumeFormUrl }}'"
    }
   },
   {
@@ -1312,7 +1312,7 @@
    "onError": "continueErrorOutput",
    "parameters": {
     "executeOnce": true,
-    "command": "=node workflow/pasos/mover.mjs '{{ $('Vídeo').first().json.numero }}' 3-montados"
+    "command": "=node workflow/pasos/mover.mjs '{{ $('Vídeo').first().json.numero }}' 3-montados --abrir --formulario '{{ $execution.resumeFormUrl }}'"
    }
   },
   {

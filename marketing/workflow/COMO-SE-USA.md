@@ -51,9 +51,9 @@ Guárdalos en marcadores:
 5. **Revisa el borrador**, con sonido y a pantalla completa: **Aprobar**, **Corregir** o **Parar**.
 6. Al aprobar, se monta la **versión final** con el acabado «pro» (tarda más que el borrador) y pasa el **control de
    calidad**: sonoridad, pico, medidas y licencia de la música.
-   - Si no pasa, eliges **Arreglar** (Claude busca la causa y se vuelve a montar), **Aceptar** (sigue tal cual) o
-     **Parar**.
-7. **Revisa la versión final**, que ya está en `3-montados`:
+   - Si no pasa, se abre en tu reproductor y eliges **Arreglar** (Claude busca la causa y se vuelve a montar),
+     **Aceptar** (sigue tal cual) o **Parar**.
+7. **Revisa la versión final**, que ya está en `3-montados` y se abre en tu reproductor desde ahí:
    - **Aprobar:** pasa a `4-aprobados` y se guarda en git. El push lo haces tú.
    - **Corregir:** vuelve al borrador, en `2-preparados`.
    - **Parar.**
