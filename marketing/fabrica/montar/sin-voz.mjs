@@ -193,7 +193,7 @@ if (g.sfxBiblioteca) for (let i = ev.length - 1; i >= 0; i--) {
   // los viejos colocan su comienzo; los nuevos, su golpe: el «zas» llega a su máximo a 0,18 s y la «subida» a 3,1 s
   sfxEv.push({ t: ev[i][1] + ({ zas: 0.18, subida: 3.1 }[ev[i][0]] ?? 0), s: nuevo }); ev.splice(i, 1);
 }
-const sfxw = SON ? pistaSfx(sfxEv, g.total, path.join(tmp, 'sfx.wav')) : null;
+const sfxw = SON ? pistaSfx(sfxEv, g.total, path.join(tmp, 'sfx.wav'), g.techoSfx) : null;
 const ent = [], fil = [];
 ev.forEach(([n, t], i) => { ent.push('-i', path.join(tmp, `${n}.wav`)); fil.push(`[${i}:a]adelay=${Math.round(t * 1000)}|${Math.round(t * 1000)}[e${i}]`); });
 const mezclaFx = `${fil.join(';')};${ev.map((_, i) => `[e${i}]`).join('')}amix=inputs=${ev.length}:normalize=0[fx]`;

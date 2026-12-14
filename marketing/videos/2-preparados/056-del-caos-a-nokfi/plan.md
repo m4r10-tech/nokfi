@@ -32,7 +32,7 @@ recibo vencido → «Reclamar automáticamente», «IVA» → modelo 303…). Na
 **Prohibido:** fundidos a negro largos, partículas por adorno, brillos en la interfaz, rebotes exagerados, planos
 quietos de más de 1 s, texto encima de texto, más de un titular a la vez, letra pequeña ilegible, plantillas.
 
-**Estructura por pulsos** (se ajusta al BPM de la música cuando llegue):
+**Estructura por pulsos** (120 BPM, el mismo de la música):
 
 | Tramo | Qué pasa | Texto (uno a la vez, palabra clave grande) |
 |---|---|---|
@@ -49,9 +49,11 @@ durante el caos, desenfoque de movimiento (acabado «pro»). La app, siempre gra
 (`biblioteca/grabaciones/anuncio/`).
 
 **Sonido** (banco): papel cayendo (`papel/…`) en cada pulso del caos, golpe grave al taparle, silencio total en 7-8 s,
-«encendido» por agente, whoosh por papel lanzado, clic/éxito al convertirse, golpe final con la marca. Música: pista
-de tráiler que vaya de tensión a subida, **sin Content ID** (candidata: «Uplifting Motivation Inspiring Cinematic
-Trailer», _Music_for_Creators_, Pixabay 132707; pendiente de que Mario la descargue).
+«encendido» por agente, whoosh por papel lanzado, clic/éxito al convertirse, golpe final con la marca. Música: **Ramp It Up**
+(Mixkit, sin Content ID; `MUSICA.md` c1) desde su segundo 8,1: tensión fina sin graves durante el caos, el silencio
+corta su subida y su golpe con bajo cae en 8,0 s, cuando llegan los agentes; luego el ritmo a 120 BPM hasta la marca.
+Mezcla sin ducking (con tantos efectos seguidos, la música subía y bajaba): música fija a 0,22, picos de los efectos
+limitados antes de mezclar (`"techoSfx": -9`) y limitador final a 0,75 para quedar en −14 LUFS y pico ≤ −1 dBTP.
 
 ## 3 · Montaje
 

@@ -311,6 +311,7 @@ siendo opt-in.
 | `"sfxBiblioteca": true` | Los efectos de siempre (`zas`, `paso`, `barrido`, `pop`, `clic`, `golpe`, `impacto`, `tic`…) suenan con la biblioteca nueva, alineados por su golpe |
 | `"ducking": true` | La música se aparta bajo la voz y los efectos (compresor con llave, 4:1). `{ "umbral": 0.03, "ratio": 4, "ataque": 15, "suelta": 300 }` |
 | `"volSfx"` | Volumen de toda la pista de la biblioteca (1) |
+| `"techoSfx": -9` | (`sin-voz.mjs`) Limita los picos de la pista de efectos 9 dB por debajo del más alto antes de mezclar, sin tocar su cuerpo: el limitador final deja de hundir la música en cada golpe seco. Con efectos seguidos, esto en vez de `"ducking"`, que hace subir y bajar la música (OFICIO V12) |
 
 Con cualquier campo de sonido nuevo, `sin-voz.mjs` mezcla siempre con **ganancia fija** (también los estilos que antes usaban
 `loudnorm`). Las fotos de `--foto` con acabado salen en PNG y ya llevan desenfoque y acabado. Para probar una versión
@@ -344,8 +345,8 @@ forma cerrada, un muelle por cambio de destino), `ease`, `tramo`, `pulso(n)`/`go
 obligatorio relleno con el color de fondo de la app: nunca la caja a pelo), `carga` (precarga de imágenes), `cursor` (con clics), `camara` (zoom estilo Screen Studio), `icono`/`marca`
 (logo centrado), `euros` y `SEGURA` (zona segura de TikTok). Plantilla para copiar:
 [`fabrica/montar/plantilla/`](../fabrica/montar/plantilla/). Campos del guion: `pagina`, `total`, `bpm`,
-`pulso0`, `musica`, `musicaDesde`, `clips` (grabaciones opcionales, con `biblio`), `sfx`, `volSfx`, `volMusica`, `ducking`,
-`limite` (techo del limitador, 0,84 por defecto; más bajo si los golpes secos pasan de −1 dBFS tras el AAC), `portada`, `texto`.
+`pulso0`, `musica`, `musicaDesde`, `clips` (grabaciones opcionales, con `biblio`), `sfx`, `volSfx`, `volMusica`, `techoSfx`,
+`ducking`, `limite` (techo del limitador, 0,84 por defecto; más bajo si los golpes secos pasan de −1 dBFS tras el AAC), `portada`, `texto`.
 Sin efectos automáticos y siempre con ganancia fija. `--borrador` monta sin el acabado «pro» (minutos en vez de media
 hora) para iterar; la entrega final, sin él.
 

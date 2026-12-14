@@ -110,14 +110,14 @@
    "duracion": 102.1,
    "lufs": -10.4,
    "pico": 0.5,
-   "bpm": 96,
+   "bpm": 120,
    "animo": "tensión que sube y golpe",
    "golpes": [
     16.0,
     32.0
    ],
    "uso": "caos → orden en una pista: 0-15 s pulso fino, subida 15-15,9 s, golpe con bajo a 16 s",
-   "nota": "la recomendada para p1 (MUSICA.md)"
+   "nota": "la recomendada en MUSICA.md (c1); en 056-del-caos-a-nokfi desde 8,1 s, para que el golpe caiga en 8,0 s"
   },
   {
    "archivo": "uplifting-bass.mp3",

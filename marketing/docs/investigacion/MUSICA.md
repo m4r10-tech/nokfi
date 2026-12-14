@@ -210,7 +210,7 @@ Las cinco primeras son de Pixabay con la comprobación más fiable (sin etiqueta
 ## Música para TikTok de producto SaaS (caos → orden): estudio y candidatas (2026-12-13)
 
 Para el vídeo de 26 s sin voz: un autónomo agobiado por facturas, llegan los agentes de IA y con Nokfi todo se ordena.
-Arco sonoro: **tensión → silencio → subida → calma triunfal**. Antes: [`MUSICA.md`](MUSICA.md) y
+Arco sonoro: **tensión → silencio → subida → calma triunfal**. Antes: las secciones de arriba y
 [`../licencias.md`](../licencias.md).
 
 Sin iniciar sesión, sin cuentas, sin pagos y sin extraer audio de vídeos. Solo webs públicas y descargas directas.
@@ -251,7 +251,7 @@ Medidas con ffmpeg sobre el archivo completo (BPM por autocorrelación de ataque
 
 | # | Título | Autor | Fuente y enlace | Licencia | Atrib. | Content ID | BPM | Dur. | Momento que encaja con el arco | Bajada |
 |---|---|---|---|---|---|---|---|---|---|---|
-| c1 | **Ramp It Up** | Ahjay Stelino | Mixkit, [etiqueta technology](https://mixkit.co/free-stock-music/tag/technology/) · [MP3](https://assets.mixkit.co/music/69/69.mp3) | Mixkit Free | No | No consta | ~96 | 1:42 | **Arco entero en una pista:** 0-15 s pulso fino sin graves (tensión), subida 15,0-15,9 s, **golpe con bajo a 16,0 s**, segunda subida a 32,0 s. Montaje: 0-9 s del vídeo = 0-9 s de la pista; silencio; retomar en 13 s → golpe a 16 s = revelado de Nokfi; calma con 16-28 s. −10,4 LUFS, pico +0,5 dBTP | Sí |
+| c1 | **Ramp It Up** | Ahjay Stelino | Mixkit, [etiqueta technology](https://mixkit.co/free-stock-music/tag/technology/) · [MP3](https://assets.mixkit.co/music/69/69.mp3) | Mixkit Free | No | No consta | 120 (medido: bombo cada 0,5 s desde 16,1 s) | 1:42 | **Arco entero en una pista:** 0-15 s pulso fino sin graves (tensión), subida 15,0-15,9 s, **golpe con bajo a 16,1 s**, segunda subida a 32,0 s. En el 056: desde 8,1 s, así el silencio de 7-8 s corta la subida y el golpe cae en 8,0 s, cuando llegan los agentes. −10,4 LUFS, pico +0,5 dBTP | Sí |
 | c2 | **Uplifting Bass** | Lily J | Mixkit, [etiqueta technology](https://mixkit.co/free-stock-music/tag/technology/) · [MP3](https://assets.mixkit.co/music/726/726.mp3) | Mixkit Free | No | No consta | ~136 | 1:36 | Intro de pads graves y oscuros 0-14 s (tensión ambiental), **golpe a 14,0 s**, luego positivo y estable. Más electrónico/moderno que c1. −11,8 LUFS, pico +0,6 dBTP | Sí |
 | c3 | **Motivating Mornings** | Ahjay Stelino | Mixkit, [etiqueta motivational](https://mixkit.co/free-stock-music/tag/motivational/) · [MP3](https://assets.mixkit.co/music/33/33.mp3) | Mixkit Free | No | No consta | ~123 | 1:36 | Intro 0-12 s contenida, **entra entera a 12,0 s** (bajo y metales, «propulsive»). Para un final con más empuje que calma. −9,9 LUFS, pico +0,3 dBTP | Sí |
 | c4 | **I Won't Surrender** | Michael Ramir C. | Mixkit, [etiqueta cinematic](https://mixkit.co/free-stock-music/tag/cinematic/) · [MP3](https://assets.mixkit.co/music/846/846.mp3) | Mixkit Free | No | No consta | ~112 | 1:54 | **Solo la tensión:** tráiler serio con metales y percusión desde el segundo 0 (golpes en 4,0 y 10,5-11 s). Usar 0-9 s para el agobio y cortar a silencio; el final, con c5 o c6. −14,4 LUFS, pico −4,7 dBTP | Sí |
@@ -261,13 +261,13 @@ Medidas con ffmpeg sobre el archivo completo (BPM por autocorrelación de ataque
 | p2 | Clock Tower | DSTechnician | Pixabay, [página](https://pixabay.com/music/main-title-clock-tower-114282/) | Pixabay Content License | No | **No** (2026-12-13) | ? | 1:22 | Tensión oscura con tic-tac, más lenta que p1 | No: a mano |
 | p3 | Tech | Kulakovka | Pixabay, [página](https://pixabay.com/music/ambient-tech-620590/) | Pixabay Content License | No | **No** (2026-12-13), sin «AI generated» | ? | 2:15 | Electrónica tecnológica para la calma final (sin escuchar el tramo exacto) | No: a mano |
 
-Ya en la carpeta `musica/` y válidas como final: **5-technology-synthpop** (MiroMaxMusic) y **3-music-promotion**.
+Ya en `biblioteca/musica/pistas/` y aprobadas: **technology-synthpop** (MiroMaxMusic) y **music-promotion**.
 
 **Descartadas por Content ID** (las páginas llevan «Content ID Registered» el 2026-12-13): *Build Up* (Monume),
 *Build Up Riser Music* (HitsLab), *Beat Drop* (JonasBlakewood), *Epic - Epic Music* build-up (MaksymMalko),
 *Chasing Success* (JoyInSound), *Sad to Inspiring* (Music_For_Videos), *Dark Trailer (Jump to Lightspeed)*
 (AlexGrohl), *How To Build It* (PaoloArgento). Descartada por IA: *Trouble in action* (Playlistsons, «AI generated»).
-Fuentes descartadas (YouTube Audio Library, Uppbeat, Incompetech, Scott Buckley, White Bat): ver `MUSICA.md`.
+Fuentes descartadas (YouTube Audio Library, Uppbeat, Incompetech, Scott Buckley, White Bat): ver las secciones de arriba.
 
 ### 3 · Recomendación (top 3)
 
@@ -309,5 +309,5 @@ Comprobar el mismo día que la página **no** dice «Content ID Registered», ha
 
 En `marketing/biblioteca/musica/pistas/` (fuera de git: `.gitignore` ignora `marketing/biblioteca/musica/pistas/`):
 `ramp-it-up.mp3`, `uplifting-bass.mp3`, `motivating-mornings.mp3`, `i-wont-surrender.mp3`,
-`dreaming-big.mp3`, `driving-ambition.mp3`. Si se elige una, pasarla a `musica/` con su número siguiente y
-apuntarla en `licencias.md`.
+`dreaming-big.mp3`, `driving-ambition.mp3`. Cada una tiene su entrada en `biblioteca/musica/indice.json` (estado
+«candidata») y su línea en `licencias.md`; la que Mario apruebe pasa a «aprobada».

@@ -4,9 +4,11 @@
  "total": 26,
  "bpm": 120,
  "pulso0": 0.25,
- "musica": "music-promotion.mp3",
- "musicaDesde": 0,
- "_musica": "provisional: falta la pista de tráiler sin Content ID (plan.md)",
+ "musica": "ramp-it-up.mp3",
+ "musicaDesde": 8.1,
+ "volMusica": 0.22,
+ "techoSfx": -9,
+ "limite": 0.75,
  "silencios": [
   [
    7.05,
@@ -220,22 +222,22 @@
   {
    "t": 8.0,
    "s": "afirmacion-tecno-1",
-   "vol": 0.45
+   "vol": 0.7
   },
   {
    "t": 8.5,
    "s": "afirmacion-tecno-1",
-   "vol": 0.45
+   "vol": 0.7
   },
   {
    "t": 9.0,
    "s": "afirmacion-tecno-1",
-   "vol": 0.45
+   "vol": 0.7
   },
   {
    "t": 9.5,
    "s": "afirmacion-tecno-1",
-   "vol": 0.45
+   "vol": 0.7
   },
   {
    "t": 10.4,
@@ -305,12 +307,12 @@
   {
    "t": 19.75,
    "s": "campanilla-1",
-   "vol": 0.3
+   "vol": 0.45
   },
   {
    "t": 20.0,
    "s": "pop-2",
-   "vol": 0.35
+   "vol": 0.5
   },
   {
    "t": 22.6,
@@ -323,15 +325,6 @@
    "vol": 0.35
   }
  ],
- "ducking": {
-  "umbral": 0.015,
-  "ratio": 8,
-  "ataque": 5,
-  "suelta": 250
- },
  "portada": 21,
- "texto": "Lunes, 9:00. 47 facturas, 3 plazos, 0 tiempo. Hasta que llegan los refuerzos. 🤖 Conecta tu agente de IA a Nokfi · Pruébalo 14 días gratis en nokfi.app",
- "volSfx": 2.2,
- "volMusica": 0.55,
- "limite": 0.66
+ "texto": "Lunes, 9:00. 47 facturas, 3 plazos, 0 tiempo. Hasta que llegan los refuerzos. 🤖 Conecta tu agente de IA a Nokfi · Pruébalo 14 días gratis en nokfi.app"
 }

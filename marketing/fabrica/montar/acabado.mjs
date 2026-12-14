@@ -16,6 +16,8 @@
 //   "sfxAuto": true | {…}    (a1) efectos automáticos por evento de escena: transicion, titular, salto, golpe, contador.
 //   "sfxBiblioteca": true    los efectos de siempre (zas, pop, clic, golpe…) suenan con la biblioteca nueva.
 //   "ducking": true | {…}    la música se aparta debajo de la voz y de los efectos (compresor con llave).
+//   "techoSfx": -9           (sin-voz.mjs) los picos de los efectos se limitan 9 dB por debajo del más alto antes de
+//                            mezclar: el limitador final ya no hunde la música en cada golpe.
 //
 // Biblioteca de efectos (sintetizados aquí con ffmpeg, licencia propia): node fabrica/montar/acabado.mjs sfx
 import fs from 'node:fs';
@@ -184,8 +186,9 @@ export function eventosSfx(lista) {
   return r;
 }
 
-/** Pista de efectos de la biblioteca (WAV), con cada golpe en su instante. Devuelve la ruta, o null si no hay ninguno. */
-export function pistaSfx(lista, total, destino) {
+/** Pista de efectos de la biblioteca (WAV), con cada golpe en su instante. Devuelve la ruta, o null si no hay ninguno.
+ *  «techo» (dB, p. ej. −9): limita los picos a ese nivel bajo el más alto, sin tocar el cuerpo de cada efecto. */
+export function pistaSfx(lista, total, destino, techo) {
   // el mismo efecto dos veces a menos de 30 ms (p. ej. «golpe» + «impacto» viejos, que ahora son el mismo) suena una vez
   const eventos = [...lista].sort((a, b) => a.t - b.t).filter((e, i, v) => !v.slice(0, i).some(x => x.s === e.s && Math.abs(x.t - e.t) < 0.03));
   if (!eventos.length) return null;
@@ -197,6 +200,13 @@ export function pistaSfx(lista, total, destino) {
   });
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...ent, '-filter_complex', `${fil.join(';')};${eventos.map((_, i) => `[s${i}]`).join('')}amix=inputs=${eventos.length}:normalize=0,apad[o]`,
     '-map', '[o]', '-t', String(total), '-ar', '48000', '-ac', '2', '-c:a', 'pcm_f32le', destino]);
+  if (techo) {
+    const pico = +spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', destino, '-af', 'astats=measure_overall=Peak_level:measure_perchannel=none', '-f', 'null', '-'], { encoding: 'utf8' }).stderr.match(/Peak level dB:\s*(-?[\d.]+)/)[1];
+    const crudo = destino.replace(/\.wav$/, '-crudo.wav'), limite = Math.max(0.0625, 10 ** ((pico - Math.abs(techo)) / 20));
+    fs.renameSync(destino, crudo);
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', crudo, '-af', `alimiter=limit=${limite.toFixed(4)}:attack=1:release=30:level=false:latency=true`, '-c:a', 'pcm_f32le', destino]);
+    fs.rmSync(crudo);
+  }
   return destino;
 }
 
