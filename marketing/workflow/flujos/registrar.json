@@ -12,7 +12,7 @@
     -286
    ],
    "parameters": {
-    "content": "## Registrar lo publicado\nApunta cómo le va a cada vídeo publicado en `publicar/registro.json` y rehace `publicar/REGISTRO.md` (clasificación por visitas, con lo que funcionó y lo que falló). El brief de cada vídeo nuevo lo lee. Se guarda en git.",
+    "content": "## Registrar lo publicado\n**[Abrir el formulario](http://localhost:5678/form/registrar)** (no uses «Ejecutar»: abre la prueba, que solo funciona mientras el editor espera).\n\nApunta cómo le va a cada vídeo publicado en `publicar/registro.json` y rehace `publicar/REGISTRO.md` (clasificación por visitas, con lo que funcionó y lo que falló). El brief de cada vídeo nuevo lo lee. Se guarda en git.",
     "width": 1430,
     "height": 620,
     "color": 6

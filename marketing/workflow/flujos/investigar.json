@@ -12,7 +12,7 @@
     -286
    ],
    "parameters": {
-    "content": "## Investigar\nClaude investiga un tema (encargo `workflow/encargos/investigar.md`): escribe en su archivo de `docs/investigacion/` y baja a `biblioteca/` lo que tenga licencia libre, con su índice y su licencia en `docs/licencias.md`. Tú revisas y se guarda en git.",
+    "content": "## Investigar\n**[Abrir el formulario](http://localhost:5678/form/investigar)** (no uses «Ejecutar»: abre la prueba, que solo funciona mientras el editor espera).\n\nClaude investiga un tema (encargo `workflow/encargos/investigar.md`): escribe en su archivo de `docs/investigacion/` y baja a `biblioteca/` lo que tenga licencia libre, con su índice y su licencia en `docs/licencias.md`. Tú revisas y se guarda en git.",
     "width": 1990,
     "height": 680,
     "color": 5

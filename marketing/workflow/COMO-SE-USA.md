@@ -22,7 +22,8 @@ marketing/workflow/n8n.sh
 
 ## 2. Los cuatro formularios
 
-Guárdalos en marcadores:
+Guárdalos en marcadores o ábrelos con el enlace de la nota de cada workflow en n8n. No uses «Ejecutar»: abre la
+versión de prueba (`/form-test/…`), que solo funciona mientras el editor espera.
 
 | Para… | Abre |
 |---|---|

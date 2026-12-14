@@ -12,7 +12,7 @@
     -418
    ],
    "parameters": {
-    "content": "## 1 · Entrada\n**Nuevo vídeo** (`/form/fabrica`): método, nombre y el prompt, la idea o el vídeo. Crea `videos/1-ideas/<número>-<nombre>/`.\n**Seguir un vídeo** (`/form/seguir`): retoma uno a medias por su número.\nSi falta algo, **No se ha podido empezar** te dice qué.",
+    "content": "## 1 · Entrada\nAbre los formularios con estos enlaces, no con «Ejecutar» (ese abre la prueba, `/form-test/`, que solo funciona mientras el editor espera):\n- **[Nuevo vídeo](http://localhost:5678/form/fabrica)**: método, nombre y el prompt, la idea o el vídeo. Crea `videos/1-ideas/<número>-<nombre>/`.\n- **[Seguir un vídeo](http://localhost:5678/form/seguir)**: retoma uno a medias por su número.\n\nSi falta algo, **No se ha podido empezar** te dice qué.",
     "width": 1750,
     "height": 1320,
     "color": 7
