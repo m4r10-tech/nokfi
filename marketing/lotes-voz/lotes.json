@@ -1,345 +1,4 @@
 {
- "explicativo-60s": [
-  {
-   "id": "x001-todo-nokfi-60s",
-   "frases": [
-    "Todo lo que ofrece Nokfi en sesenta segundos.",
-    "Primero, para autónomos y negocios.",
-    "Haces una foto a tus facturas y la inteligencia artificial las apunta en tu libro.",
-    "Con eso, te dice cuánto vas a pagar de IVA y de IRPF este trimestre.",
-    "Ves quién te debe dinero, y puede reclamarlo por ti con recordatorios automáticos.",
-    "Te enseña tu caja a noventa días, antes de decidir.",
-    "Te avisa de cada plazo de Hacienda, y emite tus facturas con su PDF.",
-    "Y sin cuenta: calculadoras gratis de IVA, cuota de autónomos y precio por hora.",
-    "Y si automatizas, esto es para ti.",
-    "Una API para validar un NIF, calcular impuestos, leer facturas y emitirlas.",
-    "Un servidor MCP para tu agente, y un nodo de n8n con plantillas.",
-    "Catorce días gratis en nokfi punto app.",
-    "Envíaselo a ese amigo autónomo que siempre va justo el día veinte."
-   ]
-  }
- ],
- "lote-01": [
-  {
-   "id": "x002-casi-seis-mil-el-dia-20",
-   "gancho_tipo": "cifra exacta",
-   "frases": [
-    "Casi seis mil euros. Eso le toca pagar a este taller el día veinte.",
-    "Y lo sabe hoy, no la víspera.",
-    "En Nokfi abre Finanzas, Impuestos.",
-    "Arriba, el total del trimestre.",
-    "Debajo, el desglose: unos tres mil de IVA, del modelo trescientos tres.",
-    "Y casi dos mil novecientos de IRPF, del modelo ciento treinta.",
-    "Apunta lo que ya tiene guardado, y le dice cuánto le falta por apartar.",
-    "Sin hojas de cálculo y sin sustos.",
-    "Guárdalo para antes del día veinte."
-   ]
-  },
-  {
-   "id": "x003-36-dias-sin-cobrar",
-   "gancho_tipo": "resultado primero",
-   "frases": [
-    "Este cliente lleva treinta y seis días sin pagarme una factura.",
-    "Casi dos mil trescientos euros.",
-    "Lo veo en Cobros: cuánto me deben, quién, y desde cuándo.",
-    "En total, casi cinco mil euros pendientes. Tres mil cuatrocientos, ya vencidos.",
-    "Y aquí está lo bueno: activo el recordatorio automático.",
-    "Nokfi le escribe por mí: un aviso amable a los siete días.",
-    "Uno más firme a los treinta, y uno formal a los sesenta.",
-    "En mi nombre, y la respuesta me llega a mí.",
-    "Envíaselo a quien odia reclamar facturas."
-   ]
-  },
-  {
-   "id": "x004-puedo-contratar",
-   "gancho_tipo": "bucle abierto",
-   "frases": [
-    "¿Puedes permitirte contratar a alguien? Tu banco no te lo va a decir.",
-    "Hoy, este taller tiene seis mil doscientos euros en caja.",
-    "La previsión le enseña cómo estará a treinta, sesenta y noventa días.",
-    "Contando lo que va a cobrar, sus gastos fijos y los impuestos.",
-    "Ahora pruebo un escenario: un sueldo de mil ochocientos euros al mes.",
-    "Y la caja baja de cero el uno de diciembre.",
-    "Mejor verlo aquí que en el banco.",
-    "Guárdalo para antes de firmar un contrato."
-   ]
-  },
-  {
-   "id": "x005-cuota-de-autonomos",
-   "gancho_tipo": "orden directa",
-   "frases": [
-    "¿Cuánto vas a pagar de cuota de autónomos? Depende de lo que ganes.",
-    "Lo calculo gratis, sin cuenta, en nokfi punto app.",
-    "Pongo dos mil euros de ingresos al mes y quinientos de gastos.",
-    "Resultado: unos trescientos euros de cuota.",
-    "Y me dice en qué tramo estoy y cuál es mi rendimiento neto.",
-    "Si estás en tu primer año, marco la tarifa plana: ochenta euros.",
-    "Es un cálculo orientativo, pero ya sabes a qué atenerte.",
-    "Envíaselo a quien está pensando en darse de alta."
-   ]
-  },
-  {
-   "id": "x006-210-euros-no-son-tuyos",
-   "gancho_tipo": "llevar la contraria",
-   "frases": [
-    "De esta factura, doscientos diez euros no son tuyos.",
-    "Facturas mil euros y cobras mil doscientos diez.",
-    "Esos doscientos diez son IVA: solo los guardas para Hacienda.",
-    "Lo compruebo en la calculadora de IVA, que es gratis.",
-    "Base, tipo y total, al momento. Y también al revés: quitar el IVA de un precio.",
-    "El problema no es el IVA. Es gastártelo antes del trimestre.",
-    "Por eso conviene apartarlo el mismo día que cobras.",
-    "Envíaselo a ese amigo que se gasta el IVA."
-   ]
-  }
- ],
- "lote-02": [
-  {
-   "id": "x007-tu-precio-por-hora",
-   "gancho_tipo": "experto que explica",
-   "frases": [
-    "Si cobras por horas, este número decide si ganas dinero o lo pierdes.",
-    "Tu precio por hora no se inventa: se calcula.",
-    "Pongo mis gastos fijos, lo que quiero ganar y mi cuota de autónomos.",
-    "Añado un margen para imprevistos, y las horas que facturo de verdad al mes.",
-    "Ojo: las que cobras, no las que trabajas.",
-    "Resultado: cuarenta y cuatro euros la hora, más IVA.",
-    "Por debajo de eso, este negocio pierde dinero.",
-    "La calculadora es gratis en nokfi punto app.",
-    "Guárdalo para tu próximo presupuesto."
-   ]
-  },
-  {
-   "id": "x008-valida-un-nif-en-una-llamada",
-   "gancho_tipo": "resultado primero",
-   "frases": [
-    "Valida un NIF español con una sola llamada.",
-    "Abro el Playground de la API de Nokfi.",
-    "Elijo Validar NIF, pego el número y pulso Ejecutar.",
-    "Responde al momento: es válido, y es el CIF de una sociedad limitada.",
-    "También me da su NIF IVA europeo.",
-    "Comprueba el formato y el dígito de control. No consulta el censo de Hacienda.",
-    "En modo prueba no gasta cuota, y te deja el código listo en curl, JavaScript o Python.",
-    "Envíaselo a quien valida NIF con una expresión regular."
-   ]
-  },
-  {
-   "id": "x009-n8n-facturas-de-gmail",
-   "gancho_tipo": "resultado primero",
-   "frases": [
-    "Este flujo de n8n lee tus facturas de Gmail y las apunta en una hoja.",
-    "Es una plantilla de Nokfi, lista para importar.",
-    "Cada hora mira los correos con facturas adjuntas, en PDF o en foto.",
-    "Nokfi las lee, y añade una fila por factura a tu Google Sheets.",
-    "Con columnas que dicen si cuadra el total y si el NIF es válido.",
-    "Hay más: de una carpeta de Drive a un resumen mensual por correo.",
-    "Y un informe semanal de caja que te llega a Telegram.",
-    "Descargas el JSON, lo importas y pones tu clave.",
-    "Envíaselo a quien todavía copia facturas a mano."
-   ]
-  }
- ],
- "lote-03": [
-  {
-   "id": "x010-un-sueldo-no-cuesta-1500",
-   "formato": "F3 El mito",
-   "gancho_tipo": "llevar la contraria",
-   "frases": [
-    "Un sueldo de mil quinientos euros no te cuesta mil quinientos euros.",
-    "Lo compruebo en la calculadora de coste de un empleado.",
-    "Pongo dieciocho mil euros brutos al año.",
-    "Y el coste real para la empresa es de casi veinticuatro mil.",
-    "Son casi dos mil euros al mes, no mil quinientos.",
-    "La diferencia es la Seguridad Social que pagas tú: alrededor de un treinta y dos por ciento.",
-    "Hazlo antes de publicar la oferta, no después.",
-    "La calculadora es gratis en nokfi punto app.",
-    "Envíaselo a quien está pensando en contratar."
-   ]
-  },
-  {
-   "id": "x011-32-dias-en-cobrar",
-   "formato": "F2 La cifra",
-   "gancho_tipo": "cifra exacta",
-   "frases": [
-    "Treinta y dos días.",
-    "Eso tardan de media en pagarle a este taller.",
-    "Lo dice la pantalla de Cobros, sin hacer ninguna cuenta.",
-    "Ahora mismo le deben casi cinco mil euros.",
-    "Y tres mil cuatrocientos ya han pasado de su fecha.",
-    "Cada factura dice cuántos días lleva vencida, y cuánto suele tardar ese cliente.",
-    "Con un toque la reclamas, o la marcas como cobrada.",
-    "Guárdalo si este mes también vas justo de caja."
-   ]
-  },
-  {
-   "id": "x012-cuanto-te-llega-al-banco",
-   "formato": "F6 Pregunta y respuesta",
-   "gancho_tipo": "pregunta al espectador",
-   "frases": [
-    "Facturas mil euros a una empresa. ¿Cuánto te llega al banco?",
-    "No son mil doscientos diez.",
-    "Son mil sesenta.",
-    "Sumas el IVA: doscientos diez euros.",
-    "Y restas la retención de IRPF: ciento cincuenta.",
-    "Esa retención no la pierdes. Es un adelanto de tu renta.",
-    "Si llevas menos de tres años de autónomo, puede ser del siete por ciento.",
-    "Lo calculas gratis en nokfi punto app.",
-    "Envíaselo a quien acaba de hacer su primera factura."
-   ]
-  },
-  {
-   "id": "x013-comprueba-el-nif",
-   "formato": "F4 Paso a paso",
-   "gancho_tipo": "orden directa",
-   "frases": [
-    "Antes de enviar una factura, comprueba el NIF de tu cliente.",
-    "Un NIF mal escrito puede hacer que la factura no valga para deducir el IVA.",
-    "Paso uno: abre el validador de nokfi punto app. Es gratis.",
-    "Paso dos: escribe el NIF, el NIE o el CIF.",
-    "Paso tres: pulsa Comprobar.",
-    "Te dice si es válido, de qué tipo es, y su NIF IVA europeo.",
-    "Comprueba el formato y el dígito de control. No consulta el censo de Hacienda.",
-    "Guárdalo para tu próxima factura."
-   ]
-  },
-  {
-   "id": "x014-mismo-precio-dos-facturas",
-   "formato": "F8 Dos casos",
-   "gancho_tipo": "cifra exacta",
-   "frases": [
-    "El mismo precio, dos facturas distintas.",
-    "Mil euros con el IVA general, al veintiuno: mil doscientos diez.",
-    "Mil euros con el IVA reducido, al diez: mil cien.",
-    "Ciento diez euros de diferencia para tu cliente.",
-    "El reducido se aplica, por ejemplo, en hostelería o en obras en vivienda.",
-    "La calculadora te da la base, la cuota y el total al momento.",
-    "Qué tipo te toca depende de tu actividad. Este cálculo es orientativo.",
-    "Envíaselo a quien siempre duda con el IVA."
-   ]
-  }
- ],
- "lote-04": [
-  {
-   "id": "x015-el-aviso-del-dia-13",
-   "formato": "F7 El caso",
-   "gancho_tipo": "resultado primero",
-   "frases": [
-    "Día trece de octubre. Te llega un correo.",
-    "Quedan siete días para el plazo del veinte.",
-    "Es el aviso del calendario fiscal de Nokfi.",
-    "Dentro están todos los plazos del año, para autónomos y para sociedades.",
-    "Si un plazo cae en fin de semana, ya sale movido al lunes.",
-    "Y la víspera te avisa otra vez.",
-    "Se activa con una casilla.",
-    "Guárdalo y actívalo hoy."
-   ]
-  },
-  {
-   "id": "x016-excel-hasta-el-trimestre",
-   "formato": "F5 Antes / ahora",
-   "gancho_tipo": "llevar la contraria",
-   "frases": [
-    "Excel está bien. Hasta que llega el trimestre.",
-    "Antes: buscar las facturas, sumar el IVA, restar los gastos, y cruzar los dedos.",
-    "Ahora: abres Nokfi y el trimestre ya está calculado.",
-    "El IVA de tus ventas, menos el de tus gastos.",
-    "Y el pago a cuenta del IRPF, con sus cuentas a la vista.",
-    "Si te piden el libro, lo exportas a PDF o a Excel.",
-    "Sí, a Excel. Pero ya hecho.",
-    "Envíaselo a quien pasa el día veinte sumando celdas."
-   ]
-  },
-  {
-   "id": "x017-tres-numeros-cada-lunes",
-   "formato": "F9 Lista rápida",
-   "gancho_tipo": "experto que explica",
-   "frases": [
-    "Tres números que miro cada lunes. Tardo un minuto.",
-    "Uno: cuánto tengo que apartar para Hacienda.",
-    "Dos: quién me debe dinero y desde cuándo.",
-    "Tres: cómo va a estar mi caja dentro de noventa días.",
-    "Los tres están en la pantalla de inicio.",
-    "Y el más importante es el tercero: avisa antes de que te quedes sin caja.",
-    "Guárdalo y míralo el lunes."
-   ]
-  }
- ],
- "lote-05": [
-  {
-   "id": "x018-el-trimestre-en-una-llamada",
-   "formato": "F10 Bajo el capó",
-   "gancho_tipo": "resultado primero",
-   "frases": [
-    "Una llamada, y sabes cuánto le toca pagar a tu cliente este trimestre.",
-    "Es la API de Nokfi.",
-    "Le pides el trimestre y te devuelve el IVA, el pago a cuenta del IRPF y el total.",
-    "También la fecha límite, y cuánto le falta por apartar.",
-    "Llega en un formato listo para tu aplicación o tu automatización.",
-    "Lo pruebas en el navegador, sin escribir código.",
-    "Envíaselo a quien programa para autónomos."
-   ]
-  },
-  {
-   "id": "x019-el-130-no-es-un-impuesto-de-mas",
-   "formato": "F3 El mito",
-   "gancho_tipo": "llevar la contraria",
-   "frases": [
-    "El modelo ciento treinta no es un impuesto de más.",
-    "Es un adelanto de tu renta.",
-    "Cada trimestre pagas el veinte por ciento de lo que llevas ganado en el año.",
-    "En este taller: más de catorce mil euros de beneficio, casi dos mil novecientos a pagar.",
-    "Lo que ya adelantaste en trimestres anteriores se resta.",
-    "Y en la declaración de la renta, todo eso se descuenta.",
-    "Nokfi te enseña la cuenta completa, línea por línea.",
-    "Guárdalo para el próximo trimestre."
-   ]
-  },
-  {
-   "id": "x020-61-sobre-100",
-   "formato": "F2 La cifra",
-   "gancho_tipo": "cifra exacta",
-   "frases": [
-    "Sesenta y uno sobre cien.",
-    "Es la nota de este negocio.",
-    "No la inventa una inteligencia artificial: sale de reglas fijas, a partir de tus respuestas.",
-    "Te dice en qué área vas mejor, y en cuál vas peor.",
-    "Aquí, la tesorería va bien, y los gastos van justos.",
-    "Y te enseña dónde pierdes puntos, uno por uno.",
-    "Contestas un cuestionario y la tienes.",
-    "Envíaselo a quien no sabe cómo va su negocio."
-   ]
-  },
-  {
-   "id": "x021-cuanto-pagas-de-cuota-con-4000",
-   "formato": "F6 Pregunta y respuesta",
-   "gancho_tipo": "pregunta al espectador",
-   "frases": [
-    "Ingresas cuatro mil euros al mes como autónomo. ¿Cuánto pagas de cuota?",
-    "No son trescientos.",
-    "Son unos cuatrocientos cincuenta y tres.",
-    "La cuota va por tramos, según lo que ganas de verdad.",
-    "Con ochocientos euros de gastos, estás en el tramo once de quince.",
-    "Quien ingresa mil doscientos paga unos doscientos sesenta y ocho.",
-    "Y si a final de año ganaste más, se regulariza.",
-    "Calcula la tuya gratis en nokfi punto app.",
-    "Envíaselo a ese autónomo que paga sin saber por qué."
-   ]
-  },
-  {
-   "id": "x022-quitar-el-iva-a-un-precio",
-   "formato": "F4 Paso a paso",
-   "gancho_tipo": "orden directa",
-   "frases": [
-    "Te dan un precio con IVA y necesitas la base. Así se saca.",
-    "Paso uno: abre la calculadora de IVA de nokfi punto app.",
-    "Paso dos: pulsa Quitar IVA.",
-    "Paso tres: escribe el total. Por ejemplo: ciento veintiuno.",
-    "Te da la base, cien euros, y el IVA, veintiuno.",
-    "A mano: divide entre uno coma veintiuno. No restes el veintiuno por ciento.",
-    "Guárdalo para tu próximo presupuesto."
-   ]
-  }
- ],
  "lote-06": [
   {
    "id": "024-casi-4700-si-acabara-hoy",
@@ -597,7 +256,7 @@
   {
    "id": "022-viaje-del-dato",
    "gancho_tipo": "pregunta / por dentro",
-   "formato": "V1 el viaje del dato (r003)",
+   "formato": "V1 el viaje del dato",
    "frases": [
     "¿Qué pasa cuando tu agente de IA le pregunta a Nokfi por tu IVA?",
     "Vamos a verlo por dentro.",
@@ -617,7 +276,7 @@
   {
    "id": "023-dos-torres",
    "gancho_tipo": "comparación / POV",
-   "formato": "V2 dos torres (r006)",
+   "formato": "V2 dos torres",
    "frases": [
     "Dos agentes de IA llevan las cuentas del mismo negocio.",
     "El de la izquierda lo hace todo sin preguntar. Va rapidísimo.",
@@ -635,7 +294,7 @@
   {
    "id": "060-iva-incluido",
    "gancho_tipo": "escena / truco",
-   "formato": "S1 escena con truco (r017)",
+   "formato": "S1 escena con truco",
    "frases": [
     "Marta cierra un trabajo. Mil euros, IVA incluido.",
     "Y hace lo que hace casi todo el mundo: el veintiuno por ciento de mil. Doscientos diez de IVA.",
@@ -649,7 +308,7 @@
   {
    "id": "066-fecha-de-pago",
    "gancho_tipo": "escena / truco",
-   "formato": "S2 reto con respuesta trampa (r018)",
+   "formato": "S2 reto con respuesta trampa",
    "frases": [
     "Tu cliente es una empresa y no puso fecha de pago. ¿Cuándo te tiene que pagar?",
     "Comenta antes de mirar.",
@@ -664,7 +323,7 @@
   {
    "id": "062-luz-de-casa",
    "gancho_tipo": "escena / truco",
-   "formato": "S1 «todos tenemos ese colega» (r019)",
+   "formato": "S1 «todos tenemos ese colega»",
    "frases": [
     "Todos tenemos ese colega que lo mete todo como gasto.",
     "La luz. El internet. Las series. Hasta el ambientador.",
@@ -679,7 +338,7 @@
   {
    "id": "065-rectificativa",
    "gancho_tipo": "escena / truco",
-   "formato": "S1 antes y después (r021)",
+   "formato": "S1 antes y después",
    "frases": [
     "Este es Dani. Ayer se equivocó en una factura. Y la borró.",
     "Hoy lo hace bien a la primera.",
@@ -695,7 +354,7 @@
   {
    "id": "067-sin-nif-400",
    "gancho_tipo": "escena / regla",
-   "formato": "S banco de problemas (b10)",
+   "formato": "S banco de problemas",
    "frases": [
     "Sin los datos del cliente, ¿hasta cuánto puedes facturar?",
     "Comenta antes de mirar.",
@@ -711,7 +370,7 @@
   {
    "id": "064-particular-sin-retencion",
    "gancho_tipo": "escena / regla",
-   "formato": "S banco de problemas (b06)",
+   "formato": "S banco de problemas",
    "frases": [
     "¿Por qué Julia nunca cobra lo que pone en su presupuesto?",
     "Traduce unos papeles para un señor. Trescientos euros, más IVA, menos el quince por ciento de retención.",
@@ -726,7 +385,7 @@
   {
    "id": "063-pago-en-efectivo",
    "gancho_tipo": "escena / regla",
-   "formato": "S banco de problemas (b03)",
+   "formato": "S banco de problemas",
    "frases": [
     "Todos tenemos ese cliente que dice: te lo pago en mano.",
     "Mil doscientos euros, en un sobre. ¿Y si lo partimos en dos pagos de seiscientos?",
@@ -741,7 +400,7 @@
   {
    "id": "059-iva-fuera-de-plazo",
    "gancho_tipo": "escena / regla",
-   "formato": "S banco de problemas (b04)",
+   "formato": "S banco de problemas",
    "frases": [
     "Esta es Andrea. Fotógrafa. Y se le pasó el IVA.",
     "Antes, lo escondía en un cajón. A ver si cuela.",
@@ -756,7 +415,7 @@
   {
    "id": "061-iva-negativo",
    "gancho_tipo": "escena / regla",
-   "formato": "S banco de problemas (b12)",
+   "formato": "S banco de problemas",
    "frases": [
     "Hacienda le debe seiscientos euros a Jorge. Y no se los va a dar ahora.",
     "Jorge se compró una máquina. Su IVA del segundo trimestre sale negativo. Y espera la transferencia en julio.",
@@ -771,7 +430,7 @@
   {
    "id": "058-cuanto-guardar-facturas",
    "gancho_tipo": "escena / regla",
-   "formato": "S banco de problemas (b16)",
+   "formato": "S banco de problemas",
    "frases": [
     "Todos tenemos ese amigo que en enero lo tira todo.",
     "Toni encuentra una caja de facturas de dos mil veintidós. Dos mil veintidós más cuatro, dos mil veintiséis. A la basura.",
@@ -788,7 +447,7 @@
   {
    "id": "068-tres-formas-de-meter-una-factura",
    "gancho_tipo": "turnos / voto",
-   "formato": "S2 IA de Nokfi (r041)",
+   "formato": "S2 IA de Nokfi",
    "frases": [
     "Te llega la factura de un proveedor. ¿Cómo la metes en tus cuentas?",
     "Uno: a mano. Lento. Y una cifra mal te descuadra el trimestre.",
@@ -802,7 +461,7 @@
   {
    "id": "057-consejos-para-todos",
    "gancho_tipo": "escena / regla",
-   "formato": "S1 IA de Nokfi (r038)",
+   "formato": "S1 IA de Nokfi",
    "frases": [
     "Nuria le pide a la IA consejo para su peluquería. Y le dice esto.",
     "Controla tus gastos. Mejora tu liquidez. Es fundamental planificar.",
@@ -817,7 +476,7 @@
   {
    "id": "054-tres-preguntas-antes-de-subir",
    "gancho_tipo": "aviso / tres preguntas",
-   "formato": "M4 IA de Nokfi (r040)",
+   "formato": "M4 IA de Nokfi",
    "frases": [
     "Antes de subirle tus facturas a una IA, hazle tres preguntas.",
     "Cada factura lleva NIF, nombres y lo que cobras.",
@@ -832,7 +491,7 @@
   {
    "id": "053-no-dejes-que-la-ia-sume",
    "gancho_tipo": "contraria / regla",
-   "formato": "M1 IA de Nokfi (r034)",
+   "formato": "M1 IA de Nokfi",
    "frases": [
     "Si quieres que la IA acierte con tus números, no la dejes sumar.",
     "Lee muy bien. Pero sumar, dividir y sacar porcentajes no es lo suyo. A veces se equivoca.",
@@ -846,7 +505,7 @@
   {
    "id": "055-una-carpeta-una-frase",
    "gancho_tipo": "montaña / niveles",
-   "formato": "M5 IA de Nokfi (r037)",
+   "formato": "M5 IA de Nokfi",
    "frases": [
     "Ochenta facturas en una carpeta. ¿Cuánto le has pagado a cada proveedor?",
     "Abrirlas una a una es una tarde perdida.",
@@ -863,7 +522,7 @@
   {
    "id": "050-ciento-veinte-facturas",
    "gancho_tipo": "queja a gritos / regla",
-   "formato": "G1 dueño al límite (g1)",
+   "formato": "G1 dueño al límite",
    "frases": [
     "Bueno… otro pedido.",
     "¡CIENTO VEINTE PEDIDOS! ¡Y CIENTO VEINTE FACTURAS! ¡A MANO!",
@@ -880,7 +539,7 @@
   {
    "id": "051-dia-uno-otra-vez-el-excel",
    "gancho_tipo": "queja a gritos / regla",
-   "formato": "G1 dueño al límite (g2)",
+   "formato": "G1 dueño al límite",
    "frases": [
     "Día uno… otra vez.",
     "¡DOS HORAS CON EL EXCEL PARA SABER SI HE GANADO DINERO!",
@@ -896,7 +555,7 @@
   {
    "id": "052-dos-veces-la-misma-factura",
    "gancho_tipo": "queja a gritos / regla",
-   "formato": "G1 dueño al límite (g3)",
+   "formato": "G1 dueño al límite",
    "frases": [
     "Repasando facturas de proveedores…",
     "¡¿CUARENTA Y NUEVE NOVENTA… DOS VECES?!",
