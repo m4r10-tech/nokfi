@@ -10,12 +10,13 @@
  *   - captura de cada fotograma por CDP y envío directo a ffmpeg (sin pasar por disco).
  * El resultado tiene FPS exactos y el mismo movimiento aunque el portátil vaya lento: solo tarda más.
  *
- * Uso (desde marketing/, con el frontend de la app compilado en frontend/dist):
+ * Uso (desde marketing/, con el frontend de la app compilado en frontend/dist con VITE_API_URL=/api, como en producción):
  *   node fabrica/grabar/grabar-clips-hd.js biblioteca/grabaciones/<biblio>/grabacion.json [clip]
  * Variables:
  *   HD_SALIDA   carpeta de salida (por defecto, la carpeta del guion de grabación: grabaciones/<biblio>/)
  *   DEMO_ACCOUNT  demo-account.js que levanta la réplica (por defecto el del worktree agent-ae24e263f5a0b5f13, que
- *               lleva SHOTS_DATE: la cuenta de ejemplo vive en el día de la grabación; solo en local, no va a GitHub)
+ *               lleva SHOTS_DATE: la cuenta de ejemplo vive en el día de la grabación; solo en local, no va a GitHub;
+ *               con "agente" en el guion, el del repo, que es el que tiene la pantalla Agentes)
  *   HD_FPS      fotogramas por segundo (60)
  *   HD_ANCHO / HD_ALTO   viewport CSS (360×640 = 9:16 → 1080×1920 a escala 3)
  *   HD_ESCALA   deviceScaleFactor (3)
@@ -33,6 +34,10 @@
  *   { "adjuntar": { "en": "input[type=file]…", "archivos": ["ruta", …], "n": 0 }, "ms": 1200 }   entrega archivos (o una
  *     carpeta, a un input webkitdirectory) al n-ésimo input de archivo, sin abrir el diálogo; rutas relativas al guion
  *
+ * Agente (opcional, pantalla Desarrolladores > Agentes): "agente": { "niveles": { "invoices": 3, … }, "maximo": 500,
+ * "pendiente": true } en el guion crea antes de grabar una clave de PRUEBA «Mi agente» con ese perfil (niveles por defecto
+ * collections 2, expenses 2, invoices 3, taxes 2; sin máximo); "pendiente" deja un permiso por aprobar (saldo de caja).
+ *
  * Cajas (opcional, 2026-12-10, estilo «anuncio»): "cajas": { "<nombre>": "<selector>" | ["<selector>", …] } en el clip.
  * Tras cada paso (salvo marca y leer) y al final se mide la caja de cada nombre (primer elemento visible de cada selector
  * de Playwright; con varios, la unión) y se guarda en el .json como "cajas": [{ t, c: { <nombre>: [x, y, ancho, alto] } }],
@@ -47,7 +52,9 @@ const { spawn } = require('child_process');
 
 process.env.SHOTS_DATE = process.env.SHOTS_DATE || '2026-09-29';
 const REPO = path.resolve(__dirname, '../../..');
-const DEMO = process.env.DEMO_ACCOUNT || path.join(REPO, '.claude/worktrees/agent-ae24e263f5a0b5f13/backend/scripts/demo-account.js');
+// Un guion con "agente" graba la pantalla Agentes, que solo tiene la app del repo: usa su demo-account (sin SHOTS_DATE).
+const conAgente = (() => { try { return !!JSON.parse(fs.readFileSync(process.argv[2], 'utf8')).agente; } catch { return false; } })();
+const DEMO = process.env.DEMO_ACCOUNT || path.join(REPO, conAgente ? 'backend/scripts/demo-account.js' : '.claude/worktrees/agent-ae24e263f5a0b5f13/backend/scripts/demo-account.js');
 if (!fs.existsSync(DEMO)) throw new Error(`No está ${DEMO}: pon DEMO_ACCOUNT=<repo>/backend/scripts/demo-account.js (sin SHOTS_DATE)`);
 const { prepareDemo, CHROME, wait, DB } = require(DEMO);
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
@@ -260,18 +267,31 @@ async function grabarClip(browser, demo, clip, dir) {
 }
 
 /** Petición a la API de la réplica local (por el proxy del servidor web de la demo), con la sesión de la cuenta de ejemplo. */
-function llamar(demo, method, ruta, body) {
+function llamar(demo, method, ruta, body, token = demo.token) {
   const http = require('http');
   const u = new URL(ruta, demo.webUrl), data = body ? JSON.stringify(body) : null;
   return new Promise((resolve, reject) => {
     const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method, headers: {
-      'Content-Type': 'application/json', Authorization: `Bearer ${demo.token}`, Origin: demo.webUrl,
+      'Content-Type': 'application/json', Authorization: `Bearer ${token}`, Origin: demo.webUrl,
       ...(data ? { 'Content-Length': Buffer.byteLength(data) } : {}), ...(method === 'POST' ? { 'Idempotency-Key': `video-${Date.now()}-${Math.random()}` } : {})
     } }, (res) => { let b = ''; res.on('data', (d) => { b += d; }); res.on('end', () => { let j; try { j = JSON.parse(b); } catch { j = b; } resolve({ status: res.statusCode, data: j }); }); });
     req.on('error', reject);
     if (data) req.write(data);
     req.end();
   });
+}
+
+/** "agente" del guion: clave de PRUEBA con perfil de agente (y, con "pendiente", un permiso por aprobar). */
+async function creaAgente(demo, ag) {
+  const { createApiKey } = require(path.join(path.dirname(DEMO), '../db/apikeys'));
+  const k = createApiKey(demo.licId, 'Mi agente', { mode: 'test' });
+  const levels = ag.niveles || { collections: 2, expenses: 2, invoices: 3, taxes: 2 };
+  const r = await llamar(demo, 'PUT', `/api/dev/agents/keys/${k.id}`, { name: 'Mi agente', levels, max_amount: ag.maximo ?? null });
+  if (r.status >= 300) throw new Error(`agente: ${r.status} ${JSON.stringify(r.data).slice(0, 300)}`);
+  if (ag.pendiente) {
+    const p = await llamar(demo, 'POST', '/api/v1/agent/set_cash_balance', { balance: 6200 }, k.key);
+    console.log('agente: permiso pendiente', p.status, p.data?.error || p.data?.status || '');
+  }
 }
 
 async function main() {
@@ -282,6 +302,7 @@ async function main() {
   fs.mkdirSync(dir, { recursive: true });
   const solo = process.argv[3];
   const demo = await prepareDemo();
+  if (guion.agente) await creaAgente(demo, guion.agente);
   // «preparar» (opcional, 2026-12-06): llamadas a la API de la réplica local antes de grabar (p. ej. emitir una factura de
   // ejemplo). Cada paso: { metodo, ruta, cuerpo, guarda }; lo guardado se usa en las rutas de los clips como {nombre.campo}.
   const guardado = {};

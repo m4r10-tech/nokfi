@@ -67,7 +67,7 @@ marketing/
 │   │   ├── piezas/sin-voz/   pagina.html · v1-v4.js (cada versión se añadió sin tocar la anterior)
 │   │   ├── piezas/con-voz/   pagina.html · v1-v6.js
 │   │   └── plantilla/        escena.html + guion.json de partida de un vídeo a medida
-│   ├── grabar/               grabar-clips-hd.js · grabar-agentes.js
+│   ├── grabar/               grabar-clips-hd.js
 │   ├── voz/                  partir_audio.py · revisa_audio.py · requirements.txt · .venv/
 │   └── package.json          playwright-core
 ├── biblioteca/               todo lo recopilado, cada parte con su índice
@@ -221,8 +221,11 @@ Va a la parte «2 · Preparación» del `plan.md` y la carpeta pasa a `videos/2-
 - Graban fotograma a fotograma con reloj virtual: el resultado es el mismo aunque el PC vaya cargado.
   ```bash
   HD_TEMA=light node fabrica/grabar/grabar-clips-hd.js biblioteca/grabaciones/<biblioteca>/grabacion.json [clip]
-  node fabrica/grabar/grabar-agentes.js            # pantalla Agentes (biblioteca agentes/)
   ```
+  Pantalla Agentes: `"agente": { "niveles": {…}, "maximo": 500, "pendiente": true }` en el `grabacion.json` crea antes
+  de grabar el agente de ejemplo («Mi agente», clave de prueba; `pendiente` deja un permiso por aprobar) y graba con
+  la app del repo, que es la que tiene Agentes: compílala antes como en producción
+  (`cd ../frontend && VITE_API_URL=/api npm run build`); sin esa variable sale «No podemos conectar con Nokfi».
   Escriben junto a su `grabacion.json` (o en `HD_SALIDA` si se da). Variables: `HD_TEMA` (`dark` | `light`), `HD_FPS`
   (60; las bibliotecas A van a 30), `HD_CODEC`. Pasos del guion de grabación: `ir`, `esperar`, `tocar`, `escribir`,
   `elegir`, `bajar`, `subir`, `leer`, `marca`, `adjuntar` (rutas relativas al `grabacion.json`). Vista en el propio
