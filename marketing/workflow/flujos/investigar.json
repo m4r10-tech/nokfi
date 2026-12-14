@@ -1,0 +1,515 @@
+{
+ "id": "InvestigarFabric",
+ "name": "Investigar (biblioteca y docs)",
+ "nodes": [
+  {
+   "id": "ed435e8a-2a9f-41df-851a-12421a82b880",
+   "name": "Nota: investigar",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -84,
+    -286
+   ],
+   "parameters": {
+    "content": "## Investigar\nClaude investiga un tema (encargo `workflow/encargos/investigar.md`): escribe en su archivo de `docs/investigacion/` y baja a `biblioteca/` lo que tenga licencia libre, con su índice y su licencia en `docs/licencias.md`. Tú revisas y se guarda en git.",
+    "width": 1990,
+    "height": 680,
+    "color": 5
+   }
+  },
+  {
+   "id": "8d31d3ad-110a-43a9-8e23-eb2feb7e8150",
+   "name": "Investigar",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.7,
+   "position": [
+    0,
+    0
+   ],
+   "webhookId": "b5db06c6-43fb-444d-8c41-5e5857460070",
+   "parameters": {
+    "formTitle": "Investigar",
+    "formDescription": "Claude investiga y amplía la biblioteca y los documentos de la fábrica. Tarda (de 15 minutos a más de una hora): te avisa en el escritorio cuando acabe.\n\nReglas que sigue siempre: todo gratis y con licencia comercial, nada con Content ID, sin cuentas ni sesiones, sin descargar vídeos de redes.",
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "Tema",
+       "fieldName": "tema",
+       "fieldType": "radio",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Música"
+         },
+         {
+          "option": "Efectos de sonido"
+         },
+         {
+          "option": "Referencias: vídeos que funcionan"
+         },
+         {
+          "option": "Edición: técnicas y listón"
+         },
+         {
+          "option": "Temas: qué contar de Nokfi"
+         },
+         {
+          "option": "Voz: texto a voz local"
+         }
+        ]
+       },
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "¿Qué busco?",
+       "fieldName": "encargo",
+       "fieldType": "textarea",
+       "placeholder": "Música libre para vídeos de producto SaaS en TikTok, enérgica, que no sea la de siempre…",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "¿Cuántos resultados buenos, como mínimo?",
+       "fieldName": "cuantos",
+       "fieldType": "number",
+       "placeholder": "10",
+       "requiredField": false
+      }
+     ]
+    },
+    "options": {
+     "path": "investigar",
+     "buttonLabel": "Investigar",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "38881bd7-66e3-4f30-8464-b5b7fade79e0",
+   "name": "Claude: investigar",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    280,
+    0
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/claude.mjs investigar --tema-b64 '{{ String($('Investigar').first().json.tema ?? '').base64Encode() }}' --nota-b64 '{{ String($('Investigar').first().json.encargo ?? '').base64Encode() }}' --cuantos '{{ $('Investigar').first().json.cuantos || 10 }}' --formulario '{{ $execution.resumeFormUrl }}'"
+   }
+  },
+  {
+   "id": "f561b67c-1851-486c-89b7-cffa156ab450",
+   "name": "Revisa la investigación",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    560,
+    0
+   ],
+   "webhookId": "5b8e335e-23af-4b9d-89a5-58324eb20b1e",
+   "parameters": {
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "¿Qué hago?",
+       "fieldName": "decision",
+       "fieldType": "radio",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Guardar: commit en git de lo nuevo"
+         },
+         {
+          "option": "No guardar: lo reviso yo antes"
+         }
+        ]
+       },
+       "requiredField": true
+      }
+     ]
+    },
+    "options": {
+     "formTitle": "Revisa la investigación",
+     "formDescription": "={{ $json.stdout.parseJson().html }}\n\nMira los cambios en VS Code (control de código fuente) antes de guardarlos.",
+     "buttonLabel": "Seguir",
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "bda2fe15-a5a5-4a4c-8933-1bb6afd98b9e",
+   "name": "¿Guardo?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    840,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c6f1a1b4-4e38-4a77-841d-b1a56aad54c9",
+       "leftValue": "={{ $json.decision }}",
+       "rightValue": "Guardar",
+       "operator": {
+        "type": "string",
+        "operation": "startsWith"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "0d27fffa-77ad-4d60-8319-3e0783b6b7e6",
+   "name": "Guardar en git",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    1120,
+    -88
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/guardar.mjs --investigacion-b64 '{{ String($('Investigar').first().json.tema ?? '').base64Encode() }}' --desde '{{ $('Investigar').first().json.submittedAt }}'"
+   }
+  },
+  {
+   "id": "0e1b44b5-c98a-4290-8360-c54ffc75b99b",
+   "name": "Guardado",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    1400,
+    -88
+   ],
+   "webhookId": "3db4e60d-7579-4ee0-810c-ecc7eee7bd06",
+   "parameters": {
+    "operation": "completion",
+    "respondWith": "text",
+    "completionTitle": "Investigación guardada",
+    "completionMessage": "={{ $json.stdout.parseJson().html }}",
+    "options": {
+     "formTitle": "Investigación guardada",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "2833e5b3-e853-4a86-88ad-6295932a0580",
+   "name": "Sin guardar",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    1120,
+    132
+   ],
+   "webhookId": "375ba7e3-61e5-4807-8e12-0b9efd6e2778",
+   "parameters": {
+    "operation": "completion",
+    "respondWith": "text",
+    "completionTitle": "Sin guardar",
+    "completionMessage": "Los cambios se quedan sin commit. Revísalos en VS Code y, cuando quieras, pídeme en el chat que los guarde.",
+    "options": {
+     "formTitle": "Sin guardar",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "f6b0952d-5453-4f49-8e7d-f9f298f7917e",
+   "name": "Ha fallado",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    560,
+    440
+   ],
+   "webhookId": "7479fd91-535e-45f4-887e-7172d14b922f",
+   "parameters": {
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "¿Qué hago?",
+       "fieldName": "decision",
+       "fieldType": "radio",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Reintentar: volver a lanzar ese paso"
+         },
+         {
+          "option": "Parar: lo miro con Claude en el chat"
+         }
+        ]
+       },
+       "requiredField": true
+      },
+      {
+       "fieldName": "paso",
+       "fieldType": "hiddenField",
+       "fieldValue": "={{ $prevNode.name }}"
+      }
+     ]
+    },
+    "options": {
+     "formTitle": "Ha fallado un paso",
+     "formDescription": "=<b>Ha fallado «{{ $prevNode.name }}»</b>\n\n{{ String($json.error ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;') }}",
+     "buttonLabel": "Seguir",
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "35db6952-a8b5-4d6b-8ae1-16d2274a87c1",
+   "name": "Reintentar",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    840,
+    440
+   ],
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "903f9c0c-0b08-47ed-8a30-8e5eba3ae199",
+          "leftValue": "={{ $('Ha fallado').first().json.decision }}",
+          "rightValue": "Reintentar",
+          "operator": {
+           "type": "string",
+           "operation": "startsWith"
+          }
+         },
+         {
+          "id": "de77eccb-ce26-4de4-82cc-6cfb8149bd90",
+          "leftValue": "={{ $('Ha fallado').first().json.paso }}",
+          "rightValue": "Claude: investigar",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "Claude: investigar"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "903f9c0c-0b08-47ed-8a30-8e5eba3ae199",
+          "leftValue": "={{ $('Ha fallado').first().json.decision }}",
+          "rightValue": "Reintentar",
+          "operator": {
+           "type": "string",
+           "operation": "startsWith"
+          }
+         },
+         {
+          "id": "eed65881-30a5-427f-84e5-0989a44825d5",
+          "leftValue": "={{ $('Ha fallado').first().json.paso }}",
+          "rightValue": "Guardar en git",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "Guardar en git"
+      }
+     ]
+    },
+    "looseTypeValidation": true,
+    "options": {
+     "fallbackOutput": "extra",
+     "renameFallbackOutput": "parar"
+    }
+   }
+  },
+  {
+   "id": "73e3ec08-deec-46cb-89ba-e77298d046f4",
+   "name": "Parado",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    1120,
+    528
+   ],
+   "webhookId": "14ca859e-909a-4018-8109-d33b0c05ab1b",
+   "parameters": {
+    "operation": "completion",
+    "respondWith": "text",
+    "completionTitle": "Parado",
+    "completionMessage": "Parado. Lo que haya escrito Claude se queda sin commit: revísalo en VS Code o cuéntamelo en el chat.",
+    "options": {
+     "formTitle": "Parado",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Investigar": {
+   "main": [
+    [
+     {
+      "node": "Claude: investigar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Claude: investigar": {
+   "main": [
+    [
+     {
+      "node": "Revisa la investigación",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ha fallado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Revisa la investigación": {
+   "main": [
+    [
+     {
+      "node": "¿Guardo?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Guardo?": {
+   "main": [
+    [
+     {
+      "node": "Guardar en git",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Sin guardar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Guardar en git": {
+   "main": [
+    [
+     {
+      "node": "Guardado",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ha fallado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ha fallado": {
+   "main": [
+    [
+     {
+      "node": "Reintentar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Reintentar": {
+   "main": [
+    [
+     {
+      "node": "Claude: investigar",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Guardar en git",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Parado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "pinData": {},
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataSuccessExecution": "all",
+  "saveDataErrorExecution": "all",
+  "saveManualExecutions": true,
+  "saveExecutionProgress": true,
+  "timezone": "Europe/Madrid",
+  "callerPolicy": "workflowsFromSameOwner"
+ },
+ "tags": []
+}

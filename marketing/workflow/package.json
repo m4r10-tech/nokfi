@@ -1,0 +1,24 @@
+{
+  "name": "nokfi-fabrica-workflow",
+  "private": true,
+  "description": "Workflow de la fábrica de vídeos de Nokfi: n8n en local (ver COMO-SE-USA.md)",
+  "dependencies": {
+    "n8n": "2.50.9"
+  },
+  "allowScripts": {
+    "sqlite3@5.1.7": true,
+    "isolated-vm@7.0.3": true,
+    "msgpackr-extract@3.0.7": true,
+    "@parcel/watcher@2.6.0": true,
+    "protobufjs@7.6.6": true,
+    "@confluentinc/kafka-javascript": false,
+    "@scarf/scarf": false,
+    "@sentry/node-cpu-profiler": false,
+    "@sentry/node-native-stacktrace": false,
+    "agent-browser": false,
+    "cpu-features": false,
+    "oracledb": false,
+    "ssh2": false,
+    "vue-demi": false
+  }
+}

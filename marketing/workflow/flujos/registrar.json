@@ -1,0 +1,272 @@
+{
+ "id": "RegistrarVideos1",
+ "name": "Registrar lo publicado",
+ "nodes": [
+  {
+   "id": "c99b911f-f9e2-4db3-8cc3-546706ad3136",
+   "name": "Nota: registrar",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -84,
+    -286
+   ],
+   "parameters": {
+    "content": "## Registrar lo publicado\nApunta cómo le va a cada vídeo publicado en `publicar/registro.json` y rehace `publicar/REGISTRO.md` (clasificación por visitas, con lo que funcionó y lo que falló). El brief de cada vídeo nuevo lo lee. Se guarda en git.",
+    "width": 1430,
+    "height": 620,
+    "color": 6
+   }
+  },
+  {
+   "id": "a579be37-df17-4548-817e-7f5b2c249537",
+   "name": "Registrar",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.7,
+   "position": [
+    0,
+    0
+   ],
+   "webhookId": "30e46fd6-2c18-4605-8824-cdc5f52f89f2",
+   "parameters": {
+    "formTitle": "Registrar un vídeo publicado",
+    "formDescription": "Apunta las cifras de un vídeo que ya está publicado (puedes volver a apuntarlo cuando cambien: se actualiza). Las cifras, como salen en la app: 12400, 12.400 o 12,4K. Lo que no sepas, déjalo en blanco.",
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "Número del vídeo",
+       "fieldName": "numero",
+       "fieldType": "number",
+       "placeholder": "18",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Red",
+       "fieldName": "red",
+       "fieldType": "radio",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "TikTok"
+         },
+         {
+          "option": "Instagram"
+         },
+         {
+          "option": "YouTube"
+         },
+         {
+          "option": "LinkedIn"
+         }
+        ]
+       },
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Publicado el (en blanco: hoy)",
+       "fieldName": "fecha",
+       "fieldType": "date"
+      },
+      {
+       "fieldLabel": "Visitas",
+       "fieldName": "visitas",
+       "fieldType": "text",
+       "placeholder": "12.400",
+       "requiredField": false
+      },
+      {
+       "fieldLabel": "Me gusta",
+       "fieldName": "megusta",
+       "fieldType": "text",
+       "placeholder": "830",
+       "requiredField": false
+      },
+      {
+       "fieldLabel": "Comentarios",
+       "fieldName": "comentarios",
+       "fieldType": "text",
+       "placeholder": "41",
+       "requiredField": false
+      },
+      {
+       "fieldLabel": "Compartidos",
+       "fieldName": "compartidos",
+       "fieldType": "text",
+       "placeholder": "57",
+       "requiredField": false
+      },
+      {
+       "fieldLabel": "Guardados",
+       "fieldName": "guardados",
+       "fieldType": "text",
+       "placeholder": "120",
+       "requiredField": false
+      },
+      {
+       "fieldLabel": "Retención",
+       "fieldName": "retencion",
+       "fieldType": "text",
+       "placeholder": "32 % lo ve entero · 6,1 s de media",
+       "requiredField": false
+      },
+      {
+       "fieldLabel": "¿Qué funcionó?",
+       "fieldName": "funciono",
+       "fieldType": "textarea",
+       "placeholder": "El gancho de los dos primeros segundos, la música…",
+       "requiredField": false
+      },
+      {
+       "fieldLabel": "¿Qué falló?",
+       "fieldName": "fallo",
+       "fieldType": "textarea",
+       "placeholder": "Se cae en el segundo 4, el texto final se lee mal…",
+       "requiredField": false
+      }
+     ]
+    },
+    "options": {
+     "path": "registrar",
+     "buttonLabel": "Apuntar",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "a7af0c3b-f0ca-428f-85d1-4bf49f89e580",
+   "name": "Apuntar",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    280,
+    0
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/registrar.mjs --numero '{{ $('Registrar').first().json.numero }}' --red-b64 '{{ String($('Registrar').first().json.red ?? '').base64Encode() }}' --fecha '{{ $('Registrar').first().json.fecha ?? '' }}' --visitas-b64 '{{ String($('Registrar').first().json.visitas ?? '').base64Encode() }}' --megusta-b64 '{{ String($('Registrar').first().json.megusta ?? '').base64Encode() }}' --comentarios-b64 '{{ String($('Registrar').first().json.comentarios ?? '').base64Encode() }}' --compartidos-b64 '{{ String($('Registrar').first().json.compartidos ?? '').base64Encode() }}' --guardados-b64 '{{ String($('Registrar').first().json.guardados ?? '').base64Encode() }}' --retencion-b64 '{{ String($('Registrar').first().json.retencion ?? '').base64Encode() }}' --funciono-b64 '{{ String($('Registrar').first().json.funciono ?? '').base64Encode() }}' --fallo-b64 '{{ String($('Registrar').first().json.fallo ?? '').base64Encode() }}'"
+   }
+  },
+  {
+   "id": "7cfc13f8-075b-4330-8513-a343571cd2f6",
+   "name": "Guardar en git",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    560,
+    0
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/guardar.mjs --registro"
+   }
+  },
+  {
+   "id": "26c16455-ea85-4303-879a-b422450e58a1",
+   "name": "Apuntado",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    840,
+    0
+   ],
+   "webhookId": "a871cdee-a321-4415-8499-d01ebdf1588a",
+   "parameters": {
+    "operation": "completion",
+    "respondWith": "text",
+    "completionTitle": "Apuntado",
+    "completionMessage": "={{ $('Apuntar').first().json.stdout.parseJson().html }}\n\n{{ $json.stdout.parseJson().html }}\n\nLa clasificación completa: <code>marketing/publicar/REGISTRO.md</code>",
+    "options": {
+     "formTitle": "Apuntado",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "5295fe5e-6cc4-47f4-8c71-319e65c79839",
+   "name": "No se ha podido apuntar",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    560,
+    264
+   ],
+   "webhookId": "ef7898ec-be38-4d76-83e5-119b83e6d80e",
+   "parameters": {
+    "operation": "completion",
+    "respondWith": "text",
+    "completionTitle": "No se ha podido apuntar",
+    "completionMessage": "={{ String($json.error ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;') }}\n\nSi es un dato mal puesto, corrígelo y vuelve a enviar el formulario; si no, cuéntamelo en el chat.",
+    "options": {
+     "formTitle": "No se ha podido apuntar",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Registrar": {
+   "main": [
+    [
+     {
+      "node": "Apuntar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Apuntar": {
+   "main": [
+    [
+     {
+      "node": "Guardar en git",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "No se ha podido apuntar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Guardar en git": {
+   "main": [
+    [
+     {
+      "node": "Apuntado",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "No se ha podido apuntar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "pinData": {},
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataSuccessExecution": "all",
+  "saveDataErrorExecution": "all",
+  "saveManualExecutions": true,
+  "saveExecutionProgress": true,
+  "timezone": "Europe/Madrid",
+  "callerPolicy": "workflowsFromSameOwner"
+ },
+ "tags": []
+}

@@ -1,0 +1,2897 @@
+{
+ "id": "FabricaDeVideos1",
+ "name": "Fábrica de vídeos",
+ "nodes": [
+  {
+   "id": "ccc8ef90-09a7-40ab-8f61-ac716491f690",
+   "name": "Nota: entrada",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -140,
+    -418
+   ],
+   "parameters": {
+    "content": "## 1 · Entrada\n**Nuevo vídeo** (`/form/fabrica`): método, nombre y el prompt, la idea o el vídeo. Crea `videos/1-ideas/<número>-<nombre>/`.\n**Seguir un vídeo** (`/form/seguir`): retoma uno a medias por su número.\nSi falta algo, **No se ha podido empezar** te dice qué.",
+    "width": 1750,
+    "height": 1320,
+    "color": 7
+   }
+  },
+  {
+   "id": "066c33e4-9b12-48d8-814a-35860488419c",
+   "name": "Nota: brief",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    1736,
+    -242.00000000000003
+   ],
+   "parameters": {
+    "content": "## 2 · Brief\nClaude escribe el brief en `plan.md` (encargo `workflow/encargos/brief.md`). Tú lo apruebas, le pides cambios o lo dejas para otro día.",
+    "width": 1400,
+    "height": 737,
+    "color": 5
+   }
+  },
+  {
+   "id": "eacf52ff-7f04-438d-8397-a0c13d6037a5",
+   "name": "Nota: escena",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    1736,
+    539
+   ],
+   "parameters": {
+    "content": "## 3 · Escena y borrador\nPasa a `2-preparados`, Claude programa `escena.html` mirando fotogramas a tamaño real, se monta el borrador (sin acabado) y se abre en tu reproductor. Si el guion lleva voz y aún no está, espera a que la pongas.",
+    "width": 2800,
+    "height": 721,
+    "color": 4
+   }
+  },
+  {
+   "id": "2117851c-9c0e-44f3-836c-973eb5c0fe92",
+   "name": "Nota: final",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    1736,
+    1474
+   ],
+   "parameters": {
+    "content": "## 4 · Versión final\nMontaje con el acabado «pro», control de calidad (−14 LUFS, pico ≤ −1 dBTP, 1080×1920, música con licencia), `3-montados` y tu aprobación: `4-aprobados` y commit en git (el push lo haces tú).",
+    "width": 3080,
+    "height": 1001,
+    "color": 6
+   }
+  },
+  {
+   "id": "27d08006-47bf-4656-8fcf-131bcb4467a9",
+   "name": "Nota: reintentar",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    1246,
+    946
+   ],
+   "parameters": {
+    "content": "## Reintentar\nVuelve a lanzar el paso que falló.",
+    "width": 476,
+    "height": 860,
+    "color": 3
+   }
+  },
+  {
+   "id": "ab901212-b297-40ed-8f67-e9b992650998",
+   "name": "Nota: fallos",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    4928,
+    715
+   ],
+   "parameters": {
+    "content": "## Si algo falla\nCualquier paso que falle viene aquí: ves el error y eliges reintentar, que Claude lo arregle (y se reintenta) o parar.",
+    "width": 1204,
+    "height": 850,
+    "color": 3
+   }
+  },
+  {
+   "id": "8d443197-64b0-4fc3-8db8-b49fdd637ce9",
+   "name": "Nuevo vídeo",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.7,
+   "position": [
+    0,
+    0
+   ],
+   "webhookId": "f815e689-ae4d-4987-8658-4113faaeb955",
+   "parameters": {
+    "formTitle": "Nuevo vídeo",
+    "formDescription": "Elige el método y pasa lo que tengas. Al pulsar «Crear vídeo» se crea la carpeta con el siguiente número y Claude prepara el brief: tarda unos minutos y te avisa en el escritorio (el aviso trae el enlace para seguir, por si cierras esta pestaña).\n\n<b>Prompt:</b> pega el prompt del vídeo.\n<b>Vídeo:</b> sube el vídeo que quieres replicar y cuenta qué te gusta de él.\n<b>Idea:</b> cuenta la idea; Claude busca el prompt que mejor encaja en el repositorio de prompts.",
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "Método",
+       "fieldName": "metodo",
+       "fieldType": "radio",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Prompt: tengo el prompt del vídeo"
+         },
+         {
+          "option": "Vídeo: quiero replicar un vídeo"
+         },
+         {
+          "option": "Idea: busca un prompt que encaje"
+         }
+        ]
+       },
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Nombre corto (da nombre a la carpeta)",
+       "fieldName": "titulo",
+       "fieldType": "text",
+       "placeholder": "del caos a Nokfi",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Prompt, idea o notas",
+       "fieldName": "texto",
+       "fieldType": "textarea",
+       "placeholder": "Qué quieres contar, para quién, el tono, lo que no quieres…",
+       "requiredField": false
+      },
+      {
+       "fieldLabel": "Vídeo de referencia (solo para replicar)",
+       "fieldName": "video",
+       "fieldType": "file",
+       "multipleFiles": false,
+       "acceptFileTypes": ".mp4, .mov, .webm, .mkv"
+      }
+     ]
+    },
+    "options": {
+     "path": "fabrica",
+     "buttonLabel": "Crear vídeo",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "40da4738-8966-4410-8ede-aca8322ba7a6",
+   "name": "¿Trae vídeo?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    280,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "8454242f-66c4-41cd-8598-eb800f2aebe4",
+       "leftValue": "={{ Boolean($binary.video) }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "ee4594a1-2223-4f30-8482-bd98470515e5",
+   "name": "Guardar vídeo subido",
+   "type": "n8n-nodes-base.readWriteFile",
+   "typeVersion": 1.1,
+   "position": [
+    560,
+    -220
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "operation": "write",
+    "fileName": "={{ 'workflow/datos/subidas/' + $execution.id + '-' + ($binary.video.fileName || 'referencia.mp4').replace(/[^A-Za-z0-9._-]+/g, '_') }}",
+    "dataPropertyName": "video",
+    "options": {}
+   }
+  },
+  {
+   "id": "07ce2927-9076-45b4-825b-4a04e0460ee2",
+   "name": "Crear carpeta",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    840,
+    0
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/nuevo.mjs --metodo-b64 '{{ String($('Nuevo vídeo').first().json.metodo ?? '').base64Encode() }}' --titulo-b64 '{{ String($('Nuevo vídeo').first().json.titulo ?? '').base64Encode() }}' --texto-b64 '{{ String($('Nuevo vídeo').first().json.texto ?? '').base64Encode() }}'{{ $('Guardar vídeo subido').isExecuted ? \" --video '\" + $('Guardar vídeo subido').first().json.fileName + \"'\" : '' }} --formulario '{{ $execution.resumeFormUrl }}'"
+   }
+  },
+  {
+   "id": "33894de5-8edd-431b-871e-b0ad5929ab7b",
+   "name": "Seguir un vídeo",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.7,
+   "position": [
+    0,
+    440
+   ],
+   "webhookId": "6e679d37-9069-4c4a-87cf-a7931bb4a6e4",
+   "parameters": {
+    "formTitle": "Seguir un vídeo",
+    "formDescription": "Retoma un vídeo a medias (o vuelve a montar uno). El número es el de su carpeta en <code>marketing/videos/</code> (por ejemplo 70 para <code>070-…</code>). Los aprobados no se tocan: de ellos solo puedes ver el brief.",
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "Número del vídeo",
+       "fieldName": "numero",
+       "fieldType": "number",
+       "placeholder": "70",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "¿Por dónde sigo?",
+       "fieldName": "desde",
+       "fieldType": "radio",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Brief: revisar el brief (sin volver a llamar a Claude)"
+         },
+         {
+          "option": "Escena: que Claude programe la escena"
+         },
+         {
+          "option": "Borrador: montar el borrador y revisarlo"
+         },
+         {
+          "option": "Final: montar la versión final"
+         }
+        ]
+       },
+       "requiredField": true
+      }
+     ]
+    },
+    "options": {
+     "path": "seguir",
+     "buttonLabel": "Seguir",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "74abe6e6-5077-4b04-8dbc-0c9194164a51",
+   "name": "Buscar vídeo",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    840,
+    440
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/buscar.mjs '{{ $('Seguir un vídeo').first().json.numero }}' --desde-b64 '{{ String($('Seguir un vídeo').first().json.desde ?? '').base64Encode() }}'"
+   }
+  },
+  {
+   "id": "a4ef7580-eaaa-4d28-8528-2b6948db1e0c",
+   "name": "Vídeo",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    1120,
+    220
+   ],
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "68246fd8-5f40-46c1-83b1-3cd79a0cef0f",
+       "name": "numero",
+       "value": "={{ $json.stdout.parseJson().numero }}",
+       "type": "string"
+      },
+      {
+       "id": "d2a015da-58f4-4442-8946-0b5f336d08e7",
+       "name": "id",
+       "value": "={{ $json.stdout.parseJson().id }}",
+       "type": "string"
+      },
+      {
+       "id": "8f92055e-03e8-48d1-809d-2550c2406062",
+       "name": "html",
+       "value": "={{ $json.stdout.parseJson().html }}",
+       "type": "string"
+      },
+      {
+       "id": "cd8c94c2-e6bc-455e-83c2-8f9108e9e350",
+       "name": "desde",
+       "value": "={{ $('Seguir un vídeo').isExecuted ? $('Seguir un vídeo').first().json.desde.split(':')[0].toLowerCase() : 'nuevo' }}",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "f1da6717-51d2-4c6c-8861-a3ef2231e792",
+   "name": "¿Por dónde sigo?",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    1400,
+    220
+   ],
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "8856084b-38b0-4b81-8399-26fb2079d42c",
+          "leftValue": "={{ $json.desde }}",
+          "rightValue": "nuevo",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "nuevo"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "f0380e3d-f57b-4b40-8567-614ed5f6be29",
+          "leftValue": "={{ $json.desde }}",
+          "rightValue": "brief",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "brief"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "9c1ecd29-bd6a-4d77-8b1a-1fc92f755c75",
+          "leftValue": "={{ $json.desde }}",
+          "rightValue": "escena",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "escena"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "b8ba59ef-5617-4e4e-8bc4-a2aac4ec900e",
+          "leftValue": "={{ $json.desde }}",
+          "rightValue": "borrador",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "borrador"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "145e0cce-97d7-4ad0-8861-1de721a2232d",
+          "leftValue": "={{ $json.desde }}",
+          "rightValue": "final",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "final"
+      }
+     ]
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "448169bf-36af-4ba0-8f2a-bd383703e573",
+   "name": "No se ha podido empezar",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    1176,
+    704
+   ],
+   "webhookId": "700114fc-36fa-4ab6-8cdf-c6c7d8bb89c0",
+   "parameters": {
+    "operation": "completion",
+    "respondWith": "text",
+    "completionTitle": "No se ha podido empezar",
+    "completionMessage": "={{ String($json.error ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;') }}\n\nCorrige lo que dice arriba y vuelve a rellenar el formulario: http://localhost:5678/form/fabrica para un vídeo nuevo o http://localhost:5678/form/seguir para seguir uno.",
+    "options": {
+     "formTitle": "No se ha podido empezar",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "517a444d-2fe8-47c6-8b60-2f7f08611578",
+   "name": "Claude: brief",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    1820,
+    0
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/claude.mjs brief '{{ $('Vídeo').first().json.numero }}' --formulario '{{ $execution.resumeFormUrl }}'"
+   }
+  },
+  {
+   "id": "c10fe500-69aa-42b4-8c36-eb6b8ac4d759",
+   "name": "Revisa el brief",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    2100,
+    0
+   ],
+   "webhookId": "76057513-f8e4-48b8-8dee-6b0e17852ab3",
+   "parameters": {
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "¿Qué hago?",
+       "fieldName": "decision",
+       "fieldType": "radio",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Aprobar: que Claude programe la escena"
+         },
+         {
+          "option": "Corregir: quiero cambios en el brief"
+         },
+         {
+          "option": "Parar: lo sigo otro día"
+         }
+        ]
+       },
+       "requiredField": true
+      }
+     ]
+    },
+    "options": {
+     "formTitle": "Revisa el brief",
+     "formDescription": "={{ ($json.stdout ? $json.stdout.parseJson() : $json).html }}\n\nEl brief está en <code>plan.md</code> de la carpeta del vídeo: ábrelo en VS Code y léelo entero antes de aprobar.",
+     "buttonLabel": "Seguir",
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "6e8ab891-4596-4091-8f43-aad81f61e286",
+   "name": "¿Qué hago con el brief?",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    2380,
+    0
+   ],
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "e91ba011-2715-4106-84dd-18bf419d32b4",
+          "leftValue": "={{ $json.decision }}",
+          "rightValue": "Parar",
+          "operator": {
+           "type": "string",
+           "operation": "startsWith"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "parar"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "900e96b7-1d8d-4395-8f2c-60a2e22bf608",
+          "leftValue": "={{ $json.decision }}",
+          "rightValue": "Corregir",
+          "operator": {
+           "type": "string",
+           "operation": "startsWith"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "corregir"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "9613e43b-f22a-4a9c-8fe8-536431ddc300",
+          "leftValue": "={{ $json.decision }}",
+          "rightValue": "Aprobar",
+          "operator": {
+           "type": "string",
+           "operation": "startsWith"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "aprobar"
+      }
+     ]
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "816bb32d-0b44-42f5-8e75-d2d12c35f2ab",
+   "name": "Parado en el brief",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    2660,
+    0
+   ],
+   "webhookId": "75e5e275-f64f-4ad7-8069-361c0a3a18e9",
+   "parameters": {
+    "operation": "completion",
+    "respondWith": "text",
+    "completionTitle": "Parado",
+    "completionMessage": "=<b>{{ $('Vídeo').first().json.id }}</b> se queda como está, en su carpeta de <code>marketing/videos/</code>.\n\nPara seguir otro día: http://localhost:5678/form/seguir (con su número).",
+    "options": {
+     "formTitle": "Parado",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "9631583f-ce41-4254-8e63-ff6708a70b89",
+   "name": "Cambios en el brief",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    2660,
+    286
+   ],
+   "webhookId": "c1d6e7f8-52d3-4da9-872c-3c410cdc2655",
+   "parameters": {
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "¿Qué cambio?",
+       "fieldName": "notas",
+       "fieldType": "textarea",
+       "placeholder": "Sé concreto: qué parte, qué no te gusta y cómo lo quieres.",
+       "requiredField": true
+      }
+     ]
+    },
+    "options": {
+     "formTitle": "Cambios en el brief",
+     "formDescription": "Claude cambia el brief con tus notas (sigue la misma conversación, así recuerda lo que hizo) y te lo vuelve a enseñar.",
+     "buttonLabel": "Pedir cambios",
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "d06fb1a2-eeb0-477e-8e6c-06b08b79fd31",
+   "name": "Claude: corregir brief",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    2940,
+    286
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/claude.mjs corregir '{{ $('Vídeo').first().json.numero }}' --nota-b64 '{{ String($('Cambios en el brief').first().json.notas ?? '').base64Encode() }}' --formulario '{{ $execution.resumeFormUrl }}'"
+   }
+  },
+  {
+   "id": "4b81401b-de3b-4fcd-854e-11e48b2b6c41",
+   "name": "Mover a preparados",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    1820,
+    770
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/mover.mjs '{{ $('Vídeo').first().json.numero }}' 2-preparados"
+   }
+  },
+  {
+   "id": "13555a94-c8a7-4cfd-8471-07a1463c8ebc",
+   "name": "Claude: escena",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    2100,
+    770
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/claude.mjs escena '{{ $('Vídeo').first().json.numero }}' --formulario '{{ $execution.resumeFormUrl }}'"
+   }
+  },
+  {
+   "id": "c09898a8-4ccb-476f-8338-43d5ce043550",
+   "name": "Voz",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    2380,
+    770
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/voz.mjs '{{ $('Vídeo').first().json.numero }}'"
+   }
+  },
+  {
+   "id": "7020208d-a0f2-47f9-8c0b-87db9a922818",
+   "name": "¿Voz lista?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2660,
+    770
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "d20696d9-16b6-4080-8a06-d402bdcdd1c3",
+       "leftValue": "={{ $json.stdout.parseJson().lista }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "f955bff4-fce2-440d-8f3c-58e42c45b126",
+   "name": "Falta la voz",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    2772,
+    1034
+   ],
+   "webhookId": "e88614e0-05cd-4ede-840a-5d8751732070",
+   "parameters": {
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "¿Qué hago?",
+       "fieldName": "decision",
+       "fieldType": "radio",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Ya está: he puesto la voz"
+         },
+         {
+          "option": "Parar: la pongo otro día"
+         }
+        ]
+       },
+       "requiredField": true
+      }
+     ]
+    },
+    "options": {
+     "formTitle": "Falta la voz",
+     "formDescription": "={{ $json.stdout.parseJson().html }}",
+     "buttonLabel": "Seguir",
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "c4576e6b-0c11-4173-8d36-fc1fe2c6a5e6",
+   "name": "¿Ya está la voz?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    3010,
+    1034
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "2d4860cf-8046-41ed-8b8e-6746e8d7abb8",
+       "leftValue": "={{ $json.decision }}",
+       "rightValue": "Ya está",
+       "operator": {
+        "type": "string",
+        "operation": "startsWith"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "89aa62ff-29ef-4a8d-82a3-f6cbe68acb53",
+   "name": "Parado sin voz",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    3248,
+    1034
+   ],
+   "webhookId": "f277a5a1-adbd-4e56-8a1c-e77dd5f36a90",
+   "parameters": {
+    "operation": "completion",
+    "respondWith": "text",
+    "completionTitle": "Parado",
+    "completionMessage": "=<b>{{ $('Vídeo').first().json.id }}</b> se queda como está, en su carpeta de <code>marketing/videos/</code>.\n\nPara seguir otro día: http://localhost:5678/form/seguir (con su número).",
+    "options": {
+     "formTitle": "Parado",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "80007588-df33-41e3-833e-1296f68227af",
+   "name": "Montar borrador",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    3220,
+    770
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/montar.mjs '{{ $('Vídeo').first().json.numero }}' borrador --abrir --formulario '{{ $execution.resumeFormUrl }}'"
+   }
+  },
+  {
+   "id": "f9dd9a72-af1e-41fd-8563-e3f14650d411",
+   "name": "Revisa el borrador",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    3500,
+    770
+   ],
+   "webhookId": "a0c18445-c7be-4b01-8e62-19f633b17084",
+   "parameters": {
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "¿Qué hago?",
+       "fieldName": "decision",
+       "fieldType": "radio",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Aprobar: montar la versión final"
+         },
+         {
+          "option": "Corregir: quiero cambios"
+         },
+         {
+          "option": "Parar: lo sigo otro día"
+         }
+        ]
+       },
+       "requiredField": true
+      }
+     ]
+    },
+    "options": {
+     "formTitle": "Revisa el borrador",
+     "formDescription": "={{ $json.stdout.parseJson().html }}\n\nMíralo entero, con sonido, y a pantalla completa los recortes de la app y los titulares. El borrador va sin acabado (sin desenfoque de movimiento ni grano): eso lo pone la versión final.",
+     "buttonLabel": "Seguir",
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "51ef02e8-c652-471f-8cfc-b20b52b8e708",
+   "name": "¿Qué hago con el borrador?",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    3780,
+    770
+   ],
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "e91ba011-2715-4106-84dd-18bf419d32b4",
+          "leftValue": "={{ $json.decision }}",
+          "rightValue": "Parar",
+          "operator": {
+           "type": "string",
+           "operation": "startsWith"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "parar"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "900e96b7-1d8d-4395-8f2c-60a2e22bf608",
+          "leftValue": "={{ $json.decision }}",
+          "rightValue": "Corregir",
+          "operator": {
+           "type": "string",
+           "operation": "startsWith"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "corregir"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "9613e43b-f22a-4a9c-8fe8-536431ddc300",
+          "leftValue": "={{ $json.decision }}",
+          "rightValue": "Aprobar",
+          "operator": {
+           "type": "string",
+           "operation": "startsWith"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "aprobar"
+      }
+     ]
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "c346c159-b7a5-4a52-8682-1a620c9bc68b",
+   "name": "Parado en el borrador",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    4060,
+    770
+   ],
+   "webhookId": "92f41d98-b344-43a8-8cf9-8248a2cc0ed8",
+   "parameters": {
+    "operation": "completion",
+    "respondWith": "text",
+    "completionTitle": "Parado",
+    "completionMessage": "=<b>{{ $('Vídeo').first().json.id }}</b> se queda como está, en su carpeta de <code>marketing/videos/</code>.\n\nPara seguir otro día: http://localhost:5678/form/seguir (con su número).",
+    "options": {
+     "formTitle": "Parado",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "924a2c9b-fbb8-4ec1-8747-662176c8ecea",
+   "name": "Cambios en la escena",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    4060,
+    1078
+   ],
+   "webhookId": "2c1e7b3b-ca98-495d-8e46-9ea695a63776",
+   "parameters": {
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "¿Qué cambio?",
+       "fieldName": "notas",
+       "fieldType": "textarea",
+       "placeholder": "Sé concreto: en qué segundo, qué texto o qué recorte, qué no te gusta y cómo lo quieres.",
+       "requiredField": true
+      }
+     ]
+    },
+    "options": {
+     "formTitle": "Cambios en el vídeo",
+     "formDescription": "Claude cambia la escena con tus notas, revisa a tamaño real lo que toca y se vuelve a montar el borrador.",
+     "buttonLabel": "Pedir cambios",
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "ceb6868c-4191-4aaa-8310-7012aacae98f",
+   "name": "Claude: corregir escena",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    4340,
+    1078
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/claude.mjs corregir '{{ $('Vídeo').first().json.numero }}' --nota-b64 '{{ String($('Cambios en la escena').first().json.notas ?? '').base64Encode() }}' --formulario '{{ $execution.resumeFormUrl }}'"
+   }
+  },
+  {
+   "id": "ab5a3841-871e-4051-8d6f-7e7cafa010f8",
+   "name": "Montar final",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    1820,
+    1738
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/montar.mjs '{{ $('Vídeo').first().json.numero }}' final --abrir --formulario '{{ $execution.resumeFormUrl }}'"
+   }
+  },
+  {
+   "id": "e5fc1d41-6175-4a85-84a0-e83c81ac1d45",
+   "name": "Control",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    2100,
+    1738
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/control.mjs '{{ $('Vídeo').first().json.numero }}'"
+   }
+  },
+  {
+   "id": "2eb8b8d1-46d0-47ce-8555-9853c6b77aa2",
+   "name": "¿Pasa el control?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2380,
+    1738
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "6281d8e8-84f0-4ac8-86ee-fc94025a554f",
+       "leftValue": "={{ $json.stdout.parseJson().aprobado }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "a2a1653b-232c-4b6b-8176-745734cfad3b",
+   "name": "No pasa el control",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    2660,
+    2023.9999999999998
+   ],
+   "webhookId": "c8c71dfa-9ece-4007-82bf-24b45ecb4e83",
+   "parameters": {
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "¿Qué hago?",
+       "fieldName": "decision",
+       "fieldType": "radio",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Arreglar: que Claude busque la causa y lo arregle"
+         },
+         {
+          "option": "Aceptar: lo doy por bueno así"
+         },
+         {
+          "option": "Parar: lo sigo otro día"
+         }
+        ]
+       },
+       "requiredField": true
+      }
+     ]
+    },
+    "options": {
+     "formTitle": "No pasa el control de calidad",
+     "formDescription": "={{ $json.stdout.parseJson().html }}\n\n«Arreglar» lanza a Claude con estos fallos y se vuelve a montar; «Aceptar» sigue tal cual.",
+     "buttonLabel": "Seguir",
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "c297d275-6111-43da-849f-f8263e8005b5",
+   "name": "¿Qué hago con el control?",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    2940,
+    2023.9999999999998
+   ],
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "90b1ad82-433a-4e8e-889d-86b992660507",
+          "leftValue": "={{ $json.decision }}",
+          "rightValue": "Aceptar",
+          "operator": {
+           "type": "string",
+           "operation": "startsWith"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "aceptar"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "e91ba011-2715-4106-84dd-18bf419d32b4",
+          "leftValue": "={{ $json.decision }}",
+          "rightValue": "Parar",
+          "operator": {
+           "type": "string",
+           "operation": "startsWith"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "parar"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "8b257493-31aa-43eb-8778-985b3e13431b",
+          "leftValue": "={{ $json.decision }}",
+          "rightValue": "Arreglar",
+          "operator": {
+           "type": "string",
+           "operation": "startsWith"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "arreglar"
+      }
+     ]
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "d07bcde0-9807-454a-8b0f-476610b0ebf1",
+   "name": "Mover a montados",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    3220,
+    1738
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/mover.mjs '{{ $('Vídeo').first().json.numero }}' 3-montados"
+   }
+  },
+  {
+   "id": "8a846911-9f4f-4d31-862b-41fab97256b8",
+   "name": "Parado en el control",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    3220,
+    2023.9999999999998
+   ],
+   "webhookId": "a9c69b5f-91cd-4299-89a3-f3af072020ba",
+   "parameters": {
+    "operation": "completion",
+    "respondWith": "text",
+    "completionTitle": "Parado",
+    "completionMessage": "=<b>{{ $('Vídeo').first().json.id }}</b> se queda como está, en su carpeta de <code>marketing/videos/</code>.\n\nPara seguir otro día: http://localhost:5678/form/seguir (con su número).",
+    "options": {
+     "formTitle": "Parado",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "aa0ebb45-1c74-45d8-8f06-721fea88a176",
+   "name": "Claude: arreglar",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    3220,
+    2310
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/claude.mjs arreglar '{{ $('Vídeo').first().json.numero }}' --nota-b64 '{{ String($('Control').first().json.stdout.parseJson().mensaje ?? '').base64Encode() }}' --formulario '{{ $execution.resumeFormUrl }}'"
+   }
+  },
+  {
+   "id": "390650ce-82e1-4a92-8951-e893b5c66671",
+   "name": "Revisa el final",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    3500,
+    1738
+   ],
+   "webhookId": "41d793fb-ddd4-46ff-87a9-dc769408cb97",
+   "parameters": {
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "¿Qué hago?",
+       "fieldName": "decision",
+       "fieldType": "radio",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Aprobar: pasar a aprobados y guardar en git"
+         },
+         {
+          "option": "Corregir: quiero cambios (vuelve al borrador)"
+         },
+         {
+          "option": "Parar: lo dejo en montados"
+         }
+        ]
+       },
+       "requiredField": true
+      }
+     ]
+    },
+    "options": {
+     "formTitle": "Revisa la versión final",
+     "formDescription": "={{ $('Control').first().json.stdout.parseJson().html }}\n\n<b>Vídeo:</b> <code>marketing/{{ $json.stdout.parseJson().carpeta }}/entrega/video.mp4</code> (ya en 3-montados). Se ha abierto en tu reproductor: míralo entero, con sonido, como lo vería alguien en TikTok.",
+     "buttonLabel": "Seguir",
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "b71c5b27-9764-4e59-8b84-5fd94493e6ef",
+   "name": "¿Qué hago con el final?",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    3780,
+    1738
+   ],
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "900e96b7-1d8d-4395-8f2c-60a2e22bf608",
+          "leftValue": "={{ $json.decision }}",
+          "rightValue": "Corregir",
+          "operator": {
+           "type": "string",
+           "operation": "startsWith"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "corregir"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "9613e43b-f22a-4a9c-8fe8-536431ddc300",
+          "leftValue": "={{ $json.decision }}",
+          "rightValue": "Aprobar",
+          "operator": {
+           "type": "string",
+           "operation": "startsWith"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "aprobar"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "e91ba011-2715-4106-84dd-18bf419d32b4",
+          "leftValue": "={{ $json.decision }}",
+          "rightValue": "Parar",
+          "operator": {
+           "type": "string",
+           "operation": "startsWith"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "parar"
+      }
+     ]
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "ff32bc94-8c14-4cbc-8546-06c7fc5bb73e",
+   "name": "Mover a aprobados",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    4060,
+    1738
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/mover.mjs '{{ $('Vídeo').first().json.numero }}' 4-aprobados"
+   }
+  },
+  {
+   "id": "9915860d-19b8-40e6-8c01-2b7a5e06c3aa",
+   "name": "Parado en el final",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    4060,
+    2023.9999999999998
+   ],
+   "webhookId": "d9dd6978-bed4-45d2-8dc5-e765700ce841",
+   "parameters": {
+    "operation": "completion",
+    "respondWith": "text",
+    "completionTitle": "Parado",
+    "completionMessage": "=<b>{{ $('Vídeo').first().json.id }}</b> se queda como está, en su carpeta de <code>marketing/videos/</code>.\n\nPara seguir otro día: http://localhost:5678/form/seguir (con su número).",
+    "options": {
+     "formTitle": "Parado",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "aacc3845-86cd-4c1f-8352-3cf349d38699",
+   "name": "Guardar en git",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    4340,
+    1738
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/guardar.mjs '{{ $('Vídeo').first().json.numero }}'"
+   }
+  },
+  {
+   "id": "5e012c9c-2eef-4c29-8838-aa882ec6f844",
+   "name": "Hecho",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    4620,
+    1738
+   ],
+   "webhookId": "8e34ced7-a789-4cd7-8230-f17faf22bb76",
+   "parameters": {
+    "operation": "completion",
+    "respondWith": "text",
+    "completionTitle": "Vídeo aprobado",
+    "completionMessage": "=<b>{{ $('Vídeo').first().json.id }} está aprobado.</b>\nLo tienes en <code>marketing/videos/4-aprobados/{{ $('Vídeo').first().json.id }}/entrega/</code>: <code>video.mp4</code>, <code>portada.png</code> y <code>texto.txt</code>.\n\n{{ $json.stdout.parseJson().html }}\n\nCuando lo publiques, apunta cómo le va en http://localhost:5678/form/registrar",
+    "options": {
+     "formTitle": "Vídeo aprobado",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "9b476ea8-d30d-4e8f-8d8c-0b755b0cfa63",
+   "name": "Ha fallado",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    5040,
+    1144
+   ],
+   "webhookId": "28f24bda-32d9-4ceb-8976-635bbd090e33",
+   "parameters": {
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "¿Qué hago?",
+       "fieldName": "decision",
+       "fieldType": "radio",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Reintentar: volver a lanzar ese paso"
+         },
+         {
+          "option": "Arreglar: que Claude busque la causa, lo arregle y reintente"
+         },
+         {
+          "option": "Parar: lo miro con Claude en el chat"
+         }
+        ]
+       },
+       "requiredField": true
+      },
+      {
+       "fieldName": "paso",
+       "fieldType": "hiddenField",
+       "fieldValue": "={{ $prevNode.name }}"
+      },
+      {
+       "fieldName": "error",
+       "fieldType": "hiddenField",
+       "fieldValue": "={{ String($json.error ?? '').slice(0, 4000) }}"
+      }
+     ]
+    },
+    "options": {
+     "formTitle": "Ha fallado un paso",
+     "formDescription": "=<b>Ha fallado «{{ $prevNode.name }}»</b>\n\n{{ String($json.error ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;') }}\n\n«Reintentar» vuelve a lanzar ese paso. «Arreglar» lanza antes a Claude con este error (sirve para los fallos del montaje). Si no sabes qué es, para y cuéntamelo en el chat.",
+     "buttonLabel": "Seguir",
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "c55d5bb8-1ff9-4350-8332-f74dfcac1a73",
+   "name": "¿Qué hago con el fallo?",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    5320,
+    1144
+   ],
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "e91ba011-2715-4106-84dd-18bf419d32b4",
+          "leftValue": "={{ $json.decision }}",
+          "rightValue": "Parar",
+          "operator": {
+           "type": "string",
+           "operation": "startsWith"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "parar"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "8b257493-31aa-43eb-8778-985b3e13431b",
+          "leftValue": "={{ $json.decision }}",
+          "rightValue": "Arreglar",
+          "operator": {
+           "type": "string",
+           "operation": "startsWith"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "arreglar"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "7ec225a8-bfac-4da4-81ce-a22259643913",
+          "leftValue": "={{ $json.decision }}",
+          "rightValue": "Reintentar",
+          "operator": {
+           "type": "string",
+           "operation": "startsWith"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "reintentar"
+      }
+     ]
+    },
+    "looseTypeValidation": true,
+    "options": {}
+   }
+  },
+  {
+   "id": "855262fc-2301-4af6-84bc-dae9c191bdf2",
+   "name": "Claude: arreglar fallo",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    5600,
+    1144
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "executeOnce": true,
+    "command": "=node workflow/pasos/claude.mjs arreglar '{{ $('Vídeo').first().json.numero }}' --nota-b64 '{{ String($('Ha fallado').first().json.error ?? '').base64Encode() }}' --formulario '{{ $execution.resumeFormUrl }}'"
+   }
+  },
+  {
+   "id": "b1f8246c-fb13-4035-8392-35d66a3a2ef3",
+   "name": "Parado tras el fallo",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    5600,
+    869
+   ],
+   "webhookId": "5a7b3776-2d11-4c4d-86b0-09f4cb61c2e6",
+   "parameters": {
+    "operation": "completion",
+    "respondWith": "text",
+    "completionTitle": "Parado",
+    "completionMessage": "=<b>{{ $('Vídeo').first().json.id }}</b> se queda como está, en su carpeta de <code>marketing/videos/</code>.\n\nPara seguir otro día: http://localhost:5678/form/seguir (con su número).",
+    "options": {
+     "formTitle": "Parado",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "ef0a6d99-4906-4106-8ca6-8087b9d628d4",
+   "name": "Claude no ha podido",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    5880,
+    1386.0000000000002
+   ],
+   "webhookId": "3a4c4687-4aed-4208-8537-2d70a46d8b4e",
+   "parameters": {
+    "operation": "completion",
+    "respondWith": "text",
+    "completionTitle": "Claude no ha podido arreglarlo",
+    "completionMessage": "={{ String($json.error ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;') }}\n\n<b>{{ $('Vídeo').first().json.id }}</b> se queda como está, en su carpeta de <code>marketing/videos/</code>. Cuéntamelo en el chat y lo miramos juntos; luego sigues con http://localhost:5678/form/seguir.",
+    "options": {
+     "formTitle": "Claude no ha podido arreglarlo",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  },
+  {
+   "id": "0663fbb3-a61d-4419-87c4-a3258b011aeb",
+   "name": "Reintentar",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    1400,
+    1100
+   ],
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "c9daf8f9-bfd9-4186-8aef-fe33aab20f1a",
+          "leftValue": "={{ $('Ha fallado').first().json.paso }}",
+          "rightValue": "Claude: brief",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "Claude: brief"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "ab333548-55b3-484e-83da-1deb421f7cb7",
+          "leftValue": "={{ $('Ha fallado').first().json.paso }}",
+          "rightValue": "Claude: corregir brief",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "corregir brief"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "f2aa418f-83d1-4ea3-85e0-a58d73e94f9b",
+          "leftValue": "={{ $('Ha fallado').first().json.paso }}",
+          "rightValue": "Mover a preparados",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "a preparados"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "9dfeea57-8ff1-4766-80b1-f419d7a06670",
+          "leftValue": "={{ $('Ha fallado').first().json.paso }}",
+          "rightValue": "Claude: escena",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "Claude: escena"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "151dc65c-79b1-4029-8f03-85c28cdc67d3",
+          "leftValue": "={{ $('Ha fallado').first().json.paso }}",
+          "rightValue": "Voz",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "Voz"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "18147e62-ea6c-47f7-848f-926fc9bc6125",
+          "leftValue": "={{ $('Ha fallado').first().json.paso }}",
+          "rightValue": "Montar borrador",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "Montar borrador"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "ebb5f552-b20a-4f2b-8749-698b24ccb456",
+          "leftValue": "={{ $('Ha fallado').first().json.paso }}",
+          "rightValue": "Claude: corregir escena",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "corregir escena"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "b982d60f-71e7-47f3-8971-a545978ed5dd",
+          "leftValue": "={{ $('Ha fallado').first().json.paso }}",
+          "rightValue": "Montar final",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "Montar final"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "b150f3cf-cfc4-4b51-823c-5a7958ca871a",
+          "leftValue": "={{ $('Ha fallado').first().json.paso }}",
+          "rightValue": "Control",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "Control"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "ffbe6099-f1a4-4bae-884c-ea83e67d7814",
+          "leftValue": "={{ $('Ha fallado').first().json.paso }}",
+          "rightValue": "Claude: arreglar",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "Claude: arreglar"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "2b4d8b6f-dc1a-4d38-8fe4-8a30eefa532d",
+          "leftValue": "={{ $('Ha fallado').first().json.paso }}",
+          "rightValue": "Mover a montados",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "a montados"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "d3253fcf-d8c0-4908-8d50-cdf1a817246d",
+          "leftValue": "={{ $('Ha fallado').first().json.paso }}",
+          "rightValue": "Mover a aprobados",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "a aprobados"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "c070ae27-7d2d-4d75-809d-33750b1ab83c",
+          "leftValue": "={{ $('Ha fallado').first().json.paso }}",
+          "rightValue": "Guardar en git",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "Guardar en git"
+      }
+     ]
+    },
+    "looseTypeValidation": true,
+    "options": {
+     "fallbackOutput": "extra",
+     "renameFallbackOutput": "otro paso"
+    }
+   }
+  },
+  {
+   "id": "6d0032b0-67cc-47ca-823f-2c118fc43cfd",
+   "name": "No se puede reintentar",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    1568,
+    1628
+   ],
+   "webhookId": "c5118dd3-2518-4bf9-8089-99ef90891712",
+   "parameters": {
+    "operation": "completion",
+    "respondWith": "text",
+    "completionTitle": "No se puede reintentar",
+    "completionMessage": "=«{{ $('Ha fallado').first().json.paso }}» no se puede reintentar desde aquí.\n\n<b>{{ $('Vídeo').first().json.id }}</b> se queda como está, en su carpeta de <code>marketing/videos/</code>. Para seguir: http://localhost:5678/form/seguir (con su número).",
+    "options": {
+     "formTitle": "No se puede reintentar",
+     "appendAttribution": false,
+     "customCss": ":root {\n  --font-family: \"Plus Jakarta Sans\", system-ui, sans-serif;\n  --color-background: #EEF3FA;\n  --color-header: #0B1A33;\n  --color-label: #0B1A33;\n  --color-focus-border: #2F7FE0;\n  --color-submit-btn-bg: #1456A2;\n  --color-required: #2F7FE0;\n  --color-html-link: #2F7FE0;\n  --color-card-shadow: rgba(20, 86, 162, 0.10);\n  --container-width: 640px;\n  --font-size-paragraph: 15px;\n}"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Nuevo vídeo": {
+   "main": [
+    [
+     {
+      "node": "¿Trae vídeo?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Trae vídeo?": {
+   "main": [
+    [
+     {
+      "node": "Guardar vídeo subido",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Crear carpeta",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Guardar vídeo subido": {
+   "main": [
+    [
+     {
+      "node": "Crear carpeta",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "No se ha podido empezar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Crear carpeta": {
+   "main": [
+    [
+     {
+      "node": "Vídeo",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "No se ha podido empezar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Seguir un vídeo": {
+   "main": [
+    [
+     {
+      "node": "Buscar vídeo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Buscar vídeo": {
+   "main": [
+    [
+     {
+      "node": "Vídeo",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "No se ha podido empezar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Vídeo": {
+   "main": [
+    [
+     {
+      "node": "¿Por dónde sigo?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Por dónde sigo?": {
+   "main": [
+    [
+     {
+      "node": "Claude: brief",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Revisa el brief",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Mover a preparados",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Montar borrador",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Montar final",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Claude: brief": {
+   "main": [
+    [
+     {
+      "node": "Revisa el brief",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ha fallado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Revisa el brief": {
+   "main": [
+    [
+     {
+      "node": "¿Qué hago con el brief?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Qué hago con el brief?": {
+   "main": [
+    [
+     {
+      "node": "Parado en el brief",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Cambios en el brief",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Mover a preparados",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cambios en el brief": {
+   "main": [
+    [
+     {
+      "node": "Claude: corregir brief",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Claude: corregir brief": {
+   "main": [
+    [
+     {
+      "node": "Revisa el brief",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ha fallado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Mover a preparados": {
+   "main": [
+    [
+     {
+      "node": "Claude: escena",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ha fallado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Claude: escena": {
+   "main": [
+    [
+     {
+      "node": "Voz",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ha fallado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Voz": {
+   "main": [
+    [
+     {
+      "node": "¿Voz lista?",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ha fallado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Voz lista?": {
+   "main": [
+    [
+     {
+      "node": "Montar borrador",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Falta la voz",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Falta la voz": {
+   "main": [
+    [
+     {
+      "node": "¿Ya está la voz?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Ya está la voz?": {
+   "main": [
+    [
+     {
+      "node": "Voz",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Parado sin voz",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Montar borrador": {
+   "main": [
+    [
+     {
+      "node": "Revisa el borrador",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ha fallado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Revisa el borrador": {
+   "main": [
+    [
+     {
+      "node": "¿Qué hago con el borrador?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Qué hago con el borrador?": {
+   "main": [
+    [
+     {
+      "node": "Parado en el borrador",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Cambios en la escena",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Montar final",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cambios en la escena": {
+   "main": [
+    [
+     {
+      "node": "Claude: corregir escena",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Claude: corregir escena": {
+   "main": [
+    [
+     {
+      "node": "Montar borrador",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ha fallado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Montar final": {
+   "main": [
+    [
+     {
+      "node": "Control",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ha fallado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Control": {
+   "main": [
+    [
+     {
+      "node": "¿Pasa el control?",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ha fallado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Pasa el control?": {
+   "main": [
+    [
+     {
+      "node": "Mover a montados",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "No pasa el control",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "No pasa el control": {
+   "main": [
+    [
+     {
+      "node": "¿Qué hago con el control?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Qué hago con el control?": {
+   "main": [
+    [
+     {
+      "node": "Mover a montados",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Parado en el control",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Claude: arreglar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Claude: arreglar": {
+   "main": [
+    [
+     {
+      "node": "Montar final",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ha fallado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Mover a montados": {
+   "main": [
+    [
+     {
+      "node": "Revisa el final",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ha fallado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Revisa el final": {
+   "main": [
+    [
+     {
+      "node": "¿Qué hago con el final?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Qué hago con el final?": {
+   "main": [
+    [
+     {
+      "node": "Cambios en la escena",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Mover a aprobados",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Parado en el final",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Mover a aprobados": {
+   "main": [
+    [
+     {
+      "node": "Guardar en git",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ha fallado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Guardar en git": {
+   "main": [
+    [
+     {
+      "node": "Hecho",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ha fallado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ha fallado": {
+   "main": [
+    [
+     {
+      "node": "¿Qué hago con el fallo?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Qué hago con el fallo?": {
+   "main": [
+    [
+     {
+      "node": "Parado tras el fallo",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Claude: arreglar fallo",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Reintentar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Claude: arreglar fallo": {
+   "main": [
+    [
+     {
+      "node": "Reintentar",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Claude no ha podido",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Reintentar": {
+   "main": [
+    [
+     {
+      "node": "Claude: brief",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Claude: corregir brief",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Mover a preparados",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Claude: escena",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Voz",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Montar borrador",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Claude: corregir escena",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Montar final",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Control",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Claude: arreglar",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Mover a montados",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Mover a aprobados",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Guardar en git",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "No se puede reintentar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "pinData": {},
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataSuccessExecution": "all",
+  "saveDataErrorExecution": "all",
+  "saveManualExecutions": true,
+  "saveExecutionProgress": true,
+  "timezone": "Europe/Madrid",
+  "callerPolicy": "workflowsFromSameOwner"
+ },
+ "tags": []
+}
