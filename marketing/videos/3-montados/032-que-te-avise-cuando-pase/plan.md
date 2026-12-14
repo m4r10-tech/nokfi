@@ -1,10 +1,10 @@
 # 032-que-te-avise-cuando-pase · plan
 
-Código de la investigación: `r054`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
-## r054 · Cada venta enciende el mapa: lo pequeño (una compra) se une a lo enorme (el globo con datos en vivo) · encargo B
+## Cada venta enciende el mapa: lo pequeño (una compra) se une a lo enorme (el globo con datos en vivo) · encargo B
 
 ### Referencia
 | Enlace | Cuenta | Visualizaciones (2026-12-08) | Fecha | Duración |
@@ -43,7 +43,7 @@ reales); prueba con `nk_test_`.
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r054 · Plan · A14 «Mapa de luz: cada cosa que pasa avisa» (sin voz)
+## Plan · A14 «Mapa de luz: cada cosa que pasa avisa» (sin voz)
 
 - **Modelo nuevo: A14 · Mapa de luz** (familia A, sin voz). **Estilo: mapa de luz azul y blanco** sobre marino liso
   `#0B1A33`, líneas de luz que vuelan en arco; **sin rejilla, sin código, sin texto que se descifra** (no es el
@@ -53,7 +53,7 @@ reales); prueba con `nk_test_`.
 - **Problema:** enterarse tarde (o a mano) de que una factura se ha pagado o de que llega un plazo.
 - **Regla de una línea:** «No mires si ha pasado: que te avise cuando pase.»
 - **Duración:** ≈ 18 s. **Nokfi:** 13-18 s (72-100 %).
-- **Referencia:** Shopify, 1,3 M, 2025-11 (ficha `r054-cada-venta-enciende-el-mapa.md`).
+- **Referencia:** Shopify, 1,3 M, 2025-11 (ficha «Cada venta enciende el mapa» de REFERENCIAS.md).
 
 ### Guion (1080×1920)
 
@@ -100,7 +100,7 @@ Sin voz (modelo A): no lleva texto para ElevenLabs.
 
 ## 3 · Montaje (notas)
 
-## A14 · «Que te avise cuando pase» · montado 2026-12-08 (ronda 6)
+## A14 · «Que te avise cuando pase» · montado 2026-12-08
 
 - **Vídeo:** `videos/3-montados/032-que-te-avise-cuando-pase/entrega/video.mp4` (con música) y `video-sin-musica.mp4`; portada `portada.png`, texto `texto.txt`.
 - **Guion:** `videos/3-montados/032-que-te-avise-cuando-pase/guion.json` (sale de `fabrica/montar/generar-automatizaciones.py`; `sin-voz.mjs` + `piezas/sin-voz/v3.js`, sin voz, `"fondo": "liso"`).

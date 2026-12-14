@@ -1,6 +1,6 @@
 {
  "id": "desarrolladores",
- "nota": "Piloto A1 (automatización futurista, sin voz). Espacio de desarrolladores, modo prueba. 360×640 a escala 3, 30 fps, SHOTS_DATE=2026-12-04.",
+ "nota": "Vídeo 018 (automatización futurista, sin voz). Espacio de desarrolladores, modo prueba. 360×640 a escala 3, 30 fps, SHOTS_DATE=2026-12-04.",
  "clips": [
   { "id": "resumen", "pasos": [ { "ir": "/app/dev" }, { "marca": "a" }, { "esperar": 2500 }, { "bajar": 380, "ms": 1400 }, { "marca": "b" }, { "esperar": 2000 } ] },
   { "id": "claves", "pasos": [ { "ir": "/app/dev/claves" }, { "marca": "a" }, { "esperar": 1200 }, { "escribir": { "en": "input", "texto": "Mi agente" } }, { "marca": "b" }, { "esperar": 2000 } ] },

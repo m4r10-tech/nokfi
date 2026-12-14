@@ -1,10 +1,10 @@
 # 029-que-la-haga-el-pedido · plan
 
-Código de la investigación: `r051`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
-## r051 · Tipográfico puro que se apila: la frase se escribe, se repite en filas y termina en el nombre · encargo B
+## Tipográfico puro que se apila: la frase se escribe, se repite en filas y termina en el nombre · encargo B
 
 ### Referencia
 | Enlace | Cuenta | Visualizaciones (2026-12-08) | Fecha | Duración |
@@ -44,16 +44,16 @@ puede ir de pieza hermana.
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r051 · Plan · A11 «Tipográfico que se apila» (sin voz, en bucle)
+## Plan · A11 «Tipográfico que se apila» (sin voz, en bucle)
 
 - **Modelo nuevo: A11 · Tipográfico** (familia A, sin voz). **Estilo: tipográfico grande sobre fondo blanco liso**, sin
   rejilla, sin código ni texto que se descifra. Montador: `sin-voz.mjs` con `"tema": "claro"` y escena nueva `apila`.
-- **Tema:** n8n (hermano corto y sin voz de `g1-plan.md`; publicar separados al menos una semana).
+- **Tema:** n8n (hermano corto y sin voz de el plan de `050-ciento-veinte-facturas`; publicar separados al menos una semana).
 - **Problema:** copiar a mano los mismos datos de cada pedido a cada factura.
 - **Regla de una línea:** «Que la factura la haga el pedido.»
 - **Duración:** 14,4 s (18 tiempos de 0,8 s), el último fotograma empalma con el primero. **Nokfi:** 10,4-14,4 s
   (72-100 %).
-- **Referencia:** Spotify (no oficial), 464 k, 2020 (ficha `r051-tipografico-que-se-apila.md`).
+- **Referencia:** Spotify (no oficial), 464 k, 2020 (ficha «Tipográfico que se apila» de REFERENCIAS.md).
 
 ### Guion (1080×1920, fondo `#FFFFFF`; letra marino `#0B1A33`; palabra que cambia en azul `#2F7FE0`)
 
@@ -77,7 +77,7 @@ clave, **mínimo 0,6 s** quieta en pantalla. Nada se toca.
 
 ### Grabación de la app
 
-No lleva (el estilo es solo tipografía). Si se quiere una prueba, la factura `TEST-` de `g1-plan.md` en una tarjeta de
+No lleva (el estilo es solo tipografía). Si se quiere una prueba, la factura `TEST-` de el plan de `050-ciento-veinte-facturas` en una tarjeta de
 1,5 s entre 12,0 y 13,2.
 
 ### Piezas (lo nuevo)
@@ -103,7 +103,7 @@ Sin voz (modelo A): no lleva texto para ElevenLabs.
 
 ## 3 · Montaje (notas)
 
-## A11 · «Que la haga el pedido» · montado 2026-12-08 (ronda 6)
+## A11 · «Que la haga el pedido» · montado 2026-12-08
 
 - **Vídeo:** `videos/3-montados/029-que-la-haga-el-pedido/entrega/video.mp4` (con música) y `video-sin-musica.mp4`; portada `portada.png`, texto `texto.txt`.
 - **Guion:** `videos/3-montados/029-que-la-haga-el-pedido/guion.json` (sale de `fabrica/montar/generar-automatizaciones.py`; `sin-voz.mjs` + `piezas/sin-voz/v3.js`, sin voz, `"fondo": "liso"`).

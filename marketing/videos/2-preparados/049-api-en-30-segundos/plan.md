@@ -1,10 +1,10 @@
 # 049-api-en-30-segundos · plan
 
-Código de la investigación: `r031`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
-## r031 · Serie con número de capítulo («lo que necesitas saber · Parte N»): la API en 30 s, con voz o sin ella
+## Serie con número de capítulo («lo que necesitas saber · Parte N»): la API en 30 s, con voz o sin ella
 
 ### Referencias
 | Enlace | Cuenta | Visualizaciones (buscador de YouTube, 2026-12-06) | Fecha | Duración |
@@ -57,14 +57,14 @@ esto es para ti.»
 - Planes: claves reales en Pro y Max; de prueba en todos.
 
 ### Riesgos
-- La serie exige constancia: r015 se descartó en parte por eso. Proponer **3 capítulos montados de una vez** y
+- La serie exige constancia: «Dibujar con código, no con IA» se descartó en parte por eso. Proponer **3 capítulos montados de una vez** y
   publicarlos seguidos.
 - No es la app a pantalla completa (lección I9): cada capítulo es un esquema animado y la prueba de 2 s va en un marco.
 - Música: Vivaldi es de dominio público, pero las grabaciones no siempre; solo con licencia (ver `licencias.md`).
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r031 · Plan · A10 «API en 30 segundos · 1/3, 2/3, 3/3» (sin voz, serie cerrada)
+## Plan · A10 «API en 30 segundos · 1/3, 2/3, 3/3» (sin voz, serie cerrada)
 
 - **Modelo nuevo: A10 · Serie cerrada** (familia A, sin voz, `sin-voz.mjs` + `piezas/sin-voz/v1.js`). **Tres vídeos cortos que se
   montan y se entregan juntos**, numerados «1/3», «2/3», «3/3»: la serie está cerrada desde el principio y **Mario no se
@@ -112,7 +112,7 @@ Golpe en el 0,8.
 ### Grabaciones de la app (2,4 s cada una)
 
 - `claves`: **ya grabada** en `biblioteca/grabaciones/desarrolladores/claves.mp4` (marcas `a`, `b`).
-- `webhooks` (nueva, biblio `a1`, tema oscuro): réplica local, cuenta de demo, crear en modo prueba un webhook a una URL
+- `webhooks` (nueva, biblio `desarrolladores`, tema oscuro): réplica local, cuenta de demo, crear en modo prueba un webhook a una URL
   de ejemplo (`https://example.com/nokfi`) suscrito a `invoice.paid` y `fiscal.deadline`; grabar Desarrolladores →
   Webhooks con el endpoint y sus eventos. Secreto oculto.
 - `idem` (nueva): Playground, operación «Emitir factura» (solo modo prueba), pestaña de código curl donde se ve la
@@ -123,7 +123,7 @@ Golpe en el 0,8.
 - **Escena nueva `esquema` (piezas/sin-voz/v1.js):** cajas, flechas que viajan y etiquetas (se pueden reutilizar `nodo()` y
   `linea()` de `piezas/sin-voz/pagina.html`): `{ tipo: "esquema", ini, fin, titulo, cajas: [...], flechas: [{ de, a, en, txt, cada? }], contador?: { desde, hasta, txt }, caen?: [...] }`.
 - `ventana`, `lupa`, `final`.
-- Un solo guion por capítulo: `a10-api-1.json`, `a10-api-2.json`, `a10-api-3.json`. Montar **uno cada vez**.
+- Un solo guion por capítulo: `guion-1.json`, `guion-2.json`, `guion-3.json`. Montar **uno cada vez**.
 - Música: Bit Shift para los tres (la serie se reconoce por el sonido). Entregar también `video-sin-musica.mp4` de cada uno.
 
 ### Comprobaciones

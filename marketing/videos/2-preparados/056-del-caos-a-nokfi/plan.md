@@ -1,4 +1,4 @@
-# p1 · Del caos a Nokfi (método 3: idea → prompt del repositorio → a medida)
+# Del caos a Nokfi (método 3: idea → prompt del repositorio → a medida)
 
 **Idea de Mario (2026-12-13):** un autónomo muy agobiado, enterrado en facturas y papeles; aparecen muñequitos de
 agentes de IA (Claude, ChatGPT, Grok y «Muse») y le ayudan a automatizar el negocio con Nokfi. Muy visual, como una

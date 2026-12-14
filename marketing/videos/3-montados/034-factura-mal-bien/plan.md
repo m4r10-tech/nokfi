@@ -1,10 +1,10 @@
 # 034-factura-mal-bien · plan
 
-Código de la investigación: `r022`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
-## r022 · «MAL ❌ / BIEN ✅» alternado, sin voz
+## «MAL ❌ / BIEN ✅» alternado, sin voz
 
 ### Referencia
 - **Enlace:** https://www.youtube.com/shorts/_SiXpH3KTQQ
@@ -66,11 +66,11 @@ Cinco parejas MAL/BIEN sobre **la misma factura dibujada** (mismo encuadre). Sol
 
 ### Riesgos
 - Letras del art. 6.1 (a, f, g, h, i) y art. 11.1 comprobadas en el BOE (`BOE-A-2012-14696`) el 2026-12-06; en el vídeo no hace falta citarlas.
-- No repetir el truco de r021 (rectificativa) ni el de b10 (simplificada sin NIF hasta 400 €).
+- No repetir el truco de 065 (rectificativa) ni el de 067 (simplificada sin NIF hasta 400 €).
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r022 · Plan · A5 «Mal / Bien» (sin voz)
+## Plan · A5 «Mal / Bien» (sin voz)
 
 - **Modelo nuevo: A5 · Mal / Bien** (familia A, sin voz, `sin-voz.mjs` + `piezas/sin-voz/v1.js`). La misma factura dibujada, siempre
   en el mismo encuadre; en cada pareja cambia **un solo campo**: primero «✗ MAL», luego «✓ BIEN». Nuevo frente a A1-A4:
@@ -80,7 +80,7 @@ Cinco parejas MAL/BIEN sobre **la misma factura dibujada** (mismo encuadre). Sol
 - **Regla de una línea (cierre):** «Una factura se entiende sin preguntar: número, qué, IVA aparte y fecha.»
 - **Duración:** 28,0 s (35 tiempos de 0,8 s a 75 BPM). **Nokfi:** 22,4-24,8 s (≈ 80-89 %), 2,4 s.
 - **Rótulo fijo** abajo (y≈1530, 34 px, gris claro): «Ejemplo · cliente empresa · Reglamento de facturación, art. 6».
-- **No repite:** r021 (rectificativa), b10 (simplificada sin NIF) ni r017 (IVA incluido).
+- **No repite:** 065 (rectificativa), 067 (simplificada sin NIF) ni 060 (IVA incluido).
 
 ### Guion escena a escena (tema oscuro del A1, colores Nokfi)
 
@@ -106,7 +106,7 @@ cambia se rodea con un marco azul (en BIEN) o gris punteado (en MAL), dentro de 
 
 ### Grabación de la app (una, 2,4 s; nueva)
 
-- `factura-emitida` (biblio `a1`, tema oscuro): réplica local, cuenta de demo (`backend/scripts/demo-account.js`), emitir
+- `factura-emitida` (biblio `desarrolladores`, tema oscuro): réplica local, cuenta de demo (`backend/scripts/demo-account.js`), emitir
   una factura a un cliente empresa de ejemplo: «Diseño de logotipo», 1 × 800 €, IVA 21 %, retención 0 (para que el total
   sea 968 €), fecha de la operación distinta de la de emisión. Grabar la vista de la factura emitida (o su PDF) con el
   número `F2026-000N`, el desglose base/IVA/total y «Fecha de la operación». Marca `res` en el número. Sin datos
@@ -142,14 +142,14 @@ Sin voz (modelo A): no lleva texto para ElevenLabs.
 
 ## 3 · Montaje (notas)
 
-## A5 · «Mal / Bien: 4 fallos de factura» (r022) · montado 2026-12-06
+## A5 · «Mal / Bien: 4 fallos de factura» · montado 2026-12-06
 
 - **Vídeo:** `videos/3-montados/034-factura-mal-bien/entrega/video.mp4` (con música) y `video-sin-musica.mp4`; portada `portada.png` (14,6 s: «3 · El IVA aparte»), texto `texto.txt`.
 - **Guion:** `videos/3-montados/034-factura-mal-bien/guion.json` (`sin-voz.mjs`, sin voz). Escenas `malbien` (intro, 4 parejas MAL/BIEN de 2,4 s, resumen, cierre) y `ventana` con la grabación.
 - **Código:** escena `malbien` en `piezas/sin-voz/v2.js`: factura fija (x 130, y 680, 820 × 780) en la que solo cambia un campo con fundido de 0,2 s; píldora «✗ MAL» gris `#3A4150` con borde blanco / «✓ BIEN» azul; marco gris punteado (MAL) o azul (BIEN) alrededor del campo, sin texto encima; factura anterior asomando arriba a la derecha («nº 1» → «F2026-0002»).
 - **Grabación nueva:** `biblioteca/grabaciones/desarrolladores/factura-emitida.mp4|json` (réplica local, cuenta de demo; antes de grabar, el grabador emite por la API tres facturas de ejemplo a «Empresa Cliente SL», la tercera «Diseño de logotipo» 1 × 800 €, IVA 21 %, sin retención, emitida el 3 dic con fecha de operación 28 nov → sale **F2026-0003**, el mismo número del vídeo). Se graba el detalle de la factura; lupa sobre «Factura F2026-0003».
 - **Grabador:** `grabar-clips-hd.js` admite ahora `"preparar"` en el guion de grabación (llamadas a la API de la réplica antes de grabar y `{nombre.campo}` en las rutas). Solo en `marketing/fabrica/montar/`.
-- **Música:** Bit Shift desde 111,95 s (la Music Promotion se quedó para r028, como pide su plan).
+- **Música:** Bit Shift desde 111,95 s (la Music Promotion se quedó para 037, como pide su plan).
 
 ### Comprobado
 - Duración 28,0 s; −14,4 LUFS integrado (sin música −16,1), LRA 3,3; sin negros.

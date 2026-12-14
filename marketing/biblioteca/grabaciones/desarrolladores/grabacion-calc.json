@@ -1,6 +1,6 @@
 {
  "id": "desarrolladores",
- "nota": "Grabaciones de los A5, A6 y A9 (2026-12-06): calculadora de retención (15 % y 7 %) y factura emitida. Réplica local, cuenta de ejemplo. 360×640 a escala 3, 30 fps, SHOTS_DATE=2026-12-06.",
+ "nota": "Grabaciones de 034, 035 y 038 (2026-12-06): calculadora de retención (15 % y 7 %) y factura emitida. Réplica local, cuenta de ejemplo. 360×640 a escala 3, 30 fps, SHOTS_DATE=2026-12-06.",
  "preparar": [
   { "metodo": "PUT", "ruta": "/api/invoicing/settings", "cuerpo": { "legal_name": "Estudio de Diseño Ejemplo", "tax_id": "12345678Z", "address": "Calle Mayor 1", "postal_code": "28001", "city": "Madrid", "country": "ES" } },
   { "metodo": "POST", "ruta": "/api/invoicing/invoices", "guarda": "f1", "cuerpo": { "customer": { "name": "Empresa Cliente SL", "tax_id": "B12345674", "address": "Avenida del Puerto 2", "postal_code": "46001", "city": "Valencia", "country": "ES" }, "lines": [ { "description": "Rediseño de tarjetas", "quantity": 1, "unit_price": 300, "vat_rate": 21 } ], "irpf_rate": 0, "issue_date": "2026-11-20", "payment_method": "transfer" } },

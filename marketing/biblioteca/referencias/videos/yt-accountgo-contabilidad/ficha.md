@@ -13,7 +13,7 @@
 
 ## Por qué funciona
 
-Es lo mismo que intenta an1 (titular arriba + la app debajo + fondo azul noche), con tres diferencias que lo hacen
+Es lo mismo que intenta 033 (titular arriba + la app debajo + fondo azul noche), con tres diferencias que lo hacen
 legible:
 - la interfaz es **clara sobre el fondo oscuro** (máximo contraste) y va **a todo el ancho**, no dentro de un
   portátil pequeño;
@@ -42,9 +42,9 @@ Logo pequeño fijo abajo (marca de agua) en todos los planos.
 ## Métodos del catálogo
 
 - Usa: **U1 app grande y clara**, U2 foco y resaltado de fila, X1 cortes secos entre frases.
-- Nos falta: U1 (an1 enseña la app reducida y en tema oscuro) y U2 con fila resaltada sobre la grabación.
+- Nos falta: U1 (033 enseña la app reducida y en tema oscuro) y U2 con fila resaltada sobre la grabación.
 
 ## Cómo pasarlo a Nokfi
 
-Es la «versión arreglada» de an1: mismo guion, pero con la grabación en tema claro (o tarjetas rehechas en HTML) a todo
+Es la «versión arreglada» de 033: mismo guion, pero con la grabación en tema claro (o tarjetas rehechas en HTML) a todo
 el ancho, una fila resaltada por frase y la cifra con lupa. Sin caras ni manos: aplicable tal cual.

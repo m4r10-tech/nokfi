@@ -1,6 +1,6 @@
 # 020-ia-lee-nokfi-comprueba · plan
 
-Código de la investigación: `r005`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
@@ -17,7 +17,7 @@ Código de la investigación: `r005`. Lo que sigue se ha juntado de la ficha, el
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r005 · Plan · A3 «Micro-demo en bucle» (sin voz)
+## Plan · A3 «Micro-demo en bucle» (sin voz)
 
 - **Modelo:** A3 · Micro-demo en bucle (familia A1, sin voz). Nuevo por: 12,8 s, **fondo claro** (degradado azul Nokfi
   a celeste muy claro, no la rejilla negra del A1), tarjetas blancas centradas con margen, casi nada que leer y el
@@ -48,7 +48,7 @@ plan; claves reales en Pro y Max. Datos de ejemplo.»
 
 ### Grabaciones de la app
 
-- `extract` (nueva, igual que en el plan r002; se graba una vez para los dos): réplica local, cuenta de demo,
+- `extract` (nueva, igual que en el plan 019; se graba una vez para los dos): réplica local, cuenta de demo,
   `/app/dev/playground` → `#pg-op` = `invoices.extract`, modo Prueba. Para que salgan las **tres** facturas, cambiar la
   entrada a tres archivos de texto (`factura-017.txt`, `asesoria-sept.txt`, `luz-agosto.txt`): en prueba la respuesta
   da las tres facturas de ejemplo en ese orden. Ejecutar, bajar hasta el primer `"checks"` (marca `res`).
@@ -78,7 +78,7 @@ plan; claves reales en Pro y Max. Datos de ejemplo.»
 
 ## 3 · Montaje (notas)
 
-## A3 · «Micro-demo en bucle» (r005) · montado 2026-12-05
+## A3 · «Micro-demo en bucle» · montado 2026-12-05
 
 - **Vídeo:** `videos/4-aprobados/020-ia-lee-nokfi-comprueba/entrega/video.mp4` (con música) y `video-sin-musica.mp4`;
   portada `portada.png` (7,2 s, las tres facturas con sus sellos); texto en `texto.txt` (el que propone el plan).

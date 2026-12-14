@@ -1,10 +1,10 @@
 # 054-tres-preguntas-antes-de-subir · plan
 
-Código de la investigación: `r040`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
-## r040 · «Cuidado con lo que le cuentas a la IA»: tres preguntas antes de subirle tus facturas, con voz
+## «Cuidado con lo que le cuentas a la IA»: tres preguntas antes de subirle tus facturas, con voz
 
 ### Referencia
 | Enlace | Cuenta | Visualizaciones (página del vídeo, 2026-12-06) | Fecha | Duración |
@@ -66,7 +66,7 @@ Modelo sugerido: M3 (noticia con datos, fondo rojo/negro) o M4 (móvil con aviso
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r040 · Plan · M4 «La pantalla del móvil» (con voz) · id `054-tres-preguntas-antes-de-subir`
+## Plan · M4 «La pantalla del móvil» (con voz) · id `054-tres-preguntas-antes-de-subir`
 
 - **Modelo:** M4 · La pantalla del móvil (referencia aprobada `videos/4-aprobados/027-uno-de-febrero/entrega/`), montador
   `con-voz.mjs` con `"piezas":"v3"` (tipo `movil`: `estados`, `notis`, `vibra`).

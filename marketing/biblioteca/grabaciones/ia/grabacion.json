@@ -1,6 +1,6 @@
 {
  "id": "ia",
- "nota": "Grabaciones del lote 11 (IA de Nokfi, ronda 5), 2026-12-08: r041 import-xml, r040 import-aviso y chat-privacidad, r038 diagnostico, r037 carpeta-frase. Réplica local sin claves de IA, cuenta de ejemplo, tema claro, 360×640 a escala 3, 30 fps. Archivos de entrada inventados en salida/video/_biblio-hd/ia/entrada/. Ninguna llama a la IA.",
+ "nota": "Grabaciones del lote 11 (IA de Nokfi), 2026-12-08: 068 import-xml, 054 import-aviso y chat-privacidad, 057 diagnostico, 055 carpeta-frase. Réplica local sin claves de IA, cuenta de ejemplo, tema claro, 360×640 a escala 3, 30 fps. Archivos de entrada inventados en biblioteca/grabaciones/ia/entrada/. Ninguna llama a la IA.",
  "clips": [
   {
    "id": "import-aviso",

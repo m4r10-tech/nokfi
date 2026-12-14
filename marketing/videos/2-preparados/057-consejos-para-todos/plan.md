@@ -1,10 +1,10 @@
 # 057-consejos-para-todos · plan
 
-Código de la investigación: `r038`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
-## r038 · «No me des generalidades»: consejos de IA que valen para todos frente a los que valen para ti, con voz
+## «No me des generalidades»: consejos de IA que valen para todos frente a los que valen para ti, con voz
 
 ### Referencia
 | Enlace | Cuenta | Visualizaciones (página del vídeo, 2026-12-06) | Fecha | Duración |
@@ -60,16 +60,16 @@ Rótulo: «cliente y cifras de ejemplo».
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r038 · Plan · S1 «Escena con truco» (con voz) · id `057-consejos-para-todos`
+## Plan · S1 «Escena con truco» (con voz) · id `057-consejos-para-todos`
 
-- **Modelo:** S1 · Escena con truco (ver `r017-plan.md`), montador `con-voz.mjs` con `"piezas":"v3"` (piezas 1-4).
+- **Modelo:** S1 · Escena con truco (ver el plan de `060-iva-incluido`), montador `con-voz.mjs` con `"piezas":"v3"` (piezas 1-4).
   Fondo blanco con suelo gris de M2, acentos azul Nokfi (`#2F7FE0`, `#1456A2`), tachas en gris oscuro `#3A4150`.
 - **Tema:** IA de Nokfi · diagnóstico. **Problema:** pedirle consejo a una IA para tu negocio y recibir frases que
   valen para cualquiera. **Regla de una línea:** «Un buen consejo lleva un nombre, una cifra o una fecha.» Se puede
   usar hoy con cualquier IA (o persona), sin Nokfi.
 - **Personaje:** Nuria, peluquera (`palito` con nombre; sin complemento o `lleva:"tijeras"`).
 - **Mecánica tomada de la referencia** (`youtube.com/shorts/SwC6JXA7j-M`, maxmaxdata, 168 k): «no generalidades, sino
-  particularidades». Distinta de r035 (descartado) y de los vídeos de agentes.
+  particularidades». Distinta de «Pregunta quién te debe» (descartado) y de los vídeos de agentes.
 - **Duración:** ≈ 25 s. **Nokfi:** 19-21,5 s (≈ 76-86 %), 2,5 s de grabación en `app` con marco blanco, giro 2°.
 - **Rótulo fijo** abajo (y≈1500-1530, 34 px, gris): «Peluquería y cifras de ejemplo».
 

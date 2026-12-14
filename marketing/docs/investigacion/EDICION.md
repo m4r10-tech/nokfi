@@ -22,7 +22,7 @@
 ### Cómo se ha medido
 
 Vídeos vistos (las `entrega/video.mp4` del árbol principal): los 11 de `4-aprobados`, `033-un-solo-trabajo`, cuatro
-A de `3-montados` (a11, a12, a14 y r028) y dos x03x (x033 y x035). De cada uno:
+A de `3-montados` (029, 030, 032 y 037) y dos de la serie 044-048 (044 y 046). De cada uno:
 
 - **Hoja de fotogramas** a 1 por segundo, y fotogramas sueltos a tamaño real en momentos clave. Las transiciones se
   miran a 10 fotogramas por segundo.
@@ -41,17 +41,17 @@ A de `3-montados` (a11, a12, a14 y r028) y dos x03x (x033 y x035). De cada uno:
 | 021-pausa-y-elige | 20,8 | 3 | 41 % | — | −16,0 · 1,0 |
 | 022-viaje-del-dato | 45,4 | 0 | 47 % | — | −15,6 · 2,8 |
 | 023-dos-torres | 34,2 | 0 | 45 % | — | −15,8 · 2,4 |
-| x023-casi-4700 | 33,0 | 4 | 52 % | — | −15,9 · 2,4 |
-| x024-el-iva-una-vez | 11,9 | 3 | 69 % | — | −16,0 · 4,8 |
-| x026-facturas-mil | 41,3 | 4 | 42 % | — | −15,8 · 1,9 |
+| 024-casi-4700 | 33,0 | 4 | 52 % | — | −15,9 · 2,4 |
+| 025-el-iva-una-vez | 11,9 | 3 | 69 % | — | −16,0 · 4,8 |
+| 026-facturas-mil | 41,3 | 4 | 42 % | — | −15,8 · 1,9 |
 | 027-uno-de-febrero | 30,5 | 1 | 57 % | — | −15,8 · 2,5 |
-| x031-te-la-pago | 33,6 | 3 | 45 % | — | −15,8 · 2,4 |
+| 028-te-la-pago | 33,6 | 3 | 45 % | — | −15,8 · 2,4 |
 | 033-un-solo-trabajo | 44,4 | **0** | 68 % | — | −14,0 · 9,5 |
 | 029-que-la-haga-el-pedido | 14,4 | 0 | 75 % | 7,9-10,2 s | −14,1 · 1,4 |
-| a12-cinco-cifras | 22,0 | 0 | **82 %** | 0,9-2,4 · 5,6-7,1 · 16,4-18,9 s | −14,5 · 1,4 |
-| a14-que-te-avise | 18,0 | 0 | **88 %** | 0-2,4 · 2,7-4,4 · 13,5-15,0 s | −14,1 · 0,9 |
+| 030-cinco-cifras | 22,0 | 0 | **82 %** | 0,9-2,4 · 5,6-7,1 · 16,4-18,9 s | −14,5 · 1,4 |
+| 032-que-te-avise | 18,0 | 0 | **88 %** | 0-2,4 · 2,7-4,4 · 13,5-15,0 s | −14,1 · 0,9 |
 | 037-antes-de-pagar | 25,6 | 2 | 51 % | — | −14,0 · 0,6 |
-| x033-quien-se-ha-comido | 44,4 | 4 | 47 % | — | −15,7 · 3,1 |
+| 044-quien-se-ha-comido | 44,4 | 4 | 47 % | — | −15,7 · 3,1 |
 | 046-asi-muere-una-factura | 26,8 | 4 | 38 % | — | −15,5 · 2,7 |
 
 Para comparar: un anuncio corto profesional cambia de plano cada **1-2 s** (15-40 cortes en 30 s), casi nunca deja un
@@ -65,25 +65,25 @@ Ordenado de más grave a menos. Cada punto lleva vídeo y segundo.
 
 #### 1.1 Ritmo: casi no hay cortes y los planos duran todos lo mismo
 
-- **Cortes casi a cero.** an1 no tiene ni un corte en 44 s. a3, a11, a12, a14, v1 y v2 tampoco. a1 y a2, uno. Todo
+- **Cortes casi a cero.** 033 no tiene ni un corte en 44 s. 020, 029, 030, 032, 022 y 023 tampoco. 018 y 019, uno. Todo
   se encadena con fundidos, deslizamientos o desenfoques. El ojo nota que no pasa nada aunque algo se mueva.
-- **Planos de duración fija, como un metrónomo.** En a1 y a2 hay un cambio de escena exactamente cada 3,2 s (3,2 · 6,4
-  · 9,6 · 12,8…), en r028 cada 4,0 s y en an1 cada 4,09 s (8 tiempos de música). Un anuncio bueno alterna planos de
+- **Planos de duración fija, como un metrónomo.** En 018 y 019 hay un cambio de escena exactamente cada 3,2 s (3,2 · 6,4
+  · 9,6 · 12,8…), en 037 cada 4,0 s y en 033 cada 4,09 s (8 tiempos de música). Un anuncio bueno alterna planos de
   0,4 s y de 2,5 s: la variación es lo que da ritmo.
-- **Huecos vacíos entre escenas.** En an1, cada cambio de escena se desenfoca hasta dejar la pantalla **vacía ~0,3 s**
+- **Huecos vacíos entre escenas.** En 033, cada cambio de escena se desenfoca hasta dejar la pantalla **vacía ~0,3 s**
   (13,6-13,9 s: el portátil se va, fondo azul solo, luego llega el móvil). Pasa 7 veces. Cada hueco frena el vídeo.
-- **Tramos congelados.** a14 está quieto el 88 % de los fotogramas (0-2,4 s, 2,7-4,4 s y 13,5-15 s sin cambios).
-  a12 está quieto el 82 % (16,4-18,9 s). a11 está congelado de 7,9 a 10,2 s. La regla «algo cambia cada 1,5 s» no
+- **Tramos congelados.** 032 está quieto el 88 % de los fotogramas (0-2,4 s, 2,7-4,4 s y 13,5-15 s sin cambios).
+  030 está quieto el 82 % (16,4-18,9 s). 029 está congelado de 7,9 a 10,2 s. La regla «algo cambia cada 1,5 s» no
   se cumple en estos tres.
 
 #### 1.2 Jerarquía de texto: dos textos dicen lo mismo y nada manda
 
-- **Subtítulo y titular repiten las mismas palabras a la vez.** En x033 (0-3 s) el subtítulo dice «¿Quién se ha» y,
-  justo debajo, el titular «¿Quién se ha comido 210 €?». Igual en x035 (0-1 s: «Así muere una» / «Así muere una
-  factura») y en x026 (2-3 s: «¿Cuánto es tuyo» / «¿Cuánto es tuyo?»). El ojo no sabe qué leer primero.
-- **Cifra que no cuadra con la voz.** En x026, a los 22,5 s, el subtítulo dice «Te quedan 850,» mientras la tarjeta
+- **Subtítulo y titular repiten las mismas palabras a la vez.** En 044 (0-3 s) el subtítulo dice «¿Quién se ha» y,
+  justo debajo, el titular «¿Quién se ha comido 210 €?». Igual en 046 (0-1 s: «Así muere una» / «Así muere una
+  factura») y en 026 (2-3 s: «¿Cuánto es tuyo» / «¿Cuánto es tuyo?»). El ojo no sabe qué leer primero.
+- **Cifra que no cuadra con la voz.** En 026, a los 22,5 s, el subtítulo dice «Te quedan 850,» mientras la tarjeta
   grande, que aún está contando, enseña «852 €». Es un instante, pero se ve.
-- **Todo a un tamaño parecido.** Los titulares de an1 van a 84 px (`piezas/sin-voz/v4.js`, `.qt`). Subtítulos, titulares y
+- **Todo a un tamaño parecido.** Los titulares de 033 van a 84 px (`piezas/sin-voz/v4.js`, `.qt`). Subtítulos, titulares y
   rótulos quedan en 60-84 px, y ninguno manda. Los anuncios de referencia trabajan con **tres niveles**: palabra
   clave enorme (160-240 px), frase (70-90 px) y apoyo (30-40 px). Y casi nunca enseñan más de uno a la vez. Se ve en
   Artinals ([ficha](../../biblioteca/referencias/videos/yt-artinals-palabra-que-cambia/ficha.md)) y en Qityol
@@ -91,27 +91,27 @@ Ordenado de más grave a menos. Cada punto lleva vídeo y segundo.
 
 #### 1.3 Ganchos: el primer fotograma no engancha
 
-- **Texto cifrado en el fotograma 0.** a1 arranca con «Tu agente de IA ya mira tus cu1*/*_» (0 s) y a4 con «PAUSA EL
+- **Texto cifrado en el fotograma 0.** 018 arranca con «Tu agente de IA ya mira tus cu1*/*_» (0 s) y 021 con «PAUSA EL
   VÍDEO y monta tu agen!*_+» (0 s). El efecto de descifrar deja el gancho ilegible justo cuando se decide si seguir.
-  Además se repite en cada escena (a1: 3, 6, 19 y 22 s; a2: 3, 6, 19 y 22 s), y lo que llama la atención una vez
+  Además se repite en cada escena (018: 3, 6, 19 y 22 s; 019: 3, 6, 19 y 22 s), y lo que llama la atención una vez
   aburre a la quinta.
-- **Gancho sin cifra ni objeto.** an1 (0 s) solo dice «Un autónomo presenta» en una línea pequeña: el «10» llega al
-  segundo 3. En a11 (0 s), «Pedido n.º 37» va a ~40 px sobre blanco vacío. En a12 (0-2 s), un móvil negro cortado
+- **Gancho sin cifra ni objeto.** 033 (0 s) solo dice «Un autónomo presenta» en una línea pequeña: el «10» llega al
+  segundo 3. En 029 (0 s), «Pedido n.º 37» va a ~40 px sobre blanco vacío. En 030 (0-2 s), un móvil negro cortado
   por arriba.
 
 #### 1.4 Composición: el contenido es pequeño y medio lienzo queda vacío
 
 - **Objetos pequeños y aire de sobra.** La zona segura de TikTok deja libre una ventana de **896 × 1306 px** (130
-  arriba, 484 abajo, 140 a la derecha). En x033 (12 s) las tres cartas acaban en y≈1215, y entre ahí y el borde de
-  la ventana (1436) solo hay rayos. En x031 (5 s) los personajes miden ~400 px de alto en un lienzo de 1920. a1 y an1 sí llenan la ventana a lo
+  arriba, 484 abajo, 140 a la derecha). En 044 (12 s) las tres cartas acaban en y≈1215, y entre ahí y el borde de
+  la ventana (1436) solo hay rayos. En 028 (5 s) los personajes miden ~400 px de alto en un lienzo de 1920. 018 y 033 sí llenan la ventana a lo
   alto, pero con letra de app diminuta (punto siguiente). En los anuncios de referencia, el objeto protagonista ocupa
   el 60-80 % del ancho y se acerca hasta llenar la pantalla.
-- **La app no se lee.** En an1 (12,5 s), el portátil enseña la grabación de escritorio (1920×1200) reducida a unos
+- **La app no se lee.** En 033 (12,5 s), el portátil enseña la grabación de escritorio (1920×1200) reducida a unos
   1000 px de ancho: el texto de la app queda a **6-9 px**, imposible de leer en un móvil. Solo se lee la tarjeta que
   salta. Encima es tema oscuro sobre fondo azul noche: gris sobre negro. AccountGo, que hace lo mismo
   ([ficha](../../biblioteca/referencias/videos/yt-accountgo-contabilidad/ficha.md)), pone la interfaz **clara, a todo el ancho**, y marca
   la fila de la que habla.
-- **Recortes mal ajustados (lo que vio Mario).** En an1, a los 20,5 s, «Base / IVA / Total» toca los bordes del
+- **Recortes mal ajustados (lo que vio Mario).** En 033, a los 20,5 s, «Base / IVA / Total» toca los bordes del
   recuadro y «Huella C0» queda cortada a la derecha. El recuadro de la derecha llega a x≈1025, bajo la columna de
   botones de TikTok (de x=940 hacia la derecha, desde la mitad de la pantalla hacia abajo).
 
@@ -123,9 +123,9 @@ Ordenado de más grave a menos. Cada punto lleva vídeo y segundo.
   posa) ni whooshes grabados.
 - **La misma canción en más de la mitad.** De 31 guiones, **17 usan `bit-shift.mp3`** y 6 `chill-lofi-theme.mp3`.
   Quien ve dos vídeos seguidos oye el mismo anuncio.
-- **Mezcla sin dinámica.** El LRA, el rango entre lo flojo y lo fuerte, es de 0,6 LU en a3 y r028, 0,9 en a14 y 1-2
+- **Mezcla sin dinámica.** El LRA, el rango entre lo flojo y lo fuerte, es de 0,6 LU en 020 y 037, 0,9 en 032 y 1-2
   en el resto de A. Todo suena al mismo volumen todo el rato. No hay silencio antes del golpe, ni riser antes del
-  revelado, ni música que se abra. La excepción es an1 (LRA 9,5): el gancho a −23 LUFS se abre con la marca, y es de
+  revelado, ni música que se abra. La excepción es 033 (LRA 9,5): el gancho a −23 LUFS se abre con la marca, y es de
   lo mejor del vídeo.
 - **Música bajo la voz a volumen fijo.** En `con-voz.mjs`, la música va a 0,085 todo el vídeo, sin bajar cuando habla
   la voz ni subir en las pausas (sin ducking).
@@ -136,7 +136,7 @@ Ordenado de más grave a menos. Cada punto lleva vídeo y segundo.
 
 - **Cada fotograma es un instante congelado.** `sin-voz.mjs` y `con-voz.mjs` hacen una captura por fotograma en `n/30`. Un
   objeto rápido salta de sitio a sitio, sin estela. `piezas/sin-voz/v4.js` lo imita con `filter: blur()`, que desenfoca
-  igual en todas direcciones, así que en vez de movimiento parece niebla (an1, 13,4-14,2 s).
+  igual en todas direcciones, así que en vez de movimiento parece niebla (033, 13,4-14,2 s).
 - **Una sola personalidad de movimiento.** `ease` (smoothstep, simétrica) y `muelle` (rebote de ~11 %) en
   `piezas/con-voz/pagina.html`. Todo entra igual en todos los vídeos. Los profesionales usan una salida exponencial para las
   entradas (`cubic-bezier(0.16, 1, 0.3, 1)`), aceleración para las salidas y un rebote de 5-8 % solo en lo que
@@ -147,31 +147,31 @@ Ordenado de más grave a menos. Cada punto lleva vídeo y segundo.
 
 #### 1.7 Acabado y variedad: todos llevan el mismo «uniforme»
 
-- **Mismo fondo y mismo cierre.** Fondo de rayos (sunburst) azul en x026, x033, x035 y los cierres de x023, x028,
-  x031, v2. El cierre es el mismo en todos: logo, frase en dos líneas y botón «nokfi.app» (x026 40 s, x028 29 s,
-  x031 32 s, x033 43 s, x035 25 s, v2 32 s). Se nota plantilla.
+- **Mismo fondo y mismo cierre.** Fondo de rayos (sunburst) azul en 026, 044, 046 y los cierres de 024, 027,
+  028, 023. El cierre es el mismo en todos: logo, frase en dos líneas y botón «nokfi.app» (026 40 s, 027 29 s,
+  028 32 s, 044 43 s, 046 25 s, 023 32 s). Se nota plantilla.
 - **Misma maqueta en los que llevan voz.** Arriba, píldora de subtítulo con la palabra en azul; debajo, caja de
-  titular; en medio, un objeto; detrás, rayos. Pasa en x023, x026, x033 y x035. Ya lo avisaba la lección I1 de
+  titular; en medio, un objeto; detrás, rayos. Pasa en 024, 026, 044 y 046. Ya lo avisaba la lección I1 de
   OFICIO, y la composición sigue igual.
 - **Sin gradación común.** Grano al 7 % solo en `piezas/sin-voz/v4.js` y `piezas/con-voz/v6.js`. Sin viñeteado ni bloom en el
   resto: los negros y los azules planos parecen de presentación.
-- **Anotado:** x024 (aprobado) usa fondo rojo a pantalla completa de 6 a 9 s; la regla de colores de §1 no lo admite
+- **Anotado:** 025 (aprobado) usa fondo rojo a pantalla completa de 6 a 9 s; la regla de colores de §1 no lo admite
   (no se toca: lo aprobó Mario).
 
 #### 1.8 Nitidez y compresión
 
-- **La grabación se encoge y luego se amplía.** an1 graba la app a 1920×1200, la reduce dentro del portátil y luego
+- **La grabación se encoge y luego se amplía.** 033 graba la app a 1920×1200, la reduce dentro del portátil y luego
   amplía un trozo para la tarjeta que salta. La tarjeta sale blanda (20,5 s, «1.000,00 €»). Sería mejor grabar el
   trozo a escala 2-3 o rehacer la cifra en HTML, nítida.
 - **Captura en JPEG al 95 %.** Los fotogramas intermedios se guardan en JPEG (`captureScreenshot` jpeg 95), que
   ensucia los bordes finos de texto azul sobre oscuro. TikTok vuelve a comprimir encima: el texto de unos 25 px (el
-  rótulo «Datos de ejemplo · modo prueba» de a1 y a2, en letra de código fina) es lo primero que se pierde.
+  rótulo «Datos de ejemplo · modo prueba» de 018 y 019, en letra de código fina) es lo primero que se pierde.
 - **Bien:** 30 fps, CRF 16 y `gradfun` contra las bandas. La compresión final no es el problema.
 
 #### Lo que ya está bien (no tocar)
 
 Colores y tipografía coherentes. Subtítulos con la palabra que suena marcada. Ideas visuales con gracia (la factura
-mordida de x033, la factura en la prensa de x035, la cuenta que se tacha). La música apagada que se abre en an1. Las
+mordida de 044, la factura en la prensa de 046, la cuenta que se tacha). La música apagada que se abre en 033. Las
 cifras con su rótulo de alcance. Nada de eso hay que quitarlo: lo que falta es **montaje** (ritmo, jerarquía,
 cámara, sonido) por encima de buenas piezas.
 
@@ -190,20 +190,20 @@ orden, uno cada vez.
 - Cuándo sí: ganchos, cifras y cierres. Cuándo no: frases de más de 8 palabras.
 - En el motor: una pieza `jerarquia` con `{clave, frase, apoyo}`. La clave va a 180-240 px con `letter-spacing`
   negativo y entra por escala 1,25 → 1 con salida exponencial en 0,25 s.
-- Ya existe a medias: «ASÍ.» de an1 y el A11 tipográfico. Coste bajo. Impacto alto.
+- Ya existe a medias: «ASÍ.» de 033 y el 029 tipográfico. Coste bajo. Impacto alto.
 
 **T2 · Revelado con máscara.** El texto sube desde detrás de una línea invisible (`overflow: hidden` +
 `translateY(100%→0)`), palabra a palabra, cada 40-60 ms.
 - Cuándo sí: titulares. Cuándo no: subtítulos (distraen de la voz).
 - En el motor: envolver cada palabra en un contenedor recortado.
-- Hoy entran palabras con desenfoque (an1), no con máscara. Coste bajo. Impacto medio.
+- Hoy entran palabras con desenfoque (033), no con máscara. Coste bajo. Impacto medio.
 
 **T3 · Cambio de palabra (word swap).** La frase se queda y solo cambia una palabra («the most *dynamic* / *flexible*
 / *adaptive*»).
 - Cuándo sí: listas de ventajas y antes/después («dos trabajos → uno»). Cuándo no: más de 4 cambios seguidos.
 - En el motor: una pieza con `palabras: [..]` y tiempos. La saliente sube y se desenfoca; la entrante sube desde
   abajo. El ancho de la línea se anima para que el resto no salte.
-- Existe la escena `dos` (tachón) de an1. Coste bajo. Impacto medio-alto (ref.
+- Existe la escena `dos` (tachón) de 033. Coste bajo. Impacto medio-alto (ref.
   [Artinals](../../biblioteca/referencias/videos/yt-artinals-palabra-que-cambia/ficha.md)).
 
 **T4 · Texto que reacciona a la voz.** La palabra enfatizada crece un 8-12 % o cambia de peso justo cuando suena.
@@ -213,7 +213,7 @@ orden, uno cada vez.
 
 **T5 · Contador que rueda (odómetro).** Los dígitos giran como un cuentakilómetros en vez de cambiar de golpe, y se
 paran con un pequeño rebote.
-- Cuándo sí: cifras de dinero y plazos. Cuándo no: si la voz dice la cifra antes de que pare (x026, 22,5 s).
+- Cuándo sí: cifras de dinero y plazos. Cuándo no: si la voz dice la cifra antes de que pare (026, 22,5 s).
 - En el motor: columna de 0-9 por dígito con `translateY` y salida exponencial; el último dígito para el último.
 - Existe `cuenta` (cambia de golpe). Coste bajo. Impacto medio.
 
@@ -224,7 +224,7 @@ curva de muelle amortiguado (sin rebote o con un 5 %). Empuja hacia el detalle e
 - Cuándo sí: guiar la mirada por la app. Cuándo no: más de un empuje cada 1,5 s (marea).
 - En el motor: `camara: [{en, x, y, zoom}]` por escena, interpolando con un muelle crítico sobre el tiempo virtual
   (determinista, sin estado).
-- Existe a medias (`camara` lenta en piezas4; un acercamiento por plano en con-voz.mjs). Coste medio. Impacto alto.
+- Existe a medias (`camara` lenta en `piezas/sin-voz/v4.js`; un acercamiento por plano en con-voz.mjs). Coste medio. Impacto alto.
 
 **C2 · Punch-in.** Zoom de golpe (1 → 1,15-1,25 en 2-3 fotogramas) justo en el golpe de la palabra o del pulso.
 - Cuándo sí: cifras y «no». Cuándo no: más de 2-3 por vídeo.
@@ -234,7 +234,7 @@ curva de muelle amortiguado (sin rebote o con un 5 %). Empuja hacia el detalle e
 **C3 · Parallax 2.5D.** Tres capas a distinta profundidad (fondo, UI y tarjeta) con `perspective` y `translateZ`; al
 mover la cámara se desplazan a distinta velocidad.
 - Cuándo sí: planos de producto. Cuándo no: texto que hay que leer en movimiento.
-- En el motor: el contenedor ya tiene `perspective` (an1, a12); falta mover la cámara en x/y y no solo acercar.
+- En el motor: el contenedor ya tiene `perspective` (033, 030); falta mover la cámara en x/y y no solo acercar.
 - Existe a medias. Coste medio. Impacto alto (ref.
   [Sber](../../biblioteca/referencias/videos/yt-sber-tarjetas-de-cristal/ficha.md),
   [interfaz cinemática](../../biblioteca/referencias/videos/yt-interfaz-cinematica/ficha.md)).
@@ -244,13 +244,13 @@ en abanico en 3D y vuelven a juntarse.
 - Cuándo sí: explicar «qué hay dentro». Cuándo no: más de una vez por vídeo.
 - En el motor: cada capa es un recorte por bordes de componente (o HTML reconstruido) en un plano 3D con
   `rotateY(-25°)` y `translateZ` escalonado.
-- Lo más cercano son los «saltos» de an1. Coste medio. Impacto alto (ref. Sber, Finéa).
+- Lo más cercano son los «saltos» de 033. Coste medio. Impacto alto (ref. Sber, Finéa).
 
 **C5 · Rack focus / profundidad de campo.** Al entrar el primer plano, el fondo se desenfoca (4-8 px) y baja de
 brillo; al irse, vuelve.
 - Cuándo sí: tarjeta delante de la app. Cuándo no: con texto del fondo que hay que leer.
 - En el motor: `filter: blur()` y `brightness()` sobre la capa de fondo, ligado a la entrada de la tarjeta.
-- Existe a medias (an1 desenfoca el montón detrás de «ASÍ.»). Coste bajo. Impacto medio.
+- Existe a medias (033 desenfoca el montón detrás de «ASÍ.»). Coste bajo. Impacto medio.
 
 #### Transiciones
 
@@ -303,7 +303,7 @@ un círculo o subrayado se dibuja a mano.
 - Cuándo sí: tablas y pantallas densas. Cuándo no: con más de una anotación a la vez.
 - En el motor: máscara con `radial-gradient` o rectángulo redondeado sobre la grabación, y SVG con
   `stroke-dashoffset` para el trazo.
-- Existe a medias (lupa de a1-pagina, `foco` de piezas4 y 6, `tacha` con `rect`). Coste bajo. Impacto alto.
+- Existe a medias (lupa de `piezas/sin-voz/pagina.html`, `foco` de `piezas/con-voz/v4.js` y `v6.js`, `tacha` con `rect`). Coste bajo. Impacto alto.
 
 **U3 · Cursor y clic guiados.** Un cursor algo más grande que el real, en arcos suaves, llega un poco antes del clic;
 el clic hunde el botón y suelta una onda.
@@ -316,11 +316,11 @@ el clic hunde el botón y suelta una onda.
 pequeña subida y fundido.
 - Cuándo sí: tarjetas y listas. Cuándo no: más de 8 elementos.
 - En el motor: `retardo = i × 0,07` en la pieza.
-- Existe en varias piezas (checks de a1-piezas3). Coste bajo. Impacto medio.
+- Existe en varias piezas (checks de `piezas/sin-voz/v3.js`). Coste bajo. Impacto medio.
 
 **U5 · Pantalla dividida.** Antes y después, o mal y bien, a la vez, con una línea que se dibuja.
 - Cuándo sí: comparaciones. Cuándo no: textos largos a cada lado.
-- Ya existe (A5 mal/bien y T19 diagonal de ronda 6). Coste bajo. Impacto medio.
+- Ya existe (034 mal/bien y T19 diagonal de 051). Coste bajo. Impacto medio.
 
 #### Acabado
 
@@ -344,11 +344,11 @@ sombras y bloom en los brillos.
 **A3 · Grano y viñeteado.** Grano fino al 4-7 % (también evita bandas al comprimir) y viñeta suave del 10-15 %.
 - Cuándo sí: fondos lisos y oscuros. Cuándo no: sobre letra pequeña.
 - En el motor: `textura grano.png` (ya está) y `radial-gradient` encima, en todas las piezas.
-- Existe en piezas4 y 6. Coste bajo. Impacto bajo-medio.
+- Existe en `piezas/con-voz/v4.js` y `v6.js`. Coste bajo. Impacto bajo-medio.
 
 **A4 · Brillo que barre.** Una franja de luz cruza una tarjeta o un botón (el «cristal»).
 - Cuándo sí: cierres y tarjetas protagonistas. Cuándo no: en todo.
-- Ya existe (destello de `marca` y botón de `cta` en piezas4). Coste bajo. Impacto bajo.
+- Ya existe (destello de `marca` y botón de `cta` en `piezas/sin-voz/v4.js`). Coste bajo. Impacto bajo.
 
 **A5 · Render nítido.** `deviceScaleFactor` 2 y reducción con Lanczos (bordes finos sin dientes), capturas en PNG y
 `unsharp` leve antes de codificar.
@@ -372,7 +372,7 @@ el punto fuerte cae en el fotograma exacto.
 **S2 · Riser → golpe, y silencio antes del golpe.** Una subida de 1-2 s que acaba justo en el revelado. Un riser
 por vídeo. Antes del golpe, 0,2-0,4 s de silencio o la música filtrada.
 - Cuándo sí: el revelado de la regla o de la marca. Cuándo no: en cada escena.
-- En el motor: `silencios` y `subida` ya existen en a1; llevarlos a con-voz.mjs y usar un riser grabado.
+- En el motor: `silencios` y `subida` ya existen en sin-voz.mjs; llevarlos a con-voz.mjs y usar un riser grabado.
 - Existe a medias. Coste bajo. Impacto medio-alto.
 
 **S3 · Ducking.** La música baja 6-9 dB cuando habla la voz y sube en las pausas y el cierre.
@@ -387,7 +387,7 @@ en contratiempos.
   la frase clave.
 - En el motor: `sin-voz.mjs` ya coloca por pulso. En con-voz.mjs: guardar el BPM y el primer tiempo de cada pista (se mide una
   vez) y ofrecer el ancla `"pulso:N"`.
-- Existe en a1. Coste bajo. Impacto medio.
+- Existe en sin-voz.mjs. Coste bajo. Impacto medio.
 
 **S5 · J y L cuts.** El sonido del plano siguiente empieza 4-8 fotogramas antes del corte (J), o el del anterior se
 queda un poco (L).
@@ -430,7 +430,7 @@ manos ni imágenes generadas, ni cambia colores o tipografía, y todas mantienen
 | 2 | M | **Sonido de verdad** (hecho: `biblioteca/sfx/`): Kenney (CC0) y Sonniss GDC; cambiar los `aevalsrc` por muestras en capas (whoosh + impacto + clic) | bajo | alto | S1 |
 | 3 | D | **Ritmo**: cortes secos al pulso o a la palabra, planos de duración variable (0,5-3 s), sin huecos vacíos entre escenas, y un match cut por vídeo | bajo-medio | alto | X1, X2, S5 |
 | 4 | M | **Medidores automáticos**: cortes por minuto, fotogramas quietos, tramos congelados, zona segura de TikTok y ocupación del lienzo en el informe del montaje | bajo | medio-alto | K1, K2, K3 |
-| 5 | D | **App grande y legible** (arregla lo que pidió Mario en an1): zona grabada a escala 2-3 o rehecha en HTML, recortes por bordes de componente, foco + lupa + trazo en la cifra, UI clara o con contraste sobre el fondo | medio | alto | U1, U2, C4 |
+| 5 | D | **App grande y legible** (arregla lo que pidió Mario en 033): zona grabada a escala 2-3 o rehecha en HTML, recortes por bordes de componente, foco + lupa + trazo en la cifra, UI clara o con contraste sobre el fondo | medio | alto | U1, U2, C4 |
 | 6 | M | **Mezcla con vida**: ducking con `sidechaincompress`, un riser → golpe por vídeo, silencio antes del golpe y anclas al pulso en con-voz.mjs; de paso, quitar el `loudnorm` dinámico de A1-A10 (lección V3) | bajo | medio | S2, S3, S4 |
 | 7 | M | **Desenfoque de movimiento real** por submuestreo (8-16 muestras, obturador de 180°, PNG, solo en fotogramas con movimiento) | medio | medio-alto | A1, X3 |
 | 8 | D | **Cámara y profundidad**: cámara virtual con muelle crítico (empujes de 0,4-0,6 s al detalle), parallax de 3 capas, rack focus al entrar la tarjeta | medio | medio-alto | C1, C2, C3, C5 |
@@ -443,7 +443,7 @@ Separado por tipo:
 - **Diseño (D): 1, 3, 5, 8 y 10.** Se aplican guion a guion y se apuntan en OFICIO 04 como reglas nuevas
   («un texto a la vez», «ningún hueco vacío», «app a ≥ 30 px»).
 
-Primer banco de pruebas propuesto: **an1** (réplica de anuncio, la más cerca de su referencia), con las mejoras 1, 2,
+Primer banco de pruebas propuesto: **033** (réplica de anuncio, la más cerca de su referencia), con las mejoras 1, 2,
 3 y 5, comparada lado a lado con la versión actual antes de tocar el resto.
 
 ---

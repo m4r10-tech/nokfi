@@ -30,7 +30,7 @@ Texto legal fijo abajo durante todo el anuncio, en blanco al 60 %.
 
 - Usa: **C4 UI despiezada**, **C3 parallax 2.5D**, C5 rack focus, C1 cámara con inercia, A4 brillo que barre, U1 UI
   reconstruida.
-- Nos falta: C4 y C3 tal cual. Es la forma limpia de hacer los «saltos» de an1: capas enteras con borde y margen, en
+- Nos falta: C4 y C3 tal cual. Es la forma limpia de hacer los «saltos» de 033: capas enteras con borde y margen, en
   vez de recortes de la grabación.
 
 ## Cómo pasarlo a Nokfi

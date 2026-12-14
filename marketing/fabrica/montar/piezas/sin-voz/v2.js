@@ -1,4 +1,4 @@
-// a1v2.js — escenas de los modelos A5-A10 (2026-12-06), que sin-voz.mjs copia como piezas2.js.
+// piezas/sin-voz/v2.js — escenas de los modelos A5-A10 (2026-12-06), que sin-voz.mjs copia como piezas2.js.
 //   · «cuadricula» (A7): el mismo encargo en cuatro paneles que cuentan a la vez; el 4 gira y enseña la respuesta.
 //   · «inspeccion» (A8): mini lista que se marca, factura de proveedor, prueba y sello «ALERTA» debajo.
 //   · «calculadora» (A9): calculadora dibujada que teclea sola.

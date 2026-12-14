@@ -1,26 +1,26 @@
 # 051-dia-uno-otra-vez-el-excel · plan
 
-Código de la investigación: `g2`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## g2 · Plan · G1 «El dueño al límite»: día uno, otra vez el Excel (con voz)
+## Plan · G1 «El dueño al límite»: día uno, otra vez el Excel (con voz)
 
-- **Modelo: G1 · El dueño al límite** (ver `g1-plan.md`: estructura, colores, reglas de efectos y de subtítulos, que
+- **Modelo: G1 · El dueño al límite** (ver el plan de `050-ciento-veinte-facturas`: estructura, colores, reglas de efectos y de subtítulos, que
   valen igual aquí). Montador: `con-voz.mjs` (`"piezas":"v3"`), `palito` de M2 con complemento nuevo **gafas**.
 - **Id:** `051-dia-uno-otra-vez-el-excel` · **lote de voz:** `lote-12`.
 - **Tema:** cierre de mes. **Problema:** cada día 1, horas con la hoja de cálculo para saber cómo fue el mes.
 - **Regla de una línea:** «Cierra el mes el día uno con cinco cifras, siempre las mismas.» (Vale sin Nokfi: cualquier
   hoja con esas cinco filas.)
-- **Diferencia con x028 (M4, «uno de febrero»):** allí, avisos de plazos; aquí, el resumen del mes por correo.
-- **Referencias de mecánica:** r045 (foco cenital, acercamiento lento, se encienden las luces), r043 (cifras que se
-  disparan), r052 (bocadillos que aplastan, diagonal antes/después). Hermano sin voz y en otro estilo: `r050-plan.md`
+- **Diferencia con 027 (M4, «uno de febrero»):** allí, avisos de plazos; aquí, el resumen del mes por correo.
+- **Referencias de mecánica:** «Mascota al límite bajo el foco» (foco cenital, acercamiento lento, se encienden las luces), «Lista de cifras que escala» (cifras que se
+  disparan), «Pizarra con bocadillos» (bocadillos que aplastan, diagonal antes/después). Hermano sin voz y en otro estilo: el plan de `030-cinco-cifras-el-dia-1`
   (publicar separados al menos una semana).
 - **Rótulos «ejemplo»:** «2 horas» y el contador de horas al año llevan «Ejemplo» debajo.
 
 ### Guion escena a escena (1080×1920)
 
-Zonas como en g1. Mandan las anclas de la voz.
+Zonas como en 050. Mandan las anclas de la voz.
 
 | Frase / t | Título (440-600) | Escena (600-1500) | Efectos | Sonido |
 |---|---|---|---|---|
@@ -46,8 +46,8 @@ Nokfi a los ≈ 22,5-26,5 s (≈ 76-90 %).
 
 ### Piezas (lo nuevo)
 
-- Poses `grita`, `cortocircuito`, `respira` (las de g1) y complemento **`gafas`**.
-- Efectos de g1 (`flash` en azul, `apagon`, `cortocircuito`) y además: **`foco`** cenital (todo negro salvo un cono;
+- Poses `grita`, `cortocircuito`, `respira` (las de 050) y complemento **`gafas`**.
+- Efectos de 050 (`flash` en azul, `apagon`, `cortocircuito`) y además: **`foco`** cenital (todo negro salvo un cono;
   al resolverse, todas las luces se encienden en 0,3 s), **acercamiento lento** continuo (+1-2 %/s), **bocadillos que
   se hinchan y empujan** al personaje, **pantalla partida en diagonal** con línea que se dibuja.
 - Si ya se cargan las piezas 5 (`piezas/con-voz/v5.js`, lote 11): `movil` con pantallas y `hojaCalculo` que se alarga

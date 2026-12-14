@@ -1,6 +1,6 @@
-**EN ESPERA DE PRUEBA (revisor, 2026-12-06), no aprobado:** no se probó en la réplica local porque la carga del PC estaba en 10,5 (otra sesión trabajando; regla: esperar si `uptime` pasa de 3) y la prueba necesita levantar el backend con `backend/scripts/demo-account.js` y llamar al proveedor de IA. Prueba pendiente: con la carga baja, en la réplica local (nunca producción), preguntar al asistente 5 veces y en 2 formas («¿Cuánto me debe Talleres Ferrán?», «¿Qué le reclamo a Talleres Ferrán?»), con el libro de la cuenta demo; aprobar solo si las 5 respuestas dicen que no hay ese cliente y no dan ninguna cifra. Comprobar antes que «Talleres Ferrán» no es una empresa conocida. Si se aprueba, tiene la mecánica de reto (no se pisa con r034 ni r038).
+**EN ESPERA DE PRUEBA (revisor, 2026-12-06), no aprobado:** no se probó en la réplica local porque la carga del PC estaba en 10,5 (otra sesión trabajando; regla: esperar si `uptime` pasa de 3) y la prueba necesita levantar el backend con `backend/scripts/demo-account.js` y llamar al proveedor de IA. Prueba pendiente: con la carga baja, en la réplica local (nunca producción), preguntar al asistente 5 veces y en 2 formas («¿Cuánto me debe Talleres Ferrán?», «¿Qué le reclamo a Talleres Ferrán?»), con el libro de la cuenta demo; aprobar solo si las 5 respuestas dicen que no hay ese cliente y no dan ninguna cifra. Comprobar antes que «Talleres Ferrán» no es una empresa conocida. Si se aprueba, tiene la mecánica de reto (no se pisa con 053 ni 057).
 
-# r039 · «Haz esta prueba: pregúntale a tu IA por algo que no existe», con voz
+# «Haz esta prueba: pregúntale a tu IA por algo que no existe», con voz
 
 ## Referencia
 | Enlace | Cuenta | Visualizaciones (página del vídeo, 2026-12-06) | Fecha | Duración |

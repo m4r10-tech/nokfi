@@ -1,12 +1,12 @@
 # 067-sin-nif-400 · plan
 
-Código de la investigación: `b10`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## b10 · Plan · S2 «Reto: comenta antes de mirar» (con voz)
+## Plan · S2 «Reto: comenta antes de mirar» (con voz)
 
-- **Modelo:** S2 · Reto con respuesta trampa (ver `r018-plan.md`): pregunta arriba, tres tarjetas, las trampas se
+- **Modelo:** S2 · Reto con respuesta trampa (ver el plan de `066-fecha-de-pago`): pregunta arriba, tres tarjetas, las trampas se
   tachan, la buena se ilumina en azul y al final un segundo caso sin resolver. Fondo marino `#0B1A33`, tarjetas blancas
   (texto marino), la buena en azul `#2F7FE0` con texto blanco. Personaje dibujado con nombre abajo a la izquierda.
 - **Tema:** facturas. **Problema (banco nº 10):** el cliente particular dice «no me pongas mis datos» y se le hace un
@@ -48,8 +48,8 @@ IVA (RD 1619/2012, art. 4.2 e). También en tiendas, peluquerías, taxis y servi
 
 - Existen: `palito` (poses `espera`, `sorpresa`, `senala`, `contento`), `tacha`, `nota`, `trazo`, `dibujo` (`papel`,
   `movil`), `bocadillo`, `movil`, `cuenta` (cuenta atrás, `piezas/con-voz/v2.js`), `app`.
-- **Falta `opciones`** (la misma pieza nueva de `r018-plan.md`): tarjetas apiladas con `pasos` `{ en, tacha: [i] }`,
-  `{ en, buena: i }`. Si se monta antes r018, se reutiliza.
+- **Falta `opciones`** (la misma pieza nueva de el plan de `066-fecha-de-pago`): tarjetas apiladas con `pasos` `{ en, tacha: [i] }`,
+  `{ en, buena: i }`. Si se monta antes 066, se reutiliza.
 
 ### Fuentes y comprobaciones (leídas en el BOE el 2026-12-05)
 

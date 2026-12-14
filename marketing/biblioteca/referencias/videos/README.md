@@ -18,7 +18,7 @@ Una carpeta por vídeo: `biblioteca/referencias/videos/<plataforma>-<tema-corto>
 | Carpeta | Qué replica | Estado |
 |---|---|---|
 | — (en [`033-un-solo-trabajo`](../../../videos/3-montados/033-un-solo-trabajo/plan.md)) | anuncio de app «un solo trabajo»: titulares palabra a palabra, portátil y móvil, tarjetas que saltan | replicado (AN1) |
-| [`yt-accountgo-contabilidad`](yt-accountgo-contabilidad/ficha.md) | programa de contabilidad (585 k): una frase y una pantalla clara a todo el ancho por plano, fila resaltada; el «an1 arreglado» | sin elegir |
+| [`yt-accountgo-contabilidad`](yt-accountgo-contabilidad/ficha.md) | programa de contabilidad (585 k): una frase y una pantalla clara a todo el ancho por plano, fila resaltada; el «033 arreglado» | sin elegir |
 | [`yt-artinals-palabra-que-cambia`](yt-artinals-palabra-que-cambia/ficha.md) | fintech (89 k): tipografía cinética que cambia una palabra, anillo de luz azul, wipe circular | sin elegir |
 | [`yt-sber-tarjetas-de-cristal`](yt-sber-tarjetas-de-cristal/ficha.md) | app de banco (144 k): la app despiezada en tarjetas de cristal 3D, parallax y cambio de foco | sin elegir |
 | [`yt-movil-de-cristal`](yt-movil-de-cristal/ficha.md) | móvil (88 k): la pantalla llena el plano y vuelve a ser móvil (match cut), morph de notificación | sin elegir |

@@ -22,7 +22,7 @@
 | 027-uno-de-febrero | M4 pantalla del móvil | sí | |
 | 028-te-la-pago-esta-semana | M2 dibujado a mano | sí | la entrega es de un render del 3 de diciembre; un remontaje sale distinto hacia el segundo 2 (piezas cambiadas después) |
 
-⭐ = favorito de Mario (antes `VIDEOS-TOP/`).
+⭐ = favorito de Mario.
 
 ## 3 · Montados, esperan el visto bueno de Mario
 
@@ -47,7 +47,7 @@
 |---|---|---|
 | 060-iva-incluido, 066-fecha-de-pago, 062-luz-de-casa, 065-rectificativa | voz | lote-09 |
 | 067-sin-nif-400, 064-particular-sin-retencion, 063-pago-en-efectivo, 059-iva-fuera-de-plazo, 061-iva-negativo, 058-cuanto-guardar-facturas | voz | lote-10 |
-| 068-tres-formas-de-meter-una-factura, 057-consejos-para-todos, 054-tres-preguntas-antes-de-subir, 053-no-dejes-que-la-ia-sume, 055-una-carpeta-una-frase | voz; en m1, decidir si se graba con IA o solo el Excel (la réplica no tiene IA) | lote-11 |
+| 068-tres-formas-de-meter-una-factura, 057-consejos-para-todos, 054-tres-preguntas-antes-de-subir, 053-no-dejes-que-la-ia-sume, 055-una-carpeta-una-frase | voz; en 053, decidir si se graba con IA o solo el Excel (la réplica no tiene IA) | lote-11 |
 | 050-ciento-veinte-facturas, 051-dia-uno-otra-vez-el-excel, 052-dos-veces-la-misma-factura | voz con etiquetas de emoción (ElevenLabs v3, dos tomas); G3 necesita cargos duplicados en la réplica o el rótulo «Ejemplo» | lote-12 |
 | 056-del-caos-a-nokfi (método 3, a medida) | que Mario oiga el borrador con la música nueva (Ramp It Up, golpe en 8,0 s, sin ducking) | — |
 | 049-api-en-30-segundos | grabar `webhooks` e `idem`; montar con un estilo no futurista | — |
@@ -63,13 +63,13 @@ Los textos para ElevenLabs están en `lotes-voz/lote-NN/texto.txt`. Cuando Mario
 
 ## Pendiente de Mario
 
-- Comparar an1 normal y «pro» (desenfoque, acabado, efectos): si gusta, el acabado pro pasa a ser el de siempre.
+- Comparar 033 normal y «pro» (desenfoque, acabado, efectos): si gusta, el acabado pro pasa a ser el de siempre.
 - Efectos de sonido grabados de bancos CC0 (Kenney, Sonniss GDC), como recomienda [`EDICION.md`](investigacion/EDICION.md): ¿se descargan? Hoy son sintetizados.
 
 - La cuenta de TikTok la gestiona Mario (2026-12-10): no se toca ni se pregunta.
 - Voz: Mario locuta todos los lotes pendientes (09-13) y los pasa.
 - Visto bueno de los montados (§3).
-- r041 usa «S2» para otra mecánica distinta del reto: confirmar.
+- 068 usa «S2» para otra mecánica distinta del reto: confirmar.
 - Música: de las recomendadas en [`MUSICA.md`](investigacion/MUSICA.md) quedan por descargar Business Technology,
   Pizzicato Flow y Time is Ticking (comprobar ese día que no digan «Content ID Registered» y apuntarlas en
   [`licencias.md`](licencias.md)).

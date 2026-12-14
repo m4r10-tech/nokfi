@@ -1,19 +1,19 @@
 # 064-particular-sin-retencion · plan
 
-Código de la investigación: `b06`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## b06 · Plan · S1 «Escena con truco», variante «¿Por qué X nunca…?» (con voz)
+## Plan · S1 «Escena con truco», variante «¿Por qué X nunca…?» (con voz)
 
-- **Modelo:** S1 · Escena con truco (ver `r017-plan.md`), con gancho de pregunta: «¿Por qué Julia nunca cobra lo que
+- **Modelo:** S1 · Escena con truco (ver el plan de `060-iva-incluido`), con gancho de pregunta: «¿Por qué Julia nunca cobra lo que
   pone en su presupuesto?». Piezas de M2 en `con-voz.mjs`. Fondo blanco con suelo gris; acentos en azul Nokfi
   (`#2F7FE0`, `#1456A2`); tacha en gris oscuro `#3A4150`.
 - **Tema:** retenciones. **Problema (banco nº 6):** poner siempre la retención del 15 %, también cuando el cliente es un
   particular. Un particular no retiene: el profesional cobra 45 € menos y nadie ingresa esa retención.
 - **Regla de una línea:** «A un particular, solo IVA, sin retención. La retención, a empresas y autónomos.»
 - **Personaje:** Julia, traductora (`palito` con un diccionario dibujado, `dibujo: papel` con «ES → EN»). Traduce
-  unos papeles para un señor que no tiene negocio. Nombre nuevo (Marta ya salió en r017).
+  unos papeles para un señor que no tiene negocio. Nombre nuevo (Marta ya salió en 060).
 - **Duración:** ≈ 24 s. **Nokfi:** 18-20,5 s (≈ 75-85 %), 2,5 s en `marco`.
 - **Rótulo fijo** abajo: «Actividad profesional (15 %) · cliente particular · ejemplo».
 
@@ -49,7 +49,7 @@ Todas existen: `palito` (poses `cruza`, `sorpresa`, `senala`, `contento`), `boca
   https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820 (API: `…/BOE-A-2007-6820/texto/bloque/a76`).
 - **15 % de los profesionales:** mismo reglamento, art. 95.1, vigente desde el 26-01-2023 («se aplicará el tipo de
   retención del 15 por ciento»; 7 % los primeros años) (`…/texto/bloque/a95`).
-- **IVA general 21 %:** Ley 37/1992, art. 90.Uno (ya citado en `r017-plan.md`).
+- **IVA general 21 %:** Ley 37/1992, art. 90.Uno (ya citado en el plan de `060-iva-incluido`).
 - Cuenta: 300 × 0,21 = 63; 300 × 0,15 = 45; 300 + 63 = 363; 363 − 45 = 318. Diferencia: 45 €.
 - **Llamada (comunidad de vecinos):** sale del mismo art. 76.1 a). Respuesta en el texto de la publicación.
 - **Nokfi:**

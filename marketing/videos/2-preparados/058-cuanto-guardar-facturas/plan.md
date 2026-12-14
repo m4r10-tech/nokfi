@@ -1,12 +1,12 @@
 # 058-cuanto-guardar-facturas · plan
 
-Código de la investigación: `b16`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## b16 · Plan · S1 «Escena con truco», variante «Todos tenemos ese…» (con voz)
+## Plan · S1 «Escena con truco», variante «Todos tenemos ese…» (con voz)
 
-- **Modelo:** S1 · Escena con truco (ver `r017-plan.md`), con gancho de identidad: «Todos tenemos ese amigo que en
+- **Modelo:** S1 · Escena con truco (ver el plan de `060-iva-incluido`), con gancho de identidad: «Todos tenemos ese amigo que en
   enero lo tira todo». Piezas de M2 en `con-voz.mjs`. Fondo blanco con suelo gris; acentos azul Nokfi; tacha gris
   oscuro `#3A4150`.
 - **Tema:** papeles. **Problema (banco nº 16):** contar los 4 años desde la fecha de la factura y tirar antes de tiempo.

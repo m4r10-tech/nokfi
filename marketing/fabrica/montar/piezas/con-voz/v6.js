@@ -1,4 +1,4 @@
-// Piezas del modelo G1 «el dueño al límite» (lote 12: g1, g2, g3; ronda 6, 2026-12-08). Se cargan detrás de
+// Piezas del modelo G1 «el dueño al límite» (lote 12: 050, 051, 052; 2026-12-08). Se cargan detrás de
 // piezas/con-voz/v5.js con "piezas": "v3". Solo cambian algo si el guion usa los tipos, poses o complementos nuevos:
 //   · palito: poses «grita», «cortocircuito», «respira», «duerme»; complemento «delantal» (gafas y gorra ya existían en v3);
 //     «aplasta»: id de un «hincha» (los bocadillos lo aplastan); «tiembla»: true en cualquier pose.

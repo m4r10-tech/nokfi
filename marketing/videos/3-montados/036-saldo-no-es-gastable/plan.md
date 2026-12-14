@@ -1,10 +1,10 @@
 # 036-saldo-no-es-gastable · plan
 
-Código de la investigación: `r026`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
-## r026 · Cuadrícula 2×2: el mismo encargo, cuatro respuestas, «¿cuál gana?», sin voz
+## Cuadrícula 2×2: el mismo encargo, cuatro respuestas, «¿cuál gana?», sin voz
 
 ### Referencias
 | Enlace | Cuenta | Visualizaciones (buscador de YouTube, 2026-12-06) | Fecha | Duración |
@@ -56,7 +56,7 @@ En el de Kwebby: título «AI CODING WARS», paneles con marco de color distinto
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r026 · Plan · A7 «Cuadrícula: el mismo encargo, cuatro métodos» (sin voz, en bucle)
+## Plan · A7 «Cuadrícula: el mismo encargo, cuatro métodos» (sin voz, en bucle)
 
 - **Modelo nuevo: A7 · Cuadrícula 2×2** (familia A, sin voz, `sin-voz.mjs` + `piezas/sin-voz/v1.js`). Arriba el encargo fijo;
   debajo, **cuatro paneles iguales** que calculan a la vez y se paran a distinto tiempo; «¿Cuál usas tú? Vota 1-4».
@@ -125,7 +125,7 @@ Sin voz (modelo A): no lleva texto para ElevenLabs.
 
 ## 3 · Montaje (notas)
 
-## A7 · «El saldo no es lo que puedes gastar» (r026) · montado 2026-12-06
+## A7 · «El saldo no es lo que puedes gastar» · montado 2026-12-06
 
 - **Vídeo:** `videos/3-montados/036-saldo-no-es-gastable/entrega/video.mp4` (con música) y `video-sin-musica.mp4`; portada `portada.png` (8,6 s, los cuatro paneles parados), texto `texto.txt`.
 - **Guion:** `videos/3-montados/036-saldo-no-es-gastable/guion.json` (`sin-voz.mjs`, sin voz, `"bucle": true`). Una sola escena `cuadricula` de 12,0 s.

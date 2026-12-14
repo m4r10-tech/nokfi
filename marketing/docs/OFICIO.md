@@ -265,7 +265,7 @@ paso**; si se puede quitar sin que se note, sobra.
 | **Lista de N** | promesa de N cosas → 1, 2, 3 → cuál importa más | consejos, comprobaciones |
 | **Antes / ahora** | cómo se hacía → cómo se hace → tiempo o error que se evita | sustituir un hábito |
 | **Pregunta → respuesta** | pregunta del público → respuesta enseñada → matiz | dudas frecuentes |
-| **Recorrido** | promesa de tiempo → secciones numeradas → cierre | visión general (como `x001`) |
+| **Recorrido** | promesa de tiempo → secciones numeradas → cierre | visión general (como «Todo Nokfi en 60 s») |
 | **Caso** | alguien con un problema → lo que hace → cómo queda | historias en primera persona |
 | **Comparación** | dos casos en la misma pantalla → diferencia → por qué | calculadoras, planes |
 
@@ -450,7 +450,7 @@ palabra activa), zonas prohibidas, márgenes de 96 px para el texto, cierre y vo
 
 ### F1 · Recorrido
 
-*La visita guiada. Referencia: `x001`.*
+*La visita guiada. Referencia: «Todo Nokfi en 60 s».*
 
 - **Estructura**: promesa de tiempo → sección 01 → 4-6 funciones, una por frase → sección 02
   → 2-3 funciones → cierre.
@@ -645,7 +645,7 @@ lista de N · antes / ahora · pregunta → respuesta · recorrido · caso · co
 
 | Opción | Qué se ve |
 |---|---|
-| Título + producto asomando | la de `x001` |
+| Título + producto asomando | la de «Todo Nokfi en 60 s» |
 | Cifra gigante que cuenta | el número ocupa la pantalla y el producto entra después |
 | Producto ya en acción | sin título; el rótulo hace de gancho |
 | Pregunta en pantalla | la pregunta escrita, con dos o tres respuestas posibles |
@@ -666,7 +666,7 @@ lista de N · antes / ahora · pregunta → respuesta · recorrido · caso · co
 | Nivel | Plano cada | Acercamiento | Transición | Subtítulos | Para |
 |---|---|---|---|---|---|
 | Sereno | 3,5-4,5 s | 1,0 s, zoom ≤ 1,15 | 0,55 s | 2-3 palabras | explicar, tutoriales |
-| Medio (el de `x001`) | 2-3 s | 0,8 s, zoom ≤ 1,25 | 0,42 s | 1-3 palabras | lo normal |
+| Medio (el de «Todo Nokfi en 60 s») | 2-3 s | 0,8 s, zoom ≤ 1,25 | 0,42 s | 1-3 palabras | lo normal |
 | Vivo | 1,2-2 s | 0,45 s, zoom ≤ 1,25 | 0,28 s o corte | 1-2 palabras | listas, recorridos, cifras |
 
 La velocidad es del **montaje**, no de la voz: la voz no se acelera más de un 6 %.
@@ -966,16 +966,16 @@ la puerta 3 es de una persona y no se salta.
 
 | # | Qué se notó | Causa | Regla | Dónde vive |
 |---|---|---|---|---|
-| V1 | «Un corte raro o pausa» al final de una frase (x002, 00:03 y 00:16) | El cortador se fiaba de la marca de tiempo del reconocedor, que acaba la palabra antes de tiempo: cortaba la última sílaba («vein-») y metía un silencio de 0,3 s. Pasa sobre todo cuando el locutor enlaza dos líneas | Donde no hay silencio real entre dos líneas (menos de 0,10 s), **no se corta ni se añade pausa**: se dejan pegadas, como sonaron | `partir_audio.py` (avisa: «sin pausa antes de la frase N») |
+| V1 | «Un corte raro o pausa» al final de una frase («Casi seis mil el día 20», 00:03 y 00:16) | El cortador se fiaba de la marca de tiempo del reconocedor, que acaba la palabra antes de tiempo: cortaba la última sílaba («vein-») y metía un silencio de 0,3 s. Pasa sobre todo cuando el locutor enlaza dos líneas | Donde no hay silencio real entre dos líneas (menos de 0,10 s), **no se corta ni se añade pausa**: se dejan pegadas, como sonaron | `partir_audio.py` (avisa: «sin pausa antes de la frase N») |
 | V2 | Finales de palabra comidos («veinte», «tres») | El recorte a −45 dB quitaba las sílabas finales suaves | El final de frase se busca por energía a −52 dB y se dejan 90 ms de cola; cada trozo entra y sale con fundido | `partir_audio.py` |
-| V3 | El volumen sube y baja a mitad de frase | El normalizador automático de ffmpeg cambia la ganancia sobre la marcha (hasta 6 dB medidos) | **Una sola ganancia fija** por vídeo, medida antes; nunca normalización dinámica | `editor.mjs` |
+| V3 | El volumen sube y baja a mitad de frase | El normalizador automático de ffmpeg cambia la ganancia sobre la marcha (hasta 6 dB medidos) | **Una sola ganancia fija** por vídeo, medida antes; nunca normalización dinámica | `con-voz.mjs` |
 | V4 | Faltan pausas después de los dos puntos | El locutor no siempre para tras «:» | Tras «:» tiene que haber al menos 0,15 s; si no, se abre una pausa de 0,24 s en el punto más silencioso | `partir_audio.py` (avisa: «pausa abierta tras :») |
 | V5 | «Finanzas, Impuestos» debía ser «Finanzas e Impuestos» | El texto imitaba la ruta del menú en vez de decirlo como se habla | **Se escribe como se dice**: las rutas de menú se leen con «e», «y» o «de» («Finanzas e Impuestos», «el Playground de la API»). Nunca una enumeración con comas que no sea una lista | documento 03 |
 | V6 | Una frase mal hay que repetirla sin rehacer todo | — | Cada frase se guarda suelta; una frase nueva se sustituye con `partir_audio.py --retoque` | `partir_audio.py` |
 | V7 | El reconocedor confunde «sin cuenta» con «cincuenta» | Suenan igual | Evitar en el texto expresiones que suenen como una cifra si hay cifras cerca («sin registrarte» en vez de «sin cuenta») | documento 03 |
 | V8 | Una frase entera desaparece o sale cortada aunque el locutor la dijo | En una pasada larga el reconocedor a veces se salta una frase y coloca mal las vecinas | El cortador vuelve a escuchar, él solo, cada tramo con frases flojas y se queda con la lectura que reconoce más palabras; ninguna frase dudosa pasa a montaje sin esa segunda escucha | `partir_audio.py` |
 | V9 | En un plano con cifras, el zoom corta los números del borde | Encuadre demasiado cerrado en ventanas estrechas (dos casos) | En ventanas de media anchura, zoom máximo 1,2 y foco centrado: ninguna cifra a medias | documento 04 · guiones |
-| V10 | El pico de sonido pasa de 0 dB al comprimir | La mezcla llegaba al techo del limitador y la compresión añade un poco | 1,2 dB de margen después del limitador; el pico real del vídeo final se mide siempre (≤ −1 dB) | `editor.mjs` · documento 09 |
+| V10 | El pico de sonido pasa de 0 dB al comprimir | La mezcla llegaba al techo del limitador y la compresión añade un poco | 1,2 dB de margen después del limitador; el pico real del vídeo final se mide siempre (≤ −1 dB) | `con-voz.mjs` · documento 09 |
 | V11 | Efectos «de ordenador», que se oyen sueltos y no empujan el corte | Tonos puros que empiezan en el instante del corte; graves de 60-90 Hz que el altavoz del móvil no reproduce; la música no deja hueco | Biblioteca propia sintetizada (`whoosh`, `pop`, `clic`, `golpe`, `riser`, `tic`): ruido estéreo con barrido de filtro, transitorio + cuerpo, grave saturado suave para que tenga armónicos audibles en el móvil. **Cada efecto se coloca por su golpe**, no por su comienzo (el whoosh culmina en el corte, el riser acaba en el «drop»), y la música se aparta un poco bajo voz y efectos (ducking) en vez de subirlos a ellos | `acabado.mjs` · `"sfx"`, `"sfxBiblioteca"`, `"ducking"` |
 | V12 | La música sube y baja con cada efecto, y se nota | Con efectos seguidos (cada 0,25-0,5 s), el ducking 8:1 la hundía hasta 17 dB casi la mitad del tiempo, y el limitador final la volvía a bajar en cada golpe seco | Con efectos seguidos, **sin ducking**: música fija y más baja, picos de los efectos limitados antes de mezclar (`"techoSfx": -9`) y comprobar con la pista sola que la música no se hunde (056: de un 40 % del tiempo a un 1 %) | `acabado.mjs` · `"techoSfx"`, `"volMusica"`, `"limite"` |
 
@@ -983,23 +983,23 @@ la puerta 3 es de una persona y no se salta.
 
 | # | Qué se notó | Causa | Regla | Dónde vive |
 |---|---|---|---|---|
-| I1 | «La estructura, la edición y el desarrollo son iguales que en el primero» (x002) | Cambiar apertura y transición no cambia la **composición**: el teléfono centrado con cabecera y rótulos se ve igual | La variedad se hace con **formatos completos** (documento 12), que cambian composición, desarrollo y ritmo; no con retoques sobre el mismo molde | documento 12 |
-| I2 | El teléfono tapaba el contador de la portada | La cámara se movía aunque el zoom fuera 1 | Con zoom 1 no hay movimiento | `editor.mjs` |
-| I3 | Parpadeo del fondo del título entre escenas | El velo se fundía en cada cambio de escena | El velo solo entra y sale en los extremos de un bloque de producto | `editor.mjs` |
-| I4 | Rótulo de una pantalla que sigue en la siguiente | Los rótulos duraban toda la escena | Un rótulo puede ir atado a su plano (`plano`) | `editor.mjs` |
+| I1 | «La estructura, la edición y el desarrollo son iguales que en el primero» («Casi seis mil el día 20») | Cambiar apertura y transición no cambia la **composición**: el teléfono centrado con cabecera y rótulos se ve igual | La variedad se hace con **formatos completos** (documento 12), que cambian composición, desarrollo y ritmo; no con retoques sobre el mismo molde | documento 12 |
+| I2 | El teléfono tapaba el contador de la portada | La cámara se movía aunque el zoom fuera 1 | Con zoom 1 no hay movimiento | `con-voz.mjs` |
+| I3 | Parpadeo del fondo del título entre escenas | El velo se fundía en cada cambio de escena | El velo solo entra y sale en los extremos de un bloque de producto | `con-voz.mjs` |
+| I4 | Rótulo de una pantalla que sigue en la siguiente | Los rótulos duraban toda la escena | Un rótulo puede ir atado a su plano (`plano`) | `con-voz.mjs` |
 | I5 | Pantallas con avisos, vacías o a medio cargar | Se usó el plano sin mirarlo | Todo plano se mira en fotograma fijo antes de montar; los planos flojos se anotan en el inventario | documento 09, puerta 2 |
 | I6 | Cifras a medio teclear en pantalla (12,10 € en vez de 1.210 €) | El plano empezaba durante la escritura | Un plano de «resultado» empieza cuando la cifra ya está completa | guion visual |
-| I7 | El reloj de «60 s» salía en una portada que no iba de tiempo | Estaba fijo en la plantilla de título | Los adornos de portada son opcionales y los pide el guion | `editor.mjs` |
-| I8 | En el cierre, el botón pisaba la frase cuando esta ocupaba tres líneas | El botón tenía una posición fija | Frase, botón y pie van en columna y se recolocan solos; todo texto variable se prueba con su versión más larga | `editor.mjs` y documento 09 |
+| I7 | El reloj de «60 s» salía en una portada que no iba de tiempo | Estaba fijo en la plantilla de título | Los adornos de portada son opcionales y los pide el guion | `con-voz.mjs` |
+| I8 | En el cierre, el botón pisaba la frase cuando esta ocupaba tres líneas | El botón tenía una posición fija | Frase, botón y pie van en columna y se recolocan solos; todo texto variable se prueba con su versión más larga | `con-voz.mjs` y documento 09 |
 | I9 | Pilotos de la etapa 3 «aburridos e iguales que los de antes» (2026-12-01) | Solo se cambió la calidad de imagen: seguía siendo grabación de la app de principio a fin + voz, a pantalla completa | **Subtítulos con contraste y en la mitad superior** (obligatorio); la app solo en los momentos clave, en tarjeta con margen; efectos, movimiento y ritmo en todo el vídeo; un gancho que entretenga; probar un presentador animado (silueta de avatar) | montador de la etapa 3 y documento 04 |
 | I10 | En una lista, el plano no enseña el número del que se habla | Se usó la pantalla de inicio ampliada, con el texto cortado y otra cifra | Cada punto de una lista enseña la pantalla donde ese dato se ve mejor, a tamaño completo; la pantalla resumen, solo cuando se nombra | guiones · documento 12 |
-| I11 | La regla seguía con letras revueltas en el 19,6 s (r028) | El efecto de descifrar duraba casi toda la escena | Todo texto que hay que leer queda fijo al menos 1 s antes de cambiar (opción `revela`) | `piezas/sin-voz/v2.js` · documento 09 |
-| I12 | El ✓ tapaba la palabra «que» en una opción larga (r023) | No se reservó sitio para el icono | El hueco del icono se reserva en el diseño, no se superpone | documento 09 |
-| I13 | «Fecha de la operación» cortada en el borde de la factura (r022) | Objeto demasiado justo para su texto | Márgenes internos y probar siempre la versión más larga del texto | documento 09 |
-| I14 | Código y rótulos «se leen justo» en el móvil (r026, r028, r029) | Letra de 22-26 px | Mínimo 27 px en código y 30 px en rótulos | documentos 04 y 09 |
-| I15 | Un bloque que cae baja bajo las etiquetas o cruza el título (V2, piezas4) | `anim: "cae"` sin límites de trayectoria | Las caídas pasan por fuera de las zonas de texto; `--solapes` antes del montaje final | `piezas/con-voz/v*.js` |
-| I16 | Planes que pedían poses `piensa`, `ok` o `duda` al palito | Son poses de la mascota | El plan usa solo poses que existen (lista en `docs/FABRICA.md`, piezas4) | revisor · planes |
-| I17 | Recortes del anuncio «mal cortados» y texto y recuadro sin separación (an1) | Rectángulos puestos a mano en píxeles; tarjetas colocadas a ojo, encima del portátil y pegadas al titular | Los recuadros salen de la caja real de un elemento (`crop: { caja, margen }`) y se colocan solos en la zona del objeto, a 72 px del titular | `piezas/sin-voz/v4.js` · documento 04 |
+| I11 | La regla seguía con letras revueltas en el 19,6 s (037) | El efecto de descifrar duraba casi toda la escena | Todo texto que hay que leer queda fijo al menos 1 s antes de cambiar (opción `revela`) | `piezas/sin-voz/v2.js` · documento 09 |
+| I12 | El ✓ tapaba la palabra «que» en una opción larga (035) | No se reservó sitio para el icono | El hueco del icono se reserva en el diseño, no se superpone | documento 09 |
+| I13 | «Fecha de la operación» cortada en el borde de la factura (034) | Objeto demasiado justo para su texto | Márgenes internos y probar siempre la versión más larga del texto | documento 09 |
+| I14 | Código y rótulos «se leen justo» en el móvil (036, 037, 038) | Letra de 22-26 px | Mínimo 27 px en código y 30 px en rótulos | documentos 04 y 09 |
+| I15 | Un bloque que cae baja bajo las etiquetas o cruza el título (023, `piezas/con-voz/v4.js`) | `anim: "cae"` sin límites de trayectoria | Las caídas pasan por fuera de las zonas de texto; `--solapes` antes del montaje final | `piezas/con-voz/v*.js` |
+| I16 | Planes que pedían poses `piensa`, `ok` o `duda` al palito | Son poses de la mascota | El plan usa solo poses que existen (lista en `docs/FABRICA.md`, `piezas/con-voz/v4.js`) | revisor · planes |
+| I17 | Recortes del anuncio «mal cortados» y texto y recuadro sin separación (033) | Rectángulos puestos a mano en píxeles; tarjetas colocadas a ojo, encima del portátil y pegadas al titular | Los recuadros salen de la caja real de un elemento (`crop: { caja, margen }`) y se colocan solos en la zona del objeto, a 72 px del titular | `piezas/sin-voz/v4.js` · documento 04 |
 
 ### Publicación
 

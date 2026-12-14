@@ -1,10 +1,10 @@
 # 055-una-carpeta-una-frase · plan
 
-Código de la investigación: `r037`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
-## r037 · «Te subo el nivel»: una carpeta de facturas y una sola frase, con voz
+## «Te subo el nivel»: una carpeta de facturas y una sola frase, con voz
 
 ### Referencia
 | Enlace | Cuenta | Visualizaciones (página del vídeo, 2026-12-06) | Fecha | Duración |
@@ -60,7 +60,7 @@ Modelo sugerido: M5 (la carpeta como montaña de papeles que se ordena en pilas 
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r037 · Plan · M5 «Dinero visualizado» (con voz) · id `055-una-carpeta-una-frase`
+## Plan · M5 «Dinero visualizado» (con voz) · id `055-una-carpeta-una-frase`
 
 - **Modelo:** M5 · Dinero visualizado (referencia `videos/4-aprobados/024-casi-4700-si-acabara-hoy/entrega/`), montador
   `con-voz.mjs` con `"piezas":"v3"` (tipo `mesa` con `pilas`: `cambios`, `mueve`, `cae`, `etiquetas`). Aquí las pilas
@@ -69,7 +69,7 @@ Modelo sugerido: M5 (la carpeta como montaña de papeles que se ordena en pilas 
   cuánto le has pagado a cada proveedor ni qué queda sin pagar. **Regla de una línea:** «No preguntes cosa a cosa:
   pídelo todo en una frase.» Vale con cualquier IA.
 - **Mecánica tomada de la referencia** (`youtube.com/shorts/LcrPS1-jacs`, maxmaxdata, 689 k): montaña de datos al
-  principio y escalada en niveles («te subo el nivel»). Distinta de r038 (otra mecánica de la misma cuenta).
+  principio y escalada en niveles («te subo el nivel»). Distinta de 057 (otra mecánica de la misma cuenta).
 - **Duración:** ≈ 26 s. **Nokfi:** 19,5-22,5 s (≈ 75-86 %), 2,5-3 s de grabación en tarjeta con marco blanco sobre la mesa.
 - **Rótulo fijo** abajo (y≈1500-1530, 34 px): «Carpeta de ejemplo · proveedores inventados».
 

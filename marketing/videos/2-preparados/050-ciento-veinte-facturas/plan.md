@@ -1,10 +1,10 @@
 # 050-ciento-veinte-facturas · plan
 
-Código de la investigación: `g1`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## g1 · Plan · G1 «El dueño al límite»: ciento veinte facturas a mano (con voz)
+## Plan · G1 «El dueño al límite»: ciento veinte facturas a mano (con voz)
 
 - **Modelo nuevo: G1 · El dueño al límite** (idea de Mario, 2026-12-07). Montador: `con-voz.mjs` (`"piezas":"v3"`),
   personaje `palito` de M2 con complemento nuevo **delantal** (tienda online). Nunca una persona real.
@@ -14,8 +14,8 @@ Código de la investigación: `g1`. Lo que sigue se ha juntado de la ficha, el p
 - **Tema:** n8n. **Problema:** una tienda online que hace a mano una factura por cada pedido pagado.
 - **Regla de una línea:** «Si cada factura sale de un pedido, que la haga el pedido.» (Vale sin Nokfi: muchas tiendas y
   programas pueden emitirla solas al cobrar.)
-- **Referencias de mecánica:** r042 (escalada y corte seco), r044 (cortocircuito), r046 (cartelas a negro, planos que se
-  acortan), r051 (la lista que se apila). Fichas en `descartados/` (solo mecánica) y `2-aprobados/r051-…`.
+- **Referencias de mecánica:** «Queja que escala a gritos» (escalada y corte seco), «Escalada y cortocircuito» (cortocircuito), «Suspense B2B con desenlace» (cartelas a negro, planos que se
+  acortan), «Tipográfico que se apila» (la lista que se apila). Fichas en REFERENCIAS.md (solo la mecánica).
 - **Rótulos «ejemplo»:** el contador de pedidos y el reloj de horas perdidas llevan debajo, pequeño (30 px, gris
   `#A3B3CA` sobre su base): «Ejemplo».
 

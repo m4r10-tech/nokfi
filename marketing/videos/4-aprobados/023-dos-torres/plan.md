@@ -1,6 +1,6 @@
 # 023-dos-torres · plan
 
-Código de la investigación: `r006`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
@@ -18,7 +18,7 @@ Código de la investigación: `r006`. Lo que sigue se ha juntado de la ficha, el
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r006 · Plan · V2 «POV: dos torres» (con voz)
+## Plan · V2 «POV: dos torres» (con voz)
 
 - **Modelo:** V2 · Dos torres (nuevo). Una metáfora que se entiende sin sonido en 3 s: dos construcciones de bloques
   de cristal crecen a la vez, una deprisa y torcida, otra revisando cada bloque. Franja blanca fija con el «POV» como
@@ -59,7 +59,7 @@ Código de la investigación: `r006`. Lo que sigue se ha juntado de la ficha, el
 
 ### Grabaciones de la app
 
-- `agentes` (la misma del plan r002; grabar una vez): réplica local con `backend/scripts/demo-account.js`, nunca en
+- `agentes` (la misma del plan 019; grabar una vez): réplica local con `backend/scripts/demo-account.js`, nunca en
   producción. Crear una clave `nk_test_`, configurarla como agente en `/app/dev/agentes` (niveles por área; dejar un
   área en nivel 3 con un máximo, p. ej. 200 €, para que se vea el importe), llamar una vez a
   `POST /api/v1/agent/set_cash_balance` con esa clave para que quede un permiso pendiente. Grabar: la lista de
@@ -116,7 +116,7 @@ Tu agente propone. Tú decides.
 
 ## 3 · Montaje (notas)
 
-## V2 · «Dos torres» (r006) · montado 2026-12-05
+## V2 · «Dos torres» · montado 2026-12-05
 
 - **Vídeo:** `videos/4-aprobados/023-dos-torres/entrega/video.mp4` (+ portada, texto, título que saca `con-voz.mjs`).
 - **Guion:** `videos/4-aprobados/023-dos-torres/guion.json` (`con-voz.mjs`, `"piezas":"v3"`, biblio `agentes`).

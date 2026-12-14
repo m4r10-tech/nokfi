@@ -1,10 +1,10 @@
 # 053-no-dejes-que-la-ia-sume · plan
 
-Código de la investigación: `r034`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
-## r034 · «Si quieres que la IA acierte, no la dejes sumar»: la frase que lleva la contraria, con voz
+## «Si quieres que la IA acierte, no la dejes sumar»: la frase que lleva la contraria, con voz
 
 ### Referencia
 | Enlace | Cuenta | Visualizaciones (página del vídeo, 2026-12-06) | Fecha | Duración |
@@ -56,7 +56,7 @@ Modelo sugerido: M5 (dinero visualizado: filas como pila de papeles) o M1.
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r034 · Plan · M1 «Explicador animado con mascota» (con voz) · id `053-no-dejes-que-la-ia-sume`
+## Plan · M1 «Explicador animado con mascota» (con voz) · id `053-no-dejes-que-la-ia-sume`
 
 - **Modelo:** M1 · Explicador con mascota (referencia `videos/4-aprobados/026-facturas-mil-cuanto-es-tuyo/entrega/`),
   montador `con-voz.mjs` con `"piezas":"v3"`. Mascota abajo a la izquierda; fondos lisos azul Nokfi, marino y claro
@@ -66,7 +66,7 @@ Modelo sugerido: M5 (dinero visualizado: filas como pila de papeles) o M1.
 - **Mecánica tomada de la referencia** (`youtube.com/shorts/maXdopJN5vg`, 2,8 M; solo la mecánica): afirmación que
   lleva la contraria en la primera frase, explicación física y cierre con pregunta.
 - **Diferencia con lo aprobado:** A1 («La IA pregunta. Nokfi calcula») y A3 («La IA lee. Nokfi comprueba») son sin voz
-  y tratan de agentes y facturas; aquí el tema es **tu Excel** y la regla es para el espectador. r033 se descartó por
+  y tratan de agentes y facturas; aquí el tema es **tu Excel** y la regla es para el espectador. «Por qué la IA se inventa cifras» se descartó por
   pisarse con este.
 - **Duración:** ≈ 24 s. **Nokfi:** 17,5-20 s (≈ 73-83 %), 2,5 s de grabación en tarjeta con marco blanco, giro 2°, la
   mascota delante señalando.

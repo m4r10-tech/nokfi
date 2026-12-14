@@ -9,7 +9,7 @@
 | Cómo se ha visto | hoja de fotogramas pública de YouTube (1 por segundo), sin sonido; nada descargado |
 
 > Pocas visitas en YouTube (es el escaparate de la agencia; el anuncio corre en los canales de la marca). Se ficha por
-> su **montaje de funciones**, el mismo esquema que an1, bien resuelto.
+> su **montaje de funciones**, el mismo esquema que 033, bien resuelto.
 
 ## Por qué funciona
 
@@ -36,11 +36,11 @@ deja el fondo listo para la siguiente. La palabra clave va en el color de acento
 
 - Usa: U1 app grande, U4 build-on, C3 capas, T1 palabra clave en otro peso, X5 forma de marca que barre como
   transición, X1 cortes al pulso.
-- Nos falta: X5 (forma que barre, en lugar del desenfoque a vacío de an1) y la regla de «dos palabras y un gesto» por
+- Nos falta: X5 (forma que barre, en lugar del desenfoque a vacío de 033) y la regla de «dos palabras y un gesto» por
   función.
 
 ## Cómo pasarlo a Nokfi
 
-Mismo esquema que an1 (una función por plano), con la onda en azul Nokfi como transición y sin fotos de personas: la
+Mismo esquema que 033 (una función por plano), con la onda en azul Nokfi como transición y sin fotos de personas: la
 foto de la tarjeta se cambia por la notificación «Factura cobrada» o un objeto dibujado (§1). Cifras de la cuenta de
 ejemplo con su rótulo.

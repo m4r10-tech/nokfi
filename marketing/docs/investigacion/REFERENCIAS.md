@@ -56,7 +56,7 @@ paneles inventados.
 - **Una forma que nunca se corta:** el mismo elemento cambia de tamaño, radio y color y pasa de botón a cargador, a
   tarjeta, a gráfico… Encaja con Nokfi: botón «Nueva factura» → factura → registro VERI*FACTU → cobro → libro.
 - **Un cursor que lo dirige todo** con clics, arrastres y tecleo reales, y una **cámara estilo Screen Studio** que se
-  acerca a cada clic (resuelve también la letra pequeña de la app en an1).
+  acerca a cada clic (resuelve también la letra pequeña de la app en 033).
 - **Muelles de forma cerrada** sumando un muelle por cada cambio de destino: movimiento natural y determinista.
 - **Guion por pulsos:** «algo pasa en cada pulso» a 110-120 BPM, en vez de escenas de 3-4 s (diagnóstico 1).
 - Vidrio líquido, iris de seis láminas, «goo» (desenfoque + umbral), palabras que se comprimen en su punto: efectos
@@ -103,27 +103,27 @@ enseña reels sin sesión (la página de etiqueta solo da el recuento). Nada des
 
 Hallazgo: **no hay vídeos virales de apps de facturación con la mecánica «queja a gritos → solución»**: las marcas del
 nicho (QuickBooks, Xero, FreshBooks) sacan 1-11 k por Short. Las referencias de A salen de fuera del nicho (rant real,
-dibujos animados, formación B2B) y la que une A y B es r047 (fintech: «¿todavía a mano?» → «ahorra tiempo»).
+dibujos animados, formación B2B) y la que une A y B es «¿Todavía a mano?» (fintech: «¿todavía a mano?» → «ahorra tiempo»).
 
 ### Tabla
 
-| Fichero | Idea | Estilo visual | Voz | Referencia (visitas · fecha) |
+| Mecánica | Idea | Estilo visual | Voz | Referencia (visitas · fecha) |
 |---|---|---|---|---|
-| `r042-queja-que-escala-a-gritos.md` | Rant a cámara que va de menos a más, imita al «otro», corte seco | Cámara en mano, temblor, zoom por acercamiento | con voz | Tesco rant · 215 k · 2019 (persona real: solo mecánica) |
-| `r043-lista-de-cifras-que-escala.md` | Lista de cifras que se restan hasta una pregunta en el aire | Subtítulo blanco en franja negra, plano fijo | con voz | Autónomo en Bilbao (El Mundo) · 23 k · 2025-12 (no viral en YT; solo estructura) |
-| `r044-escalada-y-cortocircuito.md` | El personaje se adelanta a su rutina y se rompe en garabatos | Dibujo animado; línea que se enreda hasta tapar todo | con voz | Fragmento de serie · 1,7 M · 2017 (solo mecánica) |
-| `r045-mascota-al-limite-bajo-el-foco.md` | Mascota quieta bajo un foco, acercamiento lento, a negro | 3D oscuro con foco cenital → (en Nokfi) se encienden las luces | con voz (susurro → grito) | Duolingo/surreal · 13,1 M · 2019 (violento: solo luz y ritmo) |
-| `r046-suspense-b2b-con-desenlace.md` | Tema aburrido contado como thriller; cartelas a negro; título-solución | Cine: cartelas negras, planos cada vez más cortos | sin voz o con voz | Vídeo de seguridad laboral · 265 k · 2019 |
-| `r047-todavia-a-mano-ui-motion.md` | «¿Todavía a mano?» escrito → flujo de 5 pasos → «ahorra tiempo» | **Motion de interfaz**, oscuro → claro, tarjetas 3D | sin voz | Zelios para iBanFirst (fintech) · 303 k · 2025-09 |
-| `r048-metafora-plana-fondo-claro-encuesta.md` | Metáfora absurda (toda la compra en un producto) + encuesta Sí/Aún no | **Flat 2D sobre fondo claro** | sin voz | Al-Ameen Funds (app fintech) · 1,6 M · 2026-11 (probable pago) |
-| `r049-dibujo-a-mano-contra-la-ia.md` | Monigote contra la IA; caja de prompt; primer plano gritando | **Monigote a mano en blanco** | sin voz o con voz | Nate Ziller · 5,4 M · 2025-04 (mitad generada: solo mecánica) |
-| `r050-maqueta-3d-movil-fondo-claro.md` | El móvil gira, se despieza en capas con etiqueta | **Maqueta 3D sencilla, fondo claro** | sin voz | Portafolio motion · 240 k · 2023 |
-| `r051-tipografico-que-se-apila.md` | Frase que se repite cambiando una palabra, corte a la solución | **Tipográfico grande sin rejilla** | sin voz | Spotify (no oficial) · 464 k · 2020 |
-| `r052-pizarra-bocadillos-de-pensamiento.md` | Bocadillos que se llenan de dudas; diagonal antes/después | **Pizarra blanca, trazo que se dibuja** | sin voz o con voz | Portafolio whiteboard (seguros) · 255 k · 2012 |
-| `r053-escribelo-y-aparece.md` | La frase escrita en el decorado se materializa alrededor | **Estudio blanco vacío** | sin voz | Squarespace · 18,1 M · 2026-10 (anuncio pagado) |
-| `r054-cada-venta-enciende-el-mapa.md` | Cada evento = una línea de luz que vuela a un mapa | **Mapa de luz azul/blanco** (no rejilla) | sin voz | Shopify · 1,3 M · 2025-11 |
+| Queja que escala a gritos | Rant a cámara que va de menos a más, imita al «otro», corte seco | Cámara en mano, temblor, zoom por acercamiento | con voz | Tesco rant · 215 k · 2019 (persona real: solo mecánica) |
+| Lista de cifras que escala | Lista de cifras que se restan hasta una pregunta en el aire | Subtítulo blanco en franja negra, plano fijo | con voz | Autónomo en Bilbao (El Mundo) · 23 k · 2025-12 (no viral en YT; solo estructura) |
+| Escalada y cortocircuito | El personaje se adelanta a su rutina y se rompe en garabatos | Dibujo animado; línea que se enreda hasta tapar todo | con voz | Fragmento de serie · 1,7 M · 2017 (solo mecánica) |
+| Mascota al límite bajo el foco | Mascota quieta bajo un foco, acercamiento lento, a negro | 3D oscuro con foco cenital → (en Nokfi) se encienden las luces | con voz (susurro → grito) | Duolingo/surreal · 13,1 M · 2019 (violento: solo luz y ritmo) |
+| Suspense B2B con desenlace | Tema aburrido contado como thriller; cartelas a negro; título-solución | Cine: cartelas negras, planos cada vez más cortos | sin voz o con voz | Vídeo de seguridad laboral · 265 k · 2019 |
+| «¿Todavía a mano?» en motion de interfaz | «¿Todavía a mano?» escrito → flujo de 5 pasos → «ahorra tiempo» | **Motion de interfaz**, oscuro → claro, tarjetas 3D | sin voz | Zelios para iBanFirst (fintech) · 303 k · 2025-09 |
+| Metáfora plana con encuesta | Metáfora absurda (toda la compra en un producto) + encuesta Sí/Aún no | **Flat 2D sobre fondo claro** | sin voz | Al-Ameen Funds (app fintech) · 1,6 M · 2026-11 (probable pago) |
+| Dibujo a mano contra la IA | Monigote contra la IA; caja de prompt; primer plano gritando | **Monigote a mano en blanco** | sin voz o con voz | Nate Ziller · 5,4 M · 2025-04 (mitad generada: solo mecánica) |
+| Maqueta 3D del móvil | El móvil gira, se despieza en capas con etiqueta | **Maqueta 3D sencilla, fondo claro** | sin voz | Portafolio motion · 240 k · 2023 |
+| Tipográfico que se apila | Frase que se repite cambiando una palabra, corte a la solución | **Tipográfico grande sin rejilla** | sin voz | Spotify (no oficial) · 464 k · 2020 |
+| Pizarra con bocadillos | Bocadillos que se llenan de dudas; diagonal antes/después | **Pizarra blanca, trazo que se dibuja** | sin voz o con voz | Portafolio whiteboard (seguros) · 255 k · 2012 |
+| Escríbelo y aparece | La frase escrita en el decorado se materializa alrededor | **Estudio blanco vacío** | sin voz | Squarespace · 18,1 M · 2026-10 (anuncio pagado) |
+| Cada venta enciende el mapa | Cada evento = una línea de luz que vuela a un mapa | **Mapa de luz azul/blanco** (no rejilla) | sin voz | Shopify · 1,3 M · 2025-11 |
 
-Referencia extra sin ficha (solo para el catálogo de tensión): `youtube.com/watch?v=YRy96fBGukw`, laSexta, «Gritos y máxima
+Referencia extra (solo para el catálogo de tensión): `youtube.com/watch?v=YRy96fBGukw`, laSexta, «Gritos y máxima
 tensión contra Chicote…», 407 k, 2020-12-03: cámara al hombro siguiendo por un pasillo, planos tapados por pilas de
 cajas, subtítulos de lo que se grita. Personas reales: solo la mecánica.
 
@@ -132,8 +132,8 @@ order»; `Invoice › Issue` sin IA ni cuota; `Idempotency-Key` 30 días), Trigg
 `invoice.issued/paid/unpaid`, `fiscal.deadline`…), resumen mensual por email del día 1 sin IA
 (`backend/services/monthlySummary.js`; `es.js` `monthlySummary`), fugas (`es.js` `leaks.*`: cargos duplicados, subidas
 de precio, gastos recurrentes), chat con las cifras del libro (`backend/services/ai/chat.js`). **No usadas a propósito**
-porque ya están muy contadas o descartadas: recordatorios de cobro (x031, r036), lectura de facturas (A3, r032, r041),
-avisos de plazos por correo (x028).
+porque ya están muy contadas o descartadas: recordatorios de cobro (028, «Tres correos para cobrar»), lectura de facturas (020, «No copies la factura a mano», 068),
+avisos de plazos por correo (027).
 
 ---
 
@@ -146,7 +146,7 @@ falta poses nuevas: **grita** (boca enorme, ojos desorbitados, vapor), **cortoci
 dicen. Las horas perdidas se rotulan «ejemplo». Estructura: calma falsa 0-1 s → queja que escala (2 picos) → cortocircuito
 → **silencio 0,5 s** → regla con voz tranquila → Nokfi al 72-85 % → llamada social. 28-30 s.
 
-#### G1 · «¡CIENTO VEINTE PEDIDOS… Y CIENTO VEINTE FACTURAS!» (tienda online · n8n) — refs r042, r044, r046, r047, r051
+#### G1 · «¡CIENTO VEINTE PEDIDOS… Y CIENTO VEINTE FACTURAS!» (tienda online · n8n) — refs «Queja que escala a gritos», «Escalada y cortocircuito», «Suspense B2B con desenlace», «¿Todavía a mano?», «Tipográfico que se apila»
 
 | Tiempo | Imagen | Voz (borrador) |
 |---|---|---|
@@ -163,7 +163,7 @@ dicen. Las horas perdidas se rotulan «ejemplo». Estructura: calma falsa 0-1 s 
 Comprobado: `Invoice › Issue` no gasta IA ni cuota; `Idempotency-Key` con el id del pedido devuelve la misma factura
 30 días (`integrations/n8n/README.md`). Con clave de prueba, numeración `TEST-` que no llega al libro.
 
-#### G2 · «¡DÍA UNO! ¡Y OTRA VEZ DOS HORAS CON EL EXCEL!» (cierre de mes · resumen mensual) — refs r043, r045, r052, r050
+#### G2 · «¡DÍA UNO! ¡Y OTRA VEZ DOS HORAS CON EL EXCEL!» (cierre de mes · resumen mensual) — refs «Lista de cifras que escala», «Mascota al límite bajo el foco», «Pizarra con bocadillos», «Maqueta 3D del móvil»
 
 | Tiempo | Imagen | Voz (borrador) |
 |---|---|---|
@@ -173,14 +173,14 @@ Comprobado: `Invoice › Issue` no gasta IA ni cuota; `Idempotency-Key` con el i
 | 11-12 s | Los bocadillos explotan → negro 0,5 s | `[shouting]` «¡¿CUÁNDO TRABAJO YO?!» |
 | 12-14 s | Se encienden todas las luces: fondo blanco | `[sighs]` «Vale.» |
 | 14-20 s | Rótulo: «Cierra el mes el día 1 con 5 cifras. Siempre las mismas.» Lista de 5 | `[calm]` «La regla: cierra el mes el día uno con cinco cifras, siempre las mismas: lo que ganaste, lo que apartas para Hacienda, lo que te deben, tu caja y el próximo plazo.» |
-| 20-25 s (80 %) | Móvil que cae a las 07:00 con un sobre «Tu resumen del mes»; se despieza en las cinco capas (r050); tarjeta 2 s de Ajustes «Resumen mensual por email» | «Nokfi te las manda solas el día uno por correo. Sin IA: salen de tus facturas.» |
+| 20-25 s (80 %) | Móvil que cae a las 07:00 con un sobre «Tu resumen del mes»; se despieza en las cinco capas («Maqueta 3D del móvil»); tarjeta 2 s de Ajustes «Resumen mensual por email» | «Nokfi te las manda solas el día uno por correo. Sin IA: salen de tus facturas.» |
 | 25-29 s | El palito con un café, los cinco bocadillos ahora con un check | «¿Tú cuánto tardas en cerrar el mes? Comenta.» |
 
 Comprobado: `monthlySummary.js` (día 1, «la IA no interviene»: resultado del mes, impuestos del trimestre, cobros
 pendientes, gastos recurrentes, caja y próximo plazo); opción en Ajustes (`es.js` `monthlySummary`). Comprobar en qué
 planes está y grabar el correo real en la réplica (o dibujar la notificación sin cifras).
 
-#### G3 · «¡¿CUARENTA Y NUEVE NOVENTA… DOS VECES?!» (proveedores · fugas) — refs r042, r044, r048
+#### G3 · «¡¿CUARENTA Y NUEVE NOVENTA… DOS VECES?!» (proveedores · fugas) — refs «Queja que escala a gritos», «Escalada y cortocircuito», «Metáfora plana con encuesta»
 
 | Tiempo | Imagen | Voz (borrador) |
 |---|---|---|
@@ -205,26 +205,26 @@ revisor lo admite. Respetar el volumen (−14/−16 LUFS) y no tapar subtítulos
 
 | # | Efecto | Qué hace | Duración | Sonido asociado | Visto en |
 |---|---|---|---|---|---|
-| T1 | Calma falsa | Plano quieto y voz baja antes del primer grito | 0,8-1,5 s | Ambiente casi en silencio, tic-tac | r042, r045 |
-| T2 | Golpe de zoom (punch-in) | Escala 1 → 1,25 en 2-3 fotogramas hacia la cara | 0,1 s + 0,4 s de vuelta suave | Golpe grave (*thud*) o *whoosh* corto | r042, r049 |
-| T3 | Temblor de cámara | Desplazamiento aleatorio ±12-20 px y ±1,5° que decae | 0,3-0,6 s | Retumbe grave | r042 |
+| T1 | Calma falsa | Plano quieto y voz baja antes del primer grito | 0,8-1,5 s | Ambiente casi en silencio, tic-tac | «Queja que escala a gritos», «Mascota al límite bajo el foco» |
+| T2 | Golpe de zoom (punch-in) | Escala 1 → 1,25 en 2-3 fotogramas hacia la cara | 0,1 s + 0,4 s de vuelta suave | Golpe grave (*thud*) o *whoosh* corto | «Queja que escala a gritos», «Dibujo a mano contra la IA» |
+| T3 | Temblor de cámara | Desplazamiento aleatorio ±12-20 px y ±1,5° que decae | 0,3-0,6 s | Retumbe grave | «Queja que escala a gritos» |
 | T4 | Flash blanco | Capa blanca al 80 % que se apaga | 2 fotogramas + 0,2 s de caída | Chasquido / golpe de platillo | — (catálogo) |
-| T5 | Acercamiento lento | Escala +1-2 % por segundo, continuo | 5-15 s | Nota grave sostenida que sube | r045 |
-| T6 | Foco cenital | Todo negro salvo un cono de luz sobre el personaje; al resolverse, se encienden todas las luces | toda la parte de queja; cambio en 0,3 s | *Clunk* de interruptor al encender | r045 |
-| T7 | Contador que se dispara | Número que sube con golpes (1 → 120) acelerando | 1,5-3 s | *Tick* por número, cada vez más rápido | r043, G1 |
-| T8 | Reloj acelerado | Agujas o «21:00 → 01:40» corriendo | 2-4 s | Tic-tac que se acelera | r046 |
-| T9 | Bucle que acelera | Misma secuencia de iconos repetida 3-4 veces, cada vuelta un 30 % más rápida | 3-5 s | *Whoosh* por vuelta, tono que sube | r044, r051 |
-| T10 | Cortocircuito (garabato) | Línea discontinua que se enreda hasta tapar la pantalla | 1-1,5 s | Garabato de rotulador + pitido agudo creciente | r044 |
-| T11 | Corte a negro / silencio | Negro total y todo el sonido fuera | 0,4-0,6 s | Silencio absoluto (el contraste es el efecto) | r042, r044, r046 |
-| T12 | Cartela a negro | Texto blanco sobre negro con una cifra («Factura 37 de 120») | 0,8-1,2 s | Golpe seco | r046 |
-| T13 | Planos que se acortan | Cortes cada 1 s → 0,5 s → 0,25 s | 3-4 s | Pulso de música que acelera | r046 |
-| T14 | Ojos que crecen / vapor | Pose del palito: ojos ×1,6, boca enorme, vapor saliendo | 0,5-1 s | Silbido de olla | r044, r049 |
-| T15 | Bocadillos que aplastan | Bocadillos de pensamiento que se hinchan y empujan al personaje hacia abajo | 0,5 s cada uno | *Boing* grave por bocadillo | r052 |
+| T5 | Acercamiento lento | Escala +1-2 % por segundo, continuo | 5-15 s | Nota grave sostenida que sube | «Mascota al límite bajo el foco» |
+| T6 | Foco cenital | Todo negro salvo un cono de luz sobre el personaje; al resolverse, se encienden todas las luces | toda la parte de queja; cambio en 0,3 s | *Clunk* de interruptor al encender | «Mascota al límite bajo el foco» |
+| T7 | Contador que se dispara | Número que sube con golpes (1 → 120) acelerando | 1,5-3 s | *Tick* por número, cada vez más rápido | «Lista de cifras que escala», G1 |
+| T8 | Reloj acelerado | Agujas o «21:00 → 01:40» corriendo | 2-4 s | Tic-tac que se acelera | «Suspense B2B con desenlace» |
+| T9 | Bucle que acelera | Misma secuencia de iconos repetida 3-4 veces, cada vuelta un 30 % más rápida | 3-5 s | *Whoosh* por vuelta, tono que sube | «Escalada y cortocircuito», «Tipográfico que se apila» |
+| T10 | Cortocircuito (garabato) | Línea discontinua que se enreda hasta tapar la pantalla | 1-1,5 s | Garabato de rotulador + pitido agudo creciente | «Escalada y cortocircuito» |
+| T11 | Corte a negro / silencio | Negro total y todo el sonido fuera | 0,4-0,6 s | Silencio absoluto (el contraste es el efecto) | «Queja que escala a gritos», «Escalada y cortocircuito», «Suspense B2B con desenlace» |
+| T12 | Cartela a negro | Texto blanco sobre negro con una cifra («Factura 37 de 120») | 0,8-1,2 s | Golpe seco | «Suspense B2B con desenlace» |
+| T13 | Planos que se acortan | Cortes cada 1 s → 0,5 s → 0,25 s | 3-4 s | Pulso de música que acelera | «Suspense B2B con desenlace» |
+| T14 | Ojos que crecen / vapor | Pose del palito: ojos ×1,6, boca enorme, vapor saliendo | 0,5-1 s | Silbido de olla | «Escalada y cortocircuito», «Dibujo a mano contra la IA» |
+| T15 | Bocadillos que aplastan | Bocadillos de pensamiento que se hinchan y empujan al personaje hacia abajo | 0,5 s cada uno | *Boing* grave por bocadillo | «Pizarra con bocadillos» |
 | T16 | Objetos que llueven | Cajas, facturas o papeles que caen con rebote y se apilan | 1-3 s | Golpes de papel/cartón | G1, G3 |
-| T17 | Grano / ruido de imagen | Grano fino sobre el negro (evita bandas al comprimir) | toda la parte oscura | Zumbido leve | r045 |
+| T17 | Grano / ruido de imagen | Grano fino sobre el negro (evita bandas al comprimir) | toda la parte oscura | Zumbido leve | «Mascota al límite bajo el foco» |
 | T18 | Respiro y luz | Tras el negro: fondo claro, el personaje respira (hombros bajan) | 1-2 s | Suspiro (`[sighs]`) + acorde suave | G1-G3 |
-| T19 | Pantalla partida en diagonal | Antes (agobio) / después (calma) separados por una línea que se dibuja | 2-4 s | Trazo de rotulador | r052 |
-| T20 | Checks que se encienden | Lista de pasos que se marcan uno a uno al resolver | 0,3 s por check | *Ding* suave ascendente | r047 |
+| T19 | Pantalla partida en diagonal | Antes (agobio) / después (calma) separados por una línea que se dibuja | 2-4 s | Trazo de rotulador | «Pizarra con bocadillos» |
+| T20 | Checks que se encienden | Lista de pasos que se marcan uno a uno al resolver | 0,3 s por check | *Ding* suave ascendente | «¿Todavía a mano?» |
 
 Reglas de uso: como mucho **dos picos** de grito por vídeo; cada pico combina T2 + T3 (+ T4 como mucho una vez); el giro
 siempre es T10 → T11 → T18. En la parte de la solución no hay efectos de tensión: solo T20 y transiciones suaves.
@@ -234,7 +234,7 @@ siempre es T10 → T11 → T18. En la parte de la solución no hay efectos de te
 
 ## sintaxio.es en TikTok: cómo hacen que el vídeo resuelva un problema
 
-Investigador, ronda 3 (2026-12-05). Encargo de Mario: entender cómo consigue sintaxio.es que cada vídeo resuelva un
+Investigador (2026-12-05). Encargo de Mario: entender cómo consigue sintaxio.es que cada vídeo resuelva un
 problema del espectador en vez de anunciar la web.
 
 ### 1. Cuenta confirmada
@@ -349,7 +349,7 @@ Detalles extra:
 | Escena reconocible de clase | Escenas reconocibles de autónomo: el 20 de abril con el 303, el cliente que «te lo pago la semana que viene», la factura con un error, el ticket de la cena «¿esto desgrava?», el primer año con retención |
 | Muñecos 3D con nombre | Nuestros personajes, sin caras ni manos de personas reales: los monigotes de M2, la mascota de M1, o muñecos 3D sencillos tipo juguete. Todo dibujado por código, sin imágenes generadas. El revisor decide si unos muñecos 3D con cara caben en «sin caras»; para no arriesgar, valen los monigotes de M2 o la mascota |
 | Voz de calle con tacos | Voz de ElevenLabs cercana pero **sin tacos** (nuestro público son autónomos y pymes); humor con la situación, no con insultos |
-| Regla de una línea | Una regla fiscal o de cobro **verificada en BOE o AEAT**, dicha en una frase y con una cifra de ejemplo (fichas r017-r021) |
+| Regla de una línea | Una regla fiscal o de cobro **verificada en BOE o AEAT**, dicha en una frase y con una cifra de ejemplo (planes de 060, 066, 062 y 065) |
 | «Compruébalo en sintaxio.es» | «Nokfi te lo calcula con tus facturas» o «Nokfi lo reclama solo», dicho al 75-85 % y con **una** prueba de la app de 2-3 s dentro de la escena (un móvil o monitor dibujado, como en M4), o solo dicho de palabra |
 | «Etiqueta a tu colega» / «Comenta antes de mirarlo» | «Etiqueta al que siempre dice "ya te pagaré"» o «¿cuánto apartarías tú? Comenta antes de ver la respuesta». Responder en comentarios es trabajo de Mario |
 | Subtítulos arriba, una palabra resaltada | Ya es nuestra norma (azul o blanco en vez de amarillo) |
@@ -365,11 +365,11 @@ Detalles extra:
 
 ### 6. Fichas creadas
 
-- `r017-escena-agobio-con-truco.md`: el formato del vídeo de 316 k (escena + regla de una línea + «compruébalo»).
-- `r018-reto-comenta-antes-de-mirar.md`: el reto con la respuesta trampa (Vera, «Me sobran dos entradas»).
-- `r019-todos-tenemos-ese-colega.md`: el arquetipo que lo hace mal y la regla que lo corrige (la amiga que subraya).
-- `r020-el-que-nunca-se-agobia-secreto.md`: «¿Por qué X nunca…?» con el producto como secreto (Axel, el rarito).
-- `r021-antes-y-despues-pizarra.md`: «Este es X: ayer… y hoy…», con un fallo típico resuelto delante de todos (Vera).
+- `060-iva-incluido`: el formato del vídeo de 316 k (escena + regla de una línea + «compruébalo»).
+- `066-fecha-de-pago`: el reto con la respuesta trampa (Vera, «Me sobran dos entradas»).
+- `062-luz-de-casa`: el arquetipo que lo hace mal y la regla que lo corrige (la amiga que subraya).
+- «El que nunca se agobia» (REFERENCIAS.md): «¿Por qué X nunca…?» con el producto como secreto (Axel, el rarito).
+- `065-rectificativa`: «Este es X: ayer… y hoy…», con un fallo típico resuelto delante de todos (Vera).
 
 ### Fuentes de las cifras fiscales usadas en las fichas
 
@@ -392,7 +392,7 @@ Detalles extra:
 
 ### Cómo lo aplicamos (revisor)
 
-Revisión del 2026-12-05 (aprobadas r017, r018, r019, r021 con voz y r013 sin voz; planes en el `plan.md` de cada vídeo).
+Revisión del 2026-12-05 (aprobadas 060, 066, 062 y 065 con voz y 021 sin voz; planes en el `plan.md` de cada vídeo).
 
 1. **Primero el error, luego la regla.** Cada guion nombra el fallo que comete casi todo el mundo (210 € de IVA en
    1.000 € con IVA incluido, borrar una factura) y lo corrige con **una frase que se pueda decir en voz alta y usar hoy**
@@ -409,7 +409,7 @@ Revisión del 2026-12-05 (aprobadas r017, r018, r019, r021 con voz y r013 sin vo
    (15-18) · Nokfi (18-21) · llamada social (21-25). El cierre vuelve a la escena del principio.
 6. **Llamada a la acción social, nunca «descárgate»**: «envíaselo a quien…», «comenta antes de mirar», o un segundo
    caso sin resolver cuya respuesta va en el texto de la publicación (Mario no tiene que contestar comentarios).
-7. **No reciclar el contenido de un vídeo ya aprobado** (x026, x028, x024): mismo formato sí, mismo truco no. Alternar
+7. **No reciclar el contenido de un vídeo ya aprobado** (026, 027, 025): mismo formato sí, mismo truco no. Alternar
    temas: IVA, cobros, gastos, facturas y también agentes/MCP/API, estos con el formato sin voz (A1-A4).
 8. **Voz para ElevenLabs con números escritos como se dicen** («ochocientos veintiséis con cuarenta y cinco»), frases
    cortas y una idea por línea, para que cada línea sea un subtítulo.

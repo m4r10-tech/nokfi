@@ -1,10 +1,10 @@
 # 038-coge-tu-calculadora · plan
 
-Código de la investigación: `r029`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
-## r029 · «Coge tu calculadora»: el truco con números que el espectador hace a la vez, sin voz
+## «Coge tu calculadora»: el truco con números que el espectador hace a la vez, sin voz
 
 ### Referencias
 | Enlace | Cuenta | Visualizaciones (buscador de YouTube, 2026-12-06) | Fecha | Duración |
@@ -58,12 +58,12 @@ adelanto de tu IRPF que ingresa el cliente.
 
 ### Riesgos
 - Rótulo fijo de alcance: «profesional · cliente empresa · retención del 15 %» (con el 7 % de los nuevos sería × 1,14).
-- No repetir el truco de r017 (sacar el IVA de un total con ÷ 1,21) ni el de b06 (retención a particulares).
+- No repetir el truco de 060 (sacar el IVA de un total con ÷ 1,21) ni el de 064 (retención a particulares).
 - No poner «850 € son tuyos»: aún falta el IRPF del año. Solo «210 € no son tuyos».
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r029 · Plan · A9 «Coge tu calculadora» (sin voz)
+## Plan · A9 «Coge tu calculadora» (sin voz)
 
 - **Modelo nuevo: A9 · Coge tu calculadora** (familia A, sin voz, `sin-voz.mjs` + `piezas/sin-voz/v1.js`). Una calculadora
   **dibujada** (genérica, sin marca, sin manos) en primer plano; arriba, la orden corta; las teclas se iluminan solas y la
@@ -73,7 +73,7 @@ adelanto de tu IRPF que ingresa el cliente.
 - **Regla de una línea:** «Factura a empresa con 21 % de IVA y 15 % de retención: te llega la base × 1,06.»
 - **Duración:** 24,0 s (30 tiempos de 0,8 s). **Nokfi:** 18,4-20,8 s (≈ 77-87 %), 2,4 s.
 - **Rótulo fijo** abajo (y≈1530, 32 px): «Profesional · cliente empresa · IVA 21 % · retención 15 % · ejemplo».
-- **No repite:** r017 (sacar el IVA con ÷ 1,21), b06 (sin retención a particulares) ni la pregunta 1 de r023 (que solo
+- **No repite:** 060 (sacar el IVA con ÷ 1,21), 064 (sin retención a particulares) ni la pregunta 1 de 035 (que solo
   dice el 7 %; aquí el 7 % sale como variante del atajo).
 
 ### Guion escena a escena (tema oscuro del A1)
@@ -98,9 +98,9 @@ No se dice «850 € son tuyos» ni nada del IRPF del año: solo que los 210 €
 
 ### Grabación de la app (una, 2,4 s; nueva)
 
-- `calc-ret-15` (biblio `a1`, tema oscuro): réplica local, cuenta de demo, `/app/calculadoras`, pestaña «Retención de
+- `calc-ret-15` (biblio `desarrolladores`, tema oscuro): réplica local, cuenta de demo, `/app/calculadoras`, pestaña «Retención de
   IRPF», base `1000`, IVA 21 %, retención 15 %. Se ve «Total a cobrar 1.060,00 €». Marca `res`. (Se puede grabar en la
-  misma sesión que `calc-ret-7` de r023.)
+  misma sesión que `calc-ret-7` de 035.)
 
 ### Piezas
 
@@ -108,7 +108,7 @@ No se dice «850 € son tuyos» ni nada del IRPF del año: solo que los 210 €
   Teclado 4 × 5 dibujado en SVG/DOM, cifras con separador de miles con punto y decimales con coma; cada tecla iluminada
   ≥ 0,15 s (nada de destellos).
 - `ventana`, `lupa` y `final` del A4.
-- Música: **Chill LoFi Theme** o Bit Shift (alternar con r023). Entregar también `video-sin-musica.mp4`.
+- Música: **Chill LoFi Theme** o Bit Shift (alternar con 035). Entregar también `video-sin-musica.mp4`.
 
 ### Fuentes y comprobaciones
 
@@ -132,13 +132,13 @@ Sin voz (modelo A): no lleva texto para ElevenLabs.
 
 ## 3 · Montaje (notas)
 
-## A9 · «Coge tu calculadora» (r029) · montado 2026-12-06
+## A9 · «Coge tu calculadora» · montado 2026-12-06
 
 - **Vídeo:** `videos/3-montados/038-coge-tu-calculadora/entrega/video.mp4` (con música) y `video-sin-musica.mp4`; portada `portada.png` (12,0 s: «Del tirón: × 1,06» con 1.060), texto `texto.txt`.
 - **Guion:** `videos/3-montados/038-coge-tu-calculadora/guion.json` (`sin-voz.mjs`, sin voz). Escenas `calculadora` (entra, 1000, × 1,21 =, − 150 =, C 1000 × 1,06 =, etiqueta «210 € · IVA → Hacienda», × 1,14 =), `ventana` con la grabación y `final`.
 - **Código:** escena `calculadora` en `piezas/sin-voz/v2.js`: calculadora dibujada (sin marca ni manos) que simula las teclas de verdad (la pantalla sale de la cuenta, no está escrita a mano); cada tecla encendida ≥ 0,16 s; `clic` por tecla y `ding` en el «=».
-- **Grabación nueva:** `biblioteca/grabaciones/desarrolladores/calc-ret-15.mp4|json` (réplica local, cuenta de demo, `/app/calculadoras?c=irpf`, base 1000, IVA 21 %, retención 15 %; marca `res`). Lupa sobre «Total a cobrar 1.060,00 €». En la misma sesión: `calc-ret-7` (para r023) y `factura-emitida` (para r022). Guion de grabación: `biblioteca/grabaciones/desarrolladores/grabacion-calc.json`.
-- **Música:** Bit Shift desde 105,55 s (tramo distinto de A1-A4 y r026).
+- **Grabación nueva:** `biblioteca/grabaciones/desarrolladores/calc-ret-15.mp4|json` (réplica local, cuenta de demo, `/app/calculadoras?c=irpf`, base 1000, IVA 21 %, retención 15 %; marca `res`). Lupa sobre «Total a cobrar 1.060,00 €». En la misma sesión: `calc-ret-7` (para 035) y `factura-emitida` (para 034). Guion de grabación: `biblioteca/grabaciones/desarrolladores/grabacion-calc.json`.
+- **Música:** Bit Shift desde 105,55 s (tramo distinto de A1-A4 y 036).
 
 ### Comprobado
 - Duración 24,0 s; −14,7 LUFS integrado (sin música −16,0), LRA 2,2; sin negros.

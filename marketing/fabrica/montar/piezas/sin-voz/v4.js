@@ -1,4 +1,4 @@
-// a1v4.js — estilo «anuncio» (réplica de anuncio de producto, 2026-12-10), que sin-voz.mjs copia como piezas4.js.
+// piezas/sin-voz/v4.js — estilo «anuncio» (réplica de anuncio de producto, 2026-12-10), que sin-voz.mjs copia como piezas4.js.
 // Solo actúa si el guion lleva "estilo": "anuncio"; entonces pinta el fotograma entero a su manera (sustituye al pintado
 // de piezas/sin-voz/pagina.html). Sin ese estilo no hace nada: los A1-A14 se ven igual que antes.
 //

@@ -40,7 +40,7 @@ las valoraciones van al principio, no al final.
 - Usa: U3 cursor guiado, U4 build-on, T5 contador, A2 **cambio de look como narrativa**, U5 antes/después en el
   tiempo.
 - Nos falta: A2 (no gradamos nunca) y la acumulación de iconos que tapa la pantalla (parecida a T16 «objetos que
-  llueven» de ronda 6, pero con «?»).
+  llueven» de REFERENCIAS.md, pero con «?»).
 
 ## Cómo pasarlo a Nokfi
 

@@ -1,19 +1,19 @@
 # 052-dos-veces-la-misma-factura · plan
 
-Código de la investigación: `g3`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## g3 · Plan · G1 «El dueño al límite»: la misma factura dos veces (con voz)
+## Plan · G1 «El dueño al límite»: la misma factura dos veces (con voz)
 
-- **Modelo: G1 · El dueño al límite** (ver `g1-plan.md`: estructura, colores, reglas de efectos y de subtítulos).
+- **Modelo: G1 · El dueño al límite** (ver el plan de `050-ciento-veinte-facturas`: estructura, colores, reglas de efectos y de subtítulos).
   Montador: `con-voz.mjs` (`"piezas":"v3"`), `palito` de M2 con complemento nuevo **gorra**.
 - **Id:** `052-dos-veces-la-misma-factura` · **lote de voz:** `lote-12`.
 - **Tema:** proveedores y fugas. **Problema:** pagar dos veces la misma factura o una subida que nadie avisó, y perder
   una hora mirando línea a línea.
 - **Regla de una línea:** «Una vez al mes, compara cada proveedor con los meses anteriores.» Dos señales: «mismo importe
   dos veces en una semana» y «sube sin avisar». (Vale sin Nokfi.)
-- **Referencias de mecánica:** r042 (escalada), r044 (cortocircuito). Hermano sin voz y en otro estilo: `r048-plan.md`
+- **Referencias de mecánica:** «Queja que escala a gritos» (escalada), «Escalada y cortocircuito» (cortocircuito). Hermano sin voz y en otro estilo: el plan de `031-el-mismo-cafe-dos-veces`
   (publicar separados al menos una semana).
 - **Rótulos «ejemplo»:** «49,90 € × 2», «+12 %», «una hora» y «Recuperado: 49,90 €» llevan «Ejemplo» debajo.
 
@@ -44,8 +44,8 @@ Nokfi a los ≈ 20-24 s (≈ 74-89 %).
 
 ### Piezas (lo nuevo)
 
-- Poses `grita`, `cortocircuito`, `respira` (de g1) y complemento **`gorra`**.
-- Efectos de g1 (`flash`, `apagon`, `cortocircuito`, `reloj`) y un **remolino** de facturas (variante de
+- Poses `grita`, `cortocircuito`, `respira` (de 050) y complemento **`gorra`**.
+- Efectos de 050 (`flash`, `apagon`, `cortocircuito`, `reloj`) y un **remolino** de facturas (variante de
   `cortocircuito` con papeles que giran).
 - Existentes: `doc`/`dibujo: papel` para las facturas, `nota`, `tacha` (en gris oscuro `#3A4150`, no roja), `cifra`.
 - Música: queja con `dark-synthwave.mp3` al 8 %, solución con `tokyo-sunset.mp3` al 11 %.

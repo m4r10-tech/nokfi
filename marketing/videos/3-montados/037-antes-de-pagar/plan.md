@@ -1,10 +1,10 @@
 # 037-antes-de-pagar · plan
 
-Código de la investigación: `r028`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
-## r028 · Inspección con lista que se tacha y sello «RED FLAG» (antes de pagar a un proveedor), sin voz
+## Inspección con lista que se tacha y sello «RED FLAG» (antes de pagar a un proveedor), sin voz
 
 ### Referencia
 - **Enlace:** https://www.youtube.com/shorts/VXqMpbnkCyg
@@ -65,7 +65,7 @@ Factura de proveedor dibujada en el centro; mini lista arriba a la izquierda (co
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r028 · Plan · A8 «Inspección: 4 cosas antes de pagar» (sin voz)
+## Plan · A8 «Inspección: 4 cosas antes de pagar» (sin voz)
 
 - **Modelo nuevo: A8 · Inspección con lista** (familia A, sin voz, `sin-voz.mjs` + `piezas/sin-voz/v1.js`). Contador «1/4 … 4/4»,
   mini lista a la izquierda que se va marcando, factura de proveedor a la derecha y un **sello «ALERTA»** que cae
@@ -108,7 +108,7 @@ se enseña como chip de la lista de motivos, no como respuesta.
 - **Escena nueva `inspeccion` (piezas/sin-voz/v1.js):** `{ tipo: "inspeccion", ini, fin, paso: "1/4", titulo, lista: [...], marca: i, factura: { campos }, rodea: "numero"|"total"|"iban", prueba: { tipo: "extracto"|"sobre"|"cuenta"|"correo", txt }, sello: "Ya pagada" }`.
   Sello con caída y rebote corto (0,3 s) y un leve temblor de cámara.
 - `.codigo` y `.chip` del A1; `final` del A4.
-- Música: **Music Promotion** o Bit Shift (la que no use r022, para variar). Entregar también `video-sin-musica.mp4`.
+- Música: **Music Promotion** o Bit Shift (la que no use 034, para variar). Entregar también `video-sin-musica.mp4`.
 
 ### Fuentes y comprobaciones
 
@@ -134,7 +134,7 @@ Sin voz (modelo A): no lleva texto para ElevenLabs.
 
 ## 3 · Montaje (notas)
 
-## A8 · «4 cosas que miro antes de pagar» (r028) · montado 2026-12-06
+## A8 · «4 cosas que miro antes de pagar» · montado 2026-12-06
 
 - **Vídeo:** `videos/3-montados/037-antes-de-pagar/entrega/video.mp4` (con música) y `video-sin-musica.mp4`; portada `portada.png` (4,4 s: check 1 con el sello «Ya pagada»), texto `texto.txt` (cita a INCIBE).
 - **Guion:** `videos/3-montados/037-antes-de-pagar/guion.json` (`sin-voz.mjs`, sin voz). Escenas `inspeccion` (intro, 4 checks, regla, nokfi, cierre) con los tiempos del plan.

@@ -1,10 +1,10 @@
 # 068-tres-formas-de-meter-una-factura · plan
 
-Código de la investigación: `r041`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
-## r041 · «Las IA deciden» por turnos: tres formas de meter una factura en tus cuentas, ¿cuál usas?, con voz
+## «Las IA deciden» por turnos: tres formas de meter una factura en tus cuentas, ¿cuál usas?, con voz
 
 ### Referencias
 | Enlace | Cuenta | Visualizaciones (página del vídeo, 2026-12-06) | Fecha | Duración |
@@ -54,21 +54,21 @@ Sin marcas ni logos: los tres «jugadores» son iconos propios: un **lápiz** (a
 | 27-30 s | La barra de turnos con los tres iconos | «¿Tú cuál usas? ¿Uno, dos o tres? Comenta.» |
 
 ### Riesgos
-- Toca la lectura de facturas, como r032 y A3: el ángulo aquí es **qué formato pedir al proveedor**, y lo bueno es la
-  opción **sin IA**. Si el revisor aprueba r032, quizá sobra uno de los dos.
+- Toca la lectura de facturas, como «No copies la factura a mano» y A3: el ángulo aquí es **qué formato pedir al proveedor**, y lo bueno es la
+  opción **sin IA**. Si el revisor aprueba «No copies la factura a mano», quizá sobra uno de los dos.
 - No decir que la factura electrónica es obligatoria hoy para todos (la de B2B tiene calendario propio; el revisor no
   debe tocar esas fechas). Solo «si tu proveedor puede mandártela».
 - Los «3 minutos» de teclear son una estimación: rótulo «ejemplo» o quitar la cifra.
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r041 · Plan · S2 «Tres formas por turnos» (con voz) · id `068-tres-formas-de-meter-una-factura`
+## Plan · S2 «Tres formas por turnos» (con voz) · id `068-tres-formas-de-meter-una-factura`
 
-- **Modelo:** S2 · reto por turnos (familia de `r018`/`b10`), montador `con-voz.mjs` con `"piezas":"v3"` (piezas 1-4).
+- **Modelo:** S2 · reto por turnos (familia de `066`/`067`), montador `con-voz.mjs` con `"piezas":"v3"` (piezas 1-4).
   Fondo marino `#0B1A33`; tarjetas blancas con texto marino; la activa en azul `#2F7FE0` con texto blanco.
 - **Tema:** IA de Nokfi · lectura de facturas. **Problema:** pasar la factura de un proveedor a tus cuentas: teclearla,
   fotografiarla o pedir el archivo electrónico. **Regla de una línea:** «Si tu proveedor puede mandarte la factura
-  electrónica, pídesela.» Lo bueno es la opción **sin IA**: así no pisa A3 («la IA lee, Nokfi comprueba») ni r032
+  electrónica, pídesela.» Lo bueno es la opción **sin IA**: así no pisa A3 («la IA lee, Nokfi comprueba») ni «No copies la factura a mano»
   (descartado).
 - **Mecánica tomada de la referencia** (`youtube.com/shorts/SelXlpLhlJs`, 107 k; solo la mecánica de turnos, sin sus
   imágenes generadas ni logos): una pregunta, tres «jugadores» que responden por turnos y voto en comentarios.
@@ -103,7 +103,7 @@ Nada se toca (`--solapes`).
 
 ### Piezas
 `opciones` (con `fila`; si `buena` no se puede pasar de una caja a otra, iluminar con un `golpe` y un `marco` azul sobre la caja activa y dejar `buena:2` solo para el final), `objeto` (`factura`), `apunte` (`escribe`, `tacha`, `rodea`, `limpia`), `nota`, `app` con
-marco, `golpe`. Todas existen (piezas4). Las tarjetas no llevan emojis de color: texto o dibujo propio en blanco/azul.
+marco, `golpe`. Todas existen (`piezas/con-voz/v4.js`). Las tarjetas no llevan emojis de color: texto o dibujo propio en blanco/azul.
 
 ### Comprobaciones
 - Lectura sin IA de XML y PDF con XML dentro: `frontend/src/components/finance/InvoiceImport.jsx:29` (`XML_EXT`), `:71`

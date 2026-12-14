@@ -82,7 +82,7 @@ els.forEach((e, i) => {
   if (e.fin != null) e.fin = ancla(e.fin);
   else if (e.tipo === 'app' || e.tipo === 'fondo') { const sig = els.slice(i + 1).find(x => x.tipo === e.tipo && !x.caja === !e.caja); e.fin = sig ? sig.ini + (e.tipo === 'fondo' && sig.trans ? (sig.durTrans ?? 0.42) + 0.05 : 0) : iniCierre; }
   else if (e.tipo === 'mascota') e.fin = iniCierre + 0.3;
-  else if (e.tipo === 'flash') e.fin = e.ini + 0.35;   // piezas6
+  else if (e.tipo === 'flash') e.fin = e.ini + 0.35;   // v6.js
   else if (e.tipo === 'apagon') e.fin = e.ini + (e.dur ?? 0.5);
   else if (e.tipo === 'particulas') e.fin = e.ini + (e.dura ?? 1.4);
   else if (e.tipo === 'onda') e.fin = e.ini + 0.6;
@@ -97,9 +97,9 @@ els.forEach((e, i) => {
   for (const P of e.pilas || []) if (P.de != null) P.de = ancla(P.de);
   for (const c of [e, ...(e.estados || [])]) for (const m of c.cal?.marcas || []) m.en = ancla(m.en);
   for (const n of e.notis || []) { n.en = ancla(n.en); if (n.quita != null) n.quita = ancla(n.quita); if (n.ok != null) n.ok = ancla(n.ok); }
-  for (const c of e.pantallas || []) { c.en = ancla(c.en); for (const k of c.cuenta || []) k.en = ancla(k.en); }   // piezas5: móvil
+  for (const c of e.pantallas || []) { c.en = ancla(c.en); for (const k of c.cuenta || []) k.en = ancla(k.en); }   // v5.js: móvil
   for (const c of e.estados || []) c.en = ancla(c.en);
-  if (e.tipo === 'hincha') { for (const it of e.items || []) it.en = ancla(it.en); if (e.explota != null) e.explota = ancla(e.explota); }   // piezas6
+  if (e.tipo === 'hincha') { for (const it of e.items || []) it.en = ancla(it.en); if (e.explota != null) e.explota = ancla(e.explota); }   // v6.js
   if (e.tipo === 'foco' && e.enciende != null) e.enciende = ancla(e.enciende);
   if (e.vibra) e.vibra = e.vibra.map(x => ancla(x));
   for (const P of e.pilas || []) { for (const k of [...(P.cambios || []), ...(P.mueve || []), ...(P.etiquetas || []), ...(P.grises || [])]) k.en = ancla(k.en); if (P.cae != null) P.cae = ancla(P.cae); if (P.etiquetaEn != null) P.etiquetaEn = ancla(P.etiquetaEn); }
@@ -145,12 +145,12 @@ els.forEach(e => {
   if (e.tipo === 'fondo' && e.trans && !e.mudo) efectos.push([e.ini, 'barrido']);
   if (e.tipo === 'mascota') for (const p of e.poses || []) if (['sorpresa', 'celebra'].includes(p.pose)) efectos.push([p.en, 'boing']);
 });
-els.forEach(e => {   // piezas2: cada paso puede llevar su sonido; los mensajes y las cuentas atrás suenan solos
+els.forEach(e => {   // v2.js: cada paso puede llevar su sonido; los mensajes y las cuentas atrás suenan solos
   for (const p of e.pasos || []) { if (p.son) efectos.push([p.en, p.son]); else if (p.muerde || p.golpe) efectos.push([p.en, 'golpe']); else if (e.tipo === 'cuenta') efectos.push([p.en, 'hecho']); else if (p.hace === 'tacha') efectos.push([p.en, 'golpe']); else if (p.marca) efectos.push([p.en, 'brillo']); }
   if (e.tipo === 'chat2') for (const m of e.mensajes) efectos.push([m.en, m.de === 'yo' ? 'envio' : 'mensaje']);
   if (e.tipo === 'carta' || e.tipo === 'papel') efectos.push([e.ini, 'caida']);
 });
-els.forEach(e => {   // piezas4 (S1/S2): sonidos de las piezas nuevas; un paso con «son», «marca» o «golpe» ya suena arriba
+els.forEach(e => {   // v4.js (S1/S2): sonidos de las piezas nuevas; un paso con «son», «marca» o «golpe» ya suena arriba
   const libre = (p) => !p.son && !p.marca && !p.golpe;
   if (e.tipo === 'opciones') { e.items.forEach((_, k) => efectos.push([e.ini + k * 0.15, 'pop'])); for (const p of (e.pasos || []).filter(libre)) efectos.push([p.en, p.tacha != null ? 'golpe' : 'brillo']); }
   if (e.tipo === 'objeto') { if (e.anim === 'cae') efectos.push([e.ini + 0.3, 'caida']); for (const p of (e.pasos || []).filter(libre)) { const s = p.mueve ? 'vuelo' : p.rompe || p.tiembla ? 'golpe' : p.parte ? 'brillo' : p.oculta ? 'pop' : null; if (s) efectos.push([p.en, s]); } }
@@ -158,7 +158,7 @@ els.forEach(e => {   // piezas4 (S1/S2): sonidos de las piezas nuevas; un paso c
   if (e.tipo === 'linea') for (const p of (e.pasos || []).filter(libre)) { const s = p.tramo ? 'subida' : p.candado != null ? 'clic' : null; if (s) efectos.push([p.en, s]); }
   if (e.tipo === 'plano') { efectos.push([e.ini, 'pop']); for (const p of (e.pasos || []).filter(p => p.zona && libre(p))) efectos.push([p.en, 'barrido']); }
 });
-els.forEach(e => {   // piezas6 (G1-G3): sonidos de los efectos de tensión y de las poses nuevas
+els.forEach(e => {   // v6.js (G1-G3): sonidos de los efectos de tensión y de las poses nuevas
   if (e.mudo) return;
   if (e.tipo === 'flash') efectos.push([e.ini, 'platillo']);
   if (e.tipo === 'cortocircuito') { efectos.push([e.ini, 'rotulador']); efectos.push([e.ini + 0.1, 'pitido']); }
@@ -316,7 +316,7 @@ const FX = {
   boing: ['sine=f=330:d=0.3', 'vibrato=f=12:d=0.8,afade=t=out:st=0.05:d=0.25,volume=0.3'],
   clic: ['anoisesrc=d=0.06:c=white:a=0.8', 'highpass=f=3000,afade=t=out:st=0.01:d=0.05,volume=0.5'],
   subida: ['aevalsrc=sin(2*PI*(260+700*t)*t):d=0.45', 'afade=t=in:d=0.05,afade=t=out:st=0.25:d=0.2,volume=0.22'],
-  // piezas6 (G1-G3): solo suenan si el guion usa los efectos nuevos
+  // v6.js (G1-G3): solo suenan si el guion usa los efectos nuevos
   thud: ['aevalsrc=0.95*sin(2*PI*(62-30*t)*t)*exp(-7*t)+0.25*sin(2*PI*31*t)*exp(-5*t):d=0.6:s=48000', 'volume=0.95'],
   platillo: ['anoisesrc=d=1.3:c=white:a=0.8', 'highpass=f=4500,afade=t=in:d=0.004,afade=t=out:st=0.02:d=1.25:curve=exp,volume=0.38'],
   rotulador: ['anoisesrc=d=0.8:c=pink:a=0.9', 'bandpass=f=3200:width_type=h:w=2600,tremolo=f=13:d=0.85,afade=t=in:d=0.05,afade=t=out:st=0.6:d=0.2,volume=1.6'],
@@ -334,7 +334,7 @@ const GANANCIA = medida ? Math.max(-6, Math.min(10, -15 - parseFloat(medida[1]))
 const fil = [`[1:a]adelay=${OFFSET * 1000}:all=1,volume=${GANANCIA.toFixed(2)}dB,aresample=48000[v]`,
   `[2:a]atrim=0:${total.toFixed(2)},volume=${g.volMusica ?? 0.085},afade=t=in:d=0.8,afade=t=out:st=${(total - 1.4).toFixed(2)}:d=1.4,aresample=48000[m]`];
 efectos.forEach(([t, tipo], i) => { ent.push('-i', path.join(tmp, `${tipo}.wav`)); fil.push(`[${i + 3}:a]adelay=${Math.max(0, Math.round((t - 0.04) * 1000))}:all=1[e${i}]`); });
-// piezas6: «apagon» = silencio de TODO (voz, música y efectos) en su tramo, con rampas de 15 ms para que no chasque.
+// v6.js: «apagon» = silencio de TODO (voz, música y efectos) en su tramo, con rampas de 15 ms para que no chasque.
 // Biblioteca: una pista con todos sus golpes, detrás de los efectos de siempre. "ducking": la música baja bajo voz y efectos.
 const sfxw = pistaSfx(sfxEv, total, path.join(tmp, 'sfx.wav')), iS = efectos.length + 3;
 if (sfxw) { ent.push('-i', sfxw); fil.push(`[${iS}:a]volume=${g.volSfx ?? 1}[s]`); }

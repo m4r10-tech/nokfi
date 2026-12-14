@@ -1,19 +1,19 @@
 # 061-iva-negativo · plan
 
-Código de la investigación: `b12`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## b12 · Plan · S1 «Escena con truco» (con voz)
+## Plan · S1 «Escena con truco» (con voz)
 
-- **Modelo:** S1 · Escena con truco (ver `r017-plan.md`). Piezas de M2 en `con-voz.mjs`. Fondo blanco con suelo gris;
+- **Modelo:** S1 · Escena con truco (ver el plan de `060-iva-incluido`). Piezas de M2 en `con-voz.mjs`. Fondo blanco con suelo gris;
   acentos azul Nokfi; tacha gris oscuro `#3A4150`. Los saldos negativos se pintan en azul oscuro `#1456A2` con signo,
   nunca en rojo.
 - **Tema:** IVA. **Problema (banco nº 12):** el 303 sale negativo en el 2T (se compró una máquina) y se espera la
   transferencia de Hacienda en julio, o se cree que el saldo se pierde.
 - **Regla de una línea:** «En el 1T, 2T y 3T el IVA negativo se compensa; la devolución se pide en el 4T.»
 - **Personaje:** Jorge, carpintero (`palito` con una sierra dibujada). Actividad con IVA (no usar una exenta).
-- **Diferencia con x024 (IVA anual, RDL 43/2026):** aquí el régimen general trimestral de siempre; nada del régimen
+- **Diferencia con 025 (IVA anual, RDL 43/2026):** aquí el régimen general trimestral de siempre; nada del régimen
   anual voluntario.
 - **Duración:** ≈ 24 s. **Nokfi:** 18,5-21 s (≈ 77-87 %), 2,5 s en `marco`.
 - **Rótulo fijo** abajo: «Régimen general · 303 trimestral · ejemplo».

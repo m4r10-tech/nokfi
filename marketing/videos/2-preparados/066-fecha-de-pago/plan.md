@@ -1,6 +1,6 @@
 # 066-fecha-de-pago · plan
 
-Código de la investigación: `r018`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
@@ -75,7 +75,7 @@ semestre.
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r018 · Plan · S2 «Reto: comenta antes de mirar» (con voz)
+## Plan · S2 «Reto: comenta antes de mirar» (con voz)
 
 - **Modelo nuevo: S2 · Reto con respuesta trampa.** Pantalla de concurso: pregunta arriba, tres opciones en tarjetas,
   las trampas se tachan, la buena se ilumina, y al final **un segundo caso sin resolver** para los comentarios. Fondo

@@ -7,7 +7,7 @@
 > Los modelos se investigan a partir de vídeos virales parecidos, se replican con un piloto y solo entran aquí cuando
 > Mario los aprueba. Deben ser **distintos entre sí** en estructura y estilo, no solo en colores.
 >
-> Contexto: los pilotos x023-x032 (la app a pantalla completa con voz) se rechazaron el 2026-12-01 por «aburridos e
+> Contexto: los pilotos 024-043 (la app a pantalla completa con voz) se rechazaron el 2026-12-01 por «aburridos e
 > iguales que los de antes» (lección I9 en [`OFICIO.md`](OFICIO.md)). Los formatos
 > F1-F10 de [`OFICIO.md`](OFICIO.md) siguen valiendo como **estructura del guion**;
 > el modelo decide **cómo se ve y cómo se mueve**.
@@ -19,14 +19,14 @@
 | M3 | Noticia con datos | ✅ v3 aprobado el 2026-12-03 (es **el que menos gusta** de los cinco: usarlo menos) | `videos/4-aprobados/025-el-iva-una-vez-al-año/entrega/` | `con-voz.mjs` · guion `videos/4-aprobados/025-el-iva-una-vez-al-año/guion.json` |
 | M4 | La pantalla del móvil | ✅ v3 aprobado el 2026-12-03 | `videos/4-aprobados/027-uno-de-febrero/entrega/` | `con-voz.mjs` · guion `videos/4-aprobados/027-uno-de-febrero/guion.json` |
 | M5 | Dinero visualizado | ✅ v3 aprobado el 2026-12-03 | `videos/4-aprobados/024-casi-4700-si-acabara-hoy/entrega/` | `con-voz.mjs` · guion `videos/4-aprobados/024-casi-4700-si-acabara-hoy/guion.json` |
-| S1 | Escena con truco (familia sintaxio) | planes aprobados, esperan la voz de Mario | [`060-iva-incluido/plan.md`](../videos/2-preparados/060-iva-incluido/plan.md) | `con-voz.mjs` (piezas de M2 + `piezas4`) |
+| S1 | Escena con truco (familia sintaxio) | planes aprobados, esperan la voz de Mario | [`060-iva-incluido/plan.md`](../videos/2-preparados/060-iva-incluido/plan.md) | `con-voz.mjs` (piezas de M2 + `piezas/con-voz/v4.js`) |
 | S2 | Reto: comenta antes de mirar | planes aprobados, esperan la voz | [`066-fecha-de-pago/plan.md`](../videos/2-preparados/066-fecha-de-pago/plan.md), [`067-sin-nif-400/plan.md`](../videos/2-preparados/067-sin-nif-400/plan.md) | `con-voz.mjs` |
-| V1, V2 | Técnico con voz (viaje del dato, dos torres) | ✅ ⭐ favorito | `videos/4-aprobados/022-viaje-del-dato/entrega/`, `023-dos-torres/` | `con-voz.mjs` (`piezas3`) |
-| A1-A4 | Sin voz (futurista, mapa, bucle, reto) | ✅ aprobados el 2026-12-05 | `videos/4-aprobados/a1…a4` | `sin-voz.mjs` + `piezas/sin-voz/v1.js` |
-| A5-A9 | Sin voz (mal/bien, examen, cuadrícula, inspección, calculadora) | montados, pendientes de Mario | `videos/r022…r029` | `sin-voz.mjs` + `piezas/sin-voz/v2.js` |
-| A10 | Serie cerrada «API en 30 s» | plan r031, sin montar | — | `sin-voz.mjs` + `piezas/sin-voz/v2.js` |
-| A11-A14 | Sin voz con estilos nuevos (tipográfico, móvil 3D, ilustración plana, mapa de luz) | montados el 2026-12-08, pendientes de Mario | `videos/a11…a14` | `sin-voz.mjs` + `piezas/sin-voz/v3.js` |
-| G1-G3 | El dueño al límite | planes aprobados (lote 12), esperan la voz de Mario | [`050-ciento-veinte-facturas/plan.md`](../videos/2-preparados/050-ciento-veinte-facturas/plan.md) | `con-voz.mjs` (`piezas6`) |
+| V1, V2 | Técnico con voz (viaje del dato, dos torres) | ✅ ⭐ favorito | `videos/4-aprobados/022-viaje-del-dato/entrega/`, `023-dos-torres/` | `con-voz.mjs` (`piezas/con-voz/v3.js`) |
+| A1-A4 | Sin voz (futurista, mapa, bucle, reto) | ✅ aprobados el 2026-12-05 | `videos/4-aprobados/018…021` | `sin-voz.mjs` + `piezas/sin-voz/v1.js` |
+| A5-A9 | Sin voz (mal/bien, examen, cuadrícula, inspección, calculadora) | montados, pendientes de Mario | `videos/3-montados/034…038` | `sin-voz.mjs` + `piezas/sin-voz/v2.js` |
+| A10 | Serie cerrada «API en 30 s» | plan 049, sin montar | — | `sin-voz.mjs` + `piezas/sin-voz/v2.js` |
+| A11-A14 | Sin voz con estilos nuevos (tipográfico, móvil 3D, ilustración plana, mapa de luz) | montados el 2026-12-08, pendientes de Mario | `videos/3-montados/029…032` | `sin-voz.mjs` + `piezas/sin-voz/v3.js` |
+| G1-G3 | El dueño al límite | planes aprobados (lote 12), esperan la voz de Mario | [`050-ciento-veinte-facturas/plan.md`](../videos/2-preparados/050-ciento-veinte-facturas/plan.md) | `con-voz.mjs` (`piezas/con-voz/v6.js`) |
 | AN1 | Réplica de anuncio de producto (titular cinético, portátil y móvil con la app, tarjetas que saltan en 3D, «DOS → UN SOLO», botón) | montado el 2026-12-10 sin voz, pendiente de Mario y del lote 13 | [`033-un-solo-trabajo/plan.md`](../videos/3-montados/033-un-solo-trabajo/plan.md) | `sin-voz.mjs` + `piezas/sin-voz/v4.js` (`"estilo": "anuncio"`) |
 
 ## Reglas comunes a todos los modelos (Mario, 2026-12-02)
@@ -171,7 +171,7 @@ acentos en azul Nokfi, tachas en gris oscuro (nada de rojo).
   ejemplo con la cuenta en pantalla (15-18) · Nokfi en un marco, 2-2,5 s (18-21) · llamada social (21-25). El cierre
   vuelve a la escena del principio.
 - **S1 · Escena con truco**: personaje con nombre y oficio («MARTA · diseñadora»). Variantes: «Todos tenemos ese…»
-  (r019, b03, b16), «Este es X: antes y después» (r021, b04), «¿Por qué X nunca…?» (b06). Plan modelo:
+  (062, 063, 058), «Este es X: antes y después» (065, 059), «¿Por qué X nunca…?» (064). Plan modelo:
   [`060-iva-incluido/plan.md`](../videos/2-preparados/060-iva-incluido/plan.md).
 - **S2 · Reto «comenta antes de mirar»**: la pregunta, una pausa con cuenta atrás y la respuesta
   ([`066-fecha-de-pago/plan.md`](../videos/2-preparados/066-fecha-de-pago/plan.md), [`067-sin-nif-400/plan.md`](../videos/2-preparados/067-sin-nif-400/plan.md)).
@@ -221,7 +221,7 @@ acentos en azul Nokfi, tachas en gris oscuro (nada de rojo).
   grabar: comprobar las cifras y poner los supuestos en pantalla. Nada de personajes ni canciones de marca.
 - **J3**: cada 3 s una solución distinta (caja, clip, libreta, hoja de cálculo, Nokfi) sujeta un montón de papeles ante un
   ventilador y recibe nota sobre 10; la buena, al final. El original es 3D vistoso: en 2D puede perder mucho.
-- **Lote 7** (x033 P1, x034 J1, x035 D1, x036 D3, x037 P2): montado el 2026-12-03 con `piezas/con-voz/v2.js`, pendiente del
+- **Lote 7** (044 P1, 045 J1, 046 D1, 047 D3, 048 P2): montado el 2026-12-03 con `piezas/con-voz/v2.js`, pendiente del
   visto bueno de Mario.
 - **Descartado o en reserva**: «elige A o B» (`UTI0PrB6u2U`, 2,1 M) solo sin porcentajes inventados; tier list, barra de
   vida y píxel fiscal, sin pruebas sólidas.
@@ -267,7 +267,7 @@ Propuestos por el investigador, aprobados por el revisor y montados por el monta
 - **A3** `videos/4-aprobados/020-ia-lee-nokfi-comprueba/entrega/` (12,8 s, en bucle, tema claro; referencia
   `youtube.com/shorts/y0DMsRT2U1U`, 397 k): tres facturas «Leyendo…» → «La IA lee. Nokfi comprueba.» con las comprobaciones.
 
-### Pilotos de la ronda 2 (2026-12-05, aprobados, favoritos ⭐)
+### Pilotos del 2026-12-05 (aprobados, favoritos ⭐)
 - **V1** `videos/4-aprobados/022-viaje-del-dato/entrega/` (45,4 s, con voz del lote 08, toma 3): el viaje de una pregunta del agente
   por la API (clave, reglas fijas sin IA, 1.210 € ÷ 1,21, `check_action`). Piezas de `piezas/con-voz/v3.js`.
 - **V2** `videos/4-aprobados/023-dos-torres/entrega/` (34,2 s, con voz del lote 08): «POV: tu agente de IA lleva tus cuentas»; torre
@@ -275,9 +275,9 @@ Propuestos por el investigador, aprobados por el revisor y montados por el monta
 - **A4** `videos/4-aprobados/021-pausa-y-elige/entrega/` (20,8 s, sin voz): reto «pausa el vídeo y monta tu agente» (área, nivel,
   máximo por acción) con llamada a comentar.
 
-## A5-A10 · Sin voz de la ronda 4 (2026-12-06)
+## A5-A10 · Sin voz (2026-12-06)
 
-Propuestos por el investigador (fichas r022-r031) y aprobados por el revisor. Montador: `sin-voz.mjs` con las escenas de
+Propuestos por el investigador (fichas de 034-038 y 049) y aprobados por el revisor. Montador: `sin-voz.mjs` con las escenas de
 `piezas/sin-voz/v2.js`. Montados el 2026-12-06 y **pendientes del visto bueno de Mario** (`videos/`); notas de montaje
 en la sección «Montaje» del `plan.md` de cada vídeo.
 
@@ -306,7 +306,7 @@ choque: temblor, zoom brusco, flash, alarma, contador de horas perdidas, ruido.
 - El dueño es un **personaje animado** (palito, mascota o ilustración de formas simples), nunca una persona real.
 - **Voz de ElevenLabs con emoción:** grito al principio y calma después.
 - Sigue la regla de siempre: la queja es real, la solución sirve aunque no se use Nokfi, y Nokfi aparece al 70-85 %.
-- El investigador busca referencias y un catálogo de efectos en la ronda 6 ([`investigacion/`](investigacion/)).
+- El investigador busca referencias y un catálogo de efectos el 2026-12-08 ([`investigacion/`](investigacion/)).
 
 # Cómo lo hace sintaxio.es: resolver un problema, no anunciar (2026-12-05)
 
@@ -325,7 +325,7 @@ No copiar: tacos, estereotipos, voz de adolescente, vídeos que son solo product
 
 **Cómo lo aplicamos (revisor, 2026-12-05):**
 
-Revisión del 2026-12-05 (aprobadas r017, r018, r019, r021 con voz y r013 sin voz; planes en el `plan.md` de cada vídeo).
+Revisión del 2026-12-05 (aprobadas 060, 066, 062, 065 con voz y 021 sin voz; planes en el `plan.md` de cada vídeo).
 
 1. **Primero el error, luego la regla.** Cada guion nombra el fallo que comete casi todo el mundo (210 € de IVA en
    1.000 € con IVA incluido, borrar una factura) y lo corrige con **una frase que se pueda decir en voz alta y usar hoy**
@@ -342,7 +342,7 @@ Revisión del 2026-12-05 (aprobadas r017, r018, r019, r021 con voz y r013 sin vo
    (15-18) · Nokfi (18-21) · llamada social (21-25). El cierre vuelve a la escena del principio.
 6. **Llamada a la acción social, nunca «descárgate»**: «envíaselo a quien…», «comenta antes de mirar», o un segundo
    caso sin resolver cuya respuesta va en el texto de la publicación (Mario no tiene que contestar comentarios).
-7. **No reciclar el contenido de un vídeo ya aprobado** (x026, x028, x024): mismo formato sí, mismo truco no. Alternar
+7. **No reciclar el contenido de un vídeo ya aprobado** (026, 027, 025): mismo formato sí, mismo truco no. Alternar
    temas: IVA, cobros, gastos, facturas y también agentes/MCP/API, estos con el formato sin voz (A1-A4).
 8. **Voz para ElevenLabs con números escritos como se dicen** («ochocientos veintiséis con cuarenta y cinco»), frases
    cortas y una idea por línea, para que cada línea sea un subtítulo.

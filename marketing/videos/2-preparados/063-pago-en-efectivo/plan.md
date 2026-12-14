@@ -1,12 +1,12 @@
 # 063-pago-en-efectivo · plan
 
-Código de la investigación: `b03`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## b03 · Plan · S1 «Escena con truco», variante «Todos tenemos ese…» (con voz)
+## Plan · S1 «Escena con truco», variante «Todos tenemos ese…» (con voz)
 
-- **Modelo:** S1 · Escena con truco (ver `r017-plan.md`), con gancho de identidad: «Todos tenemos ese cliente que
+- **Modelo:** S1 · Escena con truco (ver el plan de `060-iva-incluido`), con gancho de identidad: «Todos tenemos ese cliente que
   dice "te lo pago en mano"». Piezas de M2 en `con-voz.mjs`. Fondo blanco con suelo gris; acentos azul Nokfi; tacha
   gris oscuro `#3A4150`. El sobre de dinero es el `dibujo: sobre` (sin billetes de colores).
 - **Tema:** cobros. **Problema (banco nº 3):** el cliente quiere pagar en efectivo 1.200 € y se propone partirlo en dos

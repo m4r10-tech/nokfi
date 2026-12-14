@@ -38,7 +38,7 @@ Tipografía: una sans geométrica, blanco con acento azul. Tres tamaños: palabr
 ## Métodos del catálogo ([`EDICION.md`](../../../../docs/investigacion/EDICION.md))
 
 - Usa: T1 jerarquía, **T3 cambio de palabra**, T2 revelado, X1 corte seco, X5 forma que crece, A4 brillo, C5 foco.
-- Nos falta: T3 como pieza general (hoy solo existe el tachón de an1), X5, y el «eco» borroso de la palabra anterior.
+- Nos falta: T3 como pieza general (hoy solo existe el tachón de 033), X5, y el «eco» borroso de la palabra anterior.
 
 ## Cómo pasarlo a Nokfi
 

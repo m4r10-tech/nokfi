@@ -65,7 +65,7 @@ for (const c of usados) {
   const meta = JSON.parse(fs.readFileSync(path.join(BIBLIO, `${c}.json`), 'utf8'));
   const dir = path.join(tmp, c); fs.mkdirSync(dir);
   ff(['-i', path.join(BIBLIO, `${c}.mp4`), '-vf', `fps=${FPS}`, '-q:v', '2', path.join(dir, '%05d.jpg')]);
-  const vp = /^(\d+)x(\d+)@([\d.]+)$/.exec(meta.viewport || '');   // medidas en píxeles de la grabación (piezas4)
+  const vp = /^(\d+)x(\d+)@([\d.]+)$/.exec(meta.viewport || '');   // medidas en píxeles de la grabación (v4.js)
   clips[c] = { dir: `file://${dir}`, n: fs.readdirSync(dir).length, marcas: meta.marcas, fin: meta.fin, ...(vp ? { rec: [Math.round(vp[1] * vp[3]), Math.round(vp[2] * vp[3])] } : {}) };
 }
 // En las escenas de ventana, «desde» puede ser una marca de la grabación.

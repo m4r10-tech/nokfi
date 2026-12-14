@@ -1,6 +1,6 @@
 # 019-mapa-agente · plan
 
-Código de la investigación: `r002`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
@@ -18,7 +18,7 @@ Código de la investigación: `r002`. Lo que sigue se ha juntado de la ficha, el
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r002 · Plan · A2 «El mapa que se recorre» (sin voz)
+## Plan · A2 «El mapa que se recorre» (sin voz)
 
 - **Modelo:** A2 · El mapa que se recorre (modelo nuevo de la familia A1: sin voz, música y efectos). Se diferencia del
   piloto A1 en que hay **un plano maestro** (el mapa entero) al que la cámara vuelve, en vez de escenas sueltas.
@@ -68,7 +68,7 @@ de 600). `*palabra*` = en azul. Cada cambio de escena en un tiempo fuerte, con e
 ### Grabaciones de la app (réplica local, cuenta de demo, modo prueba)
 
 Formato de `biblioteca/grabaciones/desarrolladores/grabacion.json` (360×640 a escala 3, 30 fps, tema oscuro). Ya hay `plazos`.
-Nuevas, en un `biblioteca/grabaciones/desarrolladores/grabacion-extract.json` (biblio `a2`):
+Nuevas, en un `biblioteca/grabaciones/desarrolladores/grabacion-extract.json` (biblio `desarrolladores`):
 
 1. `extract`: `/app/dev/playground` → elegir `#pg-op` = `invoices.extract`, modo Prueba, entrada de ejemplo (la que trae,
    `factura-017.txt`) → Ejecutar → bajar hasta el bloque `checks` → marca `res`. Respuesta esperada (ejemplo de prueba,
@@ -117,11 +117,11 @@ no en `backend/scripts/` del repo principal. Claude principal debe traerlo antes
 
 ## 3 · Montaje (notas)
 
-## A2 · «El mapa que se recorre» (r002) · montado 2026-12-05
+## A2 · «El mapa que se recorre» · montado 2026-12-05
 
 - **Vídeo:** `videos/4-aprobados/019-mapa-agente/entrega/video.mp4` (con música) y `video-sin-musica.mp4` (solo efectos);
   portada `portada.png` (23,6 s, mapa completo); texto de la publicación en `texto.txt`.
-- **Guion:** `videos/4-aprobados/019-mapa-agente/guion.json` (biblio `a1`). Montador: `sin-voz.mjs` + `piezas/sin-voz/pagina.html` + `piezas/sin-voz/v1.js` (escena nueva `mapa`).
+- **Guion:** `videos/4-aprobados/019-mapa-agente/guion.json` (biblio `desarrolladores`). Montador: `sin-voz.mjs` + `piezas/sin-voz/pagina.html` + `piezas/sin-voz/v1.js` (escena nueva `mapa`).
 - **Música:** Bit Shift desde 73,55 s, igual que el piloto A1 (drop en el 3,2). No probé Music Promotion: mi medida de tempo
   (≈118 BPM) no cuadra con escenas de 3,2 s y no quise arriesgar cortes fuera de ritmo.
 

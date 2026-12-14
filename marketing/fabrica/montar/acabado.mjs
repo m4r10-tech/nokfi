@@ -13,7 +13,7 @@
 //                            del GOLPE del efecto (el centro de un whoosh, el final de un riser), no su comienzo.
 //                            Con «cada» y «hasta» se repite (tic de contador). En con-voz.mjs, «t» admite anclas de la voz.
 //                            «s» también vale un efecto del banco grabado: "whoosh-corto-1" o "transicion/whoosh-corto-1".
-//   "sfxAuto": true | {…}    (a1) efectos automáticos por evento de escena: transicion, titular, salto, golpe, contador.
+//   "sfxAuto": true | {…}    (sin-voz.mjs) efectos automáticos por evento de escena: transicion, titular, salto, golpe, contador.
 //   "sfxBiblioteca": true    los efectos de siempre (zas, pop, clic, golpe…) suenan con la biblioteca nueva.
 //   "ducking": true | {…}    la música se aparta debajo de la voz y de los efectos (compresor con llave).
 //   "techoSfx": -9           (sin-voz.mjs) los picos de los efectos se limitan 9 dB por debajo del más alto antes de

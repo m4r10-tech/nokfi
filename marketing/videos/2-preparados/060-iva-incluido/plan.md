@@ -1,6 +1,6 @@
 # 060-iva-incluido · plan
 
-Código de la investigación: `r017`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
@@ -61,13 +61,13 @@ Rótulo fijo: «Cifras de ejemplo · sin gastos ni retención · el 130 es un ad
 ### Riesgos
 
 - Ser demasiado simple: el 20 % es un pago a cuenta, no el IRPF final. El rótulo lo dice.
-- Que se parezca a x026 («facturas mil, cuánto es tuyo»). Se diferencia por la **escena con personaje y humor**
+- Que se parezca a 026 («facturas mil, cuánto es tuyo»). Se diferencia por la **escena con personaje y humor**
   y por la regla dicha como truco. El revisor decide si es una variante de M2.
 - Que la pantalla de la app ocupe más de 3 s.
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r017 · Plan · S1 «Escena con truco» (con voz)
+## Plan · S1 «Escena con truco» (con voz)
 
 - **Modelo nuevo: S1 · Escena con truco** (familia sintaxio). Se monta con las piezas de M2 (`palito`, `bocadillo`,
   `trazo`, `nota`, `tacha`, `marco`, `app`, `golpe`) en `con-voz.mjs`, pero la estructura es otra: personaje con
@@ -80,7 +80,7 @@ Rótulo fijo: «Cifras de ejemplo · sin gastos ni retención · el 130 es un ad
 - **Gancho (0-2,5 s):** Marta, monigote con el móvil; bocadillo del cliente «Te lo dejo en 1.000 € IVA incluido».
 - **Duración:** ≈ 23 s. **Nokfi:** solo a los 17-19,5 s (≈ 75-85 %), 2,5 s de grabación dentro de un `marco`.
 - **Rótulo fijo** abajo (y≈1530, 34 px, gris): «Ejemplo · IVA general del 21 %».
-- **Diferencia con x026 (M1, «facturas mil, ¿cuánto es tuyo?»):** allí se suma el IVA a una base; aquí se **saca** el IVA
+- **Diferencia con 026 (M1, «facturas mil, ¿cuánto es tuyo?»):** allí se suma el IVA a una base; aquí se **saca** el IVA
   de un precio cerrado, con personaje y error típico.
 
 ### Guion escena a escena (1080×1920)

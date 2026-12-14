@@ -1,6 +1,6 @@
 # 021-pausa-y-elige · plan
 
-Código de la investigación: `r013`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
@@ -27,7 +27,7 @@ Código de la investigación: `r013`. Lo que sigue se ha juntado de la ficha, el
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r013 · Plan · A4 «Pausa y elige» (sin voz)
+## Plan · A4 «Pausa y elige» (sin voz)
 
 - **Modelo nuevo: A4 · Pausa y elige** (familia A1-A3, sin voz, `sin-voz.mjs` + `piezas/sin-voz/v1.js`). Reto de pausar: en cada
   categoría las opciones cambian rápido; quien mira pausa y se queda con la que le toca. Las elecciones caen en una
@@ -99,7 +99,7 @@ Sin voz (modelo A1-A3): no lleva texto para ElevenLabs. Música: Bit Shift (ya e
 
 ## 3 · Montaje (notas)
 
-## A4 · «Pausa y elige» (r013) · montado 2026-12-05
+## A4 · «Pausa y elige» · montado 2026-12-05
 
 - **Vídeo:** `videos/4-aprobados/021-pausa-y-elige/entrega/video.mp4` (con música) y `video-sin-musica.mp4`; portada `portada.png`, texto `texto.txt`.
 - **Guion:** `videos/4-aprobados/021-pausa-y-elige/guion.json` (`sin-voz.mjs`, sin voz). Escenas: pausa (0-1,6) → tres ruletas

@@ -1,4 +1,4 @@
-// Piezas de los planes del lote 11 (IA de Nokfi, ronda 5: r034, r037, r038, r040, r041; 2026-12-06). Se cargan detrás de
+// Piezas de los planes del lote 11 (IA de Nokfi: 053, 055, 057, 054, 068; 2026-12-06). Se cargan detrás de
 // piezas/con-voz/v4.js con "piezas": "v3". Solo cambian algo si el guion usa los parámetros nuevos:
 //   · opciones: pasos { activa: i } (casilla iluminada sin ✓ que pasa de una a otra), { buena: [i…] } (varias con ✓),
 //     { apaga: 1 } (todas vuelven a blanco), { golpe: i | [i…] } (bote suave al nombrarla);

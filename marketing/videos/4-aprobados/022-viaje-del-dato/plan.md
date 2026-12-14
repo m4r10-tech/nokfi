@@ -1,6 +1,6 @@
 # 022-viaje-del-dato · plan
 
-Código de la investigación: `r003`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
@@ -19,7 +19,7 @@ Código de la investigación: `r003`. Lo que sigue se ha juntado de la ficha, el
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r003 · Plan · V1 «El viaje del dato» (con voz)
+## Plan · V1 «El viaje del dato» (con voz)
 
 - **Modelo:** V1 · El viaje del dato (nuevo). Una pregunta de medio segundo convertida en un viaje con pasos visibles:
   el dato sale como texto luminoso, recorre una línea punteada sobre **rejilla azul marino**, atraviesa Nokfi
@@ -58,7 +58,7 @@ de la locución de abajo.
 ### Grabaciones de la app
 
 - `iva`: **ya grabada** en `biblioteca/grabaciones/desarrolladores/iva.mp4` (Playground, `tax.vat`, prueba; marca `res`). Ojo:
-  `con-voz.mjs:45` busca en `biblioteca/grabaciones/<biblio>/<tema>/`; copiar o enlazar `a1/iva.*` a `biblioteca/grabaciones/desarrolladores/oscuro/`
+  `con-voz.mjs:45` busca en `biblioteca/grabaciones/<biblio>/<tema>/`; copiar o enlazar `desarrolladores/iva.*` a `biblioteca/grabaciones/desarrolladores/oscuro/`
   (o grabar en un lote nuevo con su carpeta `oscuro/`), sin tocar el piloto.
 - No hace falta grabar `check_action` (no está en el Playground): su tarjeta se dibuja con el JSON del ejemplo de
   `docs/api.md` §13 bis.
@@ -121,17 +121,17 @@ La IA pregunta. Nokfi hace las cuentas.
 
 ## 3 · Montaje (notas)
 
-## V1 · «El viaje del dato» (r003) · montado 2026-12-05
+## V1 · «El viaje del dato» · montado 2026-12-05
 
 - **Vídeo:** `videos/4-aprobados/022-viaje-del-dato/entrega/video.mp4`; portada `portada.png`, texto `texto.txt`, título `titulo.txt`.
-- **Guion:** `videos/4-aprobados/022-viaje-del-dato/guion.json` (`con-voz.mjs`, `"piezas":"v3"`, biblio `a1`, tema oscuro).
+- **Guion:** `videos/4-aprobados/022-viaje-del-dato/guion.json` (`con-voz.mjs`, `"piezas":"v3"`, biblio `desarrolladores`, tema oscuro).
 - **Voz:** `video/voz/022-viaje-del-dato.wav` sin tocar. **Música:** `2-bit-shift` a 0,1.
-- **Piezas nuevas** (archivo nuevo `marketing/fabrica/montar/piezas/con-voz/v3.js`, se carga después de `piezas2` solo en v3):
+- **Piezas nuevas** (archivo nuevo `marketing/fabrica/montar/piezas/con-voz/v3.js`, se carga después de `piezas/con-voz/v2.js` solo en v3):
   `nucleo`, `rejilla3d` (suelo con perspectiva que sigue a la cámara) y `viaje` (el mundo por donde va el dato: núcleo → puerta
   con huella de la clave → panel de comprobación → capas de cálculo → tique final). Todo dentro de la ventana 600-1500.
-- `con-voz.mjs`: carga `piezas3` y dos efectos nuevos (`clic`, `subida`). `piezas/con-voz/pagina.html`: un elemento con `"demo": true`
+- `con-voz.mjs`: carga `piezas/con-voz/v3.js` y dos efectos nuevos (`clic`, `subida`). `piezas/con-voz/pagina.html`: un elemento con `"demo": true`
   pone el rótulo «Datos de ejemplo» aunque no haya app (V1 no tiene grabación de la app salvo el cálculo de IVA).
-- Grabación de la app: `iva` de la biblio `a1` (enlaces simbólicos `biblioteca/grabaciones/desarrolladores/oscuro/iva.mp4|json → ../iva.*`).
+- Grabación de la app: `iva` de la biblio `desarrolladores` (enlaces simbólicos `biblioteca/grabaciones/desarrolladores/oscuro/iva.mp4|json → ../iva.*`).
 
 ### Comprobado
 - Duración 45,4 s; −15,6 LUFS integrado, LRA 2,8; blackdetect sin negros.

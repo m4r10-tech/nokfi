@@ -217,7 +217,7 @@ Va a la parte «2 · Preparación» del `plan.md` y la carpeta pasa a `videos/2-
 - **Solo en la réplica local** con la cuenta de demo (`backend/scripts/demo-account.js`): base de datos propia en
   `/tmp`, datos inventados, sesión por token. Nunca producción.
 - Cada **biblioteca** es una carpeta `biblioteca/grabaciones/<biblioteca>/` con su `grabacion.json` (en git) y los
-  `<clip>.mp4` + `<clip>.json` que salen (fuera de git). Bibliotecas: `a1`, `agentes`, `ia`, `app-general`, `automatizaciones`, `anuncio`.
+  `<clip>.mp4` + `<clip>.json` que salen (fuera de git). Bibliotecas: `desarrolladores`, `agentes`, `ia`, `app-general`, `automatizaciones`, `anuncio`.
 - Graban fotograma a fotograma con reloj virtual: el resultado es el mismo aunque el PC vaya cargado.
   ```bash
   HD_TEMA=light node fabrica/grabar/grabar-clips-hd.js biblioteca/grabaciones/<biblioteca>/grabacion.json [clip]
@@ -257,7 +257,7 @@ node fabrica/montar/sin-voz.mjs videos/<paso>/<id>
 
 | Montador | Archivos | Qué tiene |
 |---|---|---|
-| `con-voz.mjs` | `piezas/con-voz/pagina.html` + `piezas/con-voz/v1.js` (M1-M5 v3), `-piezas2.js` (lote 7), `-piezas3.js` (V1, V2), `-piezas4.js` (lotes 09-10: `opciones`, `linea`, `plano`, `objeto`, `apunte`, `tacha` con `rect`, complementos del `palito`), `-piezas5.js` (lote 11: `opciones` con `activa`, `hojaCalculo`, `mesa`, `movil` con pantallas), `-piezas6.js` (G1-G3: poses `grita`, `cortocircuito`, `respira`, `duerme` y efectos de tensión) | Tiempos por **ancla** de la voz: `"3"` (empieza la frase 3), `"3$"` (acaba), `"4/palabra"`, `"2+0.4"`. La palabra va como la escribió Whisper (cifras en número). Lee `voz/voz.wav` y `voz/tiempos.json` de la carpeta del vídeo. Opciones `--foto t…`, `--solapes`, `--rehacer-sonido`, `--tiempo` |
+| `con-voz.mjs` | `piezas/con-voz/pagina.html` + `piezas/con-voz/v1.js` (M1-M5 v3), `v2.js` (lote 7), `v3.js` (V1, V2), `v4.js` (lotes 09-10: `opciones`, `linea`, `plano`, `objeto`, `apunte`, `tacha` con `rect`, complementos del `palito`), `v5.js` (lote 11: `opciones` con `activa`, `hojaCalculo`, `mesa`, `movil` con pantallas), `v6.js` (G1-G3: poses `grita`, `cortocircuito`, `respira`, `duerme` y efectos de tensión) | Tiempos por **ancla** de la voz: `"3"` (empieza la frase 3), `"3$"` (acaba), `"4/palabra"`, `"2+0.4"`. La palabra va como la escribió Whisper (cifras en número). Lee `voz/voz.wav` y `voz/tiempos.json` de la carpeta del vídeo. Opciones `--foto t…`, `--solapes`, `--rehacer-sonido`, `--tiempo` |
 | `sin-voz.mjs` | `piezas/sin-voz/pagina.html` + `piezas/sin-voz/v1.js` (A2-A4) + `piezas/sin-voz/v2.js` (A5-A10) + `piezas/sin-voz/v3.js` (A11-A14; solo con `"estilo"`) + `piezas/sin-voz/v4.js` (anuncio: mockups, texto cinético, tarjetas 3D; solo con `"estilo":"anuncio"`) | Tiempos en segundos o al ritmo de la música (`pulso`). Efectos sintetizados. Voz en off opcional (`"voz"`: lee `voz/voz.wav` y baja la música debajo). Saca `video.mp4` y `video-sin-musica.mp4`. Opción `--foto t…` |
 
 Estilo «anuncio» (`piezas/sin-voz/v4.js`, réplicas de anuncio; ejemplo: `videos/3-montados/033-un-solo-trabajo/guion.json`):
@@ -299,7 +299,7 @@ telefono, relax (`piensa`, `ok` y `duda` son de la mascota). Detalle de las piez
 
 **Acabado «pro» (`acabado.mjs`; vale en los dos montadores). Desde 2026-12-13 es el normal:** un guion sin `"acabado"`
 sale con el preset «pro»; `"acabado": false` lo quita (los vídeos de `4-aprobados` lo llevan para salir idénticos, byte
-a byte, a su entrega). Cuesta tiempo: an1 (44 s) tarda unos 27 min. Los efectos de la biblioteca y el ducking siguen
+a byte, a su entrega). Cuesta tiempo: 033 (44 s) tarda unos 27 min. Los efectos de la biblioteca y el ducking siguen
 siendo opt-in.
 
 | Campo | Qué hace |
@@ -334,7 +334,7 @@ de pintar con la ruta que falta (en un PC nuevo, copiar `banco/` del anterior). 
   ```bash
   ffmpeg -hide_banner -i antes.jpg -i despues.jpg -lavfi psnr -f null - 2>&1 | grep -o 'average:[^ ]*'   # inf = idéntico
   ```
-- Velocidad en el PC nuevo: V1 (45 s) entero en 1,7 min; x031 en 1,1 min; A11 en 0,3 min.
+- Velocidad en el PC nuevo: V1 (45 s) entero en 1,7 min; 028 en 1,1 min; A11 en 0,3 min.
 
 **Vídeo a medida (`"pagina"`, 2026-12-13; métodos «prompt» e «idea» del [`README`](../README.md)).** Para ideas y prompts: en
 vez de piezas fijas, el vídeo trae **su propia página** `escena.html` que define `window.pinta(t)` (puede ser async), función
@@ -393,25 +393,25 @@ sueltas) y que el blanco siga blanco y el azul noche no se hunda.
 | No hagas | Por qué | Caso |
 |---|---|---|
 | Un vídeo que solo enseña o anuncia la app (salvo réplica pedida por Mario) | No resuelve nada; los que solo anuncian se quedan en ~1.000 visitas | regla 2026-12-05 |
-| Repetir el truco o el mensaje de un aprobado | Mario pide variedad real | r020, r024, r027, r030, r032, r033, r035, r036 |
-| Una idea que es estética pura | Bonita pero no deja regla | r009, r015 |
-| Un tema que no cabe en una línea | Pierde la regla | r014, r025 |
-| Presentar el IVA como dinero que «te quitan» | Engañoso | r011 |
-| Inventar tiempos, porcentajes, comparativas o titulares | Sin cifra comprobable no se publica | r001 |
-| Prometer una función que no existe tal cual | Solo se nombra de palabra, o no se usa | r001 |
-| Volver a M1-M5 con otra piel | Se ve igual (lección I1) | r007 |
-| Tres vídeos seguidos del mismo tema | Cansa | cobros: x025, x031, x035, x037 |
+| Repetir el truco o el mensaje de un aprobado | Mario pide variedad real | «El que nunca se agobia», «Editorial mínimo del MCP», «Ranking con huecos», «Lista ancla que se rellena», «No copies la factura a mano», «Por qué la IA se inventa cifras», «Pregunta quién te debe», «Tres correos para cobrar» |
+| Una idea que es estética pura | Bonita pero no deja regla | «Si las cifras sonaran», «Dibujar con código, no con IA» |
+| Un tema que no cabe en una línea | Pierde la regla | «No todos pueden leer esto», «Crees que no puedes, pero sí» |
+| Presentar el IVA como dinero que «te quitan» | Engañoso | «Edificio en corte» |
+| Inventar tiempos, porcentajes, comparativas o titulares | Sin cifra comprobable no se publica | «Carrera de algoritmos» |
+| Prometer una función que no existe tal cual | Solo se nombra de palabra, o no se usa | «Carrera de algoritmos» |
+| Volver a M1-M5 con otra piel | Se ve igual (lección I1) | «Fábula de la moneda inventada» |
+| Tres vídeos seguidos del mismo tema | Cansa | cobros: 039, 028, 046, 048 |
 
 **Al montar**
 
 | No hagas | Por qué | Caso |
 |---|---|---|
-| La app a pantalla completa con voz de principio a fin | «Aburridos e iguales» | lección I9, x023-x032 |
+| La app a pantalla completa con voz de principio a fin | «Aburridos e iguales» | lección I9, 024-043 |
 | Subtítulos abajo o del color del fondo | Se pierden | M1-M5 v2 → v3 |
-| Dejar texto descifrándose cuando hay que leerlo | No da tiempo | r028 |
-| Letra pequeña en código o rótulos | No se lee en el móvil | r026, r028, r029 |
-| Fiarse de `--solapes` en `sin-voz.mjs` | No existe: revisar a ojo | A4 |
-| Normalización dinámica del volumen | El volumen sube y baja (lección V3) | `editor.mjs` |
+| Dejar texto descifrándose cuando hay que leerlo | No da tiempo | 037 |
+| Letra pequeña en código o rótulos | No se lee en el móvil | 036, 037, 038 |
+| Fiarse de `--solapes` en `sin-voz.mjs` | No existe: revisar a ojo | 021 |
+| Normalización dinámica del volumen | El volumen sube y baja (lección V3) | `con-voz.mjs` |
 | Una pasada completa por cada cambio | Tiempo perdido (lección R2) | — |
 
 **Al publicar:** varios seguidos hundieron la cuenta en octubre (lección P1); bucles automáticos contra Buffer agotaron su
@@ -468,21 +468,21 @@ Escritas por el montador al construirlas. Rutas actualizadas a la fábrica; el r
 
 ## Piezas 4 · lotes 09 y 10 (montador, 2026-12-06)
 
-Piezas nuevas para los planes aprobados que esperan la voz: r017, r018, r019, r021, b03, b04, b06, b10, b12, b16.
-Archivo nuevo `fabrica/montar/piezas/con-voz/v4.js`, cargado por `con-voz.mjs` detrás de piezas3 cuando el guion
+Piezas nuevas para los planes aprobados que esperan la voz: 060, 066, 062, 065, 063, 059, 064, 067, 061, 058.
+Archivo nuevo `fabrica/montar/piezas/con-voz/v4.js`, cargado por `con-voz.mjs` detrás de `v3.js` cuando el guion
 lleva `"piezas": "v3"`. No hay vídeos montados (faltan las voces): solo fotogramas de prueba.
 
 ### Piezas (todos los tiempos de `pasos[].en` admiten anclas de con-voz.mjs)
 
 | Tipo | Parámetros | Pasos | Planes |
 |---|---|---|---|
-| `opciones` | `items` («A · texto»: la letra va en un círculo; `\n` = 2.ª línea pequeña), `y0` 700, `alto` 170, `hueco` 30, `w` 860, `x`, `tam` 64, `fila` (cajas en fila), `apagaResto` | `{en, tacha: i\|[i…]}` raya gris `#3A4150` y baja al 40 % · `{en, buena: i}` azul, crece y lleva ✓ | r018, b10 (tarjetas), b12 (1T-4T en fila, `buena: 3`), b10 (casillas Nombre · NIF · Domicilio, en fila) |
-| `linea` | `y`, `x0` 110, `x1` 970, `rango` [0, 1], `tam` 54, `tono: "oscuro"` (tinta blanca sobre marino) | `{en, marca: {pos, txt, sub, lado: arriba\|abajo, color: "azul", alinea}}` · `{en, tramo: [de, a], color: "azul"\|"gris", txt}` · `{en, candado: pos}` | r018 (0 · 30 · 60 con candado; usar `tono: "oscuro"`), b04 (20 oct → 20 nov → 20 dic), b16 (dic 2022 → 30 ene 2023 → +4 años → 30 ene 2027) |
-| `plano` | `x`, `y` (esquina sup. izq.), `ancho` 620, `alto` 460, `zona` {x, y, ancho, alto} (fracciones; por defecto 0,4 × 0,5 = 20 %), `etiquetas` [arriba, abajo], `muebles` | `{en, zona: 1}` (barrido azul); sin pasos sale a los 0,4 s | r019 |
-| `objeto` | `forma`: caja · papelera · cajon · calendario · tique · sobre · factura · maquina · ordenador · estante · bano; `x`, `y` (centro), `tam` (ancho), `txt` (rótulo dentro, `**azul**`, `\n`), `cab` (calendario: cabecera; factura: número), `tamTxt`, `lleno` (caja con papeles), `pdf` (factura), `anim`: cae · pop · nada, `giro` | `{en, mueve: [x, y], dur, arco, gira}` · `{en, tiembla: 1}` · `{en, txt}` (cambia el rótulo) · `{en, oculta: 1}` · `{en, gris: 1}` · `{en, rompe: 1}` · `{en, parte: {txt, hasta: [x, y], w}}` (tique: un trozo azul se va) | r019 (caja GASTOS, tiques que caen y rebotan, «Luz 100 €» que se parte en «6 €»), b16 (caja FACTURAS 2022 que vuela y se para, papelera, estante, calendario ENERO 2027), b04 (cajón, calendario 23 DIC, hoja «303 · 800 €» que entra con `mueve` + `oculta`), b12 (máquina, calendario JULIO), r021 (ordenador, factura que se rompe), b03 (baño, sobres 600 €), b06 y r017 (sobre con cifra que cambia) |
-| `apunte` | `x`, `y`, `w` 820, `alto` 420, `tam` 66, `giro` −1, `titulo` | `{en, escribe: "texto", tam, color, centro, dura}` (se escribe a mano; `**azul**`; `[[…]]` marca lo que se tachará) · `{en, tacha: i}` (tacha lo marcado o la línea; `entera: true`) · `{en, rodea: i}` · `{en, limpia: 1}` (hoja nueva) | r017, b03, b04, b06, b10, b12 (cuentas escritas, tachas del error y la cuenta buena) |
-| `tacha` + `rect` | `rect` [x, y, w, h] en pantalla, `forma`: raya · cruz, `color`, `grosor` | — | b04 (bocadillo «A ver si cuela…»: la tacha con `de` no sirve en bocadillos), b03 (los dos sobres a la vez) |
-| `palito` + complementos | `complementos: ["casco"]`; `lleva`: camara · diccionario · carpeta · sierra · tijeras; `mano`: izq (defecto) · der | — | b03 Sergio (casco), b04 Andrea (cámara), b06 Julia (diccionario), b10 Leo (carpeta), b12 Jorge (sierra), b16 Toni (tijeras) |
+| `opciones` | `items` («A · texto»: la letra va en un círculo; `\n` = 2.ª línea pequeña), `y0` 700, `alto` 170, `hueco` 30, `w` 860, `x`, `tam` 64, `fila` (cajas en fila), `apagaResto` | `{en, tacha: i\|[i…]}` raya gris `#3A4150` y baja al 40 % · `{en, buena: i}` azul, crece y lleva ✓ | 066, 067 (tarjetas), 061 (1T-4T en fila, `buena: 3`), 067 (casillas Nombre · NIF · Domicilio, en fila) |
+| `linea` | `y`, `x0` 110, `x1` 970, `rango` [0, 1], `tam` 54, `tono: "oscuro"` (tinta blanca sobre marino) | `{en, marca: {pos, txt, sub, lado: arriba\|abajo, color: "azul", alinea}}` · `{en, tramo: [de, a], color: "azul"\|"gris", txt}` · `{en, candado: pos}` | 066 (0 · 30 · 60 con candado; usar `tono: "oscuro"`), 059 (20 oct → 20 nov → 20 dic), 058 (dic 2022 → 30 ene 2023 → +4 años → 30 ene 2027) |
+| `plano` | `x`, `y` (esquina sup. izq.), `ancho` 620, `alto` 460, `zona` {x, y, ancho, alto} (fracciones; por defecto 0,4 × 0,5 = 20 %), `etiquetas` [arriba, abajo], `muebles` | `{en, zona: 1}` (barrido azul); sin pasos sale a los 0,4 s | 062 |
+| `objeto` | `forma`: caja · papelera · cajon · calendario · tique · sobre · factura · maquina · ordenador · estante · bano; `x`, `y` (centro), `tam` (ancho), `txt` (rótulo dentro, `**azul**`, `\n`), `cab` (calendario: cabecera; factura: número), `tamTxt`, `lleno` (caja con papeles), `pdf` (factura), `anim`: cae · pop · nada, `giro` | `{en, mueve: [x, y], dur, arco, gira}` · `{en, tiembla: 1}` · `{en, txt}` (cambia el rótulo) · `{en, oculta: 1}` · `{en, gris: 1}` · `{en, rompe: 1}` · `{en, parte: {txt, hasta: [x, y], w}}` (tique: un trozo azul se va) | 062 (caja GASTOS, tiques que caen y rebotan, «Luz 100 €» que se parte en «6 €»), 058 (caja FACTURAS 2022 que vuela y se para, papelera, estante, calendario ENERO 2027), 059 (cajón, calendario 23 DIC, hoja «303 · 800 €» que entra con `mueve` + `oculta`), 061 (máquina, calendario JULIO), 065 (ordenador, factura que se rompe), 063 (baño, sobres 600 €), 064 y 060 (sobre con cifra que cambia) |
+| `apunte` | `x`, `y`, `w` 820, `alto` 420, `tam` 66, `giro` −1, `titulo` | `{en, escribe: "texto", tam, color, centro, dura}` (se escribe a mano; `**azul**`; `[[…]]` marca lo que se tachará) · `{en, tacha: i}` (tacha lo marcado o la línea; `entera: true`) · `{en, rodea: i}` · `{en, limpia: 1}` (hoja nueva) | 060, 063, 059, 064, 067, 061 (cuentas escritas, tachas del error y la cuenta buena) |
+| `tacha` + `rect` | `rect` [x, y, w, h] en pantalla, `forma`: raya · cruz, `color`, `grosor` | — | 059 (bocadillo «A ver si cuela…»: la tacha con `de` no sirve en bocadillos), 063 (los dos sobres a la vez) |
+| `palito` + complementos | `complementos: ["casco"]`; `lleva`: camara · diccionario · carpeta · sierra · tijeras; `mano`: izq (defecto) · der | — | 063 Sergio (casco), 059 Andrea (cámara), 064 Julia (diccionario), 067 Leo (carpeta), 061 Jorge (sierra), 058 Toni (tijeras) |
 
 Sonidos automáticos (con-voz.mjs, solo para estos tipos): opciones (pop al entrar, golpe en la tacha, brillo en la
 buena), objeto (caída, vuelo, golpe al romperse o temblar, brillo al partirse), apunte (lápiz al escribir, golpe en la
@@ -490,32 +490,30 @@ tacha, barrido al limpiar), linea (subida en los tramos, clic en el candado; las
 
 ### Comprobaciones
 
-- Fotogramas de prueba en `3-montados/pruebas/piezas4-*.jpg` (guion `pruebas/prueba-piezas4.json`, generado con
-  `pruebas/generar-prueba-piezas4.py`, que también crea un `video/voz/prueba-piezas4.tiempos.json` temporal: borrarlo
-  después). Revisados a ojo: nada se pisa en las piezas.
+- Fotogramas de prueba de cada pieza, revisados a ojo: nada se pisa en las piezas.
 - `--solapes` funciona con las piezas nuevas (el cuerpo de cada una cuenta como objeto; su texto no se avisa contra sí
   mismo). Los avisos que quedaron en la prueba son de su maqueta (objetos en vuelo, caja junto a la papelera).
-- **Sin cambios en lo aprobado**: fotogramas de x031-v3 (M2) y V1 con el código anterior y el nuevo, idénticos píxel a
+- **Sin cambios en lo aprobado**: fotogramas de 028-v3 (M2) y V1 con el código anterior y el nuevo, idénticos píxel a
   píxel. El monigote solo cambia si el guion usa `lleva` o `casco`; la tacha, si usa `rect`.
 
 ### Notas para montar estos planes
 
-- `piensa`, `ok` y `duda` no son poses del monigote (r017, r018, r019): usar `espera` y `contento`.
-- El «`marco` con la grabación» de los planes es un `app` con `caja: { …, marco: "#FFFFFF", giro: 2 }` (como x031-v3);
+- `piensa`, `ok` y `duda` no son poses del monigote (060, 066, 062): usar `espera` y `contento`.
+- El «`marco` con la grabación» de los planes es un `app` con `caja: { …, marco: "#FFFFFF", giro: 2 }` (como 028-v3);
   el tipo `marco` de v3 es el resaltado azul sobre una app.
 - `trazo` no escribe texto: las cuentas a mano van en `apunte` (o `nota` con `tono: "nada"`).
 - El `dibujo` de v3 no pinta `txt`: para objetos con rótulo, `objeto`.
-- `meses` es la línea de 12 meses de M3; para tramos entre fechas (b04, b16) usar `linea`.
+- `meses` es la línea de 12 meses de M3; para tramos entre fechas (059, 058) usar `linea`.
 - La factura rota aparta cada mitad ~50-60 px: dejarla a más de 120 px del borde.
 - Los objetos con `anim: "cae"` cruzan un instante la zona del título al caer (aviso de un solo instante en `--solapes`).
 - El rótulo fijo de abajo a y ≈ 1530 roza el margen del revisor (1560); en la prueba, a 1512 aún dio un aviso «FUERA»
   en un tramo: pasar `--solapes` y subirlo si hace falta.
 - No se ha oído el sonido (no hubo montaje completo).
 
-## Piezas 5 · lote 11 (IA de Nokfi, ronda 5) · montador, 2026-12-08
+## Piezas 5 · lote 11 (IA de Nokfi) · montador, 2026-12-08
 
-Piezas para los planes r034, r037, r038, r040 y r041 (esperan la voz). Archivo nuevo
-`fabrica/montar/piezas/con-voz/v5.js`, cargado por `con-voz.mjs` detrás de piezas4 con `"piezas": "v3"`.
+Piezas para los planes 053, 055, 057, 054 y 068 (esperan la voz). Archivo nuevo
+`fabrica/montar/piezas/con-voz/v5.js`, cargado por `con-voz.mjs` detrás de `v4.js` con `"piezas": "v3"`.
 **Solo cambian algo si el guion usa los parámetros nuevos**: sin ellos, opciones, mesa y móvil llaman al código de antes.
 No hay vídeos montados (faltan las voces): solo fotogramas de prueba.
 
@@ -523,21 +521,20 @@ No hay vídeos montados (faltan las voces): solo fotogramas de prueba.
 
 | Pieza | Parámetros nuevos | Para |
 |---|---|---|
-| `opciones` | pasos `{en, activa: i}` (la tarjeta se ilumina en azul **sin ✓**; la anterior se apaga en 0,3 s: la luz «pasa» de una a otra) · `{en, buena: [i…]}` (varias con ✓ a la vez) · `{en, apaga: 1}` (todas a blanco) · `{en, golpe: i \| [i…]}` (bote suave al nombrarla; suena «golpe») | r041 (1 → 2 → 3 por turnos; `buena: 2` al final; `golpe` en el cierre), r038 (fila Nombre/Cifra/Fecha: `buena: 1` y luego `buena: [0,1,2]`) |
-| `objeto` forma `calculadora` | `txt` va en la pantalla (`tamTxt` para cifras largas); vale `tiembla` y `{en, txt}` | r034 (calculadora con «?») |
-| `hojaCalculo` (tipo nuevo) | `x`, `y`, `w` 760, `nFilas` 8, `alto` 62 (fila), `cols`, `anchos`, `datos`, `total`, `tam` 34, `altoMax` 860, `giro`. Pasos: `{en, alarga: n}` (crece hacia abajo; con muchas filas se ve como hoja de lejos, con barras) · `{en, foco: [desde, hasta], txt}` (oscurece el resto, marco azul claro y etiqueta blanca) · `{en, foco: null}` · `{en, total: '…'}` (cambia y tiembla; `quieto: true` sin temblor) · `{en, ok: 1}` (✓ a la derecha del total) · `{en, formula: '=SUMA(B2:B2000)'}` (se escribe en la barra fx) | r034 (hoja azul con cuadrícula blanca, total que cambia, foco «solo mira esto», fórmula y ✓) |
-| `mesa` con `papel: true` | pilas de **facturas** (hojas en 3D isométrico, «FACTURA» y «EJEMPLO», sin cifras) en vez de billetes. Por pila, además de lo de siempre (`n`, `cambios`, `mueve` con `dur`, `cae`, `semilla`, `de`): `desorden` 0-1 (montaña revuelta) y `grises: [{en, n}]` (las n de arriba se levantan y se ponen grises: «sin pagar») | r037 (montaña de 80 → 4 pilas; nivel 2 con grises) |
-| `movil` | `pantallas: [{en, tipo: 'subir' \| 'nube' \| 'nada', cuenta: [{en, n}], txt}]` (subir: factura con cliente/NIF/importe difuminados y botón «Subir»; nube: hojas que vuelan a una nube y contador con «facturas»; nada: vuelve el bloqueo). En `notis`: `icono: 'pregunta'` (cuadro azul con «?») y `ok: en` (✓ azul a la derecha) | r040 |
+| `opciones` | pasos `{en, activa: i}` (la tarjeta se ilumina en azul **sin ✓**; la anterior se apaga en 0,3 s: la luz «pasa» de una a otra) · `{en, buena: [i…]}` (varias con ✓ a la vez) · `{en, apaga: 1}` (todas a blanco) · `{en, golpe: i \| [i…]}` (bote suave al nombrarla; suena «golpe») | 068 (1 → 2 → 3 por turnos; `buena: 2` al final; `golpe` en el cierre), 057 (fila Nombre/Cifra/Fecha: `buena: 1` y luego `buena: [0,1,2]`) |
+| `objeto` forma `calculadora` | `txt` va en la pantalla (`tamTxt` para cifras largas); vale `tiembla` y `{en, txt}` | 053 (calculadora con «?») |
+| `hojaCalculo` (tipo nuevo) | `x`, `y`, `w` 760, `nFilas` 8, `alto` 62 (fila), `cols`, `anchos`, `datos`, `total`, `tam` 34, `altoMax` 860, `giro`. Pasos: `{en, alarga: n}` (crece hacia abajo; con muchas filas se ve como hoja de lejos, con barras) · `{en, foco: [desde, hasta], txt}` (oscurece el resto, marco azul claro y etiqueta blanca) · `{en, foco: null}` · `{en, total: '…'}` (cambia y tiembla; `quieto: true` sin temblor) · `{en, ok: 1}` (✓ a la derecha del total) · `{en, formula: '=SUMA(B2:B2000)'}` (se escribe en la barra fx) | 053 (hoja azul con cuadrícula blanca, total que cambia, foco «solo mira esto», fórmula y ✓) |
+| `mesa` con `papel: true` | pilas de **facturas** (hojas en 3D isométrico, «FACTURA» y «EJEMPLO», sin cifras) en vez de billetes. Por pila, además de lo de siempre (`n`, `cambios`, `mueve` con `dur`, `cae`, `semilla`, `de`): `desorden` 0-1 (montaña revuelta) y `grises: [{en, n}]` (las n de arriba se levantan y se ponen grises: «sin pagar») | 055 (montaña de 80 → 4 pilas; nivel 2 con grises) |
+| `movil` | `pantallas: [{en, tipo: 'subir' \| 'nube' \| 'nada', cuenta: [{en, n}], txt}]` (subir: factura con cliente/NIF/importe difuminados y botón «Subir»; nube: hojas que vuelan a una nube y contador con «facturas»; nada: vuelve el bloqueo). En `notis`: `icono: 'pregunta'` (cuadro azul con «?») y `ok: en` (✓ azul a la derecha) | 054 |
 
-`con-voz.mjs`: carga piezas5 y resuelve las anclas de `pilas[].grises[].en`, `notis[].ok` y `pantallas[].en` /
+`con-voz.mjs`: carga `v5.js` y resuelve las anclas de `pilas[].grises[].en`, `notis[].ok` y `pantallas[].en` /
 `pantallas[].cuenta[].en`.
 
 ### Comprobaciones
 
-- **Sin cambios en lo aprobado:** fotogramas de V1 y x031-v3 a 2 · 8,5 · 15 · 22 · 30 · 37 s con el código de antes y el
+- **Sin cambios en lo aprobado:** fotogramas de V1 y 028-v3 a 2 · 8,5 · 15 · 22 · 30 · 37 s con el código de antes y el
   nuevo, **idénticos píxel a píxel** (md5 de los píxeles decodificados).
-- Fotogramas de prueba en `pruebas/piezas5-*.jpg` (guion `pruebas/prueba-piezas5.json`, generado con
-  `pruebas/generar-prueba-piezas5.py`; su `video/voz/prueba-piezas5.tiempos.json` temporal ya está borrado). Revisados a ojo.
+- Fotogramas de prueba de cada pieza, revisados a ojo.
 - No se ha pasado `--solapes` ni se ha oído el sonido (no hubo montaje completo).
 
 ### Avisos para montar
@@ -549,17 +546,16 @@ No hay vídeos montados (faltan las voces): solo fotogramas de prueba.
   mínimo de 140 px. La ✓ del total sale 104 px a la derecha de la hoja: dejar sitio.
 - Notificaciones del móvil: con ✓, el texto tiene menos ancho; si la segunda línea es larga, `alto: 230` en esa noti.
 - `mesa` con `papel`: todas sus pilas son de papel (no mezcla con billetes).
-- Las «tres tarjetas numeradas que salen de las pilas» (r037) y la «barra de texto» (r037, `busca`) ya existían.
+- Las «tres tarjetas numeradas que salen de las pilas» (055) y la «barra de texto» (055, `busca`) ya existían.
 - Mascota: `duda`, `ok` y `susto` sí son poses de la **mascota** (M1); no del monigote.
 
-## Piezas 6 · ronda 6 (G1-G3 con voz, A11-A14 sin voz) · montador, 2026-12-08
+## Piezas 6 · G1-G3 con voz, A11-A14 sin voz · montador, 2026-12-08
 
 ### 1. con-voz.mjs (G1-G3, esperan la voz)
-Archivo nuevo `fabrica/montar/piezas/con-voz/v6.js`, cargado por `con-voz.mjs` detrás de piezas5 con `"piezas": "v3"`.
+Archivo nuevo `fabrica/montar/piezas/con-voz/v6.js`, cargado por `con-voz.mjs` detrás de `v5.js` con `"piezas": "v3"`.
 **Solo cambia algo si el guion usa los tipos o parámetros nuevos**: el palito pasa a la versión nueva solo con
 `delantal`, `aplasta`, `tiembla` o una pose nueva; las capas `#flash6`/`#negro6` solo se crean si hay `flash`/`apagon`.
-Comprobado: V1 y x031-v3 dan **los mismos píxeles** antes y después (2 / 8,5 / 15 / 22 / 30 / 37 s).
-Fotos de prueba: `pruebas/piezas6-*.jpg` (guion `pruebas/prueba-piezas6.json`, generador `pruebas/generar-prueba-piezas6.py`).
+Comprobado: V1 y 028-v3 dan **los mismos píxeles** antes y después (2 / 8,5 / 15 / 22 / 30 / 37 s).
 
 #### Palito (monigote)
 | Pose / opción | Qué hace |
@@ -595,10 +591,10 @@ Sonidos nuevos en `con-voz.mjs` (solo suenan con los tipos nuevos): golpe grave 
 (bandpass `width_type=h`), pitido que sube, interruptor, olla, tic-tac, boing grave. El apagón añade al final de la
 mezcla `volume='clip((abs(t-c)-h)/0.015,0,1)':eval=frame`.
 
-### 2. a1 (A11-A14, sin voz)
-Archivo nuevo `fabrica/montar/piezas/sin-voz/v3.js` (cargado desde `piezas/sin-voz/pagina.html` detrás de piezas2). **Solo se activa si
+### 2. sin-voz.mjs (A11-A14, sin voz)
+Archivo nuevo `fabrica/montar/piezas/sin-voz/v3.js` (cargado desde `piezas/sin-voz/pagina.html` detrás de `v2.js`). **Solo se activa si
 el guion tiene `"estilo"`**: entonces pinta fondo liso (`colorFondo`), quita título/viñeta/flash del futurista y usa sus
-propias escenas. Sin `estilo`, nada cambia: A3, A4 y r029 dan los mismos píxeles antes y después (0,5 / 3,3 / 6,1 /
+propias escenas. Sin `estilo`, nada cambia: A3, A4 y 038 dan los mismos píxeles antes y después (0,5 / 3,3 / 6,1 /
 9,7 / 11,5 / 18,2 s).
 
 | Escena | Parámetros | Vídeo |
@@ -633,11 +629,11 @@ procesos ni puertos colgados.
 
 | Clip | Plan | Dura | Marcas (s) | Qué se ve |
 |---|---|---|---|---|
-| `import-xml` | r041 | 18,2 | aviso 3,0 · leida 8,0 · fila 9,2 · **sinIA 11,9** · fila2 15,8 | Libro → «Leer facturas con IA» → avisos «PDF, JPG… los archivos no se guardan» y «Las facturas electrónicas… sin gastar créditos» (aviso); se sube la Facturae de ejemplo y «Leer facturas»; fila de revisión con la etiqueta «Facturae» (fila); «Ver documento» muestra «Factura electrónica: los datos vienen del propio archivo, sin IA.» (sinIA); campos 200 / 42 / 30 / 212 € (fila2). No se pulsa «Guardar». |
-| `import-aviso` | r040 | 6,0 | aviso 3,0 | El mismo panel con los dos avisos (archivos que no se guardan; XML sin créditos). |
-| `chat-privacidad` | r040 | 5,0 | nota 1,8 | Asistente abierto, sin mensajes; abajo la nota «Asistente con IA · tus mensajes no se usan para entrenar modelos ni se guardan · no incluyas datos personales de terceros» (letra pequeña: hace falta zoom, `foco` ≈ [0.5, 0.96]). |
-| `diagnostico` | r038 | 13,0 | informe 2,1 · prioridades 6,4 · marcada 10,8 | Historial → «Diagnóstico de negocio» (el informe escrito a mano en `demo-account.js`, por eso el rótulo «de ejemplo»); bloque «Prioridades» («Aparta lo que falta para el 1 de febrero · Te faltan 1.553 € de los 4.653 €…», «Reclama a Transportes López · 2.287 € vencidos…»); se marca la primera casilla del plan de acción (0 → 1 de 3 hechas). |
-| `carpeta-frase` | r037 | 15,4 | carpeta 1,9 · frase 11,0 · aviso 12,6 | Excel → Carpeta: se abre la carpeta de ejemplo (16 archivos leídos), se escribe «Hazme un resumen de estas facturas: total por proveedor y cuáles están sin pagar» y se ve «Se van a analizar 16 archivos. Gastará 1 crédito aunque se procese por partes.» No se pulsa «Analizar carpeta». |
+| `import-xml` | 068 | 18,2 | aviso 3,0 · leida 8,0 · fila 9,2 · **sinIA 11,9** · fila2 15,8 | Libro → «Leer facturas con IA» → avisos «PDF, JPG… los archivos no se guardan» y «Las facturas electrónicas… sin gastar créditos» (aviso); se sube la Facturae de ejemplo y «Leer facturas»; fila de revisión con la etiqueta «Facturae» (fila); «Ver documento» muestra «Factura electrónica: los datos vienen del propio archivo, sin IA.» (sinIA); campos 200 / 42 / 30 / 212 € (fila2). No se pulsa «Guardar». |
+| `import-aviso` | 054 | 6,0 | aviso 3,0 | El mismo panel con los dos avisos (archivos que no se guardan; XML sin créditos). |
+| `chat-privacidad` | 054 | 5,0 | nota 1,8 | Asistente abierto, sin mensajes; abajo la nota «Asistente con IA · tus mensajes no se usan para entrenar modelos ni se guardan · no incluyas datos personales de terceros» (letra pequeña: hace falta zoom, `foco` ≈ [0.5, 0.96]). |
+| `diagnostico` | 057 | 13,0 | informe 2,1 · prioridades 6,4 · marcada 10,8 | Historial → «Diagnóstico de negocio» (el informe escrito a mano en `demo-account.js`, por eso el rótulo «de ejemplo»); bloque «Prioridades» («Aparta lo que falta para el 1 de febrero · Te faltan 1.553 € de los 4.653 €…», «Reclama a Transportes López · 2.287 € vencidos…»); se marca la primera casilla del plan de acción (0 → 1 de 3 hechas). |
+| `carpeta-frase` | 055 | 15,4 | carpeta 1,9 · frase 11,0 · aviso 12,6 | Excel → Carpeta: se abre la carpeta de ejemplo (16 archivos leídos), se escribe «Hazme un resumen de estas facturas: total por proveedor y cuáles están sin pagar» y se ve «Se van a analizar 16 archivos. Gastará 1 crédito aunque se procese por partes.» No se pulsa «Analizar carpeta». |
 
 Archivos de entrada inventados (`biblioteca/grabaciones/ia/entrada/`):
 - `facturae-ejemplo.xml`: copia de `frontend/test/fixtures/einvoice/facturae.xml` con emisor «Proveedor de Ejemplo S.L.»
@@ -653,7 +649,7 @@ diálogo. El resto de pasos no cambia.
 
 ### No hecho
 
-- **r034 `excel-cifras`: no se grabó.** La réplica no tiene proveedor de IA (sin `.env`), así que no hay informe real
+- **053 `excel-cifras`: no se grabó.** La réplica no tiene proveedor de IA (sin `.env`), así que no hay informe real
   que enseñar y no se inventa. Queda pendiente de decidir: o grabarlo con IA en un entorno que la tenga, o la
   alternativa del plan (solo el módulo con el Excel cargado, «n filas»), que no se ha hecho porque el encargo pedía
   saltarlo.

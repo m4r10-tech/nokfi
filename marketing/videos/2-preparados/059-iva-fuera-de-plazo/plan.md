@@ -1,12 +1,12 @@
 # 059-iva-fuera-de-plazo · plan
 
-Código de la investigación: `b04`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## b04 · Plan · S1 «Escena con truco», variante «Este es X: antes y después» (con voz)
+## Plan · S1 «Escena con truco», variante «Este es X: antes y después» (con voz)
 
-- **Modelo:** S1 · Escena con truco (ver `r017-plan.md` y `r021-plan.md`), con arco «Esta es Andrea. Antes… Ahora…».
+- **Modelo:** S1 · Escena con truco (ver el plan de `060-iva-incluido` y el plan de `065-rectificativa`), con arco «Esta es Andrea. Antes… Ahora…».
   Piezas de M2 y la línea de meses (`meses`) en `con-voz.mjs`. Fondo blanco con suelo gris; acentos azul Nokfi; tacha
   gris oscuro `#3A4150`.
 - **Tema:** plazos. **Problema (banco nº 4):** se pasa el plazo del 303 y, por miedo a «la multa», se espera a ver si
@@ -14,7 +14,7 @@ Código de la investigación: `b04`. Lo que sigue se ha juntado de la ficha, el 
 - **Regla de una línea:** «Preséntalo tú antes de que te escriba Hacienda: 1 % más 1 % por cada mes completo, sin
   multa.»
 - **Personaje:** Andrea, fotógrafa (`palito` con una cámara dibujada), de boda en boda.
-- **Diferencia con x028 («1 de febrero»):** allí, la fecha del plazo; aquí, qué pasa si se pasa. Fechas genéricas de
+- **Diferencia con 027 («1 de febrero»):** allí, la fecha del plazo; aquí, qué pasa si se pasa. Fechas genéricas de
   un 3T.
 - **Duración:** ≈ 24 s. **Nokfi:** 18,5-21 s (≈ 77-87 %), 2,5 s en `marco`.
 - **Rótulo fijo** abajo: «303 a ingresar · sin requerimiento de Hacienda · ejemplo».

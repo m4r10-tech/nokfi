@@ -1,10 +1,10 @@
 # 031-el-mismo-cafe-dos-veces · plan
 
-Código de la investigación: `r048`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
-## r048 · Metáfora plana sobre fondo claro + encuesta «Sí / Aún no» + móvil al final (motion 2D, fintech) · encargo B
+## Metáfora plana sobre fondo claro + encuesta «Sí / Aún no» + móvil al final (motion 2D, fintech) · encargo B
 
 ### Referencia
 | Enlace | Cuenta | Visualizaciones (2026-12-08) | Fecha | Duración |
@@ -49,17 +49,17 @@ demo) 2-3 s. Colores: blanco, azul Nokfi y gris; acento azul claro (no naranja).
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r048 · Plan · A13 «Metáfora plana + encuesta» (sin voz)
+## Plan · A13 «Metáfora plana + encuesta» (sin voz)
 
 - **Modelo nuevo: A13 · Metáfora plana** (familia A, sin voz). **Estilo: ilustración plana 2D sobre fondo claro**
   (blanco `#FFFFFF` y azul claro `#DCE9FA`), formas simples sin contorno, sin rejilla ni código. Montador: `sin-voz.mjs` con
   `"tema": "claro"` (fondo liso) y escenas nuevas `plano2d` y `encuesta`.
-- **Tema:** proveedores y fugas (hermano sin voz de `g3-plan.md`; publicar separados al menos una semana).
+- **Tema:** proveedores y fugas (hermano sin voz de el plan de `052-dos-veces-la-misma-factura`; publicar separados al menos una semana).
 - **Problema:** pagar dos veces la misma factura de un proveedor sin darse cuenta.
 - **Regla de una línea:** «Una vez al mes, compara cada proveedor con los meses anteriores.»
 - **Duración:** ≈ 20 s. **Nokfi:** 15-20 s (75-100 %).
 - **Referencia:** Al-Ameen Funds (app fintech), 1,6 M, 2026-11, probable pago (ficha
-  `r048-metafora-plana-fondo-claro-encuesta.md`; solo la mecánica).
+  «Metáfora plana con encuesta» (REFERENCIAS.md); solo la mecánica).
 
 ### Guion (1080×1920)
 
@@ -77,7 +77,7 @@ Zonas: pregunta arriba 300-560 (marino 76 px sobre ficha blanca); escena 620-140
 
 ### Grabación de la app (3 s)
 
-- Igual que `g3-plan.md`: la demo no tiene duplicados ni subidas. Opción A: en la réplica local, añadir al libro de la
+- Igual que el plan de `052-dos-veces-la-misma-factura`: la demo no tiene duplicados ni subidas. Opción A: en la réplica local, añadir al libro de la
   demo un cargo repetido del mismo importe a 3 días (y, si se quiere, un proveedor de software con 3-4 meses estables y un
   12 % más el último) y grabar Finanzas → **Fugas** («Posibles cargos duplicados», «mismo importe en menos de 7 días»).
   Opción B: tarjeta dibujada con esos textos y «Ejemplo».
@@ -87,7 +87,7 @@ Zonas: pregunta arriba 300-560 (marino 76 px sobre ficha blanca); escena 620-140
 - **Escena `plano2d`:** objetos planos (taza, factura, columnas, check) con *morph* simple (escala + fundido) de taza a
   factura; colores solo de la paleta.
 - **Escena `encuesta`:** dos botones con barra que se llena (sin porcentaje inventado: solo la animación).
-- Fondo liso claro (opción de r051). Música: `chill-lofi-theme.mp3`. Entregar también `video-sin-musica.mp4`.
+- Fondo liso claro (opción de 029). Música: `chill-lofi-theme.mp3`. Entregar también `video-sin-musica.mp4`.
 
 ### Comprobaciones
 
@@ -105,7 +105,7 @@ Sin voz (modelo A): no lleva texto para ElevenLabs.
 
 ## 3 · Montaje (notas)
 
-## A13 · «El mismo café dos veces» · montado 2026-12-08 (ronda 6)
+## A13 · «El mismo café dos veces» · montado 2026-12-08
 
 - **Vídeo:** `videos/3-montados/031-el-mismo-cafe-dos-veces/entrega/video.mp4` (con música) y `video-sin-musica.mp4`; portada `portada.png`, texto `texto.txt`.
 - **Guion:** `videos/3-montados/031-el-mismo-cafe-dos-veces/guion.json` (sale de `fabrica/montar/generar-automatizaciones.py`; `sin-voz.mjs` + `piezas/sin-voz/v3.js`, sin voz, `"fondo": "liso"`).

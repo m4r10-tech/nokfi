@@ -7,7 +7,7 @@ Primer modelo A (sin voz, con música).
 ## Mejoras propuestas para el piloto A1 `018-mcp-agente` (revisor, 2026-12-05)
 
 No se ha tocado el piloto. Mirado: `videos/4-aprobados/018-mcp-agente/guion.json`, `fabrica/montar/piezas/sin-voz/pagina.html` y las fotos
-de `videos/4-aprobados/018-mcp-agente/entrega/_fotos/` (8.00 y 11.75). Ideas de r004 (lanzamiento futurista, descartada como vídeo
+de `videos/4-aprobados/018-mcp-agente/entrega/_fotos/` (8.00 y 11.75). Ideas de «Lanzamiento futurista» (lanzamiento futurista, descartada como vídeo
 aparte) y dos fallos que hay que arreglar antes de enseñárselo a Mario.
 
 ### Arreglar sí o sí
@@ -22,14 +22,14 @@ aparte) y dos fallos que hay que arreglar antes de enseñárselo a Mario.
    opacidad, sin traslación lateral) o que no empiece a entrar uno hasta que el de su fila ha llegado.
 3. Con 31 no caben en dos columnas de 92 px (y 640-1376): ver la idea 5.
 
-### Ideas de r004 para subir el nivel
+### Ideas de «Lanzamiento futurista» para subir el nivel
 
 4. **Gancho con arco de luz (0-3,2 s):** antes del orbe, un arco de luz azul horizontal (semicírculo con brillo
    `#4C9BFF` → blanco, como un horizonte) que se enciende de izquierda a derecha; el orbe sube desde el arco. Da la
-   estética de «anuncio caro» que sale en r004 sin cambiar la estructura.
+   estética de «anuncio caro» que sale en «Lanzamiento futurista» sin cambiar la estructura.
 5. **Herramientas en cuadrícula inclinada:** en vez de dos columnas planas, una cuadrícula de 31 baldosas en un plano
    inclinado (`rotateX(50deg)`, perspectiva del `#escena`) que se aleja hacia el horizonte, agrupadas por color de borde
-   en las 6 zonas del plan r002 (Facturas, Impuestos, Análisis, Tu negocio, Antes de actuar, Apuntes). Las baldosas se
+   en las 6 zonas del plan 019 (Facturas, Impuestos, Análisis, Tu negocio, Antes de actuar, Apuntes). Las baldosas se
    encienden por zonas al ritmo (una zona por medio tiempo). Título arriba «*31* herramientas» / «en una conexión».
    Así cabe todo, se lee la estructura y no hay solapes (rejilla fija).
 6. **La pregunta flotando, con el borde brillante:** entre `codigo` y la primera `ventana`, un campo de texto suelto en

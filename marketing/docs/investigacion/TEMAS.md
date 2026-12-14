@@ -6,11 +6,11 @@
 
 ## Índice
 
-- Banco de 20 problemas reales de autónomos y pymes (ronda 4)
-- Inventario: qué hace de verdad la IA de Nokfi (ronda 5, 2026-12-06)
+- Banco de 20 problemas reales de autónomos y pymes
+- Inventario: qué hace de verdad la IA de Nokfi (2026-12-06)
 - Ideas descartadas
 
-## Banco de 20 problemas reales de autónomos y pymes (ronda 4)
+## Banco de 20 problemas reales de autónomos y pymes
 
 Investigador, 2026-12-05. Encargo: problemas que la gente pregunta de verdad, cada uno con **una regla de una línea
 comprobada en fuente oficial**, para vídeos estilo sintaxio.es: escena vivida → regla → Nokfi solo como comprobación
@@ -33,8 +33,8 @@ breve al final.
   búsquedas: la frecuencia se mide por estas señales, no con datos.
 - **Excluido a propósito:**
   - lo ya cubierto: IVA incluido ÷1,21, plazo de pago 30/60 días, luz de casa al 30 %, factura rectificativa por error,
-    permisos de agentes, IVA de facturas sin cobrar (x025), cuota por ingresos reales (x027), cálculo del 130 (x030),
-    IVA anual (x024);
+    permisos de agentes, IVA de facturas sin cobrar (039), cuota por ingresos reales (040), cálculo del 130 (042),
+    IVA anual (025);
   - lo que Mario pidió no tocar: fechas de VERI\*FACTU, tope de 2.000 € y 130 al 19 %. **Ojo:** el art. 109 del RIRPF
     (quién presenta el 130) tiene una **versión nueva que entra en vigor el 01-01-2027** (BOE-A-2026-24701). Por eso se
     descartó el problema «si el 70 % de tus ingresos lleva retención, no presentas el 130».
@@ -182,7 +182,7 @@ Abreviaturas usadas en las fuentes:
   (`frontend/src/pages/finance/FiscalCalendar.jsx:12-16`; fechas en `backend/utils/fiscalCalendar.js:48-53`). Encaja
   como «para que no se te pase».
 - **Llamada social:** «Guárdalo para el día que se te pase.»
-- **Nota:** las fechas de ejemplo son genéricas, para no repetir x028.
+- **Nota:** las fechas de ejemplo son genéricas, para no repetir 027.
 
 ### 5 · La cuota de autónomos devuelta
 
@@ -383,7 +383,7 @@ Abreviaturas usadas en las fuentes:
   (`frontend/src/pages/finance/Taxes.jsx:51-58`). Descuenta lo que queda por compensar de trimestres anteriores
   (`:130-133`; `backend/services/ai/financeContext.js:104-109`). Prueba real.
 - **Llamada social:** «Guárdalo para tu primer 303 en negativo.»
-- **Nota:** el RDL 43/2026 (x024) crea desde 2027 un régimen voluntario de IVA anual. No se ha leído si cambia la
+- **Nota:** el RDL 43/2026 (025) crea desde 2027 un régimen voluntario de IVA anual. No se ha leído si cambia la
   devolución para quien se acoja: decir «régimen general».
 
 ### 13 · El 347
@@ -542,8 +542,8 @@ Abreviaturas usadas en las fuentes:
 
   Prueba real de 2 s: «lo vencido, a la vista» o el selector R3.
 - **Llamada social:** «Envíaselo a quien tiene una factura de hace meses sin cobrar.»
-- **Nota:** se parece a los temas de cobros (x031, x037), pero el ángulo es otro: el IVA, no el cobro. La
-  rectificativa por **error** (r021) es otro caso.
+- **Nota:** se parece a los temas de cobros (028, 048), pero el ángulo es otro: el IVA, no el cobro. La
+  rectificativa por **error** (065) es otro caso.
 
 ### 19 · La factura de gasto olvidada
 
@@ -641,29 +641,29 @@ Seis elegidos; planes en el `plan.md` de cada vídeo. Cifras recomprobadas en el
 
 - **1** · no elegido: la regla necesita tres requisitos (fuera del municipio, restaurante, tarjeta) más dos topes; no cabe en una línea.
 - **2** · no elegido: se parece al nº 10 (NIF y simplificada) y Nokfi no avisa de que falta el NIF del receptor.
-- **3** · **elegido** (b03): sin grabación; Nokfi solo de palabra (la factura lleva forma de pago e IBAN).
-- **4** · **elegido** (b04): plazo del 3T comprobado en el Reglamento del IVA, art. 71.4; aviso por email del calendario.
-- **5** · no elegido: Nokfi no aporta nada (el calendario no incluye la cuota) y el tema de la cuota ya salió en x027.
-- **6** · **elegido** (b06): calculadora de retención con «Sin retención»; el art. 76.1 del RIRPF es la versión del 08-10-2026.
+- **3** · **elegido** (063): sin grabación; Nokfi solo de palabra (la factura lleva forma de pago e IBAN).
+- **4** · **elegido** (059): plazo del 3T comprobado en el Reglamento del IVA, art. 71.4; aviso por email del calendario.
+- **5** · no elegido: Nokfi no aporta nada (el calendario no incluye la cuota) y el tema de la cuota ya salió en 040.
+- **6** · **elegido** (064): calculadora de retención con «Sin retención»; el art. 76.1 del RIRPF es la versión del 08-10-2026.
 - **7** · no elegido por variedad: también es de retenciones, como el nº 6; queda como el siguiente de la lista.
 - **8** · descartado por encargo: la mención literal «inversión del sujeto pasivo» con la causa N2 está sin resolver.
-- **9** · no elegido: bueno, pero repite IVA (ya van el nº 12 y r017) y Nokfi no lo cubre; reserva.
-- **10** · **elegido** (b10): **escena cambiada**: los servicios a domicilio tienen tope de 3.000 € (RF art. 4.2 c), así que la lavadora en casa del cliente daba un ejemplo falso; ahora es un logo.
+- **9** · no elegido: bueno, pero repite IVA (ya van el nº 12 y 060) y Nokfi no lo cubre; reserva.
+- **10** · **elegido** (067): **escena cambiada**: los servicios a domicilio tienen tope de 3.000 € (RF art. 4.2 c), así que la lavadora en casa del cliente daba un ejemplo falso; ahora es un logo.
 - **11** · no elegido: Nokfi no avisa del día 16 y la sutileza del devengo confunde; reserva.
-- **12** · **elegido** (b12): pantalla de impuestos («a compensar» / «a devolver o compensar»).
+- **12** · **elegido** (061): pantalla de impuestos («a compensar» / «a devolver o compensar»).
 - **13** · no elegido: poco frecuente entre los autónomos pequeños y el cálculo con o sin IVA sigue sin confirmar.
 - **14** · no elegido: Nokfi no lo cubre y la respuesta de la llamada (furgoneta) está por comprobar.
 - **15** · no elegido: que los 300 € sean sin IVA está sin confirmar en el BOE.
-- **16** · **elegido** (b16): **ejemplo cambiado** al IVA del 4T de 2022 (plazo en el Reglamento del IVA); la fecha de la renta no está en una norma fija. Nokfi solo de palabra: no guarda el archivo de los tiques de gasto.
+- **16** · **elegido** (058): **ejemplo cambiado** al IVA del 4T de 2022 (plazo en el Reglamento del IVA); la fecha de la renta no está en una norma fija. Nokfi solo de palabra: no guarda el archivo de los tiques de gasto.
 - **17** · no elegido: la cuantía de la tarifa plana para 2026 está por comprobar.
-- **18** · no elegido: lleva rectificativa (r021 ya la cuenta) y toca cobros; reserva fuerte para otra ronda.
+- **18** · no elegido: lleva rectificativa (065 ya la cuenta) y toca cobros; reserva fuerte para otra ronda.
 - **19** · no elegido: falta comprobar cómo imputa Nokfi un gasto metido tarde.
 - **20** · descartado por encargo: el 19 % se confunde con el 130 al 19 % que Mario no quiere tocar.
 
 
 ---
 
-## Inventario: qué hace de verdad la IA de Nokfi (ronda 5, 2026-12-06)
+## Inventario: qué hace de verdad la IA de Nokfi (2026-12-06)
 
 Comprobado leyendo el código y los docs el 2026-12-06 (sin abrir ningún `.env`). Solo se apunta lo que existe, con el
 archivo donde se ha visto. Lo que es de la API/MCP para agentes ya está contado en A1-A10, V1 y V2: aquí va sobre todo
@@ -719,7 +719,7 @@ Créditos de IA al día: Mini 10, Pro 50, Max 130 (`docs/proyecto.md` §2). Pack
 
 A1 (MCP 31 herramientas), A2 (mapa), A3 (la IA lee, Nokfi comprueba: tres facturas «Leyendo…» con comprobaciones),
 V1 (viaje del dato por la API), V2 (agente con/sin Nokfi, permisos), A4 (configura tu agente), A7-A10 (saldo gastable,
-inspección antes de pagar, calculadora × 1,06, serie API). Ojo con A3: las fichas r032 y r041 tocan la lectura de
+inspección antes de pagar, calculadora × 1,06, serie API). Ojo con A3: las fichas «No copies la factura a mano» y 068 tocan la lectura de
 facturas, pero desde el problema del espectador (copiar a mano / qué formato pedir), no desde «la IA lee, Nokfi comprueba».
 
 
@@ -730,34 +730,34 @@ facturas, pero desde el problema del espectador (copiar a mano / qué formato pe
 > Una línea por idea investigada y descartada, con el motivo. Antes de proponer una idea, buscarla aquí: no se repite
 > ni el truco ni el enlace.
 
-| Código | Idea | Motivo |
+| Nombre | Idea | Motivo |
 |---|---|---|
-| r001 | Carrera de algoritmos (puntos que se ordenan con sonido) | lo que engancha es el algoritmo y el arpegio, no el tema; en Nokfi «facturas que se ordenan solas» no es una función que se pueda enseñar en la app, y la carrera «A mano» contra «Nokfi» obliga a inventar tiempos. Queda en reserva si aparece una función real de ordenar o clasificar en lote. |
-| r004 | Lanzamiento futurista de producto (interfaz oscura que brilla) | como vídeo aparte repite el piloto 018-mcp-agente (mismo tema y mismo modelo); lo útil (arco de luz, cristal, cuadrícula inclinada) va como mejora del piloto en 2-aprobados/mejoras-a1.md. |
-| r007 | La fábula con moneda inventada («explicado por patos») | demasiado cerca de M1 (fondo liso, mascota, IVA contado con monedas: ya está en x026 «facturas mil, cuánto es tuyo»); Mario pide variar de verdad respecto a M1-M5 y temas que no sean solo impuestos. |
-| r008 | Bucle perfecto en 3D de 5 segundos | no cuenta nada de Nokfi en 5 s (ni función ni marca) y depende de un 3D realista que no tenemos; el bucle exacto se aprovecha en el A3 (r005). |
-| r009 | Si las cifras sonaran (gráficos que se dibujan con sonido) | no resuelve ningún problema del espectador (enseña curvas, no deja una regla usable) y el sonido generado por código es un riesgo sin referencia oída; se parece a M3. |
-| r010 | Infografía que se va subrayando mientras se explica | repasa el calendario fiscal ya contado en M3/x024 y M4/x028; es una chuleta, no una escena con un problema concreto ni un truco de una línea. |
-| r011 | El edificio en corte: el dinero sube por tuberías y a ti te queda poco | presenta el IVA como dinero que «te quitan» (engañoso: no es del autónomo) y la cuota de autónomos varía; en 10 s no cabe una regla útil. |
-| r012 | La misma tarea, 100 días: dos caminos con contador | solapa con P3 y D2, sin regla que el espectador pueda usar; el mensaje queda en «apúntalo al momento». |
-| r014 | «No todo el mundo puede leer esto» (texto desordenado de 6 segundos) | 6 s no dejan sitio a una regla comprobable y el gancho se basa en el falso efecto «Cambridge»; legibilidad del texto desordenado dudosa en móvil. |
-| r015 | «Dibujar es difícil, así que uso código (no IA)» | es estética, no resuelve un problema; dibujar una ficha del 303 a trazos es poco atractivo y la serie «Part N» exige constancia que no hay. |
-| r016 | El acertijo del euro que falta | el acertijo mezclando con y sin IVA no tiene una trampa limpia que se pueda comprobar; su mejor idea (el IVA dentro de un precio con IVA incluido) pasa a r017 como truco de una línea. |
-| r020 | «¿Por qué X nunca…?»: se descartan explicaciones absurdas y se revela el secreto | el secreto («aparta el IVA y un 20 %», fechas) repite x026 (M1) y x028 (M4); el formato «¿por qué X nunca…?» es el que más se desliza a anuncio; el gancho se reutiliza en guiones futuros. |
-| r024 | Explicador editorial mínimo: titular con serifa, tarjeta de interfaz y diagrama (MCP), con voz | > **Descartada (revisor, 2026-12-06):** repite el mensaje de A1, A3 y V1 («La IA pregunta. Nokfi calcula», reglas fijas sin IA), lleva voz y el estilo editorial se acerca a M3, el que menos gusta. |
-| r025 | «Crees que no se puede… y sí se puede», con voz | > **Descartada (revisor, 2026-12-06):** lleva voz; el caso 1 (gasto olvidado) no se puede usar mientras otra sesión cambia cómo trata Nokfi los gastos metidos tarde, y el caso 2 (IVA de impagados) necesita dos plazos y requisitos que no caben en una línea y roza r021; reserva: los 40 € de la Ley 3/2004 como tema suelto. |
-| r027 | Ranking con huecos que se van llenando («de menos a más peligroso»), sin voz o con voz | > **Descartada (revisor, 2026-12-06):** repite el A4 (permisos y niveles del agente, misma pantalla de Agentes) y el A2 ya enseña set_cash_balance: poca variedad. |
-| r030 | La lista ancla que se va rellenando («la rutina del día 1»), con voz | > **Descartada (revisor, 2026-12-06):** lleva voz y repite el «cuánto apartar» de x023 y el calendario de x028; la rutina mensual no deja una regla nueva. |
-| r032 | «No copies los datos de la factura así»: lo mal y el truco, con voz | se pisa con A3 (leer la factura y comprobar base + IVA − retención = total, con «campos por revisar») y con r041, aprobado, que trata la lectura de facturas desde otro ángulo (qué formato pedir). |
-| r033 | «Por qué la IA se inventa cifras»: el examen tipo test, con voz | su solución («las cifras las calcula el programa, la IA las copia») es la misma que r034, aprobado, y la de A1/A3; el tema «la IA se inventa cosas» queda para r039 si pasa la prueba. La fuente sí es correcta: OpenAI, «Why language models hallucinate», 5 de septiembre de 2025 (openai.com/index/why-language-models-hallucinate/, comprobado el 2026-12-06; usa la analogía del examen tipo test). El filtro de cifras… |
-| r035 | «Haz que la IA conozca tu negocio» en tres pasos: tu asistente ya sabe quién te debe, con voz | misma tesis que r038, aprobado («sin tus datos, la IA solo da consejos de manual»); el chat queda para r039 (en espera de prueba) y su ejemplo de reclamar a un cliente vuelve al tema de cobros de x031/x037. |
-| r036 | «Paso 1/3, 2/3, 3/3»: los tres correos para cobrar una factura, con voz | repite x031 (cobro): su texto ya cuenta la escalera amable 7 días → firme 30 → formal 60; y los cobros ya tienen x025, x031, x035 y x037. |
-| r042 | La queja que escala a gritos (rant a cámara), con voz · encargo A | persona real grabándose (solo mecánica): su escalada (calma falsa → grito con zoom → corte seco) ya está dentro de los planes g1 y g3 del «dueño al límite»; no da un vídeo aparte. |
-| r043 | La lista de cifras que escala hasta la pregunta («¿cuánto tengo que cobrar yo?»), con voz · encargo A | estructura de lista de cifras que se restan absorbida en g2 (contador de horas, rotulado «ejemplo»); la referencia no es viral (23 k) y su estilo (subtítulo en franja negra, plano fijo) no aporta nada nuevo. |
-| r044 | Escalada y cortocircuito: el personaje que se adelanta, grita y se rompe en garabatos · encargo A | mecánica del cortocircuito (línea que se enreda hasta tapar todo) absorbida en g1-g3 como efecto T10; como vídeo aparte repetiría el mismo «dueño al límite». |
-| r045 | La mascota al límite bajo un foco: tensión con luz, acercamiento lento y negro · encargo A | referencia violenta (solo luz y ritmo): el foco cenital, el acercamiento lento y el encendido de luces pasan a g2 (efectos T5, T6, T18); no da un vídeo aparte. |
-| r046 | Suspense de empresa: pistas, cartelas a negro y un desenlace con la solución · encargo A | las cartelas a negro y los planos que se acortan pasan al catálogo de tensión (T12, T13) y a g1; como vídeo aparte, el «thriller de empresa» repite la estructura de los g sin personaje y con fondo negro casi todo el tiempo. |
-| r047 | «¿Todavía metes los datos a mano?»: queja tipográfica → la IA extrae → aprobado → «ahorra tiempo» (motion de interfaz, sin voz) · encargo B | mismo tema y regla que g1 y r051 (n8n: una factura por pedido pagado), y su estilo (motion de interfaz oscuro con tarjetas 3D) es el más cercano al futurista/hacker; r051 cuenta lo mismo en un estilo más distinto. |
-| r049 | Dibujo a mano contra la IA: el monigote le pide a la IA y la IA se pasa de rosca · encargo B | roza r033/r034 («no dejes que la IA haga X») y A1/A3; la referencia es mitad imagen generada y el monigote a mano se confunde con M2. |
-| r052 | Pizarra blanca con bocadillos de pensamiento y pantalla partida en diagonal · encargo B | la pizarra con trazo que se dibuja se confunde con M2 (historia dibujada a mano) y su aplicación es el mismo tema que g2 y r050 (cierre de mes / resumen mensual); los bocadillos que aplastan y la diagonal pasan a g2 (T15, T19). |
-| r053 | «Escríbelo y aparece»: una frase escrita que se convierte en el resultado (anuncio de IA de un SaaS) · encargo B | roza r033/r034/r038/r039 (lo que hace la IA) y la referencia es un anuncio pagado de 18 M basado en imagen generada (estudio que se materializa): no se puede replicar sin generar imágenes. |
+| «Carrera de algoritmos» | Carrera de algoritmos (puntos que se ordenan con sonido) | lo que engancha es el algoritmo y el arpegio, no el tema; en Nokfi «facturas que se ordenan solas» no es una función que se pueda enseñar en la app, y la carrera «A mano» contra «Nokfi» obliga a inventar tiempos. Queda en reserva si aparece una función real de ordenar o clasificar en lote. |
+| «Lanzamiento futurista» | Lanzamiento futurista de producto (interfaz oscura que brilla) | como vídeo aparte repite el piloto 018-mcp-agente (mismo tema y mismo modelo); lo útil (arco de luz, cristal, cuadrícula inclinada) va como mejora del piloto 018. |
+| «Fábula de la moneda inventada» | La fábula con moneda inventada («explicado por patos») | demasiado cerca de M1 (fondo liso, mascota, IVA contado con monedas: ya está en 026 «facturas mil, cuánto es tuyo»); Mario pide variar de verdad respecto a M1-M5 y temas que no sean solo impuestos. |
+| «Bucle perfecto 3D» | Bucle perfecto en 3D de 5 segundos | no cuenta nada de Nokfi en 5 s (ni función ni marca) y depende de un 3D realista que no tenemos; el bucle exacto se aprovecha en el A3 (020). |
+| «Si las cifras sonaran» | Si las cifras sonaran (gráficos que se dibujan con sonido) | no resuelve ningún problema del espectador (enseña curvas, no deja una regla usable) y el sonido generado por código es un riesgo sin referencia oída; se parece a M3. |
+| «Infografía con rotulador» | Infografía que se va subrayando mientras se explica | repasa el calendario fiscal ya contado en M3/025 y M4/027; es una chuleta, no una escena con un problema concreto ni un truco de una línea. |
+| «Edificio en corte» | El edificio en corte: el dinero sube por tuberías y a ti te queda poco | presenta el IVA como dinero que «te quitan» (engañoso: no es del autónomo) y la cuota de autónomos varía; en 10 s no cabe una regla útil. |
+| «Misma tarea, contador de días» | La misma tarea, 100 días: dos caminos con contador | solapa con P3 y D2, sin regla que el espectador pueda usar; el mensaje queda en «apúntalo al momento». |
+| «No todos pueden leer esto» | «No todo el mundo puede leer esto» (texto desordenado de 6 segundos) | 6 s no dejan sitio a una regla comprobable y el gancho se basa en el falso efecto «Cambridge»; legibilidad del texto desordenado dudosa en móvil. |
+| «Dibujar con código, no con IA» | «Dibujar es difícil, así que uso código (no IA)» | es estética, no resuelve un problema; dibujar una ficha del 303 a trazos es poco atractivo y la serie «Part N» exige constancia que no hay. |
+| «Acertijo del euro que falta» | El acertijo del euro que falta | el acertijo mezclando con y sin IVA no tiene una trampa limpia que se pueda comprobar; su mejor idea (el IVA dentro de un precio con IVA incluido) pasa a 060 como truco de una línea. |
+| «El que nunca se agobia» | «¿Por qué X nunca…?»: se descartan explicaciones absurdas y se revela el secreto | el secreto («aparta el IVA y un 20 %», fechas) repite 026 (M1) y 027 (M4); el formato «¿por qué X nunca…?» es el que más se desliza a anuncio; el gancho se reutiliza en guiones futuros. |
+| «Editorial mínimo del MCP» | Explicador editorial mínimo: titular con serifa, tarjeta de interfaz y diagrama (MCP), con voz | > **Descartada (revisor, 2026-12-06):** repite el mensaje de A1, A3 y V1 («La IA pregunta. Nokfi calcula», reglas fijas sin IA), lleva voz y el estilo editorial se acerca a M3, el que menos gusta. |
+| «Crees que no puedes, pero sí» | «Crees que no se puede… y sí se puede», con voz | > **Descartada (revisor, 2026-12-06):** lleva voz; el caso 1 (gasto olvidado) no se puede usar mientras otra sesión cambia cómo trata Nokfi los gastos metidos tarde, y el caso 2 (IVA de impagados) necesita dos plazos y requisitos que no caben en una línea y roza 065; reserva: los 40 € de la Ley 3/2004 como tema suelto. |
+| «Ranking con huecos» | Ranking con huecos que se van llenando («de menos a más peligroso»), sin voz o con voz | > **Descartada (revisor, 2026-12-06):** repite el A4 (permisos y niveles del agente, misma pantalla de Agentes) y el A2 ya enseña set_cash_balance: poca variedad. |
+| «Lista ancla que se rellena» | La lista ancla que se va rellenando («la rutina del día 1»), con voz | > **Descartada (revisor, 2026-12-06):** lleva voz y repite el «cuánto apartar» de 024 y el calendario de 027; la rutina mensual no deja una regla nueva. |
+| «No copies la factura a mano» | «No copies los datos de la factura así»: lo mal y el truco, con voz | se pisa con A3 (leer la factura y comprobar base + IVA − retención = total, con «campos por revisar») y con 068, aprobado, que trata la lectura de facturas desde otro ángulo (qué formato pedir). |
+| «Por qué la IA se inventa cifras» | «Por qué la IA se inventa cifras»: el examen tipo test, con voz | su solución («las cifras las calcula el programa, la IA las copia») es la misma que 053, aprobado, y la de A1/A3; el tema «la IA se inventa cosas» queda para 069 si pasa la prueba. La fuente sí es correcta: OpenAI, «Why language models hallucinate», 5 de septiembre de 2025 (openai.com/index/why-language-models-hallucinate/, comprobado el 2026-12-06; usa la analogía del examen tipo test). El filtro de cifras… |
+| «Pregunta quién te debe» | «Haz que la IA conozca tu negocio» en tres pasos: tu asistente ya sabe quién te debe, con voz | misma tesis que 057, aprobado («sin tus datos, la IA solo da consejos de manual»); el chat queda para 069 (en espera de prueba) y su ejemplo de reclamar a un cliente vuelve al tema de cobros de 028/048. |
+| «Tres correos para cobrar» | «Paso 1/3, 2/3, 3/3»: los tres correos para cobrar una factura, con voz | repite 028 (cobro): su texto ya cuenta la escalera amable 7 días → firme 30 → formal 60; y los cobros ya tienen 039, 028, 046 y 048. |
+| «Queja que escala a gritos» | La queja que escala a gritos (rant a cámara), con voz · encargo A | persona real grabándose (solo mecánica): su escalada (calma falsa → grito con zoom → corte seco) ya está dentro de los planes 050 y 052 del «dueño al límite»; no da un vídeo aparte. |
+| «Lista de cifras que escala» | La lista de cifras que escala hasta la pregunta («¿cuánto tengo que cobrar yo?»), con voz · encargo A | estructura de lista de cifras que se restan absorbida en 051 (contador de horas, rotulado «ejemplo»); la referencia no es viral (23 k) y su estilo (subtítulo en franja negra, plano fijo) no aporta nada nuevo. |
+| «Escalada y cortocircuito» | Escalada y cortocircuito: el personaje que se adelanta, grita y se rompe en garabatos · encargo A | mecánica del cortocircuito (línea que se enreda hasta tapar todo) absorbida en 050-052 como efecto T10; como vídeo aparte repetiría el mismo «dueño al límite». |
+| «Mascota al límite bajo el foco» | La mascota al límite bajo un foco: tensión con luz, acercamiento lento y negro · encargo A | referencia violenta (solo luz y ritmo): el foco cenital, el acercamiento lento y el encendido de luces pasan a 051 (efectos T5, T6, T18); no da un vídeo aparte. |
+| «Suspense B2B con desenlace» | Suspense de empresa: pistas, cartelas a negro y un desenlace con la solución · encargo A | las cartelas a negro y los planos que se acortan pasan al catálogo de tensión (T12, T13) y a 050; como vídeo aparte, el «thriller de empresa» repite la estructura de 050-052 sin personaje y con fondo negro casi todo el tiempo. |
+| «¿Todavía a mano?» | «¿Todavía metes los datos a mano?»: queja tipográfica → la IA extrae → aprobado → «ahorra tiempo» (motion de interfaz, sin voz) · encargo B | mismo tema y regla que 050 y 029 (n8n: una factura por pedido pagado), y su estilo (motion de interfaz oscuro con tarjetas 3D) es el más cercano al futurista/hacker; 029 cuenta lo mismo en un estilo más distinto. |
+| «Dibujo a mano contra la IA» | Dibujo a mano contra la IA: el monigote le pide a la IA y la IA se pasa de rosca · encargo B | roza «Por qué la IA se inventa cifras»/053 («no dejes que la IA haga X») y A1/A3; la referencia es mitad imagen generada y el monigote a mano se confunde con M2. |
+| «Pizarra con bocadillos» | Pizarra blanca con bocadillos de pensamiento y pantalla partida en diagonal · encargo B | la pizarra con trazo que se dibuja se confunde con M2 (historia dibujada a mano) y su aplicación es el mismo tema que 051 y 030 (cierre de mes / resumen mensual); los bocadillos que aplastan y la diagonal pasan a 051 (T15, T19). |
+| «Escríbelo y aparece» | «Escríbelo y aparece»: una frase escrita que se convierte en el resultado (anuncio de IA de un SaaS) · encargo B | roza «Por qué la IA se inventa cifras»/053/057/069 (lo que hace la IA) y la referencia es un anuncio pagado de 18 M basado en imagen generada (estudio que se materializa): no se puede replicar sin generar imágenes. |

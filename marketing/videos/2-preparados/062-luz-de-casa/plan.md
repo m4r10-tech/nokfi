@@ -1,6 +1,6 @@
 # 062-luz-de-casa · plan
 
-Código de la investigación: `r019`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
@@ -68,9 +68,9 @@ Rótulo: «Cifras de ejemplo · solo si trabajas en tu vivienda habitual».
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r019 · Plan · S1 «Escena con truco», variante «Todos tenemos ese…» (con voz)
+## Plan · S1 «Escena con truco», variante «Todos tenemos ese…» (con voz)
 
-- **Modelo:** S1 · Escena con truco (ver `r017-plan.md`), con el gancho de identidad «Todos tenemos ese colega que…».
+- **Modelo:** S1 · Escena con truco (ver el plan de `060-iva-incluido`), con el gancho de identidad «Todos tenemos ese colega que…».
   Piezas de M2 en `con-voz.mjs`; para la regla, un plano de casa dibujado (pieza nueva pequeña `plano`, abajo).
 - **Tema:** gastos de casa. **Problema:** quien trabaja en un rincón de casa mete la factura entera de la luz (o de
   internet) como gasto. Solo cuenta una parte.

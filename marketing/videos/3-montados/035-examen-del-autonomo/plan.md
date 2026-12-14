@@ -1,10 +1,10 @@
 # 035-examen-del-autonomo · plan
 
-Código de la investigación: `r023`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
-## r023 · El examen con barra de tiempo («¿cuántas aciertas?»), sin voz
+## El examen con barra de tiempo («¿cuántas aciertas?»), sin voz
 
 ### Referencias
 | Enlace | Cuenta | Visualizaciones (buscador de YouTube, 2026-12-06) | Fecha | Duración |
@@ -57,7 +57,7 @@ tiempo en azul Nokfi.
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r023 · Plan · A6 «Examen con barra de tiempo» (sin voz)
+## Plan · A6 «Examen con barra de tiempo» (sin voz)
 
 - **Modelo nuevo: A6 · Examen** (familia A, sin voz, `sin-voz.mjs` + `piezas/sin-voz/v1.js`). Hoja de examen dibujada, una pregunta
   cada vez, tres opciones y una **barra de tiempo azul que se vacía**; al acabar, la buena se marca con un ✓ que se
@@ -92,7 +92,7 @@ Las preguntas 2 y 3 **no** se atribuyen a Nokfi (no avisa del día 16 ni trata l
 
 ### Grabación de la app (una, 2,4 s; nueva)
 
-- `calc-ret-7` (biblio `a1`, tema oscuro): réplica local, cuenta de demo, `/app/calculadoras`, pestaña «Retención de
+- `calc-ret-7` (biblio `desarrolladores`, tema oscuro): réplica local, cuenta de demo, `/app/calculadoras`, pestaña «Retención de
   IRPF», base `1000`, IVA 21 %, retención **7 %**. Se ve «Total a cobrar 1.140,00 €» (1.000 + 210 − 70). Marca `res`.
 
 ### Piezas
@@ -133,7 +133,7 @@ Sin voz (modelo A): no lleva texto para ElevenLabs.
 
 ## 3 · Montaje (notas)
 
-## A6 · «Examen del autónomo» (r023) · montado 2026-12-06
+## A6 · «Examen del autónomo» · montado 2026-12-06
 
 - **Vídeo:** `videos/3-montados/035-examen-del-autonomo/entrega/video.mp4` (con música) y `video-sin-musica.mp4`; portada `portada.png` (7,0 s: pregunta 1 respondida), texto `texto.txt`.
 - **Guion:** `videos/3-montados/035-examen-del-autonomo/guion.json` (`sin-voz.mjs`, sin voz). Escenas `examen` (intro, 3 preguntas de 7,2 s: opciones 0-0,8, barra 0,8-4,8, ✓ y nota desde 4,8), `ventana` con la grabación y `final` (hoja con los tres ✓ y logo).

@@ -1,4 +1,4 @@
-// a1v3.js — escenas de los A11-A14 (ronda 6, 2026-12-08), que sin-voz.mjs copia como piezas3.js.
+// piezas/sin-voz/v3.js — escenas de los A11-A14 (2026-12-08), que sin-voz.mjs copia como piezas3.js.
 // Estilos NO futuristas (regla de Mario del 2026-12-07): solo se activan si el guion lleva "estilo" (tipografico · maqueta ·
 // plano · luz). Entonces este archivo pinta el fotograma entero a su manera: fondo liso ("fondo": "liso", color en
 // "colorFondo"), sin rejilla, sin texto que se descifra, sin viñeta ni barrido de líneas, sin desdoble de color.

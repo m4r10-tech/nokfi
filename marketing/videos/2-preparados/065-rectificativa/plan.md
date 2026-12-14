@@ -1,13 +1,13 @@
 # 065-rectificativa · plan
 
-Código de la investigación: `r021`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
 ## «Este es X: ayer… y hoy…»: un fallo típico resuelto delante de todos
 
-- **Enlace:** `tiktok.com/@sintaxio.es/video/7712863091607735574`, el mismo vídeo que r018. Aquí se analiza **su
-  estructura de historia**; r018 analiza el reto final.
+- **Enlace:** `tiktok.com/@sintaxio.es/video/7712863091607735574`, el mismo vídeo que 066. Aquí se analiza **su
+  estructura de historia**; 066 analiza el reto final.
 - **Cifras (2026-12-05):** 7.920 visualizaciones, 288 «me gusta», 115 guardados; 2026-11-27, 27 s.
 - **Con la misma estructura:** «Este es Nico y media clase le copia…» (`…/video/7712484709451812118`), **13.500
   visualizaciones**. Es el segundo mejor vídeo de los diez.
@@ -74,9 +74,9 @@ Un error concreto y frecuente, corregido delante de todos.
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r021 · Plan · S1 «Escena con truco», variante «Este es X: antes y después» (con voz)
+## Plan · S1 «Escena con truco», variante «Este es X: antes y después» (con voz)
 
-- **Modelo:** S1 · Escena con truco (ver `r017-plan.md`), con arco de transformación: «Este es Dani. Ayer… Hoy…».
+- **Modelo:** S1 · Escena con truco (ver el plan de `060-iva-incluido`), con arco de transformación: «Este es Dani. Ayer… Hoy…».
   Piezas de M2 en `con-voz.mjs`. Nada nuevo salvo un «documento factura» dibujado (sirve `dibujo: papel` con texto).
 - **Tema:** facturación. **Problema:** te equivocas en una factura ya enviada y la borras, o cambias el importe y la
   reenvías con el mismo número.

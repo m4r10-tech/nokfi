@@ -13,7 +13,7 @@
 
 ## Por qué funciona
 
-Mismos ingredientes que a1 o a12, pero el móvil **nunca está de frente ni quieto**: entra inclinado, gira, se cruza con
+Mismos ingredientes que 018 o 030, pero el móvil **nunca está de frente ni quieto**: entra inclinado, gira, se cruza con
 otro móvil, se acerca hasta que una tarjeta de la app llena el plano y se aleja. Entre bloques, un icono de la marca
 se enciende en neón y **se ramifica** en tres iconos (bombilla, engranajes, gráfico): un diagrama hecho de luz. Cierra
 pasando de noche a **fondo claro** con el logo y la App Store.
@@ -36,7 +36,7 @@ pasando de noche a **fondo claro** con el logo y la App Store.
 
 - Usa: C1 cámara con inercia, C3 parallax, U1 UI de la app grande, T2 texto que se completa, A4 luz, cambio de look
   noche → día en el cierre.
-- Nos falta: C1 y C3 sobre el móvil (nuestro a12 lo gira, pero en un solo plano y a velocidad constante) y un cierre
+- Nos falta: C1 y C3 sobre el móvil (nuestro 030 lo gira, pero en un solo plano y a velocidad constante) y un cierre
   que cambie de luz.
 
 ## Cómo pasarlo a Nokfi

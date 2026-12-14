@@ -1,10 +1,10 @@
 # 030-cinco-cifras-el-dia-1 · plan
 
-Código de la investigación: `r050`. Lo que sigue se ha juntado de la ficha, el plan y las notas de montaje originales.
+Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 ## 1 · Investigación (ficha de la referencia)
 
-## r050 · Maqueta 3D del móvil sobre fondo claro: la app gira, se divide en pantallas y cada una trae su etiqueta · encargo B
+## Maqueta 3D del móvil sobre fondo claro: la app gira, se divide en pantallas y cada una trae su etiqueta · encargo B
 
 ### Referencia
 | Enlace | Cuenta | Visualizaciones (2026-12-08) | Fecha | Duración |
@@ -48,16 +48,16 @@ cinco cifras, siempre las mismas». Usa el `movil` de M4 pero en 3D y fondo clar
 
 ## 2 · Preparación (plan de edición aprobado)
 
-## r050 · Plan · A12 «Maqueta 3D del móvil que se despieza» (sin voz)
+## Plan · A12 «Maqueta 3D del móvil que se despieza» (sin voz)
 
 - **Modelo nuevo: A12 · Maqueta 3D** (familia A, sin voz). **Estilo: maqueta 3D sencilla sobre fondo claro** (blanco
   roto `#EEF2F8`, sombra blanda), sin rejilla ni código. Distinto de M4 (móvil de frente con voz): aquí el móvil gira y
   se despieza en capas. Montador: `sin-voz.mjs` con `"tema": "claro"` (fondo liso) y escena nueva `movil3d`.
-- **Tema:** cierre de mes / resumen mensual (hermano sin voz de `g2-plan.md`; publicar separados al menos una semana).
+- **Tema:** cierre de mes / resumen mensual (hermano sin voz de el plan de `051-dia-uno-otra-vez-el-excel`; publicar separados al menos una semana).
 - **Problema:** no saber cómo cerró el mes hasta pasar horas con la hoja de cálculo.
 - **Regla de una línea:** «Cierra el mes el día 1 con cinco cifras. Siempre las mismas.»
 - **Duración:** ≈ 22 s. **Nokfi:** 16-22 s (≈ 73-100 %).
-- **Referencia:** portafolio de motion, 240 k, 2023 (ficha `r050-maqueta-3d-movil-fondo-claro.md`).
+- **Referencia:** portafolio de motion, 240 k, 2023 (ficha «Maqueta 3D del móvil» de REFERENCIAS.md).
 
 ### Guion (1080×1920)
 
@@ -76,14 +76,14 @@ Las etiquetas de cada capa van **a la derecha** de su capa, nunca encima. Nada s
 
 ### Grabación de la app (una, 2 s)
 
-- `ajuste-resumen` (la misma que `g2-plan.md`): réplica local, cuenta de demo, Ajustes → «Resumen mensual por email».
+- `ajuste-resumen` (la misma que el plan de `051-dia-uno-otra-vez-el-excel`): réplica local, cuenta de demo, Ajustes → «Resumen mensual por email».
 
 ### Piezas (lo nuevo)
 
-- **Escena nueva `movil3d` (a1-piezas):** móvil con volumen (canto, cristal, sombra), CSS 3D (`piezas/sin-voz/pagina.html` ya
+- **Escena nueva `movil3d` (piezas/sin-voz/):** móvil con volumen (canto, cristal, sombra), CSS 3D (`piezas/sin-voz/pagina.html` ya
   trabaja con transformaciones 3D); pasos `{ en, cae }`, `{ en, gira: grados }`, `{ en, despieza: n, etiquetas: [...] }`,
   `{ en, junta }`, `{ en, pantalla: "hoja"|"blanco"|"aviso" }`.
-- Fondo liso claro (misma opción `"fondo": "liso"` que r051).
+- Fondo liso claro (misma opción `"fondo": "liso"` que 029).
 - Música: `tokyo-sunset.mp3` (suave). Entregar también `video-sin-musica.mp4`.
 
 ### Comprobaciones
@@ -102,7 +102,7 @@ Sin voz (modelo A): no lleva texto para ElevenLabs.
 
 ## 3 · Montaje (notas)
 
-## A12 · «Cinco cifras el día 1» · montado 2026-12-08 (ronda 6)
+## A12 · «Cinco cifras el día 1» · montado 2026-12-08
 
 - **Vídeo:** `videos/3-montados/030-cinco-cifras-el-dia-1/entrega/video.mp4` (con música) y `video-sin-musica.mp4`; portada `portada.png`, texto `texto.txt`.
 - **Guion:** `videos/3-montados/030-cinco-cifras-el-dia-1/guion.json` (sale de `fabrica/montar/generar-automatizaciones.py`; `sin-voz.mjs` + `piezas/sin-voz/v3.js`, sin voz, `"fondo": "liso"`).

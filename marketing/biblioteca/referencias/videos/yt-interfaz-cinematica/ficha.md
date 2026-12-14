@@ -10,7 +10,7 @@
 
 ## Por qué funciona
 
-Es una **lección en 11 s** de lo que nos pasa en an1. Arriba, «Before»: la interfaz tal cual, plana, una tabla densa
+Es una **lección en 11 s** de lo que nos pasa en 033. Arriba, «Before»: la interfaz tal cual, plana, una tabla densa
 de un SaaS que nadie puede leer en un móvil. Abajo, «After»: la **misma tabla** girada en perspectiva, con un fondo
 de degradado morado y luz, la cámara rasante sobre las filas, un cursor grande que entra y cifras de cabecera
 ampliadas. No inventa nada: cambia cámara, luz y profundidad.
@@ -32,6 +32,6 @@ ampliadas. No inventa nada: cambia cámara, luz y profundidad.
 
 ## Cómo pasarlo a Nokfi
 
-Es el «cómo arreglar an1» más barato: la misma grabación de escritorio, pero inclinada en 3D, con la cámara rasante y
+Es el «cómo arreglar 033» más barato: la misma grabación de escritorio, pero inclinada en 3D, con la cámara rasante y
 solo la cifra que importa en primer plano y nítida. Fondo azul en vez de morado (§1). Sin caras ni manos. También vale
 como vídeo «detrás de las cámaras» si Mario lo quiere algún día.
