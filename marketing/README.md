@@ -5,48 +5,53 @@ herramientas, vídeos, voz, documentos y publicación. Nada de herramientas de v
 
 ## El flujo
 
+Los vídeos se hacen con el **workflow** (n8n en local): un formulario para empezar, Claude Code programando cada paso y
+Mario aprobando en cada parada. Cómo se usa: [`workflow/COMO-SE-USA.md`](workflow/COMO-SE-USA.md).
+
 ```
-1 idea o réplica ─► 2 investigación ─► 3 preparación ─► 4 montaje ─► control ─► Mario ─► publicar
-  videos/1-ideas                        videos/2-preparados  videos/3-montados        videos/4-aprobados  publicar/
+entrada ─► brief ─► (Mario) ─► escena ─► voz ─► borrador ─► (Mario) ─► final ─► control ─► (Mario) ─► guardar
+videos/1-ideas       videos/2-preparados                              videos/3-montados    videos/4-aprobados
 ```
 
-Tres maneras de empezar un vídeo (las tres acaban en la misma carpeta y el mismo control):
+Tres maneras de empezar un vídeo (el método se elige en el formulario; los pasos son los mismos):
 
 | Mario pasa… | Se hace |
 |---|---|
 | **un prompt** | se convierte en brief en el `plan.md` y se programa a medida (`"pagina"`, [`FABRICA.md`](docs/FABRICA.md) §7) |
-| **un vídeo** | se replica: se desmonta en [`replicas/`](replicas/README.md) y se monta con las piezas o a medida |
+| **un vídeo** | se replica: se desmonta en [`biblioteca/referencias/videos/`](biblioteca/referencias/videos/README.md) y se monta a medida |
 | **una idea** | se busca el prompt que mejor encaja en [awesome-opus5-5-videos](https://github.com/yihui-dev/awesome-opus5-5-videos) ([estudio](docs/investigacion/REFERENCIAS.md)), se adapta a Nokfi y se programa a medida |
 
-Cada vídeo es **una carpeta** (`videos/<paso>/<id>/`) que avanza de paso entera. Dentro, siempre lo mismo:
-`plan.md` (investigación, plan de edición y notas de montaje), `guion.json` (lo que lee el montador) y, fuera de git,
-`referencia/`, `voz/`, `pruebas/` y `entrega/`.
+Cada vídeo es **una carpeta** `videos/<paso>/<número>-<descripción>/` (p. ej. `056-del-caos-a-nokfi`) que avanza de paso
+entera. El número es único en toda la fábrica (lo comparte `publicar/para-subir/`). Dentro, siempre lo mismo:
+`entrada.md` (lo que pasó Mario), `plan.md` (brief), `guion.json` (lo que lee el montador), `escena.html` (vídeo a
+medida), `registro.md` (bitácora del workflow) y, fuera de git, `referencia/`, `voz/`, `pruebas/` y `entrega/`.
 
 ## Dónde está cada cosa
 
 | Carpeta | Qué hay |
 |---|---|
-| [`docs/`](docs/) | [`FABRICA.md`](docs/FABRICA.md) cómo se hace un vídeo, paso a paso y con las órdenes · [`OFICIO.md`](docs/OFICIO.md) ganchos, guion, edición, sonido, control y lecciones · [`MODELOS.md`](docs/MODELOS.md) recetas aprobadas · [`ESTADO.md`](docs/ESTADO.md) en qué punto está cada vídeo · [`PUBLICAR.md`](docs/PUBLICAR.md) perfil, tono, cuándo publicar y cómo leer las cifras · [`musica-licencias.md`](docs/musica-licencias.md) |
-| [`docs/investigacion/`](docs/investigacion/) | un archivo por tema que usa el workflow: [`MUSICA.md`](docs/investigacion/MUSICA.md) (pistas, BPM, golpe, licencia), [`EFECTOS.md`](docs/investigacion/EFECTOS.md) (efectos por evento y el banco), [`EDICION.md`](docs/investigacion/EDICION.md) (listón y catálogo de métodos), [`REFERENCIAS.md`](docs/investigacion/REFERENCIAS.md) (vídeos y prompts que funcionan) y [`TEMAS.md`](docs/investigacion/TEMAS.md) (qué contar: problemas, qué hace Nokfi, descartados) |
+| [`workflow/`](workflow/) | el workflow: [`COMO-SE-USA.md`](workflow/COMO-SE-USA.md) · `n8n.sh` (arranca n8n; importa y exporta los flujos) · `flujos/` (los flujos de n8n: fábrica, investigar, registrar) · `pasos/` (un script por paso) · `encargos/` (lo que se le pide a Claude en cada paso) |
+| [`fabrica/`](fabrica/) | el motor: `montar/` (`sin-voz.mjs`, `con-voz.mjs`, `acabado.mjs`, `medida.js`, `piezas/`, `plantilla/`) · `grabar/` (grabadores de la app) · `voz/` (cortar y revisar la voz) |
+| [`biblioteca/`](biblioteca/) | todo lo recopilado, con su índice: `musica/` (`pistas/` + `indice.json`) · `sfx/` (`propios/`, `banco/` + `indice.json`) · `referencias/` (`videos/` con una ficha por vídeo y `prompts/`, el repositorio de prompts) · `grabaciones/` (de la app) · `fuentes/` · `texturas/` |
 | [`videos/`](videos/) | un vídeo por carpeta, en el paso del flujo en que está |
-| [`lotes-voz/`](lotes-voz/) | textos para ElevenLabs por lote, `lotes.json` (frases de cada vídeo) y `VOZ.txt` (ajustes de la voz) |
-| [`fabrica/`](fabrica/) | `montar/` (montadores y piezas) · `grabar/` (grabadores de la app) · `voz/` (cortar y revisar la voz) · `recursos/` (fuentes, música, efectos, texturas y grabaciones) |
-| [`replicas/`](replicas/README.md) | vídeos de otros que merece la pena replicar: una ficha por vídeo y su índice |
-| [`publicar/`](publicar/) | `viaje.mjs` (modo viaje con Buffer, solo si Mario lo pide), `historial/` y, fuera de git, `para-subir/` y `subidos/` |
+| [`docs/`](docs/) | [`FABRICA.md`](docs/FABRICA.md) cómo funciona el motor · [`OFICIO.md`](docs/OFICIO.md) ganchos, guion, edición, sonido, control y lecciones · [`MODELOS.md`](docs/MODELOS.md) recetas aprobadas · [`ESTADO.md`](docs/ESTADO.md) en qué punto está cada vídeo · [`PUBLICAR.md`](docs/PUBLICAR.md) perfil, tono, cuándo publicar y cómo leer las cifras · [`licencias.md`](docs/licencias.md) música y efectos |
+| [`docs/investigacion/`](docs/investigacion/) | un archivo por tema que usa el workflow: [`MUSICA.md`](docs/investigacion/MUSICA.md) (pistas, BPM, golpe, licencia), [`EFECTOS.md`](docs/investigacion/EFECTOS.md) (efectos por evento y el banco), [`EDICION.md`](docs/investigacion/EDICION.md) (listón y catálogo de métodos), [`REFERENCIAS.md`](docs/investigacion/REFERENCIAS.md) (vídeos y prompts que funcionan) y [`TEMAS.md`](docs/investigacion/TEMAS.md) (qué contar: problemas, qué hace Nokfi, descartados) |
+| [`publicar/`](publicar/) | `REGISTRO.md` (cómo le ha ido a cada vídeo publicado, lo rehace el flujo «Registrar») · `viaje.mjs` (modo viaje con Buffer, solo si Mario lo pide) · `historial/` y, fuera de git, `para-subir/` y `subidos/` |
+| [`lotes-voz/`](lotes-voz/) | textos de la voz por lote (hasta que esté la voz local) |
 
-## Órdenes de cada día (desde `marketing/`)
+## Órdenes a mano (desde `marketing/`; el workflow las lanza solo)
 
 ```bash
-node fabrica/montar/editor4.mjs videos/<paso>/<id> --foto 0.5 4 9   # con voz: fotos sueltas
-node fabrica/montar/editor4.mjs videos/<paso>/<id> --solapes         # con voz: revisor de solapes
-node fabrica/montar/editor4.mjs videos/<paso>/<id>                   # con voz: vídeo entero → entrega/
-node fabrica/montar/a1.mjs      videos/<paso>/<id> [--foto t…]       # sin voz y anuncios
-node fabrica/montar/a1.mjs      videos/<paso>/<id> --borrador        # a medida ("pagina"): rápido, sin acabado «pro»
-fabrica/voz/.venv/bin/python fabrica/voz/partir_audio.py lote-NN [audio] [--prueba]   # cortar la voz de un lote
-HD_TEMA=light node fabrica/grabar/grabar-clips-hd.js fabrica/recursos/grabaciones/<biblioteca>/grabacion.json [clip]
+workflow/n8n.sh                                                       # arranca n8n: http://localhost:5678/form/fabrica
+node fabrica/montar/sin-voz.mjs videos/<paso>/<id> --borrador         # sin voz y a medida: rápido, sin acabado
+node fabrica/montar/sin-voz.mjs videos/<paso>/<id> [--foto t…]        # versión final (acabado «pro») o fotos sueltas
+node fabrica/montar/con-voz.mjs videos/<paso>/<id> [--foto t…] [--solapes] [--borrador]   # con voz
+node workflow/pasos/control.mjs <número>                              # control de calidad del vídeo montado
+fabrica/voz/.venv/bin/python fabrica/voz/partir_audio.py lote-NN [audio] [--prueba]       # cortar la voz de un lote
+HD_TEMA=light node fabrica/grabar/grabar-clips-hd.js biblioteca/grabaciones/<biblioteca>/grabacion.json [clip]
 ```
 
-Puesta en marcha en un PC nuevo: [`FABRICA.md`](docs/FABRICA.md) §10.
+Puesta en marcha en un PC nuevo: [`FABRICA.md`](docs/FABRICA.md) §10 y [`workflow/COMO-SE-USA.md`](workflow/COMO-SE-USA.md).
 
 ## Reglas que no se olvidan
 

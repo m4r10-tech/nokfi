@@ -22,7 +22,7 @@ cumple la condición de salida del suyo.
 | Voz siempre (ElevenLabs, la locuta Mario), salvo los modelos A (música y efectos) | 2026-12-03 |
 | Temas variados (también API, MCP, agentes, n8n, webhooks) y **estilos variados** en los sin voz | 2026-12-03 · 12-07 |
 | M3 (noticia con datos) es el que menos gusta: usarlo poco | 2026-12-03 |
-| Música solo con licencia comercial y fuera de Content ID ([`musica-licencias.md`](musica-licencias.md)); se descarga solo con su visto bueno | 2026-12-06 |
+| Música solo con licencia comercial y fuera de Content ID ([`licencias.md`](licencias.md)); se descarga solo con su visto bueno | 2026-12-06 |
 | Solo funciones que existen; la app solo en la **réplica local** con la cuenta de demo; nunca producción ni datos reales | siempre |
 | Cifras con fuente oficial (BOE, AEAT, INE…) apuntada en el plan; no se atribuyen titulares a medios reales | siempre |
 | No «corregir» por cuenta propia las fechas de VERI*FACTU, el tope de 2.000 € ni el 130 al 19 % | 2026-12 |
@@ -44,7 +44,7 @@ cumple la condición de salida del suyo.
 | 5 | **Duración** | Con voz 22-30 s (S: 22-25 s); sin voz 12-30 s; V hasta 45 s; réplica de anuncio 40-50 s |
 | 6 | **Algo cambia cada 1,5 s** | Escena nueva cada 2-4 s; golpe, entrada, rótulo o subtítulo entre medias |
 | 7 | **Subtítulos** | Contrastados, en la mitad superior (franja 290-420 px), palabra que suena resaltada |
-| 8 | **Nada superpuesto** | `editor4.mjs --solapes` sin avisos; en `a1.mjs`, a ojo en la hoja de fotogramas |
+| 8 | **Nada superpuesto** | `con-voz.mjs --solapes` sin avisos; en `sin-voz.mjs`, a ojo en la hoja de fotogramas |
 | 9 | **Volumen** | Mezcla final −14 a −16 LUFS integrados, pico ≤ −1 dB |
 | 10 | **Cifras verdaderas** | Fuente oficial en el plan, la cuenta cuadra en pantalla, rótulo con el alcance («Ejemplo · IVA general del 21 %») |
 | 11 | **Llamada social** | «Envíaselo a quien…», «comenta antes de mirar». Nunca «descárgate» |
@@ -57,49 +57,75 @@ cumple la condición de salida del suyo.
 ```
 marketing/
 ├── README.md                 entrada: mapa y flujo en una página
-├── docs/                     FABRICA (esto) · OFICIO · MODELOS · PUBLICAR · ESTADO · musica-licencias
-│   └── investigacion/        UN archivo por tema, en mayúsculas, que el workflow usa y amplía: MUSICA · EFECTOS ·
-│                             EDICION · REFERENCIAS · TEMAS (nada de archivos por ronda o por encargo)
-├── videos/                   UNA carpeta por vídeo, dentro del paso del flujo en que está
-│   ├── 1-ideas/<id>/         idea o vídeo de referencia que replicar (referencia/ fuera de git)
-│   ├── 2-preparados/<id>/    plan aprobado; espera voz o grabación
-│   ├── 3-montados/<id>/      montado; espera el visto bueno de Mario
-│   └── 4-aprobados/<id>/     aprobado por Mario (⭐ = favorito, en ESTADO.md)
-├── lotes-voz/                lotes.json (frases de cada vídeo), VOZ.txt (ajustes de ElevenLabs), lote-NN/texto.txt + audio
-├── fabrica/                  las herramientas (nada de herramientas de vídeo fuera de aquí)
-│   ├── montar/               editor4.mjs (con voz) · a1.mjs (sin voz) · sus páginas y piezas · acabado.mjs (acabado y efectos)
+├── CLAUDE.md                 cómo trabaja Claude aquí (local, fuera de git)
+├── workflow/                 el workflow de n8n: COMO-SE-USA.md · n8n.sh · flujos/ (fabrica, investigar,
+│                             registrar) · pasos/ (un script por paso) · encargos/ (lo que se le pide a Claude) ·
+│                             node_modules/ y datos/ (n8n y su base de datos, fuera de git)
+├── fabrica/                  el motor (nada de herramientas de vídeo fuera de aquí y de workflow/)
+│   ├── montar/               sin-voz.mjs (sin voz, anuncios y a medida) · con-voz.mjs (con voz) · acabado.mjs (acabado
+│   │                         y efectos) · medida.js (utilidades de los vídeos a medida)
+│   │   ├── piezas/sin-voz/   pagina.html · v1-v4.js (cada versión se añadió sin tocar la anterior)
+│   │   ├── piezas/con-voz/   pagina.html · v1-v6.js
+│   │   └── plantilla/        escena.html + guion.json de partida de un vídeo a medida
 │   ├── grabar/               grabar-clips-hd.js · grabar-agentes.js
 │   ├── voz/                  partir_audio.py · revisa_audio.py · requirements.txt · .venv/
-│   ├── recursos/             fuentes/ · musica/ · texturas/ · sfx/ (efectos propios, en git; banco/ grabado fuera de git salvo indice.json) · grabaciones/<biblioteca>/ (grabacion*.json en git; vídeos no)
 │   └── package.json          playwright-core
-├── replicas/<plataforma>-<tema>/  vídeos de otros que replicar: ficha.md (en git) + video.mp4 (fuera de git)
-├── publicar/                 viaje.mjs (modo viaje de Buffer) · .env (fuera de git) · historial/ · para-subir/ · subidos/
+├── biblioteca/               todo lo recopilado, cada parte con su índice
+│   ├── musica/               indice.json (en git: licencia, Content ID, BPM, golpes, estado) · pistas/ (mp3, fuera de git)
+│   ├── sfx/                  indice.json (en git) · propios/ (6 sintetizados, en git) · banco/<familia>/ (grabados, fuera)
+│   ├── referencias/videos/   <plataforma>-<tema>/ficha.md (en git) + video.mp4 (fuera) · README.md (índice)
+│   ├── referencias/prompts/  copia del repositorio awesome-opus5-5-videos (fuera de git)
+│   ├── grabaciones/<biblio>/ grabaciones de la app: grabacion*.json en git, vídeos fuera (agentes, anuncio, app-general,
+│   │                         automatizaciones, desarrolladores, ia)
+│   ├── fuentes/              Plus Jakarta Sans y las de los personajes (con sus licencias OFL)
+│   └── texturas/             grano.png
+├── videos/                   UNA carpeta por vídeo, dentro del paso del flujo en que está
+│   ├── 1-ideas/<id>/         entrada y brief (referencia/ fuera de git)
+│   ├── 2-preparados/<id>/    brief aprobado: se programa la escena
+│   ├── 3-montados/<id>/      montado y con el control pasado; espera el visto bueno de Mario
+│   └── 4-aprobados/<id>/     aprobado por Mario (⭐ = favorito, en ESTADO.md)
+├── docs/                     FABRICA (esto) · OFICIO · MODELOS · PUBLICAR · ESTADO · licencias
+│   └── investigacion/        UN archivo por tema, en mayúsculas, que el workflow usa y amplía: MUSICA · EFECTOS ·
+│                             EDICION · REFERENCIAS · TEMAS (nada de archivos por ronda o por encargo)
+├── lotes-voz/                textos de la voz por lote (hasta que esté la voz local)
+└── publicar/                 REGISTRO.md + registro.json (cómo le ha ido a lo publicado) · viaje.mjs (modo viaje de
+                              Buffer) · .env (fuera de git) · historial/ · para-subir/ · subidos/
 ```
 
 **Dentro de la carpeta de un vídeo** (`videos/<paso>/<id>/`), siempre los mismos nombres:
 
 | Archivo | En git | Qué es |
 |---|---|---|
-| `plan.md` | sí | investigación + plan de edición + notas de montaje (las tres partes del flujo en un solo archivo) |
+| `entrada.md` | sí | lo que pasó Mario (método y texto, tal cual) |
+| `plan.md` | sí | brief: investigación + plan de edición + notas de montaje |
 | `guion.json` | sí | lo que lee el montador |
+| `escena.html` | sí | la página del vídeo a medida (`window.pinta(t)`) |
+| `registro.md` | sí | bitácora del workflow: un renglón con fecha por paso |
 | `referencia/` | no | el vídeo que se replica y su análisis en bruto (fotogramas, transcripción) |
 | `voz/` | no | `voz.wav`, `tiempos.json` (palabra a palabra), `externa.json`, `revision.json`, `frases/NN.wav` |
-| `entrega/` | no | `video.mp4`, `portada.png`, `texto.txt`, `titulo.txt`, `portada-ms.txt` (`a1.mjs`: también `video-sin-musica.mp4`) |
-| `pruebas/` | no | `fotos/` de `--foto`, hojas de fotogramas, medidas |
+| `entrega/` | no | `video.mp4`, `portada.png`, `texto.txt`, `titulo.txt`, `portada-ms.txt` (`sin-voz.mjs`: también `video-sin-musica.mp4`) |
+| `pruebas/` | no | `fotos/` de `--foto`, `hoja.jpg` (hoja de contactos), `control.json`, `claude-sesion.json` |
 
-Un vídeo **cambia de paso moviendo su carpeta entera** (`mv videos/3-montados/<id> videos/4-aprobados/`). Las órdenes
-aceptan la carpeta del vídeo, así que no hay rutas que tocar.
+Un vídeo **cambia de paso moviendo su carpeta entera** (el workflow lo hace con `node workflow/pasos/mover.mjs
+<número> <paso>`). Las órdenes aceptan la carpeta del vídeo, así que no hay rutas que tocar.
 
-**Nombres:** `<modelo><n>-<tema-corto>` (`s1-iva-incluido`, `a12-cinco-cifras-el-dia-1`). Los antiguos `x0NN` y
-`r0NN` conservan el suyo. Una réplica de anuncio: `an<n>-<tema>`.
+**Nombres:** `<número>-<descripción>` (`056-del-caos-a-nokfi`, `060-iva-incluido`), con el número de tres cifras único
+en toda la fábrica (lo comparte `publicar/para-subir/`, que llega al 017). El siguiente lo da
+`node workflow/pasos/nuevo.mjs`. Los modelos (M1-M5, A, S, G, R, X…) son recetas, no parte del nombre: van en
+`MODELOS.md` y en el `plan.md`.
 
 ---
 
 ## 4. El flujo, paso a paso
 
+Lo lleva el **workflow** (flujo «Fábrica» de n8n, [`workflow/COMO-SE-USA.md`](../workflow/COMO-SE-USA.md)): cada caja
+de abajo es un paso suyo (`workflow/pasos/`) o un encargo a Claude (`workflow/encargos/`), con una parada para Mario
+después del brief, del borrador y de la versión final. Lo de este apartado es lo que se hace en cada paso, también a mano.
+
 ```
 1 idea o réplica ─► 2 investigación ─► 3 preparación (plan de edición) ─► 4 montaje ─► control ─► entrega ─► Mario ─► publicar
    videos/1-ideas                          videos/2-preparados            videos/3-montados                    4-aprobados
+   (nuevo.mjs)        (encargo brief)       (encargo escena)               (montar.mjs)   (control.mjs)        (mover.mjs, guardar.mjs)
 ```
 
 ### Paso 1 · Idea o vídeo que replicar
@@ -108,7 +134,7 @@ aceptan la carpeta del vídeo, así que no hay rutas que tocar.
   de los [temas pendientes](MODELOS.md#temas-pendientes-de-contar-mario-2026-12-03) o de un vídeo viral (en la práctica
   YouTube Shorts: TikTok sin sesión no deja buscar). Antes de proponer, buscar el tema en [`ESTADO.md`](ESTADO.md) y en
   [`TEMAS.md`](investigacion/TEMAS.md): **no repetir** truco ni enlace.
-- **Réplica:** los vídeos de otros que se encuentran se guardan primero en [`replicas/`](../replicas/README.md) (una
+- **Réplica:** los vídeos de otros que se encuentran se guardan primero en [`biblioteca/referencias/videos/`](../biblioteca/referencias/videos/README.md) (una
   ficha por vídeo). Cuando Mario elige uno, se crea `videos/1-ideas/<id>/referencia/` y se deja ahí el vídeo.
 - **Sale cuando:** el problema (o la promesa de la réplica) cabe en una frase.
 
@@ -135,7 +161,7 @@ Va a la parte «1 · Investigación» del `plan.md`.
 ### Paso 3 · Preparación: el plan de edición
 
 Va a la parte «2 · Preparación» del `plan.md` y la carpeta pasa a `videos/2-preparados/`. Plantilla real:
-[`s1-iva-incluido/plan.md`](../videos/2-preparados/s1-iva-incluido/plan.md). Lleva:
+[`060-iva-incluido/plan.md`](../videos/2-preparados/060-iva-incluido/plan.md). Lleva:
 
 1. Modelo y montador; duración; en qué segundo entra Nokfi.
 2. Zonas de pantalla (subtítulos 290-420 · título ≈ 440-600 · escena 600-1500 · rótulo fijo ≈ 1530; nada importante
@@ -190,11 +216,11 @@ Va a la parte «2 · Preparación» del `plan.md` y la carpeta pasa a `videos/2-
 
 - **Solo en la réplica local** con la cuenta de demo (`backend/scripts/demo-account.js`): base de datos propia en
   `/tmp`, datos inventados, sesión por token. Nunca producción.
-- Cada **biblioteca** es una carpeta `fabrica/recursos/grabaciones/<biblioteca>/` con su `grabacion.json` (en git) y los
-  `<clip>.mp4` + `<clip>.json` que salen (fuera de git). Bibliotecas: `a1`, `agentes`, `ia`, `lote06`, `ronda6`, `anuncio`.
+- Cada **biblioteca** es una carpeta `biblioteca/grabaciones/<biblioteca>/` con su `grabacion.json` (en git) y los
+  `<clip>.mp4` + `<clip>.json` que salen (fuera de git). Bibliotecas: `a1`, `agentes`, `ia`, `app-general`, `automatizaciones`, `anuncio`.
 - Graban fotograma a fotograma con reloj virtual: el resultado es el mismo aunque el PC vaya cargado.
   ```bash
-  HD_TEMA=light node fabrica/grabar/grabar-clips-hd.js fabrica/recursos/grabaciones/<biblioteca>/grabacion.json [clip]
+  HD_TEMA=light node fabrica/grabar/grabar-clips-hd.js biblioteca/grabaciones/<biblioteca>/grabacion.json [clip]
   node fabrica/grabar/grabar-agentes.js            # pantalla Agentes (biblioteca agentes/)
   ```
   Escriben junto a su `grabacion.json` (o en `HD_SALIDA` si se da). Variables: `HD_TEMA` (`dark` | `light`), `HD_FPS`
@@ -219,27 +245,27 @@ Va a la parte «2 · Preparación» del `plan.md` y la carpeta pasa a `videos/2-
 
 ```bash
 # Con voz (M, S, V, G): guion con "piezas": "v3"
-node fabrica/montar/editor4.mjs videos/<paso>/<id> --foto 0.5 4 9 15 21   # fotos sueltas → pruebas/fotos/
-node fabrica/montar/editor4.mjs videos/<paso>/<id> --solapes               # revisor de solapes
-node fabrica/montar/editor4.mjs videos/<paso>/<id>                         # vídeo entero → entrega/
-node fabrica/montar/editor4.mjs videos/<paso>/<id> --rehacer-sonido        # solo el sonido
+node fabrica/montar/con-voz.mjs videos/<paso>/<id> --foto 0.5 4 9 15 21   # fotos sueltas → pruebas/fotos/
+node fabrica/montar/con-voz.mjs videos/<paso>/<id> --solapes               # revisor de solapes
+node fabrica/montar/con-voz.mjs videos/<paso>/<id>                         # vídeo entero → entrega/
+node fabrica/montar/con-voz.mjs videos/<paso>/<id> --rehacer-sonido        # solo el sonido
 
 # Sin voz (A) y anuncios con voz en off: mismo esquema, sin --solapes
-node fabrica/montar/a1.mjs videos/<paso>/<id> --foto 0.5 3.2 9.6
-node fabrica/montar/a1.mjs videos/<paso>/<id>
+node fabrica/montar/sin-voz.mjs videos/<paso>/<id> --foto 0.5 3.2 9.6
+node fabrica/montar/sin-voz.mjs videos/<paso>/<id>
 ```
 
 | Montador | Archivos | Qué tiene |
 |---|---|---|
-| `editor4.mjs` | `editor4-pagina.html` + `editor4-piezas.js` (M1-M5 v3), `-piezas2.js` (lote 7), `-piezas3.js` (V1, V2), `-piezas4.js` (lotes 09-10: `opciones`, `linea`, `plano`, `objeto`, `apunte`, `tacha` con `rect`, complementos del `palito`), `-piezas5.js` (lote 11: `opciones` con `activa`, `hojaCalculo`, `mesa`, `movil` con pantallas), `-piezas6.js` (G1-G3: poses `grita`, `cortocircuito`, `respira`, `duerme` y efectos de tensión) | Tiempos por **ancla** de la voz: `"3"` (empieza la frase 3), `"3$"` (acaba), `"4/palabra"`, `"2+0.4"`. La palabra va como la escribió Whisper (cifras en número). Lee `voz/voz.wav` y `voz/tiempos.json` de la carpeta del vídeo. Opciones `--foto t…`, `--solapes`, `--rehacer-sonido`, `--tiempo` |
-| `a1.mjs` | `a1-pagina.html` + `a1-piezas.js` (A2-A4) + `a1-piezas2.js` (A5-A10) + `a1-piezas3.js` (A11-A14; solo con `"estilo"`) + `a1-piezas4.js` (anuncio: mockups, texto cinético, tarjetas 3D; solo con `"estilo":"anuncio"`) | Tiempos en segundos o al ritmo de la música (`pulso`). Efectos sintetizados. Voz en off opcional (`"voz"`: lee `voz/voz.wav` y baja la música debajo). Saca `video.mp4` y `video-sin-musica.mp4`. Opción `--foto t…` |
+| `con-voz.mjs` | `piezas/con-voz/pagina.html` + `piezas/con-voz/v1.js` (M1-M5 v3), `-piezas2.js` (lote 7), `-piezas3.js` (V1, V2), `-piezas4.js` (lotes 09-10: `opciones`, `linea`, `plano`, `objeto`, `apunte`, `tacha` con `rect`, complementos del `palito`), `-piezas5.js` (lote 11: `opciones` con `activa`, `hojaCalculo`, `mesa`, `movil` con pantallas), `-piezas6.js` (G1-G3: poses `grita`, `cortocircuito`, `respira`, `duerme` y efectos de tensión) | Tiempos por **ancla** de la voz: `"3"` (empieza la frase 3), `"3$"` (acaba), `"4/palabra"`, `"2+0.4"`. La palabra va como la escribió Whisper (cifras en número). Lee `voz/voz.wav` y `voz/tiempos.json` de la carpeta del vídeo. Opciones `--foto t…`, `--solapes`, `--rehacer-sonido`, `--tiempo` |
+| `sin-voz.mjs` | `piezas/sin-voz/pagina.html` + `piezas/sin-voz/v1.js` (A2-A4) + `piezas/sin-voz/v2.js` (A5-A10) + `piezas/sin-voz/v3.js` (A11-A14; solo con `"estilo"`) + `piezas/sin-voz/v4.js` (anuncio: mockups, texto cinético, tarjetas 3D; solo con `"estilo":"anuncio"`) | Tiempos en segundos o al ritmo de la música (`pulso`). Efectos sintetizados. Voz en off opcional (`"voz"`: lee `voz/voz.wav` y baja la música debajo). Saca `video.mp4` y `video-sin-musica.mp4`. Opción `--foto t…` |
 
-Estilo «anuncio» (`a1-piezas4.js`, réplicas de anuncio; ejemplo: `videos/3-montados/an1-un-solo-trabajo/guion.json`):
+Estilo «anuncio» (`piezas/sin-voz/v4.js`, réplicas de anuncio; ejemplo: `videos/3-montados/033-un-solo-trabajo/guion.json`):
 escenas `papeles`, `palabra`, `marca`, `dispositivo`, `dos` y `cta`. Titular con `lineas` / `lineasAbajo`
 ({ t: "Tu **IVA**…", en, hasta }), `seccion: "azul"`, `pie`, `camara`. Todos los tiempos de dentro de una escena cuentan
 desde su inicio. Sonido: `entraMusica` en la escena donde entra la música, `musicaAntes` (volumen de la música apagada
 de antes), `fx` por escena, ganancia fija a `lufs`. Con `"voz": true` las escenas se colocan por `frase` (ver la
-cabecera de `a1.mjs`).
+cabecera de `sin-voz.mjs`).
 
 `dispositivo`: `disp` (`portatil` | `movil`), `clip`, `desde` (segundo o marca), `entra` (0,3), `zoom` (acercamiento
 de la cámara a la primera tarjeta: 1,6 portátil, 1,12 móvil; 0 = sin acercamiento) y `saca`, las tarjetas que saltan de
@@ -253,7 +279,7 @@ la pantalla. Cada tarjeta: `en`, `hasta`, `seg` (segundo o marca del clip, `"a+0
   las que comparten `fila`. Llenan el ancho útil sin pasar de 1,3 px de lienzo por px de grabación ni de `ancho`, y se
   centran en la zona del objeto. Con `a: { x, y, w }` manda el guion.
 
-Zonas del estilo anuncio (lienzo 1080×1920; constantes `Z` de `a1-piezas4.js`):
+Zonas del estilo anuncio (lienzo 1080×1920; constantes `Z` de `piezas/sin-voz/v4.js`):
 
 | Zona | Dónde | Regla |
 |---|---|---|
@@ -267,7 +293,7 @@ Orden de entrada: titular (0,1 s) → dispositivo (0,3 s) → la cámara se acer
 salta la tarjeta (≥ 1,35 s, cuando el titular ya se ha leído) y el dispositivo se aleja, se oscurece y se desenfoca.
 La tarjeta queda en su propio plano: borde fino azul, sombra larga, radio 22, leve inclinación que flota.
 
-Campos comunes del guion: `biblio` (biblioteca de grabaciones), `musica` (archivo de `fabrica/recursos/musica/`),
+Campos comunes del guion: `biblio` (biblioteca de grabaciones), `musica` (archivo de `biblioteca/musica/pistas/`),
 `acento`, `titulo`, `cierre`. Poses del `palito`: neutro, espera, habla, contento, senala, triste, sorpresa, cruza,
 telefono, relax (`piensa`, `ok` y `duda` son de la mascota). Detalle de las piezas de los lotes 09-12 en el anexo.
 
@@ -280,19 +306,19 @@ siendo opt-in.
 |---|---|
 | `"acabado": "pro"` (o sin campo) | Desenfoque de movimiento (8 subfotogramas), captura PNG, curva que abre las luces, saturación +6 %, viñeta 0,2 (0 en `tema: "claro"`), nitidez de texto (CAS 0,35, solo luma) y exportación para TikTok/Reels: H.264 High 4.1, CRF 15 con tope de 16 Mb/s, GOP de 2 s, `yuv420p` BT.709 de rango limitado y bien etiquetado, `+faststart`, AAC 256k. Por partes: `{ "preset": "pro", "vineta": 0, "nitidez": 0.2, "gradacion": false, "crf": 16, "captura": "jpeg" }` |
 | `"desenfoque": N` | Solo el desenfoque: N subfotogramas (2-16) en medio fotograma de obturador (`"obturador": 0.5`), promediados. Lo quieto queda igual; lo rápido deja estela. Pocos subfotogramas (4) se ven «a saltos» en los movimientos más rápidos: 8 es el valor bueno. Tarda N veces más en pintar |
-| `"sfx": [{ "t": 7.2, "s": "riser", "vol": 0.22 }]` | Efectos de la biblioteca (`fabrica/recursos/sfx/`: `whoosh`, `pop`, `clic`, `golpe`, `riser`, `tic`). **`t` es el instante del golpe** (centro del whoosh, final del riser), no el comienzo. `"cada": 0.08, "hasta": 9.1` lo repite (contador). En `editor4.mjs`, `t` admite anclas de la voz (`"3/doscientos"`) |
-| `"sfxAuto": true` | (`a1.mjs`) efectos por evento de escena: `transicion` (whoosh), `titular` (pop por línea con `en`), `salto` (tarjeta que sale de la pantalla), `golpe` (palabra o cifra gigante, cierre) y `contador` (tic por número de `cuenta`). Por partes: `{ "transicion": false, "titular": "pop" }` |
+| `"sfx": [{ "t": 7.2, "s": "riser", "vol": 0.22 }]` | Efectos de la biblioteca (`biblioteca/sfx/`: `whoosh`, `pop`, `clic`, `golpe`, `riser`, `tic`). **`t` es el instante del golpe** (centro del whoosh, final del riser), no el comienzo. `"cada": 0.08, "hasta": 9.1` lo repite (contador). En `con-voz.mjs`, `t` admite anclas de la voz (`"3/doscientos"`) |
+| `"sfxAuto": true` | (`sin-voz.mjs`) efectos por evento de escena: `transicion` (whoosh), `titular` (pop por línea con `en`), `salto` (tarjeta que sale de la pantalla), `golpe` (palabra o cifra gigante, cierre) y `contador` (tic por número de `cuenta`). Por partes: `{ "transicion": false, "titular": "pop" }` |
 | `"sfxBiblioteca": true` | Los efectos de siempre (`zas`, `paso`, `barrido`, `pop`, `clic`, `golpe`, `impacto`, `tic`…) suenan con la biblioteca nueva, alineados por su golpe |
 | `"ducking": true` | La música se aparta bajo la voz y los efectos (compresor con llave, 4:1). `{ "umbral": 0.03, "ratio": 4, "ataque": 15, "suelta": 300 }` |
 | `"volSfx"` | Volumen de toda la pista de la biblioteca (1) |
 
-Con cualquier campo de sonido nuevo, `a1.mjs` mezcla siempre con **ganancia fija** (también los estilos que antes usaban
+Con cualquier campo de sonido nuevo, `sin-voz.mjs` mezcla siempre con **ganancia fija** (también los estilos que antes usaban
 `loudnorm`). Las fotos de `--foto` con acabado salen en PNG y ya llevan desenfoque y acabado. Para probar una versión
 «pro» sin tocar el guion aprobado: copiar `guion.json` a `guion-pro.json` en la misma carpeta, añadir los campos y
 pasar esa ruta al montador. La biblioteca se regenera (igual, byte a byte) con `node fabrica/montar/acabado.mjs sfx`.
 
-**Banco de efectos grabados** (`fabrica/recursos/sfx/banco/<familia>/<nombre>.wav`, 136 efectos, Kenney CC0 y Mixkit;
-el audio **no está en git**, solo `banco/indice.json`). En `"sfx"` (y en `"sfxAuto"`), `s` acepta también un efecto del
+**Banco de efectos grabados** (`biblioteca/sfx/banco/<familia>/<nombre>.wav`, 136 efectos, Kenney CC0 y Mixkit;
+el audio **no está en git**, solo `biblioteca/sfx/indice.json`). En `"sfx"` (y en `"sfxAuto"`), `s` acepta también un efecto del
 banco por nombre o por familia/nombre: `{ "t": 7.6, "s": "riser-corto-1" }`, `{ "t": 5, "s": "transicion/whoosh-corto-1" }`.
 El índice da a cada uno su `pico` (instante del golpe, igual que en los sintetizados), su `vol` recomendado bajo música
 (conservador; `vol` en el guion manda) y una línea de `uso`. Familias: `transicion` (whoosh corto/medio/largo, barrido,
@@ -311,13 +337,13 @@ de pintar con la ruta que falta (en un PC nuevo, copiar `banco/` del anterior). 
 
 **Vídeo a medida (`"pagina"`, 2026-12-13; métodos «prompt» e «idea» del [`README`](../README.md)).** Para ideas y prompts: en
 vez de piezas fijas, el vídeo trae **su propia página** `escena.html` que define `window.pinta(t)` (puede ser async), función
-pura de `t`. `a1.mjs` le carga antes `data.js` (`window.DATA`: guion, clips, `carpeta`, `fuentes`) y
+pura de `t`. `sin-voz.mjs` le carga antes `data.js` (`window.DATA`: guion, clips, `carpeta`, `fuentes`) y
 [`medida.js`](../fabrica/montar/medida.js) (`window.NK`): colores y fuente de Nokfi, `muelle`/`muelles` (muelles de
 forma cerrada, un muelle por cambio de destino), `ease`, `tramo`, `pulso(n)`/`golpe` (con `"bpm"` y `"pulso0"`),
 `palabras` (texto palabra a palabra; la máscara deja sitio a colas y tildes), `recorte` (recorte de una grabación de la app con hueco
 obligatorio relleno con el color de fondo de la app: nunca la caja a pelo), `carga` (precarga de imágenes), `cursor` (con clics), `camara` (zoom estilo Screen Studio), `icono`/`marca`
 (logo centrado), `euros` y `SEGURA` (zona segura de TikTok). Plantilla para copiar:
-[`fabrica/montar/medida-plantilla/`](../fabrica/montar/medida-plantilla/). Campos del guion: `pagina`, `total`, `bpm`,
+[`fabrica/montar/plantilla/`](../fabrica/montar/plantilla/). Campos del guion: `pagina`, `total`, `bpm`,
 `pulso0`, `musica`, `musicaDesde`, `clips` (grabaciones opcionales, con `biblio`), `sfx`, `volSfx`, `volMusica`, `ducking`,
 `limite` (techo del limitador, 0,84 por defecto; más bajo si los golpes secos pasan de −1 dBFS tras el AAC), `portada`, `texto`.
 Sin efectos automáticos y siempre con ganancia fija. `--borrador` monta sin el acabado «pro» (minutos en vez de media
@@ -383,7 +409,7 @@ sueltas) y que el blanco siga blanco y el azul noche no se hunda.
 | Subtítulos abajo o del color del fondo | Se pierden | M1-M5 v2 → v3 |
 | Dejar texto descifrándose cuando hay que leerlo | No da tiempo | r028 |
 | Letra pequeña en código o rótulos | No se lee en el móvil | r026, r028, r029 |
-| Fiarse de `--solapes` en `a1.mjs` | No existe: revisar a ojo | A4 |
+| Fiarse de `--solapes` en `sin-voz.mjs` | No existe: revisar a ojo | A4 |
 | Normalización dinámica del volumen | El volumen sube y baja (lección V3) | `editor.mjs` |
 | Una pasada completa por cada cambio | Tiempo perdido (lección R2) | — |
 
@@ -398,17 +424,20 @@ cd fabrica && npm ci && cd ..             # playwright-core
 ls ~/.cache/ms-playwright                 # chromium-NNNN; si falta: npx --prefix fabrica playwright-core install chromium
 python3 -m venv fabrica/voz/.venv && fabrica/voz/.venv/bin/pip install -r fabrica/voz/requirements.txt   # Whisper
 cd ../backend && npm ci && cd ../marketing   # para los grabadores (cuenta de demo)
+cd workflow && npm ci && cd ..            # n8n (los scripts de instalación permitidos están en workflow/package.json)
 ```
 
-Prueba de humo: `node fabrica/montar/a1.mjs videos/4-aprobados/a3-ia-lee-nokfi-comprueba --foto 2` debe dejar una foto
-en `pruebas/fotos/` (necesita las grabaciones de `fabrica/recursos/grabaciones/`, que no están en git: se copian del PC
-anterior).
+Prueba de humo: `node fabrica/montar/sin-voz.mjs videos/4-aprobados/020-ia-lee-nokfi-comprueba --foto 2` debe dejar una foto
+en `pruebas/fotos/`. Lo que no está en git se copia del PC anterior: `biblioteca/grabaciones/` (vídeos),
+`biblioteca/musica/pistas/`, `biblioteca/sfx/banco/` y `biblioteca/referencias/` (vídeos y la copia del repositorio de
+prompts: `git clone https://github.com/yihui-dev/awesome-opus5-5-videos biblioteca/referencias/prompts`). El workflow:
+`workflow/n8n.sh importar` y `workflow/n8n.sh` ([`COMO-SE-USA.md`](../workflow/COMO-SE-USA.md)).
 
 ## 11. Subagentes (solo si Mario los pide)
 
 | Papel | Hace | Entrega |
 |---|---|---|
-| Investigador de vídeos | Busca vídeos virales replicables y los desmonta (paso 2) | `replicas/<carpeta>/ficha.md`; si Mario lo elige, `videos/1-ideas/<id>/plan.md`, parte 1 |
+| Investigador de vídeos | Busca vídeos virales replicables y los desmonta (paso 2) | `biblioteca/referencias/videos/<carpeta>/ficha.md`; si Mario lo elige, `videos/1-ideas/<id>/plan.md`, parte 1 |
 | Investigador de música | Música gratis, con licencia comercial y fuera de Content ID | `docs/investigacion/MUSICA.md` (Mario aprueba qué se descarga) |
 | Revisor | Comprueba la investigación contra §1-§2 y escribe el plan (paso 3), o descarta con motivo | `plan.md`, parte 2; o una línea en `TEMAS.md` |
 | Montador | Graba, monta y controla (paso 4); nunca graba y monta a la vez | `entrega/` y `plan.md`, parte 3 |
@@ -423,9 +452,9 @@ Todos: sin worktree, sin commits, nada fuera de `marketing/` (salvo leer el cód
 | **Formato** (F1-F10) | Estructura del guion (recorrido, la cifra, el mito…) — [`OFICIO.md`](OFICIO.md) |
 | **Réplica** | Vídeo que copia la mecánica y la edición de una referencia que eligió Mario, con contenido de Nokfi |
 | **Lote** | Textos de voz que Mario locuta de una vez (`lotes-voz/lote-NN/`) |
-| **Ancla** | Tiempo atado a la voz en `editor4.mjs` (`"3/palabra"`) |
-| **Piezas** | Elementos de dibujo de cada montador (`editor4-piezas*.js`, `a1-piezas*.js`) |
-| **Biblioteca** | Grabaciones de la app en `fabrica/recursos/grabaciones/<biblioteca>/` |
+| **Ancla** | Tiempo atado a la voz en `con-voz.mjs` (`"3/palabra"`) |
+| **Piezas** | Elementos de dibujo de cada montador (`piezas/con-voz/v*.js`, `piezas/sin-voz/v*.js`) |
+| **Biblioteca** | Grabaciones de la app en `biblioteca/grabaciones/<biblioteca>/` |
 | **Réplica local** | La app en el PC con la cuenta de demo; nunca producción |
 | **LUFS** | Volumen percibido; objetivo −14 a −16 integrado |
 | **Modo prueba / `nk_test_`** | Claves de prueba de la API con datos inventados |
@@ -439,10 +468,10 @@ Escritas por el montador al construirlas. Rutas actualizadas a la fábrica; el r
 ## Piezas 4 · lotes 09 y 10 (montador, 2026-12-06)
 
 Piezas nuevas para los planes aprobados que esperan la voz: r017, r018, r019, r021, b03, b04, b06, b10, b12, b16.
-Archivo nuevo `fabrica/montar/editor4-piezas4.js`, cargado por `editor4.mjs` detrás de piezas3 cuando el guion
+Archivo nuevo `fabrica/montar/piezas/con-voz/v4.js`, cargado por `con-voz.mjs` detrás de piezas3 cuando el guion
 lleva `"piezas": "v3"`. No hay vídeos montados (faltan las voces): solo fotogramas de prueba.
 
-### Piezas (todos los tiempos de `pasos[].en` admiten anclas de editor4)
+### Piezas (todos los tiempos de `pasos[].en` admiten anclas de con-voz.mjs)
 
 | Tipo | Parámetros | Pasos | Planes |
 |---|---|---|---|
@@ -454,7 +483,7 @@ lleva `"piezas": "v3"`. No hay vídeos montados (faltan las voces): solo fotogra
 | `tacha` + `rect` | `rect` [x, y, w, h] en pantalla, `forma`: raya · cruz, `color`, `grosor` | — | b04 (bocadillo «A ver si cuela…»: la tacha con `de` no sirve en bocadillos), b03 (los dos sobres a la vez) |
 | `palito` + complementos | `complementos: ["casco"]`; `lleva`: camara · diccionario · carpeta · sierra · tijeras; `mano`: izq (defecto) · der | — | b03 Sergio (casco), b04 Andrea (cámara), b06 Julia (diccionario), b10 Leo (carpeta), b12 Jorge (sierra), b16 Toni (tijeras) |
 
-Sonidos automáticos (editor4.mjs, solo para estos tipos): opciones (pop al entrar, golpe en la tacha, brillo en la
+Sonidos automáticos (con-voz.mjs, solo para estos tipos): opciones (pop al entrar, golpe en la tacha, brillo en la
 buena), objeto (caída, vuelo, golpe al romperse o temblar, brillo al partirse), apunte (lápiz al escribir, golpe en la
 tacha, barrido al limpiar), linea (subida en los tramos, clic en el candado; las marcas ya suenan con «brillo»), plano.
 
@@ -485,7 +514,7 @@ tacha, barrido al limpiar), linea (subida en los tramos, clic en el candado; las
 ## Piezas 5 · lote 11 (IA de Nokfi, ronda 5) · montador, 2026-12-08
 
 Piezas para los planes r034, r037, r038, r040 y r041 (esperan la voz). Archivo nuevo
-`fabrica/montar/editor4-piezas5.js`, cargado por `editor4.mjs` detrás de piezas4 con `"piezas": "v3"`.
+`fabrica/montar/piezas/con-voz/v5.js`, cargado por `con-voz.mjs` detrás de piezas4 con `"piezas": "v3"`.
 **Solo cambian algo si el guion usa los parámetros nuevos**: sin ellos, opciones, mesa y móvil llaman al código de antes.
 No hay vídeos montados (faltan las voces): solo fotogramas de prueba.
 
@@ -499,7 +528,7 @@ No hay vídeos montados (faltan las voces): solo fotogramas de prueba.
 | `mesa` con `papel: true` | pilas de **facturas** (hojas en 3D isométrico, «FACTURA» y «EJEMPLO», sin cifras) en vez de billetes. Por pila, además de lo de siempre (`n`, `cambios`, `mueve` con `dur`, `cae`, `semilla`, `de`): `desorden` 0-1 (montaña revuelta) y `grises: [{en, n}]` (las n de arriba se levantan y se ponen grises: «sin pagar») | r037 (montaña de 80 → 4 pilas; nivel 2 con grises) |
 | `movil` | `pantallas: [{en, tipo: 'subir' \| 'nube' \| 'nada', cuenta: [{en, n}], txt}]` (subir: factura con cliente/NIF/importe difuminados y botón «Subir»; nube: hojas que vuelan a una nube y contador con «facturas»; nada: vuelve el bloqueo). En `notis`: `icono: 'pregunta'` (cuadro azul con «?») y `ok: en` (✓ azul a la derecha) | r040 |
 
-`editor4.mjs`: carga piezas5 y resuelve las anclas de `pilas[].grises[].en`, `notis[].ok` y `pantallas[].en` /
+`con-voz.mjs`: carga piezas5 y resuelve las anclas de `pilas[].grises[].en`, `notis[].ok` y `pantallas[].en` /
 `pantallas[].cuenta[].en`.
 
 ### Comprobaciones
@@ -512,7 +541,7 @@ No hay vídeos montados (faltan las voces): solo fotogramas de prueba.
 
 ### Avisos para montar
 
-- `hojaCalculo` usa `nFilas`, **no** `filas`: editor4.mjs trata `filas` como lista de pasos y falla.
+- `hojaCalculo` usa `nFilas`, **no** `filas`: con-voz.mjs trata `filas` como lista de pasos y falla.
 - `opciones` en `fila` con letras («1 · A mano») deja poco sitio al texto con 3 cajas en 900 px: mejor sin letra
   («A mano») o con `\n` («1\nA mano»), o `tam` ≈ 44.
 - `hojaCalculo` a 2.000 filas: el foco debe abarcar bastantes filas (p. ej. `[0, 300]`) para verse «un trozo»; tiene alto
@@ -524,8 +553,8 @@ No hay vídeos montados (faltan las voces): solo fotogramas de prueba.
 
 ## Piezas 6 · ronda 6 (G1-G3 con voz, A11-A14 sin voz) · montador, 2026-12-08
 
-### 1. editor4 (G1-G3, esperan la voz)
-Archivo nuevo `fabrica/montar/editor4-piezas6.js`, cargado por `editor4.mjs` detrás de piezas5 con `"piezas": "v3"`.
+### 1. con-voz.mjs (G1-G3, esperan la voz)
+Archivo nuevo `fabrica/montar/piezas/con-voz/v6.js`, cargado por `con-voz.mjs` detrás de piezas5 con `"piezas": "v3"`.
 **Solo cambia algo si el guion usa los tipos o parámetros nuevos**: el palito pasa a la versión nueva solo con
 `delantal`, `aplasta`, `tiembla` o una pose nueva; las capas `#flash6`/`#negro6` solo se crean si hay `flash`/`apagon`.
 Comprobado: V1 y x031-v3 dan **los mismos píxeles** antes y después (2 / 8,5 / 15 / 22 / 30 / 37 s).
@@ -561,12 +590,12 @@ Capas: `hincha`/`reloj` z 500+i; `foco`/`grano`/`cortocircuito` z 400+i; `#flash
 subtítulos z 900); `#negro6` z 940 (tapa también los subtítulos). Los subtítulos siguen fuera de `#mundo`: se leen
 aunque la cámara tiemble.
 
-Sonidos nuevos en `editor4.mjs` (solo suenan con los tipos nuevos): golpe grave (`thud`), platillo, rotulador
+Sonidos nuevos en `con-voz.mjs` (solo suenan con los tipos nuevos): golpe grave (`thud`), platillo, rotulador
 (bandpass `width_type=h`), pitido que sube, interruptor, olla, tic-tac, boing grave. El apagón añade al final de la
 mezcla `volume='clip((abs(t-c)-h)/0.015,0,1)':eval=frame`.
 
 ### 2. a1 (A11-A14, sin voz)
-Archivo nuevo `fabrica/montar/a1-piezas3.js` (cargado desde `a1-pagina.html` detrás de piezas2). **Solo se activa si
+Archivo nuevo `fabrica/montar/piezas/sin-voz/v3.js` (cargado desde `piezas/sin-voz/pagina.html` detrás de piezas2). **Solo se activa si
 el guion tiene `"estilo"`**: entonces pinta fondo liso (`colorFondo`), quita título/viñeta/flash del futurista y usa sus
 propias escenas. Sin `estilo`, nada cambia: A3, A4 y r029 dan los mismos píxeles antes y después (0,5 / 3,3 / 6,1 /
 9,7 / 11,5 / 18,2 s).
@@ -584,12 +613,12 @@ propias escenas. Sin `estilo`, nada cambia: A3, A4 y r029 dan los mismos píxele
 | `fugas2d` | tarjeta dibujada «Fugas» con «Ejemplo», «Posibles cargos duplicados», «mismo importe en menos de 7 días»; `proveedor`, `importe`, `fechas`, `marcaY` | A13 |
 | `mapaLuz` | `centro`, `destinos [{icono, txt, en, curva}]`, `eventos [{hacia, en, dur}]`, `late`, `alejar`, `recarga`, `apagaEn`, `tarjeta`, `cierre`, `yLogo` | A14 |
 
-Rótulos por escena (`rotulos`), pie por tiempo (`pies: [{en, txt}]`) o `pie`. En `a1.mjs`: sonidos pop, trazo, zip,
+Rótulos por escena (`rotulos`), pie por tiempo (`pies: [{en, txt}]`) o `pie`. En `sin-voz.mjs`: sonidos pop, trazo, zip,
 acorde, pulso, tic-tac; con `estilo` no suenan subida/ruido/impacto/glitch/zas; `fx` con tiempos absolutos; `silencios`
 ([[ini, fin]]) en las dos mezclas; `lufs` (−14 por defecto).
 
 ### Avisos
-- El `#rotulo` de abajo se fuerza con `!important` en gris (en `body.claro` a1-piezas.js lo pinta en blanco).
+- El `#rotulo` de abajo se fuerza con `!important` en gris (en `body.claro` piezas/sin-voz/v1.js lo pinta en blanco).
 - `encuesta`: la barra se llena sin raya vertical (la raya cruzaba el texto).
 - `mapaLuz`: el nombre de los destinos de arriba va encima del icono (si no, la línea de luz lo cruza).
 
@@ -597,8 +626,8 @@ acorde, pulso, tic-tac; con `estilo` no suenan subida/ruido/impacto/glitch/zas; 
 
 Réplica local con la cuenta de ejemplo (`demo-account.js` de la copia de trabajo que usa `grabar-clips-hd.js`), lanzada
 desde su `backend/`, que **no tiene `.env`**: sin claves de IA ni nada real. Ninguna grabación llama a la IA. Tema claro,
-360×640 a escala 3 (1080×1920), 30 fps, `SHOTS_DATE=2026-12-08`. Guion de grabación: `fabrica/recursos/grabaciones/ia/grabacion.json`.
-Salida: `fabrica/recursos/grabaciones/ia/` (`<clip>.mp4` + `<clip>.json` con las marcas). Réplica parada al acabar; sin
+360×640 a escala 3 (1080×1920), 30 fps, `SHOTS_DATE=2026-12-08`. Guion de grabación: `biblioteca/grabaciones/ia/grabacion.json`.
+Salida: `biblioteca/grabaciones/ia/` (`<clip>.mp4` + `<clip>.json` con las marcas). Réplica parada al acabar; sin
 procesos ni puertos colgados.
 
 | Clip | Plan | Dura | Marcas (s) | Qué se ve |
@@ -609,7 +638,7 @@ procesos ni puertos colgados.
 | `diagnostico` | r038 | 13,0 | informe 2,1 · prioridades 6,4 · marcada 10,8 | Historial → «Diagnóstico de negocio» (el informe escrito a mano en `demo-account.js`, por eso el rótulo «de ejemplo»); bloque «Prioridades» («Aparta lo que falta para el 1 de febrero · Te faltan 1.553 € de los 4.653 €…», «Reclama a Transportes López · 2.287 € vencidos…»); se marca la primera casilla del plan de acción (0 → 1 de 3 hechas). |
 | `carpeta-frase` | r037 | 15,4 | carpeta 1,9 · frase 11,0 · aviso 12,6 | Excel → Carpeta: se abre la carpeta de ejemplo (16 archivos leídos), se escribe «Hazme un resumen de estas facturas: total por proveedor y cuáles están sin pagar» y se ve «Se van a analizar 16 archivos. Gastará 1 crédito aunque se procese por partes.» No se pulsa «Analizar carpeta». |
 
-Archivos de entrada inventados (`fabrica/recursos/grabaciones/ia/entrada/`):
+Archivos de entrada inventados (`biblioteca/grabaciones/ia/entrada/`):
 - `facturae-ejemplo.xml`: copia de `frontend/test/fixtures/einvoice/facturae.xml` con emisor «Proveedor de Ejemplo S.L.»
   (NIF de prueba B12345674, que pasa el dígito de control; con el B12345678 del original salía «El NIF no es válido» en
   ámbar), cliente «Cliente Ejemplo» y concepto «Material de oficina». El original traía «Asesoría Pérez S.L.» y un

@@ -1,6 +1,6 @@
 # Efectos de sonido
 
-> **Para qué lo usa el workflow:** Qué efecto va en cada evento del vídeo y cuál del banco usar (`fabrica/recursos/sfx/banco/`, por nombre en el guion; FABRICA §7).
+> **Para qué lo usa el workflow:** Qué efecto va en cada evento del vídeo y cuál del banco usar (`biblioteca/sfx/banco/`, por nombre en el guion; FABRICA §7).
 >
 > **Cómo se amplía:** lo nuevo se añade en su sección, con fecha; lo que cambia se corrige en el sitio. No se crean archivos sueltos por ronda o por encargo.
 
@@ -12,9 +12,9 @@
 
 > Los ~100 efectos que más se usan en anuncios de apps, motion graphics, lanzamientos de producto y vídeos
 > explicativos, por familias. Se han dejado fuera los efectos de memes y de streamer (vine boom, bruh, bocina, risas
-> enlatadas, «bonk», silbato de dibujos). El banco descargado con estos efectos está en `fabrica/recursos/sfx/banco/`
-> (índice en `banco/indice.json`; uso en [`FABRICA.md`](../FABRICA.md) §7; licencias en
-> [`musica-licencias.md`](../musica-licencias.md)).
+> enlatadas, «bonk», silbato de dibujos). El banco descargado con estos efectos está en `biblioteca/sfx/banco/`
+> (índice en `biblioteca/sfx/indice.json`; uso en [`FABRICA.md`](../FABRICA.md) §7; licencias en
+> [`licencias.md`](../licencias.md)).
 
 ### Qué dicen las guías (resumen)
 

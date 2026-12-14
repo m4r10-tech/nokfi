@@ -175,7 +175,7 @@ Páginas útiles para enlazar: `/calculadora-cuota-autonomos`, `/calculadora-iva
   N blanca sobre cuadrado azul (`icon-512.png`).
 - Capturas: siempre las **reales** de la app con la cuenta de ejemplo
   («Taller García», datos ficticios), y se dice que son de ejemplo.
-- Plantillas de imagen de la etapa 1: `archivo/plantillas/`. Producción de vídeos: [`FABRICA.md`](FABRICA.md) y [`OFICIO.md`](OFICIO.md).
+- Producción de vídeos: [`FABRICA.md`](FABRICA.md) y [`OFICIO.md`](OFICIO.md).
 
 ---
 

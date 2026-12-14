@@ -762,7 +762,7 @@ Una frase que no pasa se vuelve a locutar; no se parchea en el montaje.
 
 Discretos y **sincronizados al fotograma**. Si se notan como efectos, están altos.
 
-**Qué efecto para qué momento** (banco grabado, nombres de `fabrica/recursos/sfx/banco/`; investigación en
+**Qué efecto para qué momento** (banco grabado, nombres de `biblioteca/sfx/banco/`; investigación en
 [`EFECTOS.md`](investigacion/EFECTOS.md)):
 
 | Momento | Efecto | Cuidado |
@@ -908,7 +908,7 @@ y el último.
 - [ ] Ninguna pantalla vacía, a medio cargar, con avisos de error ni con datos reales.
 - [ ] Las cifras de voz, rótulos y pantalla coinciden.
 - [ ] Un solo color de acento por escena, el de su serie.
-- [ ] `editor4.mjs --solapes` sin avisos (o solo «FUERA» pasajeros explicados); con `a1.mjs`, revisado a ojo.
+- [ ] `con-voz.mjs --solapes` sin avisos (o solo «FUERA» pasajeros explicados); con `sin-voz.mjs`, revisado a ojo.
 - [ ] Subtítulos en la mitad superior; letra de código ≥ 27 px y rótulos ≥ 30 px.
 - [ ] Un texto que se descifra se lee entero al menos 1 s antes de cambiar.
 - [ ] Ningún icono tapa texto y ningún texto queda cortado en el borde de un objeto.
@@ -992,13 +992,13 @@ la puerta 3 es de una persona y no se salta.
 | I8 | En el cierre, el botón pisaba la frase cuando esta ocupaba tres líneas | El botón tenía una posición fija | Frase, botón y pie van en columna y se recolocan solos; todo texto variable se prueba con su versión más larga | `editor.mjs` y documento 09 |
 | I9 | Pilotos de la etapa 3 «aburridos e iguales que los de antes» (2026-12-01) | Solo se cambió la calidad de imagen: seguía siendo grabación de la app de principio a fin + voz, a pantalla completa | **Subtítulos con contraste y en la mitad superior** (obligatorio); la app solo en los momentos clave, en tarjeta con margen; efectos, movimiento y ritmo en todo el vídeo; un gancho que entretenga; probar un presentador animado (silueta de avatar) | montador de la etapa 3 y documento 04 |
 | I10 | En una lista, el plano no enseña el número del que se habla | Se usó la pantalla de inicio ampliada, con el texto cortado y otra cifra | Cada punto de una lista enseña la pantalla donde ese dato se ve mejor, a tamaño completo; la pantalla resumen, solo cuando se nombra | guiones · documento 12 |
-| I11 | La regla seguía con letras revueltas en el 19,6 s (r028) | El efecto de descifrar duraba casi toda la escena | Todo texto que hay que leer queda fijo al menos 1 s antes de cambiar (opción `revela`) | `a1-piezas2.js` · documento 09 |
+| I11 | La regla seguía con letras revueltas en el 19,6 s (r028) | El efecto de descifrar duraba casi toda la escena | Todo texto que hay que leer queda fijo al menos 1 s antes de cambiar (opción `revela`) | `piezas/sin-voz/v2.js` · documento 09 |
 | I12 | El ✓ tapaba la palabra «que» en una opción larga (r023) | No se reservó sitio para el icono | El hueco del icono se reserva en el diseño, no se superpone | documento 09 |
 | I13 | «Fecha de la operación» cortada en el borde de la factura (r022) | Objeto demasiado justo para su texto | Márgenes internos y probar siempre la versión más larga del texto | documento 09 |
 | I14 | Código y rótulos «se leen justo» en el móvil (r026, r028, r029) | Letra de 22-26 px | Mínimo 27 px en código y 30 px en rótulos | documentos 04 y 09 |
-| I15 | Un bloque que cae baja bajo las etiquetas o cruza el título (V2, piezas4) | `anim: "cae"` sin límites de trayectoria | Las caídas pasan por fuera de las zonas de texto; `--solapes` antes del montaje final | `editor4-piezas*.js` |
+| I15 | Un bloque que cae baja bajo las etiquetas o cruza el título (V2, piezas4) | `anim: "cae"` sin límites de trayectoria | Las caídas pasan por fuera de las zonas de texto; `--solapes` antes del montaje final | `piezas/con-voz/v*.js` |
 | I16 | Planes que pedían poses `piensa`, `ok` o `duda` al palito | Son poses de la mascota | El plan usa solo poses que existen (lista en `docs/FABRICA.md`, piezas4) | revisor · planes |
-| I17 | Recortes del anuncio «mal cortados» y texto y recuadro sin separación (an1) | Rectángulos puestos a mano en píxeles; tarjetas colocadas a ojo, encima del portátil y pegadas al titular | Los recuadros salen de la caja real de un elemento (`crop: { caja, margen }`) y se colocan solos en la zona del objeto, a 72 px del titular | `a1-piezas4.js` · documento 04 |
+| I17 | Recortes del anuncio «mal cortados» y texto y recuadro sin separación (an1) | Rectángulos puestos a mano en píxeles; tarjetas colocadas a ojo, encima del portátil y pegadas al titular | Los recuadros salen de la caja real de un elemento (`crop: { caja, margen }`) y se colocan solos en la zona del objeto, a 72 px del titular | `piezas/sin-voz/v4.js` · documento 04 |
 
 ### Publicación
 

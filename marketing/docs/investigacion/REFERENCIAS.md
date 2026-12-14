@@ -1,6 +1,6 @@
 # Referencias: vídeos y prompts que funcionan
 
-> **Para qué lo usa el workflow:** De dónde sacar el modelo de cada vídeo: el repositorio de prompts (método 3), cuentas y vídeos analizados, catálogos de referencias. Las fichas de réplica están en [`../../replicas/`](../../replicas/README.md).
+> **Para qué lo usa el workflow:** De dónde sacar el modelo de cada vídeo: el repositorio de prompts (método 3), cuentas y vídeos analizados, catálogos de referencias. Las fichas de réplica están en [`../../biblioteca/referencias/videos/`](../../biblioteca/referencias/videos/README.md).
 >
 > **Cómo se amplía:** lo nuevo se añade en su sección, con fecha; lo que cambia se corrige en el sitio. No se crean archivos sueltos por ronda o por encargo.
 
@@ -31,7 +31,7 @@
 Su técnica es la nuestra: página HTML, todo calculado a partir del tiempo (`seek(t)` o `draw(t)`, sin transiciones
 CSS ni temporizadores), captura fotograma a fotograma con Playwright y montaje con ffmpeg. **La diferencia:** ellos
 escriben el código **de cada vídeo a medida** a partir de un brief muy preciso; nosotros montamos casi todo con piezas
-fijas (`a1-piezas*.js`, `editor4-piezas*.js`). Por eso nuestros vídeos se parecen entre sí (ver
+fijas (`piezas/sin-voz/v*.js`, `piezas/con-voz/v*.js`). Por eso nuestros vídeos se parecen entre sí (ver
 [`EDICION.md`](EDICION.md), diagnóstico 5).
 
 ### Cómo están escritos los prompts que funcionan

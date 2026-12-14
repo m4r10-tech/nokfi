@@ -1,6 +1,6 @@
 # Música
 
-> **Para qué lo usa el workflow:** Elegir la pista de cada vídeo: estilo por tipo de vídeo, BPM, dónde cae el golpe, licencia y Content ID. El paso «sonido» del workflow empieza aquí; las licencias de lo descargado se apuntan en [`../musica-licencias.md`](../musica-licencias.md).
+> **Para qué lo usa el workflow:** Elegir la pista de cada vídeo: estilo por tipo de vídeo, BPM, dónde cae el golpe, licencia y Content ID. El paso «sonido» del workflow empieza aquí; las licencias de lo descargado se apuntan en [`../licencias.md`](../licencias.md).
 >
 > **Cómo se amplía:** lo nuevo se añade en su sección, con fecha; lo que cambia se corrige en el sitio. No se crean archivos sueltos por ronda o por encargo.
 
@@ -24,7 +24,7 @@ Sin descargar nada, sin iniciar sesión y sin CAPTCHA. Todo comprobado con la p�
   Aquí solo van las que **no** llevan la etiqueta.
 - **Las 3 que ya tenemos siguen limpias hoy**: Chill LoFi Theme, Bit Shift y Music Promotion, sin «Content ID Registered».
 - **Ojo:** el autor puede registrar la pista más adelante. **Hay que volver a mirar la etiqueta el día de la descarga**,
-  hacer una captura de la página y guardar enlace, nombre del archivo y fecha en `musica-licencias.md` (es lo que
+  hacer una captura de la página y guardar enlace, nombre del archivo y fecha en `licencias.md` (es lo que
   pide la FAQ de Pixabay como prueba para disputar una reclamación).
 - **Free Music Archive (CC0)**: FMA no indica si una pista está en Content ID. Las de HoliznaCC0 son de dominio público
   (CC0) y el autor dice «use it how you want», pero CC0 no impide que un tercero registre la misma grabación. Las marco
@@ -56,13 +56,13 @@ Sin descargar nada, sin iniciar sesión y sin CAPTCHA. Todo comprobado con la p�
 - Licencia: Pixabay Content License (comercial, sin atribución).
 - Content ID: **no**, la página no lleva «Content ID Registered». Tampoco «AI generated».
 - 2:19. Synthwave oscuro y enérgico, sintes ochenteros y ritmo constante (la página no da BPM).
-- Encaja con **A1/A2**: el agente recorriendo el mapa de las 31 herramientas en `a2-mapa-agente`, con un tono más nocturno.
+- Encaja con **A1/A2**: el agente recorriendo el mapa de las 31 herramientas en `019-mapa-agente`, con un tono más nocturno.
 
 **2. Synthwave**: JonasBlakewood
 - Página: https://pixabay.com/music/synthwave-synthwave-618628/
 - Content ID: **no**. Sin «AI generated».
 - 2:38. Synthwave animado, sonido retro de los 80 y ritmo que empuja.
-- Encaja con **A1**: una variante de `a1-mcp-agente` (ventanas que se abren al ritmo y apartados que se resaltan).
+- Encaja con **A1**: una variante de `018-mcp-agente` (ventanas que se abren al ritmo y apartados que se resaltan).
 
 **3. Synthwave**: Monume
 - Página: https://pixabay.com/music/synthwave-synthwave-636319/
@@ -95,37 +95,37 @@ Sin descargar nada, sin iniciar sesión y sin CAPTCHA. Todo comprobado con la p�
 - Página: https://pixabay.com/music/cartoons-pizzicato-flow-558613/
 - Content ID: **no**. Sin «AI generated».
 - 1:28. Pizzicato orquestal, simpático y algo travieso (bright, funny, medium fast).
-- Encaja con **M2**: historia dibujada como `x031-te-la-pago-esta-semana`, el cliente que «ya te la paga».
+- Encaja con **M2**: historia dibujada como `028-te-la-pago-esta-semana`, el cliente que «ya te la paga».
 
 **8. String Pizzicatos**: XtremeFreddy
 - Página: https://pixabay.com/music/modern-classical-string-pizzicatos-150668/
 - Content ID: **no**. Sin «AI generated».
 - 2:04. Pizzicato con marimba, violín y viola, ligero y alegre.
-- Encaja con **M1**: el explicador con mascota, tipo `x026-facturas-mil-cuanto-es-tuyo`. Es lo bastante larga para 60 s.
+- Encaja con **M1**: el explicador con mascota, tipo `026-facturas-mil-cuanto-es-tuyo`. Es lo bastante larga para 60 s.
 
 **9. Tokyo Sunset (Lofi, Peaceful, Soft)**: HoliznaCC0
 - Página: https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/tokyo-sunset-lofi-peaceful-soft/
 - Licencia: CC0 1.0. Content ID: **dudoso (riesgo bajo)**.
 - 2:18. Lo-fi tranquilo y suave.
-- Encaja con **M4 y S**: `x028-uno-de-febrero`, la pantalla del móvil con los plazos. Hace de alternativa a Chill LoFi Theme para no repetirla.
+- Encaja con **M4 y S**: `027-uno-de-febrero`, la pantalla del móvil con los plazos. Hace de alternativa a Chill LoFi Theme para no repetirla.
 
 **10. Calm Currents (Lofi, Relax, Calm)**: HoliznaCC0
 - Página: https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/calm-currents-lofi-relax-calm/
 - Licencia: CC0 1.0 (la del álbum: «check individual tracks»; las 3 pistas que he abierto del autor son CC0). Content ID: **dudoso (riesgo bajo)**.
 - 2:27. Lo-fi relajado.
-- Encaja con **M5**: dinero visualizado, como `x023-casi-4700-si-acabara-hoy`. Deja sitio a la voz en las cifras.
+- Encaja con **M5**: dinero visualizado, como `024-casi-4700-si-acabara-hoy`. Deja sitio a la voz en las cifras.
 
 **11. Waiting Around (LoFi, Calm)**: HoliznaCC0
 - Página: https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/waiting-around-lofi-calm/
 - Licencia: CC0 1.0. Content ID: **dudoso (riesgo bajo)**.
 - 2:31. Lo-fi en calma, de espera.
-- Encaja con **S** (escena): `r026-saldo-no-es-gastable`, el saldo del banco que no es todo tuyo.
+- Encaja con **S** (escena): `036-saldo-no-es-gastable`, el saldo del banco que no es todo tuyo.
 
 **12. Bubbles (Lofi, Bright, Relaxed)**: HoliznaCC0
 - Página: https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/bubbles-lofi-bright-relaxed/
 - Licencia: CC0 1.0. Content ID: **dudoso (riesgo bajo)**.
 - 2:27. Lo-fi luminoso y relajado.
-- Encaja con **M1/S** de tono positivo: `r028-antes-de-pagar`, lo que conviene mirar antes de pagar un trimestre.
+- Encaja con **M1/S** de tono positivo: `037-antes-de-pagar`, lo que conviene mirar antes de pagar un trimestre.
 
 #### V · Con voz y animación técnica (electrónica tranquila)
 
@@ -133,13 +133,13 @@ Sin descargar nada, sin iniciar sesión y sin CAPTCHA. Todo comprobado con la p�
 - Página: https://pixabay.com/music/corporate-business-technology-no-copyright-636611/
 - Content ID: **no**. Sin «AI generated».
 - 2:51. Electrónica corporativa futurista: arpegios limpios y ritmo constante, sin estridencias.
-- Encaja con **V1**: `v1-viaje-del-dato`, el viaje de una pregunta del agente hasta el dato comprobado.
+- Encaja con **V1**: `022-viaje-del-dato`, el viaje de una pregunta del agente hasta el dato comprobado.
 
 **14. Glitch Minimal Abstract**: BerryDeep
 - Página: https://pixabay.com/music/abstract-glitch-minimal-abstract-612995/
 - Content ID: **no**. Sin «AI generated».
 - 2:10. Electrónica mínima con detalles glitch y ambiente futurista de fondo.
-- Encaja con **V2**: `v2-dos-torres` («POV: tu agente de IA lleva tus cuentas»), por debajo de la voz.
+- Encaja con **V2**: `023-dos-torres` («POV: tu agente de IA lleva tus cuentas»), por debajo de la voz.
 
 **15. Atmosphere 1**: HoliznaCC0 (del álbum *Retro Gamer Soundtrack*)
 - Página: https://freemusicarchive.org/music/holiznacc0/retro-gamer-soundtrack/atmosphere-1-1/
@@ -153,7 +153,7 @@ Sin descargar nada, sin iniciar sesión y sin CAPTCHA. Todo comprobado con la p�
 - Página: https://pixabay.com/music/upbeat-time-is-ticking-138-242522/
 - Content ID: **no**. Sin «AI generated».
 - 1:22, probablemente a 138 BPM (lo dice el título). Tic-tac, ritmo que empuja y sintes de suspense.
-- Encaja con **A4 y quiz**: `r023-examen-del-autonomo` o `a4-pausa-y-elige`, con la cuenta atrás de cada pregunta.
+- Encaja con **A4 y quiz**: `035-examen-del-autonomo` o `021-pausa-y-elige`, con la cuenta atrás de cada pregunta.
 
 **17. Clock Tower**: DSTechnician
 - Página: https://pixabay.com/music/main-title-clock-tower-114282/
@@ -165,13 +165,13 @@ Sin descargar nada, sin iniciar sesión y sin CAPTCHA. Todo comprobado con la p�
 - Página: https://pixabay.com/music/action-cinder-countdown-550952/
 - Content ID: **no**. Lleva **«AI generated»**.
 - 2:22. Cuenta atrás de tensión, estilo tráiler.
-- Encaja con **A6 y D3** (tres rondas de facturas con una mal y barra de tiempo), o con `r029-coge-tu-calculadora`.
+- Encaja con **A6 y D3** (tres rondas de facturas con una mal y barra de tiempo), o con `038-coge-tu-calculadora`.
 
 **19. F F S HURRY UP**: HoliznaCC0
 - Página: https://freemusicarchive.org/music/holiznacc0/retro-gamer-soundtrack/f-f-s-hurry-up/
 - Licencia: CC0 1.0. Content ID: **dudoso (riesgo bajo)**.
 - 2:31. Chiptune con prisa, estilo videojuego retro.
-- Encaja con **retos jugables**: J2 (la bola que cae hasta el «20 de abril») y `r022-factura-mal-bien` («encuentra el fallo»).
+- Encaja con **retos jugables**: J2 (la bola que cae hasta el «20 de abril») y `034-factura-mal-bien` («encuentra el fallo»).
 
 **Reserva para quiz ligeros: Quiz Master**: BackgroundMusicMaster
 - Página: https://pixabay.com/music/upbeat-quiz-master-382651/
@@ -192,7 +192,7 @@ Las cinco primeras son de Pixabay con la comprobación más fiable (sin etiqueta
 ### Riesgos de licencia
 
 - **El Content ID de Pixabay puede cambiar.** Hay que mirar la etiqueta «Content ID Registered» o el escudo el mismo día de la
-  descarga, guardar una captura y el enlace, y anotarlo en `musica-licencias.md`. Si sale una reclamación, la FAQ de
+  descarga, guardar una captura y el enlace, y anotarlo en `licencias.md`. Si sale una reclamación, la FAQ de
   Pixabay explica cómo disputarla (título, enlace de la pista y enlace de la licencia). Pixabay no dice nada de TikTok.
 - **CC0 de FMA (HoliznaCC0)**: no hay forma pública de confirmar que nadie la haya registrado. Hay casos documentados de
   pistas CC0 reclamadas por distribuidoras ajenas, que se resuelven disputando con la licencia. Riesgo bajo, no nulo.
@@ -211,7 +211,7 @@ Las cinco primeras son de Pixabay con la comprobación más fiable (sin etiqueta
 
 Para el vídeo de 26 s sin voz: un autónomo agobiado por facturas, llegan los agentes de IA y con Nokfi todo se ordena.
 Arco sonoro: **tensión → silencio → subida → calma triunfal**. Antes: [`MUSICA.md`](MUSICA.md) y
-[`../musica-licencias.md`](../musica-licencias.md).
+[`../licencias.md`](../licencias.md).
 
 Sin iniciar sesión, sin cuentas, sin pagos y sin extraer audio de vídeos. Solo webs públicas y descargas directas.
 
@@ -300,14 +300,14 @@ en la app al publicar (cuenta de empresa, «Añadir sonido» ya filtra solo la C
 ### 5 · Qué bajar a mano (Pixabay bloquea la descarga sin navegador)
 
 Comprobar el mismo día que la página **no** dice «Content ID Registered», hacer captura y apuntarlo en
-`musica-licencias.md`:
+`licencias.md`:
 - p1 Time_is_Ticking_138: https://pixabay.com/music/upbeat-time-is-ticking-138-242522/
 - p2 Clock Tower: https://pixabay.com/music/main-title-clock-tower-114282/
 - p3 Tech (Kulakovka): https://pixabay.com/music/ambient-tech-620590/
 
 ### Archivos descargados
 
-En `marketing/fabrica/recursos/musica/candidatas/` (fuera de git: `.gitignore` ignora `marketing/fabrica/recursos/musica/`):
-`c1-ramp-it-up.mp3`, `c2-uplifting-bass.mp3`, `c3-motivating-mornings.mp3`, `c4-i-wont-surrender.mp3`,
-`c5-dreaming-big.mp3`, `c6-driving-ambition.mp3`. Si se elige una, pasarla a `musica/` con su número siguiente y
-apuntarla en `musica-licencias.md`.
+En `marketing/biblioteca/musica/pistas/` (fuera de git: `.gitignore` ignora `marketing/biblioteca/musica/pistas/`):
+`ramp-it-up.mp3`, `uplifting-bass.mp3`, `motivating-mornings.mp3`, `i-wont-surrender.mp3`,
+`dreaming-big.mp3`, `driving-ambition.mp3`. Si se elige una, pasarla a `musica/` con su número siguiente y
+apuntarla en `licencias.md`.

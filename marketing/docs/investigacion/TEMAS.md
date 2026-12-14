@@ -733,7 +733,7 @@ facturas, pero desde el problema del espectador (copiar a mano / qué formato pe
 | Código | Idea | Motivo |
 |---|---|---|
 | r001 | Carrera de algoritmos (puntos que se ordenan con sonido) | lo que engancha es el algoritmo y el arpegio, no el tema; en Nokfi «facturas que se ordenan solas» no es una función que se pueda enseñar en la app, y la carrera «A mano» contra «Nokfi» obliga a inventar tiempos. Queda en reserva si aparece una función real de ordenar o clasificar en lote. |
-| r004 | Lanzamiento futurista de producto (interfaz oscura que brilla) | como vídeo aparte repite el piloto a1-mcp-agente (mismo tema y mismo modelo); lo útil (arco de luz, cristal, cuadrícula inclinada) va como mejora del piloto en 2-aprobados/mejoras-a1.md. |
+| r004 | Lanzamiento futurista de producto (interfaz oscura que brilla) | como vídeo aparte repite el piloto 018-mcp-agente (mismo tema y mismo modelo); lo útil (arco de luz, cristal, cuadrícula inclinada) va como mejora del piloto en 2-aprobados/mejoras-a1.md. |
 | r007 | La fábula con moneda inventada («explicado por patos») | demasiado cerca de M1 (fondo liso, mascota, IVA contado con monedas: ya está en x026 «facturas mil, cuánto es tuyo»); Mario pide variar de verdad respecto a M1-M5 y temas que no sean solo impuestos. |
 | r008 | Bucle perfecto en 3D de 5 segundos | no cuenta nada de Nokfi en 5 s (ni función ni marca) y depende de un 3D realista que no tenemos; el bucle exacto se aprovecha en el A3 (r005). |
 | r009 | Si las cifras sonaran (gráficos que se dibujan con sonido) | no resuelve ningún problema del espectador (enseña curvas, no deja una regla usable) y el sonido generado por código es un riesgo sin referencia oída; se parece a M3. |
