@@ -373,7 +373,7 @@ profundidad de campo y una cámara que se mueve, con pantallas que muestran las 
 es un script de Blender del propio vídeo (`escena3d.py`) que usa [`fabrica/cine/cine.py`](../fabrica/cine/cine.py):
 `preparar` (1080×1920, 30 fps, AgX, desenfoque de movimiento, niebla), `material`, `brillo`, `caja`, `plano`, `tubo` +
 `crece` (cables que se dibujan), `pulso` (un dato que viaja por un cable), `aristas`, `pantalla` (grabación de
-`biblioteca/grabaciones/` a su velocidad real aunque sea de 60 fps, en bucle desde el segundo `desde`; encendido animado), `luz`, `camara` + `recorrido` (claves con inercia) y `anima`; los
+`biblioteca/grabaciones/` a su velocidad real aunque sea de 60 fps, en bucle desde el segundo `desde`; encendido animado), `portatil` (portátil con una grabación de escritorio en la pantalla; la tapa se abre con `abre`), `luz`, `camara` + `recorrido` (claves con inercia) y `anima`; los
 colores, en `C.K`, y la duración, `C.TOTAL`. `sin-voz.mjs` la renderiza con
 [`fabrica/cine/render.py`](../fabrica/cine/render.py) (Blender en `~/Aplicaciones/blender/blender` o `BLENDER=<ruta>`;
 EEVEE, ~1,2 s por fotograma a tamaño completo y menos de 0,3 s en borrador, a la mitad) y guarda los JPG en

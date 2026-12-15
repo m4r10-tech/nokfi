@@ -289,6 +289,51 @@ def pantalla(nombre, video, pos, rot_z=0.0, alto=1.6, desde=0.0, entra=None, fue
     return o
 
 
+def portatil(nombre, video, pos, rot_z=0.0, ancho=0.7, desde=0.0, abre=None, fuerza=1.8):
+    """Portátil con una grabación de escritorio de la app en la pantalla (biblioteca/grabaciones/<video>.mp4, 16:10).
+    Mira hacia -Y girado rot_z. abre = (t0, t1): cerrado hasta t0, la tapa se abre hasta t1 y la pantalla se enciende
+    al abrir; sin abre, abierto y encendido. Devuelve el objeto raíz (vacío) para moverlo entero."""
+    ruta = os.path.join(GRABACIONES, video if video.endswith('.mp4') else video + '.mp4')
+    if not os.path.exists(ruta): raise FileNotFoundError(f'portátil {nombre}: no existe {ruta}')
+    raiz = bpy.data.objects.new(nombre, None)
+    bpy.context.collection.objects.link(raiz)
+    raiz.location, raiz.rotation_euler = pos, (0, 0, rot_z)
+    fondo, grueso = ancho * 0.68, ancho * 0.022
+    alu = material(f'{nombre}-aluminio', 'gris', rugosidad=0.28, metal=0.9)
+    base = caja(f'{nombre}-base', (0, 0, grueso / 2), (ancho, fondo, grueso), alu, bisel=grueso * 0.4)
+    teclado = caja(f'{nombre}-teclado', (0, -fondo * 0.06, grueso + 0.0005), (ancho * 0.86, fondo * 0.5, 0.001), material(f'{nombre}-teclas', 'noche', rugosidad=0.6))
+    bisagra = bpy.data.objects.new(f'{nombre}-bisagra', None)
+    bpy.context.collection.objects.link(bisagra)
+    bisagra.location = (0, fondo / 2 - grueso * 0.3, grueso)
+    alto = ancho * 0.94 / 1.6 + ancho * 0.05
+    tapa = caja(f'{nombre}-tapa', (0, 0, alto / 2), (ancho, grueso * 0.7, alto), alu, bisel=grueso * 0.3)
+    img = bpy.data.images.load(_pista(ruta, desde, nombre))
+    img.source = 'MOVIE'
+    m = bpy.data.materials.new(f'pantalla-{nombre}')
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    tx = nt.nodes.new('ShaderNodeTexImage')
+    tx.image = img
+    tx.image_user.frame_duration = img.frame_duration
+    tx.image_user.use_auto_refresh = True
+    em = nt.nodes.new('ShaderNodeEmission')
+    em.inputs['Strength'].default_value = fuerza
+    nt.links.new(tx.outputs['Color'], em.inputs['Color'])
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    nt.links.new(em.outputs['Emission'], out.inputs['Surface'])
+    pantalla_ = plano(f'{nombre}-pantalla', (0, -grueso * 0.36, alto / 2 + ancho * 0.008), ancho * 0.94, ancho * 0.94 / 1.6, m)
+    for o in (base, teclado, bisagra): o.parent = raiz
+    for o in (tapa, pantalla_): o.parent = bisagra
+    abierta, cerrada = math.radians(-14), math.radians(90)
+    if abre:
+        anima(bisagra, 'rotation_euler', [(abre[0], (cerrada, 0, 0)), (abre[1], (abierta, 0, 0))])
+        anima(em.inputs['Strength'], 'default_value', [(abre[0] + 0.1, 0.0), (abre[1], fuerza * 1.8), (abre[1] + 0.6, fuerza)])
+    else:
+        bisagra.rotation_euler = (abierta, 0, 0)
+    return raiz
+
+
 def luz(nombre, pos, c='cielo', potencia=300.0, tam=2.0, tipo='AREA', mira=None):
     ld = bpy.data.lights.new(nombre, tipo)
     ld.color = color(c)[:3]
