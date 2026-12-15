@@ -59,8 +59,8 @@ radio, videojuegos, remezclarlas o meterlas en una pista solo de música, hacerl
 ningún servicio de gestión de derechos.
 
 **Content ID:** Mixkit no dice si sus pistas están registradas; ninguna lo indica y su licencia prohíbe registrarlas.
-Por eso van con `contentId: null` («la fuente no lo dice»). Las 6 de Mixkit del 2026-12-13 llevan `false` con el mismo
-dato; no se han tocado. Si llega una reclamación: team@mixkit.co (lo pide la licencia).
+Por eso van con `contentId: null` («la fuente no lo dice»). Las 6 de Mixkit del 2026-12-13, igual
+(antes decían `false` con el mismo dato; Mario, 2026-12-15). Si llega una reclamación: team@mixkit.co (lo pide la licencia).
 
 Descarga: las [condiciones de uso](https://mixkit.co/terms/) (revisadas el 2025-10-02) prohíben bajar en masa con
 scripts o bots; se bajaron solo las elegidas, de una en una, con `curl` y 15 s de pausa (65; 5 se descartaron tras

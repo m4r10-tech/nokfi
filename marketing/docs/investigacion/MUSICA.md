@@ -513,8 +513,8 @@ Bajadas, medidas y borradas: no están en el índice ni en `pistas/`. Comparadas
 ### 7 · Riesgos y dudas de licencia
 
 - **Content ID sin declarar.** Mixkit no dice si sus pistas están en Content ID; su licencia prohíbe registrarlas, pero
-  eso no lo garantiza. Por eso las 60 van con `contentId: null`. Las 6 de Mixkit del 2026-12-13 llevan `false` con el
-  mismo dato: falta decidir un solo criterio (no se han tocado). Si llega una reclamación: disputarla con la licencia y
+  eso no lo garantiza. Por eso las 60 van con `contentId: null`. Las 6 de Mixkit del 2026-12-13, igual (antes
+  decían `false` con el mismo dato; Mario, 2026-12-15). Si llega una reclamación: disputarla con la licencia y
   escribir a team@mixkit.co.
 - **Lo que la licencia no permite:** TV o radio, CD/DVD, videojuegos, publicar la música sola o remezclada, y
   registrarla en servicios de gestión de derechos. Si un anuncio pasa algún día a la TV, hay que cambiar la música.
