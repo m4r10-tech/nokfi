@@ -65,7 +65,7 @@ Por eso van con `contentId: null` («la fuente no lo dice»). Las 6 de Mixkit de
 Descarga: las [condiciones de uso](https://mixkit.co/terms/) (revisadas el 2025-10-02) prohíben bajar en masa con
 scripts o bots; se bajaron solo las elegidas, de una en una, con `curl` y 15 s de pausa (65; 5 se descartaron tras
 medirlas y se borraron, ver `MUSICA.md`). El MP3 es el mismo de la descarga oficial. El audio no se versiona. Todas en
-estado «candidata»: falta escucharlas y que Mario las apruebe.
+estado «revisada» desde el 2026-12-15 (medidas, sin letra ni cortes; `MUSICA.md`): falta el gusto de Mario.
 
 | Archivo | Pista | Autor | Enlace |
 |---|---|---|---|

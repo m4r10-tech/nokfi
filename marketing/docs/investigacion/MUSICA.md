@@ -9,6 +9,7 @@
 - Música 01: pistas nuevas por tipo de vídeo (investigador de música, 2026-12-06)
 - Música para TikTok de producto SaaS (caos → orden): estudio y candidatas (2026-12-13)
 - Biblioteca ampliada: 60 pistas modernas por estilo y tipo de vídeo (investigador de música, 2026-12-14)
+- Revisión de las 60 pistas de Mixkit (2026-12-15)
 
 ## Música 01: pistas nuevas por tipo de vídeo (investigador de música, 2026-12-06)
 
@@ -533,3 +534,20 @@ Bajadas, medidas y borradas: no están en el índice ni en `pistas/`. Comparadas
 En `marketing/biblioteca/musica/pistas/` (fuera de git, como las demás): los 60 archivos de las tablas del punto 4.
 Cada uno tiene su entrada en `biblioteca/musica/indice.json` (estado «candidata») y su línea en `licencias.md`; la que
 Mario apruebe pasa a «aprobada».
+
+---
+
+## Revisión de las 60 pistas de Mixkit (2026-12-15)
+
+Mario pidió escucharlas. Claude no oye el audio: las ha revisado **midiendo** lo que se oiría. Las 60 pasan y quedan
+en estado «revisada» en `biblioteca/musica/indice.json` (se pueden usar; falta el gusto de Mario).
+
+- **Letra o voz:** Whisper (`small`, con filtro de voz) sobre cada pista entera: ninguna tiene palabras reconocibles.
+- **Huecos y finales:** sonoridad cada 0,1 s (ventanas de 0,4 s). Ninguna acaba cortada en seco. Cinco tienen silencios
+  de 1,5-2,5 s a mitad (`on-a-breezy-day`, `astro`, `try-me`, `sweet-september`, `new-bass-01`): son pausas antes de
+  un golpe y ya las dice su «uso». Cinco dejan de sonar antes del final del archivo (`a-new-life` a 88 s,
+  `lifes-a-movie` a 109 s, `astro` a 103,5 s, `nav-type-3` a 95 s, `serene-view` a 97 s): también lo dice su «uso».
+- **Calidad del archivo:** todas MP3 de 256 kbps y estéreo (44,1 kHz; `sun-in-your-eyes`, `slow-trance-morning` y
+  `valley-sunset` a 48 kHz). En el espectrograma de cada una, contenido hasta 16-20 kHz, sin cortes de banda ni ruidos
+  sueltos.
+

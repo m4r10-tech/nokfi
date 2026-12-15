@@ -399,7 +399,7 @@ queda un poco (L).
 **S6 · Biblioteca de música más ancha y rotación.** 8-10 pistas con licencia, con la regla de que una pista no se
 repite en tres vídeos seguidos.
 - En el motor: es solo el guion, más una comprobación en el revisor.
-- Existe: 72 pistas en `biblioteca/musica/indice.json` (6 aprobadas y 66 candidatas por escuchar), y `control.mjs`
+- Existe: 72 pistas en `biblioteca/musica/indice.json` (6 aprobadas, 60 revisadas y 6 candidatas por escuchar), y `control.mjs`
   avisa si una se repite en los tres vídeos anteriores. Coste bajo. Impacto medio.
 
 #### Composición y control
