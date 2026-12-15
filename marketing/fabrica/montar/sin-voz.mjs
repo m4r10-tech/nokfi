@@ -287,7 +287,8 @@ ff(['-i', fx, '-af', `apad,loudnorm=I=-16:TP=-1.5${silencio}`, '-t', String(g.to
 const video = path.join(tmp, 'v.mp4');
 const X264 = ['-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-tune', 'animation', '-movflags', '+faststart'];
 if (ACAB) ff(['-i', path.join(tmp, 'master.mkv'), '-vf', ACAB.exportar ? filtroImagen(ACAB) : 'gradfun=1.5:16,format=yuv420p', ...(ACAB.exportar ? x264Redes(ACAB) : X264), video]);
-else ff(['-framerate', String(FPS), '-i', path.join(cuadros, '%05d.jpg'), '-vf', 'gradfun=1.5:16,format=yuv420p', ...X264, video]);
+// los JPG son de rango completo: se pasan a rango de TV para que el borrador salga yuv420p (no yuvj420p), como el final
+else ff(['-framerate', String(FPS), '-i', path.join(cuadros, '%05d.jpg'), '-vf', 'gradfun=1.5:16,scale=out_range=tv,format=yuv420p', '-color_range', 'tv', ...X264, video]);
 fs.mkdirSync(SALIDA, { recursive: true });
 const AUDIO = ACAB?.exportar || SON ? [...AUDIO_REDES, '-movflags', '+faststart'] : ['-c:a', 'aac', '-b:a', '192k'];
 ff(['-i', video, '-i', conMusica, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...AUDIO, '-shortest', path.join(SALIDA, 'video.mp4')]);
