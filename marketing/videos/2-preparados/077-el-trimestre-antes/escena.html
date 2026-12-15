@@ -1,0 +1,126 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 077 · El trimestre antes. Réplica plano a plano de ref-sintaxio-examen-3d con objetos en lugar de muñecos (regla: sin
+     caras): plano subjetivo sobre la mesa con el 303 el último día, la cámara al hombro, el grito con sacudida, papeles que
+     vuelan y destello rojo, la ventana, el rebobinado «⏪ EL TRIMESTRE ANTES» con líneas de VHS y, en el último tercio, la
+     app real a pantalla completa (grabaciones de la cuenta de demo) con «14 días gratis» y nokfi.app. Subtítulo palabra a
+     palabra arriba con la palabra que suena enmarcada, como en la referencia. Tiempos por frase (voz o "marcas"). -->
+<style>
+  .abs { position: absolute; }
+  .sub { position: absolute; left: 40px; right: 40px; top: 300px; text-align: center; font: 800 60px J; color: #fff; letter-spacing: -.5px; text-shadow: 0 3px 14px rgba(0,0,0,.55); z-index: 50; }
+  .sub .w { display: inline-block; padding: 2px 10px; margin: 0 -2px; position: relative; }
+  .sub .on { box-shadow: inset 0 0 0 3px #3F8FEE; background: rgba(11,26,51,.25); }
+  .sub .on::before, .sub .on::after { content: ''; position: absolute; width: 8px; height: 8px; background: #3F8FEE; }
+  .sub .on::before { left: -4px; top: -4px; } .sub .on::after { right: -4px; bottom: -4px; }
+  .grito { font-size: 66px; text-transform: uppercase; }
+</style>
+</head><body>
+<div id="capa" class="abs" style="inset:0"></div>
+<script>
+const { K, clamp, lerp, tramo, ease, muelle, icono } = NK;
+const capa = document.getElementById('capa');
+const G = DATA.guion, T = G.total;
+const E = DATA.voz ? DATA.voz.tiempos.map(([a]) => a) : G.marcas;
+const FIN = (i) => (DATA.voz ? DATA.voz.tiempos[i][1] : (i + 1 < E.length ? E[i + 1] - .15 : T - .3));
+// Lo que se lee en pantalla de cada frase (con cifras, aunque la voz las diga en palabras)
+const FR = ['¿Sabías que si haces el 303 justo el último día,', 'lo más probable es que acabes así?', '¡ESTE TICKET NO LO TENÍA!', '¡NI ESTA FACTURA!',
+  'Lo más recomendable es que, el trimestre antes,', 'metas tus facturas en nokfi.app,', 'y te calcule el 303.', '14 días gratis.'];
+function subtitulo(t) {
+  for (let i = 0; i < FR.length; i++) {
+    const a = E[i], b = FIN(i); if (t < a - .02 || t > b + .25) continue;
+    const pal = FR[i].split(' '), letras = pal.reduce((s, w) => s + w.length + 1, 0);
+    let c = 0, html = '';
+    // trozos de hasta 3 palabras, como la referencia; la palabra que suena, enmarcada
+    const tw = pal.map((w) => { const ini = a + (b - a) * c / letras; c += w.length + 1; return [w, ini, a + (b - a) * c / letras]; });
+    const trozos = []; for (let k = 0; k < tw.length; k += 3) trozos.push(tw.slice(k, k + 3));
+    const tr = trozos.find((z) => t < z[z.length - 1][2] + .05) || trozos[trozos.length - 1];
+    html = tr.map(([w, ini, fin]) => t >= ini ? `<span class="w ${t < fin + .03 ? 'on' : ''}">${w}</span>` : '').join(' ');
+    return `<div class="sub ${i === 2 || i === 3 ? 'grito' : ''}">${html}</div>`;
+  }
+  return '';
+}
+// Grabaciones de la app (móvil, 1080×1920) fotograma a fotograma
+const APP = document.createElement('img'); APP.style.cssText = 'position:absolute;left:0;top:0;width:1080px;height:1920px;display:none';
+async function appEn(clip, s) {
+  const c = NK.clips[clip], n = Math.min(c.n, Math.max(1, Math.floor(s * 30) + 1)), url = `${c.dir}/${String(n).padStart(5, '0')}.jpg`;
+  if (APP.dataset.url !== url) { APP.src = url; APP.dataset.url = url; await APP.decode(); }
+  return APP.src;
+}
+// ── La mesa en perspectiva (plano subjetivo) con el 303, tickets, nota y calculadora ──
+function mesa(t, { rx = 52, x = 0, y = 0, z = 1, rz = 0, desorden = 0, vuelan = 0 } = {}) {
+  const papel = `<div class="abs" style="left:300px;top:700px;width:520px;height:700px;background:#FBFAF6;box-shadow:0 10px 20px rgba(0,0,0,.25);transform:rotate(-8deg);padding:40px 44px;color:#23314A">
+      <div style="font:700 44px Georgia,serif;letter-spacing:2px">MODELO 303</div><div style="font:italic 400 32px Georgia,serif;color:#2F7FE0;margin-top:6px">4.º trimestre</div>
+      ${Array.from({ length: 9 }, (_, i) => `<div style="height:2px;background:#C9CED6;margin-top:${i ? 40 : 34}px"></div>`).join('')}
+      <div style="position:absolute;right:40px;bottom:60px;font:800 40px J;color:#E5484D;transform:rotate(-6deg);border:5px solid #E5484D;padding:4px 14px;border-radius:8px">PLAZO: HOY</div></div>`;
+  let tickets = '';
+  for (let i = 0; i < 7; i++) { const vx = Math.sin(i * 2.1) * 900 * vuelan, vy = -Math.abs(Math.cos(i * 1.7)) * 1200 * vuelan, r = (i * 47 % 60 - 30) + vuelan * (i % 2 ? 300 : -260);
+    tickets += `<div class="abs" style="left:${820 + (i % 3) * 30 + vx}px;top:${560 + i * 60 + vy}px;width:200px;height:300px;background:#fff;box-shadow:0 6px 12px rgba(0,0,0,.2);transform:rotate(${r + desorden * Math.sin(t * 9 + i) * 4}deg);padding:20px;font:600 20px monospace;color:#555">TICKET<br>${['Gasolinera', 'Papelería', 'Café', 'Ferretería', 'Imprenta', 'Parking', 'Taxi'][i]}<br>${(12 + i * 7.35).toFixed(2).replace('.', ',')} €</div>`; }
+  return `<div class="abs" style="left:0;top:0;width:1080px;height:1920px;perspective:1100px;perspective-origin:540px 600px">
+    <div class="abs" style="left:-500px;top:200px;width:2080px;height:2200px;transform:translate(${x}px,${y}px) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${z});transform-origin:1040px 900px;background:linear-gradient(180deg,#8F969E,#A8AEB5);">
+      <div class="abs" style="left:500px;top:0;width:1080px;height:2200px">${papel}${tickets}
+        <div class="abs" style="left:80px;top:420px;width:220px;height:220px;background:#FFE46B;transform:rotate(${6 + desorden * Math.sin(t * 7) * 3}deg);box-shadow:0 6px 12px rgba(0,0,0,.2);padding:26px;font:700 44px 'Patrick Hand',J;color:#5E4B2F">¿IVA?<br>¿130?</div>
+        <div class="abs" style="left:60px;top:1100px;width:260px;height:380px;border-radius:30px;background:#2B313B;box-shadow:0 10px 20px rgba(0,0,0,.35);padding:30px"><div style="height:80px;border-radius:10px;background:#B9C7A2;font:700 46px monospace;color:#2B313B;text-align:right;padding:12px 14px">0,00</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px">${Array(16).fill('<i style="height:40px;border-radius:8px;background:#4A525F"></i>').join('')}</div></div></div></div></div>`;
+}
+// Fondo de la habitación (pared, estantería, ventana) en colores planos, como la referencia
+function sala(t, k = 1) {
+  return `<div class="abs" style="inset:0;background:linear-gradient(180deg,#26476B 0%,#3E6E8E 35%,#79B8B0 62%,#9EC9BE 100%)"></div>
+    <div class="abs" style="left:620px;top:140px;width:520px;height:500px;background:#E8F4FF;border:16px solid #CFD7DE;opacity:${k}"><div style="position:absolute;inset:0;background:linear-gradient(#7CC5F5,#BFE6FF)"></div></div>`;
+}
+// Ventana a pantalla completa (cielo, nubes, árboles) con papeles que la cruzan
+function ventana(t, s) {
+  let p = '';
+  for (let i = 0; i < 8; i++) { const x = -200 + ((s * 900 + i * 260) % 1500), y = 700 + Math.sin(i * 2.3) * 300 + s * 120 * (i % 3);
+    p += `<div class="abs" style="left:${x}px;top:${y}px;width:${60 + i % 3 * 30}px;height:${80 + i % 2 * 30}px;background:#fff;transform:rotate(${s * 400 + i * 50}deg) skewX(20deg);opacity:.95"></div>`; }
+  return `<div class="abs" style="inset:0;background:#2E5E5A"></div>
+    <div class="abs" style="left:90px;top:420px;width:900px;height:880px;border:26px solid #DDE3E8;background:linear-gradient(#5BB3F0,#BFE6FF 60%);overflow:hidden">
+      ${[[120, 120], [470, 60], [640, 200]].map(([x, y]) => `<div class="abs" style="left:${x + s * 30}px;top:${y}px;width:220px;height:80px;border-radius:40px;background:#fff"></div>`).join('')}
+      <div class="abs" style="left:-40px;right:-40px;top:520px;height:400px;background:#4CC24A"></div>
+      ${[0, 1, 2].map((i) => `<div class="abs" style="left:${60 + i * 300}px;top:${420 - i % 2 * 30}px;width:240px;height:240px;border-radius:50%;background:#2FA33A"></div>`).join('')}
+      <div class="abs" style="left:0;right:0;top:500px;height:18px;background:#DDE3E8"></div></div>${p}`;
+}
+
+window.pinta = async (t) => {
+  let h = '';
+  const [e1, e2, e3, e4, e5, e6, e7, e8] = E;
+  const hombro = (k = 1) => [Math.sin(t * 2.1) * 14 * k + Math.sin(t * 5.3) * 4 * k, Math.cos(t * 1.7) * 10 * k];
+  if (t < e3) {
+    // 1-2 · plano subjetivo: la mesa con el 303; luego la cámara recorre el desorden
+    const [hx, hy] = hombro(), p = ease.inOut(tramo(t, e2 - .2, e2 + .6));
+    h += sala(t) + mesa(t, { rx: lerp(50, 44, p), x: hx + lerp(0, -380, p), y: hy + lerp(0, 120, p), z: lerp(1.05, 1.15, p), rz: lerp(-6, 4, p), desorden: p });
+    // borde oscuro desenfocado en primer plano (la lámpara), como la cabeza de la referencia
+    h += `<div class="abs" style="left:${-260 + hx * 2}px;top:${-100 + lerp(0, 300, p)}px;width:520px;height:1400px;border-radius:50%;background:#1A1F27;filter:blur(18px);opacity:${lerp(.95, .6, p)}"></div>`;
+  } else if (t < e4 + 1.9) {
+    // 3-4 · el grito: destello rojo, sacudida, zoom de golpe y papeles que vuelan
+    const s = t - e3, sac = Math.max(0, 1 - s / .6) + (t > e4 ? Math.max(0, 1 - (t - e4) / .5) : 0);
+    const sx = Math.sin(t * 70) * 30 * sac, sy = Math.cos(t * 63) * 24 * sac, vuel = ease.out(tramo(t, e4 - .3, e4 + 1.2));
+    h += sala(t) + `<div class="abs" style="inset:0;transform:translate(${sx}px,${sy}px) scale(${1.08 + .1 * sac})">${mesa(t, { rx: 40, x: -200, y: 60, z: 1.25, rz: 6, desorden: 1, vuelan: vuel })}</div>
+      <div class="abs" style="inset:0;background:radial-gradient(70% 60% at 50% 55%, rgba(229,72,77,${.35 * sac + .12}), rgba(229,72,77,${.45 * sac}))"></div>`;
+  } else if (t < e5) {
+    // la ventana con papeles que vuelan; empieza el rebobinado
+    const s = t - (e4 + 1.9);
+    h += ventana(t, s);
+  } else if (t < e6 - .25) {
+    // 5 · «⏪ EL TRIMESTRE ANTES»: líneas de VHS y la mesa ordenada otra vez (todo vuelve atrás)
+    const [hx, hy] = hombro(.6), r = tramo(t, e5, e6 - .25);
+    h += sala(t) + mesa(t, { rx: 50, x: hx - 380 * (1 - ease.out(r)), y: hy, z: 1.05, rz: -6, vuelan: Math.max(0, .8 - ease.out(r) * 2) });
+    h += `<div class="abs" style="inset:0;background:rgba(40,60,90,.22);mix-blend-mode:multiply"></div>`;
+    for (let i = 0; i < 6; i++) { const y = ((i * 340 + t * 900) % 2100) - 100; h += `<div class="abs" style="left:0;right:0;top:${y}px;height:${4 + i % 2 * 3}px;background:rgba(255,255,255,.75)"></div>`; }
+    h += `<div class="abs" style="left:0;right:0;top:520px;text-align:center"><span style="display:inline-flex;align-items:center;gap:18px;padding:18px 36px;border-radius:50px;background:#0B0D12;font:800 46px J;color:#fff">
+      <svg width="54" height="34" viewBox="0 0 30 18"><path d="M14 0 L0 9 L14 18 Z M30 0 L16 9 L30 18 Z" fill="#fff"/></svg>EL TRIMESTRE ANTES</span></div>`;
+  } else {
+    // 6-8 · la app a pantalla completa: entra el móvil inclinado desde abajo y llena el plano
+    const s = t - (e6 - .25), llena = ease.inOut(tramo(s, .1, .8));
+    const clip = t < e7 + .1 ? 'libro' : 'imp', st = t < e7 + .1 ? 1.0 + s : 0.6 + (t - e7 - .1);
+    const src = await appEn(clip, st);
+    const w = lerp(560, 920, llena), x = lerp(120, 80, llena), y = lerp(1100, 470, llena), r = lerp(-14, 0, llena);
+    h += `<div class="abs" style="inset:0;background:linear-gradient(180deg,#26476B,#18324D)"></div>
+      <div class="abs" style="left:${x}px;top:${y}px;width:${w}px;height:${w * 1.6}px;border-radius:${lerp(40, 26, llena)}px;overflow:hidden;transform:rotate(${r}deg);box-shadow:0 0 0 14px #0B0D12,0 40px 80px rgba(0,0,0,.5)"><img src="${src}" style="width:100%;margin-top:${-lerp(0, 150, llena)}px"></div>`;
+    if (t > e8) { const p = muelle(t, e8 + .5, 2.6, .7);
+      h += `<div class="abs" style="left:0;right:0;top:150px;text-align:center;transform:scale(${p});opacity:${clamp(p * 2)}"><span style="display:inline-flex;align-items:center;gap:18px;padding:22px 50px;border-radius:60px;background:#2F7FE0;box-shadow:0 20px 40px rgba(47,127,224,.5);font:800 64px J;color:#fff">${icono(70)}nokfi.app</span></div>`; }
+  }
+  h += subtitulo(t);
+  capa.innerHTML = h;
+};
+</script>
+</body></html>

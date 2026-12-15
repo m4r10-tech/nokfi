@@ -1,0 +1,147 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 075 · Tus papeles, dispersos. Réplica plano a plano de ref-notion-todo-en-un-sitio con lo de Nokfi (sin logos de otras
+     marcas: iconos genéricos dibujados aquí): «Tus papeles» en blanco; el icono de ubicación que brilla y se abre en un
+     mapa con «Dispersos.» gigante; los iconos de notas, recordatorios y documentos unidos por una línea azul que se
+     dibuja; el collage de papeles; «Así, el trimestre se atasca» con la palabra en azul; negro con grano «y pierdes la
+     cuenta»; el móvil que gira con iconos alrededor; las tarjetas de colores que se apilan ordenadas («Todo en un
+     sitio») y la marca con «Tu negocio. Ordenado.». Tiempos por frase (voz o "marcas"). Función pura de t (NK). -->
+<style>
+  html, body { background: #EEF0F3 !important; }
+  .abs { position: absolute; }
+  .ico { position: absolute; border-radius: 26%; box-shadow: 0 30px 60px rgba(11,26,51,.22), inset 0 2px 0 rgba(255,255,255,.6); overflow: hidden; }
+  .papel { position: absolute; border-radius: 22px; overflow: hidden; box-shadow: 0 24px 50px rgba(11,26,51,.25); }
+</style>
+</head><body>
+<div id="capa" class="abs" style="inset:0"></div>
+<script>
+const { K, clamp, lerp, tramo, ease, muelle, icono } = NK;
+const capa = document.getElementById('capa');
+const G = DATA.guion, T = G.total;
+const E = DATA.voz ? DATA.voz.tiempos.map(([a]) => a) : G.marcas;
+const fondoClaro = `<div class="abs" style="inset:0;background:radial-gradient(70% 55% at 50% 45%, #F7F8FA, #E6E9EE 80%)"></div>`;
+// ── Iconos genéricos (estilo de iconos de app) ──
+const IC = {
+  ubic: (s) => `<div style="width:100%;height:100%;background:linear-gradient(160deg,#F4F6F8,#DCE1E7);display:flex;align-items:center;justify-content:center"><div style="width:${s * .7}px;height:${s * .7}px;border-radius:50%;background:conic-gradient(from 200deg,#2FBF71,#3F8FEE 30%,#2FBF71 45%,#7ED957 100%);display:flex;align-items:center;justify-content:center"><div style="width:${s * .2}px;height:${s * .2}px;border-radius:50%;background:#2F7FE0;box-shadow:0 0 0 ${s * .04}px #fff"></div></div></div>`,
+  notas: (s) => `<div style="width:100%;height:100%;background:#fff"><div style="height:28%;background:linear-gradient(#FFD84D,#F7C21A)"></div>${[0, 1, 2, 3].map(() => `<div style="height:2px;margin:${s * .11}px ${s * .08}px 0;background:#E0E0E0"></div>`).join('')}</div>`,
+  record: (s) => `<div style="width:100%;height:100%;background:#fff;padding:${s * .16}px ${s * .14}px">${['#2F7FE0', '#E5484D', '#F0A030'].map((c) => `<div style="display:flex;align-items:center;gap:${s * .08}px;margin-bottom:${s * .1}px"><i style="width:${s * .14}px;height:${s * .14}px;border-radius:50%;background:${c}"></i><i style="flex:1;height:3px;background:#E3E6EA"></i></div>`).join('')}</div>`,
+  doc: (s) => `<div style="width:100%;height:100%;background:linear-gradient(160deg,#FFB547,#F28A1C);display:flex;align-items:center;justify-content:center"><svg width="${s * .58}" height="${s * .58}" viewBox="0 0 24 24"><path d="M5 19l2-6L16 4l4 4-9 9z M5 19h14" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></div>`,
+  hoja: (s) => `<div style="width:100%;height:100%;background:linear-gradient(160deg,#34B36B,#16824A);display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:${s * .2}px">${Array(9).fill('<i style="background:rgba(255,255,255,.85);border-radius:2px"></i>').join('')}</div>`,
+  correo: (s) => `<div style="width:100%;height:100%;background:linear-gradient(160deg,#5BA8FF,#1E6FE0);display:flex;align-items:center;justify-content:center"><svg width="${s * .6}" height="${s * .6}" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="#fff"/><path d="M3 7l9 6 9-6" fill="none" stroke="#1E6FE0" stroke-width="1.6"/></svg></div>`,
+  chat: (s) => `<div style="width:100%;height:100%;background:linear-gradient(160deg,#7FE08A,#2FBF71);display:flex;align-items:center;justify-content:center"><svg width="${s * .6}" height="${s * .6}" viewBox="0 0 24 24"><path d="M4 18l1.5-4A7 7 0 1 1 9 18z" fill="#fff"/></svg></div>`,
+  camara: (s) => `<div style="width:100%;height:100%;background:linear-gradient(160deg,#C9CED6,#8D96A3);display:flex;align-items:center;justify-content:center"><svg width="${s * .6}" height="${s * .6}" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="3" fill="#2B313B"/><circle cx="12" cy="13" r="4" fill="#8D96A3"/></svg></div>`,
+  banco: (s) => `<div style="width:100%;height:100%;background:linear-gradient(160deg,#3A4A66,#1B2638);display:flex;align-items:center;justify-content:center;font:800 ${s * .45}px J;color:#fff">€</div>`,
+};
+const icon = (k, x, y, s, extra = '') => `<div class="ico" style="left:${x - s / 2}px;top:${y - s / 2}px;width:${s}px;height:${s}px;${extra}">${IC[k](s)}</div>`;
+// ── Mapa abstracto (sin datos reales): manzanas, parques, río y calles ──
+function mapa() {
+  let v = '';
+  for (let i = 0; i < 70; i++) { const x = (i * 137) % 1100 - 20, y = (i * 263) % 2000 - 40, w = 90 + (i * 53) % 160, hh = 70 + (i * 31) % 140;
+    v += `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="10" fill="${i % 6 === 0 ? '#9FD9A8' : '#E2E6EC'}"/>`; }
+  return `<svg class="abs" style="left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#F2F1EC"/>${v}
+    <path d="M-80 1180 C 200 1050, 420 1400, 640 1250 S 980 980, 1200 1080" fill="none" stroke="#7CC3E8" stroke-width="120"/>
+    <path d="M-50 420 L1150 760 M200 -50 L380 2000 M760 -50 L640 2000 M-50 1640 L1150 1460" stroke="#FFFFFF" stroke-width="28"/>
+    <path d="M-50 420 L1150 760 M200 -50 L380 2000" stroke="#B9C3F2" stroke-width="14"/>
+    <text x="620" y="1050" font-family="J" font-weight="800" font-size="40" fill="#5A6477" letter-spacing="3">CENTRO</text>
+    <text x="210" y="1560" font-family="J" font-weight="800" font-size="34" fill="#5A6477" letter-spacing="3">POLÍGONO NORTE</text></svg>`;
+}
+// Texto que entra palabra a palabra con desenfoque
+function pal(txt, t, t0, cada = .18) {
+  return txt.split(' ').map((w, i) => { const p = ease.out(clamp((t - t0 - i * cada) / .3)); return `<span style="display:inline-block;opacity:${p};filter:blur(${(1 - p) * 8}px)">${w}&nbsp;</span>`; }).join('');
+}
+
+window.pinta = async (t) => {
+  let h = '';
+  const [e1, e2, e3, e4, e5, e6] = E;
+  // ── 1 · «Tus papeles» → el icono de ubicación que brilla → el mapa con «Dispersos.» que sale con desenfoque ──
+  if (t < e2) {
+    h += fondoClaro;
+    if (t < .75) h += `<div class="abs" style="left:0;right:0;top:890px;text-align:center;font:600 70px J;color:#222">${pal('Tus papeles', t, .05, .25)}</div>`;
+    else if (t < 1.35) { const p = muelle(t, .75, 2.4, .7), gl = tramo(t, 1.0, 1.35);
+      h += `<div class="abs" style="left:${540 - 300}px;top:${900 - 300}px;width:600px;height:600px;border-radius:50%;background:radial-gradient(closest-side,rgba(63,143,238,${.5 * gl}),transparent)"></div>` + icon('ubic', 540, 900, 260 * p * (1 + gl * .4)); }
+    else { const z = lerp(1.25, 1, ease.out(tramo(t, 1.35, 1.8))), sal = ease.in(tramo(t, e2 - .35, e2));
+      h += `<div class="abs" style="inset:0;transform:scale(${z}) translateX(${-sal * 500}px);filter:blur(${sal * 14}px)">${mapa()}</div>
+        <div class="abs" style="left:0;right:0;top:820px;text-align:center;font:800 210px/1 J;letter-spacing:-9px;color:#0B1A33;transform:translateX(${-sal * 900}px) scaleX(${1 + sal * .4});filter:blur(${(1 - ease.out(tramo(t, 1.35, 1.6))) * 14 + sal * 18}px)">Dispersos.</div>`; }
+  }
+  // ── 2 · notas → línea azul → recordatorios → documentos → collage de papeles ──
+  else if (t < e3) {
+    h += fondoClaro;
+    const s = t - e2;
+    // trayectoria de la línea: de las notas (abajo izq.) a recordatorios (arriba der.) y a documentos (abajo der.)
+    const P1 = [300, 1150], P2 = [800, 620], P3 = [560, 1300];
+    const cam = s < 1.0 ? 0 : s < 2.2 ? ease.inOut(tramo(s, 1.0, 1.4)) : 1 + ease.inOut(tramo(s, 2.2, 2.6));
+    const cx = cam <= 1 ? lerp(P1[0], P2[0], cam) : lerp(P2[0], P3[0], cam - 1), cy = cam <= 1 ? lerp(P1[1], P2[1], cam) : lerp(P2[1], P3[1], cam - 1);
+    const dx = 540 - cx, dy = 900 - cy;
+    const l1 = ease.inOut(tramo(s, .7, 1.4)), l2 = ease.inOut(tramo(s, 1.9, 2.6));
+    if (s < 3.0) {
+      const flota = Math.sin(t * 2.2) * 10;
+      h += `<div class="abs" style="inset:0;transform:translate(${dx}px,${dy}px)">
+        <svg class="abs" style="left:0;top:0;overflow:visible" width="1080" height="1920"><path d="M${P1[0] + 80} ${P1[1] - 140} C 380 760, 560 980, ${P2[0] - 40} ${P2[1] + 140}" fill="none" stroke="#2F7FE0" stroke-width="12" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - l1}" style="filter:drop-shadow(0 6px 10px rgba(47,127,224,.35))"/>
+        <path d="M${P2[0] + 30} ${P2[1] + 150} C 1000 900, 300 980, ${P3[0] - 40} ${P3[1] - 130}" fill="none" stroke="#2F7FE0" stroke-width="12" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - l2}"/></svg>
+        ${icon('notas', P1[0], P1[1] + flota, 300 * muelle(t, e2, 2.2, .7))}
+        ${s > 1.0 ? icon('record', P2[0], P2[1] - flota, 300 * muelle(t, e2 + 1.0, 2.2, .7)) : ''}
+        ${s > 2.2 ? icon('doc', P3[0], P3[1] + flota, 300 * muelle(t, e2 + 2.2, 2.2, .7)) : ''}</div>`;
+    } else {
+      // collage: los papeles del autónomo entran alrededor del icono de documentos
+      const PAP = [['Ticket · Gasolinera', '42,30 €', '#FFFFFF', '#0B1A33', 80, 380, 360, 250], ['Correo: «Te adjunto la factura»', 'factura_marzo.pdf', '#DDEBFF', '#0B1A33', 600, 300, 400, 260],
+        ['Extracto del banco', '−1.210,00 €', '#0B1A33', '#FFFFFF', 640, 640, 380, 250], ['gastos_2026.xlsx', 'Hoja 3 de 7', '#E4F6EA', '#16824A', 60, 760, 380, 230],
+        ['Foto de un ticket', 'borrosa', '#F4EFE6', '#5E4B2F', 80, 1100, 380, 260], ['Modelo 303', 'Plazo: 20 de abril', '#EAF0FF', '#1456A2', 560, 1060, 420, 260],
+        ['Nota del móvil', '«Mirar lo del IVA»', '#FFF7D6', '#5E4B2F', 330, 1400, 420, 220]];
+      PAP.forEach(([a, b, bg, c, x, y, w, hh], i) => { const p = muelle(t, e2 + 3.0 + i * .1, 2.3, .75), sal = ease.in(tramo(t, e3 - .35, e3));
+        h += `<div class="papel" style="left:${x - sal * 900}px;top:${y}px;width:${w}px;height:${hh}px;background:${bg};transform:scale(${lerp(.6, 1, p)});opacity:${clamp(p * 2)};padding:28px;filter:blur(${sal * 12}px)">
+          <div style="font:800 30px/1.15 J;color:${c}">${a}</div><div style="font:600 26px J;color:${c};opacity:.7;margin-top:12px">${b}</div>
+          ${[0, 1].map((k) => `<div style="height:8px;border-radius:4px;background:${c};opacity:.12;margin-top:16px;width:${80 - k * 25}%"></div>`).join('')}</div>`; });
+      h += icon('doc', 470, 960, 110);
+    }
+  }
+  // ── 3 · «Así, el trimestre se atasca» con «se atasca» en azul; la cámara se acerca y se va a la izquierda ──
+  else if (t < e4) {
+    h += fondoClaro;
+    const z = lerp(1, 1.5, ease.in(tramo(t, e3 + .9, e4))), x = -lerp(0, 300, ease.in(tramo(t, e3 + 1.5, e4)));
+    h += `<div class="abs" style="left:0;right:0;top:880px;text-align:center;font:600 64px J;letter-spacing:-1.5px;color:#111;transform:translateX(${x}px) scale(${z});filter:blur(${ease.in(tramo(t, e4 - .3, e4)) * 6}px)">
+      ${pal('Así, el trimestre', t, e3, .2)}<span style="color:#3E3ACF">${pal('se atasca', t, e3 + .75, .15)}</span></div>`;
+  }
+  // ── 4 · negro con grano y líneas: «y pierdes la cuenta» con desenfoque y temblor ──
+  else if (t < e5) {
+    const s = t - e4, g = Math.sin(t * 60) * 3;
+    h += `<div class="abs" style="inset:0;background:radial-gradient(60% 50% at 50% 50%, #2A2D33, #0A0B0D 80%)"></div>
+      <div class="abs" style="inset:0;background:repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 2px, transparent 2px 6px)"></div>
+      <div class="abs" style="left:0;right:0;top:880px;text-align:center;font:800 84px J;letter-spacing:-2px;color:#E9ECF0;transform:translateX(${g}px) ${s > 1.0 ? `skewX(-10deg) scaleY(.85)` : ''};
+        filter:blur(${Math.max(0, 6 - s * 14) + (s > 1.0 ? 3 : 0)}px);text-shadow:${g}px 0 rgba(229,72,77,.5),${-g}px 0 rgba(63,143,238,.5)">y pierdes la cuenta</div>`;
+  }
+  // ── 5 · el móvil que gira con los iconos alrededor; luego las tarjetas de colores que se apilan: «Todo en un sitio» ──
+  else if (t < e6) {
+    h += fondoClaro;
+    const s = t - e5;
+    if (s < 2.9) {
+      const rot = lerp(50, -12, ease.out(tramo(s, 0, 1.2))) + 6 * Math.sin(s * 1.5), y = lerp(1300, 900, ease.out(tramo(s, 0, .9)));
+      const apps = ['hoja', 'correo', 'chat', 'camara', 'banco', 'notas', 'record', 'doc', 'ubic'];
+      let rejilla = ''; for (let i = 0; i < 24; i++) rejilla += `<div style="border-radius:22%;overflow:hidden;box-shadow:0 2px 4px rgba(0,0,0,.3)">${IC[apps[i % apps.length]](70)}</div>`;
+      h += `<div class="abs" style="left:0;top:0;width:1080px;height:1920px;perspective:1800px">
+        <div class="abs" style="left:${540 - 210}px;top:${y - 430}px;width:420px;height:860px;border-radius:64px;background:#14171C;box-shadow:inset 0 0 0 5px #3A404A,0 50px 90px rgba(11,26,51,.35);transform:rotateY(${rot}deg) rotateZ(${lerp(-14, 0, ease.out(tramo(s, 0, 1.2)))}deg);padding:22px">
+          <div style="width:100%;height:100%;border-radius:46px;background:linear-gradient(170deg,#2B3A55,#0E1626);padding:70px 26px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;align-content:start">${rejilla}</div></div></div>`;
+      const ALR = [['hoja', 760, 640], ['correo', 270, 560], ['chat', 800, 980], ['banco', 250, 1060], ['camara', 700, 1330]];
+      ALR.forEach(([k, x, yy], i) => { const p = muelle(s, .9 + i * .1, 2.4, .65), sal = ease.in(tramo(s, 2.2, 2.6));
+        if (p > 0) h += icon(k, lerp(540, x, p) + (x - 540) * sal * .8, lerp(900, yy, p) + Math.sin(t * 2 + i) * 8, 150 * p * (1 - sal), `opacity:${1 - sal}`); });
+    } else {
+      const C = [['Libro', 'Facturas leídas y apuntadas', '#FDE2E4', '#C0303A', '✓'], ['IVA del 4T', 'Calculado al momento', '#E1ECFF', '#1456A2', '€'], ['Plazos', 'Te avisa antes', '#DDF5E5', '#16824A', '◷']];
+      const tit = ease.out(tramo(s, 4.1, 4.5)), junta = ease.inOut(tramo(s, 4.1, 4.6));
+      h += `<div class="abs" style="left:0;right:0;top:${lerp(560, 600, junta)}px;text-align:center;font:600 62px J;letter-spacing:-1px;color:#111;opacity:${tit}">Todo <span style="color:#2F7FE0">en un sitio</span></div>`;
+      C.forEach(([a, b, bg, c, ic], i) => { const p = muelle(s, 2.95 + i * .45, 2.3, .75), y = lerp(780 + i * 190, 720 + i * 150, junta), sc = lerp(1, .82, junta);
+        h += `<div class="abs" style="left:${540 - 300}px;top:${y}px;width:600px;height:160px;border-radius:28px;background:${bg};box-shadow:0 20px 40px rgba(11,26,51,.12);transform:scale(${lerp(.7, 1, p) * sc}) translateY(${(1 - p) * 40}px);opacity:${clamp(p * 2)};filter:blur(${(1 - clamp(p * 1.4)) * 8}px)">
+          <div style="position:absolute;left:36px;top:34px;font:800 44px J;color:${c}">${a}</div><div style="position:absolute;left:36px;top:94px;font:600 26px J;color:${c};opacity:.7">${b}</div>
+          <div style="position:absolute;right:30px;top:30px;width:96px;height:96px;border-radius:24px;background:${c};color:#fff;font:800 54px/96px J;text-align:center">${ic}</div></div>`; });
+    }
+  }
+  // ── 6 · la marca: «Tu negocio. Ordenado.» ──
+  else {
+    const s = t - e6, lg = muelle(s, .3, 2.2, .75), w1 = ease.out(tramo(s, .9, 1.2)), w2 = ease.out(tramo(s, 1.35, 1.7)), sal = ease.in(tramo(t, T - .4, T));
+    h += fondoClaro + `<div class="abs" style="left:0;right:0;top:880px;display:flex;justify-content:center;align-items:center;gap:30px;opacity:${1 - sal};transform:scale(${1 - sal * .3})">
+      <div style="transform:scale(${lg})">${icono(130)}</div>
+      ${s > .8 ? `<div style="font:800 70px J;letter-spacing:-2px;color:#0B1A33;white-space:nowrap"><span style="opacity:${w1};filter:blur(${(1 - w1) * 8}px)">Tu negocio.</span> <span style="opacity:${w2};filter:blur(${(1 - w2) * 8}px)">Ordenado.</span></div>` : ''}</div>
+      <div class="abs" style="left:0;right:0;top:1060px;text-align:center;font:600 36px J;color:#5E6878;opacity:${ease.out(tramo(s, 2, 2.5)) * (1 - sal)}">nokfi.app</div>`;
+  }
+  capa.innerHTML = h;
+};
+</script>
+</body></html>

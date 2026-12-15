@@ -1,0 +1,134 @@
+{
+ "id": "077-el-trimestre-antes",
+ "pagina": "escena.html",
+ "total": 19,
+ "marcas": [
+  0,
+  3.4,
+  5.6,
+  6.9,
+  9.6,
+  12.6,
+  14.4,
+  16.2
+ ],
+ "bpm": 120,
+ "pulso0": 0,
+ "musica": "crumpled-letters.mp3",
+ "musicaDesde": 0,
+ "mezcla": "efectos",
+ "techoSfx": -9,
+ "portada": 5.9,
+ "biblio": "app-general/oscuro",
+ "clips": [
+  "libro",
+  "imp"
+ ],
+ "sfx": [
+  {
+   "t": 0.05,
+   "s": "papel/hoja-3",
+   "vol": 0.3
+  },
+  {
+   "t": 1.2,
+   "s": "papel/deslizar-2",
+   "vol": 0.25
+  },
+  {
+   "t": 2.6,
+   "s": "papel/roce-1",
+   "vol": 0.25
+  },
+  {
+   "t": 3.2,
+   "s": "transicion/whoosh-medio-2",
+   "vol": 0.3
+  },
+  {
+   "t": 4.3,
+   "s": "papel/arrugar-2",
+   "vol": 0.3
+  },
+  {
+   "t": 5.3,
+   "s": "transicion/riser-corto-1",
+   "vol": 0.3
+  },
+  {
+   "t": 5.6,
+   "s": "impacto/golpe-cine-2",
+   "vol": 0.45
+  },
+  {
+   "t": 5.62,
+   "s": "papel/papeles-caen-1",
+   "vol": 0.35
+  },
+  {
+   "t": 6.9,
+   "s": "impacto/golpe-cine-3",
+   "vol": 0.45
+  },
+  {
+   "t": 6.95,
+   "s": "papel/hoja-5",
+   "vol": 0.3
+  },
+  {
+   "t": 7.2,
+   "s": "transicion/whoosh-aire-3",
+   "vol": 0.3
+  },
+  {
+   "t": 8.8,
+   "s": "transicion/whoosh-largo-2",
+   "vol": 0.3
+  },
+  {
+   "t": 9.6,
+   "s": "transicion/rebobinado-2",
+   "vol": 0.45
+  },
+  {
+   "t": 10.2,
+   "s": "glitch/interferencia-2",
+   "vol": 0.25
+  },
+  {
+   "t": 12.35,
+   "s": "transicion/zoom-entrada-1",
+   "vol": 0.35
+  },
+  {
+   "t": 12.9,
+   "s": "interfaz/scroll-2",
+   "vol": 0.3
+  },
+  {
+   "t": 14.4,
+   "s": "interfaz/clic-suave-3",
+   "vol": 0.35
+  },
+  {
+   "t": 14.6,
+   "s": "interfaz/abrir-2",
+   "vol": 0.3
+  },
+  {
+   "t": 15.3,
+   "s": "interfaz/correcto-2",
+   "vol": 0.3
+  },
+  {
+   "t": 16.4,
+   "s": "transicion/whoosh-tecno-3",
+   "vol": 0.3
+  },
+  {
+   "t": 16.7,
+   "s": "interfaz/exito-3",
+   "vol": 0.35
+  }
+ ]
+}

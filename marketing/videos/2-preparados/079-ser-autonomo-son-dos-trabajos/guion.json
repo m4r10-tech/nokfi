@@ -1,0 +1,249 @@
+{
+ "id": "079-ser-autonomo-son-dos-trabajos",
+ "pagina": "escena.html",
+ "total": 57,
+ "marcas": [
+  0,
+  5.6,
+  8.6,
+  11.0,
+  16.0,
+  21.0,
+  26.0,
+  31.0,
+  35.5,
+  40.0,
+  45.5,
+  48.5,
+  53.0
+ ],
+ "bpm": 120,
+ "pulso0": 0,
+ "musica": "technology-synthpop.mp3",
+ "musicaDesde": 0,
+ "mezcla": "efectos",
+ "techoSfx": -9,
+ "portada": 49.6,
+ "biblio": "anuncio",
+ "clips": [
+  "pc-libro",
+  "pc-factura",
+  "pc-cobros",
+  "pc-impuestos",
+  "mv-impuestos",
+  "mv-calendario"
+ ],
+ "texto": "Ser autónomo no debería sonar así. Libro, impuestos, facturas con VERI*FACTU, lectura de facturas con IA, cobros que se reclaman solos, cuánto apartar y cada plazo con aviso. Pruébalo 14 días gratis en nokfi.app",
+ "sfx": [
+  {
+   "t": 0.1,
+   "s": "impacto/golpe-ligero-1",
+   "vol": 0.2
+  },
+  {
+   "t": 0.1,
+   "s": "papel/hoja-1",
+   "vol": 0.35
+  },
+  {
+   "t": 1.0,
+   "s": "impacto/golpe-ligero-1",
+   "vol": 0.2
+  },
+  {
+   "t": 1.0,
+   "s": "papel/hoja-2",
+   "vol": 0.35
+  },
+  {
+   "t": 1.9,
+   "s": "impacto/golpe-ligero-1",
+   "vol": 0.2
+  },
+  {
+   "t": 1.9,
+   "s": "papel/hoja-3",
+   "vol": 0.35
+  },
+  {
+   "t": 2.8,
+   "s": "impacto/golpe-ligero-1",
+   "vol": 0.2
+  },
+  {
+   "t": 2.8,
+   "s": "papel/hoja-4",
+   "vol": 0.35
+  },
+  {
+   "t": 3.7,
+   "s": "impacto/golpe-ligero-1",
+   "vol": 0.2
+  },
+  {
+   "t": 3.7,
+   "s": "papel/hoja-5",
+   "vol": 0.35
+  },
+  {
+   "t": 4.6,
+   "s": "impacto/golpe-ligero-1",
+   "vol": 0.2
+  },
+  {
+   "t": 4.6,
+   "s": "papel/hoja-6",
+   "vol": 0.35
+  },
+  {
+   "t": 5.6,
+   "s": "transicion/whoosh-grave-1",
+   "vol": 0.3
+  },
+  {
+   "t": 6.4,
+   "s": "glitch/interferencia-1",
+   "vol": 0.2
+  },
+  {
+   "t": 8.6,
+   "s": "magia/aparicion-1",
+   "vol": 0.35
+  },
+  {
+   "t": 8.65,
+   "s": "impacto/golpe-suave-1",
+   "vol": 0.35
+  },
+  {
+   "t": 11.0,
+   "s": "transicion/whoosh-aire-5",
+   "vol": 0.3
+  },
+  {
+   "t": 12.3,
+   "s": "interfaz/abrir-2",
+   "vol": 0.3
+  },
+  {
+   "t": 16.0,
+   "s": "transicion/whoosh-aire-6",
+   "vol": 0.3
+  },
+  {
+   "t": 17.3,
+   "s": "interfaz/abrir-2",
+   "vol": 0.3
+  },
+  {
+   "t": 18.4,
+   "s": "interfaz/correcto-2",
+   "vol": 0.25
+  },
+  {
+   "t": 21.0,
+   "s": "transicion/whoosh-aire-1",
+   "vol": 0.3
+  },
+  {
+   "t": 22.3,
+   "s": "interfaz/abrir-2",
+   "vol": 0.3
+  },
+  {
+   "t": 22.8,
+   "s": "transicion/whoosh-micro-1",
+   "vol": 0.25
+  },
+  {
+   "t": 23.15,
+   "s": "transicion/whoosh-micro-2",
+   "vol": 0.25
+  },
+  {
+   "t": 23.5,
+   "s": "transicion/whoosh-micro-3",
+   "vol": 0.25
+  },
+  {
+   "t": 26.0,
+   "s": "transicion/whoosh-aire-2",
+   "vol": 0.3
+  },
+  {
+   "t": 27.3,
+   "s": "interfaz/abrir-2",
+   "vol": 0.3
+  },
+  {
+   "t": 28.1,
+   "s": "interfaz/abrir-1",
+   "vol": 0.3
+  },
+  {
+   "t": 31.0,
+   "s": "transicion/whoosh-aire-3",
+   "vol": 0.3
+  },
+  {
+   "t": 32.3,
+   "s": "interfaz/abrir-2",
+   "vol": 0.3
+  },
+  {
+   "t": 35.5,
+   "s": "transicion/whoosh-aire-4",
+   "vol": 0.3
+  },
+  {
+   "t": 36.8,
+   "s": "interfaz/abrir-2",
+   "vol": 0.3
+  },
+  {
+   "t": 37.5,
+   "s": "interfaz/notificacion-3",
+   "vol": 0.3
+  },
+  {
+   "t": 40.0,
+   "s": "transicion/whoosh-tecno-2",
+   "vol": 0.35
+  },
+  {
+   "t": 40.8,
+   "s": "interfaz/correcto-1",
+   "vol": 0.3
+  },
+  {
+   "t": 41.3,
+   "s": "interfaz/correcto-2",
+   "vol": 0.3
+  },
+  {
+   "t": 45.5,
+   "s": "magia/brillo-2",
+   "vol": 0.3
+  },
+  {
+   "t": 48.5,
+   "s": "transicion/whoosh-grave-2",
+   "vol": 0.3
+  },
+  {
+   "t": 49.7,
+   "s": "impacto/golpe-cine-1",
+   "vol": 0.4
+  },
+  {
+   "t": 53.0,
+   "s": "transicion/whoosh-cristal-1",
+   "vol": 0.3
+  },
+  {
+   "t": 53.7,
+   "s": "interfaz/exito-3",
+   "vol": 0.35
+  }
+ ]
+}

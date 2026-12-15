@@ -1,0 +1,7 @@
+Con el Excel, las facturas se quedan sin cobrar.
+Con Nokfi, se reclaman solas.
+Cada factura pasa un control.
+¿No te paga? Le escribe Nokfi.
+Tú solo esperas el ingreso.
+Lo vencido sin reclamar, a cero.
+Pruébalo gratis en nokfi.app.

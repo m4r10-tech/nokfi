@@ -1,0 +1,214 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 071 · Las vencidas se reclaman solas. Réplica plano a plano de ref-clipbel-pagas-si-funciona (fondo claro con
+     cuadrícula, una idea por frase, palo seco negrita + cursiva con serifa en la palabra que importa) con lo de Nokfi:
+     la lista de facturas sin cobrar que se alarga con lluvia de €, el tachón rojo, la marca que se descubre, las facturas
+     que caen sobre una línea verde (las cobradas se quedan, las vencidas caen debajo), los avisos de 7/30/60 días, la
+     cifra que baja con su curva y el cierre con la tarjeta. Función pura de t (NK de medida.js). -->
+<style>
+  @font-face { font-family: IS; src: url('__F__/instrument-serif/InstrumentSerif-Italic.ttf'); }
+  html, body { background: #EEF1F5 !important; }
+  .abs { position: absolute; }
+  #fondo { position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(11,26,51,.055) 2px, transparent 2px), linear-gradient(90deg, rgba(11,26,51,.055) 2px, transparent 2px);
+    background-size: 68px 68px; background-position: 6px 10px; }
+  #vineta { position: absolute; inset: 0; background: radial-gradient(70% 60% at 50% 46%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 55%, rgba(120,132,150,.42) 100%); }
+  .cap { position: absolute; left: 50px; right: 50px; text-align: center; color: #0B1A33; }
+  .g { font: 600 54px/1.15 J; color: #5E6878; letter-spacing: -.5px; }
+  .n { font: 800 86px/1.08 J; letter-spacing: -2px; }
+  .s { font: 400 128px/1 IS; letter-spacing: -1px; color: #0B1A33; }
+  .w { display: inline-block; white-space: pre; }
+  .fact { position: absolute; width: 176px; height: 312px; border-radius: 30px; background: #0B1A33; overflow: hidden;
+          box-shadow: 0 14px 28px rgba(11,26,51,.32), inset 0 0 0 3px #22324F; color: #fff; }
+  .fact .in { position: absolute; inset: 14px; border-radius: 20px; background: linear-gradient(165deg,#173057,#0E1E38); padding: 18px 14px; }
+  .fact .k { font: 800 17px J; letter-spacing: 2px; color: #8CC5FF; }
+  .fact .num { font: 600 18px J; color: #9FB0C8; margin-top: 4px; }
+  .fact .r { height: 7px; border-radius: 4px; background: #2A4166; margin: 11px 0; }
+  .fact .imp { font: 800 32px J; letter-spacing: -1px; margin-top: 14px; }
+  .fact .et { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font: 800 21px J; color: #fff; }
+  .pill { display: inline-block; padding: 10px 20px; border-radius: 30px; background: #0B1A33; color: #fff; font: 800 25px J; white-space: nowrap; }
+</style>
+</head><body>
+<div id="fondo"></div><div id="vineta"></div>
+<div id="capa" class="abs" style="inset:0"></div>
+<div id="flash" class="abs" style="inset:0;background:#fff;pointer-events:none"></div>
+<script>
+document.querySelector('style').textContent = document.querySelector('style').textContent.replace('__F__', DATA.fuentes);
+const { K, clamp, lerp, tramo, ease, muelle, icono } = NK;
+const capa = document.getElementById('capa'), flash = document.getElementById('flash');
+const G = DATA.guion, T = G.total;
+// Inicio de cada frase: el de la voz si la hay; si no, "marcas" del guion.
+const E = DATA.voz ? DATA.voz.tiempos.map(([a]) => a) : G.marcas;
+const FIN = (i) => (i + 1 < E.length ? E[i + 1] : T);
+
+// ── Texto palabra a palabra como en la referencia: cada palabra entra desenfocada y algo clara, y se asienta ──
+function pals(txt, t, t0, cada = .15, cls = '') {
+  return txt.split(' ').map((w, i) => {
+    const p = clamp((t - t0 - i * cada) / .24), e = ease.out(p);
+    return `<span class="w ${cls}" style="opacity:${e};filter:blur(${(1 - e) * 7}px);transform:translateY(${(1 - e) * 10}px)">${w}${i < txt.split(' ').length - 1 ? ' ' : ''}</span>`;
+  }).join('');
+}
+// Cursiva con serifa que se «escribe» de izquierda a derecha (máscara que avanza)
+function escrita(txt, t, t0, dur = .55, tam = 128) {
+  const p = ease.inOut(clamp((t - t0) / dur));
+  return `<div class="s" style="font-size:${tam}px;display:inline-block;clip-path:inset(-20% ${100 - p * 100}% -30% 0);padding:0 14px">${txt}</div>`;
+}
+// Salida de un bloque de texto: desenfoque y fundido
+const sale = (t, b) => { const q = clamp((t - b) / .22); return `opacity:${1 - q};filter:blur(${q * 10}px)`; };
+// Marca de Nokfi sobre claro, descubierta de izquierda a derecha
+function marcaClara(px, p) {
+  return `<div style="display:inline-flex;align-items:center;gap:${px * .2}px;font:800 ${px * .86}px J;letter-spacing:${-px / 25}px;color:#0B1A33;clip-path:inset(-10% ${100 - p * 100}% -10% 0)">${icono(px)}nokfi</div>`;
+}
+const R = ((s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; })(71);
+
+// ── 1 · La lista de facturas sin cobrar que se alarga sola; el total sube en rojo; llueven € ──
+const CLIENTES = ['Reformas Sur', 'Talleres Ruiz', 'Café Plaza', 'Estudio Nova', 'Clínica Vega', 'Hostal Mar', 'Taller García', 'Gráficas Sol', 'Frutas Lola', 'Academia Ríos'];
+const FILAS = Array.from({ length: 60 }, (_, i) => ({ n: `F-2026-${String(41 + i).padStart(3, '0')}`, c: CLIENTES[(i * 7) % CLIENTES.length], imp: Math.round(180 + R() * 1400) + (R() < .5 ? .5 : 0) }));
+const EUROS = Array.from({ length: 90 }, () => ({ t0: .15 + R() * 2.4, x0: -80 + R() * 600, y0: 1980 + R() * 120, vx: 260 + R() * 260, vy: -(420 + R() * 380), rot: (R() - .5) * 900, tam: 30 + R() * 46, rojo: R() < .55, cerca: R() }));
+function lista(t) {
+  const a = E[0], b = FIN(0);
+  if (t > b + .1) return '';
+  const crece = ease.out(tramo(t, a, a + 2.3)), alto = lerp(200, 930, crece);
+  const n = Math.min(FILAS.length, Math.floor(2 + (t - a) * 9.5)), FH = 42;
+  const total = FILAS.slice(0, n).reduce((s, f) => s + f.imp, 0);
+  const visibles = Math.floor((alto - 150) / FH), desde = Math.max(0, n - visibles), scroll = (n - desde) * FH > alto - 150 ? 0 : 0;
+  let filas = '';
+  for (let i = desde; i < n; i++) {
+    const f = FILAS[i], nueva = clamp((t - (a + (i - 2) / 9.5)) / .12);
+    filas += `<div style="display:flex;justify-content:space-between;height:${FH}px;align-items:center;font:600 24px J;color:#3A4558;opacity:${i < 2 ? 1 : nueva}"><span>${f.n} · ${f.c}</span><span>${NK.euros(f.imp)}</span></div>`;
+  }
+  // tachón rojo y salida
+  const tacha = ease.out(tramo(t, b - .55, b - .38)), fuera = tramo(t, b - .3, b + .05);
+  let euros = '';
+  for (const e of EUROS) {
+    const s = t - e.t0; if (s < 0 || s > 2.6) continue;
+    const x = e.x0 + e.vx * s + Math.sin(s * 3 + e.t0) * 60, y = e.y0 + e.vy * s + 60 * s * s;
+    const bl = e.cerca < .25 ? 5 : e.cerca > .85 ? 3 : 0, sc = e.cerca < .25 ? 1.5 : 1;
+    euros += `<div class="abs" style="left:${x}px;top:${y}px;font:800 ${e.tam * sc}px J;color:${e.rojo ? '#E5484D' : '#7C8798'};transform:rotate(${e.rot * s / 2.6}deg);filter:blur(${bl}px);opacity:${(1 - fuera) * .9}">€</div>`;
+  }
+  return `<div class="abs" style="inset:0;opacity:${1 - fuera};filter:blur(${fuera * 12}px)">
+    <div class="abs" style="left:230px;top:690px;width:620px;height:${alto}px;background:#fff;border-radius:6px;box-shadow:0 24px 50px rgba(11,26,51,.28);overflow:hidden">
+      <div style="padding:26px 30px 0;font:800 30px J;color:#0B1A33;height:72px;background:#fff;position:relative;z-index:2">Facturas · Sin cobrar</div>
+      <div style="position:absolute;left:30px;right:30px;top:76px;bottom:78px;display:flex;flex-direction:column;justify-content:${(n - desde) * FH >= alto - 160 ? 'flex-end' : 'flex-start'}">${filas}</div>
+      <div style="position:absolute;left:0;right:0;bottom:0;height:78px;background:#0B1A33;display:flex;justify-content:space-between;align-items:center;padding:0 30px;font:800 32px J;color:#fff">Total<span style="color:#FF5A5F">${NK.euros(total)}</span></div>
+    </div>
+    <svg class="abs" style="left:0;top:0" width="1080" height="1920"><line x1="190" y1="780" x2="${lerp(190, 900, tacha)}" y2="${lerp(780, 712, tacha)}" stroke="#E5484D" stroke-width="16" stroke-linecap="round" opacity="${tacha > 0 ? .92 : 0}"/></svg>
+  </div>${euros}`;
+}
+
+// ── 3-5 · Las facturas que caen sobre la línea: las cobradas se quedan; las vencidas caen debajo ──
+const LINEA = 1150, LINEA2 = 990;
+const XS = [270, 450, 630, 810];
+const CARTAS = [
+  { pasa: true, x: 270, d: .55 }, { pasa: false, x: 450, d: .85 }, { pasa: true, x: 630, d: 1.1 }, { pasa: false, x: 810, d: 1.35 },
+  { pasa: true, x: 810, d: 1.65 }, { pasa: false, x: 270, d: 1.9 }, { pasa: true, x: 450, d: 2.2 }, { pasa: false, x: 630, d: 2.5 },
+].map((c, i) => ({ ...c, i, f: FILAS[i * 3], lado: i % 2 ? 1 : -1 }));
+function carta(c, x, y, rot, esc, estado, ver = 1) {
+  const borde = estado === 'ok' ? `box-shadow:0 0 0 7px ${K.ok},0 0 30px rgba(47,191,113,.55),0 14px 28px rgba(11,26,51,.32)` : '';
+  const osc = estado === 'mal' ? .55 : 0;
+  const et = estado === 'ok' ? (c.avisada ? 'reclamada' : 'cobrada') : estado === 'mal' ? 'vencida' : '';
+  const check = estado === 'ok' ? `<div class="abs" style="left:60px;top:192px;width:56px;height:56px;border-radius:50%;background:${K.ok};display:flex;align-items:center;justify-content:center;transform:scale(${c.pop ?? 1})"><svg width="38" height="38" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>` : '';
+  return `<div class="fact" style="left:${x - 88}px;top:${y - 312}px;transform:rotate(${rot}deg) scale(${esc});opacity:${ver};${borde}">
+    <div class="in"><div class="k">FACTURA</div><div class="num">${c.f.n}</div><div class="r" style="width:90%"></div><div class="r" style="width:64%"></div><div class="imp">${NK.euros(c.f.imp, 0)}</div><div class="r" style="width:76%"></div></div>
+    <div class="abs" style="inset:0;background:rgba(4,10,22,${osc})"></div>${check}<div class="et" style="color:${estado === 'mal' ? '#FF8A8D' : '#fff'}">${et}</div></div>`;
+}
+function filtro(t) {
+  const a = E[2], b = E[5];
+  if (t < a || t > b + .1) return '';
+  const fuera = tramo(t, b - .25, b + .05);
+  // la línea sube a la posición 2 al empezar la frase 4
+  const sube = muelle(t, E[3] - .05, 2.4, .8), Ly = lerp(LINEA, LINEA2, sube);
+  const larga = ease.out(tramo(t, a + .1, a + .5));
+  let h = `<div class="abs" style="left:${540 - 470 * larga}px;width:${940 * larga}px;top:${Ly - 2}px;height:5px;background:#0B1A33;border-radius:3px"></div>
+    <div class="abs" style="left:${540 - 470 * larga}px;width:${940 * larga}px;top:${Ly - 26}px;height:60px;background:radial-gradient(50% 50% at 50% 50%,rgba(47,191,113,.45),transparent);filter:blur(8px)"></div>`;
+  // etiquetas de los avisos (frase 4), apoyadas en la línea
+  const tags = ['Aviso a los 7 días', 'a los 30', 'a los 60'];
+  if (t > E[3]) h += `<div class="abs" style="left:0;right:0;top:${Ly - 54}px;display:flex;justify-content:center;gap:10px">${tags.map((x, i) => { const p = muelle(t, E[3] + .25 + i * .18, 2.6, .7); return `<span class="pill" style="transform:translateY(${(1 - p) * -40}px);opacity:${clamp(p * 2)}">${x}</span>`; }).join('')}</div>`;
+  for (const c of CARTAS) {
+    const t0 = a + c.d, s = t - t0;
+    if (s < 0) continue;
+    // cae en arco desde arriba girando; aterriza con muelle (la que pasa, encima de la línea; la otra la atraviesa)
+    const yFin = c.pasa ? LINEA - 8 : LINEA + 340, caida = .5;
+    let x, y, r, estado = 'nada', ver = 1;
+    if (s < caida) { const q = s / caida; x = c.x + c.lado * 260 * (1 - q); y = lerp(380, yFin, q * q); r = c.lado * 30 * (1 - q); }
+    else { const m = muelle(t, t0 + caida, 3.2, .45); x = c.x; y = yFin - (1 - m) * 26; r = c.lado * 4 * (1 - m); estado = c.pasa ? 'ok' : 'mal'; }
+    c.pop = muelle(t, t0 + caida + .08, 3.5, .5);
+    c.avisada = false;
+    // frase 4: la línea sube; las de arriba se desenfocan y se van; las vencidas suben bajo la línea y se reclaman
+    const f4 = muelle(t, E[3] - .05, 2.4, .8);
+    if (c.pasa) { ver = 1 - tramo(t, E[3] - .1, E[3] + .15); if (ver <= 0) continue; y -= (LINEA - LINEA2) * f4; }
+    else {
+      const k = [1, 3, 5, 7].indexOf(c.i), xx = XS[k];
+      x = lerp(x, xx, f4); y = lerp(y, LINEA2 + 340, f4);
+      const tr = E[3] + .9 + k * .25;
+      if (t >= tr) { estado = 'ok'; c.avisada = true; c.pop = muelle(t, tr, 3.5, .5); }
+    }
+    // frase 5: cinco reclamadas en fila, centradas (entra una más por la derecha)
+    if (!c.pasa) { const f5 = muelle(t, E[4] - .05, 2.2, .8), k = [1, 3, 5, 7].indexOf(c.i); x = lerp(x, 540 + (k - 2) * 186, f5); }
+    h += carta(c, x, y, r, 1, estado, ver);
+  }
+  if (t > E[4]) { const f5 = muelle(t, E[4] - .05, 2.2, .8); const c = { f: FILAS[30], pop: muelle(t, E[4] + .35, 3.5, .5), avisada: true };
+    h += carta(c, lerp(1250, 540 + 2 * 186, f5), LINEA2 + 340, 0, 1, f5 > .6 ? 'ok' : 'nada'); }
+  return `<div class="abs" style="inset:0;opacity:${1 - fuera};filter:blur(${fuera * 10}px)">${h}</div>`;
+}
+
+// ── 6 · La cifra que baja (como «8,00 $ → <0,09 $») con la curva que se dibuja ──
+const PASOS = [1161.6, 862.4, 553.1, 352.9, 193.2, 103.0, 44.7, 17.5, 0];
+function cifra(t) {
+  const a = E[5], b = FIN(5);
+  if (t < a || t > b + .05) return '';
+  const k = Math.min(PASOS.length - 1, Math.floor((t - a - .25) / .25)), v = t < a + .25 ? PASOS[0] : PASOS[Math.max(0, k)];
+  const ent = ease.out(clamp((t - a) / .25)), curva = ease.inOut(tramo(t, a + .5, a + 2.2));
+  const fin = v === 0;
+  return `<div class="abs" style="left:0;right:0;top:${lerp(830, 760, ent)}px;text-align:center;opacity:${ent}">
+      <div style="font:600 34px J;color:#5E6878">Vencido sin reclamar · cuenta de demo</div>
+      <div style="font:800 178px/1.1 J;letter-spacing:-7px;color:${t < a + .25 ? '#8D96A6' : '#0B1A33'};font-variant-numeric:tabular-nums">${fin ? '0,00 €' : NK.euros(v)}</div>
+      <div style="font:600 40px J;color:#5E6878">de lo que te deben</div></div>
+    <svg class="abs" style="left:0;top:0" width="1080" height="1920"><path d="M150 1460 C 420 1440, 520 1300, 930 1250" fill="none" stroke="#0B1A33" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - curva}"/></svg>`;
+}
+
+// ── 7 · Cierre: «Pruébalo GRATIS», tarjeta con el botón, píldora y marca ──
+function cierre(t) {
+  const a = E[6];
+  if (t < a) return '';
+  const p1 = ease.out(clamp((t - a - .1) / .3)), p2 = ease.out(clamp((t - a - .45) / .3));
+  const card = muelle(t, a + .2, 2.4, .8), boton = muelle(t, a + .75, 3, .6), pill = muelle(t, a + 1.15, 2.6, .8), logo = ease.out(clamp((t - a - 1.55) / .45));
+  return `<div class="abs" style="left:0;right:0;top:460px;text-align:center">
+    <div style="font:600 54px J;color:#5E6878;opacity:${p1};filter:blur(${(1 - p1) * 8}px)">Pruébalo</div>
+    <div style="font:800 168px/1 J;letter-spacing:-6px;color:#0B1A33;opacity:${p2};filter:blur(${(1 - p2) * 14}px);transform:scale(${1.12 - .12 * p2})">GRATIS</div></div>
+  <div class="abs" style="left:150px;width:780px;top:${760 + (1 - card) * 60}px;height:290px;border-radius:30px;background:#fff;box-shadow:0 30px 60px rgba(11,26,51,.22);opacity:${clamp(card * 2)}">
+    <div style="position:absolute;left:34px;top:30px;display:flex;align-items:center;gap:16px;font:800 30px J;color:#0B1A33">${icono(48)}nokfi.app</div>
+    <div style="position:absolute;right:34px;top:116px;transform:scale(${boton});transform-origin:100% 50%" class="pill"><span style="font-size:40px;padding:6px 14px;display:inline-block">Empezar</span></div>
+    <div style="position:absolute;left:34px;right:34px;bottom:28px;height:56px;border-radius:28px;background:#F1F4F8;font:600 24px J;color:#9AA4B3;display:flex;align-items:center;padding:0 24px">tu@email.com</div></div>
+  <div class="abs" style="left:0;right:0;top:1100px;text-align:center;transform:scale(${pill});opacity:${clamp(pill * 2)}"><span class="pill" style="font-size:34px;padding:16px 34px">14 días gratis en nokfi.app</span></div>
+  <div class="abs" style="left:0;right:0;top:1230px;text-align:center;opacity:${logo}">${marcaClara(84, 1)}</div>`;
+}
+
+const fuenteIS = document.fonts.load('128px IS');
+window.pinta = async (t) => {
+  await fuenteIS;
+  let h = '';
+  // 1 · «Con el Excel, / las facturas se te quedan sin cobrar.»
+  if (t < FIN(0) + .25) h += `<div class="cap" style="top:200px;${sale(t, FIN(0) - .3)}"><div class="g">${pals('Con el Excel, las facturas', t, E[0] - 5, .12)}</div><div class="n">${pals('se quedan sin cobrar.', t, E[0] + 1.0, .17)}</div></div>`;
+  h += lista(t);
+  // 2 · «Con Nokfi, / se reclaman / solas.» + la marca que se descubre
+  if (t >= E[1] && t < FIN(1) + .25) {
+    h += `<div class="cap" style="top:560px;${sale(t, FIN(1) - .1)}"><div class="g">${pals('Con Nokfi,', t, E[1], .12)}</div><div class="n">${pals('se reclaman', t, E[1] + .45, .17)}</div><div style="margin-top:-6px">${escrita('solas.', t, E[1] + .95)}</div>
+      <div style="margin-top:56px">${marcaClara(128, ease.inOut(tramo(t, E[1] - .05, E[1] + .4)))}</div></div>`;
+  }
+  // 3 · «Cada factura pasa / un control.»
+  if (t >= E[2] + .2 && t < FIN(2) + .25) h += `<div class="cap" style="top:220px;${sale(t, FIN(2) - .15)}"><div class="n">${pals('Cada factura pasa', t, E[2] + .2, .16)}</div><div style="margin-top:-8px">${escrita('un control.', t, E[2] + .75)}</div></div>`;
+  // 4 · «¿No te paga? / Le escribe Nokfi.»
+  if (t >= E[3] && t < FIN(3) + .25 + (FIN(4) - FIN(3))) h += `<div class="cap" style="top:230px;${sale(t, FIN(4) - .15)}"><div class="g">${pals('¿No te paga?', t, E[3] + .05, .14)}</div><div class="n">${pals('Le escribe Nokfi.', t, E[3] + .6, .17)}</div></div>`;
+  h += filtro(t);
+  // 5 · «Tú solo esperas el ingreso.» debajo de las facturas
+  if (t >= E[4] && t < FIN(4) + .05) h += `<div class="cap" style="top:1390px;text-align:left;left:96px"><div class="n" style="font-size:52px;letter-spacing:-1px">${pals('Tú solo esperas el ingreso.', t, E[4] + .1, .14)}</div></div>`;
+  h += cifra(t);
+  h += cierre(t);
+  capa.innerHTML = h;
+  // destellos blancos en los cambios de bloque (como en la referencia, 3 → 5 s y antes del cierre)
+  const fl = (x) => Math.max(0, 1 - Math.abs(t - x) / .14);
+  flash.style.opacity = Math.max(fl(E[2]) * .95, fl(E[6]) * .9);
+};
+</script>
+</body></html>

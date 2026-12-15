@@ -1,0 +1,339 @@
+{
+ "id": "071-las-vencidas-se-reclaman-solas",
+ "pagina": "escena.html",
+ "total": 23,
+ "marcas": [
+  0,
+  3.0,
+  5.0,
+  9.6,
+  11.6,
+  13.2,
+  18.2
+ ],
+ "bpm": 120,
+ "pulso0": 0,
+ "musica": "pop-track-06.mp3",
+ "musicaDesde": 0,
+ "mezcla": "efectos",
+ "techoSfx": -9,
+ "portada": 22,
+ "sfx": [
+  {
+   "t": 0.1,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 0.21,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 0.31,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 0.42,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 0.52,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 0.62,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 0.73,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 0.83,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 0.94,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 1.04,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 1.15,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 1.26,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 1.36,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 1.47,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 1.57,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 1.68,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 1.78,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 1.89,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 1.99,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 2.09,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 2.2,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 2.31,
+   "s": "texto/tic-1",
+   "vol": 0.18
+  },
+  {
+   "t": 2.1,
+   "s": "dinero/monedas-2",
+   "vol": 0.25
+  },
+  {
+   "t": 2.45,
+   "s": "papel/rotulador-1",
+   "vol": 0.5
+  },
+  {
+   "t": 2.7,
+   "s": "transicion/whoosh-corto-3",
+   "vol": 0.35
+  },
+  {
+   "t": 2.95,
+   "s": "transicion/whoosh-medio-2",
+   "vol": 0.3
+  },
+  {
+   "t": 3.05,
+   "s": "texto/revelado-2",
+   "vol": 0.35
+  },
+  {
+   "t": 3.95,
+   "s": "papel/firma-1",
+   "vol": 0.3
+  },
+  {
+   "t": 4.95,
+   "s": "transicion/whoosh-aire-2",
+   "vol": 0.35
+  },
+  {
+   "t": 6.05,
+   "s": "impacto/golpe-plastico-1",
+   "vol": 0.35
+  },
+  {
+   "t": 6.35,
+   "s": "impacto/golpe-plastico-1",
+   "vol": 0.35
+  },
+  {
+   "t": 6.6,
+   "s": "impacto/golpe-plastico-1",
+   "vol": 0.35
+  },
+  {
+   "t": 6.85,
+   "s": "impacto/golpe-plastico-1",
+   "vol": 0.35
+  },
+  {
+   "t": 7.15,
+   "s": "impacto/golpe-plastico-1",
+   "vol": 0.35
+  },
+  {
+   "t": 7.4,
+   "s": "impacto/golpe-plastico-1",
+   "vol": 0.35
+  },
+  {
+   "t": 7.7,
+   "s": "impacto/golpe-plastico-1",
+   "vol": 0.35
+  },
+  {
+   "t": 8.0,
+   "s": "impacto/golpe-plastico-1",
+   "vol": 0.35
+  },
+  {
+   "t": 6.13,
+   "s": "interfaz/correcto-1",
+   "vol": 0.3
+  },
+  {
+   "t": 6.68,
+   "s": "interfaz/correcto-1",
+   "vol": 0.3
+  },
+  {
+   "t": 7.23,
+   "s": "interfaz/correcto-1",
+   "vol": 0.3
+  },
+  {
+   "t": 7.78,
+   "s": "interfaz/correcto-1",
+   "vol": 0.3
+  },
+  {
+   "t": 6.43,
+   "s": "interfaz/negativo-1",
+   "vol": 0.18
+  },
+  {
+   "t": 6.93,
+   "s": "interfaz/negativo-1",
+   "vol": 0.18
+  },
+  {
+   "t": 7.48,
+   "s": "interfaz/negativo-1",
+   "vol": 0.18
+  },
+  {
+   "t": 8.08,
+   "s": "interfaz/negativo-1",
+   "vol": 0.18
+  },
+  {
+   "t": 9.5,
+   "s": "transicion/whoosh-medio-4",
+   "vol": 0.3
+  },
+  {
+   "t": 9.85,
+   "s": "texto/pop-2",
+   "vol": 0.35
+  },
+  {
+   "t": 10.03,
+   "s": "texto/pop-2",
+   "vol": 0.35
+  },
+  {
+   "t": 10.21,
+   "s": "texto/pop-2",
+   "vol": 0.35
+  },
+  {
+   "t": 10.5,
+   "s": "interfaz/notificacion-1",
+   "vol": 0.3
+  },
+  {
+   "t": 10.75,
+   "s": "interfaz/notificacion-1",
+   "vol": 0.3
+  },
+  {
+   "t": 11.0,
+   "s": "interfaz/notificacion-1",
+   "vol": 0.3
+  },
+  {
+   "t": 11.25,
+   "s": "interfaz/notificacion-1",
+   "vol": 0.3
+  },
+  {
+   "t": 11.55,
+   "s": "papel/deslizar-2",
+   "vol": 0.35
+  },
+  {
+   "t": 11.95,
+   "s": "interfaz/correcto-2",
+   "vol": 0.35
+  },
+  {
+   "t": 13.15,
+   "s": "transicion/whoosh-corto-5",
+   "vol": 0.35
+  },
+  {
+   "t": 13.45,
+   "s": "dinero/contador-1",
+   "vol": 0.3
+  },
+  {
+   "t": 15.4,
+   "s": "interfaz/exito-4",
+   "vol": 0.35
+  },
+  {
+   "t": 18.15,
+   "s": "transicion/whoosh-aire-4",
+   "vol": 0.35
+  },
+  {
+   "t": 18.55,
+   "s": "texto/revelado-4",
+   "vol": 0.4
+  },
+  {
+   "t": 19.0,
+   "s": "texto/pop-3",
+   "vol": 0.4
+  },
+  {
+   "t": 19.35,
+   "s": "interfaz/mensaje-1",
+   "vol": 0.35
+  },
+  {
+   "t": 19.75,
+   "s": "cinematico/acento-tecno-1",
+   "vol": 0.35
+  }
+ ],
+ "texto": "Con el Excel, las facturas se quedan sin cobrar. Con Nokfi se reclaman solas: avisos a los 7, 30 y 60 días. Pruébalo 14 días gratis en nokfi.app"
+}

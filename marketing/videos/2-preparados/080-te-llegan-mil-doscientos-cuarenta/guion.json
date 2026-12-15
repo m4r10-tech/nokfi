@@ -1,0 +1,154 @@
+{
+ "id": "080-te-llegan-mil-doscientos-cuarenta",
+ "pagina": "escena.html",
+ "total": 24,
+ "marcas": [
+  0,
+  1.9,
+  5.0,
+  7.2,
+  9.4,
+  11.4,
+  14.6,
+  19.2
+ ],
+ "bpm": 120,
+ "pulso0": 0,
+ "musica": "lo-fi-04.mp3",
+ "musicaDesde": 0,
+ "mezcla": "efectos",
+ "techoSfx": -9,
+ "portada": 13.0,
+ "biblio": "anuncio",
+ "clips": [
+  "pc-libro"
+ ],
+ "texto": "Facturas 2.000 € y te llegan 1.240 €: retención del 15 %, gastos y cuota de autónomo. Mándaselo a ese amigo que está pensando en hacerse autónomo.",
+ "sfx": [
+  {
+   "t": 0.3,
+   "s": "texto/pop-2",
+   "vol": 0.3
+  },
+  {
+   "t": 2.4,
+   "s": "texto/pop-3",
+   "vol": 0.25
+  },
+  {
+   "t": 2.5,
+   "s": "papel/rotulador-1",
+   "vol": 0.3
+  },
+  {
+   "t": 2.6,
+   "s": "texto/pop-3",
+   "vol": 0.25
+  },
+  {
+   "t": 2.8,
+   "s": "texto/pop-3",
+   "vol": 0.25
+  },
+  {
+   "t": 3.3,
+   "s": "impacto/golpe-ligero-1",
+   "vol": 0.4
+  },
+  {
+   "t": 3.3,
+   "s": "interfaz/error-2",
+   "vol": 0.2
+  },
+  {
+   "t": 4.7,
+   "s": "transicion/zoom-entrada-1",
+   "vol": 0.3
+  },
+  {
+   "t": 5.0,
+   "s": "papel/deslizar-2",
+   "vol": 0.35
+  },
+  {
+   "t": 7.4,
+   "s": "interfaz/seleccion-2",
+   "vol": 0.3
+  },
+  {
+   "t": 7.8,
+   "s": "texto/pop-2",
+   "vol": 0.3
+  },
+  {
+   "t": 8.1,
+   "s": "interfaz/abrir-1",
+   "vol": 0.3
+  },
+  {
+   "t": 9.2,
+   "s": "papel/hoja-2",
+   "vol": 0.25
+  },
+  {
+   "t": 9.5,
+   "s": "texto/pop-1",
+   "vol": 0.25
+  },
+  {
+   "t": 9.62,
+   "s": "texto/pop-1",
+   "vol": 0.25
+  },
+  {
+   "t": 9.74,
+   "s": "texto/pop-1",
+   "vol": 0.25
+  },
+  {
+   "t": 10.3,
+   "s": "interfaz/abrir-1",
+   "vol": 0.3
+  },
+  {
+   "t": 11.5,
+   "s": "transicion/subida-ui-1",
+   "vol": 0.3
+  },
+  {
+   "t": 12.6,
+   "s": "impacto/golpe-ligero-2",
+   "vol": 0.4
+  },
+  {
+   "t": 12.6,
+   "s": "interfaz/abrir-1",
+   "vol": 0.3
+  },
+  {
+   "t": 14.6,
+   "s": "transicion/whoosh-medio-1",
+   "vol": 0.3
+  },
+  {
+   "t": 15.1,
+   "s": "magia/brillo-1",
+   "vol": 0.3
+  },
+  {
+   "t": 19.0,
+   "s": "transicion/zoom-salida-1",
+   "vol": 0.3
+  },
+  {
+   "t": 19.2,
+   "s": "texto/revelado-1",
+   "vol": 0.3
+  },
+  {
+   "t": 19.9,
+   "s": "interfaz/exito-3",
+   "vol": 0.35
+  }
+ ]
+}

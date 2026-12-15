@@ -1,0 +1,173 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 076 · Hecho para ir rápido. Réplica plano a plano de ref-orbit-terminal-naranja (tráiler sin voz) con la app real de
+     Nokfi (fotogramas de las grabaciones de escritorio de biblioteca/grabaciones/anuncio) y una sola luz: el azul de
+     Nokfi en lugar del naranja. Patrones a pantalla completa, la interfaz de canto con foco muy corto, el cursor 3D
+     gigante que entra rápido y frena, las esferas, la constelación, la barra de búsqueda que se escribe, los números que
+     ruedan, el destello de «hecho» y la marca. Los recortes de la app, siempre con NK.recorte (con hueco). Función pura de t. -->
+<style>
+  @font-face { font-family: O; src: url('__F__/outfit/Outfit-Variable.ttf'); font-weight: 100 900; }
+  html, body { background: #030508 !important; }
+  .abs { position: absolute; }
+  .cap { position: absolute; left: 40px; right: 40px; text-align: center; font: 700 50px O; letter-spacing: 2px; color: #fff; text-transform: uppercase; text-shadow: 0 4px 20px rgba(0,0,0,.8); }
+  .gl { box-shadow: 0 0 0 2px rgba(63,143,238,.55), 0 0 60px rgba(47,127,224,.45); }
+</style>
+</head><body>
+<div id="capa" class="abs" style="inset:0"></div>
+<script>
+document.querySelector('style').textContent = document.querySelector('style').textContent.replace('__F__', DATA.fuentes);
+const { K, clamp, lerp, tramo, ease, muelle, icono, recorte } = NK;
+const capa = document.getElementById('capa');
+const T = DATA.guion.total;
+// Fotogramas de la app (grabaciones de escritorio, 2048×1280)
+const foto = (c, n) => `${NK.clips[c].dir}/${String(Math.min(n, NK.clips[c].n)).padStart(5, '0')}.jpg`;
+const F = { libro: foto('pc-libro', 15), cobros: foto('pc-cobros', 90), imp: foto('pc-impuestos', 90), fact: foto('pc-factura', 90) };
+const listo = Promise.all([NK.carga(Object.values(F)), document.fonts.load('700 50px O'), document.fonts.load('300 50px O')]);
+const rec = (clip, k, caja, ancho, margen = 28) => recorte(clip, caja, ancho, { margen, foto: F[k], borde: 'rgba(63,143,238,.55)' });
+const CAJAS = {
+  barra: ['pc-libro', 'libro', [543, 440, 1100, 170]], tarjetas: ['pc-libro', 'libro', [543, 636, 1450, 240]], pestanas: ['pc-libro', 'libro', [548, 314, 1440, 94]],
+  reclamar: ['pc-cobros', 'cobros', [543, 672, 1450, 240]], porCobrar: ['pc-cobros', 'cobros', [543, 950, 1450, 330]],
+  m303: ['pc-impuestos', 'imp', [543, 448, 706, 832]], totales: ['pc-factura', 'fact', [1150, 712, 610, 164]], verifactu: ['pc-factura', 'fact', [290, 890, 900, 62]],
+};
+const R = (k, ancho, margen) => rec(CAJAS[k][0], CAJAS[k][1], CAJAS[k][2], ancho, margen);
+// Pantalla completa de la app, como objeto en 3D
+const app = (k, w = 1500) => `<div style="width:${w}px;height:${w * .625}px;border-radius:18px;overflow:hidden;background:url('${F[k]}') center/cover" class="gl"></div>`;
+// Plano en 3D con foco corto: un contenedor con perspectiva, giro y desenfoque
+const plano3d = (html, { x = 540, y = 960, rx = 0, ry = 0, rz = 0, s = 1, bl = 0, o = 1 } = {}) =>
+  `<div class="abs" style="left:0;top:0;width:1080px;height:1920px;perspective:1300px;perspective-origin:540px 960px;opacity:${o}"><div class="abs" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s});filter:blur(${bl}px)">${html}</div></div>`;
+// El cursor 3D gigante (flecha con volumen, luz arriba y sombra)
+function cursor3d(x, y, s, rot = -20, clic = 0, tilt = 20) {
+  return `<div class="abs" style="left:${x}px;top:${y}px;transform:translate(-30%,-20%) perspective(800px) rotateX(${tilt}deg) rotateZ(${rot}deg) scale(${s * (1 - .12 * clic)});filter:drop-shadow(0 30px 30px rgba(0,0,0,.6)) drop-shadow(0 0 20px rgba(63,143,238,.35))">
+    <svg width="220" height="220" viewBox="0 0 100 100"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#C9D2DE"/><stop offset="1" stop-color="#6F7B8C"/></linearGradient></defs>
+    <path d="M8 6 L88 40 L52 52 L40 90 Z" fill="url(#cg)"/><path d="M8 6 L52 52 L40 90 Z" fill="#000" opacity=".18"/></svg></div>`;
+}
+// Patrón a pantalla completa (pétalos que giran) con el azul, negro y blanco
+function patron(t, giro = 0, txt = '') {
+  // círculos que se solapan con relleno «evenodd»: los pétalos en damero de la referencia
+  let d = '';
+  const n = 10, Rr = 430 + 40 * Math.sin(t * 1.6), r = 520;
+  for (let i = 0; i < n; i++) { const a = (i / n) * 2 * Math.PI + giro * Math.PI / 180, cx = 540 + Rr * Math.cos(a), cy = 960 + Rr * Math.sin(a);
+    d += `M${cx + r} ${cy} a${r} ${r} 0 1 0 ${-2 * r} 0 a${r} ${r} 0 1 0 ${2 * r} 0 `; }
+  return `<div class="abs" style="inset:0;background:#000"></div><svg class="abs" style="left:0;top:0" width="1080" height="1920"><defs><radialGradient id="pg" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#0B2A66"/><stop offset=".35" stop-color="#2F7FE0"/><stop offset=".7" stop-color="#8CC5FF"/><stop offset="1" stop-color="#F4F8FF"/></radialGradient></defs>
+    <path d="${d}" fill="url(#pg)" fill-rule="evenodd"/>${txt ? `<circle cx="540" cy="960" r="${300 + 20 * Math.sin(t * 2)}" fill="#000"/>` : ''}</svg>${txt ? `<div class="cap" style="top:900px;font-size:44px;line-height:1.15">${txt}</div>` : ''}`;
+}
+// Esferas azules en la oscuridad
+function esferas(t, txt) {
+  let h = `<div class="abs" style="inset:0;background:radial-gradient(70% 50% at 50% 50%, #0B1A33, #020407)"></div>`;
+  [[180, 700, 260, .2], [880, 560, 300, 1.3], [760, 1330, 380, .6], [300, 1250, 200, 2.0], [540, 420, 160, 1.7], [120, 1650, 280, .9], [980, 1050, 180, 2.4]].forEach(([x, y, r, f]) => {
+    const yy = y + Math.sin(t * 1.2 + f) * 30, bl = r > 270 ? 6 : 0;
+    h += `<div class="abs" style="left:${x - r / 2}px;top:${yy - r / 2}px;width:${r}px;height:${r}px;border-radius:50%;background:radial-gradient(circle at 35% 30%, #CFE6FF, #3F8FEE 40%, #0B2A66 85%);filter:blur(${bl}px);box-shadow:0 0 60px rgba(47,127,224,.35)"></div>`; });
+  return h + `<div class="cap" style="top:930px;font-size:36px">${txt}</div>`;
+}
+// Constelación: puntos que aparecen unidos por líneas desde un centro
+function constelacion(t, t0) {
+  const s = t - t0, C = [540, 960];
+  const P = [[380, 760, 36, 1], [690, 700, 46, 1], [820, 930, 30, 1], [700, 1180, 54, 0], [420, 1120, 26, 1], [330, 980, 40, 1], [560, 640, 22, 0], [900, 780, 26, 1]];
+  let l = '', d = '';
+  P.forEach(([x, y, r, azul], i) => { const p = ease.out(tramo(s, .1 + i * .14, .5 + i * .14)), px = lerp(C[0], x, p), py = lerp(C[1], y, p) + Math.sin(t * 2 + i) * 6;
+    l += `<line x1="${C[0]}" y1="${C[1]}" x2="${px}" y2="${py}" stroke="rgba(255,255,255,.75)" stroke-width="2.5"/>`;
+    d += `<circle cx="${px}" cy="${py}" r="${r * p}" fill="${azul ? '#3F8FEE' : '#fff'}"/>`; });
+  return `<div class="abs" style="inset:0;background:radial-gradient(60% 50% at 50% 50%, #0A1424, #020407)"></div><svg class="abs" style="left:0;top:0" width="1080" height="1920">${l}<circle cx="${C[0]}" cy="${C[1]}" r="10" fill="#fff"/>${d}</svg>`;
+}
+const fondoNegro = (k = 1) => `<div class="abs" style="inset:0;background:radial-gradient(80% 60% at 50% 70%, rgba(47,127,224,${.22 * k}), #020407 70%)"></div>`;
+const cap = (txt, t, t0, y = 1400, sz = 50) => { const p = ease.out(tramo(t, t0, t0 + .2)); return `<div class="cap" style="top:${y}px;font-size:${sz}px;opacity:${p}">${txt}</div>`; };
+// Escribir (búsqueda)
+const escribe = (txt, t, t0, cps = 14) => txt.slice(0, Math.floor(clamp((t - t0) * cps, 0, txt.length)));
+
+// Lista de planos [inicio, fin, función(t, s)]
+const P = [];
+const plano = (a, b, f) => P.push([a, b, f]);
+// 0 · patrón
+plano(0, .5, (t) => patron(t, t * 120));
+// 0,5 · barra de la app de canto + cursor que entra rápido y frena: «Hecho para ir rápido.»
+plano(.5, 1.0, (t, s) => fondoNegro() + plano3d(R('barra', 1500), { x: 560, y: 900, ry: -24, rx: 10, s: 1.15, bl: 0 }) + cursor3d(lerp(1100, 470, ease.out(clamp(s / .3))), lerp(1500, 860, ease.out(clamp(s / .3))), 1.4) + cap('Hecho para ir rápido.', t, .55, 1300));
+// 1 · la app entera, de lejos
+plano(1.0, 1.5, (t, s) => fondoNegro(.6) + plano3d(app('libro', 1700), { x: 540, y: 960, rx: 18, ry: -10, s: .62 + s * .1 }));
+// 1,5 · esferas
+plano(1.5, 2.05, (t) => esferas(t, 'Todo tu negocio, en un sitio'));
+// 2 · constelación
+plano(2.05, 4.0, (t) => constelacion(t, 2.05));
+// 4 · «nokfi» fino que aparece letra a letra y el punto (el icono)
+plano(4.0, 5.9, (t, s) => { const n = Math.floor(clamp(s * 9, 0, 5)), d = muelle(t, 4.9, 2.6, .6);
+  return fondoNegro(.5) + `<div class="abs" style="left:0;right:0;top:880px;display:flex;justify-content:center;align-items:center;gap:20px;font:300 140px O;color:#fff;letter-spacing:4px">${'nokfi'.slice(0, n)}<span style="display:inline-block;transform:scale(${d})">${icono(96)}</span></div>`; });
+// 6 · rayas de luz que pasan (como el «warp») con el icono de búsqueda
+plano(5.9, 6.95, (t, s) => { let h = `<div class="abs" style="inset:0;background:#020407"></div>`;
+  for (let i = 0; i < 14; i++) { const y = 380 + i * 90, w = 400 + (i * 97) % 600, x = ((i * 211 + s * (1400 + i * 120)) % 1900) - 500;
+    h += `<div class="abs" style="left:${x}px;top:${y}px;width:${w}px;height:${50 + (i % 3) * 20}px;border-radius:8px;background:linear-gradient(90deg,transparent,rgba(140,197,255,.9),rgba(47,127,224,.4));filter:blur(${i % 4 ? 2 : 6}px)"></div>`; }
+  return h + `<div class="abs" style="left:480px;top:${900 + Math.sin(s * 6) * 10}px;width:120px;height:120px;border-radius:50%;background:#2F7FE0;box-shadow:0 0 40px #3F8FEE;display:flex;align-items:center;justify-content:center"><svg width="56" height="56" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M15 15l5 5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></div>`; });
+// 7 · la barra de búsqueda: «nokfi.app» se escribe; el cursor pulsa el botón azul
+plano(6.95, 9.0, (t, s) => { const clic = clamp(1 - Math.abs(t - 8.55) / .12), z = 1 + .25 * ease.in(tramo(t, 8.6, 9.0));
+  return fondoNegro(.3) + `<div class="abs" style="left:90px;top:880px;width:900px;height:160px;border-radius:80px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.25),0 0 ${clic * 60}px rgba(63,143,238,.8);display:flex;align-items:center;padding:0 22px 0 60px;transform:scale(${z})">
+    <span style="flex:1;font:400 66px O;color:#fff">${escribe('nokfi.app', t, 7.1, 9)}<span style="display:inline-block;width:5px;height:64px;background:#fff;vertical-align:middle;opacity:${Math.floor(t * 3) % 2}"></span></span>
+    <div style="width:120px;height:120px;border-radius:50%;background:#2F7FE0;display:flex;align-items:center;justify-content:center;box-shadow:0 0 ${20 + clic * 50}px #3F8FEE"><svg width="56" height="56" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M15 15l5 5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></div></div>`
+    + (t > 8.0 ? cursor3d(lerp(1150, 880, ease.out(tramo(t, 8.0, 8.4))), lerp(1300, 960, ease.out(tramo(t, 8.0, 8.4))), 1.2, -20, clic) : ''); });
+// 9 · la app de canto con el cursor: «Pensado al céntimo.»
+plano(9.0, 10.2, (t, s) => fondoNegro() + plano3d(app('libro', 1500), { x: 560, y: 880, rx: 14, ry: -18, s: lerp(.78, .86, s) }) + cursor3d(lerp(660, 600, s), lerp(900, 860, s), .9) + cap('Pensado al céntimo.', t, 9.05, 1400));
+// 10,2 · primer plano de la barra: el cursor pulsa «4T»; «Hecho para ir rápido.» → «Para ir rápido.»
+plano(10.2, 12.0, (t, s) => { const clic = clamp(1 - Math.abs(t - 11.0) / .12);
+  return fondoNegro() + plano3d(R('barra', 1700), { x: lerp(620, 460, ease.inOut(s / 1.8)), y: 920, ry: -20, rx: 8, s: 1.15, bl: s > 1.2 ? 2 : 0 })
+    + cursor3d(lerp(720, 520, ease.out(tramo(t, 10.2, 10.9))), lerp(1000, 930, ease.out(tramo(t, 10.2, 10.9))), 1.25, -24, clic)
+    + cap(t < 11.4 ? 'Hecho para ir rápido.' : 'Para ir rápido.', t, 10.25, 1300); });
+// 12 · impuestos: la app de lejos y la cámara rasante que se acerca al 303
+plano(12.0, 15.0, (t, s) => fondoNegro() + plano3d(app('imp', 1500), { x: lerp(540, 700, ease.inOut(s / 3)), y: 960, rx: lerp(30, 12, ease.inOut(s / 3)), ry: lerp(-6, -22, ease.inOut(s / 3)), s: lerp(.7, 1.05, ease.inOut(s / 3)) })
+  + (s > 1.2 ? cursor3d(lerp(900, 640, ease.out(tramo(s, 1.2, 1.8))), lerp(1300, 1000, ease.out(tramo(s, 1.2, 1.8))), .9) : ''));
+// 15 · patrón con texto: «Mira tus números / antes de cada plazo,» → «Fácil.»
+plano(15.0, 17.0, (t, s) => patron(t, s * 30, s < 1.3 ? 'Mira tus números<br>antes de cada plazo,' : 'Fácil.'));
+// 17 · tarjetas de cifras y pestañas de la app con el cursor
+plano(17.0, 19.6, (t, s) => { const a = s < 1.3;
+  return fondoNegro() + (a ? plano3d(R('tarjetas', 1700), { x: lerp(640, 480, s / 1.3), y: 900, ry: -16, rx: 10, s: 1.05 }) + cursor3d(lerp(820, 560, ease.out(clamp(s / .4))), 900, 1.1)
+    : plano3d(R('pestanas', 1900), { x: lerp(620, 440, (s - 1.3) / 1.3), y: 920, ry: -18, rx: 12, s: 1.2 }) + cursor3d(lerp(900, 640, ease.out(clamp((s - 1.3) / .4))), lerp(1100, 960, ease.out(clamp((s - 1.3) / .4))), 1.3, -20, clamp(1 - Math.abs(s - 2.1) / .12))); });
+// 19,6 · facturas por cobrar con una raya de luz que pasa
+plano(19.6, 21.3, (t, s) => fondoNegro() + plano3d(R('porCobrar', 1500), { x: 540, y: 940, rx: 26, ry: -10, s: .95 })
+  + `<div class="abs" style="left:-100px;right:-100px;top:${lerp(700, 1200, s / 1.7)}px;height:40px;background:linear-gradient(90deg,transparent,rgba(140,197,255,.9),transparent);filter:blur(10px)"></div>` + cursor3d(lerp(700, 640, s), 1060, .9));
+// 21,3 · «Cada factura, con su registro VERI*FACTU.»: el registro y los totales, inclinados, con el cursor
+plano(21.3, 24.0, (t, s) => fondoNegro() + `<div class="cap" style="top:520px;font-size:40px">Cada factura, con su<br>registro VERI*FACTU.</div>`
+  + plano3d(`<div style="display:flex;flex-direction:column;gap:30px;align-items:flex-end">${R('totales', 760)}${R('verifactu', 1100)}</div>`, { x: lerp(600, 520, s / 2.7), y: 1000, rx: 22, ry: -28, rz: -4, s: 1.0 })
+  + cursor3d(lerp(980, 760, ease.out(clamp(s / .5))), lerp(1300, 1130, ease.out(clamp(s / .5))), 1.1, -10));
+// 24 · patrón «Funciones de verdad.»
+plano(24.0, 25.0, (t, s) => patron(t, -s * 60, 'Funciones de verdad.'));
+// 25 · curvas de luz: «A un clic.»
+plano(25.0, 26.1, (t, s) => { let c = '';
+  for (let i = 0; i < 5; i++) c += `<ellipse cx="540" cy="960" rx="${620 + i * 40}" ry="${980 - i * 50}" transform="rotate(${i * 36 + s * 20} 540 960)" fill="none" stroke="#3F8FEE" stroke-width="5" opacity=".75" style="filter:drop-shadow(0 0 10px #3F8FEE)"/>`;
+  return `<div class="abs" style="inset:0;background:#020407"></div><svg class="abs" style="left:0;top:0" width="1080" height="1920">${c}</svg><div class="cap" style="top:930px;font-size:36px">A un clic.</div>`; });
+// 26 · «Reclamar automáticamente»: el cursor marca la casilla
+plano(26.1, 29.0, (t, s) => { const clic = clamp(1 - Math.abs(s - 1.2) / .12);
+  return fondoNegro() + plano3d(R('reclamar', 1700), { x: lerp(700, 640, s / 2.9), y: 940, ry: -14, rx: 8, s: lerp(1.05, 1.15, s / 2.9) })
+    + (s > 1.2 ? `<div class="abs" style="left:186px;top:832px;width:46px;height:46px;border-radius:8px;background:#2F7FE0;box-shadow:0 0 30px #3F8FEE;transform:scale(${muelle(s, 1.2, 3, .6)})"><svg width="46" height="46" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></div>` : '')
+    + cursor3d(lerp(700, 210, ease.out(tramo(s, .3, 1.0))), lerp(1300, 860, ease.out(tramo(s, .3, 1.0))), 1.2, -18, clic); });
+// 29 · los días que ruedan: «Recordatorio a los 7 / 30 / 60 días»
+plano(29.0, 32.0, (t, s) => { const k = s < 1.0 ? 0 : s < 2.0 ? 1 : 2, r = muelle(s, k, 3, .7), vals = ['7', '30', '60'];
+  const col = vals.map((v, i) => `<div style="height:160px;display:flex;align-items:center;justify-content:center;opacity:${i === k ? 1 : .35}">${v}</div>`).join('');
+  return fondoNegro() + plano3d(`<div style="display:flex;align-items:center;gap:30px;font:500 80px O;color:#DCE9FA;white-space:nowrap">Recordatorio a los
+    <div style="width:200px;height:160px;overflow:hidden;border-radius:22px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.5),0 0 40px rgba(63,143,238,.4);text-align:center;font:600 100px O;color:#fff"><div style="transform:translateY(${-160 * (k - 1 + r)}px)">${col}</div></div> días</div>`, { x: 540, y: 960, rx: 10, ry: -20, s: .95 })
+    + cursor3d(lerp(760, 700, s / 3), 1010, 1.0, -16, clamp(1 - Math.abs(s % 1 - .05) / .1)); });
+// 32 · el botón «Reclamar» → «Enviando…»
+plano(32.0, 33.6, (t, s) => { const clic = clamp(1 - Math.abs(s - .5) / .12), env = s > .55;
+  return fondoNegro() + plano3d(`<div style="width:820px;height:150px;border-radius:20px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.4),0 0 ${env ? 60 : 20}px rgba(63,143,238,.5);display:flex;align-items:center;justify-content:center;font:600 64px O;letter-spacing:3px;color:#fff;background:${env ? 'rgba(47,127,224,.15)' : '#2F7FE0'}">${env ? 'ENVIANDO…' : 'RECLAMAR'}</div>`, { x: 540, y: 960, rx: 14, ry: -16, s: 1 })
+    + cursor3d(lerp(900, 760, ease.out(clamp(s / .4))), lerp(1250, 1040, ease.out(clamp(s / .4))), 1.2, -16, clic); });
+// 33,6 · destello de luz y «Recordatorio enviado ✓»
+plano(33.6, 35.2, (t, s) => { const f = Math.max(0, 1 - s / .6);
+  return `<div class="abs" style="inset:0;background:#020407"></div><div class="abs" style="left:-200px;right:-200px;top:${700 + s * 100}px;height:500px;background:linear-gradient(180deg,transparent,rgba(140,197,255,${.9 * f}),transparent);filter:blur(30px)"></div>`
+    + `<div class="abs" style="left:0;right:0;top:900px;text-align:center;opacity:${ease.out(tramo(s, .2, .5))};filter:blur(${(1 - ease.out(tramo(s, .2, .5))) * 8}px)"><span style="display:inline-block;padding:24px 48px;border-radius:60px;background:rgba(47,127,224,.25);box-shadow:inset 0 0 0 2px rgba(140,197,255,.5);font:600 52px O;color:#CFE6FF">Recordatorio enviado ✓</span></div>`; });
+// 35,2 · esferas otra vez
+plano(35.2, 37.0, (t) => esferas(t, 'Libro · Impuestos · Cobros · Plazos'));
+// 37 · la ventana entera de la app, de frente, con su brillo
+plano(37.0, 39.2, (t, s) => fondoNegro(1.2) + plano3d(app('cobros', 1500), { x: 540, y: 960, rx: lerp(16, 4, s / 2.2), ry: lerp(-12, 0, s / 2.2), s: lerp(.64, .68, s / 2.2) }));
+// 39,2 · los botones en 3D: «Acciones» y «Reclamar»
+plano(39.2, 40.8, (t, s) => fondoNegro(.4) + plano3d(`<div style="width:700px;height:520px;border-radius:30px;background:#05080D;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)"><div style="position:absolute;right:60px;top:50px;font:600 64px O;color:#fff">Acciones</div>
+  <div style="position:absolute;left:80px;top:300px;width:560px;height:140px;border-radius:24px;background:linear-gradient(180deg,#3F8FEE,#1456A2);box-shadow:0 20px 40px rgba(47,127,224,.5);font:700 66px O;color:#fff;display:flex;align-items:center;justify-content:center">Reclamar</div></div>`, { x: 560, y: 960, rx: 40, ry: -30, rz: 24, s: lerp(1.0, 1.08, s / 1.6) })
+  + cursor3d(lerp(520, 470, s / 1.6), lerp(860, 840, s / 1.6), 1.1, 20, 0, 40));
+// 40,8 · «Finanzas e impuestos para autónomos»
+plano(40.8, 42.8, (t, s) => fondoNegro(.8) + `<div class="cap" style="top:920px;font-size:36px;opacity:${ease.out(tramo(s, 0, .3))}">Finanzas e impuestos para autónomos</div>`);
+// 42,8 · la marca
+plano(42.8, 46, (t, s) => { const n = Math.floor(clamp(s * 9, 0, 5)), d = muelle(t, 43.5, 2.6, .6), o = 1 - tramo(t, 45.5, 46);
+  return fondoNegro(.8) + `<div class="abs" style="left:0;right:0;top:880px;display:flex;justify-content:center;align-items:center;gap:20px;font:300 140px O;color:#fff;letter-spacing:4px;opacity:${o}">${'nokfi'.slice(0, n)}<span style="display:inline-block;transform:scale(${d})">${icono(96)}</span></div>
+    <div class="abs" style="left:0;right:0;top:1080px;text-align:center;font:400 40px O;color:#8FA3BF;opacity:${ease.out(tramo(s, 1.2, 1.6)) * o}">nokfi.app</div>`; });
+
+window.pinta = async (t) => {
+  await listo;
+  const p = P.find(([a, b]) => t >= a && t < b) || P[P.length - 1];
+  capa.innerHTML = p[2](t, t - p[0]);
+};
+</script>
+</body></html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 080 · Te llegan 1.240 €. Réplica plano a plano de ref-quadralo-lucia-factura sin personaje (regla: sin caras): el
+     despacho ilustrado con la silla vacía, el titular fijo arriba, la cifra grande que baja con cada descuento
+     (2.000 → 1.700 → 1.600 → 1.240 €), la factura que sale con la retención, las tarjetas de Hacienda y Seguridad Social
+     que se quedan abajo, el subtítulo palabra a palabra y el cierre «Mándaselo a ese amigo…» con la marca.
+     Cuentas: factura de 2.000 € + IVA 420 € − retención 15 % 300 € = 2.120 € al banco (el IVA es de Hacienda: va al 303);
+     gastos 100 €; rendimiento 1.900 € − 7 % de gastos genéricos = 1.767 € → tramo 1.700-1.850 €, base mínima 1.143,79 €
+     × 31,50 % = 360,29 € de cuota (Orden PJC/297/2026; frontend/src/utils/spainRates.js). 2.000 − 300 − 100 − 360 = 1.240 €.
+     Tiempos por frase (voz o "marcas"). Función pura de t. -->
+<style>
+  html, body { background: #EEF2FB !important; color: #0E1A2E; }
+  .abs { position: absolute; }
+  .num { font: 800 150px J; letter-spacing: -6px; }
+  .sub { position: absolute; left: 70px; right: 70px; top: 1440px; height: 96px; border-radius: 26px; background: #fff; box-shadow: 0 16px 40px rgba(40,50,120,.16); display: flex; align-items: center; padding: 0 34px; font: 800 48px J; color: #0E1A2E; gap: 14px; white-space: nowrap; overflow: hidden; }
+  .tj { position: absolute; width: 320px; padding: 22px 28px; border-radius: 28px; background: #fff; box-shadow: 0 16px 40px rgba(40,50,120,.18); }
+</style>
+</head><body>
+<div id="capa" class="abs" style="inset:0"></div>
+<script>
+const { K, clamp, lerp, tramo, ease, muelle, icono, LOGO } = NK;
+const capa = document.getElementById('capa');
+const G = DATA.guion, T = G.total;
+const E = DATA.voz ? DATA.voz.tiempos.map(([a]) => a) : G.marcas;
+const FIN = (i) => (DATA.voz ? DATA.voz.tiempos[i][1] : (i + 1 < E.length ? E[i + 1] - .15 : T - .3));
+const FR = ['Facturas dos mil euros al mes,', 'pero solo te llegan mil doscientos cuarenta.', 'Tu cliente te retiene un quince por ciento', 'y se lo da a Hacienda: trescientos.',
+  'Programas y ordenador: cien más.', 'Y tu cuota de autónomo: trescientos sesenta.', 'Cuando pongas tus precios, piensa en lo que te llega, no en lo que facturas.', 'Mándaselo a ese amigo que está pensando en hacerse autónomo.'];
+const ROJO = '#E5484D', AZ = '#2F7FE0';
+const eur = (n) => n.toLocaleString('es-ES', { minimumFractionDigits: 0, useGrouping: 'always' }) + ' €';
+const PC = `${NK.clips['pc-libro'].dir}/00015.jpg`;
+const listo = NK.carga([PC]);
+
+function subtitulo(t) {
+  for (let i = 0; i < FR.length - 1; i++) {
+    const a = E[i], b = FIN(i); if (t < a - .02 || t > b + .2) continue;
+    const pal = FR[i].split(' '), letras = pal.reduce((s, w) => s + w.length + 1, 0); let c = 0;
+    const tw = pal.map((w) => { const ini = a + (b - a) * c / letras; c += w.length + 1; return [w, ini, a + (b - a) * c / letras]; });
+    const tr = []; for (let k = 0; k < tw.length; k += 3) tr.push(tw.slice(k, k + 3));
+    const z = tr.find((q) => t < q[q.length - 1][2] + .05) || tr[tr.length - 1];
+    return `<div class="sub">${z.map(([w, ini, fin]) => t >= ini ? `<span style="color:${t < fin + .03 ? AZ : '#0E1A2E'}">${w}</span>` : '').join('')}</div>`;
+  }
+  return '';
+}
+// ── El despacho ilustrado: corcho con papeles, monitor con la app, silla vacía, mesa de madera y estantería ──
+function despacho(t, k) {
+  const lomos = (n, x0) => Array.from({ length: n }, (_, i) => `<div class="abs" style="left:${x0 + i * 44}px;bottom:0;width:38px;height:${150 + (i * 37) % 50}px;border-radius:6px 6px 2px 2px;background:${['#3F8FEE', '#7B61FF', '#E5484D', '#14A3B8', '#F2A541', '#1456A2'][i % 6]}"></div>`).join('');
+  const papel = (x, y, r) => `<div class="abs" style="left:${x}px;top:${y}px;width:120px;height:150px;background:#fff;transform:rotate(${r}deg);box-shadow:0 4px 8px rgba(0,0,0,.15);padding:14px">${[80, 60, 90, 40].map((w) => `<div style="height:8px;width:${w}%;background:#CBD3E1;border-radius:4px;margin-top:10px"></div>`).join('')}<i style="position:absolute;top:-6px;left:52px;width:14px;height:14px;border-radius:50%;background:${ROJO}"></i></div>`;
+  return `<div class="abs" style="left:0;top:130px;width:1080px;height:1920px">
+    <div class="abs" style="left:60px;top:470px;width:420px;height:300px;border-radius:14px;background:#D6A46A;border:12px solid #B9844C">${papel(30, 30, -6)}${papel(170, 50, 4)}${papel(290, 20, -3)}</div>
+    <div class="abs" style="left:640px;top:${430}px;display:flex;gap:10px">${['#3F8FEE', '#7B61FF', '#E5484D', '#14A3B8', '#F2A541'].map((c) => `<i style="width:38px;height:46px;border-radius:8px;background:${c}"></i>`).join('')}</div>
+    <div class="abs" style="left:560px;top:520px;width:440px;height:290px;border-radius:18px;background:#0B0D12;padding:12px;box-shadow:0 20px 40px rgba(20,30,80,.3)"><div style="width:100%;height:100%;border-radius:8px;background:url('${PC}') left top/cover"></div></div>
+    <div class="abs" style="left:750px;top:810px;width:60px;height:60px;background:#AEB6C4"></div>
+    <div class="abs" style="left:380px;top:${640 + Math.sin(t * 1.5) * 4}px;width:320px;height:300px;border-radius:120px 120px 40px 40px;background:linear-gradient(180deg,#5B4BD6,#3D2FA8);box-shadow:inset 0 -20px 30px rgba(0,0,0,.25)"></div>
+    <div class="abs" style="left:-20px;right:-20px;top:870px;height:60px;border-radius:12px;background:linear-gradient(180deg,#E3B57E,#C98F55);box-shadow:0 20px 30px rgba(120,70,20,.25)"></div>
+    <div class="abs" style="left:40px;top:930px;width:1000px;height:340px;background:#D9A56C;border:14px solid #C98F55;border-top:none"><div class="abs" style="left:0;right:0;top:160px;height:14px;background:#C98F55"></div>
+      <div class="abs" style="left:20px;top:0;width:960px;height:160px">${lomos(9, 0)}<div class="abs" style="left:520px;bottom:0;width:120px;height:110px;background:#0E1A2E;border-radius:6px"></div>${lomos(6, 690)}</div>
+      <div class="abs" style="left:20px;top:174px;width:960px;height:150px">${lomos(5, 30)}${lomos(7, 600)}</div></div>
+    <div class="abs" style="left:520px;top:780px;width:300px;height:120px;border-radius:10px;background:#1A1F2B;transform:perspective(600px) rotateX(55deg);opacity:${k}"></div></div>`;
+}
+// la factura que sale del escritorio
+function factura(t, t0, marca) {
+  const p = ease.out(tramo(t, t0, t0 + .5));
+  const fila = (a, b, col = '#23314A', on = 0) => `<div style="display:flex;justify-content:space-between;padding:10px 12px;margin-top:6px;border-radius:10px;background:${on ? 'rgba(229,72,77,.12)' : 'transparent'};box-shadow:${on ? `inset 0 0 0 3px ${ROJO}` : 'none'};font:700 30px J;color:${col}"><span>${a}</span><span>${b}</span></div>`;
+  return `<div class="abs" style="left:${lerp(-500, 70, p)}px;top:${lerp(800, 700, p)}px;width:500px;padding:30px 28px;border-radius:24px;background:#fff;box-shadow:0 30px 60px rgba(30,40,110,.25);transform:rotate(${lerp(-14, -3, p)}deg)">
+    <div style="font:800 34px J">FAC-0112</div><div style="font:600 24px J;color:#7D8899;margin-top:4px">Diseño web · noviembre</div>
+    <div style="height:2px;background:#E6ECF5;margin:16px 0 4px"></div>
+    ${fila('Base', '2.000,00 €')}${fila('IVA 21 %', '+420,00 €')}${fila('Retención 15 %', '−300,00 €', ROJO, marca)}
+    <div style="height:2px;background:#E6ECF5;margin:8px 0"></div>${fila('Total', '2.120,00 €', '#0E1A2E')}</div>`;
+}
+const tarjeta = (x, y, tit, sub, val, p) => `<div class="tj" style="left:${x}px;top:${y}px;transform:scale(${p});opacity:${clamp(p * 1.5)}"><div style="font:800 36px J">${tit}</div><div style="display:flex;justify-content:space-between;margin-top:8px;font:600 26px J;color:#7D8899"><span>${sub}</span><span style="font:800 32px J;color:${ROJO}">${val}</span></div></div>`;
+const chip = (x, y, txt, p, r = 0, col = ROJO) => `<div class="abs" style="left:${x}px;top:${y}px;transform:rotate(${r}deg) scale(${p});opacity:${clamp(p * 1.5)};padding:12px 24px;border-radius:30px;background:#fff;box-shadow:0 10px 26px rgba(30,40,110,.2);font:800 32px J;color:${col};white-space:nowrap">${txt}</div>`;
+
+window.pinta = async (t) => {
+  await listo;
+  const [e1, e2, e3, e4, e5, e6, e7, e8] = E;
+  // la cámara: plano general → se acerca a la mesa (zoom) cuando entra la factura → se aleja al final
+  const zin = ease.inOut(tramo(t, e3 - .3, e3 + .4)), zout = ease.inOut(tramo(t, e8 - .2, e8 + .5));
+  const z = lerp(1, 1.18, zin * (1 - zout)), cy = lerp(0, -40, zin * (1 - zout));
+  let h = `<div class="abs" style="inset:0;background:linear-gradient(180deg,#E6EEFB 0%,#EEF0FB 50%,#E4DDF7 100%)"></div>`;
+  h += `<div class="abs" style="inset:0;transform:translateY(${cy}px) scale(${z});transform-origin:540px 1020px">${despacho(t, 1)}</div>`;
+  // la cifra: 2.000 → 1.240 (gancho) → 2.000 → 1.700 → 1.600 → 1.240
+  let v = 2000, rojo = 0, etiqueta = 'Factura';
+  if (t > e2 + 1.4) { v = 1240; rojo = 1; etiqueta = 'Te llegan'; }
+  if (t > e3 - .3) { v = 2000; rojo = 0; etiqueta = 'Te llegan'; }
+  if (t > e4 + .9) v = 1700; if (t > e5 + .9) v = 1600; if (t > e6 + 1.2) { v = 1240; rojo = 1; }
+  const golpe = Math.max(...[e2 + 1.4, e4 + .9, e5 + .9, e6 + 1.2].map((x) => clamp(1 - Math.abs(t - x) / .18)));
+  const tacha = t > e2 + .6 && t < e2 + 1.4 ? ease.out(tramo(t, e2 + .6, e2 + 1.0)) : 0;
+  const final = ease.inOut(tramo(t, e7, e7 + .5)), pc = muelle(t, .3, 2.4, .7);
+  if (t < e8 - .1) {
+    const w = lerp(520, 740, final), top = lerp(t < e3 - .3 ? 520 : 400, 360, final), col = final > .5 ? AZ : (rojo ? ROJO : '#0E1A2E');
+    h += `<div class="abs" style="left:${540 - w / 2}px;top:${top}px;width:${w}px;padding:${lerp(16, 26, final)}px 0 ${lerp(20, 34, final)}px;border-radius:34px;background:#fff;box-shadow:0 30px 70px rgba(30,40,110,.25);text-align:center;transform:scale(${pc * (1 + .06 * golpe)})">
+      <div style="font:700 ${lerp(28, 36, final)}px J;color:#7D8899">${etiqueta}</div>
+      <div class="num" style="position:relative;display:inline-block;color:${col};font-size:${lerp(130, 170, final)}px">${eur(v)}<i style="position:absolute;left:-6%;top:52%;height:10px;width:${tacha * 112}%;background:${ROJO};border-radius:5px;transform:rotate(-8deg)"></i></div>
+      ${final > 0 ? `<div style="font:700 34px J;color:#7D8899;opacity:${final}">no en lo que facturas: <s>2.000 €</s></div>` : ''}</div>`;
+  }
+  // gancho: etiquetas que vuelan sobre la cifra
+  if (t > e2 + .4 && t < e3 - .3) { const o = 1 - tramo(t, e3 - .6, e3 - .3);
+    h += chip(110, 960, 'Retención', muelle(t, e2 + .5, 2.6, .6) * o, -6) + chip(760, 960, 'Cuota', muelle(t, e2 + .7, 2.6, .6) * o, 6) + chip(600, 470, 'Programas', muelle(t, e2 + .9, 2.6, .6) * o, 4, '#7B61FF'); }
+  // la factura con la retención
+  if (t > e3 - .1 && t < e6) { const o = 1 - ease.in(tramo(t, e5 - .2, e5 + .3)); h += `<div class="abs" style="inset:0;opacity:${o}">${factura(t, e3, t > e4 + .2 ? 1 : 0)}</div>`; }
+  if (t > e4 + .5 && t < e5 + 1) h += chip(560, 1110, '−300 € · a Hacienda', muelle(t, e4 + .6, 2.6, .6) * (1 - tramo(t, e5 + .5, e5 + 1)), -4);
+  // programas y ordenador
+  if (t > e5 && t < e6 + .5) { const o = 1 - tramo(t, e6, e6 + .5);
+    h += ['#3F8FEE', '#7B61FF', '#F2A541'].map((c, i) => { const p = muelle(t, e5 + .1 + i * .12, 2.6, .6) * o; return `<div class="abs" style="left:${640 + i * 120}px;top:${720 + Math.sin(t * 2 + i) * 8}px;width:100px;height:100px;border-radius:26px;background:${c};transform:scale(${p});box-shadow:0 12px 24px rgba(30,40,110,.25);display:flex;align-items:center;justify-content:center"><i style="width:44px;height:44px;border-radius:12px;border:6px solid #fff"></i></div>`; }).join('');
+    h += chip(300, 1110, '−100 € · programas y ordenador', muelle(t, e5 + .6, 2.6, .6) * o, 3, '#7B61FF'); }
+  // la cuota
+  if (t > e6 && t < e7 + .3) { const p = muelle(t, e6 + .1, 2.4, .7) * (1 - tramo(t, e7, e7 + .3));
+    h += `<div class="abs" style="left:560px;top:${760 - 30 * p}px;transform:scale(${p});padding:22px 30px;border-radius:26px;background:#fff;box-shadow:0 20px 50px rgba(30,40,110,.25)"><div style="font:800 38px J">Seguridad Social</div><div style="font:800 44px J;color:${ROJO};margin-top:6px">−360 €</div><div style="font:600 22px J;color:#7D8899;margin-top:4px">cuota 2026 · tramo 1.700-1.850 €</div></div>`; }
+  // tarjetas que se quedan abajo
+  if (t > e4 + .9 && t < e8 - .1) h += tarjeta(40, 1580, 'Hacienda', 'Retención', '300 €', muelle(t, e4 + .9, 2.4, .7));
+  if (t > e6 + 1.2 && t < e8 - .1) h += tarjeta(720, 1580, 'Seg. Social', 'Cuota', '360 €', muelle(t, e6 + 1.2, 2.4, .7));
+  if (t > e5 + .9 && t < e8 - .1) h += tarjeta(380, 1580, 'Gastos', 'Programas', '100 €', muelle(t, e5 + .9, 2.4, .7));
+  // titular fijo arriba (o el cierre)
+  if (t < e8 - .1) {
+    const lleg = t > e2 + 1.4 ? `<span style="color:${ROJO}">1.240 €</span>` : '2.000 €';
+    h += `<div class="abs" style="left:0;right:0;top:150px;text-align:center;font:800 78px J;letter-spacing:-2px;line-height:1.12;color:#0E1A2E">Facturas 2.000 €<br>Te llegan ${lleg}</div>`;
+  } else {
+    const p = ease.out(tramo(t, e8, e8 + .4));
+    h += `<div class="abs" style="left:60px;right:60px;top:${170 - (1 - p) * 30}px;opacity:${p};text-align:center;font:800 70px J;letter-spacing:-2px;line-height:1.14;color:#0E1A2E">Mándaselo a ese amigo<br>que está pensando<br>en hacerse <span style="color:${AZ}">autónomo</span></div>`;
+    const m = muelle(t, e8 + .7, 2.4, .7);
+    h += `<div class="abs" style="left:0;right:0;top:1440px;display:flex;justify-content:center;transform:scale(${m})"><div style="display:flex;align-items:center;gap:20px;padding:20px 40px;border-radius:30px;background:#fff;box-shadow:0 16px 40px rgba(30,40,110,.2);font:800 60px J;color:#0E1A2E">${icono(72)}nokfi</div></div>
+      <div class="abs" style="left:0;right:0;top:1590px;text-align:center;font:700 40px J;color:#7D8899;opacity:${ease.out(tramo(t, e8 + 1.2, e8 + 1.6))}">Haz tus cuentas en nokfi.app</div>`;
+  }
+  h += subtitulo(t);
+  capa.innerHTML = h;
+};
+</script>
+</body></html>

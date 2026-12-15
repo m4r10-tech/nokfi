@@ -1,0 +1,165 @@
+{
+ "id": "072-preguntale-a-nokfi",
+ "pagina": "escena.html",
+ "total": 25,
+ "bpm": 120,
+ "pulso0": 0,
+ "musica": "digital-clouds.mp3",
+ "musicaDesde": 0,
+ "mezcla": "efectos",
+ "techoSfx": -6,
+ "portada": 16.6,
+ "sfx": [
+  {
+   "t": 0.0,
+   "s": "transicion/whoosh-largo-2",
+   "vol": 0.35
+  },
+  {
+   "t": 0.4,
+   "s": "magia/particulas-1",
+   "vol": 0.25
+  },
+  {
+   "t": 1.0,
+   "s": "texto/tecleo-digital-1",
+   "vol": 0.3
+  },
+  {
+   "t": 2.55,
+   "s": "interfaz/borrar-texto-1",
+   "vol": 0.3
+  },
+  {
+   "t": 3.25,
+   "s": "texto/tecleo-digital-2",
+   "vol": 0.3
+  },
+  {
+   "t": 4.7,
+   "s": "magia/whoosh-brillo-1",
+   "vol": 0.35
+  },
+  {
+   "t": 5.6,
+   "s": "tecnologia/activacion-1",
+   "vol": 0.35
+  },
+  {
+   "t": 6.35,
+   "s": "glitch/texto-1",
+   "vol": 0.3
+  },
+  {
+   "t": 8.4,
+   "s": "transicion/whoosh-micro-2",
+   "vol": 0.3
+  },
+  {
+   "t": 9.8,
+   "s": "transicion/zoom-entrada-1",
+   "vol": 0.35
+  },
+  {
+   "t": 10.2,
+   "s": "texto/tecleo-texto-1",
+   "vol": 0.3
+  },
+  {
+   "t": 11.2,
+   "s": "transicion/whoosh-largo-5",
+   "vol": 0.3
+  },
+  {
+   "t": 13.75,
+   "s": "interfaz/clic-tecno-1",
+   "vol": 0.45
+  },
+  {
+   "t": 13.8,
+   "s": "magia/destello-1",
+   "vol": 0.3
+  },
+  {
+   "t": 14.0,
+   "s": "transicion/whoosh-cristal-1",
+   "vol": 0.35
+  },
+  {
+   "t": 14.45,
+   "s": "magia/barrido-brillo-1",
+   "vol": 0.3
+  },
+  {
+   "t": 14.45,
+   "s": "texto/blip-1",
+   "vol": 0.15
+  },
+  {
+   "t": 14.75,
+   "s": "texto/blip-1",
+   "vol": 0.15
+  },
+  {
+   "t": 15.05,
+   "s": "texto/blip-1",
+   "vol": 0.15
+  },
+  {
+   "t": 15.35,
+   "s": "texto/blip-1",
+   "vol": 0.15
+  },
+  {
+   "t": 15.65,
+   "s": "texto/blip-1",
+   "vol": 0.15
+  },
+  {
+   "t": 15.95,
+   "s": "texto/blip-1",
+   "vol": 0.15
+  },
+  {
+   "t": 16.25,
+   "s": "texto/blip-1",
+   "vol": 0.15
+  },
+  {
+   "t": 16.55,
+   "s": "texto/blip-1",
+   "vol": 0.15
+  },
+  {
+   "t": 17.45,
+   "s": "transicion/whoosh-corto-4",
+   "vol": 0.3
+  },
+  {
+   "t": 17.95,
+   "s": "glitch/texto-1",
+   "vol": 0.25
+  },
+  {
+   "t": 19.0,
+   "s": "glitch/texto-1",
+   "vol": 0.25
+  },
+  {
+   "t": 20.1,
+   "s": "magia/whoosh-brillo-2",
+   "vol": 0.35
+  },
+  {
+   "t": 21.6,
+   "s": "cinematico/acento-tecno-1",
+   "vol": 0.4
+  },
+  {
+   "t": 21.75,
+   "s": "texto/tecleo-digital-1",
+   "vol": 0.25
+  }
+ ],
+ "texto": "Lee, calcula, reclama… y además te lo explica. Pregúntale a Nokfi lo que quieras de tu libro: el asistente responde con tus datos y sin jerga. nokfi.app"
+}

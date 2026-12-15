@@ -1,0 +1,203 @@
+{
+ "id": "075-tus-papeles-dispersos",
+ "pagina": "escena.html",
+ "total": 20,
+ "marcas": [
+  0,
+  2.25,
+  6.5,
+  9.0,
+  10.25,
+  16.25
+ ],
+ "bpm": 120,
+ "pulso0": 0,
+ "musica": "south-waves.mp3",
+ "musicaDesde": 0,
+ "mezcla": "efectos",
+ "techoSfx": -6,
+ "portada": 14.6,
+ "sfx": [
+  {
+   "t": 0.05,
+   "s": "texto/pop-1",
+   "vol": 0.25
+  },
+  {
+   "t": 0.75,
+   "s": "magia/aparicion-1",
+   "vol": 0.3
+  },
+  {
+   "t": 1.0,
+   "s": "magia/brillo-1",
+   "vol": 0.25
+  },
+  {
+   "t": 1.35,
+   "s": "transicion/whoosh-grave-2",
+   "vol": 0.35
+  },
+  {
+   "t": 1.9,
+   "s": "transicion/whoosh-largo-3",
+   "vol": 0.3
+  },
+  {
+   "t": 2.25,
+   "s": "texto/pop-3",
+   "vol": 0.35
+  },
+  {
+   "t": 2.95,
+   "s": "papel/rotulador-1",
+   "vol": 0.25
+  },
+  {
+   "t": 3.25,
+   "s": "texto/pop-3",
+   "vol": 0.35
+  },
+  {
+   "t": 4.15,
+   "s": "papel/rotulador-1",
+   "vol": 0.25
+  },
+  {
+   "t": 4.45,
+   "s": "texto/pop-3",
+   "vol": 0.35
+  },
+  {
+   "t": 5.25,
+   "s": "papel/hoja-2",
+   "vol": 0.25
+  },
+  {
+   "t": 5.35,
+   "s": "papel/hoja-2",
+   "vol": 0.25
+  },
+  {
+   "t": 5.45,
+   "s": "papel/hoja-2",
+   "vol": 0.25
+  },
+  {
+   "t": 5.55,
+   "s": "papel/hoja-2",
+   "vol": 0.25
+  },
+  {
+   "t": 5.65,
+   "s": "papel/hoja-2",
+   "vol": 0.25
+  },
+  {
+   "t": 5.75,
+   "s": "papel/hoja-2",
+   "vol": 0.25
+  },
+  {
+   "t": 5.85,
+   "s": "papel/hoja-2",
+   "vol": 0.25
+  },
+  {
+   "t": 6.15,
+   "s": "transicion/whoosh-medio-1",
+   "vol": 0.3
+  },
+  {
+   "t": 6.5,
+   "s": "texto/revelado-1",
+   "vol": 0.25
+  },
+  {
+   "t": 8.6,
+   "s": "transicion/whoosh-grave-1",
+   "vol": 0.3
+  },
+  {
+   "t": 9.0,
+   "s": "glitch/interferencia-1",
+   "vol": 0.35
+  },
+  {
+   "t": 10.0,
+   "s": "glitch/glitch-corto-2",
+   "vol": 0.35
+  },
+  {
+   "t": 10.25,
+   "s": "transicion/whoosh-giro-1",
+   "vol": 0.35
+  },
+  {
+   "t": 11.15,
+   "s": "texto/pop-2",
+   "vol": 0.25
+  },
+  {
+   "t": 11.25,
+   "s": "texto/pop-2",
+   "vol": 0.25
+  },
+  {
+   "t": 11.35,
+   "s": "texto/pop-2",
+   "vol": 0.25
+  },
+  {
+   "t": 11.45,
+   "s": "texto/pop-2",
+   "vol": 0.25
+  },
+  {
+   "t": 11.55,
+   "s": "texto/pop-2",
+   "vol": 0.25
+  },
+  {
+   "t": 12.75,
+   "s": "transicion/whoosh-aire-2",
+   "vol": 0.3
+  },
+  {
+   "t": 13.2,
+   "s": "interfaz/abrir-1",
+   "vol": 0.35
+  },
+  {
+   "t": 13.65,
+   "s": "interfaz/abrir-1",
+   "vol": 0.35
+  },
+  {
+   "t": 14.1,
+   "s": "interfaz/abrir-1",
+   "vol": 0.35
+  },
+  {
+   "t": 14.35,
+   "s": "interfaz/exito-1",
+   "vol": 0.3
+  },
+  {
+   "t": 16.55,
+   "s": "texto/pop-whoosh-1",
+   "vol": 0.35
+  },
+  {
+   "t": 17.15,
+   "s": "texto/revelado-3",
+   "vol": 0.3
+  },
+  {
+   "t": 17.6,
+   "s": "cinematico/acento-tecno-1",
+   "vol": 0.35
+  }
+ ],
+ "texto": "Tickets, correos, Excel, notas del móvil… Así el trimestre se atasca. Con Nokfi, el libro, el IVA y los plazos en un sitio. Tu negocio, ordenado. nokfi.app"
+}

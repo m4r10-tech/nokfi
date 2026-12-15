@@ -1,0 +1,173 @@
+{
+ "id": "074-cobro-perdido-ya-no",
+ "pagina": "escena.html",
+ "total": 18,
+ "marcas": [
+  0,
+  2.7,
+  5.6,
+  7.3,
+  9.0,
+  14.8
+ ],
+ "bpm": 120,
+ "pulso0": 0,
+ "musica": "im-under-the-radar.mp3",
+ "musicaDesde": 0,
+ "mezcla": "efectos",
+ "techoSfx": -6,
+ "portada": 7.9,
+ "sfx": [
+  {
+   "t": 0,
+   "s": "transicion/whoosh-subida-1",
+   "vol": 0.3
+  },
+  {
+   "t": 0.55,
+   "s": "oficina/telefono-1",
+   "vol": 0.3
+  },
+  {
+   "t": 1.2,
+   "s": "texto/pop-2",
+   "vol": 0.3
+  },
+  {
+   "t": 2.65,
+   "s": "interfaz/notificacion-2",
+   "vol": 0.22
+  },
+  {
+   "t": 2.79,
+   "s": "interfaz/notificacion-2",
+   "vol": 0.22
+  },
+  {
+   "t": 2.93,
+   "s": "interfaz/notificacion-2",
+   "vol": 0.22
+  },
+  {
+   "t": 3.07,
+   "s": "interfaz/notificacion-2",
+   "vol": 0.22
+  },
+  {
+   "t": 3.21,
+   "s": "interfaz/notificacion-2",
+   "vol": 0.22
+  },
+  {
+   "t": 3.35,
+   "s": "interfaz/notificacion-2",
+   "vol": 0.22
+  },
+  {
+   "t": 3.49,
+   "s": "interfaz/notificacion-2",
+   "vol": 0.22
+  },
+  {
+   "t": 3.63,
+   "s": "interfaz/notificacion-2",
+   "vol": 0.22
+  },
+  {
+   "t": 3.4,
+   "s": "transicion/whoosh-largo-4",
+   "vol": 0.3
+  },
+  {
+   "t": 4.05,
+   "s": "texto/revelado-1",
+   "vol": 0.3
+  },
+  {
+   "t": 4.4,
+   "s": "magia/particulas-1",
+   "vol": 0.3
+  },
+  {
+   "t": 5.6,
+   "s": "glitch/texto-1",
+   "vol": 0.3
+  },
+  {
+   "t": 7.3,
+   "s": "impacto/golpe-cine-2",
+   "vol": 0.4
+  },
+  {
+   "t": 7.7,
+   "s": "transicion/whoosh-aire-3",
+   "vol": 0.3
+  },
+  {
+   "t": 9.0,
+   "s": "cinematico/swell-2",
+   "vol": 0.3
+  },
+  {
+   "t": 9.05,
+   "s": "tecnologia/encendido-2",
+   "vol": 0.35
+  },
+  {
+   "t": 10.25,
+   "s": "texto/revelado-2",
+   "vol": 0.3
+  },
+  {
+   "t": 10.7,
+   "s": "transicion/whoosh-micro-1",
+   "vol": 0.3
+  },
+  {
+   "t": 11.05,
+   "s": "transicion/whoosh-micro-3",
+   "vol": 0.3
+  },
+  {
+   "t": 11.55,
+   "s": "interfaz/abrir-3",
+   "vol": 0.35
+  },
+  {
+   "t": 12.45,
+   "s": "magia/destello-1",
+   "vol": 0.35
+  },
+  {
+   "t": 13.5,
+   "s": "transicion/whoosh-cristal-1",
+   "vol": 0.3
+  },
+  {
+   "t": 14.6,
+   "s": "transicion/zoom-succion-1",
+   "vol": 0.3
+  },
+  {
+   "t": 14.8,
+   "s": "impacto/golpe-ligero-1",
+   "vol": 0.35
+  },
+  {
+   "t": 15.05,
+   "s": "texto/pop-whoosh-1",
+   "vol": 0.3
+  },
+  {
+   "t": 16.0,
+   "s": "transicion/zoom-entrada-1",
+   "vol": 0.35
+  },
+  {
+   "t": 16.4,
+   "s": "cinematico/acento-tecno-1",
+   "vol": 0.4
+  }
+ ],
+ "texto": "Factura vencida, otra excusa, otro plazo… ¿la reclamas tú? Ya no: Nokfi avisa a tus clientes a los 7, 30 y 60 días. Tú, a lo tuyo. nokfi.app"
+}

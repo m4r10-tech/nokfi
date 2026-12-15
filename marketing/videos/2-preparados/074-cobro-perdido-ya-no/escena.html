@@ -1,0 +1,148 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 074 · Cobro perdido. Ya no. Réplica plano a plano de ref-recepcionista-ia-llamadas con lo de Nokfi: el móvil tumbado
+     en blanco con la factura vencida, los avisos que se apilan con brillo verde hasta taparlo, «¿La reclamas tú?» que se
+     deshace en puntos, «Cobro perdido» que se descifra en azul claro, «Ya no.», el orbe azul de la IA en la noche morada
+     con «Avisos automáticos», la píldora «7 · 30 · 60 días», «Siempre a tiempo», la tarjeta de cristal de Cobros y «Tú, a
+     lo tuyo.» que crece hasta salirse. Tiempos por frase (voz o "marcas"). Función pura de t (NK de medida.js). -->
+<style>
+  .abs { position: absolute; }
+  .av { width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 800 26px J; color: #fff; flex: none; }
+  .nt { position: absolute; width: 520px; display: flex; gap: 18px; align-items: center; padding: 20px 24px; border-radius: 22px; background: rgba(255,255,255,.96);
+        box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 0 40px rgba(47,191,113,.45), 0 20px 40px rgba(11,26,51,.18); color: #0B1A33; }
+  .nt b { font: 800 25px J; display: block; } .nt span { font: 600 21px J; color: #5E6878; }
+  .nt .h { margin-left: auto; text-align: right; font: 800 22px J; color: #2FBF71; }
+</style>
+</head><body>
+<div id="capa" class="abs" style="inset:0"></div>
+<script>
+const { K, clamp, lerp, tramo, ease, muelle, icono } = NK;
+const capa = document.getElementById('capa');
+const G = DATA.guion, T = G.total;
+const E = DATA.voz ? DATA.voz.tiempos.map(([a]) => a) : G.marcas;
+const R = ((s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; })(74);
+
+// ── El móvil (pantalla de «factura vencida»: como una llamada entrante) ──
+function movil(sombra = 1) {
+  return `<div style="position:relative;width:560px;height:1140px;border-radius:92px;background:#1B1F26;box-shadow:inset 0 0 0 6px #3A404A,inset 0 0 0 10px #0B0D10${sombra ? ',0 80px 120px rgba(11,26,51,.45)' : ''};padding:18px">
+    <div style="position:relative;width:100%;height:100%;border-radius:76px;overflow:hidden;background:linear-gradient(180deg,#B99089 0%,#6E8A93 32%,#294E63 60%,#0E2237 100%)">
+      <div class="abs" style="left:50%;top:26px;width:170px;height:46px;margin-left:-85px;border-radius:24px;background:#000"></div>
+      <div class="abs" style="left:46px;top:150px;display:flex;gap:20px;align-items:center"><div class="av" style="width:80px;height:80px;background:#0B1A33;font-size:34px">RS</div>
+        <div><div style="font:800 40px J;color:#fff">Reformas Sur</div><div style="font:600 28px J;color:rgba(255,255,255,.75)">Factura F-2026-041</div></div></div>
+      <div class="abs" style="left:46px;top:300px;font:800 66px J;color:#fff;letter-spacing:-2px">1.210,00 €</div>
+      <div class="abs" style="left:46px;top:388px;font:600 30px J;color:#FFC2C4">Vencida hace 12 días</div>
+      <div class="abs" style="left:0;right:0;bottom:150px;display:flex;justify-content:space-around">
+        ${[['#E5484D', 'Ignorar', 'M6 15c4-5 12-5 16 0'], ['#2FBF71', 'Reclamar', 'M8 12l3 3 6-6']].map(([c, n, d]) => `<div style="text-align:center"><div style="width:130px;height:130px;border-radius:50%;background:${c};display:flex;align-items:center;justify-content:center"><svg width="64" height="64" viewBox="0 0 28 24"><path d="${d}" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div style="font:600 28px J;color:#fff;margin-top:14px">${n}</div></div>`).join('')}</div>
+      <div class="abs" style="left:50%;bottom:30px;width:220px;height:10px;margin-left:-110px;border-radius:5px;background:#fff"></div></div></div>`;
+}
+const AVISOS = [['Reformas Sur', 'Te lo pago la semana que viene', 'RS', '#0B1A33'], ['Recordatorio', 'F-2026-047 vence hoy', '!', '#E5484D'], ['Estudio Nova', '¿Te llegó la transferencia?', 'EN', '#2F7FE0'],
+  ['Café Plaza', 'Ahora no puedo, luego te digo', 'CP', '#F0A030'], ['Calendario', '303: quedan 5 días', '!', '#E5484D'], ['Clínica Vega', 'Pásame otra vez la factura', 'CV', '#2FBF71'],
+  ['Talleres Ruiz', 'Esta semana sin falta', 'TR', '#1456A2'], ['Banco', 'Sin ingresos nuevos', '€', '#5E6878']];
+const NOTIS = AVISOS.map((a, i) => ({ a, x: 140 + (i % 2 ? 380 : -40) + (R() - .5) * 160, y: 520 + i * 135 + (R() - .5) * 80, d: i * .14, z: R() }));
+function aviso(n, x, y, s, bl, o) {
+  const [q, m, ini, c] = n.a;
+  return `<div class="nt" style="left:${x}px;top:${y}px;transform:scale(${s});filter:blur(${bl}px);opacity:${o}"><div class="av" style="background:${c}">${ini}</div><div><b>${q}</b><span>${m}</span></div><div class="h">18:20<br><span style="display:inline-block;width:28px;height:28px;border-radius:50%;background:#2FBF71;color:#fff;font:800 18px/28px J;text-align:center">${(n.d * 7 | 0) + 1}</span></div></div>`;
+}
+// Texto que se descifra (letras sueltas que van apareciendo, como «L st Cu tomer»)
+function descifra(txt, t, t0, dur = .7) {
+  return [...txt].map((ch, i) => { const u = ((i * 37) % txt.length) / txt.length; return `<span style="opacity:${t - t0 > u * dur ? 1 : 0}">${ch}</span>`; }).join('');
+}
+// El orbe de la IA: esfera azul con una media luna de luz, halo y anillos que laten
+function orbe(x, y, r, t) {
+  const late = 1 + .05 * Math.sin(t * 5);
+  return `<div class="abs" style="left:${x - r * 2.4}px;top:${y - r * 2.4}px;width:${r * 4.8}px;height:${r * 4.8}px;border-radius:50%;background:radial-gradient(closest-side,rgba(47,127,224,.35),rgba(47,127,224,.08) 60%,transparent);transform:scale(${late})"></div>
+    <div class="abs" style="left:${x - r * 1.7}px;top:${y - r * 1.7}px;width:${r * 3.4}px;height:${r * 3.4}px;border-radius:50%;box-shadow:0 0 0 3px rgba(63,143,238,.35),inset 0 0 40px rgba(63,143,238,.25)"></div>
+    <div class="abs" style="left:${x - r}px;top:${y - r}px;width:${r * 2}px;height:${r * 2}px;border-radius:50%;transform:rotate(${t * 40}deg);
+      background:radial-gradient(circle at 60% 37%, rgba(12,40,140,.9) 0 26%, rgba(20,60,170,.45) 38%, transparent 50%), radial-gradient(circle at 38% 62%, #F0F8FF 0%, #8CC8FF 20%, #3F8FEE 45%, #1C4FC0 75%, #0E2A80 100%);
+      box-shadow:0 0 ${r * .8}px rgba(63,143,238,.9),0 0 ${r * 2}px rgba(47,127,224,.6)"></div>`;
+}
+
+window.pinta = async (t) => {
+  let h = '', fondo = '#FFFFFF';
+  const [e1, e2, e3, e4, e5, e6] = E;
+  // ── 1 · «Factura vencida»: barra negra que se abre de abajo, primer plano del móvil y la cámara se aleja; el móvil tumbado ──
+  if (t < e2 + 2.6) {
+    const ab = ease.out(tramo(t, 0, .55)), aleja = ease.inOut(tramo(t, .55, 1.6)), sube = ease.inOut(tramo(t, 2.05, 2.5));
+    const rx = lerp(62, 48, aleja) - 22 * sube, s = lerp(2.6, .86, aleja) * lerp(1, 1.12, sube) * (1 + .25 * ease.in(tramo(t, e2 + .2, e2 + 1.4)));
+    const bl = tramo(t, e2 + .4, e2 + 1.4) * 16;
+    h += `<div class="abs" style="inset:0;background:#fff"></div>
+      <div class="abs" style="left:-200px;right:-200px;top:1250px;height:500px;background:radial-gradient(40% 30% at 50% 40%, rgba(11,26,51,${.35 * aleja}), transparent 70%);filter:blur(20px)"></div>
+      <div class="abs" style="left:0;top:0;width:1080px;height:1920px;perspective:1800px;perspective-origin:540px 900px;filter:blur(${bl}px)">
+        <div class="abs" style="left:260px;top:${lerp(420, 520, aleja) - 60 * sube}px;transform:rotateX(${rx}deg) rotateZ(${lerp(0, -4, aleja)}deg) scale(${s});transform-origin:280px 570px">${movil()}</div></div>
+      <div class="abs" style="left:0;right:0;top:0;height:${(1 - ab) * 1920}px;background:#fff"></div>
+      <div class="abs" style="left:0;right:0;top:${(1 - ab) * 1920 - 60}px;height:60px;background:#000;opacity:${1 - ab}"></div>`;
+    if (t > .95 && t < e2 + .6) { const w1 = ease.out(tramo(t, .95, 1.2)), w2 = clamp((t - 1.15) / .45), sal = tramo(t, e2 + .3, e2 + .6);
+      h += `<div class="abs" style="left:0;right:0;top:${lerp(560, 480, sube)}px;text-align:center;font:800 92px J;letter-spacing:-3px;color:#0B1A33;opacity:${1 - sal};filter:blur(${sal * 10}px)">
+        <span style="opacity:${w1}">Factura</span> <span style="font-style:italic;display:inline-block;clip-path:inset(0 ${100 - w2 * 100}% 0 0);color:#B3262B">vencida</span></div>`; }
+    // ── 2 · los avisos se apilan alrededor del móvil con brillo verde y se acercan hasta taparlo ──
+    for (const n of NOTIS) {
+      const t0 = e2 - .05 + n.d; if (t < t0) continue;
+      const p = muelle(t, t0, 2.6, .75), acerca = ease.in(tramo(t, e2 + .7, e2 + 1.5));
+      const s = lerp(.6, 1, p) * (1 + acerca * (1.2 + n.z)), x = 540 + (n.x - 540 + 260) * (1 + acerca * (1 + n.z)) - 260, y = 960 + (n.y - 960) * (1 + acerca * (1.2 + n.z));
+      h += aviso(n, x, y, s, acerca * 8 * n.z, clamp(p * 2) * (1 - tramo(t, e2 + 1.6, e2 + 2.0)));
+    }
+    // «¿La reclamas tú?» y los puntos que se dispersan
+    if (t > e2 + 1.35) { const p = ease.out(tramo(t, e2 + 1.35, e2 + 1.65)), sal = tramo(t, e2 + 2.1, e2 + 2.5);
+      h += `<div class="abs" style="inset:0;background:rgba(255,255,255,${.55 * p})"></div>`;
+      for (let i = 0; i < 46; i++) { const a = i * 2.39, r = 120 + (i * 53) % 700, s = t - (e2 + 1.5), x = 540 + Math.cos(a) * r * (1 + s * .5), y = 900 + Math.sin(a) * r * 1.4 * (1 + s * .5) - s * 60;
+        h += `<div class="abs" style="left:${x}px;top:${y}px;width:${10 + i % 4 * 3}px;height:${10 + i % 4 * 3}px;border-radius:50%;background:${i % 3 ? '#7B6A62' : '#2FBF71'};opacity:${p * (1 - sal) * .7};filter:blur(${i % 5 === 0 ? 3 : 0}px)"></div>`; }
+      h += `<div class="abs" style="left:0;right:0;top:880px;text-align:center;font:800 ${lerp(110, 86, p)}px J;letter-spacing:-3px;color:#2B2F36;opacity:${p * (1 - sal)};filter:blur(${(1 - p) * 8 + sal * 16}px);transform:scale(${1 - sal * .4})">¿La reclamas <span style="color:#3E3ACF">tú?</span></div>`; }
+  }
+  // ── 3-4 · fondo azul muy claro: «Cobro perdido» que se descifra; «Ya no.» con el «no.» azul ──
+  else if (t < e5) {
+    const k = clamp((t - e3 + .2) / .4);
+    h += `<div class="abs" style="inset:0;background:radial-gradient(80% 60% at 50% 45%, #FFFFFF, #E3F1FB 70%, #CFE6F6)"></div>`;
+    for (let i = 0; i < 4; i++) h += `<div class="abs" style="left:${540 - (300 + i * 240)}px;top:${960 - (300 + i * 240)}px;width:${(300 + i * 240) * 2}px;height:${(300 + i * 240) * 2}px;border-radius:50%;border:2px solid rgba(255,255,255,.7)"></div>`;
+    if (t < e4) { const sal = tramo(t, e4 - .25, e4);
+      h += `<div class="abs" style="left:0;right:0;top:900px;text-align:center;font:800 88px J;letter-spacing:-2px;color:#0B1A33;opacity:${1 - sal}">${descifra('Cobro perdido', t, e3, .6)}</div>`; }
+    else { const w1 = ease.out(tramo(t, e4, e4 + .3)), w2 = ease.out(tramo(t, e4 + .4, e4 + .75)), sal = tramo(t, e5 - .2, e5);
+      h += `<div class="abs" style="left:0;right:0;top:880px;text-align:center;font:800 ${lerp(150, 136, w2)}px J;letter-spacing:-5px;color:#0B1A33;opacity:${1 - sal}">
+        <span style="opacity:${w1};filter:blur(${(1 - w1) * 10}px)">Ya</span> <span style="display:inline-block;background:linear-gradient(90deg,#2F7FE0,#8CC5FF);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:${w2};filter:blur(${(1 - w2) * 12}px)">no.</span></div>`; }
+  }
+  // ── 5 · la noche morada con el orbe de la IA ──
+  else if (t < e6) {
+    const s = t - e5;
+    h += `<div class="abs" style="inset:0;background:radial-gradient(70% 50% at 50% 50%, #17124A, #0A0826 60%, #05040F)"></div>`;
+    // el orbe: grande → pequeño → normal; luego se mueve con cada palabra
+    const r = s < .25 ? 95 : s < .6 ? lerp(30, 70, ease.out(tramo(s, .25, .6))) : 70;
+    let ox = 540, oy = 1000;
+    ox = lerp(ox, 820, ease.inOut(tramo(s, 1.7, 2.0))); oy = lerp(oy, 880, ease.inOut(tramo(s, 1.7, 2.0)));
+    ox = lerp(ox, 330, ease.inOut(tramo(s, 2.0, 2.5))); oy = lerp(oy, 1060, ease.inOut(tramo(s, 2.0, 2.5)));
+    ox = lerp(ox, 700, ease.inOut(tramo(s, 2.7, 3.1))); oy = lerp(oy, 1100, ease.inOut(tramo(s, 2.7, 3.1)));
+    const orbeFuera = tramo(s, 3.5, 3.7);
+    if (orbeFuera < 1) h += `<div style="opacity:${1 - orbeFuera}">${orbe(ox, oy, r, t)}</div>`;
+    // «Avisos automáticos» con la línea y la cruz
+    if (s > 1.2 && s < 2.4) { const w1 = ease.out(tramo(s, 1.2, 1.45)), w2 = ease.out(tramo(s, 1.35, 1.7)), sal = tramo(s, 2.1, 2.4), l = ease.out(tramo(s, 1.3, 1.8));
+      h += `<div class="abs" style="left:0;right:0;top:${lerp(640, 680, w2)}px;text-align:center;opacity:${1 - sal}"><span style="font:600 70px J;color:#fff;opacity:${w1}">Avisos</span> <span style="font:800 74px J;color:#3F8FEE;display:inline-block;opacity:${w2};transform:translateY(${(1 - w2) * -40}px)">automáticos</span>
+        <div style="margin:22px auto 0;width:${560 * l}px;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)"></div></div>
+        <svg class="abs" style="left:${300 + 400 * l}px;top:780px" width="40" height="40"><path d="M20 4v32M4 20h32" stroke="rgba(255,255,255,.5)" stroke-width="2"/></svg>`; }
+    // «7 · 30 · 60 días»: la píldora crece
+    if (s > 2.55 && s < 3.4) { const p = muelle(s, 2.55, 2.4, .8), sal = tramo(s, 3.15, 3.4);
+      h += `<div class="abs" style="left:${540 - 270 * p}px;top:900px;width:${540 * p}px;height:150px;border-radius:24px;background:rgba(120,128,150,.42);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);overflow:hidden;opacity:${1 - sal}">
+        <div style="position:absolute;left:30px;top:14px;font:600 24px J;color:rgba(255,255,255,.65)">Recordatorios</div>
+        <div style="position:absolute;left:0;right:0;top:46px;text-align:center;font:600 80px J;letter-spacing:-1px;color:#fff;white-space:nowrap">7 · 30 · 60</div></div>
+        <div class="abs" style="left:${540 - 300 * p}px;top:${1050 - 20}px;width:44px;height:44px;border-radius:50%;background:#2F7FE0;opacity:${p * (1 - sal)};display:flex;align-items:center;justify-content:center">${NK.LOGO(28)}</div>`; }
+    // «Siempre a tiempo» que brilla
+    if (s > 3.45) { const p = ease.out(tramo(s, 3.45, 3.8)), sal = tramo(s, 4.35, 4.55);
+      h += `<div class="abs" style="left:0;right:0;top:900px;text-align:center;font:800 90px J;letter-spacing:-2px;color:#fff;opacity:${p * (1 - sal)};text-shadow:0 0 ${40 * (1 - p) + 20}px rgba(140,197,255,.9),0 0 80px rgba(63,143,238,.6);filter:blur(${(1 - p) * 8}px)">Siempre a tiempo</div>`; }
+    // la tarjeta de cristal de Cobros
+    if (s > 4.5) { const p = muelle(s, 4.5, 2.4, .8), sal = ease.in(tramo(s, 5.55, 5.8));
+      const items = [['◔', 'Pendiente de cobro'], ['!', 'Vencido'], ['✓', 'Reclamar solas'], ['✉', 'Avisos 7 · 30 · 60']];
+      h += `<div class="abs" style="left:${540 - 230 - sal * 400}px;top:${760 - sal * 300}px;width:${460 + sal * 800}px;height:${400 + sal * 1200}px;border-radius:44px;transform:scale(${lerp(.7, 1, p)});opacity:${clamp(p * 2)};
+        background:${sal > 0 ? `rgba(150,160,180,${.3 + .6 * sal})` : 'rgba(30,30,60,.35)'};box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 30px 60px rgba(0,0,0,.4);overflow:hidden">
+        <div style="height:86px;background:linear-gradient(90deg,rgba(150,165,200,.75),rgba(110,125,170,.6));font:600 40px J;color:#fff;display:flex;align-items:center;padding:0 30px;opacity:${1 - sal}">Cobros</div>
+        ${items.map(([ic, n], i) => `<div style="display:flex;gap:16px;align-items:center;padding:14px 30px;font:600 30px J;color:#E6ECF6;opacity:${clamp((s - 4.7 - i * .1) * 4) * (1 - sal)}"><span style="width:34px;text-align:center">${ic}</span>${n}</div>`).join('')}</div>`; }
+  }
+  // ── 6 · blanco: «Tú, a lo tuyo.» que crece hasta salirse; la marca ──
+  else {
+    const s = t - e6, w2 = ease.out(tramo(s, .25, .55)), z = 1 + ease.in(tramo(s, 1.2, 1.55)) * 1.6, m = muelle(s, 1.6, 2.4, .8);
+    h += `<div class="abs" style="inset:0;background:#fff"></div>`;
+    if (s < 1.6) h += `<div class="abs" style="left:0;right:0;top:880px;text-align:center;font:800 116px J;letter-spacing:-4px;color:#0B1A33;transform:scale(${z});transform-origin:540px 60px;white-space:nowrap">
+      Tú, <span style="background:linear-gradient(90deg,#2F7FE0,#8CC5FF);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:${w2};filter:blur(${(1 - w2) * 12}px)">a lo tuyo.</span></div>`;
+    else h += `<div class="abs" style="left:0;right:0;top:820px;display:flex;flex-direction:column;align-items:center;gap:24px;opacity:${clamp(m * 2)};transform:scale(${.9 + .1 * m})">
+      <div style="display:flex;align-items:center;gap:24px;font:800 104px J;letter-spacing:-4px;color:#0B1A33">${icono(110)}nokfi</div><div style="font:600 40px J;color:#5E6878">Cobros que se reclaman solos</div></div>`;
+  }
+  capa.innerHTML = h;
+};
+</script>
+</body></html>

@@ -1,0 +1,195 @@
+{
+ "id": "073-reclamadas-de-una-pasada",
+ "pagina": "escena.html",
+ "total": 19,
+ "bpm": 120,
+ "pulso0": 0,
+ "musica": "close-up.mp3",
+ "musicaDesde": 0,
+ "mezcla": "efectos",
+ "techoSfx": -6,
+ "portada": 8.6,
+ "sfx": [
+  {
+   "t": 0,
+   "s": "cinematico/swell-1",
+   "vol": 0.3
+  },
+  {
+   "t": 0.8,
+   "s": "transicion/whoosh-cristal-1",
+   "vol": 0.35
+  },
+  {
+   "t": 1.0,
+   "s": "texto/tecleo-digital-1",
+   "vol": 0.25
+  },
+  {
+   "t": 1.55,
+   "s": "interfaz/abrir-2",
+   "vol": 0.3
+  },
+  {
+   "t": 2.4,
+   "s": "interfaz/clic-suave-3",
+   "vol": 0.45
+  },
+  {
+   "t": 2.65,
+   "s": "transicion/zoom-entrada-2",
+   "vol": 0.35
+  },
+  {
+   "t": 3.05,
+   "s": "interfaz/seleccion-2",
+   "vol": 0.3
+  },
+  {
+   "t": 3.35,
+   "s": "interfaz/clic-raton-2",
+   "vol": 0.5
+  },
+  {
+   "t": 4.0,
+   "s": "transicion/whoosh-medio-3",
+   "vol": 0.3
+  },
+  {
+   "t": 4.0,
+   "s": "texto/pop-1",
+   "vol": 0.25
+  },
+  {
+   "t": 4.38,
+   "s": "texto/pop-1",
+   "vol": 0.25
+  },
+  {
+   "t": 4.76,
+   "s": "texto/pop-1",
+   "vol": 0.25
+  },
+  {
+   "t": 5.14,
+   "s": "texto/pop-1",
+   "vol": 0.25
+  },
+  {
+   "t": 5.52,
+   "s": "texto/pop-1",
+   "vol": 0.25
+  },
+  {
+   "t": 5.9,
+   "s": "texto/pop-1",
+   "vol": 0.25
+  },
+  {
+   "t": 6.28,
+   "s": "texto/pop-1",
+   "vol": 0.25
+  },
+  {
+   "t": 6.9,
+   "s": "transicion/whoosh-corto-6",
+   "vol": 0.3
+  },
+  {
+   "t": 7.05,
+   "s": "interfaz/clic-tecno-2",
+   "vol": 0.45
+  },
+  {
+   "t": 7.3,
+   "s": "interfaz/correcto-3",
+   "vol": 0.4
+  },
+  {
+   "t": 7.8,
+   "s": "magia/barrido-brillo-1",
+   "vol": 0.4
+  },
+  {
+   "t": 7.95,
+   "s": "tecnologia/pitido-liquido-1",
+   "vol": 0.2
+  },
+  {
+   "t": 8.15,
+   "s": "tecnologia/pitido-liquido-1",
+   "vol": 0.2
+  },
+  {
+   "t": 8.35,
+   "s": "tecnologia/pitido-liquido-1",
+   "vol": 0.2
+  },
+  {
+   "t": 8.55,
+   "s": "tecnologia/pitido-liquido-1",
+   "vol": 0.2
+  },
+  {
+   "t": 8.75,
+   "s": "tecnologia/pitido-liquido-1",
+   "vol": 0.2
+  },
+  {
+   "t": 8.95,
+   "s": "tecnologia/pitido-liquido-1",
+   "vol": 0.2
+  },
+  {
+   "t": 9.15,
+   "s": "tecnologia/pitido-liquido-1",
+   "vol": 0.2
+  },
+  {
+   "t": 9.25,
+   "s": "transicion/latigazo-2",
+   "vol": 0.3
+  },
+  {
+   "t": 9.75,
+   "s": "transicion/whoosh-grave-1",
+   "vol": 0.4
+  },
+  {
+   "t": 10.45,
+   "s": "cinematico/golpe-cristal-tension-1",
+   "vol": 0.3
+  },
+  {
+   "t": 10.9,
+   "s": "transicion/whoosh-giro-1",
+   "vol": 0.3
+  },
+  {
+   "t": 12.5,
+   "s": "texto/revelado-3",
+   "vol": 0.35
+  },
+  {
+   "t": 13.8,
+   "s": "cinematico/acento-tecno-1",
+   "vol": 0.4
+  },
+  {
+   "t": 14.2,
+   "s": "texto/pop-whoosh-1",
+   "vol": 0.3
+  },
+  {
+   "t": 15.75,
+   "s": "transicion/zoom-salida-1",
+   "vol": 0.3
+  },
+  {
+   "t": 17.0,
+   "s": "interfaz/exito-2",
+   "vol": 0.35
+  }
+ ],
+ "texto": "Una pasada y todas las vencidas, reclamadas. Nokfi avisa a tus clientes a los 7, 30 y 60 días. Cobra sin perseguir: pruébalo 14 días en nokfi.app"
+}

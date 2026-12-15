@@ -1,0 +1,144 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 073 · Reclamadas de una pasada. Réplica plano a plano de ref-wise-get-paid (sin voz), en 9:16 y con el azul de Nokfi
+     en lugar del verde lima: un único material (cristal oscuro con luz azul desde abajo), «4T» gigante, el formulario de
+     la factura inclinado, el cliente que se elige, el botón que pasa a «Reclamar», la pila de clientes en 3D, el botón
+     que se convierte en check, la línea de luz que recorre la pila y las deja todas «Reclamada ✓», la cifra gigante, la
+     tarjeta del total que se tumba, «Cobra sin perseguir» y la marca. Función pura de t (NK de medida.js). -->
+<style>
+  html, body { background: #050A12 !important; }
+  .abs { position: absolute; }
+  .esc { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; perspective: 1500px; perspective-origin: 540px 900px; }
+  .mundo { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-style: preserve-3d; transform-origin: 540px 960px; }
+  .tarj { position: absolute; border-radius: 34px; overflow: hidden;
+          background: linear-gradient(95deg, #060C16 0%, #0A1628 30%, #1D4F8F 70%, #4D9BF0 100%);
+          box-shadow: inset 0 2px 0 rgba(255,255,255,.18), inset 0 0 0 2px rgba(140,197,255,.20), 0 30px 60px rgba(0,0,0,.55); }
+  .tarj::before { content: ''; position: absolute; inset: 0; background: radial-gradient(40% 90% at 46% 60%, rgba(0,0,0,.45), transparent 70%), radial-gradient(30% 80% at 62% 30%, rgba(160,205,255,.25), transparent 70%); }
+  .nom { position: absolute; left: 44px; top: 36px; font: 600 46px J; font-style: italic; color: #fff; }
+  .mail { position: absolute; left: 46px; top: 98px; font: 600 28px J; color: rgba(220,233,250,.75); }
+  .bot { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); height: 86px; padding: 0 38px; border-radius: 44px; display: flex; align-items: center; gap: 16px;
+         background: rgba(5,12,22,.55); box-shadow: inset 0 0 0 2px rgba(255,255,255,.10); font: 600 38px J; color: #EAF3FF; white-space: nowrap; }
+  .ck { width: 48px; height: 48px; border-radius: 50%; background: #BFE0FF; display: flex; align-items: center; justify-content: center; }
+</style>
+</head><body>
+<div id="capa" class="abs" style="inset:0"></div>
+<script>
+const { K, clamp, lerp, tramo, ease, muelle, icono, LOGO } = NK;
+const capa = document.getElementById('capa');
+const CK = (px = 48) => `<span class="ck" style="width:${px}px;height:${px}px"><svg width="${px * .62}" height="${px * .62}" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#0B1A33" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+const CLIENTES = [['Reformas Sur', 'pagos@reformassur.es'], ['Estudio Nova', 'hola@estudionova.es'], ['Clínica Vega', 'admin@clinicavega.es'], ['Café Plaza', 'cuentas@cafeplaza.es'],
+  ['Talleres Ruiz', 'taller@talleresruiz.es'], ['Hostal Mar', 'reservas@hostalmar.es'], ['Gráficas Sol', 'info@graficassol.es']];
+// El suelo de luz: brillo azul que sube desde abajo (el «material» único de la referencia)
+const suelo = (k = 1, y = 1500) => `<div class="abs" style="left:-300px;right:-300px;top:${y - 650}px;height:1700px;background:radial-gradient(60% 46% at 50% 62%, rgba(90,165,245,${.8 * k}), rgba(47,127,224,${.35 * k}) 45%, transparent 78%)"></div>`;
+const vista = (rx, rz, tx, ty, s, dentro, extra = '') => `<div class="esc"><div class="mundo" style="transform:translate(${tx}px,${ty}px) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${s});${extra}">${dentro}</div></div>`;
+function tarjeta(i, x, y, w, h, boton, estado = 0, escala = 1) {
+  const [n, m] = CLIENTES[i % CLIENTES.length];
+  const b = estado >= 1 ? `Reclamada ${CK()}` : estado > 0 ? CK() : boton;
+  return `<div class="tarj" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:scale(${escala})"><div class="nom">${n}</div><div class="mail">${m}</div>
+    <div class="bot" style="${estado > 0 && estado < 1 ? 'padding:0 70px;background:rgba(5,12,22,.7)' : ''}">${b}</div></div>`;
+}
+function linea(x1, y1, x2, y2, o = 1) {
+  return `<svg class="abs" style="left:0;top:0;overflow:visible" width="1080" height="1920"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#D8EBFF" stroke-width="8" stroke-linecap="round" opacity="${o}" style="filter:drop-shadow(0 0 14px #8CC5FF) drop-shadow(0 0 30px #4D9BF0)"/></svg>`;
+}
+function cursorRedondo(x, y, clic = 0) { return `<div class="abs" style="left:${x - 28}px;top:${y - 28}px;width:56px;height:56px;border-radius:50%;background:#0A1B33;box-shadow:0 0 0 3px rgba(140,197,255,.35),0 10px 20px rgba(0,0,0,.5);transform:scale(${1 - .18 * clic})"></div>`; }
+
+window.pinta = async (t) => {
+  let h = '';
+  // 0-0,8 · «4T» gigante que se enciende desde abajo
+  if (t < .8) { const p = ease.out(tramo(t, 0, .6));
+    h += suelo(.6 + .4 * p, 1700) + `<div class="abs" style="left:0;right:0;top:620px;text-align:center;font:800 380px/1 J;letter-spacing:-14px;transform:scale(${.94 + .06 * p});
+      background:linear-gradient(180deg,rgba(140,197,255,${.25 + .75 * p}) 10%, rgba(47,127,224,${.2 + .6 * p}) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:blur(${(1 - p) * 4}px)">4T</div>`; }
+  // 0,8-2,6 · el formulario de la factura, inclinado: se busca el cliente, sale la lista y el cursor elige
+  else if (t < 2.65) {
+    const q = tramo(t, .8, 2.65), rx = lerp(18, 34, q), s = lerp(1.3, 1.22, q), lst = ease.out(tramo(t, 1.55, 1.95));
+    const busca = 'Busca o añade un cliente'.slice(0, Math.floor(clamp((t - 1.0) * 30, 0, 24)));
+    let filas = '';
+    for (let i = 0; i < 3; i++) { const sel = i === 1 && t > 2.35;
+      filas += `<div style="display:flex;justify-content:space-between;align-items:center;height:118px;padding:0 34px;margin:12px;border-radius:20px;background:${sel ? 'rgba(77,155,240,.35)' : 'rgba(255,255,255,.04)'};box-shadow:inset 0 0 0 2px rgba(255,255,255,.06);opacity:${i === 2 ? .55 : 1}">
+        <div><div style="font:600 34px J;color:#fff">${CLIENTES[i][0]}</div><div style="font:600 22px J;color:#8FA3BF">${CLIENTES[i][1]}</div></div><span style="font:600 28px J;color:#DCE9FA;padding:10px 22px;border-radius:24px;background:rgba(255,255,255,.07)">Elegir</span></div>`; }
+    const cx = lerp(980, 850, ease.inOut(tramo(t, 1.95, 2.35))), cy = lerp(1080, 960, ease.inOut(tramo(t, 1.95, 2.35)));
+    h += suelo(1, 1650) + vista(rx, 0, 0, 0, s, `
+      <div class="abs" style="left:150px;top:560px;width:780px">
+        <div style="display:flex;justify-content:space-between;font:800 36px J;color:#fff">F-2026-011 <span style="font:600 26px J;color:#DCE9FA;padding:6px 18px;border-radius:20px;background:rgba(255,255,255,.08)">EUR ⌄</span></div>
+        <div style="font:600 28px J;color:#DCE9FA;margin:34px 0 14px">Cliente</div>
+        <div style="height:74px;border-radius:16px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);display:flex;align-items:center;padding:0 24px;gap:16px;font:600 28px J;color:#B8C6D8">⌕ ${busca}</div>
+        <div style="margin-top:16px;border-radius:26px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.16);background:rgba(255,255,255,.03);opacity:${lst};transform:translateY(${(1 - lst) * 30}px)">${filas}</div></div>`)
+      + (t > 1.95 ? cursorRedondo(cx, cy, clamp(1 - Math.abs(t - 2.4) / .1)) : '');
+  }
+  // 2,65-3,95 · primer plano del botón: «Elegir» → «Reclamar»; el cursor lo pulsa
+  else if (t < 3.95) {
+    const q = tramo(t, 2.65, 3.95), z = lerp(1.0, 1.12, ease.out(q)), cambio = t > 3.05, pulsa = clamp(1 - Math.abs(t - 3.35) / .12);
+    h += suelo(1.1, 1550) + vista(24, -4, -330, -80, 1.75 * z, `
+      <div class="tarj" style="left:120px;top:640px;width:900px;height:180px;background:linear-gradient(95deg,#060C16,#0A1628 40%,#14335C)"></div>
+      <div class="abs" style="left:780px;top:575px;font:600 38px J;color:#fff">Elegir</div>
+      ${tarjeta(1, 120, 850, 900, 200, cambio ? 'Reclamar' : 'Elegir')}
+      <div class="tarj" style="left:120px;top:1080px;width:900px;height:180px"><div class="bot">Elegir</div></div>
+      <div class="abs" style="left:${742 + 40}px;top:${950 + 36}px;transform:scale(${1 - .15 * pulsa})">${cambio ? '' : ''}</div>`)
+      + cursorRedondo(lerp(840, 800, ease.out(tramo(t, 2.65, 3.2))), lerp(760, 805, ease.out(tramo(t, 2.65, 3.2))), pulsa);
+  }
+  // 4-6,9 · la pila de clientes en 3D, que sube; cada tarjeta con su botón «Reclamar»
+  else if (t < 6.9) {
+    const q = tramo(t, 4, 6.9), sube = lerp(0, 760, ease.inOut(q)), n = Math.min(7, 1 + Math.floor((t - 4) / .38));
+    let pila = '';
+    for (let i = 0; i < n; i++) { const e = muelle(t, 4 + i * .38, 2.4, .8);
+      pila += `<div style="opacity:${clamp(e * 2)};transform:translateY(${(1 - e) * 120}px)">${tarjeta(i, 140, 640 + i * 250 - sube, 820, 200, 'Reclamar')}</div>`; }
+    h += suelo(1, 1600) + vista(lerp(48, 52, q), lerp(-10, -6, q), lerp(-40, 30, q), -40, lerp(1.25, 1.05, q), pila);
+  }
+  // 6,9-7,8 · primer plano: el botón «Reclamar» se convierte en check y en «Reclamada ✓»; aparece la chispa de luz
+  else if (t < 7.8) {
+    const est = t < 7.05 ? 0 : t < 7.3 ? .5 : 1, chispa = tramo(t, 7.45, 7.8);
+    h += suelo(1.2, 1500) + vista(30, -6, -190, 40, 1.7, `${tarjeta(4, 60, 500, 960, 240, 'Reclamar', est)}${tarjeta(5, 60, 800, 960, 240, 'Reclamar', 0)}`)
+      + (chispa > 0 ? linea(990, 1240 - chispa * 120, 1000, 1240, .9) : '');
+  }
+  // 7,8-9,7 · la línea de luz recorre la pila de abajo arriba y las deja todas «Reclamada ✓»; al final gira a horizontal
+  else if (t < 9.75) {
+    const q = tramo(t, 7.8, 9.5), yl = lerp(1800, 300, ease.inOut(q));
+    let pila = '';
+    for (let i = 0; i < 7; i++) { const y = 380 + i * 210, est = yl < y + 100 ? 1 : 0;
+      pila += tarjeta(i, 120, y, 820, 180, 'Reclamar', est); }
+    const giro = tramo(t, 9.25, 9.6);
+    h += suelo(1, 1700) + vista(56, -8, lerp(-80, -200, q), lerp(80, -120, q), lerp(1.0, 1.3, q), pila
+      + `<div class="abs" style="left:980px;top:${yl - 260}px;width:10px;height:520px;border-radius:6px;background:#E6F2FF;box-shadow:0 0 20px #8CC5FF,0 0 50px #4D9BF0;transform:rotate(${giro * 90}deg)"></div>`
+      + (giro > 0 ? `<div class="abs" style="left:${980 - 600 * giro}px;top:${yl - 5}px;width:${1200 * giro}px;height:10px;border-radius:6px;background:#E6F2FF;box-shadow:0 0 20px #8CC5FF"></div>` : ''));
+  }
+  // 9,75-10,45 · la cifra gigante entra de lado, con desenfoque
+  else if (t < 10.45) {
+    const q = tramo(t, 9.75, 10.45), x = lerp(560, -60, ease.out(q));
+    h += suelo(.9, 1800) + `<div class="abs" style="left:${x}px;top:560px;font:800 560px/1 J;letter-spacing:-30px;white-space:nowrap;background:linear-gradient(180deg,#BFE0FF 20%,#2F7FE0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:blur(${(1 - ease.out(q)) * 10}px)">1.161</div>`;
+  }
+  // 10,45-12,5 · la tarjeta del total, con la línea que llega; se tumba girando
+  else if (t < 12.5) {
+    const q = tramo(t, 10.45, 12.5), g = ease.inOut(tramo(t, 10.9, 12.4));
+    h += suelo(.7, 1800) + `<div class="esc"><div class="mundo" style="transform:translate(0,${g * 160}px) rotateX(${g * 30}deg) rotateZ(${-g * 66}deg) scale(${lerp(1, 1.25, g)})">
+      ${linea(-200, 960 + 40, 250, 960 + 10, 1)}
+      <div class="abs" style="left:250px;top:880px;width:640px;height:180px;border-radius:22px;background:linear-gradient(160deg,#16243A,#0A111D);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),0 30px 60px rgba(0,0,0,.6);padding:26px 36px">
+        <div style="font:600 26px J;color:#AFC0D6">Vencido reclamado</div><div style="font:600 76px J;letter-spacing:-2px;color:#fff;margin-top:4px">1.161,60 €</div></div></div></div>
+      <div class="abs" style="left:0;right:0;bottom:120px;text-align:center;font:600 24px J;color:#5F7088;opacity:${1 - g}">Cuenta de demo</div>`;
+  }
+  // 12,5-13,8 · «Cobra sin perseguir»
+  else if (t < 13.8) {
+    const p = ease.out(tramo(t, 12.5, 12.9)), o = 1 - tramo(t, 13.6, 13.8);
+    h += suelo(.8, 1800) + `<div class="abs" style="left:0;right:0;top:870px;text-align:center;font:600 74px J;letter-spacing:-1.5px;color:#fff;opacity:${p * o};filter:blur(${(1 - p) * 10}px)">Cobra <span style="color:#8CC5FF">sin perseguir</span></div>`;
+  }
+  // 13,8-15,7 · la marca: el logo y «Prueba Nokfi» que entra palabra a palabra
+  else if (t < 15.7) {
+    const w1 = ease.out(tramo(t, 14.2, 14.5)), w2 = ease.out(tramo(t, 14.45, 14.75)), o = 1 - tramo(t, 15.5, 15.7);
+    h += suelo(.9, 1800) + `<div class="abs" style="left:0;right:0;top:870px;display:flex;justify-content:center;align-items:center;gap:26px;opacity:${o}">
+      <div style="filter:drop-shadow(0 0 20px rgba(140,197,255,.6))">${LOGO(130, '#8CC5FF')}</div>
+      <span style="font:600 84px J;letter-spacing:-2px;color:#8CC5FF;opacity:${w1};filter:blur(${(1 - w1) * 8}px)">Prueba</span>
+      <span style="font:600 84px J;letter-spacing:-2px;color:#8CC5FF;opacity:${w2};filter:blur(${(1 - w2) * 8}px);margin-left:-6px">Nokfi</span></div>`;
+  }
+  // 15,7-19 · el icono grande que se encoge y se convierte en la tarjeta de perfil con el botón
+  else {
+    const z = muelle(t, 15.75, 1.8, .85), px = lerp(520, 220, z), card = ease.out(tramo(t, 16.6, 17.0)), btn = muelle(t, 17.0, 2.6, .7);
+    h += `<div class="abs" style="inset:0;background:radial-gradient(60% 40% at 50% 50%, #142033, #070B12 80%)"></div>
+      <div class="abs" style="left:${540 - px / 2 - card * 300}px;top:${900 - px / 2}px;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))">${icono(px)}</div>
+      <div class="abs" style="left:${420}px;top:${800}px;opacity:${card}">
+        <div style="font:800 66px J;color:#fff">nokfi.app</div>
+        <div style="margin-top:14px;display:inline-block;padding:16px 34px;border-radius:18px;background:#2F7FE0;font:800 42px J;color:#fff;transform:scale(${btn});transform-origin:0 50%">Pruébalo 14 días</div>
+        <div style="margin-top:16px;font:600 32px J;color:#8FA3BF">Cobros · Recordatorios automáticos</div></div>`;
+  }
+  capa.innerHTML = h;
+};
+</script>
+</body></html>
