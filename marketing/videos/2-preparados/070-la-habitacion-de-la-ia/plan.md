@@ -35,7 +35,8 @@ Método 3 (idea → prompt → a medida), estilo **Cine** (3D con Blender), voz 
   - webhooks (n8n).
 
 **Dirección.** Idea formal: **la sala de máquinas**. Una sala redonda a oscuras con el núcleo de la IA en el centro
-(una esfera de luz con dos aros) y una pantalla apagada por apartado alrededor. La cámara está de pie dentro de la sala:
+(una esfera de luz con dos aros) encima del negocio, un portátil sobre una mesa redonda; cada apartado sale disparado
+del portátil a su sitio alrededor (idea de Mario tras ver la primera versión). La cámara está de pie dentro de la sala:
 - el núcleo se enciende;
 - la cámara gira de pantalla en pantalla; cada una se enciende al llegar, su cable se dibuja desde el núcleo y empiezan a
   viajar los datos (verdes; ámbar mientras el agente espera permiso);
@@ -54,7 +55,7 @@ Método 3 (idea → prompt → a medida), estilo **Cine** (3D con Blender), voz 
 | s | Voz | En pantalla | Qué pasa |
 |---|---|---|---|
 | 0 | Esta es la sala de máquinas de tu negocio. | el titular, ya legible en el fotograma 0 | sala a oscuras, la esfera late dormida, la cámara entra |
-| 2,9 | En el centro, la IA de Nokfi. | + «Encendida» | la esfera y los aros se encienden de golpe; la cámara se acerca |
+| 2,9 | Tu negocio, en el centro. Y encima, la IA de Nokfi. | + «Encendida» | el portátil (el negocio) se abre y, encima, la esfera y los aros se encienden de golpe; la cámara se acerca |
 | 5,4 | Lee tus facturas y las apunta en el libro. | LIBRO | giro a la pantalla del libro, se enciende, su cable crece |
 | 8,2 | Reclama sola las facturas vencidas. | COBROS · «Recordatorio enviado al cliente» | la casilla de reclamar se marca en la grabación |
 | 10,8 | Calcula lo que te toca pagar este trimestre. | IMPUESTOS · ≈ 4.669,16 € | |
