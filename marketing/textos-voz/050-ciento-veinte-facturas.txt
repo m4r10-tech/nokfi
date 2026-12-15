@@ -1,0 +1,10 @@
+[calm] Bueno… otro pedido.
+[shouting] ¡CIENTO VEINTE PEDIDOS! ¡Y CIENTO VEINTE FACTURAS! ¡A MANO!
+[frustrated] Copio el nombre. El importe. El IVA. Saco el PDF. Lo mando por correo. ¡Y el siguiente! ¡Y el siguiente!
+[shouting] ¡¿CUÁNDO TRABAJO YO?!
+[sighs] Vale. Respira.
+[calm] La regla: si cada factura sale de un pedido, que la haga el pedido.
+Mira si tu tienda o tu programa la puede emitir sola cuando cobras.
+Con n8n y el nodo de Nokfi: pedido pagado, factura emitida, PDF enviado. Sin tocar nada.
+Y si el mismo pedido llega dos veces, no sale una factura repetida.
+¿Cuántas facturas haces tú a mano al mes? Comenta.

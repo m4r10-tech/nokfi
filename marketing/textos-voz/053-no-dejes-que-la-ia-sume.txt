@@ -1,0 +1,7 @@
+Si quieres que la IA acierte con tus números, no la dejes sumar.
+Lee muy bien. Pero sumar, dividir y sacar porcentajes no es lo suyo. A veces se equivoca.
+Y con una tabla larga, a veces solo mira un trozo. Y te da el total de ese trozo.
+La regla: las cuentas, con fórmula. La IA, para explicarlas.
+Una fórmula suma todas las filas. Siempre igual.
+En Nokfi es así: el programa suma todas las filas, hasta cinco mil. Y la IA solo copia esos totales para explicártelos.
+¿Tú le pasas tus Excel a la IA? Comenta.

@@ -1,0 +1,9 @@
+[calm] Repasando facturas de proveedores…
+[shouting] ¡¿CUARENTA Y NUEVE NOVENTA… DOS VECES?!
+[frustrated] ¡Y el programa de la tienda ha subido un doce por ciento sin avisar! ¡Y yo una hora mirando línea a línea!
+[shouting] ¡NO TENGO TIEMPO PARA ESTO!
+[sighs] Vale.
+[calm] La regla: una vez al mes, compara cada proveedor con los meses anteriores.
+Mismo importe dos veces en una semana, o una subida sin avisar: pregunta antes de pagar.
+Nokfi lo mira solo con las facturas que ya tienes dentro, y te marca los posibles duplicados y las subidas.
+Envíaselo a quien paga facturas sin mirarlas.

@@ -8,7 +8,7 @@ Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 - **Modelo nuevo: G1 · El dueño al límite** (idea de Mario, 2026-12-07). Montador: `con-voz.mjs` (`"piezas":"v3"`),
   personaje `palito` de M2 con complemento nuevo **delantal** (tienda online). Nunca una persona real.
-- **Id:** `050-ciento-veinte-facturas` · **lote de voz:** `lote-12`.
+- **Id:** `050-ciento-veinte-facturas` · **texto de la voz:** `textos-voz/050-ciento-veinte-facturas.txt`.
 - **Estructura (común a G1-G3):** calma falsa → queja que escala (2 picos de grito) → cortocircuito → negro y silencio
   0,5 s → respira → regla con voz tranquila → Nokfi al ≈ 72-80 % → llamada social. ≈ 30 s.
 - **Tema:** n8n. **Problema:** una tienda online que hace a mano una factura por cada pedido pagado.

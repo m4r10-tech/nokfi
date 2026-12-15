@@ -1,15 +1,16 @@
-"""marketing/fabrica/voz/partir_audio.py — parte un audio largo locutado FUERA (ElevenLabs) en la voz de cada vídeo.
+"""marketing/fabrica/voz/partir_audio.py — convierte la locución de un vídeo en su voz lista para montar.
 
-Cada lote es una carpeta marketing/lotes-voz/<lote>/ con texto.txt (lo que se pega en ElevenLabs) y el audio que deja
-Mario dentro (cualquier nombre: .mp3, .wav, .m4a…); qué vídeos y frases lleva cada lote, en lotes-voz/lotes.json.
-Este guion lo transcribe con Whisper (marcas de tiempo por palabra), lo alinea con el texto del lote y deja, en la
-carpeta de cada vídeo (videos/<paso>/<id>/voz/):
+El texto de cada vídeo está en marketing/textos-voz/<id>.txt: una frase por línea, cada una será un subtítulo. Una
+etiqueta al principio de la línea, como «[calm]», es para el locutor y no se dice. El audio va al lado, con el mismo
+nombre y cualquier extensión (.mp3, .wav, .m4a…): lo deja Mario si lo locuta en ElevenLabs, o fabrica/voz/decir.py si
+la voz es local. Este guion lo transcribe con Whisper (marcas de tiempo por palabra), lo alinea con el texto y deja,
+en la carpeta del vídeo (videos/<paso>/<id>/voz/):
   voz.wav · tiempos.json (frases, tiempos y palabras) · externa.json (calidad de la alineación)
   frases/NN.wav + frases/frases.json  (cada frase por separado, para poder sustituir una sola con --retoque)
 
-Uso (desde marketing/):
-  fabrica/voz/.venv/bin/python fabrica/voz/partir_audio.py <lote> [/ruta/al/audio] [--tempo 1] [--prueba]
-  fabrica/voz/.venv/bin/python fabrica/voz/partir_audio.py --retoque <id> <nº de frase, desde 1> <audio con esa frase sola> ["texto nuevo"]
+Uso (desde marketing/; el vídeo, por su número o por su carpeta):
+  fabrica/voz/.venv/bin/python fabrica/voz/partir_audio.py <vídeo> [/ruta/al/audio] [--tempo 1] [--idioma es|en] [--prueba]
+  fabrica/voz/.venv/bin/python fabrica/voz/partir_audio.py --retoque <vídeo> <nº de frase, desde 1> <audio con esa frase sola> ["texto nuevo"]
 
 Cómo se corta (lecciones del 2026-10-12, ver docs/OFICIO.md):
 - El final de cada frase se busca por energía, no por la marca de Whisper, y se dejan 90 ms de cola: las últimas
@@ -24,6 +25,7 @@ Una frase con menos del 80 % de palabras reconocidas deja el vídeo marcado como
 import difflib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -35,8 +37,33 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from revisa_audio import normal  # misma normalización que la revisión de audio
 
 MARKETING = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # marketing/
-DIR_LOTES = os.path.join(MARKETING, 'lotes-voz')
-LOTES = os.path.join(DIR_LOTES, 'lotes.json')   # qué vídeos y frases lleva cada lote
+TEXTOS = os.path.join(MARKETING, 'textos-voz')   # <id>.txt (el texto) y <id>.<audio> (la locución)
+AUDIOS = ('.mp3', '.wav', '.m4a', '.mpeg', '.ogg', '.flac')
+IDIOMA = 'es'   # --idioma en: vídeos en inglés (Whisper en inglés y comparación sin pasar las cifras a palabras)
+
+
+def normal_en(s):
+    """Como normal() de revisa_audio.py, para el inglés: minúsculas, cifras sin separador de miles y sin signos."""
+    s = s.lower().replace('%', ' percent ').replace('€', ' euros ').replace('$', ' dollars ')
+    s = re.sub(r'(\d),(\d{3})\b', r'\1\2', s)
+    s = re.sub(r'\b(nokia|noxfi\w*|nofi|nokfy|nocfi|nokfi\w*|noctfi|noqfi|nokphi|nocfy|knockfi)\b', 'nokfi', s)
+    return re.sub(r'[^a-z0-9 ]+', ' ', s).split()
+
+
+def norm(s):
+    return normal_en(s) if IDIOMA == 'en' else normal(s)
+
+
+def id_de(clave):
+    """Carpeta del vídeo (su id) a partir de su número («60», «060») o de su nombre o ruta."""
+    clave = os.path.basename(os.path.normpath(str(clave)))
+    pasos = sorted(os.listdir(os.path.join(MARKETING, 'videos')))
+    if clave.isdigit():
+        hay = [v for p in pasos for v in sorted(os.listdir(os.path.join(MARKETING, 'videos', p))) if v.startswith(f'{int(clave):03d}-')]
+    else:
+        hay = [clave for p in pasos if os.path.isdir(os.path.join(MARKETING, 'videos', p, clave))]
+    if len(hay) != 1: sys.exit(f'El vídeo «{clave}» está {len(hay)} veces en videos/ (tiene que estar una): {hay}')
+    return hay[0]
 
 
 def voz_de(vid):
@@ -45,6 +72,30 @@ def voz_de(vid):
            if os.path.isdir(os.path.join(MARKETING, 'videos', p, vid))]
     if len(hay) != 1: sys.exit(f'El vídeo {vid} está en {len(hay)} carpetas de videos/ (tiene que estar en una): {hay}')
     return os.path.join(hay[0], 'voz')
+
+
+def lineas_de(vid):
+    """Las líneas de textos-voz/<vid>.txt tal cual (con sus etiquetas), sin las vacías."""
+    p = os.path.join(TEXTOS, f'{vid}.txt')
+    if not os.path.exists(p): sys.exit(f'Falta el texto de la voz: textos-voz/{vid}.txt')
+    return [l.strip() for l in open(p, encoding='utf-8') if l.strip()]
+
+
+def sin_etiquetas(linea):
+    """«[calm] Bueno… otro pedido.» → «Bueno… otro pedido.» (las etiquetas son para el locutor, no se dicen)."""
+    while linea.startswith('[') and ']' in linea: linea = linea[linea.index(']') + 1:].lstrip()
+    return linea
+
+
+def frases_de(vid):
+    return [sin_etiquetas(l) for l in lineas_de(vid)]
+
+
+def audio_de(vid):
+    """La locución del vídeo: textos-voz/<vid>.<audio>, y solo una."""
+    hay = sorted(f for f in os.listdir(TEXTOS) if os.path.splitext(f)[0] == vid and f.lower().endswith(AUDIOS))
+    if len(hay) != 1: sys.exit(f"Para {vid} hay {len(hay)} audios en textos-voz/ ({', '.join(hay) or 'ninguno'}): tiene que haber exactamente uno, {vid}.mp3 por ejemplo.")
+    return os.path.join(TEXTOS, hay[0])
 SR = 44100
 TEMPO = 1.0            # 1 = tal cual se locutó; como mucho 1.06
 PAUSA_MIN, PAUSA_MAX = 0.28, 0.50
@@ -84,18 +135,18 @@ def mas_silencioso(e, a, b):
 
 
 def transcribir(modelo, pcm):
-    segs, _ = modelo.transcribe(pcm, language='es', beam_size=3, word_timestamps=True, condition_on_previous_text=False)
+    segs, _ = modelo.transcribe(pcm, language=IDIOMA, beam_size=3, word_timestamps=True, condition_on_previous_text=False)
     return [(w.start, w.end, w.word.strip()) for sg in segs for w in (sg.words or [])]
 
 
 def alinear(frases, crudas):
     """Tiempo (inicio, fin) de cada token esperado, o None; y, por frase, el índice de token de cada palabra que acaba en «:»."""
-    oido = [(tok, a, b) for (a, b, w) in crudas for tok in normal(w)]
+    oido = [(tok, a, b) for (a, b, w) in crudas for tok in norm(w)]
     esperado, dos = [], []
     for fi, f in enumerate(frases):
-        toks = normal(f); base = len(esperado)
+        toks = norm(f); base = len(esperado)
         esperado += [(tok, fi) for tok in toks]
-        por_palabra = [len(normal(w)) for w in f.split()]
+        por_palabra = [len(norm(w)) for w in f.split()]
         marcas = []
         if sum(por_palabra) == len(toks):
             c = 0
@@ -165,7 +216,7 @@ def componer(vid):
 def retoque():
     """Sustituye una sola frase de un vídeo por un audio nuevo (y, si se da, por un texto nuevo)."""
     i = sys.argv.index('--retoque')
-    vid, n, audio = sys.argv[i + 1], int(sys.argv[i + 2]), sys.argv[i + 3]
+    vid, n, audio = id_de(sys.argv[i + 1]), int(sys.argv[i + 2]), sys.argv[i + 3]
     d = os.path.join(voz_de(vid), 'frases')
     F = json.load(open(os.path.join(d, 'frases.json')))
     texto = sys.argv[i + 4] if len(sys.argv) > i + 4 and not sys.argv[i + 4].startswith('--') else F['frases'][n - 1]['texto']
@@ -184,16 +235,20 @@ def retoque():
 
 
 def main():
+    global IDIOMA
+    if '--idioma' in sys.argv: IDIOMA = sys.argv[sys.argv.index('--idioma') + 1]
+    if IDIOMA not in ('es', 'en'): sys.exit(f'--idioma {IDIOMA}: tiene que ser es o en')
     if '--retoque' in sys.argv: return retoque()
-    lote = sys.argv[1]
-    audio = sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith('--') else None
-    if not audio:   # sin ruta: el audio que haya dentro de la carpeta del lote
-        hay = sorted(f for f in os.listdir(os.path.join(DIR_LOTES, lote)) if f.lower().endswith(('.mp3', '.wav', '.m4a', '.mpeg', '.ogg', '.flac')))
-        if len(hay) != 1: sys.exit(f"En lotes-voz/{lote}/ hay {len(hay)} audios ({', '.join(hay) or 'ninguno'}): tiene que haber exactamente uno.")
-        audio = os.path.join(DIR_LOTES, lote, hay[0])
-    prueba = '--prueba' in sys.argv
+    vid = id_de(sys.argv[1])
+    audio = sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith('--') else audio_de(vid)
     tempo = float(sys.argv[sys.argv.index('--tempo') + 1]) if '--tempo' in sys.argv else TEMPO
-    videos = json.load(open(LOTES))[lote]
+    return partir(vid, audio, tempo, '--prueba' in sys.argv)
+
+
+def partir(vid, audio, tempo=TEMPO, prueba=False):
+    """Alinea la locución `audio` con textos-voz/<vid>.txt y deja la voz del vídeo en su carpeta voz/. Devuelve el estado."""
+    videos = [{'id': vid, 'frases': frases_de(vid)}]
+    origen = os.path.basename(audio)
     pcm = cargar(audio); e = energia(pcm); total = len(pcm) / 16000
     modelo = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=os.cpu_count() or 4)
     crudas = transcribir(modelo, pcm)
@@ -202,7 +257,7 @@ def main():
     # Límites de habla de cada frase por sus palabras reconocidas.
     L, i = [], 0
     for f in todas:
-        n = len(normal(f)); ts = [x for x in tiempo[i:i + n] if x]
+        n = len(norm(f)); ts = [x for x in tiempo[i:i + n] if x]
         L.append({'ini': ts[0][0] if ts else None, 'fin': ts[-1][1] if ts else None, 'ok': len(ts) / max(1, n),
                   'sin_cabeza': bool(ts) and not tiempo[i], 'sin_cola': bool(ts) and not tiempo[i + n - 1]})
         i += n
@@ -224,11 +279,11 @@ def main():
         if t1 - t0 > 0.3:
             locales = [(a + t0, b + t0, w) for a, b, w in transcribir(modelo, pcm[int(t0 * 16000):int(t1 * 16000)])]
             _, t2, _ = alinear(todas[k:j + 1], locales)
-            n_viejo = sum(len(normal(f)) * L[q]['ok'] for q, f in zip(range(k, j + 1), todas[k:j + 1]))
+            n_viejo = sum(len(norm(f)) * L[q]['ok'] for q, f in zip(range(k, j + 1), todas[k:j + 1]))
             if sum(1 for x in t2 if x) > n_viejo + 0.5:
-                i0 = sum(len(normal(f)) for f in todas[:k]); i2 = 0
+                i0 = sum(len(norm(f)) for f in todas[:k]); i2 = 0
                 for q in range(k, j + 1):
-                    n = len(normal(todas[q])); ts = [x for x in t2[i2:i2 + n] if x]
+                    n = len(norm(todas[q])); ts = [x for x in t2[i2:i2 + n] if x]
                     if ts: L[q].update(ini=ts[0][0], fin=ts[-1][1], ok=len(ts) / max(1, n))
                     tiempo[i0 + i2:i0 + i2 + n] = t2[i2:i2 + n]; i2 += n
                 crudas = sorted([c for c in crudas if not (t0 <= (c[0] + c[1]) / 2 < t1)] + locales)
@@ -259,12 +314,13 @@ def main():
             F.append({'texto': v['frases'][n], 'dur': r['dur'], 'palabras': r['palabras'], 'reconocido': round(L[k]['ok'], 2),
                       'pausa': 0 if (not n or pa) else round(max(0.05, min(PAUSA_MAX, max(PAUSA_MIN, natural)) - COLA - CABEZA), 3), 'pegada_a_la_anterior': pa})
             abiertas += r['pausas_abiertas']
-        json.dump({'lote': lote, 'tempo': tempo, 'frases': F}, open(os.path.join(d, 'frases.json'), 'w'), ensure_ascii=False, indent=1)
+        json.dump({'audio': origen, 'tempo': tempo, 'frases': F}, open(os.path.join(d, 'frases.json'), 'w'), ensure_ascii=False, indent=1)
         dur = componer(v['id'])
-        json.dump({'lote': lote, 'estado': estado, 'frases': [{'n': n + 1, 'reconocido': f['reconocido']} for n, f in enumerate(F)]},
+        json.dump({'audio': origen, 'estado': estado, 'frases': [{'n': n + 1, 'reconocido': f['reconocido']} for n, f in enumerate(F)]},
                   open(os.path.join(voz_de(v['id']), 'externa.json'), 'w'), ensure_ascii=False, indent=1)
         pegs = [n + 1 for n, f in enumerate(F) if f['pegada_a_la_anterior']]
         print(f"{v['id']} {estado} · peor frase {peor:.2f} · voz de {dur:.1f} s" + (f' · {abiertas} pausa(s) abierta(s) tras «:»' if abiertas else '') + (f' · sin pausa antes de la(s) frase(s) {pegs}' if pegs else ''), flush=True)
+    return estado
 
 
 if __name__ == '__main__':

@@ -8,7 +8,7 @@ Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 - **Modelo: G1 · El dueño al límite** (ver el plan de `050-ciento-veinte-facturas`: estructura, colores, reglas de efectos y de subtítulos).
   Montador: `con-voz.mjs` (`"piezas":"v3"`), `palito` de M2 con complemento nuevo **gorra**.
-- **Id:** `052-dos-veces-la-misma-factura` · **lote de voz:** `lote-12`.
+- **Id:** `052-dos-veces-la-misma-factura` · **texto de la voz:** `textos-voz/052-dos-veces-la-misma-factura.txt`.
 - **Tema:** proveedores y fugas. **Problema:** pagar dos veces la misma factura o una subida que nadie avisó, y perder
   una hora mirando línea a línea.
 - **Regla de una línea:** «Una vez al mes, compara cada proveedor con los meses anteriores.» Dos señales: «mismo importe

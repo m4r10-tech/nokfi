@@ -1,3 +1,11 @@
+# Whisper (partir_audio.py, revisa_audio.py)
 faster-whisper==1.2.1
 av<16
 numpy
+# Voz local (decir.py): Qwen3-TTS en la GPU (CUDA 12.8). Los modelos (~9 GB) los baja Hugging Face la primera vez
+# a ~/.cache/huggingface/ (docs/investigacion/VOZ.md).
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0+cu128
+torchaudio==2.11.0+cu128
+qwen-tts==0.1.1
+soundfile==0.14.0

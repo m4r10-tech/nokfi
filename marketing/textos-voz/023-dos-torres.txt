@@ -1,0 +1,9 @@
+Dos agentes de IA llevan las cuentas del mismo negocio.
+El de la izquierda lo hace todo sin preguntar. Va rapidísimo.
+Hasta que paga dos veces la misma factura.
+El de la derecha consulta a Nokfi antes de cada paso.
+Antes de pagar, Nokfi le avisa: esa factura ya está pagada.
+Si quiere cambiar el saldo de caja, Nokfi te pide permiso a ti. Siempre.
+Y tú decides hasta qué importe puede actuar solo.
+Va más despacio. Pero no se cae.
+Tu agente propone. Tú decides.

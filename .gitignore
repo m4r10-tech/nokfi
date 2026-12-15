@@ -27,8 +27,8 @@ marketing/videos/*/*/referencia/
 marketing/videos/*/*/voz/
 marketing/videos/*/*/entrega/
 marketing/videos/*/*/pruebas/
-marketing/lotes-voz/*/*
-!marketing/lotes-voz/*/texto.txt
+marketing/textos-voz/*
+!marketing/textos-voz/*.txt
 marketing/fabrica/voz/.venv/
 marketing/biblioteca/musica/pistas/
 marketing/biblioteca/sfx/banco/
@@ -36,6 +36,9 @@ marketing/biblioteca/grabaciones/*/*
 !marketing/biblioteca/grabaciones/*/grabacion*.json
 marketing/biblioteca/referencias/videos/*/*
 !marketing/biblioteca/referencias/videos/*/ficha.md
+# los vídeos de referencia que deja Mario sueltos, antes de tener su carpeta y su ficha
+marketing/biblioteca/referencias/videos/*.*
+!marketing/biblioteca/referencias/videos/README.md
 marketing/biblioteca/referencias/prompts/
 # fuentes de la biblioteca (biblioteca/fuentes/indice.json): en git solo su licencia; la FFL de Fontshare no deja
 # redistribuir los archivos

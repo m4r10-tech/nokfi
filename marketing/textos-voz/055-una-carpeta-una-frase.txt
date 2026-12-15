@@ -1,0 +1,8 @@
+Ochenta facturas en una carpeta. ¿Cuánto le has pagado a cada proveedor?
+Abrirlas una a una es una tarde perdida.
+El truco: no preguntes cosa a cosa. Pídelo todo en una frase.
+Nivel uno: el total por proveedor.
+Nivel dos: en la misma frase, cuáles están sin pagar.
+Nivel tres: qué hacer primero.
+En Nokfi abres la carpeta, escribes esa frase, y gasta un solo crédito. Aunque sean doscientos archivos.
+¿Qué le preguntarías tú a tu carpeta? Comenta.

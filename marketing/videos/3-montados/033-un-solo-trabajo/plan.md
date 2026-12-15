@@ -93,7 +93,7 @@ Pruébalo catorce días gratis.
   queda a −23 LUFS a propósito: la música entra de golpe con la marca.
 - Probado también el camino **con voz** (con la voz de V1 en una copia, solo para comprobar): las escenas se colocan
   solas por `frase`, el vídeo dura lo que la voz + 3 s, −14,2 LUFS, pico −1,2 dB.
-- Cuando llegue la voz: cortar el lote 13 (`partir_audio.py lote-13`), poner `"voz": true` en el guion, `--foto` en
+- Cuando llegue la voz: cortarla con `partir_audio.py 33` (texto en `textos-voz/033-un-solo-trabajo.txt`), poner `"voz": true` en el guion, `--foto` en
   los cambios de escena y montar. Revisar el tramo «dos»: su tachón (1,6 s) y su cambio (2,9 s) van fijos dentro de la
   escena y quizá haya que moverlos a la frase 12.
 

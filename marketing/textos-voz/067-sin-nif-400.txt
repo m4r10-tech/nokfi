@@ -1,0 +1,9 @@
+Sin los datos del cliente, ¿hasta cuánto puedes facturar?
+Comenta antes de mirar.
+Sin límite: no. Mil euros: tampoco.
+Cuatrocientos euros. Con el IVA incluido.
+Eso es una factura simplificada: un tique.
+Leo hace un logo de cuatrocientos cincuenta. Y el cliente le dice: no me pongas mis datos.
+Pues no puede. Pasa de cuatrocientos: necesita su nombre, su NIF y su domicilio.
+En Nokfi, si no hay NIF y pasas de cuatrocientos, te avisa antes de emitirla.
+Ahora tú: ¿y en un bar? Respuesta en la descripción.

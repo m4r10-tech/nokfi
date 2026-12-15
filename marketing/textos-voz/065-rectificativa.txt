@@ -1,0 +1,7 @@
+Este es Dani. Ayer se equivocó en una factura. Y la borró.
+Hoy lo hace bien a la primera.
+Lo que hace casi todo el mundo: borrarla. O cambiar el importe y reenviarla con el mismo número.
+Una factura emitida no se borra ni se cambia. Se rectifica.
+Se hace una factura nueva, con su propio número, que dice qué factura corrige y en cuánto.
+En Nokfi es un botón: emitir rectificativa.
+¿Has borrado alguna vez una factura? Cuéntalo en comentarios.

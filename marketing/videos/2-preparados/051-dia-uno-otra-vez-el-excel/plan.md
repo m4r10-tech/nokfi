@@ -8,7 +8,7 @@ Lo que sigue junta la ficha, el plan y las notas de montaje originales.
 
 - **Modelo: G1 · El dueño al límite** (ver el plan de `050-ciento-veinte-facturas`: estructura, colores, reglas de efectos y de subtítulos, que
   valen igual aquí). Montador: `con-voz.mjs` (`"piezas":"v3"`), `palito` de M2 con complemento nuevo **gafas**.
-- **Id:** `051-dia-uno-otra-vez-el-excel` · **lote de voz:** `lote-12`.
+- **Id:** `051-dia-uno-otra-vez-el-excel` · **texto de la voz:** `textos-voz/051-dia-uno-otra-vez-el-excel.txt`.
 - **Tema:** cierre de mes. **Problema:** cada día 1, horas con la hoja de cálculo para saber cómo fue el mes.
 - **Regla de una línea:** «Cierra el mes el día uno con cinco cifras, siempre las mismas.» (Vale sin Nokfi: cualquier
   hoja con esas cinco filas.)

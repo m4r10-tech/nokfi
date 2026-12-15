@@ -1,0 +1,7 @@
+Marta cierra un trabajo. Mil euros, IVA incluido.
+Y hace lo que hace casi todo el mundo: el veintiuno por ciento de mil. Doscientos diez de IVA.
+Error.
+El truco: si el IVA va incluido, divide entre uno coma veintiuno.
+Mil entre uno coma veintiuno: ochocientos veintiséis con cuarenta y cinco. Eso es lo tuyo. El IVA son ciento setenta y tres con cincuenta y cinco.
+Compruébalo en la calculadora de Nokfi. Botón: quitar IVA.
+Envíaselo a quien siempre dice: te lo dejo en mil con IVA.

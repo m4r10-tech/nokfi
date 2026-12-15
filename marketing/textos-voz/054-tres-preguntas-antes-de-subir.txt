@@ -1,0 +1,8 @@
+Antes de subirle tus facturas a una IA, hazle tres preguntas.
+Cada factura lleva NIF, nombres y lo que cobras.
+Una: ¿guarda el archivo, o solo los datos?
+Dos: ¿lo usa para entrenar sus modelos? Míralo en sus condiciones, no en su anuncio.
+Tres: ¿guarda lo que le preguntas?
+En Nokfi, el archivo de la factura no se guarda: solo los datos que confirmas. Y el chat tampoco se guarda.
+Los proveedores de IA están elegidos porque sus condiciones no les dejan entrenar con tus datos.
+Envíaselo a quien le pasa sus facturas a la IA sin mirar.

@@ -1,0 +1,12 @@
+¿Quién se ha comido doscientos diez euros de esta factura?
+El cliente pagó mil euros, y faltan doscientos diez.
+Hay tres sospechosos: el banco, el cliente y el IVA.
+El cliente lo pagó todo. Descartado.
+El banco no cobró comisión. Descartado.
+Queda el IVA. Pero mira bien la pista.
+Esos mil euros ya llevaban el IVA dentro.
+¿Cuánto era de verdad? Tres. Dos. Uno.
+Eran casi ciento setenta y cuatro euros. No doscientos diez.
+El culpable era la cuenta: calculó el veintiuno por ciento del total.
+En Nokfi, la base y el IVA van por separado.
+Envíaselo a quien siempre hace esta cuenta al revés.

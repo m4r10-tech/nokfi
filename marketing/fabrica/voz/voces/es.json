@@ -1,0 +1,6 @@
+{
+ "texto": "Hola, soy la voz de Nokfi. En un minuto te enseño cómo llevar tus facturas sin perder la tarde con el Excel.",
+ "descripcion": "A man in his thirties from Spain speaking Castilian Spanish: warm, confident and close, like a friendly social media ad voice-over. Clear diction, medium-fast pace, natural intonation, never exaggerated.",
+ "semilla": 7,
+ "modelo": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
+}

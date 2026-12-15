@@ -1,0 +1,13 @@
+¿Qué pasa cuando tu agente de IA le pregunta a Nokfi por tu IVA?
+Vamos a verlo por dentro.
+La pregunta sale con tu clave de API.
+Nokfi no guarda tu clave.
+Guarda solo su huella.
+Si la huella coincide, eres tú.
+Luego, el cálculo. Aquí no hay inteligencia artificial: son reglas fijas.
+Mil doscientos diez euros con IVA. Base, mil. IVA, doscientos diez.
+La cifra vuelve a tu agente, comprobada.
+Y si después quiere pagar una factura, antes pregunta.
+Nokfi le avisa: esa factura ya está pagada.
+Y guarda un comprobante firmado de cada revisión.
+La IA pregunta. Nokfi hace las cuentas.

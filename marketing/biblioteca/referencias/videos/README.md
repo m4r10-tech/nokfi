@@ -4,6 +4,11 @@ Aquí va **cada vídeo de referencia** que se encuentra (Mario o un subagente) a
 Es la despensa del paso 1 del flujo ([`FABRICA.md`](../../../docs/FABRICA.md) §4): cuando Mario elige uno, se crea
 `videos/1-ideas/<id>/` y el vídeo pasa a su `referencia/`.
 
+## Dónde deja Mario los vídeos que le gustan
+
+**Sueltos, aquí mismo** (`biblioteca/referencias/videos/<lo que sea>.mp4`, fuera de git): los que ve en TikTok o Instagram
+y le gustan o pillan visitas. Claude los mira, les hace su carpeta (abajo) y mueve el vídeo dentro como `video.mp4`.
+
 ## Cómo se guarda una réplica
 
 Una carpeta por vídeo: `biblioteca/referencias/videos/<plataforma>-<tema-corto>/` (p. ej. `yt-un-solo-trabajo/`), con:

@@ -1,0 +1,6 @@
+{
+ "texto": "Hi, I'm the voice of Nokfi. In one minute I'll show you how to handle your invoices without losing your afternoon.",
+ "descripcion": "An American man in his thirties: warm, confident and close, like a friendly social media ad voice-over. Clear diction, medium-fast pace, natural intonation, never exaggerated.",
+ "semilla": 7,
+ "modelo": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
+}

@@ -1,0 +1,8 @@
+Hacienda le debe seiscientos euros a Jorge. Y no se los va a dar ahora.
+Jorge se compró una máquina. Su IVA del segundo trimestre sale negativo. Y espera la transferencia en julio.
+No llega.
+En el primer, segundo y tercer trimestre, el IVA negativo se compensa. La devolución se pide en el cuarto.
+En el tercero le salen doscientos a pagar: los compensa y paga cero. Le quedan cuatrocientos.
+Y si en el cuarto sigue en negativo, ahí pide la devolución. No se pierde.
+Compruébalo en Nokfi: te dice si este trimestre toca compensar o devolver.
+Guárdalo para tu primer IVA en negativo.
