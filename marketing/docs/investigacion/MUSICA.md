@@ -8,6 +8,7 @@
 
 - Música 01: pistas nuevas por tipo de vídeo (investigador de música, 2026-12-06)
 - Música para TikTok de producto SaaS (caos → orden): estudio y candidatas (2026-12-13)
+- Biblioteca ampliada: 60 pistas modernas por estilo y tipo de vídeo (investigador de música, 2026-12-14)
 
 ## Música 01: pistas nuevas por tipo de vídeo (investigador de música, 2026-12-06)
 
@@ -311,3 +312,224 @@ En `marketing/biblioteca/musica/pistas/` (fuera de git: `.gitignore` ignora `mar
 `ramp-it-up.mp3`, `uplifting-bass.mp3`, `motivating-mornings.mp3`, `i-wont-surrender.mp3`,
 `dreaming-big.mp3`, `driving-ambition.mp3`. Cada una tiene su entrada en `biblioteca/musica/indice.json` (estado
 «candidata») y su línea en `licencias.md`; la que Mario apruebe pasa a «aprobada».
+
+
+---
+
+## Biblioteca ampliada: 60 pistas modernas por estilo y tipo de vídeo (investigador de música, 2026-12-14)
+
+Para tener dónde elegir en cada vídeo sin repetir siempre las mismas: música moderna que suene a vídeo profesional de
+TikTok e Instagram, limpia, con buen pulso y sin melodías chillonas, que quede **debajo** de la voz y de los efectos.
+Antes: las secciones de arriba y [`../licencias.md`](../licencias.md) (subsección «Biblioteca ampliada»).
+
+Sin cuentas, sin inicios de sesión, sin pagos y sin bajar vídeos; ningún desafío de Cloudflare ni captcha forzado.
+Licencias leídas en la web oficial el 2026-12-14.
+
+### 1 · Qué se ha buscado
+
+| Estilo | Qué se buscaba | Pistas |
+|---|---|---|
+| Cinemático y tráiler | épica, tensión, emoción, «hybrid trailer», golpes claros | 9 |
+| Percusión con pulso claro | tambores y percusión sin melodía que tape | 6 |
+| Electrónica moderna | future bass, house, synthwave, electro-pop | 12 |
+| Beats | hip-hop, trap y phonk | 9 (sin phonk: ver el punto 2) |
+| Lofi y chill | fondo tranquilo con pulso | 8 |
+| Tech y corporativa moderna | underscore tecnológico con pulso, sin el «corporativo» de banco | 8 |
+| Ambient y pads | fondo continuo bajo la voz y los efectos | 8 |
+
+Reglas: licencia gratuita que permita el uso comercial en redes y anuncios **sin atribución** (nada NC, ND ni «solo uso
+personal»); fuera todo lo registrado en Content ID; descarga con `curl`, de una en una y con pausa; el archivo se llama
+como el título original, en minúsculas y con guiones.
+
+### 2 · Fuentes: usadas y descartadas
+
+Todas consultadas el 2026-12-14, sin cuenta, sin pagos y sin forzar nada.
+
+| Fuente | Resultado | Motivo |
+|---|---|---|
+| **Mixkit** (Envato) | **Usada** | [Stock Music Free License](https://mixkit.co/license/#musicFree): uso comercial gratis «on any web or social media platform, including … podcasts and advertisements» (permitidos: vídeos en redes, anuncios online, YouTube), **sin atribución** («no attribution or sign up required», portada de [la música](https://mixkit.co/free-stock-music/)). Prohíbe CD/DVD, TV/radio, videojuegos, remezclar o hacer una pista solo de música, hacerla pasar por propia y **registrarla en cualquier servicio de gestión de derechos**. [Condiciones](https://mixkit.co/terms/) (revisadas el 2025-10-02): prohibido bajar en masa con scripts o bots. `robots.txt` permite todo. El MP3 de la descarga oficial es el mismo de `assets.mixkit.co/music/<n>/<n>.mp3` |
+| Pixabay Music | No usada | La portada y una página de pista cargaron, pero la siguiente petición devolvió el **desafío de Cloudflare** («Just a moment...», 403). No se forzó. Sigue siendo «a mano» (ver la sección del 2026-12-13) |
+| Free Music Archive (HoliznaCC0, CC0) | No usada | La descarga oficial (`/track/<pista>/download/`) redirige a `/login`: **pide cuenta**. La página trae la URL del archivo de escucha, pero usarla sería saltarse ese paso: no se hizo. Era la única fuente de **phonk** libre encontrada (*PHONK - AURA FARMING*, CC0) |
+| FreePD.com (dominio público) | No usada | **Cerrada**: «FreePD.com - Site Closed … 2008-2025» |
+| Loyalty Freak Music | No usada | Licencias Creative Commons, pero hoy publica música experimental y de videojuego: no encaja con anuncios ni con vídeo profesional |
+| StreamBeats (Harris Heller) | Descartada | Su [licencia](https://www.streambeats.com/licensing) habla de Twitch, YouTube y pódcasts; **no menciona anuncios ni marcas**, y dicen trabajar con Content ID («keep StreamBeats safe on YouTube via Content ID») |
+| Fesliyan Studios | Descartada | [Política](https://www.fesliyanstudios.com/policy): para uso comercial hay que **donar** (pagar); gratis, solo con crédito |
+| Chosic | No usada | El listado devuelve 403 (protección del sitio); además casi todo es CC BY (atribución) |
+| archive.org | No usada | De HoliznaCC0 solo hay resubidas de terceros con licencias mezcladas (alguna CC BY-NC-ND): procedencia dudosa |
+| YouTube Audio Library, Uppbeat, Incompetech, Scott Buckley, White Bat Audio, Zapsplat, Sascha Ende | Siguen descartadas | Ver las secciones de arriba y `licencias.md` (sesión, pago, atribución o Content ID) |
+
+De Mixkit se leyó el catálogo público por estilos y etiquetas (835 pistas, páginas de listado con 3 s de pausa), se
+eligieron 65 por etiquetas, autor y duración, y se bajaron una a una con 15 s de pausa. Tras medirlas se quedaron 60
+(las 5 descartadas, en el punto 6).
+
+### 3 · Cómo se ha medido cada archivo
+
+Con `ffprobe`, `ffmpeg` y numpy (`fabrica/voz/.venv`), sobre el archivo entero, como en las secciones de arriba:
+
+- **Se lee entero:** `ffmpeg -v error -i <pista> -f null -` sin ningún error (las 65 bajadas).
+- **Duración** (segundos), **sonoridad integrada** (LUFS) y **pico verdadero** (dBTP) con el filtro `ebur128=peak=true`.
+- **BPM:** autocorrelación de los ataques (flujo espectral en 48 bandas de 30 Hz a 11 kHz), con preferencia por los
+  tempos cercanos a 115, y afinado con los 16 primeros múltiplos del periodo. Probado antes con una pista sintética de
+  128 BPM con golpe a 12,02 s: salió 128,0 y 12,0. En 5 pistas el elegido no era de la familia (×½, ×1, ×2) del pico
+  más fuerte, sino que estaba en proporción 3:2 (`complicated`, `drum-and-bass-vibes`, `nav-type-3`, `run-away` y
+  `voxscape`): se tomó el de esa familia más cercano a 115. En los pads sin pulso (`valley-sunset`, `ambient`,
+  `feedback-dreams`), `bpm: null`. Puede salir la mitad o el doble del que se cuenta de oído (en trap, el pulso «a
+  medio tiempo»): el «uso» de cada pista lo dice cuando hace falta; confirmar escuchando.
+- **Golpes:** saltos de energía en ventanas de 0,5 s (≥ 5 dB sobre los 2 s anteriores, o entrada de graves < 150 Hz
+  ≥ 9 dB), llevados al ataque más fuerte de ese medio segundo y al pulso más cercano si está a menos de 70 ms. En pistas
+  sin saltos grandes, los cambios de sección de ≥ 3 dB cerca del nivel pleno. No cuenta el arranque tras el silencio
+  inicial. Hasta 4 por pista.
+- **Ni chillona ni hueca:** presencia (energía de 2-6 kHz frente a 200 Hz-2 kHz, en dB), agudos por encima de 4 kHz y
+  peso de graves (< 150 Hz). Por encima de unos −5 dB de presencia la melodía corta por encima de la voz y de los
+  efectos. Las 4 más brillantes que se han quedado (`almost-game-time`, `cant-get-you-off-my-mind`,
+  `expressive-courage`, `im-under-the-radar`) llevan una nota en el índice: más bajas si hay voz.
+- **Colas:** dónde deja de sonar cada pista (ventanas a menos de 40 dB del nivel normal). Las colas de silencio largas
+  van en el «uso» («suena hasta 103,5 s»).
+
+### 4 · Las 60 pistas, por estilo
+
+Todas en `biblioteca/musica/indice.json` con estado «candidata» y `contentId: null`; allí, en «uso», está el detalle
+(dónde entra, dónde baja y dónde vuelve). Aquí, lo esencial. «Golpes»: segundos de los saltos de energía, para cortar o
+colocar un efecto. LUFS sin normalizar.
+
+#### Cinemático y tráiler (9)
+
+| Archivo | Autor | BPM | Dur. | Golpes (s) | LUFS | Ánimo | Para qué vídeo |
+|---|---|---|---|---|---|---|---|
+| `epical-drums-03.mp3` | Grigoriy Nuzhny | 80 | 3:03 | 3,0 · 87,0 · 94,5 · 147,0 | −17,3 | tráiler híbrido oscuro (tambores graves) | cinemático y anuncio con tensión |
+| `epical-drums-05.mp3` | Grigoriy Nuzhny | 75 | 1:42 | 1,6 | −17,9 | tráiler híbrido con metales | cinemático |
+| `training.mp3` | Ahjay Stelino | 120 | 1:41 | 16,6 · 32,5 | −9,3 | cuerdas de tráiler, seria | cinemático y anuncio |
+| `almost-game-time.mp3` | Ahjay Stelino | 120 | 1:40 | 62,5 | −10,4 | tensión con pulso (cuenta atrás) | sin voz al ritmo y retos |
+| `epic-games.mp3` | Ahjay Stelino | 105 | 1:39 | 3,0 · 66,3 · 75,4 | −12,2 | épica dramática con metales | cinemático y anuncio |
+| `a-new-life.mp3` | Eugenio Mininni | 128 | 1:39 | 24,6 · 32,1 · 45,3 · 54,2 | −14,8 | emoción esperanzadora (cuerdas) | cinemático y final emotivo |
+| `masking-the-masters.mp3` | Eugenio Mininni | 100 | 3:40 | 68,2 | −13,0 | híbrida electrónica seria (tecnología) | cinemático tecnológico y con voz |
+| `lifes-a-movie.mp3` | Arulo | 105 | 2:01 | 4,6 · 9,1 · 45,3 · 68,6 | −19,3 | épica esperanzadora (piano y metales) | cinemático y final emotivo |
+| `the-3rd-day.mp3` | Eugenio Mininni | 85 | 3:04 | 7,8 · 39,5 · 62,1 · 84,7 | −13,2 | cinemática seria y urbana | cinemático y anuncio |
+
+#### Percusión con pulso claro (6)
+
+| Archivo | Autor | BPM | Dur. | Golpes (s) | LUFS | Ánimo | Para qué vídeo |
+|---|---|---|---|---|---|---|---|
+| `epical-drums-01.mp3` | Grigoriy Nuzhny | 145 | 1:46 | 1,6 | −16,7 | percusión de tráiler (tambores) | sin voz al ritmo y cinemático |
+| `epical-drums-02.mp3` | Grigoriy Nuzhny | 120 | 2:03 | 2,0 · 58,0 · 113,9 | −17,0 | percusión de tráiler con pausa | sin voz al ritmo y cinemático |
+| `epical-drums-06.mp3` | Grigoriy Nuzhny | 145 | 1:43 | 1,6 · 27,7 · 48,0 · 81,1 | −16,0 | percusión de tráiler con variaciones | sin voz al ritmo |
+| `percussions-04.mp3` | Lily J | 118 | 1:46 | 10,0 · 13,5 · 16,3 · 93,6 | −19,0 | percusión con marimba, pulso muy claro | sin voz al ritmo y con voz |
+| `beating-break.mp3` | Alejandro Magaña (A. M.) | 130 | 1:47 | 48,2 | −12,8 | breakbeat electrónico constante | sin voz al ritmo |
+| `the-greatest-comeback.mp3` | Michael Ramir C. | 130 | 1:32 | 7,4 | −15,7 | breakbeat motivador | sin voz al ritmo y anuncio |
+
+#### Electrónica moderna (12)
+
+| Archivo | Autor | BPM | Dur. | Golpes (s) | LUFS | Ánimo | Para qué vídeo |
+|---|---|---|---|---|---|---|---|
+| `cant-get-you-off-my-mind.mp3` | Michael Ramir C. | 150 | 1:31 | 25,6 · 32,8 · 40,8 · 72,8 | −13,7 | future bass luminoso | anuncio y sin voz al ritmo |
+| `sun-in-your-eyes.mp3` | Alejandro Magaña (A. M.) | 100 | 1:46 | 7,8 · 17,5 · 37,3 · 84,7 | −10,6 | synthwave luminoso | sin voz al ritmo y anuncio |
+| `lonerism.mp3` | Alejandro Magaña (A. M.) | 114 | 1:45 | 16,9 · 40,5 · 49,5 · 57,9 | −11,0 | synthwave con intro contenida | sin voz al ritmo |
+| `better-times-are-coming.mp3` | Alejandro Magaña (A. M.) | 120 | 1:40 | 38,6 | −12,3 | synthpop positivo | anuncio y sin voz al ritmo |
+| `south-waves.mp3` | Eugenio Mininni | 115 | 3:04 | 3,4 | −13,0 | synthpop optimista | con voz y anuncio largos |
+| `on-a-breezy-day.mp3` | Michael Ramir C. | 125 | 1:41 | 7,7 · 53,8 · 69,2 | −18,9 | electropop alegre | anuncio |
+| `house-02.mp3` | Lily J | 123 | 1:53 | 105,4 | −11,5 | deep house cálido y constante | con voz y sin voz al ritmo |
+| `slow-trance-morning.mp3` | Alejandro Magaña (A. M.) | 124 | 1:56 | — | −7,8 | tech house hipnótico | sin voz al ritmo |
+| `expressive-courage.mp3` | Diego Nava | 127 | 1:36 | 15,1 | −11,9 | house motivador | anuncio y sin voz al ritmo |
+| `anthem-01.mp3` | Eugenio Mininni | 130 | 2:57 | 7,4 | −9,9 | electro house con empuje | anuncio y sin voz al ritmo |
+| `drum-and-bass-vibes.mp3` | Lily J | 88 | 1:36 | 12,0 · 21,9 · 43,7 · 70,1 | −13,8 | drum and bass atmosférico | sin voz al ritmo |
+| `friday-routine.mp3` | Michael Ramir C. | 125 | 1:41 | 15,3 · 69,1 | −18,5 | EDM house con energía | anuncio |
+
+#### Beats (hip-hop y trap) (9)
+
+| Archivo | Autor | BPM | Dur. | Golpes (s) | LUFS | Ánimo | Para qué vídeo |
+|---|---|---|---|---|---|---|---|
+| `astro.mp3` | Arulo | 130 | 2:04 | 29,5 · 48,0 · 73,8 · 77,5 | −18,8 | trap serio y oscuro | sin voz al ritmo y cinemático urbano |
+| `try-me.mp3` | Arulo | 136 | 1:50 | 14,1 · 55,8 · 88,0 · 98,8 | −19,1 | hip-hop con aplomo | sin voz al ritmo y anuncio |
+| `complicated.mp3` | Arulo | 158 | 1:49 | 12,8 · 24,2 · 60,7 · 91,3 | −16,8 | trap tenso | sin voz al ritmo y retos |
+| `future-heartbreak-city.mp3` | Arulo | 124 | 1:35 | 30,9 · 37,5 · 80,6 · 84,0 | −14,1 | trap futurista y grave | sin voz al ritmo |
+| `its-legal-now.mp3` | Arulo | 94 | 1:42 | 27,2 · 43,6 · 68,1 · 77,6 | −16,3 | trap relajado con campanas | con voz y sin voz al ritmo |
+| `complex-desire.mp3` | Michael Ramir C. | 130 | 2:11 | 90,0 | −17,4 | hip-hop cinemático insistente | cinemático urbano y con voz |
+| `war-cry.mp3` | Michael Ramir C. | 80 | 1:57 | 18,6 | −14,8 | beat duro y serio | sin voz al ritmo y anuncio con fuerza |
+| `head-shot.mp3` | Michael Ramir C. | 82 | 1:38 | 5,8 · 19,4 | −12,8 | beat potente y decidido | sin voz al ritmo |
+| `till-the-end.mp3` | Michael Ramir C. | 108 | 1:56 | 11,1 · 73,3 | −14,1 | R&B potente y motivador | anuncio |
+
+#### Lofi y chill (8)
+
+| Archivo | Autor | BPM | Dur. | Golpes (s) | LUFS | Ánimo | Para qué vídeo |
+|---|---|---|---|---|---|---|---|
+| `sweet-september.mp3` | Arulo | 76 | 1:39 | 9,5 · 12,6 · 72,6 · 75,8 | −13,0 | lofi hip-hop tranquilo | con voz explicativo |
+| `lo-fi-02.mp3` | Lily J | 82 | 1:38 | 23,5 · 70,1 · 82,0 | −11,2 | lofi suave y constante | con voz explicativo |
+| `lo-fi-04.mp3` | Lily J | 107 | 2:44 | 9,0 · 80,8 · 85,0 · 94,0 | −10,4 | lofi corporativo largo | con voz explicativo largo (2:44) |
+| `serene-view.mp3` | Arulo | 118 | 1:54 | 4,0 · 16,3 | −14,8 | chill muy suave | con voz explicativo |
+| `these-nights.mp3` | Ahjay Stelino | 65 | 1:41 | 3,7 · 54,4 · 84,0 | −9,7 | downtempo nocturno | con voz explicativo |
+| `curiosity.mp3` | Diego Nava | 80 | 1:40 | 12,0 · 18,0 · 35,6 · 41,6 | −11,2 | chill positivo con cortes | con voz y sin voz al ritmo |
+| `nav-type-3.mp3` | Arulo | 160 | 1:59 | 12,0 · 26,0 · 54,0 · 71,6 | −13,9 | chill trap nocturno | con voz explicativo |
+| `run-away.mp3` | Arulo | 120 | 2:02 | 21,3 · 42,6 · 60,3 · 85,3 | −14,4 | chill hip-hop tranquilo | con voz explicativo |
+
+#### Tech y corporativa moderna (8)
+
+| Archivo | Autor | BPM | Dur. | Golpes (s) | LUFS | Ánimo | Para qué vídeo |
+|---|---|---|---|---|---|---|---|
+| `close-up.mp3` | Michael Ramir C. | 105 | 1:35 | 59,6 · 64,1 | −16,0 | corporativa tecnológica con pulso | con voz explicativo y producto |
+| `new-bass-01.mp3` | Lily J | 126 | 1:36 | 22,9 | −18,1 | tech con intro contenida y golpe | caos → orden y anuncio |
+| `pop-track-01.mp3` | Lily J | 121 | 2:02 | 4,0 · 8,0 · 19,9 · 23,8 | −15,3 | underscore tecnológico neutro | con voz explicativo |
+| `pop-track-06.mp3` | Lily J | 124 | 1:54 | 3,6 · 17,9 · 32,9 | −11,2 | electrónica corporativa suave | con voz y producto |
+| `stylz.mp3` | Ahjay Stelino | 135 | 1:40 | 1,8 · 8,0 · 20,7 · 50,6 | −9,8 | corporativa futurista con empuje | anuncio y producto |
+| `im-under-the-radar.mp3` | Michael Ramir C. | 128 | 1:48 | 2,1 · 16,9 · 31,9 · 69,4 | −20,3 | underscore positivo y futurista | con voz y producto |
+| `crumpled-letters.mp3` | Michael Ramir C. | 110 | 1:56 | 93,3 | −16,6 | underscore tecnológico grave | con voz explicativo |
+| `digital-clouds.mp3` | Alejandro Magaña (A. M.) | 129 | 1:41 | 16,9 · 29,9 · 67,1 · 95,0 | −13,1 | chill electrónico tecnológico | con voz y producto |
+
+#### Ambient y pads de fondo (8)
+
+| Archivo | Autor | BPM | Dur. | Golpes (s) | LUFS | Ánimo | Para qué vídeo |
+|---|---|---|---|---|---|---|---|
+| `valley-sunset.mp3` | Alejandro Magaña (A. M.) | — (sin pulso) | 2:14 | 4,6 · 23,7 · 83,5 | −17,5 | pad ambiental cálido | fondo bajo voz o en los silencios |
+| `pondering.mp3` | Arulo | 100 | 1:44 | 57,6 · 79,2 · 84,0 · 88,8 | −10,5 | ambient suave con pulso lento | con voz explicativo |
+| `ambient.mp3` | Arulo | — (sin pulso) | 1:54 | — | −8,5 | pad continuo sin graves | fondo bajo voz y transiciones |
+| `feedback-dreams.mp3` | Eugenio Mininni | — (sin pulso) | 2:29 | 60,6 · 77,8 · 84,6 · 126,6 | −17,8 | atmósfera espacial que crece | cinemático y fondo |
+| `voxscape.mp3` | Eugenio Mininni | 112 | 5:00 | — | −10,5 | ambient largo y envolvente | fondo de vídeos largos con voz |
+| `sonor-2.mp3` | Eugenio Mininni | 124 | 4:22 | 116,2 · 244,4 | −13,7 | ambient tecnológico con pulso | con voz en producto o tecnología |
+| `red-lights-adhafera.mp3` | Eugenio Mininni | 116 | 4:59 | 31,7 · 92,3 · 140,3 · 146,5 | −16,7 | ambient espacial largo | fondo bajo voz |
+| `vastness.mp3` | Andrew Ev | 118 | 3:50 | 134,0 · 137,6 | −13,5 | ambient con groove grave | con voz explicativo largo |
+
+### 5 · Qué pista para qué tipo de vídeo
+
+| Tipo de vídeo | Probar primero | Alternativas |
+|---|---|---|
+| **Con voz explicativo** (fondo que no tape) | `serene-view` (sin agudos), `lo-fi-02` (igual de principio a fin), `pop-track-01` (pulso muy claro, suave arriba) | `crumpled-letters`, `house-02`, `sweet-september`, `these-nights`, `run-away`, `pondering`; para más de 2:30: `lo-fi-04`, `vastness`, `south-waves` |
+| **Con voz, producto y tecnología** | `close-up`, `pop-track-06`, `digital-clouds` | `im-under-the-radar` (algo brillante), `sonor-2`, `masking-the-masters` |
+| **Sin voz, cortes al ritmo** | `lonerism` (pulso muy claro), `beating-break`, `the-greatest-comeback` | `sun-in-your-eyes`, `drum-and-bass-vibes`, `slow-trance-morning`, `percussions-04`, `epical-drums-06`; beats: `try-me`, `complicated`, `future-heartbreak-city`, `head-shot`, `war-cry` |
+| **Anuncio** (intro, golpe y energía) | `new-bass-01` (intro casi en silencio y golpe fuerte a 22,9 s: el arco caos → orden), `cant-get-you-off-my-mind` (drop a 25,6 s), `friday-routine` (golpe a 15,3 s) | `expressive-courage`, `anthem-01`, `stylz`, `on-a-breezy-day`, `better-times-are-coming`, `till-the-end` |
+| **Cinemático** (tensión, tráiler, emoción) | `the-3rd-day` (el silencio antes del golpe de 39,5 s ya viene hecho), `epic-games`, `epical-drums-03` | `training`, `epical-drums-05`, `almost-game-time` (retos), `a-new-life` y `lifes-a-movie` (finales emotivos); urbano: `astro`, `complex-desire` |
+| **Fondo, transiciones y silencios** | `ambient` (sin pulso ni graves), `valley-sunset` | `voxscape`, `red-lights-adhafera`, `feedback-dreams` (crece: para tensión) |
+
+### 6 · Descartadas tras medir (5)
+
+Bajadas, medidas y borradas: no están en el índice ni en `pistas/`. Comparadas con las de su estilo:
+
+| Pista | Autor | Estilo | Motivo (medido) |
+|---|---|---|---|
+| Snapshots | Ahjay Stelino | tech | La más fuerte de las 65 (−6,2 LUFS, pico +1,2 dBTP): muy comprimida; y la segunda con más agudos por encima de 4 kHz |
+| Hip Hop 02 | Lily J | beats | La que más agudos tiene de las 65 (9 % de la energía por encima de 4 kHz) y presencia −5,8 dB: la melodía corta la voz; pico +1,0 dBTP |
+| Percussions 02 | Lily J | percusión | Plana tras entrar a 3,8 s (LRA 3,2) y más brillante que Percussions 04, del mismo autor (presencia −5,9 frente a −8,2 dB); pico +1,1 dBTP |
+| Bootleg | Michael Ramir C. | beats | Presencia −5,7 dB (la 4.ª más alta), golpes flojos (7,6 y 6,1 dB) y pulso poco claro; del mismo autor quedan otros 4 beats |
+| Shark Thank | Arulo | cinemático | Etiquetada «Dramedy, Crime» (tono de comedia policiaca, no de anuncio) y con uno de los pulsos menos claros de las 65 |
+
+### 7 · Riesgos y dudas de licencia
+
+- **Content ID sin declarar.** Mixkit no dice si sus pistas están en Content ID; su licencia prohíbe registrarlas, pero
+  eso no lo garantiza. Por eso las 60 van con `contentId: null`. Las 6 de Mixkit del 2026-12-13 llevan `false` con el
+  mismo dato: falta decidir un solo criterio (no se han tocado). Si llega una reclamación: disputarla con la licencia y
+  escribir a team@mixkit.co.
+- **Lo que la licencia no permite:** TV o radio, CD/DVD, videojuegos, publicar la música sola o remezclada, y
+  registrarla en servicios de gestión de derechos. Si un anuncio pasa algún día a la TV, hay que cambiar la música.
+- **Duda:** en TikTok, el audio de un vídeo pasa a ser un «sonido» que otros pueden reutilizar; la licencia de Mixkit
+  no habla de ese caso.
+- **Descarga:** sus condiciones prohíben bajar en masa con scripts o bots. Aquí se bajaron solo las 65 elegidas, una a
+  una y con 15 s de pausa; no repetirlo con listas largas.
+- **Sonoridad:** sin normalizar van de −20,3 a −7,8 LUFS, y 29 de las 60 pasan de 0 dBTP. En la mezcla, normalizar a
+  −14 LUFS con pico ≤ −1 dBTP.
+- **Sin phonk:** la única fuente libre encontrada (HoliznaCC0 en FMA, CC0) pide cuenta para descargar. Pixabay (desafío
+  de Cloudflare) y FMA siguen siendo para bajar a mano desde el navegador.
+- **Todas «candidata»:** solo se han medido; falta escucharlas.
+
+### Archivos descargados
+
+En `marketing/biblioteca/musica/pistas/` (fuera de git, como las demás): los 60 archivos de las tablas del punto 4.
+Cada uno tiene su entrada en `biblioteca/musica/indice.json` (estado «candidata») y su línea en `licencias.md`; la que
+Mario apruebe pasa a «aprobada».

@@ -49,6 +49,87 @@ a una, con pausa, como pide su licencia. Pendientes de escuchar y de que Mario l
 | dreaming-big.mp3 | Dreaming Big | Ahjay Stelino | https://assets.mixkit.co/music/31/31.mp3 |
 | driving-ambition.mp3 | Driving Ambition | Ahjay Stelino | https://assets.mixkit.co/music/32/32.mp3 |
 
+### Biblioteca ampliada: 60 pistas modernas de Mixkit (2026-12-14, investigador de música, [`MUSICA.md`](investigacion/MUSICA.md))
+
+Licencia: [Mixkit Stock Music Free License](https://mixkit.co/license/#musicFree), leída en su web el **2026-12-14**:
+uso comercial gratis «on any web or social media platform, including internet-based video on demand services, podcasts
+and advertisements» (permitidos: vídeos en redes, anuncios online y YouTube) y **sin atribución** («no attribution or
+sign up required», en la [portada de la música](https://mixkit.co/free-stock-music/)). No se permite: CD o DVD, TV o
+radio, videojuegos, remezclarlas o meterlas en una pista solo de música, hacerlas pasar por propias ni registrarlas en
+ningún servicio de gestión de derechos.
+
+**Content ID:** Mixkit no dice si sus pistas están registradas; ninguna lo indica y su licencia prohíbe registrarlas.
+Por eso van con `contentId: null` («la fuente no lo dice»). Las 6 de Mixkit del 2026-12-13 llevan `false` con el mismo
+dato; no se han tocado. Si llega una reclamación: team@mixkit.co (lo pide la licencia).
+
+Descarga: las [condiciones de uso](https://mixkit.co/terms/) (revisadas el 2025-10-02) prohíben bajar en masa con
+scripts o bots; se bajaron solo las elegidas, de una en una, con `curl` y 15 s de pausa (65; 5 se descartaron tras
+medirlas y se borraron, ver `MUSICA.md`). El MP3 es el mismo de la descarga oficial. El audio no se versiona. Todas en
+estado «candidata»: falta escucharlas y que Mario las apruebe.
+
+| Archivo | Pista | Autor | Enlace |
+|---|---|---|---|
+| epical-drums-03.mp3 | Epical Drums 03 | Grigoriy Nuzhny | https://assets.mixkit.co/music/678/678.mp3 |
+| epical-drums-05.mp3 | Epical Drums 05 | Grigoriy Nuzhny | https://assets.mixkit.co/music/680/680.mp3 |
+| training.mp3 | Training | Ahjay Stelino | https://assets.mixkit.co/music/53/53.mp3 |
+| almost-game-time.mp3 | Almost Game Time | Ahjay Stelino | https://assets.mixkit.co/music/75/75.mp3 |
+| epic-games.mp3 | Epic Games | Ahjay Stelino | https://assets.mixkit.co/music/76/76.mp3 |
+| a-new-life.mp3 | A New Life | Eugenio Mininni | https://assets.mixkit.co/music/543/543.mp3 |
+| masking-the-masters.mp3 | Masking the Masters | Eugenio Mininni | https://assets.mixkit.co/music/552/552.mp3 |
+| lifes-a-movie.mp3 | Life's a Movie | Arulo | https://assets.mixkit.co/music/322/322.mp3 |
+| the-3rd-day.mp3 | The 3rd Day | Eugenio Mininni | https://assets.mixkit.co/music/557/557.mp3 |
+| epical-drums-01.mp3 | Epical Drums 01 | Grigoriy Nuzhny | https://assets.mixkit.co/music/676/676.mp3 |
+| epical-drums-02.mp3 | Epical Drums 02 | Grigoriy Nuzhny | https://assets.mixkit.co/music/677/677.mp3 |
+| epical-drums-06.mp3 | Epical Drums 06 | Grigoriy Nuzhny | https://assets.mixkit.co/music/686/686.mp3 |
+| percussions-04.mp3 | Percussions 04 | Lily J | https://assets.mixkit.co/music/736/736.mp3 |
+| beating-break.mp3 | Beating Break | Alejandro Magaña (A. M.) | https://assets.mixkit.co/music/174/174.mp3 |
+| the-greatest-comeback.mp3 | The Greatest Comeback | Michael Ramir C. | https://assets.mixkit.co/music/1079/1079.mp3 |
+| cant-get-you-off-my-mind.mp3 | Can't Get You Off My Mind | Michael Ramir C. | https://assets.mixkit.co/music/1210/1210.mp3 |
+| sun-in-your-eyes.mp3 | Sun in Your Eyes | Alejandro Magaña (A. M.) | https://assets.mixkit.co/music/131/131.mp3 |
+| lonerism.mp3 | Lonerism | Alejandro Magaña (A. M.) | https://assets.mixkit.co/music/159/159.mp3 |
+| better-times-are-coming.mp3 | Better Times are Coming | Alejandro Magaña (A. M.) | https://assets.mixkit.co/music/173/173.mp3 |
+| south-waves.mp3 | South Waves | Eugenio Mininni | https://assets.mixkit.co/music/555/555.mp3 |
+| on-a-breezy-day.mp3 | On a Breezy Day | Michael Ramir C. | https://assets.mixkit.co/music/931/931.mp3 |
+| house-02.mp3 | House 02 | Lily J | https://assets.mixkit.co/music/744/744.mp3 |
+| slow-trance-morning.mp3 | Slow Trance Morning | Alejandro Magaña (A. M.) | https://assets.mixkit.co/music/123/123.mp3 |
+| expressive-courage.mp3 | Expressive Courage | Diego Nava | https://assets.mixkit.co/music/468/468.mp3 |
+| anthem-01.mp3 | Anthem #01 | Eugenio Mininni | https://assets.mixkit.co/music/567/567.mp3 |
+| drum-and-bass-vibes.mp3 | Drum and Bass Vibes | Lily J | https://assets.mixkit.co/music/719/719.mp3 |
+| friday-routine.mp3 | Friday Routine | Michael Ramir C. | https://assets.mixkit.co/music/1062/1062.mp3 |
+| astro.mp3 | Astro | Arulo | https://assets.mixkit.co/music/255/255.mp3 |
+| try-me.mp3 | Try Me | Arulo | https://assets.mixkit.co/music/235/235.mp3 |
+| complicated.mp3 | Complicated | Arulo | https://assets.mixkit.co/music/281/281.mp3 |
+| future-heartbreak-city.mp3 | Future Heartbreak City | Arulo | https://assets.mixkit.co/music/296/296.mp3 |
+| its-legal-now.mp3 | It's Legal Now | Arulo | https://assets.mixkit.co/music/406/406.mp3 |
+| complex-desire.mp3 | Complex Desire | Michael Ramir C. | https://assets.mixkit.co/music/1093/1093.mp3 |
+| war-cry.mp3 | War Cry | Michael Ramir C. | https://assets.mixkit.co/music/1122/1122.mp3 |
+| head-shot.mp3 | Head Shot | Michael Ramir C. | https://assets.mixkit.co/music/995/995.mp3 |
+| till-the-end.mp3 | Till The End | Michael Ramir C. | https://assets.mixkit.co/music/1158/1158.mp3 |
+| sweet-september.mp3 | Sweet September | Arulo | https://assets.mixkit.co/music/282/282.mp3 |
+| lo-fi-02.mp3 | Lo-Fi 02 | Lily J | https://assets.mixkit.co/music/764/764.mp3 |
+| lo-fi-04.mp3 | Lo-Fi 04 | Lily J | https://assets.mixkit.co/music/766/766.mp3 |
+| serene-view.mp3 | Serene View | Arulo | https://assets.mixkit.co/music/443/443.mp3 |
+| these-nights.mp3 | These Nights | Ahjay Stelino | https://assets.mixkit.co/music/104/104.mp3 |
+| curiosity.mp3 | Curiosity | Diego Nava | https://assets.mixkit.co/music/480/480.mp3 |
+| nav-type-3.mp3 | Nav Type 3 | Arulo | https://assets.mixkit.co/music/261/261.mp3 |
+| run-away.mp3 | Run Away | Arulo | https://assets.mixkit.co/music/263/263.mp3 |
+| close-up.mp3 | Close Up | Michael Ramir C. | https://assets.mixkit.co/music/1167/1167.mp3 |
+| new-bass-01.mp3 | New Bass 01 | Lily J | https://assets.mixkit.co/music/720/720.mp3 |
+| pop-track-01.mp3 | Pop Track 01 | Lily J | https://assets.mixkit.co/music/727/727.mp3 |
+| pop-track-06.mp3 | Pop Track 06 | Lily J | https://assets.mixkit.co/music/732/732.mp3 |
+| stylz.mp3 | Stylz | Ahjay Stelino | https://assets.mixkit.co/music/102/102.mp3 |
+| im-under-the-radar.mp3 | I'm Under The Radar | Michael Ramir C. | https://assets.mixkit.co/music/933/933.mp3 |
+| crumpled-letters.mp3 | Crumpled Letters | Michael Ramir C. | https://assets.mixkit.co/music/1170/1170.mp3 |
+| digital-clouds.mp3 | Digital Clouds | Alejandro Magaña (A. M.) | https://assets.mixkit.co/music/175/175.mp3 |
+| valley-sunset.mp3 | Valley Sunset | Alejandro Magaña (A. M.) | https://assets.mixkit.co/music/127/127.mp3 |
+| pondering.mp3 | Pondering | Arulo | https://assets.mixkit.co/music/383/383.mp3 |
+| ambient.mp3 | Ambient | Arulo | https://assets.mixkit.co/music/251/251.mp3 |
+| feedback-dreams.mp3 | Feedback Dreams | Eugenio Mininni | https://assets.mixkit.co/music/588/588.mp3 |
+| voxscape.mp3 | Voxscape | Eugenio Mininni | https://assets.mixkit.co/music/571/571.mp3 |
+| sonor-2.mp3 | Sonor #2 | Eugenio Mininni | https://assets.mixkit.co/music/570/570.mp3 |
+| red-lights-adhafera.mp3 | Red Lights Adhafera | Eugenio Mininni | https://assets.mixkit.co/music/563/563.mp3 |
+| vastness.mp3 | Vastness | Andrew Ev | https://assets.mixkit.co/music/184/184.mp3 |
+
 ## Efectos de sonido (`biblioteca/sfx/`)
 
 Los 6 de `propios/` los sintetiza la fábrica (`node fabrica/montar/acabado.mjs sfx`): licencia propia. El banco grabado
