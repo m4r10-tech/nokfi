@@ -1,10 +1,10 @@
-# Estado de los vídeos (actualizado 2026-12-14)
+# Estado de los vídeos (actualizado 2026-12-15)
 
 > Se escribe a mano al acabar cada paso. La carpeta de cada vídeo (`videos/<paso>/<id>/`) dice en qué paso está; aquí va
 > lo que no se ve en la carpeta: qué falta, qué decidió Mario y qué está pendiente de él.
 >
 > Los vídeos nuevos se hacen con el workflow ([`workflow/COMO-SE-USA.md`](../workflow/COMO-SE-USA.md)), que da el
-> siguiente número libre (hoy, el 070).
+> siguiente número libre (hoy, el 071).
 
 ## 4 · Aprobados por Mario
 
@@ -49,6 +49,7 @@
 | 067-sin-nif-400, 064-particular-sin-retencion, 063-pago-en-efectivo, 059-iva-fuera-de-plazo, 061-iva-negativo, 058-cuanto-guardar-facturas | voz |
 | 068-tres-formas-de-meter-una-factura, 057-consejos-para-todos, 054-tres-preguntas-antes-de-subir, 053-no-dejes-que-la-ia-sume, 055-una-carpeta-una-frase | voz; en 053, decidir si se graba con IA o solo el Excel (la réplica no tiene IA) |
 | 050-ciento-veinte-facturas, 051-dia-uno-otra-vez-el-excel, 052-dos-veces-la-misma-factura | voz con etiquetas de emoción (ElevenLabs v3, dos tomas); G3 necesita cargos duplicados en la réplica o el rótulo «Ejemplo» |
+| 070-la-habitacion-de-la-ia (método 3, estilo Cine) | voz de Mario (ElevenLabs, `textos-voz/070-la-habitacion-de-la-ia.txt`); el borrador sin voz ya está para verlo |
 | 056-del-caos-a-nokfi (método 3, a medida) | que Mario oiga el borrador con la música nueva (Ramp It Up, golpe en 8,0 s, sin ducking) |
 | 049-api-en-30-segundos | grabar `webhooks` e `idem`; montar con un estilo no futurista |
 | 033-un-solo-trabajo (en 3-montados) | voz para la versión final |

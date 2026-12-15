@@ -1,0 +1,72 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 070 · La habitación de la IA: capa 2D encima del render 3D (escena3d.py). Un titular por frase en la mitad de
+     arriba, con el apartado encima y una píldora de estado de la IA debajo; cierre con la marca. Función pura de t. -->
+<style>
+  body { margin: 0; background: transparent; }
+  .sombra { position: absolute; left: 0; right: 0; top: 0; height: 900px;
+            background: linear-gradient(180deg, rgba(4,10,22,.72) 0%, rgba(4,10,22,.45) 45%, rgba(4,10,22,0) 100%); }
+  .bloque { position: absolute; left: 70px; right: 70px; text-align: center; }
+  .k { font: 800 34px J; letter-spacing: 8px; text-transform: uppercase; margin-bottom: 26px; }
+  .t { font: 800 88px/1.06 J; letter-spacing: -2.5px; color: #fff; text-shadow: 0 6px 30px rgba(0,0,0,.55); }
+  .chip { display: inline-flex; align-items: center; gap: 16px; margin-top: 38px; padding: 16px 30px 16px 24px;
+          border-radius: 40px; background: rgba(11,26,51,.78); box-shadow: inset 0 0 0 2px rgba(140,197,255,.22), 0 10px 30px rgba(0,0,0,.4);
+          font: 600 34px J; color: #DCE9FA; white-space: nowrap; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; }
+</style>
+</head><body>
+<div class="sombra"></div>
+<div id="capa"></div>
+<script>
+const { K, clamp, muelle, palabras, marca } = NK;
+const capa = document.getElementById('capa');
+const G = DATA.guion, T = G.total;
+// Inicio de cada frase: el de la voz si la hay; si no, "marcas" del guion (los mismos que usa escena3d.py)
+const E = DATA.voz ? DATA.voz.tiempos.map(([a]) => a) : G.marcas;
+
+// [apartado, línea 1, línea 2 (en color), píldora: [color, texto, (instante relativo, color, texto) opcional]]
+const F = [
+  [null, 'Esta es la sala|de máquinas', 'de tu negocio.'],
+  [null, 'En el centro,', 'la IA de Nokfi.', [K.cielo, 'Encendida']],
+  ['Libro', 'Lee tus facturas', 'y las apunta.', [K.ok, 'Factura leída y apuntada']],
+  ['Cobros', 'Reclama sola', 'las facturas vencidas.', [K.ok, 'Recordatorio enviado al cliente']],
+  ['Impuestos', 'Calcula lo que te toca', 'este trimestre.', [K.ok, 'Este trimestre: ≈ 4.669,16 €']],
+  ['Calendario', 'Te avisa antes', 'de cada plazo.', [K.alerta, 'Próximo plazo en 47 días']],
+  ['Agentes', 'Si algo no cuadra,', 'te pide permiso.', [K.alerta, 'Esperando tu permiso', 2.75, K.ok, 'Aprobado por ti']],
+  ['Automatizaciones', 'Todo lo que pasa', 'llega a tus apps.', [K.cielo, 'Aviso enviado a n8n']],
+  [null, 'Tú pones|las normas.', 'Nokfi hace el resto.'],
+];
+
+function chip(c, t, t0) {
+  let [col, txt, dt, col2, txt2] = c;
+  const p = muelle(t, t0 + .55, 2.4, .8);
+  let cambio = '';
+  if (dt != null && t >= t0 + dt) { col = col2; txt = txt2; cambio = `transform:scale(${1 + .06 * (1 - muelle(t, t0 + dt, 3, .6))})`; }
+  const late = .55 + .45 * Math.abs(Math.sin((t - t0) * 3.2));   // el punto late: la IA está trabajando
+  return `<div style="opacity:${clamp(p * 2)};transform:translateY(${(1 - p) * 30}px)"><div class="chip" style="${cambio}">
+    <div class="dot" style="background:${col};box-shadow:0 0 ${18 * late}px ${col};opacity:${late}"></div>${txt}</div></div>`;
+}
+
+window.pinta = async (t) => {
+  await NK.cine(t);   // el fotograma 3D de este instante, de fondo
+  let html = '';
+  for (let i = 0; i < F.length; i++) {
+    const a = E[i], b = i + 1 < F.length ? E[i + 1] : T - 2.6;   // la última se va antes del cierre con la marca
+    if (t < a - .05 || t > b + .4) continue;
+    const [k, l1, l2, c] = F[i];
+    const sale = muelle(t, b - .12, 2.8, .9), y = 250 - 50 * sale;
+    const ini = i === 0 ? -5 : a;   // la primera ya se lee en el fotograma 0
+    const tam = i === 0 ? 104 : i === 8 ? 86 : 88;
+    html += `<div class="bloque" style="top:${y}px;opacity:${1 - clamp(sale * 1.3)};filter:blur(${sale * 10}px)">
+      ${k ? `<div class="k" style="color:${K.cielo};opacity:${clamp(muelle(t, a, 2.4, .8) * 2)}">${k}</div>` : ''}
+      <div class="t" style="font-size:${tam}px">${l1.split('|').map((x, j) => palabras(x, t, ini + j * .15)).join('<br>')}<br><span style="color:${K.cielo}">${palabras(l2, t, ini + .25)}</span></div>
+      ${c ? chip(c, t, a) : ''}</div>`;
+  }
+  // Cierre con la marca
+  const m = muelle(t, T - 2.4, 2.2, .78);
+  html += `<div style="position:absolute;left:0;right:0;top:430px;display:flex;flex-direction:column;align-items:center;gap:34px;opacity:${clamp(m)};transform:translateY(${(1 - m) * 40}px)">${marca(120)}
+    <div style="font:600 40px J;color:${K.hielo};opacity:${clamp(muelle(t, T - 2.0, 2.2, .8))}">nokfi.app</div></div>`;
+  capa.innerHTML = html;
+};
+</script>
+</body></html>

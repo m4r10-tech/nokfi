@@ -1,0 +1,9 @@
+Esta es la sala de máquinas de tu negocio.
+En el centro, la IA de Nokfi.
+Lee tus facturas y las apunta en el libro.
+Reclama sola las facturas vencidas.
+Calcula lo que te toca pagar este trimestre.
+Te avisa antes de cada plazo.
+Tu agente trabaja con tus normas: si algo no cuadra, te pide permiso.
+Y todo lo que pasa, se lo cuenta a tus automatizaciones.
+Tú pones las normas. Nokfi hace el resto.
