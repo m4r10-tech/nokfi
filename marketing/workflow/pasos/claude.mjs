@@ -49,8 +49,8 @@ paso(() => {
     carpeta: v ? rel(v.carpeta) : '', id: v?.id || '', numero: v?.numero || '', etapa: v?.etapa || '', metodo,
     nota: String(a.nota || '').trim() || '(sin notas)', fecha: hoy(),
     tema: clave(a.tema), doc: tema?.doc || '', biblioteca: tema?.biblioteca || '', cuantos: String(a.cuantos || 10),
-    // opciones de «Nuevo vídeo» (entrada.md): voz sin|local|elevenlabs, idioma es|en, musica/subtitulos/app si|no
-    ...(op && { opciones: describeOpciones(op), voz: op.voz, idioma: op.idioma, lengua: IDIOMAS[op.idioma], segundos: DURACIONES[op.duracion],
+    // opciones de «Nuevo vídeo» (entrada.md): estilo motion|cine, voz sin|local|elevenlabs, idioma es|en, musica/subtitulos/app si|no
+    ...(op && { opciones: describeOpciones(op), estilo: op.estilo ?? 'motion', voz: op.voz, idioma: op.idioma, lengua: IDIOMAS[op.idioma], segundos: DURACIONES[op.duracion],
       musica: siNo(op.musica), subtitulos: siNo(op.subtitulos && op.voz !== 'sin'), app: siNo(op.app) })
   };
   // la plantilla tiene bloques «<!-- si clave=valor|valor -->…<!-- fin -->» que solo valen cuando el dato es uno de esos

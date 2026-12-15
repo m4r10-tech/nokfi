@@ -136,5 +136,20 @@
     return `<div style="position:absolute;left:60px;width:960px;top:${y}px;text-align:center;z-index:900;transform:scale(${pop})"><p style="display:inline-block;font:800 70px/1.1 ${FUENTE};letter-spacing:-0.5px;color:#fff;background:rgba(8,20,39,.94);border-radius:26px;padding:16px 22px;box-shadow:0 14px 34px rgba(4,12,28,.35),inset 0 1px 0 rgba(255,255,255,.16)">${pal}</p></div>`;
   }
 
-  window.NK = { K, FUENTE, clamp, lerp, tramo, ease, muelle, muelles, pulso, golpe, LOGO, icono, marca, cursor, camara, palabras, recorte, euros, carga, SEGURA, frase, subtitulo, voz: VOZ, carpeta: D.carpeta, recursos: D.recursos, clips: D.clips };
+  // Fondo 3D de los vídeos cinematográficos ("cine" en el guion; lo renderiza Blender: fabrica/cine/). NK.cine(t) pone
+  // a pantalla completa, debajo de todo, el fotograma de t y espera a que esté decodificado: «await NK.cine(t)» al
+  // principio de pinta. La página no debe pintar un fondo opaco encima.
+  let CINE_IMG = null;
+  async function cine(t) {
+    const C = D.cine;
+    if (!C) throw new Error('NK.cine: el guion no lleva "cine"');
+    if (!CINE_IMG) {
+      CINE_IMG = document.createElement('img');
+      CINE_IMG.style.cssText = 'position:fixed;left:0;top:0;width:1080px;height:1920px;object-fit:cover;z-index:-1';
+      document.body.prepend(CINE_IMG);
+    }
+    const f = Math.min(C.n, Math.floor(Math.max(0, t) * C.fps + 1e-6) + 1), url = `${C.dir}/${String(f).padStart(5, '0')}.jpg`;
+    if (CINE_IMG.dataset.url !== url) { CINE_IMG.src = url; CINE_IMG.dataset.url = url; await CINE_IMG.decode(); }
+  }
+  window.NK = { K, FUENTE, clamp, lerp, tramo, ease, muelle, muelles, pulso, golpe, LOGO, icono, marca, cursor, camara, palabras, recorte, euros, carga, SEGURA, frase, subtitulo, voz: VOZ, carpeta: D.carpeta, recursos: D.recursos, clips: D.clips, cine };
 })();

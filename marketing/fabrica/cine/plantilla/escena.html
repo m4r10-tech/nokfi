@@ -1,0 +1,29 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Plantilla de la capa 2D de un vídeo cinematográfico: el fondo es el render 3D de escena3d.py (NK.cine) y aquí va
+     lo que se lee encima: titulares, cifras, subtítulos y la marca. Fondo transparente: nada opaco a pantalla completa.
+     Todo es función de t. -->
+<style>
+  body { margin: 0; background: transparent; }
+  .t { position: absolute; left: 0; right: 0; text-align: center; font-weight: 800; letter-spacing: -2px; color: #fff;
+       text-shadow: 0 8px 40px rgba(0, 0, 0, .6); }
+</style>
+</head><body>
+<div id="capa"></div>
+<script>
+const { K, clamp, muelle, palabras, marca } = NK;
+const capa = document.getElementById('capa');
+
+window.pinta = async (t) => {
+  await NK.cine(t);   // el fotograma 3D de este instante, de fondo
+  const T = DATA.guion.total;
+  // Titular palabra a palabra, en la mitad de arriba; se va antes del cierre
+  const sale = muelle(t, T - 2.2, 2.4, .85);
+  let html = `<div class="t" style="top:${300 - 60 * sale}px;font-size:96px;line-height:1.05;opacity:${1 - sale}">${palabras('Tu negocio,', t, .3)}<br><span style="color:${K.cielo}">${palabras('en piloto automático.', t, .7)}</span></div>`;
+  // Cierre con la marca
+  const m = muelle(t, T - 1.6, 2.2, .75);
+  html += `<div style="position:absolute;left:0;right:0;top:420px;display:flex;justify-content:center;opacity:${clamp(m)};transform:translateY(${(1 - m) * 40}px)">${marca(90)}</div>`;
+  capa.innerHTML = html;
+};
+</script>
+</body></html>

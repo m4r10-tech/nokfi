@@ -39,6 +39,9 @@ versión de prueba (`/form-test/…`), que solo funciona mientras el editor espe
    - **Vídeo:** subes el vídeo que quieres replicar y cuentas qué te gusta de él.
    - **Idea:** cuentas la idea y Claude busca el prompt que mejor encaja en el repositorio de prompts.
 
+   **Estilo:** «Motion» es la animación 2D de siempre; «Cine» monta el vídeo en 3D con Blender (un espacio con luz
+   real y una cámara que se mueve, con la app en pantallas) y pone encima los textos, la voz y los efectos.
+
    El nombre corto da nombre a la carpeta: `videos/1-ideas/<número>-<nombre>/`.
 2. Claude escribe el **brief** en `plan.md`. Tarda unos minutos y la pestaña espera sola.
 3. **Revisa el brief** (ábrelo en VS Code). Tienes tres opciones:

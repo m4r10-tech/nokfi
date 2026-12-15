@@ -31,7 +31,7 @@ medida), `registro.md` (bitácora del workflow) y, fuera de git, `referencia/`, 
 | Carpeta | Qué hay |
 |---|---|
 | [`workflow/`](workflow/) | el workflow: [`COMO-SE-USA.md`](workflow/COMO-SE-USA.md) · `n8n.sh` (arranca n8n; importa y exporta los flujos) · `flujos/` (los flujos de n8n: fábrica, investigar, registrar) · `pasos/` (un script por paso) · `encargos/` (lo que se le pide a Claude en cada paso) |
-| [`fabrica/`](fabrica/) | el motor: `montar/` (`sin-voz.mjs`, `con-voz.mjs`, `acabado.mjs`, `medida.js`, `piezas/`, `plantilla/`) · `grabar/` (grabadores de la app) · `voz/` (cortar y revisar la voz) |
+| [`fabrica/`](fabrica/) | el motor: `montar/` (`sin-voz.mjs`, `con-voz.mjs`, `acabado.mjs`, `medida.js`, `piezas/`, `plantilla/`) · `cine/` (escenas 3D con Blender para los vídeos cinematográficos) · `grabar/` (grabadores de la app) · `voz/` (cortar y revisar la voz) |
 | [`biblioteca/`](biblioteca/) | todo lo recopilado, con su índice: `musica/` (`pistas/` + `indice.json`) · `sfx/` (`propios/`, `banco/` + `indice.json`) · `referencias/` (`videos/` con una ficha por vídeo y `prompts/`, el repositorio de prompts) · `grabaciones/` (de la app) · `fuentes/` · `texturas/` |
 | [`videos/`](videos/) | un vídeo por carpeta, en el paso del flujo en que está |
 | [`docs/`](docs/) | [`FABRICA.md`](docs/FABRICA.md) cómo funciona el motor · [`OFICIO.md`](docs/OFICIO.md) ganchos, guion, edición, sonido, control y lecciones · [`MODELOS.md`](docs/MODELOS.md) recetas aprobadas · [`ESTADO.md`](docs/ESTADO.md) en qué punto está cada vídeo · [`PUBLICAR.md`](docs/PUBLICAR.md) perfil, tono, cuándo publicar y cómo leer las cifras · [`licencias.md`](docs/licencias.md) música y efectos |

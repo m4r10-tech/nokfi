@@ -67,6 +67,8 @@ marketing/
 │   │   ├── piezas/sin-voz/   pagina.html · v1-v4.js (cada versión se añadió sin tocar la anterior)
 │   │   ├── piezas/con-voz/   pagina.html · v1-v6.js
 │   │   └── plantilla/        escena.html + guion.json de partida de un vídeo a medida
+│   ├── cine/                 cine.py (piezas 3D de Blender) · render.py (lo lanza sin-voz.mjs) · plantilla/
+│   │                         (escena3d.py + escena.html de partida de un vídeo cinematográfico)
 │   ├── grabar/               grabar-clips-hd.js
 │   ├── voz/                  decir.py · partir_audio.py · revisa_audio.py · requirements.txt · .venv/
 │   └── package.json          playwright-core
@@ -100,6 +102,7 @@ marketing/
 | `plan.md` | sí | brief: investigación + plan de edición + notas de montaje |
 | `guion.json` | sí | lo que lee el montador |
 | `escena.html` | sí | la página del vídeo a medida (`window.pinta(t)`) |
+| `escena3d.py` | sí | la escena 3D de un vídeo cinematográfico (Blender, con `fabrica/cine/cine.py`) |
 | `registro.md` | sí | bitácora del workflow: un renglón con fecha por paso |
 | `referencia/` | no | el vídeo que se replica y su análisis en bruto (fotogramas, transcripción) |
 | `voz/` | no | `voz.wav`, `tiempos.json` (palabra a palabra), `externa.json`, `revision.json`, `frases/NN.wav` |
@@ -364,6 +367,21 @@ voz dice las cifras en palabras.
 Sin efectos automáticos y siempre con ganancia fija. `--borrador` monta sin el acabado «pro» (minutos en vez de media
 hora) para iterar; la entrega final, sin él.
 
+**Vídeo cinematográfico (`"cine": "escena3d.py"`, 2026-12-15; opción «Cine» de «Nuevo vídeo»).** Un vídeo a medida
+cuyo fondo es una escena **3D renderizada con Blender** en la GPU: un espacio con luz real, reflejos, niebla,
+profundidad de campo y una cámara que se mueve, con pantallas que muestran las grabaciones reales de la app. La escena
+es un script de Blender del propio vídeo (`escena3d.py`) que usa [`fabrica/cine/cine.py`](../fabrica/cine/cine.py):
+`preparar` (1080×1920, 30 fps, AgX, desenfoque de movimiento, niebla), `material`, `brillo`, `caja`, `plano`, `tubo` +
+`crece` (cables que se dibujan), `pulso` (un dato que viaja por un cable), `aristas`, `pantalla` (grabación de
+`biblioteca/grabaciones/`, encendido animado), `luz`, `camara` + `recorrido` (claves con inercia) y `anima`; los
+colores, en `C.K`, y la duración, `C.TOTAL`. `sin-voz.mjs` la renderiza con
+[`fabrica/cine/render.py`](../fabrica/cine/render.py) (Blender en `~/Aplicaciones/blender/blender` o `BLENDER=<ruta>`;
+EEVEE, ~1,2 s por fotograma a tamaño completo y menos de 0,3 s en borrador, a la mitad) y guarda los JPG en
+`pruebas/cine/<borrador|final>-<huella>/`, que se reutilizan mientras no cambien `escena3d.py`, `cine.py` ni la duración;
+con `--foto` solo renderiza los fotogramas de las fotos. La página (`escena.html`) pone el fotograma con
+`await NK.cine(t)` y encima, sin fondo opaco, lo que se lee. Plantilla: [`fabrica/cine/plantilla/`](../fabrica/cine/plantilla/).
+Sin personas, caras ni manos ni imágenes generadas.
+
 ## 8. Control de calidad
 
 Tres puertas: sonido, fotogramas fijos y vídeo reproducido ([`OFICIO.md`](OFICIO.md), «Control de calidad»).
@@ -436,6 +454,9 @@ API (P2); fabricar un lote sin aprobar el anterior tiró decenas de vídeos (R1)
 ```bash
 node -v                                   # Node 24 (pacman: nodejs-lts-krypton; si no arranca, mirar simdjson)
 cd fabrica && npm ci && cd ..             # playwright-core
+# Blender (vídeos cinematográficos): el oficial de blender.org, descomprimido, sin tocar el sistema
+mkdir -p ~/Aplicaciones && cd ~/Aplicaciones && curl -LO https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz \
+  && tar -xf blender-5.3.1-linux-x64.tar.xz && mv blender-5.3.1-linux-x64 blender && rm blender-5.3.1-linux-x64.tar.xz && cd -
 ls ~/.cache/ms-playwright                 # chromium-NNNN; si falta: npx --prefix fabrica playwright-core install chromium
 python3 -m venv fabrica/voz/.venv && fabrica/voz/.venv/bin/pip install -r fabrica/voz/requirements.txt   # Whisper y voz local
 cd ../backend && npm ci && cd ../marketing   # para los grabadores (cuenta de demo)

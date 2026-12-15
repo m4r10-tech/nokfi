@@ -60,6 +60,12 @@ Estás en el paso **brief** de la fábrica. Carpeta del vídeo: `{{carpeta}}`. H
    - **sin grabaciones de la app** (lo ha elegido Mario): todo con gráficos, tipografía y los colores de Nokfi.
 <!-- fin -->
    - **cierre** con la marca.
+<!-- si estilo=cine -->
+   - **cinematográfico (3D con Blender):** describe el espacio (dónde estamos, qué objetos y pantallas hay y con qué
+     grabación de la app), la luz y el **recorrido de cámara plano a plano** (desde dónde, hacia qué, cuánto dura);
+     los textos van encima en 2D. Sin personas, caras ni manos ni imágenes generadas: el protagonista es el espacio y
+     la app. Mira `fabrica/cine/plantilla/escena3d.py` para saber lo que se puede hacer.
+<!-- fin -->
 <!-- si voz=local|elevenlabs -->
 6. **La voz.** Escribe su texto en `textos-voz/{{id}}.txt` con las reglas de `docs/FABRICA.md` §5 y `docs/OFICIO.md`
    («Cómo se escribe para la voz»): una idea por línea (cada línea será un subtítulo y un tramo de la escena) que acaba

@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 // Acabado (acabado.mjs): «pro» por defecto ("acabado": false lo quita); efectos de la biblioteca y ducking, opt-in.
 import { leeAcabado, instantes, opcionesCaptura, abreMaster, filtroImagen, x264Redes, AUDIO_REDES, eventosSfx, pistaSfx, filtroDucking, EQUIVALE } from './acabado.mjs';
@@ -90,7 +91,33 @@ for (const e of g.escenas) if (e.tarjeta?.clip && typeof e.tarjeta.desde === 'st
 for (const e of g.escenas) if (e.clip && !e.v && typeof e.desde === 'string') {
   const [m, mas] = e.desde.split(/(?=[+-])/); e.desde = clips[e.clip].marcas[m] + (+mas || 0);
 }
-fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, guion: g, clips, recursos: `file://${RECURSOS}`, ...(MEDIDA ? { carpeta: `file://${CARPETA}`, fuentes: `file://${path.join(RECURSOS, 'fuentes')}`, voz: VOZ?.datos ?? null } : {}) })};`);
+// ── Fondo 3D de los vídeos cinematográficos ("cine": "escena3d.py", solo a medida): fabrica/cine/render.py lo renderiza
+// con Blender en la GPU. Se guarda en pruebas/cine/<borrador|final>-<huella>/ y se reutiliza mientras no cambien la
+// escena, cine.py ni la duración; con --foto solo se renderizan los fotogramas de las fotos. La página lo pone de fondo
+// con NK.cine(t) (medida.js).
+let CINE = null;
+if (MEDIDA && g.cine) {
+  const BLENDER = process.env.BLENDER || path.join(os.homedir(), 'Aplicaciones/blender/blender');
+  if (!fs.existsSync(BLENDER)) throw new Error(`"cine" necesita Blender en ${BLENDER} (o BLENDER=<ruta>): ver docs/FABRICA.md`);
+  const CINE_DIR = path.resolve(AQUI, '../cine'), escena = path.join(CARPETA, g.cine);
+  if (!g.total) throw new Error('"cine" necesita "total" en el guion (o la voz, que lo calcula)');
+  const calidad = args.includes('--borrador') ? 'borrador' : 'final';
+  const fotos = args.includes('--foto') ? args.slice(args.indexOf('--foto') + 1).map(Number).filter(x => !Number.isNaN(x)) : null;
+  const huella = createHash('sha1').update(fs.readFileSync(escena)).update(fs.readFileSync(path.join(CINE_DIR, 'cine.py'))).update(String(g.total)).digest('hex').slice(0, 10);
+  const raizCine = path.join(CARPETA, 'pruebas', 'cine'), dirCine = path.join(raizCine, `${calidad}-${huella}`);
+  const NC = Math.round(g.total * FPS), nombre = (f) => path.join(dirCine, `${String(f).padStart(5, '0')}.jpg`);
+  const quiero = fotos ? [...new Set(fotos.map(t => Math.min(NC, Math.floor(t * FPS + 1e-6) + 1)))] : Array.from({ length: NC }, (_, i) => i + 1);
+  const falta = quiero.filter(f => !fs.existsSync(nombre(f)));
+  if (falta.length) {
+    if (!fotos && fs.existsSync(raizCine)) for (const d of fs.readdirSync(raizCine)) if (d.startsWith(`${calidad}-`) && d !== path.basename(dirCine)) fs.rmSync(path.join(raizCine, d), { recursive: true, force: true });
+    console.log(`cine: Blender renderiza ${fotos ? falta.length : NC} fotogramas (${calidad}) en ${path.relative(process.cwd(), dirCine)}…`);
+    const r = spawnSync(BLENDER, ['-b', '--factory-startup', '-P', path.join(CINE_DIR, 'render.py'), '--', CARPETA, g.cine, dirCine, String(g.total), calidad, ...(fotos ? [falta.join(',')] : [])], { encoding: 'utf8', maxBuffer: 1 << 28 });
+    const malos = quiero.filter(f => !fs.existsSync(nombre(f)));
+    if (r.status !== 0 || malos.length) throw new Error(`cine: Blender ha fallado (${malos.length} fotogramas sin hacer):\n${(r.stdout + r.stderr).split('\n').filter(l => /Error|Traceback|File "|raise|exit/.test(l)).slice(-20).join('\n')}`);
+  }
+  CINE = { dir: `file://${dirCine}`, fps: FPS, n: NC };
+}
+fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, guion: g, clips, recursos: `file://${RECURSOS}`, ...(MEDIDA ? { carpeta: `file://${CARPETA}`, fuentes: `file://${path.join(RECURSOS, 'fuentes')}`, voz: VOZ?.datos ?? null, cine: CINE } : {}) })};`);
 // Piezas por versión (piezas/sin-voz/v1-v4.js): cada versión se añadió sin tocar la anterior, para que los vídeos aprobados
 // salgan idénticos. La página las carga con sus nombres de siempre (piezas.js, piezas2.js…).
 fs.copyFileSync(path.join(AQUI, 'piezas/sin-voz/v1.js'), path.join(tmp, 'piezas.js'));

@@ -3,7 +3,22 @@
 Estás en el paso **escena** de la fábrica. Carpeta: `{{carpeta}}`. Mario ha aprobado el brief de `{{carpeta}}/plan.md`.
 Opciones del vídeo: {{opciones}}.
 
+<!-- si estilo=motion -->
 1. Si no existen, copia `fabrica/montar/plantilla/escena.html` y `fabrica/montar/plantilla/guion.json` a la carpeta.
+<!-- fin -->
+<!-- si estilo=cine -->
+1. **Vídeo cinematográfico (3D con Blender).** Si no existen, copia `fabrica/montar/plantilla/guion.json` y
+   `fabrica/cine/plantilla/escena3d.py` y `escena.html` a la carpeta, y pon `"cine": "escena3d.py"` en el guion.
+   - `escena3d.py` monta el espacio en 3D con `fabrica/cine/cine.py` (léelo entero: `preparar`, `material`, `brillo`,
+     `caja`, `plano`, `tubo`, `crece`, `pulso`, `aristas`, `pantalla`, `luz`, `camara`, `recorrido`, `anima`), con
+     `C.TOTAL` como duración y sin renderizar. Es el plano general del brief: el espacio, los objetos, las pantallas con
+     las grabaciones reales de la app, la luz y el recorrido de cámara (lento, con inercia; un movimiento por plano).
+   - `escena.html` es la capa de encima: `await NK.cine(t)` al principio de `pinta` y, encima, solo lo que se lee
+     (titulares, cifras, subtítulos, marca), sin ningún fondo opaco.
+   - Sin personas, caras ni manos, ni imágenes generadas; colores de Nokfi (`C.K`).
+   - `--foto` solo renderiza en Blender los fotogramas de las fotos (segundos); el borrador entero, todos (a la mitad
+     de tamaño). Lo renderizado se guarda en `pruebas/cine/` y no se repite si no cambia `escena3d.py`.
+<!-- fin -->
 2. Programa `escena.html` (vídeo a medida): `window.pinta(t)`, función pura de `t`, con las utilidades `NK` de
    `fabrica/montar/medida.js` (muelles, cámara, cursor, palabras, logo, recortes, voz, subtítulos, colores y fuente de
    Nokfi). Guion en `guion.json`: `pagina`, `total`, `bpm`, `pulso0`, `musica`, `musicaDesde`, `mezcla`, `bajoMusica`,

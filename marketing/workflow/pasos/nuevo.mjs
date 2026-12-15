@@ -1,10 +1,10 @@
 // Paso «Nuevo vídeo»: crea la carpeta con el siguiente número en videos/1-ideas/ y guarda lo que ha pasado Mario.
 // Uso: node workflow/pasos/nuevo.mjs --metodo prompt|video|idea --titulo-b64 <…> --texto-b64 <…> [--video <ruta del vídeo subido>]
-//        [--opciones-b64 <JSON {voz, idioma, duracion, ademas: [casillas]}>]   (sin opciones: sin voz, español, 25-35 s y todo)
+//        [--opciones-b64 <JSON {estilo, voz, idioma, duracion, ademas: [casillas]}>]   (sin opciones: motion, sin voz, español, 25-35 s y todo)
 // Deja: entrada.md (método, opciones y texto, tal cual), registro.md (bitácora) y, en el método «video», referencia/video.<ext>.
 import fs from 'node:fs';
 import path from 'node:path';
-import { argumentos, paso, siguienteNumero, slug, tres, clave, hoy, MARKETING, VIDEOS, VOCES, IDIOMAS, DURACIONES, ADEMAS, describeOpciones, apunta, rel } from './comun.mjs';
+import { argumentos, paso, siguienteNumero, slug, tres, clave, hoy, MARKETING, VIDEOS, ESTILOS, VOCES, IDIOMAS, DURACIONES, ADEMAS, describeOpciones, apunta, rel } from './comun.mjs';
 
 const METODOS = {
   prompt: '1 · Un prompt → vídeo a medida',
@@ -61,6 +61,8 @@ ${texto || '(sin texto: solo el vídeo)'}
 function leeOpciones(json) {
   let o = {};
   if (json) try { o = JSON.parse(json); } catch { throw new Error(`opciones del formulario mal escritas: ${json}`); }
+  const estilo = clave(o.estilo) || 'motion';
+  if (!ESTILOS[estilo]) throw new Error(`estilo «${o.estilo}»: tiene que ser ${Object.keys(ESTILOS).join(' o ')}`);
   const voz = clave(o.voz) || 'sin', idioma = { espanol: 'es', ingles: 'en', es: 'es', en: 'en' }[clave(o.idioma) || 'es'], duracion = clave(o.duracion) || 'medio';
   if (!VOCES[voz]) throw new Error(`voz «${o.voz}»: tiene que ser ${Object.keys(VOCES).join(', ')}`);
   if (!IDIOMAS[idioma]) throw new Error(`idioma «${o.idioma}»: tiene que ser español o inglés`);
@@ -68,5 +70,5 @@ function leeOpciones(json) {
   if (!DURACIONES[duracion]) throw new Error(`duración «${o.duracion}»: tiene que ser ${Object.keys(DURACIONES).join(', ')}`);
   const marcadas = o.ademas == null ? Object.keys(ADEMAS) : [o.ademas].flat().map((x) => ({ grabaciones: 'app' }[clave(x)] ?? clave(x)));
   for (const x of marcadas) if (!ADEMAS[x]) throw new Error(`casilla «${x}» desconocida (hay: ${Object.keys(ADEMAS).join(', ')})`);
-  return { voz, idioma, duracion, ...Object.fromEntries(Object.keys(ADEMAS).map((k) => [k, marcadas.includes(k)])) };
+  return { estilo, voz, idioma, duracion, ...Object.fromEntries(Object.keys(ADEMAS).map((k) => [k, marcadas.includes(k)])) };
 }
