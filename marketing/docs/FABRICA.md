@@ -325,14 +325,15 @@ Con cualquier campo de sonido nuevo, `sin-voz.mjs` mezcla siempre con **ganancia
 «pro» sin tocar el guion aprobado: copiar `guion.json` a `guion-pro.json` en la misma carpeta, añadir los campos y
 pasar esa ruta al montador. La biblioteca se regenera (igual, byte a byte) con `node fabrica/montar/acabado.mjs sfx`.
 
-**Banco de efectos grabados** (`biblioteca/sfx/banco/<familia>/<nombre>.wav`, 136 efectos, Kenney CC0 y Mixkit;
+**Banco de efectos grabados** (`biblioteca/sfx/banco/<familia>/<nombre>.wav`, 709 efectos, Kenney y OpenGameArt CC0 y Mixkit;
 el audio **no está en git**, solo `biblioteca/sfx/indice.json`). En `"sfx"` (y en `"sfxAuto"`), `s` acepta también un efecto del
 banco por nombre o por familia/nombre: `{ "t": 7.6, "s": "riser-corto-1" }`, `{ "t": 5, "s": "transicion/whoosh-corto-1" }`.
 El índice da a cada uno su `pico` (instante del golpe, igual que en los sintetizados), su `vol` recomendado bajo música
 (conservador; `vol` en el guion manda) y una línea de `uso`. Familias: `transicion` (whoosh corto/medio/largo, barrido,
 zoom, riser, reverse, bajada), `impacto`, `interfaz` (clics, toques, tecleo, éxito, error, notificación), `texto` (pop,
-blip, tic, cristal), `dinero` (monedas, contador, ding), `papel` (hoja, sello, boli), `ambiente` (reloj, latido, drone)
-y `glitch`. Qué efecto para qué momento: [`OFICIO.md`](OFICIO.md) 06 §6. Si falta un archivo, el montaje se para antes
+blip, tic, cristal), `dinero` (monedas, contador, ding), `papel` (hoja, sello, boli), `ambiente` (reloj, latido, drone),
+`glitch`, `personajes`, `tecnologia`, `cinematico`, `magia`, `reloj`, `oficina`, `publico` y `camara` (qué hay en cada una:
+[`investigacion/EFECTOS.md`](investigacion/EFECTOS.md), sección del 2026-12-14). Qué efecto para qué momento: [`OFICIO.md`](OFICIO.md) 06 §6. Si falta un archivo, el montaje se para antes
 de pintar con la ruta que falta (en un PC nuevo, copiar `banco/` del anterior). Los nombres sin banco (`whoosh`, `pop`,
 `clic`, `golpe`, `riser`, `tic`) siguen siendo los sintetizados, y un guion sin efectos del banco sale igual.
 

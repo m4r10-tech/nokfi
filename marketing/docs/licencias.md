@@ -133,20 +133,28 @@ estado «candidata»: falta escucharlas y que Mario las apruebe.
 ## Efectos de sonido (`biblioteca/sfx/`)
 
 Los 6 de `propios/` los sintetiza la fábrica (`node fabrica/montar/acabado.mjs sfx`): licencia propia. El banco grabado
-(`banco/<familia>/`) se descargó el 2026-12-13; el audio no se versiona y en git solo está `biblioteca/sfx/indice.json`,
+(`banco/<familia>/`) se descargó el 2026-12-13 y se amplió el 2026-12-14 (licencias comprobadas ese día; descargas del 14 y el 15); el audio no se versiona y en git solo está `biblioteca/sfx/indice.json`,
 que apunta la fuente y la licencia **de cada archivo**.
 Uso en el montaje: [`FABRICA.md`](FABRICA.md) §7. Investigación: [`EFECTOS.md`](investigacion/EFECTOS.md).
 
 | Fuente | Archivos | Licencia | Atribución | Notas |
 |---|---|---|---|---|
 | [Kenney](https://kenney.nl): Interface Sounds, UI SFX Set, Casino Audio y RPG Audio, bajados de las páginas que Kenney subió a OpenGameArt ([1](https://opengameart.org/content/interface-sounds), [2](https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks), [3](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips), [4](https://opengameart.org/content/50-rpg-sound-effects)) | 31 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (dominio público; lo dice el `License.txt` de cada paquete) | no hace falta | uso comercial libre |
-| [Mixkit](https://mixkit.co/free-sound-effects/) (Envato) | 105 | [Mixkit Sound Effects Free License](https://mixkit.co/license/#sfxFree) | no hace falta | uso comercial en vídeos, redes y anuncios; **no se pueden redistribuir sueltos** (por eso el audio va fuera de git). Prohíbe la descarga masiva o automatizada: se bajaron uno a uno, solo los elegidos, con pausa entre archivos. URL de cada archivo en `indice.json` |
+| [Mixkit](https://mixkit.co/free-sound-effects/) (Envato) | 533 (105 del 2026-12-13 + 428 del 2026-12-14) | [Mixkit Sound Effects Free License](https://mixkit.co/license/#sfxFree) | no hace falta | uso comercial en vídeos, redes y anuncios; **no se pueden redistribuir sueltos** (por eso el audio va fuera de git). Prohíbe la descarga masiva o automatizada: se bajaron uno a uno, solo los elegidos, con pausa entre archivos. URL de cada archivo en `indice.json` |
+| [Kenney](https://kenney.nl) (2026-12-14): [Impact Sounds](https://kenney.nl/assets/impact-sounds), [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds), [Digital Audio](https://kenney.nl/assets/digital-audio), [Interface Sounds](https://kenney.nl/assets/interface-sounds), [UI Audio](https://kenney.nl/assets/ui-audio), [Casino Audio](https://kenney.nl/assets/casino-audio) y [RPG Audio](https://kenney.nl/assets/rpg-audio), bajados de kenney.nl | 119 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (lo dice el `License.txt` de cada paquete; comprobado el 2026-12-14) | no hace falta | uso comercial libre; sin repetir los 31 de arriba (comprobado por huella) |
+| [OpenGameArt](https://opengameart.org): [Keyboard Soundpack 1](https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes) (Unicae Games) | 9 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (única licencia de la página, comprobada el 2026-12-14) | no hace falta | tecleo real y teclas sueltas; el autor pide, sin obligar, apoyo en Patreon |
+| [OpenGameArt](https://opengameart.org): [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) (artisticdude) | 4 | CC0 1.0 (comprobada el 2026-12-14) | no hace falta | swish mínimos |
+| [OpenGameArt](https://opengameart.org): [UI Sound Effects](https://opengameart.org/content/ui-sound-effects-button-clicks-user-feedback-notifications) (Robin Lamb, con muestras de las bibliotecas de dominio público VCSL y VSCO 2 CE) | 12 | CC0 1.0 (comprobada el 2026-12-14) | no hace falta | clics y avisos con notas de instrumentos |
+| [OpenGameArt](https://opengameart.org): [Air Whoosh](https://opengameart.org/content/air-whoosh) (pyranostudios) | 1 | CC0 1.0 (comprobada el 2026-12-14) | no hace falta | se usa un tramo de 1 s del bucle |
 
 Fuentes miradas y no usadas:
 - **Sonniss GDC 2026** (royalty-free, sin atribución): la descarga directa pide superar un desafío de Cloudflare
   y el espejo de Google Drive daba «cuota superada». No se forzó.
 - **Pixabay** (efectos): la web devuelve 403 (desafío de Cloudflare) a la descarga sin navegador.
 - **Freesound CC0**: descargar el original pide cuenta.
+- **99Sounds** ([licencia](https://99sounds.org/license/): libre de derechos, sin atribución; no se puede redistribuir):
+  la descarga pasa por Gumroad y pide un correo. No se usó.
+- **Mixkit, 6 efectos elegidos** (546, 788, 1144, 2155, 2354, 2523): su WAV da 403 (la ventana de descarga de 546 da un MP3). No se bajaron.
 - **Descartadas por licencia**: BBC Sound Effects (no comercial), Zapsplat gratis (atribución obligatoria),
   videoeditingsfx.com (certificado HTTPS no válido: licencia sin comprobar) y los paquetes de Sascha Ende (atribución).
 
