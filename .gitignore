@@ -37,6 +37,10 @@ marketing/biblioteca/grabaciones/*/*
 marketing/biblioteca/referencias/videos/*/*
 !marketing/biblioteca/referencias/videos/*/ficha.md
 marketing/biblioteca/referencias/prompts/
+# fuentes de la biblioteca (biblioteca/fuentes/indice.json): en git solo su licencia; la FFL de Fontshare no deja
+# redistribuir los archivos
+marketing/biblioteca/fuentes/*/*
+!marketing/biblioteca/fuentes/*/LICENCIA.txt
 marketing/publicar/para-subir/
 marketing/publicar/subidos/
 marketing/publicar/viaje.json

@@ -1,8 +1,8 @@
-# Licencias de la música y los efectos de sonido
+# Licencias de la música, los efectos de sonido y las fuentes
 
-> Lo que se descarga para la fábrica, con su licencia y la fecha en que se comprobó. El audio está en `biblioteca/`
-> (fuera de git); los índices (`biblioteca/musica/indice.json`, `biblioteca/sfx/indice.json`) llevan lo mismo por
-> archivo. Cada vez que se descarga algo, se apunta aquí.
+> Lo que se descarga para la fábrica, con su licencia y la fecha en que se comprobó. El audio y las fuentes nuevas
+> están en `biblioteca/` (fuera de git); los índices (`biblioteca/musica/indice.json`, `biblioteca/sfx/indice.json`,
+> `biblioteca/fuentes/indice.json`) llevan lo mismo por archivo. Cada vez que se descarga algo, se apunta aquí.
 
 ## Música (`biblioteca/musica/pistas/`)
 
@@ -68,3 +68,73 @@ Fuentes miradas y no usadas:
 - **Freesound CC0**: descargar el original pide cuenta.
 - **Descartadas por licencia**: BBC Sound Effects (no comercial), Zapsplat gratis (atribución obligatoria),
   videoeditingsfx.com (certificado HTTPS no válido: licencia sin comprobar) y los paquetes de Sascha Ende (atribución).
+
+## Fuentes (`biblioteca/fuentes/`)
+
+El 2026-12-14 se añadieron 32 familias. El índice [`biblioteca/fuentes/indice.json`](../biblioteca/fuentes/indice.json)
+lleva el uso, los pesos y las cifras tabulares de cada una; cómo se combinan y se cargan está en
+[`EDICION.md`](investigacion/EDICION.md), «Tipografía». Las 4 fuentes de siempre, sueltas en `biblioteca/fuentes/`,
+siguen en git. Las nuevas van en una carpeta por familia (`biblioteca/fuentes/<familia>/`) y **fuera de git**, porque el
+repositorio es público y la licencia de Fontshare prohíbe redistribuir los archivos. En git solo van `indice.json` y el
+`LICENCIA.txt` de cada carpeta. En un PC nuevo, copiar `biblioteca/fuentes/` del anterior o volver a bajarlas de la
+«fuente» del índice.
+
+Hay dos licencias, leídas el 2026-12-14:
+
+- **SIL Open Font License 1.1** ([texto oficial](https://openfontlicense.org/open-font-license-official-text/)): uso,
+  copia y redistribución libres, también comerciales; solo prohíbe vender la fuente sola. Lo que se hace con ella
+  (vídeos, anuncios) no queda sujeto a la licencia ni pide atribución. Se bajaron con curl del repositorio oficial de
+  Google Fonts ([github.com/google/fonts](https://github.com/google/fonts), `ofl/<familia>/`), y su `OFL.txt` es el
+  `LICENCIA.txt`. Allí los archivos variables llevan los ejes entre corchetes (`Inter[opsz,wght].ttf`); aquí se llaman
+  `Inter-Variable.ttf` e `Inter-VariableItalic.ttf`. Solo cambia el nombre del archivo: la fuente no se toca. Los
+  nombres reservados («Mona», «Hubot», «Source», «Playfair Display») solo cuentan si se modifica la fuente.
+- **ITF Free Font License (FFL) 2.0, del 17-08-2026** ([fontshare.com/licenses/itf-ffl](https://www.fontshare.com/licenses/itf-ffl);
+  el mismo texto viene en el `License/FFL.txt` del zip): uso personal y comercial gratis en cualquier medio, sin
+  atribución; nombra expresamente el vídeo, la publicidad digital y las redes sociales. Prohíbe redistribuir los archivos
+  (también en repositorios y servidores públicos), dárselos a terceros (un editor o una agencia tendría que bajarse su
+  propia copia), modificarlos, recortarlos, cambiarlos de formato y ofrecerlos a otros dentro de un servicio o
+  herramienta. Se bajaron sin cuenta de la API pública de Fontshare, la misma URL que usa el botón de descarga de la web,
+  y los archivos están tal cual vienen en el zip.
+
+| Familia | Licencia | Fuente | Fecha |
+|---|---|---|---|
+| Plus Jakarta Sans (la de la marca; suelta) | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/plusjakartasans | 2026-12-14 |
+| Patrick Hand (suelta) | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/patrickhand | 2026-12-14 |
+| Playfair Display (suelta) | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/playfairdisplay | 2026-12-14 |
+| Inter | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/inter | 2026-12-14 |
+| Manrope | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/manrope | 2026-12-14 |
+| Space Grotesk | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/spacegrotesk | 2026-12-14 |
+| Sora | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/sora | 2026-12-14 |
+| Outfit | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/outfit | 2026-12-14 |
+| Geist | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/geist | 2026-12-14 |
+| Bricolage Grotesque | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/bricolagegrotesque | 2026-12-14 |
+| Schibsted Grotesk | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/schibstedgrotesk | 2026-12-14 |
+| Onest | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/onest | 2026-12-14 |
+| Mona Sans | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/monasans | 2026-12-14 |
+| Hubot Sans | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/hubotsans | 2026-12-14 |
+| Instrument Sans | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/instrumentsans | 2026-12-14 |
+| Clash Display | ITF FFL 2.0 | https://api.fontshare.com/v2/fonts/download/clash-display | 2026-12-14 |
+| Cabinet Grotesk | ITF FFL 2.0 | https://api.fontshare.com/v2/fonts/download/cabinet-grotesk | 2026-12-14 |
+| General Sans | ITF FFL 2.0 | https://api.fontshare.com/v2/fonts/download/general-sans | 2026-12-14 |
+| Satoshi | ITF FFL 2.0 | https://api.fontshare.com/v2/fonts/download/satoshi | 2026-12-14 |
+| Unbounded | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/unbounded | 2026-12-14 |
+| Syne | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/syne | 2026-12-14 |
+| Archivo | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/archivo | 2026-12-14 |
+| Bebas Neue | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/bebasneue | 2026-12-14 |
+| Anton | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/anton | 2026-12-14 |
+| Oswald | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/oswald | 2026-12-14 |
+| Big Shoulders | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/bigshoulders | 2026-12-14 |
+| Sofia Sans Extra Condensed | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/sofiasansextracondensed | 2026-12-14 |
+| Instrument Serif | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/instrumentserif | 2026-12-14 |
+| Fraunces | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/fraunces | 2026-12-14 |
+| DM Serif Display | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/dmserifdisplay | 2026-12-14 |
+| Newsreader | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/newsreader | 2026-12-14 |
+| JetBrains Mono | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/jetbrainsmono | 2026-12-14 |
+| Geist Mono | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/geistmono | 2026-12-14 |
+| Caveat | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/caveat | 2026-12-14 |
+| Shantell Sans | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/shantellsans | 2026-12-14 |
+
+Avisos:
+- Las 4 de Fontshare nunca se convierten a woff2 ni se recortan (la FFL lo prohíbe); el montador ya lee .ttf.
+- Si algún día la fábrica se ofreciera como servicio a otros, las 4 de Fontshare tendrían que salir: la FFL no deja
+  ponerlas a disposición de terceros dentro de una herramienta.

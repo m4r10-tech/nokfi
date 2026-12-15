@@ -7,6 +7,7 @@
 ## Índice
 
 - Edición experta: por qué los vídeos «se ven regular» y cómo subir de nivel (2026-12-10)
+- Tipografía: fuentes de la biblioteca y qué combinar en cada vídeo (2026-12-14)
 
 ## Edición experta: por qué los vídeos «se ven regular» y cómo subir de nivel (2026-12-10)
 
@@ -467,3 +468,114 @@ Primer banco de pruebas propuesto: **033** (réplica de anuncio, la más cerca d
   [HyperFrames PR #4008](https://github.com/heygen-com/hyperframes/pull/4008).
 - Efectos gratis con uso comercial: [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) (CC0),
   [Sonniss GDC](https://gdc.sonniss.com/) (licencia en sonniss.com/gdc-bundle-license).
+
+---
+
+## Tipografía: fuentes de la biblioteca y qué combinar en cada vídeo (2026-12-14)
+
+> Encargo: ampliar la biblioteca con familias modernas para titulares, cifras, subtítulos, rótulos cinemáticos y
+> código. Hay 32 familias nuevas en `biblioteca/fuentes/<familia>/`. El índice
+> [`biblioteca/fuentes/indice.json`](../../biblioteca/fuentes/indice.json) dice para qué sirve cada una, sus pesos y
+> ejes, si tiene cifras tabulares y su licencia (más en [`licencias.md`](../licencias.md), «Fuentes»). Los archivos no
+> van en git: en un PC nuevo, copiar `biblioteca/fuentes/` del anterior.
+
+### Reglas
+
+- **Jakarta sigue siendo la principal.** Los subtítulos, el cierre y la marca van siempre en Plus Jakarta Sans. Una
+  familia nueva entra para un papel (titular o palabra clave, cifra protagonista o rótulo cinemático) y solo si el brief
+  del vídeo la elige.
+- **Jakarta y una familia nueva.** Una tercera, solo si cumple una función: la mono del código o la manuscrita de las
+  anotaciones. Nunca dos display juntas.
+- **Cifras que cambian** (contadores, el odómetro de T5): una familia con `cifras_tabulares: true` en el índice y
+  `font-variant-numeric: tabular-nums`, o los dígitos bailan; Jakarta 800 también vale. Anton, Oswald, Big Shoulders,
+  Clash Display, Cabinet Grotesk y General Sans no tienen cifras tabulares: solo para cifras fijas.
+- **Tamaños** de OFICIO 04: código ≥ 27 px y rótulos ≥ 30 px. Los pesos finos (menos de 300) y las serif de alto
+  contraste (DM Serif Display, Instrument Serif), solo desde unos 90 px: TikTok vuelve a comprimir y los trazos finos se
+  pierden.
+- **Mirar en `--foto`** la «ñ», las tildes, el «€», los «¿¡» y el «n.º». A Satoshi le faltan «º» y «ª», y el navegador
+  los pone con otra letra. Bebas Neue solo tiene mayúsculas.
+- Los titulares grandes llevan `letter-spacing` negativo (−1 % a −3 %); los rótulos en mayúsculas, al revés (+5 % a
+  +15 %).
+
+### Qué combinar en cada tipo de vídeo
+
+| Tipo | Combinación | Para qué |
+|---|---|---|
+| **Explicativo con voz** | Jakarta sola: 800 en titulares, 600 en subtítulos | lo normal; ya funciona |
+| | Jakarta + Manrope 800 con `tabular-nums` | la estrella es una cifra o una cuenta |
+| | Jakarta + Bricolage Grotesque 800 (opsz 96) | gancho y palabra clave con más carácter |
+| | + Caveat 700 o Shantell Sans · + JetBrains Mono | anotar la app · enseñar código |
+| **Anuncio** | Clash Display 600 + Jakarta | palabra clave enorme y elegante, a 160-240 px |
+| | Cabinet Grotesk 800 o Unbounded 700 + Jakarta | golpes de texto más contundentes |
+| | Sofia Sans Extra Condensed 800 + Jakarta | la protagonista es una cifra que cuenta |
+| | Satoshi 900 + Jakarta | aire premium (sin «n.º» ni «1.º») |
+| **Cinemático** | Instrument Serif cursiva + Jakarta 600 en mayúsculas espaciadas | rótulos de película, interfaz de cristal |
+| | Fraunces 300-400 (opsz 144) + Jakarta | más cálido y editorial |
+| | Bebas Neue o Big Shoulders, muy espaciadas, + Jakarta | estilo tráiler; con Geist Mono si sale código |
+
+### Cómo se carga una fuente en el montador
+
+Los montadores pintan páginas HTML en Chromium y leen las fuentes con `@font-face` desde `biblioteca/fuentes/` (rutas
+`file://`). Antes del primer fotograma solo esperan a Jakarta: una fuente que se usa por primera vez a mitad del vídeo
+saldría con otra letra en sus primeros fotogramas. Por eso la página la carga antes de pintar.
+
+**Vídeo a medida** (`escena.html`, métodos «prompt» e «idea»). `sin-voz.mjs` no cambia nada dentro de la página, pero le
+pasa la carpeta en `DATA.fuentes` (`file://…/marketing/biblioteca/fuentes`):
+
+```html
+<script>
+const F = DATA.fuentes;
+const css = document.createElement('style');
+css.textContent = `
+  @font-face { font-family: 'Clash Display'; src: url('${F}/clash-display/ClashDisplay-Variable.ttf'); font-weight: 200 700; }
+  @font-face { font-family: 'Sofia Sans Extra Condensed'; src: url('${F}/sofia-sans-extra-condensed/SofiaSansExtraCondensed-Variable.ttf'); font-weight: 1 1000; }`;
+document.head.append(css);
+// Carga antes del primer fotograma; si un nombre no casa con ningún @font-face, falla en vez de pintar con otra letra.
+const fuentes = Promise.all(["600 200px 'Clash Display'", "800 160px 'Sofia Sans Extra Condensed'"]
+  .map((f) => document.fonts.load(f).then((c) => { if (!c.length) throw new Error(`sin @font-face: ${f}`); })));
+
+window.pinta = async (t) => {
+  await fuentes;
+  // … font: 600 200px 'Clash Display' · cifras: font: 800 160px 'Sofia Sans Extra Condensed'; font-variant-numeric: tabular-nums
+};
+</script>
+```
+
+Probado el 2026-12-14 con `sin-voz.mjs --borrador --foto` en una página de prueba: Clash Display, Sofia Sans Extra
+Condensed con `tabular-nums`, Instrument Serif cursiva, Mona Sans al 75 % y al 125 % de ancho, Bricolage Grotesque con
+opsz 96 y 12, JetBrains Mono, Caveat, Inter y Satoshi salen con su letra. En Satoshi, el «º» de «n.º» sale de otra
+fuente.
+
+**Piezas** (`piezas/sin-voz/pagina.html` y `piezas/con-voz/pagina.html`). El montador cambia `FUENTES` por la ruta de la
+carpeta, así que la fuente se declara junto a las de Jakarta:
+
+```css
+@font-face { font-family: 'Clash Display'; src: url('FUENTES/clash-display/ClashDisplay-Variable.ttf'); font-weight: 200 700; }
+```
+
+Y se carga antes de pintar, como arriba: `sin-voz.mjs` solo precarga Jakarta, y el `document.fonts.ready` de
+`con-voz.mjs` no baja una fuente que aún no se ha usado. Tocar una pieza obliga a la comparación PSNR de FABRICA §7.
+
+**Detalles**
+- Un `@font-face` por archivo. La cursiva va aparte, con su `-VariableItalic.ttf` y `font-style: italic`. Chromium saca
+  del archivo los pesos y anchos que tiene; el rango en `@font-face` (como en el ejemplo) es opcional, pero deja claro qué
+  hay.
+- Ejes: el peso va con `font-weight` y el ancho (wdth), con `font-stretch` en %. El tamaño óptico (opsz) lo pone solo el
+  navegador según el tamaño en px: por eso Inter es Inter Display desde 32 px y Big Shoulders es Display desde 72 px
+  (`font-optical-sizing: none` lo quita). Los demás ejes (SOFT, WONK, BNCE, INFM, SPAC) van con
+  `font-variation-settings: 'SOFT' 100`. Todos son números y se pueden animar en `pinta(t)`.
+- Cifras de ancho fijo: `font-variant-numeric: tabular-nums`, en las que tienen `cifras_tabulares: true`.
+- En SVG funciona igual: `<text font-family="Clash Display" font-weight="600">`.
+
+Miradas y no elegidas, porque su papel ya está cubierto o se leen peor en vídeo: DM Sans (sin cifras tabulares en Google
+Fonts), Bodoni Moda y Gloock (trazos demasiado finos para un vídeo comprimido), Young Serif, League Gothic, Barlow
+Condensed, Antonio, Kalam, Caveat Brush, Martian Mono, Figtree, Epilogue y Funnel Display.
+
+### Fuentes consultadas (2026-12-14)
+
+- Repositorio oficial de Google Fonts, [github.com/google/fonts](https://github.com/google/fonts): el `METADATA.pb`
+  (licencia, archivos y ejes) y el `OFL.txt` de cada familia.
+- Texto oficial de la [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/).
+- Fontshare: la ficha de cada familia en su API pública (`api.fontshare.com/v2/fonts/slug/<familia>`, licencia
+  `itf_ffl`) y la [ITF Free Font License 2.0](https://www.fontshare.com/licenses/itf-ffl).
+- Medido en cada archivo con fontTools (caracteres, cifras tabulares y ejes) y con `fc-scan`.
