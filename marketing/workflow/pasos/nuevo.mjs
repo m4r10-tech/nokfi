@@ -1,9 +1,10 @@
 // Paso «Nuevo vídeo»: crea la carpeta con el siguiente número en videos/1-ideas/ y guarda lo que ha pasado Mario.
 // Uso: node workflow/pasos/nuevo.mjs --metodo prompt|video|idea --titulo-b64 <…> --texto-b64 <…> [--video <ruta del vídeo subido>]
-// Deja: entrada.md (método y texto, tal cual), registro.md (bitácora) y, en el método «video», referencia/video.<ext>.
+//        [--opciones-b64 <JSON {voz, idioma, duracion, ademas: [casillas]}>]   (sin opciones: sin voz, español, 25-35 s y todo)
+// Deja: entrada.md (método, opciones y texto, tal cual), registro.md (bitácora) y, en el método «video», referencia/video.<ext>.
 import fs from 'node:fs';
 import path from 'node:path';
-import { argumentos, paso, siguienteNumero, slug, tres, clave, hoy, MARKETING, VIDEOS, apunta, rel } from './comun.mjs';
+import { argumentos, paso, siguienteNumero, slug, tres, clave, hoy, MARKETING, VIDEOS, VOCES, IDIOMAS, DURACIONES, ADEMAS, describeOpciones, apunta, rel } from './comun.mjs';
 
 const METODOS = {
   prompt: '1 · Un prompt → vídeo a medida',
@@ -28,6 +29,7 @@ function crea(a, subido) {
   const texto = String(a.texto || '').trim();
   if (!texto && metodo !== 'video') throw new Error('falta el texto (el prompt o la idea)');
   if (metodo === 'video' && !(subido && fs.existsSync(subido))) throw new Error('el método «video» necesita el vídeo de referencia: súbelo en el formulario');
+  const op = leeOpciones(a.opciones);
 
   const numero = tres(siguienteNumero()), id = `${numero}-${slug(titulo)}`;
   const carpeta = path.join(VIDEOS, '1-ideas', id);
@@ -43,11 +45,27 @@ function crea(a, subido) {
 
 - **Método:** ${METODOS[metodo]}
 - **Fecha:** ${hoy()}
-${referencia ? `- **Vídeo de referencia:** \`${path.relative(carpeta, referencia)}\` (fuera de git)\n` : ''}
+- **Opciones:** ${describeOpciones(op)}${op.voz !== 'sin' ? `; el texto de la voz va en \`textos-voz/${id}.txt\`` : ''}
+${referencia ? `- **Vídeo de referencia:** \`${path.relative(carpeta, referencia)}\` (fuera de git)\n` : ''}<!-- opciones: ${JSON.stringify(op)} -->
+
 ## Lo que ha pasado Mario (tal cual)
 
 ${texto || '(sin texto: solo el vídeo)'}
 `);
-  apunta(carpeta, `nuevo vídeo por el método «${metodo}»`);
+  apunta(carpeta, `nuevo vídeo por el método «${metodo}» (${describeOpciones(op)})`);
   return { numero, id, carpeta: rel(carpeta), metodo, mensaje: `Vídeo ${id} creado en ${rel(carpeta)}` };
+}
+
+/** Opciones del formulario (JSON) → { voz, idioma, duracion, musica, subtitulos, app }. Sin opciones (desde el chat): las
+ *  de siempre. «ademas» son las casillas marcadas; si llega vacía, no se ha marcado ninguna. */
+function leeOpciones(json) {
+  let o = {};
+  if (json) try { o = JSON.parse(json); } catch { throw new Error(`opciones del formulario mal escritas: ${json}`); }
+  const voz = clave(o.voz) || 'sin', idioma = { espanol: 'es', ingles: 'en', es: 'es', en: 'en' }[clave(o.idioma) || 'es'], duracion = clave(o.duracion) || 'medio';
+  if (!VOCES[voz]) throw new Error(`voz «${o.voz}»: tiene que ser ${Object.keys(VOCES).join(', ')}`);
+  if (!IDIOMAS[idioma]) throw new Error(`idioma «${o.idioma}»: tiene que ser español o inglés`);
+  if (!DURACIONES[duracion]) throw new Error(`duración «${o.duracion}»: tiene que ser ${Object.keys(DURACIONES).join(', ')}`);
+  const marcadas = o.ademas == null ? Object.keys(ADEMAS) : [o.ademas].flat().map((x) => ({ grabaciones: 'app' }[clave(x)] ?? clave(x)));
+  for (const x of marcadas) if (!ADEMAS[x]) throw new Error(`casilla «${x}» desconocida (hay: ${Object.keys(ADEMAS).join(', ')})`);
+  return { voz, idioma, duracion, ...Object.fromEntries(Object.keys(ADEMAS).map((k) => [k, marcadas.includes(k)])) };
 }

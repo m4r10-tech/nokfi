@@ -12,6 +12,25 @@ export const VIDEOS = path.join(MARKETING, 'videos');
 export const ETAPAS = ['1-ideas', '2-preparados', '3-montados', '4-aprobados'];
 export const MONTAR = path.join(MARKETING, 'fabrica/montar');
 export const BIBLIOTECA = path.join(MARKETING, 'biblioteca');
+export const TEXTOS_VOZ = path.join(MARKETING, 'textos-voz');   // <id>.txt (texto de la voz) y <id>.<audio> (la locución)
+
+// Opciones de «Nuevo vídeo». En el formulario, la primera palabra de cada opción es su clave («Local: …» → «local»).
+export const VOCES = { sin: 'sin voz (todo con texto en pantalla)', local: 'voz local (gratis, la genera este ordenador)', elevenlabs: 'ElevenLabs (la locuta Mario y deja el audio)' };
+export const IDIOMAS = { es: 'español', en: 'inglés' };
+export const DURACIONES = { corto: '15-20', medio: '25-35', largo: '45-60' };   // segundos
+export const ADEMAS = { musica: 'música de fondo bajita (mandan los efectos)', subtitulos: 'subtítulos de la voz', app: 'grabaciones reales de la app' };
+
+/** Opciones del vídeo, guardadas por nuevo.mjs en entrada.md («<!-- opciones: {…} -->»). Los vídeos de antes no las
+ *  tienen: valen las de siempre (sin voz, en español, con música) y «guardadas» es false. */
+export function opciones(carpeta) {
+  const f = path.join(carpeta, 'entrada.md');
+  const m = fs.existsSync(f) ? /<!-- opciones: (\{.*\}) -->/.exec(fs.readFileSync(f, 'utf8')) : null;
+  return { voz: 'sin', idioma: 'es', duracion: 'medio', musica: true, subtitulos: true, app: true, ...(m ? JSON.parse(m[1]) : {}), guardadas: !!m };
+}
+
+/** Las opciones en una línea legible: «voz local (…) · español · 25-35 s · música de fondo bajita (…), …». */
+export const describeOpciones = (o) => [VOCES[o.voz], IDIOMAS[o.idioma], `${DURACIONES[o.duracion]} s`,
+  Object.keys(ADEMAS).filter((k) => o[k] && (k !== 'subtitulos' || o.voz !== 'sin')).map((k) => ADEMAS[k]).join(', ') || 'sin música ni grabaciones de la app'].join(' · ');
 
 /** Argumentos «--clave valor» y sueltos. «--x-b64 v» llega ya decodificado como «x». */
 export function argumentos(argv = process.argv.slice(2)) {

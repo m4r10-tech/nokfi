@@ -9,15 +9,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { argumentos, paso, buscaVideo, clave, aHtml, hoy, MARKETING, apunta, avisa, rel } from './comun.mjs';
+import { argumentos, paso, buscaVideo, clave, aHtml, hoy, MARKETING, IDIOMAS, DURACIONES, opciones, describeOpciones, apunta, avisa, rel } from './comun.mjs';
 
 const ENCARGOS = path.join(MARKETING, 'workflow/encargos');
 // Lo que puede hacer Claude sin preguntar (todo lo demás se le deniega): leer y editar dentro de marketing/, montar,
-// mirar fotogramas y medir con ffmpeg. Investigar añade la web y la descarga de archivos con licencia libre.
+// mirar fotogramas, medir con ffmpeg y rehacer la voz del vídeo si cambia su texto (voz.mjs). Investigar añade la web y la descarga de archivos con licencia libre.
 const HERRAMIENTAS = ['Read', 'Edit', 'Write', 'Glob', 'Grep', 'TodoWrite',
   'Bash(node fabrica/montar/sin-voz.mjs *)', 'Bash(node fabrica/montar/con-voz.mjs *)', 'Bash(node fabrica/montar/acabado.mjs *)',
   'Bash(node workflow/pasos/control.mjs *)', 'Bash(ffmpeg *)', 'Bash(ffprobe *)', 'Bash(ls *)', 'Bash(mkdir *)', 'Bash(cp *)',
-  'Bash(fabrica/voz/.venv/bin/python fabrica/voz/revisa_audio.py *)', 'Bash(git -C biblioteca/referencias/prompts pull)'];
+  'Bash(fabrica/voz/.venv/bin/python fabrica/voz/revisa_audio.py *)', 'Bash(node workflow/pasos/voz.mjs *)', 'Bash(git -C biblioteca/referencias/prompts pull)'];
 const DE_INVESTIGAR = ['WebSearch', 'WebFetch', 'Bash(curl *)', 'Bash(wget *)'];
 // Prohibido aunque algún ajuste lo permita: los commits los hace el paso «guardar» con el sí de Mario y el push, Mario.
 const PROHIBIDAS = ['Bash(git push *)', 'Bash(git commit *)', 'Bash(git reset *)', 'Bash(git checkout *)', 'Bash(git restore *)',
@@ -44,15 +44,21 @@ paso(() => {
 
   const entrada = v && fs.existsSync(path.join(v.carpeta, 'entrada.md')) ? fs.readFileSync(path.join(v.carpeta, 'entrada.md'), 'utf8') : '';
   const metodo = /Método:\*\*\s*(\d)/.exec(entrada)?.[1] || '';
+  const op = v ? opciones(v.carpeta) : null, siNo = (x) => (x ? 'si' : 'no');
   const datos = {
     carpeta: v ? rel(v.carpeta) : '', id: v?.id || '', numero: v?.numero || '', etapa: v?.etapa || '', metodo,
     nota: String(a.nota || '').trim() || '(sin notas)', fecha: hoy(),
-    tema: clave(a.tema), doc: tema?.doc || '', biblioteca: tema?.biblioteca || '', cuantos: String(a.cuantos || 10)
+    tema: clave(a.tema), doc: tema?.doc || '', biblioteca: tema?.biblioteca || '', cuantos: String(a.cuantos || 10),
+    // opciones de «Nuevo vídeo» (entrada.md): voz sin|local|elevenlabs, idioma es|en, musica/subtitulos/app si|no
+    ...(op && { opciones: describeOpciones(op), voz: op.voz, idioma: op.idioma, lengua: IDIOMAS[op.idioma], segundos: DURACIONES[op.duracion],
+      musica: siNo(op.musica), subtitulos: siNo(op.subtitulos && op.voz !== 'sin'), app: siNo(op.app) })
   };
-  // la plantilla tiene bloques «<!-- si metodo=N -->…<!-- fin -->» que solo valen para un método
+  // la plantilla tiene bloques «<!-- si clave=valor|valor -->…<!-- fin -->» que solo valen cuando el dato es uno de esos
+  // valores (p. ej. «metodo=2», «voz=local|elevenlabs», «musica=no»); no se anidan
   let texto = fs.readFileSync(plantilla, 'utf8')
-    .replace(/<!-- si metodo=(\d) -->([\s\S]*?)<!-- fin -->/g, (_, n, b) => (n === metodo ? b : ''))
-    .replace(/\{\{(\w+)\}\}/g, (_, k) => datos[k] ?? '');
+    .replace(/<!-- si (\w+)=([\w|]+) -->([\s\S]*?)<!-- fin -->/g, (_, k, valores, b) => (valores.split('|').includes(String(datos[k] ?? '')) ? b : ''))
+    .replace(/\{\{(\w+)\}\}/g, (_, k) => datos[k] ?? '')
+    .replace(/\n{3,}/g, '\n\n');   // sin los huecos que dejan los bloques quitados
 
   const sesionF = v ? path.join(v.carpeta, 'pruebas/claude-sesion.json') : null;
   const anterior = sesionF && fs.existsSync(sesionF) ? JSON.parse(fs.readFileSync(sesionF, 'utf8')) : null;

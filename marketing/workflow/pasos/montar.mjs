@@ -4,10 +4,11 @@
 //   borrador: rápido, sin acabado («--borrador»), para revisar; final: con el acabado «pro» (lo normal), para publicar.
 //   --abrir: al terminar, abre el vídeo en el reproductor y avisa en el escritorio.
 // El borrador se trabaja en 2-preparados: si el vídeo está en otra etapa (p. ej. 3-montados, al corregir la versión
-// final), pasa allí antes de montar. Un vídeo aprobado no se vuelve a montar (tiene que salir idéntico).
+// final), pasa allí antes de montar. Un vídeo aprobado no se vuelve a montar (tiene que salir idéntico). Con voz, antes
+// comprueba que la voz corresponde a su texto (voz.mjs).
 import fs from 'node:fs';
 import path from 'node:path';
-import { argumentos, paso, buscaVideo, pasaA, leeGuion, montadorDe, ejecuta, apunta, avisa, abre, rel, aHtml, ultimoResumen } from './comun.mjs';
+import { argumentos, paso, buscaVideo, pasaA, leeGuion, montadorDe, opciones, MARKETING, ejecuta, apunta, avisa, abre, rel, aHtml, ultimoResumen } from './comun.mjs';
 
 paso(() => {
   const a = argumentos(), [clave, modo] = a._;
@@ -18,6 +19,14 @@ paso(() => {
   if (!g) throw new Error(`${v.id} no tiene guion.json todavía`);
   let movido = '';
   if (modo === 'borrador' && v.etapa !== '2-preparados') { const de = v.etapa; v = pasaA(v, '2-preparados'); movido = `Pasa de ${de} a 2-preparados (el borrador se trabaja ahí).`; }
+  // Con voz (opción de «Nuevo vídeo»), que sea la del texto de ahora: si una corrección lo ha cambiado, voz.mjs la rehace
+  // (voz local) o dice qué falta (ElevenLabs); con la voz vieja, la escena iría a destiempo.
+  if (opciones(v.carpeta).voz !== 'sin') {
+    const rv = ejecuta('node', [path.join(MARKETING, 'workflow/pasos/voz.mjs'), v.numero]);
+    let jv = null; try { jv = JSON.parse(rv.salida.split('\n').filter((l) => l.startsWith('{')).at(-1)); } catch {}
+    if (!jv?.ok) throw new Error(`antes de montar, la voz: ${jv?.error || rv.salida.split('\n').slice(-10).join('\n')}`);
+    if (!jv.lista) throw new Error(`antes de montar, la voz no está lista. ${jv.mensaje}\nCuando la tengas, elige «Reintentar».`);
+  }
   const montador = montadorDe(g);
   apunta(v.carpeta, `montaje ${modo} con ${path.basename(montador)}`);
   const t0 = Date.now();

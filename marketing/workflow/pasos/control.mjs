@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { argumentos, paso, buscaVideo, leeGuion, ETAPAS, VIDEOS, BIBLIOTECA, apunta, avisa, abre, rel, aHtml } from './comun.mjs';
+import { argumentos, paso, buscaVideo, leeGuion, opciones, ETAPAS, VIDEOS, BIBLIOTECA, apunta, avisa, abre, rel, aHtml } from './comun.mjs';
 
 const LUFS = [-15, -13], PICO = -1.0;
 
@@ -28,6 +28,14 @@ paso(() => {
   if (iv.codec_name !== 'h264' || iv.pix_fmt !== 'yuv420p') fallos.push(`vídeo ${iv.codec_name}/${iv.pix_fmt} (tiene que ser h264/yuv420p)`);
   if (!ia) fallos.push('no tiene sonido');
   if (g.total && !g.voz && !g.elementos && Math.abs(dur - g.total) > 0.15) avisos.push(`dura ${dur.toFixed(2)} s y el guion dice ${g.total} s`);
+  // ── Opciones de «Nuevo vídeo»: que el guion las cumpla ──
+  const op = opciones(v.carpeta);
+  if (op.guardadas) {
+    if (op.voz !== 'sin' && !g.voz) fallos.push('Mario eligió voz y el guion no la lleva ("voz": true)');
+    if (op.voz === 'sin' && g.voz) fallos.push('Mario eligió «sin voz» y el guion lleva "voz": true');
+    if (!op.musica && g.musica) fallos.push(`Mario eligió sin música y el guion lleva «${g.musica}»`);
+    if (op.musica && !g.musica) avisos.push('Mario eligió música de fondo y el guion no lleva');
+  }
 
   // ── Sonido: sonoridad integrada y pico verdadero (EBU R128) ──
   const e = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', video, '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;

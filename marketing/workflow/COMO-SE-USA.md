@@ -128,7 +128,7 @@ repetir lo que funciona y no repetir los fallos.
   - leer y editar archivos;
   - montar con `fabrica/montar/`;
   - usar ffmpeg y ffprobe;
-  - revisar el audio con `fabrica/voz/revisa_audio.py`;
+  - revisar el audio con `fabrica/voz/revisa_audio.py` y rehacer la voz del vídeo con `workflow/pasos/voz.mjs`;
   - en «Investigar», además, buscar en la web y descargar con curl o wget.
 - **No puede:**
   - `git commit`, `push`, `reset`, `checkout`, `restore`, `clean`, `rebase` ni `stash`;

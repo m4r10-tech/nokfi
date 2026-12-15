@@ -12,7 +12,7 @@
     -418
    ],
    "parameters": {
-    "content": "## 1 · Entrada\nAbre los formularios con estos enlaces, no con «Ejecutar» (ese abre la prueba, `/form-test/`, que solo funciona mientras el editor espera):\n- **[Nuevo vídeo](http://localhost:5678/form/fabrica)**: método, nombre y el prompt, la idea o el vídeo. Crea `videos/1-ideas/<número>-<nombre>/`.\n- **[Seguir un vídeo](http://localhost:5678/form/seguir)**: retoma uno a medias por su número.\n\nSi falta algo, **No se ha podido empezar** te dice qué.",
+    "content": "## 1 · Entrada\nAbre los formularios con estos enlaces, no con «Ejecutar» (ese abre la prueba, `/form-test/`, que solo funciona mientras el editor espera):\n- **[Nuevo vídeo](http://localhost:5678/form/fabrica)**: método, nombre, el prompt, la idea o el vídeo y las opciones (voz, idioma, duración, música, subtítulos y grabaciones de la app). Crea `videos/1-ideas/<número>-<nombre>/`.\n- **[Seguir un vídeo](http://localhost:5678/form/seguir)**: retoma uno a medias por su número.\n\nSi falta algo, **No se ha podido empezar** te dice qué.",
     "width": 1750,
     "height": 1320,
     "color": 7
@@ -44,7 +44,7 @@
     539
    ],
    "parameters": {
-    "content": "## 3 · Escena y borrador\nPasa a `2-preparados`, Claude programa `escena.html` mirando fotogramas a tamaño real, se monta el borrador (sin acabado) y se abre en tu reproductor. Si el guion lleva voz y aún no está, espera a que la pongas.",
+    "content": "## 3 · Escena y borrador\nPasa a `2-preparados` y primero va la **voz**, si la lleva: la local se genera sola; la de ElevenLabs te la pide («Falta la voz»: pegas el texto de `textos-voz/<id>.txt` y dejas el audio al lado). Luego Claude programa `escena.html` al compás de la voz, mirando fotogramas a tamaño real, se monta el borrador (sin acabado) y se abre en tu reproductor.",
     "width": 2800,
     "height": 721,
     "color": 4
@@ -110,7 +110,7 @@
    "webhookId": "f815e689-ae4d-4987-8658-4113faaeb955",
    "parameters": {
     "formTitle": "Nuevo vídeo",
-    "formDescription": "Elige el método y pasa lo que tengas. Al pulsar «Crear vídeo» se crea la carpeta con el siguiente número y Claude prepara el brief: tarda unos minutos y te avisa en el escritorio (el aviso trae el enlace para seguir, por si cierras esta pestaña).\n\n<b>Prompt:</b> pega el prompt del vídeo.\n<b>Vídeo:</b> sube el vídeo que quieres replicar y cuenta qué te gusta de él.\n<b>Idea:</b> cuenta la idea; Claude busca el prompt que mejor encaja en el repositorio de prompts.",
+    "formDescription": "Elige el método y pasa lo que tengas. Al pulsar «Crear vídeo» se crea la carpeta con el siguiente número y Claude prepara el brief: tarda unos minutos y te avisa en el escritorio (el aviso trae el enlace para seguir, por si cierras esta pestaña).\n\n<b>Prompt:</b> pega el prompt del vídeo.\n<b>Vídeo:</b> sube el vídeo que quieres replicar y cuenta qué te gusta de él.\n<b>Idea:</b> cuenta la idea; Claude busca el prompt que mejor encaja en el repositorio de prompts.\n\n<b>Opciones:</b> con voz, Claude escribe el texto de la voz en el brief; la voz local se genera sola y la de ElevenLabs la locutas tú cuando el flujo te lo pida. Sin la casilla de música, el vídeo lleva solo efectos (y voz).",
     "formFields": {
      "values": [
       {
@@ -152,6 +152,82 @@
        "fieldType": "file",
        "multipleFiles": false,
        "acceptFileTypes": ".mp4, .mov, .webm, .mkv"
+      },
+      {
+       "fieldLabel": "Voz",
+       "fieldName": "voz",
+       "fieldType": "radio",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Sin voz: todo con texto en pantalla"
+         },
+         {
+          "option": "Local: voz gratis generada en este ordenador"
+         },
+         {
+          "option": "ElevenLabs: la locutas tú y dejas el audio"
+         }
+        ]
+       },
+       "defaultValue": "Sin voz: todo con texto en pantalla",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Idioma del vídeo",
+       "fieldName": "idioma",
+       "fieldType": "radio",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Español"
+         },
+         {
+          "option": "Inglés"
+         }
+        ]
+       },
+       "defaultValue": "Español",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Duración",
+       "fieldName": "duracion",
+       "fieldType": "radio",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Corto: 15-20 s"
+         },
+         {
+          "option": "Medio: 25-35 s"
+         },
+         {
+          "option": "Largo: 45-60 s"
+         }
+        ]
+       },
+       "defaultValue": "Medio: 25-35 s",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Además",
+       "fieldName": "ademas",
+       "fieldType": "checkbox",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Música de fondo bajita (mandan los efectos)"
+         },
+         {
+          "option": "Subtítulos de la voz"
+         },
+         {
+          "option": "Grabaciones reales de la app"
+         }
+        ]
+       },
+       "defaultValue": "Música de fondo bajita (mandan los efectos),Subtítulos de la voz,Grabaciones reales de la app"
       }
      ]
     },
@@ -227,7 +303,7 @@
    "onError": "continueErrorOutput",
    "parameters": {
     "executeOnce": true,
-    "command": "=node workflow/pasos/nuevo.mjs --metodo-b64 '{{ String($('Nuevo vídeo').first().json.metodo ?? '').base64Encode() }}' --titulo-b64 '{{ String($('Nuevo vídeo').first().json.titulo ?? '').base64Encode() }}' --texto-b64 '{{ String($('Nuevo vídeo').first().json.texto ?? '').base64Encode() }}'{{ $('Guardar vídeo subido').isExecuted ? \" --video '\" + $('Guardar vídeo subido').first().json.fileName + \"'\" : '' }} --formulario '{{ $execution.resumeFormUrl }}'"
+    "command": "=node workflow/pasos/nuevo.mjs --metodo-b64 '{{ String($('Nuevo vídeo').first().json.metodo ?? '').base64Encode() }}' --titulo-b64 '{{ String($('Nuevo vídeo').first().json.titulo ?? '').base64Encode() }}' --texto-b64 '{{ String($('Nuevo vídeo').first().json.texto ?? '').base64Encode() }}'{{ $('Guardar vídeo subido').isExecuted ? \" --video '\" + $('Guardar vídeo subido').first().json.fileName + \"'\" : '' }} --opciones-b64 '{{ JSON.stringify({ voz: $('Nuevo vídeo').first().json.voz ?? '', idioma: $('Nuevo vídeo').first().json.idioma ?? '', duracion: $('Nuevo vídeo').first().json.duracion ?? '', ademas: $('Nuevo vídeo').first().json.ademas ?? [] }).base64Encode() }}' --formulario '{{ $execution.resumeFormUrl }}'"
    }
   },
   {
@@ -735,7 +811,7 @@
    "type": "n8n-nodes-base.executeCommand",
    "typeVersion": 1,
    "position": [
-    2100,
+    2660,
     770
    ],
    "onError": "continueErrorOutput",
@@ -750,7 +826,7 @@
    "type": "n8n-nodes-base.executeCommand",
    "typeVersion": 1,
    "position": [
-    2380,
+    2100,
     770
    ],
    "onError": "continueErrorOutput",
@@ -765,7 +841,7 @@
    "type": "n8n-nodes-base.if",
    "typeVersion": 2.2,
    "position": [
-    2660,
+    2380,
     770
    ],
    "parameters": {
@@ -800,7 +876,7 @@
    "type": "n8n-nodes-base.form",
    "typeVersion": 2.6,
    "position": [
-    2772,
+    2492,
     1034
    ],
    "webhookId": "e88614e0-05cd-4ede-840a-5d8751732070",
@@ -839,7 +915,7 @@
    "type": "n8n-nodes-base.if",
    "typeVersion": 2.2,
    "position": [
-    3010,
+    2730,
     1034
    ],
    "parameters": {
@@ -873,7 +949,7 @@
    "type": "n8n-nodes-base.form",
    "typeVersion": 2.6,
    "position": [
-    3248,
+    2968,
     1034
    ],
    "webhookId": "f277a5a1-adbd-4e56-8a1c-e77dd5f36a90",
@@ -2347,7 +2423,7 @@
    "main": [
     [
      {
-      "node": "Claude: escena",
+      "node": "Voz",
       "type": "main",
       "index": 0
      }
@@ -2365,7 +2441,7 @@
    "main": [
     [
      {
-      "node": "Voz",
+      "node": "Montar borrador",
       "type": "main",
       "index": 0
      }
@@ -2401,7 +2477,7 @@
    "main": [
     [
      {
-      "node": "Montar borrador",
+      "node": "Claude: escena",
       "type": "main",
       "index": 0
      }
