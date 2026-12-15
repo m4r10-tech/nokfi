@@ -8,6 +8,7 @@ secuencia de fotogramas que la escena HTML del vídeo pone de fondo, con los tex
 Reglas de la casa: colores de Nokfi (K), sin caras ni manos ni imágenes generadas; la app, solo con sus grabaciones.
 Todo es función del fotograma: claves de animación, nada aleatorio sin semilla.
 """
+import json
 import math
 import os
 
@@ -134,6 +135,7 @@ def _interp(dueno, interp):
     ad = getattr(dueno, 'id_data', dueno).animation_data
     if ad and ad.action:
         for fc in _curvas(ad.action):
+            if fc.data_path.endswith('frame_offset'): continue   # el avance de las grabaciones (pantalla) es lineal
             for k in fc.keyframe_points: k.interpolation = interp; k.easing = 'AUTO'
 
 
@@ -231,12 +233,16 @@ def crece(obj, t0, t1):
 
 def pantalla(nombre, video, pos, rot_z=0.0, alto=1.6, desde=0.0, entra=None, fuerza=1.6, marco='azul'):
     """Pantalla flotante con una grabación de la app (biblioteca/grabaciones/<video>.mp4, 9:16), que emite su luz.
-    desde: segundo de la grabación que se ve en el segundo 0 del vídeo. entra: segundo en que se enciende."""
+    desde: segundo de la grabación que se ve en el segundo 0 del vídeo (en bucle). entra: segundo en que se enciende.
+    La grabación va a su velocidad real aunque sea de 60 fps (las de la app lo son): Blender pasa un fotograma de la
+    película por fotograma del vídeo, así que el desfase se anima para saltar los que sobran."""
     ruta = os.path.join(GRABACIONES, video if video.endswith('.mp4') else video + '.mp4')
     if not os.path.exists(ruta): raise FileNotFoundError(f'pantalla {nombre}: no existe {ruta}')
     img = bpy.data.images.load(ruta, check_existing=True)
     img.source = 'MOVIE'
     duracion = img.frame_duration
+    ficha = ruta[:-4] + '.json'   # la ficha de la grabación (fabrica/grabar/) dice sus fps
+    fps_g = json.load(open(ficha)).get('fps', FPS) if os.path.exists(ficha) else FPS
     ancho = alto * 9 / 16
     m = bpy.data.materials.new(f'pantalla-{nombre}')
     m.use_nodes = True
@@ -245,9 +251,16 @@ def pantalla(nombre, video, pos, rot_z=0.0, alto=1.6, desde=0.0, entra=None, fue
     tx = nt.nodes.new('ShaderNodeTexImage')
     tx.image = img
     tx.image_user.frame_duration = duracion
-    tx.image_user.frame_offset = round(desde * FPS)
     tx.image_user.use_auto_refresh = True
     tx.image_user.use_cyclic = True
+    # fotograma de la película que se ve en el fotograma f del vídeo: 1 + (desde·fps_g + (f − 1)·fps_g/FPS) mod duración.
+    # Una clave por fotograma: con el desfase pasado de la duración Blender se queda en el último (use_cyclic no da la vuelta).
+    for f in range(1, bpy.context.scene.frame_end + 2):
+        tx.image_user.frame_offset = 1 + round(desde * fps_g + (f - 1) * fps_g / FPS) % duracion - f
+        tx.image_user.keyframe_insert('frame_offset', frame=f)
+    for fc in _curvas(nt.animation_data.action):
+        if fc.data_path.endswith('frame_offset'):
+            for k in fc.keyframe_points: k.interpolation = 'LINEAR'
     em = nt.nodes.new('ShaderNodeEmission')
     em.inputs['Strength'].default_value = fuerza
     nt.links.new(tx.outputs['Color'], em.inputs['Color'])
