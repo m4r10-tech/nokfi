@@ -39,11 +39,19 @@ const espera = (ms) => new Promise(r => setTimeout(r, ms));
 // Con voz, una escena con "frase": N (1 = la primera) empieza "antes" s (0,3) antes de que suene esa frase y acaba
 // donde empieza la siguiente; el vídeo dura hasta el final de la voz + "cola" (3 s). Todos los tiempos de dentro de las
 // escenas son relativos a su inicio, así que el montaje se ajusta solo a la voz que llegue.
+// A medida: la página recibe la voz en DATA.voz (frases, tiempos y palabras ya en el tiempo del vídeo; NK.frase y
+// NK.subtitulo de medida.js) y el vídeo dura "total" o, si el guion no lo pone, hasta el final de la voz + "cola" (1,5 s).
 let VOZ = null;
 if (g.voz) {
   const T = JSON.parse(fs.readFileSync(path.join(CARPETA, 'voz', 'tiempos.json'), 'utf8'));
   const OFF = g.vozDesde ?? 0.3, tiempos = T.tiempos.map(([a, b]) => [a + OFF, b + OFF]);
   VOZ = { wav: path.join(CARPETA, 'voz', 'voz.wav'), OFF };
+  if (MEDIDA) {
+    const fin = tiempos.at(-1)[1], r3 = (x) => +x.toFixed(3);
+    VOZ.datos = { frases: T.frases, tiempos: tiempos.map(([a, b]) => [r3(a), r3(b)]), palabras: (T.palabras || []).map((fr) => fr.map(([a, b, w]) => [r3(a + OFF), r3(b + OFF), w])) };
+    g.total ??= r3(fin + (g.cola ?? 1.5));
+    if (g.total < fin + 0.3) throw new Error(`"total" (${g.total} s) corta la voz, que acaba en ${fin.toFixed(2)} s: súbelo o quítalo del guion (entonces se calcula con la voz)`);
+  } else {
   for (const e of g.escenas) if (e.frase) {
     if (!tiempos[e.frase - 1]) throw new Error(`escena ${e.tipo}: no hay frase ${e.frase}`);
     e.ini = +Math.max(0, tiempos[e.frase - 1][0] - (e.antes ?? 0.3)).toFixed(3);
@@ -51,6 +59,7 @@ if (g.voz) {
   g.escenas[0].ini = 0;
   g.total = +(tiempos.at(-1)[1] + (g.cola ?? 3)).toFixed(3);
   g.escenas.forEach((e, i) => { e.fin = i + 1 < g.escenas.length ? g.escenas[i + 1].ini : g.total; });
+  }
 }
 const ACAB = args.includes('--borrador') ? null : leeAcabado(g);   // --borrador: sin acabado, para ir rápido
 const SON = !!(MEDIDA || g.sfx || g.sfxAuto || g.sfxBiblioteca || g.ducking);   // sonido «pro»: biblioteca, ducking y ganancia fija
@@ -81,7 +90,7 @@ for (const e of g.escenas) if (e.tarjeta?.clip && typeof e.tarjeta.desde === 'st
 for (const e of g.escenas) if (e.clip && !e.v && typeof e.desde === 'string') {
   const [m, mas] = e.desde.split(/(?=[+-])/); e.desde = clips[e.clip].marcas[m] + (+mas || 0);
 }
-fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, guion: g, clips, recursos: `file://${RECURSOS}`, ...(MEDIDA ? { carpeta: `file://${CARPETA}`, fuentes: `file://${path.join(RECURSOS, 'fuentes')}` } : {}) })};`);
+fs.writeFileSync(path.join(tmp, 'data.js'), `window.DATA = ${JSON.stringify({ fps: FPS, guion: g, clips, recursos: `file://${RECURSOS}`, ...(MEDIDA ? { carpeta: `file://${CARPETA}`, fuentes: `file://${path.join(RECURSOS, 'fuentes')}`, voz: VOZ?.datos ?? null } : {}) })};`);
 // Piezas por versión (piezas/sin-voz/v1-v4.js): cada versión se añadió sin tocar la anterior, para que los vídeos aprobados
 // salgan idénticos. La página las carga con sus nombres de siempre (piezas.js, piezas2.js…).
 fs.copyFileSync(path.join(AQUI, 'piezas/sin-voz/v1.js'), path.join(tmp, 'piezas.js'));
@@ -202,7 +211,9 @@ if (!ev.length) ff(['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', Str
 else ff([...ent, '-filter_complex', mezclaFx, '-map', '[fx]', '-t', String(g.total), '-ar', '48000', '-ac', '2', fx]);
 // "silencios": [[a, b], …] → todo el sonido (música y efectos) fuera en ese tramo, con rampas de 15 ms (A11: corte en seco).
 const silencio = (g.silencios || []).map(([a, b]) => `,volume='clip((abs(t-${((a + b) / 2).toFixed(3)})-${((b - a) / 2).toFixed(3)})/0.015,0,1)':eval=frame`).join('');
-const musica = path.join(RECURSOS, 'musica', 'pistas', g.musica);
+// Sin "musica" (o "musica": null): en su lugar suena silencio y el resto de la mezcla no cambia.
+const musica = g.musica ? path.join(RECURSOS, 'musica', 'pistas', g.musica) : null;
+const entradaMusica = (desde, dur) => musica ? ['-ss', String(desde), '-t', String(dur), '-i', musica] : ['-f', 'lavfi', '-t', String(dur), '-i', 'anullsrc=r=48000:cl=stereo'];
 const conMusica = path.join(tmp, 'audio.wav'), sinMusica = path.join(tmp, 'audio-fx.wav');
 // Volumen integrado (LUFS) de un audio, para aplicar una ganancia FIJA (sin normalización dinámica: lección V3).
 const lufsDe = (f) => { const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', f, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8' }); return +[...r.stderr.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].at(-1)[1]; };   // el último «I:» es el del resumen
@@ -217,12 +228,28 @@ if (SON) {
   // Sonido «pro» (acabado.mjs): efectos de siempre + biblioteca + voz por encima de la música, que se aparta (ducking)
   // debajo de todo lo demás; ganancia FIJA al final (lección V3), con los mismos fundidos de música que el camino de siempre.
   const anuncio = g.estilo === 'anuncio', antes = anuncio && g.musicaAntes != null;
-  const crudo = path.join(tmp, 'crudo.wav'), ms = anuncio && !antes ? Math.round(musicaEn * 1000) : 0, vm = VOZ ? (g.volMusica ?? 0.22) : (g.volMusica ?? 1);
-  const desde = antes ? Math.max(0, g.musicaDesde - musicaEn) : g.musicaDesde, dur = anuncio && !antes ? g.total - musicaEn : g.total;
+  const crudo = path.join(tmp, 'crudo.wav'), ms = anuncio && !antes ? Math.round(musicaEn * 1000) : 0;
+  const desde = antes ? Math.max(0, g.musicaDesde - musicaEn) : g.musicaDesde ?? 0, dur = anuncio && !antes ? g.total - musicaEn : g.total;
+  const off = VOZ ? Math.round(VOZ.OFF * 1000) : 0;
+  let vm = VOZ ? (g.volMusica ?? 0.22) : (g.volMusica ?? 1);
+  // "mezcla": "efectos" (Mario, 2026-12-14: «la música de fondo y en bajito; que predominen los efectos»): la música
+  // queda "bajoMusica" dB por debajo del primer plano (efectos y voz; 12 dB sin voz, 16 con voz), medidos los dos en
+  // LUFS integrados, así no depende de lo fuerte que venga cada pista. Sin efectos ni voz, la música va tal cual.
+  if (g.mezcla === 'efectos' && musica) {
+    const frente = path.join(tmp, 'frente.wav'), trozo = path.join(tmp, 'trozo-musica.wav');
+    const e0 = ['-i', fx, ...(sfxw ? ['-i', sfxw] : []), ...(VOZ ? ['-i', VOZ.wav] : [])], n0 = e0.length / 2;
+    const f0 = [`[0:a]volume=${g.volFx ?? 0.8}[a0]`, ...(sfxw ? [`[1:a]volume=${g.volSfx ?? 1}[a1]`] : []),
+      ...(VOZ ? [`[${n0 - 1}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${off}|${off},volume=${g.volVoz ?? 1}[a${n0 - 1}]`] : [])];
+    ff([...e0, '-filter_complex', `${f0.join(';')};${f0.map((_, i) => `[a${i}]`).join('')}amix=inputs=${n0}:normalize=0,apad[a]`, '-map', '[a]', '-t', String(g.total), '-ar', '48000', '-ac', '2', frente]);
+    ff([...entradaMusica(desde, dur), '-ar', '48000', '-ac', '2', trozo]);
+    const lf = lufsDe(frente), lm = lufsDe(trozo), bajo = g.bajoMusica ?? (VOZ ? 16 : 12);
+    if (lf > -60 && lm > -60) vm = +(10 ** ((lf - bajo - lm) / 20)).toFixed(4);
+    console.log(`  mezcla «efectos»: primer plano ${lf.toFixed(1)} LUFS · música ${lm.toFixed(1)} LUFS → volumen ${vm} (${bajo} dB por debajo)`);
+  }
   const apagada = antes ? `,lowpass=f=420:enable='lt(t,${musicaEn})',volume='if(lt(t,${musicaEn}),${g.musicaAntes},1)':eval=frame` : '';
   const fades = anuncio ? `afade=t=in:d=${antes ? 0.6 : 0.25},afade=t=out:st=${(dur - 1.6).toFixed(2)}:d=1.6` : g.bucle ? `afade=t=in:d=0.06,afade=t=out:st=${g.total - 0.06}:d=0.06` : `afade=t=out:st=${g.total - 1.3}:d=1.3`;
-  const ent = ['-ss', String(desde), '-t', String(dur), '-i', musica, '-i', fx, ...(sfxw ? ['-i', sfxw] : []), ...(VOZ ? ['-i', VOZ.wav] : [])];
-  const iv = 2 + (sfxw ? 1 : 0), off = VOZ ? Math.round(VOZ.OFF * 1000) : 0;
+  const ent = [...entradaMusica(desde, dur), '-i', fx, ...(sfxw ? ['-i', sfxw] : []), ...(VOZ ? ['-i', VOZ.wav] : [])];
+  const iv = 2 + (sfxw ? 1 : 0);
   const resto = ['[f]', ...(sfxw ? ['[s]'] : []), ...(VOZ ? ['[v]'] : [])];
   // la llave del ducking: todo lo que no es música
   const llave = g.ducking ? `;${resto.map(x => x.replace(']', '0]')).join('')}amix=inputs=${resto.length}:normalize=0[k];${filtroDucking(g.ducking, 'm0', 'k', 'm')}` : '';
@@ -242,7 +269,7 @@ if (SON) {
   // "musicaAntes": v → antes de «entraMusica» la música ya suena, apagada (paso bajo) y a volumen v; se abre de golpe al entrar.
   const crudo = path.join(tmp, 'crudo.wav'), antes = g.musicaAntes != null, ms = antes ? 0 : Math.round(musicaEn * 1000), vm = VOZ ? (g.volMusica ?? 0.22) : (g.volMusica ?? 1);
   const desde = antes ? Math.max(0, g.musicaDesde - musicaEn) : g.musicaDesde, dur = antes ? g.total : g.total - musicaEn;
-  const ent = ['-ss', String(desde), '-t', String(dur), '-i', musica, '-i', fx, ...(VOZ ? ['-i', VOZ.wav] : [])];
+  const ent = [...entradaMusica(desde, dur), '-i', fx, ...(VOZ ? ['-i', VOZ.wav] : [])];
   const apagada = antes ? `,lowpass=f=420:enable='lt(t,${musicaEn})',volume='if(lt(t,${musicaEn}),${g.musicaAntes},1)':eval=frame` : '';
   const vz = VOZ ? `;[2:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${Math.round(VOZ.OFF * 1000)}|${Math.round(VOZ.OFF * 1000)},volume=${g.volVoz ?? 1}[v]` : '';
   ff([...ent, '-filter_complex', `[0:a]aresample=48000${apagada},volume=${vm},afade=t=in:d=${antes ? 0.6 : 0.25},afade=t=out:st=${(dur - 1.6).toFixed(2)}:d=1.6,adelay=${ms}|${ms}[m];[1:a]volume=${g.volFx ?? 0.8}[f]${vz};[m][f]${VOZ ? '[v]' : ''}amix=inputs=${VOZ ? 3 : 2}:normalize=0,apad[a]`,
@@ -252,7 +279,7 @@ if (SON) {
   ff(['-i', fx, ...(VOZ ? ['-i', VOZ.wav] : []), '-filter_complex', VOZ ? `[1:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${Math.round(VOZ.OFF * 1000)}|${Math.round(VOZ.OFF * 1000)}[v];[0:a][v]amix=inputs=2:normalize=0,apad[a]` : '[0:a]apad[a]', '-map', '[a]', '-t', String(g.total), '-ar', '48000', '-ac', '2', crudoFx]);
   fija(crudoFx, sinMusica, -16);
 } else {
-ff(['-ss', String(g.musicaDesde), '-t', String(g.total), '-i', musica, '-i', fx, '-filter_complex',
+ff([...entradaMusica(g.musicaDesde, g.total), '-i', fx, '-filter_complex',
   `[0:a]aresample=48000,volume=1.0,${g.bucle ? `afade=t=in:d=0.06,afade=t=out:st=${g.total - 0.06}:d=0.06` : `afade=t=out:st=${g.total - 1.3}:d=1.3`}[m];[1:a]volume=0.8[f];[m][f]amix=inputs=2:normalize=0,loudnorm=I=${g.lufs ?? -14}:TP=-1.5:LRA=11${silencio}[a]`, '-map', '[a]', '-ar', '48000', conMusica]);
 ff(['-i', fx, '-af', `apad,loudnorm=I=-16:TP=-1.5${silencio}`, '-t', String(g.total), '-ar', '48000', sinMusica]);
 }

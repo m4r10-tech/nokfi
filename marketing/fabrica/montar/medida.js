@@ -87,5 +87,54 @@
   // Zonas seguras de TikTok/Reels (lienzo 1080×1920): nada importante fuera de esta caja.
   const SEGURA = { x: 60, y: 160, ancho: 900, alto: 1300 };
 
-  window.NK = { K, FUENTE, clamp, lerp, tramo, ease, muelle, muelles, pulso, golpe, LOGO, icono, marca, cursor, camara, palabras, recorte, euros, carga, SEGURA, carpeta: D.carpeta, recursos: D.recursos, clips: D.clips };
+  // ── Voz en off ("voz": true en el guion): sin-voz.mjs pasa DATA.voz = { frases, tiempos, palabras }, ya en el tiempo
+  // del vídeo. NK.frase(n) → [inicio, fin] de la frase n (1 = la primera), para que lo que se ve llegue con lo que se dice.
+  const VOZ = D.voz || null;
+  function frase(n) {
+    const r = VOZ?.tiempos?.[n - 1];
+    if (!r) throw new Error(`NK.frase(${n}): ${VOZ ? `hay ${VOZ.tiempos.length} frases` : 'el guion no lleva voz ("voz": true)'}`);
+    return r;
+  }
+  // Subtítulos con el estilo de la casa (los de con-voz.mjs, «v3»: OFICIO 04): caja oscura, 70 px, palabra que suena con
+  // fondo azul y en gris las que faltan; trozos de 3 palabras y 16 letras como mucho, cortando en la puntuación. Las
+  // palabras son las del texto, no las que oye whisper: sus tiempos salen de repartir las letras sobre lo oído.
+  let SUBS = null;
+  function trozosVoz() {
+    if (SUBS) return SUBS;
+    SUBS = [];
+    const largo = (w) => w.replace(/[^\p{L}\p{N}]/gu, '').length || 1;
+    VOZ.frases.forEach((dicha, i) => {
+      const frase = D.guion?.subtitulos?.[i + 1] ?? dicha;   // "subtitulos": {"3": "1.210 €"} si la voz dice la cifra en palabras
+      const [a, b] = VOZ.tiempos[i], pal = frase.split(/\s+/).filter(Boolean);
+      const sumaP = pal.reduce((s, w) => s + largo(w), 0);
+      const oidas = (VOZ.palabras?.[i] || []).map(([s, f, txt]) => ({ s, f, l: largo(txt) }));
+      const puntos = [[0, a]];
+      if (oidas.length > 1) { const tot = oidas.reduce((s, w) => s + w.l, 0); let c = 0; for (const w of oidas) { puntos.push([c / tot, Math.max(a, w.s)]); c += w.l; puntos.push([c / tot, Math.min(b, w.f)]); } }
+      puntos.push([1, b]);
+      puntos.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+      const enT = (f) => { for (let k = 1; k < puntos.length; k++) if (f <= puntos[k][0]) { const [f0, t0] = puntos[k - 1], [f1, t1] = puntos[k]; return f1 === f0 ? t1 : t0 + (t1 - t0) * (f - f0) / (f1 - f0); } return b; };
+      let c = 0, trozo = [];
+      const cerrar = () => { if (trozo.length) { SUBS.push({ ini: trozo[0].ini, fin: trozo.at(-1).fin, pal: trozo }); trozo = []; } };
+      for (const w of pal) {
+        const pre = puntos.filter(([f]) => Math.abs(f - c / sumaP) < 1e-6).at(-1), ini = pre ? pre[1] : enT(c / sumaP); c += largo(w); const fin = enT(c / sumaP);
+        if (trozo.length && (trozo.length >= 3 || trozo.reduce((s, x) => s + x.txt.length + 1, 0) + w.length > 16)) cerrar();
+        trozo.push({ txt: w, ini, fin });
+        if (/[.,:;?!»]$/.test(w)) cerrar();
+      }
+      cerrar();
+    });
+    return SUBS;
+  }
+  // NK.subtitulo(t, { y }) → HTML del subtítulo que toca en t ('' si no suena la voz); «y» = borde de arriba de la caja
+  // (360 por defecto: mitad de arriba, regla de Mario). Va encima de todo (z-index 900).
+  function subtitulo(t, { y = 360 } = {}) {
+    if (!VOZ) return '';
+    const s = trozosVoz().find((x) => t >= x.ini - 0.05 && t < x.fin + 0.12);
+    if (!s) return '';
+    const pop = 1 + 0.1 * (1 - ease.out(clamp((t - s.ini) / 0.16)));
+    const pal = s.pal.map((w) => `<span style="display:inline-block;padding:2px 13px;border-radius:14px;background:${t >= w.ini && t < w.fin + 0.04 ? K.azul : 'none'};color:${t >= w.ini ? '#fff' : '#9DB0C9'}">${w.txt}</span>`).join('');
+    return `<div style="position:absolute;left:60px;width:960px;top:${y}px;text-align:center;z-index:900;transform:scale(${pop})"><p style="display:inline-block;font:800 70px/1.1 ${FUENTE};letter-spacing:-0.5px;color:#fff;background:rgba(8,20,39,.94);border-radius:26px;padding:16px 22px;box-shadow:0 14px 34px rgba(4,12,28,.35),inset 0 1px 0 rgba(255,255,255,.16)">${pal}</p></div>`;
+  }
+
+  window.NK = { K, FUENTE, clamp, lerp, tramo, ease, muelle, muelles, pulso, golpe, LOGO, icono, marca, cursor, camara, palabras, recorte, euros, carga, SEGURA, frase, subtitulo, voz: VOZ, carpeta: D.carpeta, recursos: D.recursos, clips: D.clips };
 })();

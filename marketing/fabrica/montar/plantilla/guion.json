@@ -6,6 +6,7 @@
  "pulso0": 0.5,
  "musica": "technology-synthpop.mp3",
  "musicaDesde": 0,
+ "mezcla": "efectos",
  "portada": 6.5,
  "sfx": [{ "t": 1.5, "s": "clic" }, { "t": 1.62, "s": "whoosh", "vol": 0.2 }, { "t": 5.5, "s": "golpe", "vol": 0.4 }],
  "texto": "Plantilla del vídeo a medida (no se publica)."
