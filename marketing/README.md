@@ -35,9 +35,9 @@ medida), `registro.md` (bitácora del workflow) y, fuera de git, `referencia/`, 
 | [`biblioteca/`](biblioteca/) | todo lo recopilado, con su índice: `musica/` (`pistas/` + `indice.json`) · `sfx/` (`propios/`, `banco/` + `indice.json`) · `referencias/` (`videos/` con una ficha por vídeo y `prompts/`, el repositorio de prompts) · `grabaciones/` (de la app) · `fuentes/` · `texturas/` |
 | [`videos/`](videos/) | un vídeo por carpeta, en el paso del flujo en que está |
 | [`docs/`](docs/) | [`FABRICA.md`](docs/FABRICA.md) cómo funciona el motor · [`OFICIO.md`](docs/OFICIO.md) ganchos, guion, edición, sonido, control y lecciones · [`MODELOS.md`](docs/MODELOS.md) recetas aprobadas · [`ESTADO.md`](docs/ESTADO.md) en qué punto está cada vídeo · [`PUBLICAR.md`](docs/PUBLICAR.md) perfil, tono, cuándo publicar y cómo leer las cifras · [`licencias.md`](docs/licencias.md) música y efectos |
-| [`docs/investigacion/`](docs/investigacion/) | un archivo por tema que usa el workflow: [`MUSICA.md`](docs/investigacion/MUSICA.md) (pistas, BPM, golpe, licencia), [`EFECTOS.md`](docs/investigacion/EFECTOS.md) (efectos por evento y el banco), [`EDICION.md`](docs/investigacion/EDICION.md) (listón y catálogo de métodos), [`REFERENCIAS.md`](docs/investigacion/REFERENCIAS.md) (vídeos y prompts que funcionan) y [`TEMAS.md`](docs/investigacion/TEMAS.md) (qué contar: problemas, qué hace Nokfi, descartados) |
+| [`docs/investigacion/`](docs/investigacion/) | un archivo por tema que usa el workflow: [`MUSICA.md`](docs/investigacion/MUSICA.md) (pistas, BPM, golpe, licencia), [`EFECTOS.md`](docs/investigacion/EFECTOS.md) (efectos por evento y el banco), [`EDICION.md`](docs/investigacion/EDICION.md) (listón y catálogo de métodos), [`REFERENCIAS.md`](docs/investigacion/REFERENCIAS.md) (vídeos y prompts que funcionan), [`TEMAS.md`](docs/investigacion/TEMAS.md) (qué contar: problemas, qué hace Nokfi, descartados) y [`VOZ.md`](docs/investigacion/VOZ.md) (el motor de la voz local) |
 | [`publicar/`](publicar/) | `REGISTRO.md` (cómo le ha ido a cada vídeo publicado, lo rehace el flujo «Registrar») · `viaje.mjs` (modo viaje con Buffer, solo si Mario lo pide) · `historial/` y, fuera de git, `para-subir/` y `subidos/` |
-| [`lotes-voz/`](lotes-voz/) | textos de la voz por lote (hasta que esté la voz local) |
+| [`textos-voz/`](textos-voz/) | el texto de la voz de cada vídeo (`<id>.txt`, una frase por línea) y, fuera de git, su audio |
 
 ## Órdenes a mano (desde `marketing/`; el workflow las lanza solo)
 
@@ -47,7 +47,7 @@ node fabrica/montar/sin-voz.mjs videos/<paso>/<id> --borrador         # sin voz 
 node fabrica/montar/sin-voz.mjs videos/<paso>/<id> [--foto t…]        # versión final (acabado «pro») o fotos sueltas
 node fabrica/montar/con-voz.mjs videos/<paso>/<id> [--foto t…] [--solapes] [--borrador]   # con voz
 node workflow/pasos/control.mjs <número>                              # control de calidad del vídeo montado
-fabrica/voz/.venv/bin/python fabrica/voz/partir_audio.py lote-NN [audio] [--prueba]       # cortar la voz de un lote
+fabrica/voz/.venv/bin/python fabrica/voz/partir_audio.py <número> [audio] [--prueba]      # cortar la voz de un vídeo
 HD_TEMA=light node fabrica/grabar/grabar-clips-hd.js biblioteca/grabaciones/<biblioteca>/grabacion.json [clip]
 ```
 

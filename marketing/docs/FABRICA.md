@@ -68,7 +68,7 @@ marketing/
 │   │   ├── piezas/con-voz/   pagina.html · v1-v6.js
 │   │   └── plantilla/        escena.html + guion.json de partida de un vídeo a medida
 │   ├── grabar/               grabar-clips-hd.js
-│   ├── voz/                  partir_audio.py · revisa_audio.py · requirements.txt · .venv/
+│   ├── voz/                  decir.py · partir_audio.py · revisa_audio.py · requirements.txt · .venv/
 │   └── package.json          playwright-core
 ├── biblioteca/               todo lo recopilado, cada parte con su índice
 │   ├── musica/               indice.json (en git: licencia, Content ID, BPM, golpes, estado) · pistas/ (mp3, fuera de git)
@@ -77,7 +77,7 @@ marketing/
 │   ├── referencias/prompts/  copia del repositorio awesome-opus5-5-videos (fuera de git)
 │   ├── grabaciones/<biblio>/ grabaciones de la app: grabacion*.json en git, vídeos fuera (agentes, anuncio, app-general,
 │   │                         automatizaciones, desarrolladores, ia)
-│   ├── fuentes/              Plus Jakarta Sans y las de los personajes (con sus licencias OFL)
+│   ├── fuentes/              Plus Jakarta Sans (la de la marca) y 32 familias más, cada una con su licencia; índice en indice.json
 │   └── texturas/             grano.png
 ├── videos/                   UNA carpeta por vídeo, dentro del paso del flujo en que está
 │   ├── 1-ideas/<id>/         entrada y brief (referencia/ fuera de git)
@@ -87,7 +87,7 @@ marketing/
 ├── docs/                     FABRICA (esto) · OFICIO · MODELOS · PUBLICAR · ESTADO · licencias
 │   └── investigacion/        UN archivo por tema, en mayúsculas, que el workflow usa y amplía: MUSICA · EFECTOS ·
 │                             EDICION · REFERENCIAS · TEMAS (nada de archivos por ronda o por encargo)
-├── lotes-voz/                textos de la voz por lote (hasta que esté la voz local)
+├── textos-voz/               el texto de la voz de cada vídeo (<id>.txt) y su audio (<id>.mp3/.wav, fuera de git)
 └── publicar/                 REGISTRO.md + registro.json (cómo le ha ido a lo publicado) · viaje.mjs (modo viaje de
                               Buffer) · .env (fuera de git) · historial/ · para-subir/ · subidos/
 ```
@@ -171,7 +171,7 @@ Va a la parte «2 · Preparación» del `plan.md` y la carpeta pasa a `videos/2-
 5. Piezas del montador que usa (y las que hay que construir).
 6. Fuentes de cada cifra con enlace y fecha; la cuenta completa.
 7. Texto de la publicación con 3-5 etiquetas.
-8. Si lleva voz: **el texto exacto para ElevenLabs**, que pasa a `lotes-voz/` (§5).
+8. Si lleva voz: **el texto exacto de la voz**, en `textos-voz/<id>.txt` (§5).
 
 - **Sale cuando:** no repite un vídeo aprobado, cumple §1 y §2 y Mario ha visto el texto de la voz.
 
@@ -190,21 +190,25 @@ Va a la parte «2 · Preparación» del `plan.md` y la carpeta pasa a `videos/2-
 
 ## 5. Voz
 
-- Voz de ElevenLabs «Martin Osborne – Deep and Passionate» con el plan comercial de Mario; ajustes en `lotes-voz/VOZ.txt`.
-  La locuta Mario, fuera. Publicaciones marcadas como contenido con IA.
+- Dos voces, a elegir en «Nuevo vídeo» (opción «Voz»; también «Sin voz»):
+  - **ElevenLabs**: «Martin Osborne – Deep and Passionate» con el plan comercial de Mario; ajustes en
+    `textos-voz/VOZ.txt`. La locuta Mario, fuera.
+  - **Local**: `fabrica/voz/decir.py <número|id> [--idioma en]` la genera en este ordenador, gratis, y deja
+    `textos-voz/<id>.wav`. Motor y voces: [`investigacion/VOZ.md`](investigacion/VOZ.md).
+  Publicaciones marcadas como contenido con IA.
 - **Cómo se escribe el texto** ([`OFICIO.md`](OFICIO.md), «Cómo se escribe para la voz» y lecciones V1-V10): una idea por
   línea (cada línea será un subtítulo) y cada línea acaba en punto; números **escritos como se dicen** («ochocientos
   veintiséis con cuarenta y cinco», la cifra exacta va en pantalla); tras «:» hay pausa; rutas de menú como se hablan
   («Finanzas e Impuestos»); «Nokfi» al final de una frase corta.
-- **Lote:** el texto va a `lotes-voz/lote-NN/texto.txt` (una frase por línea, línea en blanco entre vídeos) y las
-  frases de cada vídeo a `lotes-voz/lotes.json` (`{"lote-NN": [{"id": "<id>", "frases": ["frase", …]}, …]}`; el `<id>`
-  es el nombre de la carpeta del vídeo). Mario deja el audio dentro de `lotes-voz/lote-NN/` con cualquier nombre. **Un lote repartido no
-  se reescribe**: el audio se corta contra ese texto exacto.
+- **Un texto por vídeo:** `textos-voz/<id>.txt` (lo escribe el brief; una frase por línea; en ElevenLabs, una etiqueta
+  de tono opcional al principio de la línea, como `[calm]`, que no se dice). El audio va al lado con el mismo nombre:
+  `textos-voz/<id>.mp3` (o .wav, .m4a…), uno solo. **Un texto ya locutado no se reescribe**: el audio se corta contra
+  ese texto exacto; si cambia, se vuelve a locutar (la voz local se rehace sola: `workflow/pasos/voz.mjs`).
 - **Elegir toma** (si hay varias): transcribir cada una y quedarse con la que dice bien **todas las cifras y «Nokfi»**.
 - **Partir** (primero en prueba; busca solo la carpeta del vídeo en `videos/*/`):
   ```bash
-  fabrica/voz/.venv/bin/python fabrica/voz/partir_audio.py lote-NN [audio] --prueba
-  fabrica/voz/.venv/bin/python fabrica/voz/partir_audio.py lote-NN [audio]
+  fabrica/voz/.venv/bin/python fabrica/voz/partir_audio.py <número|id> [audio] [--idioma en] --prueba
+  fabrica/voz/.venv/bin/python fabrica/voz/partir_audio.py <número|id> [audio] [--idioma en]
   fabrica/voz/.venv/bin/python fabrica/voz/partir_audio.py --retoque <id> <nº de frase> <audio> ["texto nuevo"]  # cambiar una frase
   fabrica/voz/.venv/bin/python fabrica/voz/revisa_audio.py <id>                                                     # revisar otra vez
   ```
@@ -341,15 +345,21 @@ de pintar con la ruta que falta (en un PC nuevo, copiar `banco/` del anterior). 
 
 **Vídeo a medida (`"pagina"`, 2026-12-13; métodos «prompt» e «idea» del [`README`](../README.md)).** Para ideas y prompts: en
 vez de piezas fijas, el vídeo trae **su propia página** `escena.html` que define `window.pinta(t)` (puede ser async), función
-pura de `t`. `sin-voz.mjs` le carga antes `data.js` (`window.DATA`: guion, clips, `carpeta`, `fuentes`) y
+pura de `t`. `sin-voz.mjs` le carga antes `data.js` (`window.DATA`: guion, clips, `carpeta`, `fuentes`, `voz`) y
 [`medida.js`](../fabrica/montar/medida.js) (`window.NK`): colores y fuente de Nokfi, `muelle`/`muelles` (muelles de
 forma cerrada, un muelle por cambio de destino), `ease`, `tramo`, `pulso(n)`/`golpe` (con `"bpm"` y `"pulso0"`),
 `palabras` (texto palabra a palabra; la máscara deja sitio a colas y tildes), `recorte` (recorte de una grabación de la app con hueco
 obligatorio relleno con el color de fondo de la app: nunca la caja a pelo), `carga` (precarga de imágenes), `cursor` (con clics), `camara` (zoom estilo Screen Studio), `icono`/`marca`
-(logo centrado), `euros` y `SEGURA` (zona segura de TikTok). Plantilla para copiar:
+(logo centrado), `euros`, `SEGURA` (zona segura de TikTok) y, con voz, `frase(n)` (inicio y fin de la frase n, para
+colocar los planos con lo que se dice) y `subtitulo(t, {y})` (subtítulos con el estilo de la casa). Plantilla para copiar:
 [`fabrica/montar/plantilla/`](../fabrica/montar/plantilla/). Campos del guion: `pagina`, `total`, `bpm`,
 `pulso0`, `musica`, `musicaDesde`, `clips` (grabaciones opcionales, con `biblio`), `sfx`, `volSfx`, `volMusica`, `techoSfx`,
 `ducking`, `limite` (techo del limitador, 0,84 por defecto; más bajo si los golpes secos pasan de −1 dBFS tras el AAC), `portada`, `texto`.
+`"mezcla": "efectos"` (la de la plantilla, 2026-12-14): la música va de fondo, `bajoMusica` dB por debajo del primer
+plano (efectos y voz; 12 sin voz y 16 con voz, medidos en LUFS integrados). Sin `musica` (o `"musica": null`), sin música.
+Con voz (`"voz": true`, de `voz/tiempos.json`): `total` se puede quitar (final de la voz + `cola`, 1,5 s), `vozDesde`
+(0,3 s) la retrasa y `subtitulos` (`{"3": "1.210 € de IVA"}`) cambia el texto de los subtítulos de una frase cuando la
+voz dice las cifras en palabras.
 Sin efectos automáticos y siempre con ganancia fija. `--borrador` monta sin el acabado «pro» (minutos en vez de media
 hora) para iterar; la entrega final, sin él.
 
@@ -426,7 +436,7 @@ API (P2); fabricar un lote sin aprobar el anterior tiró decenas de vídeos (R1)
 node -v                                   # Node 24 (pacman: nodejs-lts-krypton; si no arranca, mirar simdjson)
 cd fabrica && npm ci && cd ..             # playwright-core
 ls ~/.cache/ms-playwright                 # chromium-NNNN; si falta: npx --prefix fabrica playwright-core install chromium
-python3 -m venv fabrica/voz/.venv && fabrica/voz/.venv/bin/pip install -r fabrica/voz/requirements.txt   # Whisper
+python3 -m venv fabrica/voz/.venv && fabrica/voz/.venv/bin/pip install -r fabrica/voz/requirements.txt   # Whisper y voz local
 cd ../backend && npm ci && cd ../marketing   # para los grabadores (cuenta de demo)
 cd workflow && npm ci && cd ..            # n8n (los scripts de instalación permitidos están en workflow/package.json)
 ```
@@ -455,7 +465,7 @@ Todos: sin worktree, sin commits, nada fuera de `marketing/` (salvo leer el cód
 | **Modelo** | Receta aprobada de cómo se ve y se mueve un vídeo (M1-M5, S, V, A, G) — [`MODELOS.md`](MODELOS.md) |
 | **Formato** (F1-F10) | Estructura del guion (recorrido, la cifra, el mito…) — [`OFICIO.md`](OFICIO.md) |
 | **Réplica** | Vídeo que copia la mecánica y la edición de una referencia que eligió Mario, con contenido de Nokfi |
-| **Lote** | Textos de voz que Mario locuta de una vez (`lotes-voz/lote-NN/`) |
+| **Texto de la voz** | Lo que dice la voz de un vídeo, una frase por línea (`textos-voz/<id>.txt`) |
 | **Ancla** | Tiempo atado a la voz en `con-voz.mjs` (`"3/palabra"`) |
 | **Piezas** | Elementos de dibujo de cada montador (`piezas/con-voz/v*.js`, `piezas/sin-voz/v*.js`) |
 | **Biblioteca** | Grabaciones de la app en `biblioteca/grabaciones/<biblioteca>/` |
