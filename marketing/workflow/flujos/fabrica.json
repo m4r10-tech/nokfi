@@ -110,7 +110,7 @@
    "webhookId": "f815e689-ae4d-4987-8658-4113faaeb955",
    "parameters": {
     "formTitle": "Nuevo vídeo",
-    "formDescription": "Elige el método y pasa lo que tengas. Al pulsar «Crear vídeo» se crea la carpeta con el siguiente número y Claude prepara el brief: tarda unos minutos y te avisa en el escritorio (el aviso trae el enlace para seguir, por si cierras esta pestaña).\n\n<b>Prompt:</b> pega el prompt del vídeo.\n<b>Vídeo:</b> sube el vídeo que quieres replicar y cuenta qué te gusta de él.\n<b>Idea:</b> cuenta la idea; Claude busca el prompt que mejor encaja en el repositorio de prompts.\n\n<b>Opciones:</b> con voz, Claude escribe el texto de la voz en el brief; la voz local se genera sola y la de ElevenLabs la locutas tú cuando el flujo te lo pida. Sin la casilla de música, el vídeo lleva solo efectos (y voz).",
+    "formDescription": "Elige el método y pasa lo que tengas. Al pulsar «Crear vídeo» se crea la carpeta con el siguiente número y Claude prepara el brief: tarda unos minutos y te avisa en el escritorio (el aviso trae el enlace para seguir, por si cierras esta pestaña).\n\n<b>Prompt:</b> pega el prompt del vídeo.\n<b>Vídeo:</b> sube el vídeo que quieres replicar y cuenta qué te gusta de él.\n<b>Idea:</b> cuenta la idea; Claude busca el prompt que mejor encaja en el repositorio de prompts.\n\n<b>Opciones:</b> con voz, Claude escribe el texto de la voz en el brief; la voz local (solo en inglés) se genera sola y la de ElevenLabs la locutas tú cuando el flujo te lo pida. Sin la casilla de música, el vídeo lleva solo efectos (y voz).",
     "formFields": {
      "values": [
       {
@@ -163,7 +163,7 @@
           "option": "Sin voz: todo con texto en pantalla"
          },
          {
-          "option": "Local: voz gratis generada en este ordenador"
+          "option": "Local: voz gratis generada en este ordenador (solo en inglés)"
          },
          {
           "option": "ElevenLabs: la locutas tú y dejas el audio"

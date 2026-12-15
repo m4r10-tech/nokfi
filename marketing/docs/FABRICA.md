@@ -193,8 +193,8 @@ Va a la parte «2 · Preparación» del `plan.md` y la carpeta pasa a `videos/2-
 - Dos voces, a elegir en «Nuevo vídeo» (opción «Voz»; también «Sin voz»):
   - **ElevenLabs**: «Martin Osborne – Deep and Passionate» con el plan comercial de Mario; ajustes en
     `textos-voz/VOZ.txt`. La locuta Mario, fuera.
-  - **Local**: `fabrica/voz/decir.py <número|id> [--idioma en]` la genera en este ordenador, gratis, y deja
-    `textos-voz/<id>.wav`. Motor y voces: [`investigacion/VOZ.md`](investigacion/VOZ.md).
+  - **Local** (solo en inglés: en español pronuncia mal, Mario 2026-12-15): `fabrica/voz/decir.py <número|id> --idioma en`
+    la genera en este ordenador, gratis, y deja `textos-voz/<id>.wav`. Motor y voces: [`investigacion/VOZ.md`](investigacion/VOZ.md).
   Publicaciones marcadas como contenido con IA.
 - **Cómo se escribe el texto** ([`OFICIO.md`](OFICIO.md), «Cómo se escribe para la voz» y lecciones V1-V10): una idea por
   línea (cada línea será un subtítulo) y cada línea acaba en punto; números **escritos como se dicen** («ochocientos

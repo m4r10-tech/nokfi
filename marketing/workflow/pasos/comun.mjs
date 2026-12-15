@@ -15,7 +15,7 @@ export const BIBLIOTECA = path.join(MARKETING, 'biblioteca');
 export const TEXTOS_VOZ = path.join(MARKETING, 'textos-voz');   // <id>.txt (texto de la voz) y <id>.<audio> (la locución)
 
 // Opciones de «Nuevo vídeo». En el formulario, la primera palabra de cada opción es su clave («Local: …» → «local»).
-export const VOCES = { sin: 'sin voz (todo con texto en pantalla)', local: 'voz local (gratis, la genera este ordenador)', elevenlabs: 'ElevenLabs (la locuta Mario y deja el audio)' };
+export const VOCES = { sin: 'sin voz (todo con texto en pantalla)', local: 'voz local (gratis, la genera este ordenador; solo en inglés)', elevenlabs: 'ElevenLabs (la locuta Mario y deja el audio)' };
 export const IDIOMAS = { es: 'español', en: 'inglés' };
 export const DURACIONES = { corto: '15-20', medio: '25-35', largo: '45-60' };   // segundos
 export const ADEMAS = { musica: 'música de fondo bajita (mandan los efectos)', subtitulos: 'subtítulos de la voz', app: 'grabaciones reales de la app' };

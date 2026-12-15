@@ -64,6 +64,7 @@ function leeOpciones(json) {
   const voz = clave(o.voz) || 'sin', idioma = { espanol: 'es', ingles: 'en', es: 'es', en: 'en' }[clave(o.idioma) || 'es'], duracion = clave(o.duracion) || 'medio';
   if (!VOCES[voz]) throw new Error(`voz «${o.voz}»: tiene que ser ${Object.keys(VOCES).join(', ')}`);
   if (!IDIOMAS[idioma]) throw new Error(`idioma «${o.idioma}»: tiene que ser español o inglés`);
+  if (voz === 'local' && idioma === 'es') throw new Error('la voz local solo vale en inglés (en español pronuncia mal: Mario, 2026-12-15). Elige ElevenLabs o «Sin voz».');
   if (!DURACIONES[duracion]) throw new Error(`duración «${o.duracion}»: tiene que ser ${Object.keys(DURACIONES).join(', ')}`);
   const marcadas = o.ademas == null ? Object.keys(ADEMAS) : [o.ademas].flat().map((x) => ({ grabaciones: 'app' }[clave(x)] ?? clave(x)));
   for (const x of marcadas) if (!ADEMAS[x]) throw new Error(`casilla «${x}» desconocida (hay: ${Object.keys(ADEMAS).join(', ')})`);

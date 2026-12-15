@@ -51,7 +51,9 @@
   −16,9 LUFS y pico −0,8 dBFS. Whisper oye todas las frases y todas las cifras («826,45», «173,55»).
 - `partir_audio.py 60 … --prueba`: **OK**, peor frase 0,83 (el mismo umbral que la de ElevenLabs).
 - Las voces de referencia (`voces/es.wav` y `voces/en.wav`, con su `.json`) van en git: así la voz es la misma en
-  cualquier ordenador. Falta que Mario las escuche y las apruebe; si no le gustan, `--disena` con otra descripción.
+  cualquier ordenador.
+- **Veredicto de Mario (2026-12-15):** la de **inglés le gusta**; la de **español no**: pronuncia mal algunas palabras.
+  En español se sigue con ElevenLabs, y el formulario no deja elegir «Local» con «Español» (`workflow/pasos/nuevo.mjs`).
 
 ### Fuentes consultadas (2026-12-15)
 
