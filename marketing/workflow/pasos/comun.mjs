@@ -12,7 +12,8 @@ export const VIDEOS = path.join(MARKETING, 'videos');
 export const ETAPAS = ['1-ideas', '2-preparados', '3-montados', '4-aprobados'];
 export const MONTAR = path.join(MARKETING, 'fabrica/montar');
 export const BIBLIOTECA = path.join(MARKETING, 'biblioteca');
-export const TEXTOS_VOZ = path.join(MARKETING, 'textos-voz');   // <id>.txt (texto de la voz) y <id>.<audio> (la locución)
+export const TEXTOS_VOZ = path.join(MARKETING, 'textos-voz');   // una carpeta por vídeo: <id>/<id>.txt (texto de la voz) y <id>/<id>.<audio> (la locución)
+export const textosVoz = (id) => path.join(TEXTOS_VOZ, id);
 
 // Opciones de «Nuevo vídeo». En el formulario, la primera palabra de cada opción es su clave («Local: …» → «local»).
 export const ESTILOS = { motion: 'motion design (animación 2D)', cine: 'cinematográfico (3D con Blender)' };

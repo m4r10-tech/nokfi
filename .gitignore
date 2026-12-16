@@ -27,8 +27,9 @@ marketing/videos/*/*/referencia/
 marketing/videos/*/*/voz/
 marketing/videos/*/*/entrega/
 marketing/videos/*/*/pruebas/
-marketing/textos-voz/*
-!marketing/textos-voz/*.txt
+marketing/textos-voz/**
+!marketing/textos-voz/**/
+!marketing/textos-voz/**/*.txt
 marketing/fabrica/voz/.venv/
 marketing/biblioteca/musica/pistas/
 marketing/biblioteca/sfx/banco/

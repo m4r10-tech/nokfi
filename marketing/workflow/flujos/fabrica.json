@@ -44,7 +44,7 @@
     539
    ],
    "parameters": {
-    "content": "## 3 · Escena y borrador\nPasa a `2-preparados` y primero va la **voz**, si la lleva: la local se genera sola; la de ElevenLabs te la pide («Falta la voz»: pegas el texto de `textos-voz/<id>.txt` y dejas el audio al lado). Luego Claude programa `escena.html` al compás de la voz, mirando fotogramas a tamaño real, se monta el borrador (sin acabado) y se abre en tu reproductor.",
+    "content": "## 3 · Escena y borrador\nPasa a `2-preparados` y primero va la **voz**, si la lleva: la local se genera sola; la de ElevenLabs te la pide («Falta la voz»: pegas el texto de `textos-voz/<id>/<id>.txt` y dejas el audio al lado). Luego Claude programa `escena.html` al compás de la voz, mirando fotogramas a tamaño real, se monta el borrador (sin acabado) y se abre en tu reproductor.",
     "width": 2800,
     "height": 721,
     "color": 4

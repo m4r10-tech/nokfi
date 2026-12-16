@@ -58,11 +58,11 @@ Opciones del vídeo: {{opciones}}.
    Sin subtítulos (lo ha elegido Mario): solo los textos y cifras clave que pida el brief.
 <!-- fin -->
 <!-- si voz=local -->
-   Si tienes que cambiar alguna frase de la voz, cambia `textos-voz/{{id}}.txt` y rehaz la voz con
+   Si tienes que cambiar alguna frase de la voz, cambia `textos-voz/{{id}}/{{id}}.txt` y rehaz la voz con
    `node workflow/pasos/voz.mjs {{numero}}` antes de seguir.
 <!-- fin -->
 <!-- si voz=elevenlabs -->
-   No cambies `textos-voz/{{id}}.txt`: esa voz la ha locutado Mario. Si una frase no funciona, dilo en el resumen.
+   No cambies `textos-voz/{{id}}/{{id}}.txt`: esa voz la ha locutado Mario. Si una frase no funciona, dilo en el resumen.
 <!-- fin -->
 5. **Itera mirando:** `node fabrica/montar/sin-voz.mjs {{carpeta}} --borrador --foto t1 t2 …` y lee las fotos de
    `{{carpeta}}/pruebas/fotos/` con Read. Corrige hasta que se vea de estudio (listón de `CLAUDE.md`).

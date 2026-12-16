@@ -1,8 +1,8 @@
 """marketing/fabrica/voz/partir_audio.py — convierte la locución de un vídeo en su voz lista para montar.
 
-El texto de cada vídeo está en marketing/textos-voz/<id>.txt: una frase por línea, cada una será un subtítulo. Una
-etiqueta al principio de la línea, como «[calm]», es para el locutor y no se dice. El audio va al lado, con el mismo
-nombre y cualquier extensión (.mp3, .wav, .m4a…): lo deja Mario si lo locuta en ElevenLabs, o fabrica/voz/decir.py si
+El texto de cada vídeo está en marketing/textos-voz/<id>/<id>.txt: una frase por línea, cada una será un subtítulo. Una
+etiqueta al principio de la línea, como «[calm]», es para el locutor y no se dice. El audio va en la misma carpeta, con el
+mismo nombre y cualquier extensión (.mp3, .wav, .m4a…; otras tomas, como <id>-2.mp3, no cuentan): lo deja Mario si lo locuta en ElevenLabs, o fabrica/voz/decir.py si
 la voz es local. Este guion lo transcribe con Whisper (marcas de tiempo por palabra), lo alinea con el texto y deja,
 en la carpeta del vídeo (videos/<paso>/<id>/voz/):
   voz.wav · tiempos.json (frases, tiempos y palabras) · externa.json (calidad de la alineación)
@@ -37,7 +37,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from revisa_audio import normal  # misma normalización que la revisión de audio
 
 MARKETING = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # marketing/
-TEXTOS = os.path.join(MARKETING, 'textos-voz')   # <id>.txt (el texto) y <id>.<audio> (la locución)
+TEXTOS = os.path.join(MARKETING, 'textos-voz')   # una carpeta por vídeo: <id>/<id>.txt (el texto) y <id>/<id>.<audio> (la locución)
+
+
+def textos_de(vid):
+    """Carpeta del texto y la locución del vídeo: textos-voz/<vid>/."""
+    return os.path.join(TEXTOS, vid)
 AUDIOS = ('.mp3', '.wav', '.m4a', '.mpeg', '.ogg', '.flac')
 IDIOMA = 'es'   # --idioma en: vídeos en inglés (Whisper en inglés y comparación sin pasar las cifras a palabras)
 
@@ -75,9 +80,9 @@ def voz_de(vid):
 
 
 def lineas_de(vid):
-    """Las líneas de textos-voz/<vid>.txt tal cual (con sus etiquetas), sin las vacías."""
-    p = os.path.join(TEXTOS, f'{vid}.txt')
-    if not os.path.exists(p): sys.exit(f'Falta el texto de la voz: textos-voz/{vid}.txt')
+    """Las líneas de textos-voz/<vid>/<vid>.txt tal cual (con sus etiquetas), sin las vacías."""
+    p = os.path.join(textos_de(vid), f'{vid}.txt')
+    if not os.path.exists(p): sys.exit(f'Falta el texto de la voz: textos-voz/{vid}/{vid}.txt')
     return [l.strip() for l in open(p, encoding='utf-8') if l.strip()]
 
 
@@ -92,10 +97,11 @@ def frases_de(vid):
 
 
 def audio_de(vid):
-    """La locución del vídeo: textos-voz/<vid>.<audio>, y solo una."""
-    hay = sorted(f for f in os.listdir(TEXTOS) if os.path.splitext(f)[0] == vid and f.lower().endswith(AUDIOS))
-    if len(hay) != 1: sys.exit(f"Para {vid} hay {len(hay)} audios en textos-voz/ ({', '.join(hay) or 'ninguno'}): tiene que haber exactamente uno, {vid}.mp3 por ejemplo.")
-    return os.path.join(TEXTOS, hay[0])
+    """La locución del vídeo: textos-voz/<vid>/<vid>.<audio>, y solo una."""
+    d = textos_de(vid)
+    hay = sorted(f for f in (os.listdir(d) if os.path.isdir(d) else []) if os.path.splitext(f)[0] == vid and f.lower().endswith(AUDIOS))
+    if len(hay) != 1: sys.exit(f"Para {vid} hay {len(hay)} audios en textos-voz/{vid}/ ({', '.join(hay) or 'ninguno'}): tiene que haber exactamente uno, {vid}.mp3 por ejemplo.")
+    return os.path.join(d, hay[0])
 SR = 44100
 TEMPO = 1.0            # 1 = tal cual se locutó; como mucho 1.06
 PAUSA_MIN, PAUSA_MAX = 0.28, 0.50
@@ -246,7 +252,7 @@ def main():
 
 
 def partir(vid, audio, tempo=TEMPO, prueba=False):
-    """Alinea la locución `audio` con textos-voz/<vid>.txt y deja la voz del vídeo en su carpeta voz/. Devuelve el estado."""
+    """Alinea la locución `audio` con textos-voz/<vid>/<vid>.txt y deja la voz del vídeo en su carpeta voz/. Devuelve el estado."""
     videos = [{'id': vid, 'frases': frases_de(vid)}]
     origen = os.path.basename(audio)
     pcm = cargar(audio); e = energia(pcm); total = len(pcm) / 16000

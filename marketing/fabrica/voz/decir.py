@@ -1,4 +1,4 @@
-"""marketing/fabrica/voz/decir.py — voz local, gratis y en este ordenador: lee textos-voz/<id>.txt y deja textos-voz/<id>.wav.
+"""marketing/fabrica/voz/decir.py — voz local, gratis y en este ordenador: lee textos-voz/<id>/<id>.txt y deja textos-voz/<id>/<id>.wav.
 
 Motor: Qwen3-TTS (Apache-2.0, https://github.com/QwenLM/Qwen3-TTS), en la GPU. La voz es siempre la misma: una voz de
 referencia por idioma (fabrica/voz/voces/<idioma>.wav, con su texto y su descripción en <idioma>.json), diseñada una
@@ -21,7 +21,7 @@ import torch
 from qwen_tts import Qwen3TTSModel
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from partir_audio import AUDIOS, TEXTOS, frases_de, id_de  # el mismo texto y los mismos audios que lee partir_audio
+from partir_audio import AUDIOS, frases_de, id_de, textos_de  # el mismo texto y los mismos audios que lee partir_audio
 
 VOCES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voces')
 LENGUAS = {'es': 'Spanish', 'en': 'English'}
@@ -63,8 +63,9 @@ def disena(idioma, descripcion):
 
 
 def decir(vid, idioma):
-    otros = [f for f in os.listdir(TEXTOS) if os.path.splitext(f)[0] == vid and f.lower().endswith(AUDIOS) and f != f'{vid}.wav']
-    if otros: sys.exit(f'Ya hay otro audio para {vid} en textos-voz/ ({", ".join(otros)}): la voz local no lo sustituye.')
+    d = textos_de(vid)
+    otros = [f for f in (os.listdir(d) if os.path.isdir(d) else []) if os.path.splitext(f)[0] == vid and f.lower().endswith(AUDIOS) and f != f'{vid}.wav']
+    if otros: sys.exit(f'Ya hay otro audio para {vid} en textos-voz/{vid}/ ({", ".join(otros)}): la voz local no lo sustituye.')
     ref = os.path.join(VOCES, f'{idioma}.wav')
     if not os.path.exists(ref): sys.exit(f'Falta la voz de referencia {ref}: fabrica/voz/.venv/bin/python fabrica/voz/decir.py --disena {idioma}')
     meta = json.load(open(os.path.join(VOCES, f'{idioma}.json')))
@@ -79,8 +80,8 @@ def decir(vid, idioma):
         dichas += [np.asarray(w, dtype=np.float32) for w in wavs]
     silencio = np.zeros(int(PAUSA * sr), dtype=np.float32)
     audio = np.concatenate([x for w in dichas for x in (w, silencio)][:-1])
-    sf.write(os.path.join(TEXTOS, f'{vid}.wav'), a_pico(audio), sr, subtype='PCM_16')
-    print(f'{vid}: {len(frases)} frases · {len(audio) / sr:.1f} s → textos-voz/{vid}.wav', flush=True)
+    sf.write(os.path.join(d, f'{vid}.wav'), a_pico(audio), sr, subtype='PCM_16')
+    print(f'{vid}: {len(frases)} frases · {len(audio) / sr:.1f} s → textos-voz/{vid}/{vid}.wav', flush=True)
 
 
 def main():

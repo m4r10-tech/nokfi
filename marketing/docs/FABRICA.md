@@ -89,7 +89,7 @@ marketing/
 ├── docs/                     FABRICA (esto) · OFICIO · MODELOS · PUBLICAR · ESTADO · licencias
 │   └── investigacion/        UN archivo por tema, en mayúsculas, que el workflow usa y amplía: MUSICA · EFECTOS ·
 │                             EDICION · REFERENCIAS · TEMAS (nada de archivos por ronda o por encargo)
-├── textos-voz/               el texto de la voz de cada vídeo (<id>.txt) y su audio (<id>.mp3/.wav, fuera de git)
+├── textos-voz/               una carpeta por vídeo: <id>/<id>.txt (texto de la voz) y su audio <id>/<id>.mp3 (fuera de git)
 └── publicar/                 REGISTRO.md + registro.json (cómo le ha ido a lo publicado) · viaje.mjs (modo viaje de
                               Buffer) · .env (fuera de git) · historial/ · para-subir/ · subidos/
 ```
@@ -174,7 +174,7 @@ Va a la parte «2 · Preparación» del `plan.md` y la carpeta pasa a `videos/2-
 5. Piezas del montador que usa (y las que hay que construir).
 6. Fuentes de cada cifra con enlace y fecha; la cuenta completa.
 7. Texto de la publicación con 3-5 etiquetas.
-8. Si lleva voz: **el texto exacto de la voz**, en `textos-voz/<id>.txt` (§5).
+8. Si lleva voz: **el texto exacto de la voz**, en `textos-voz/<id>/<id>.txt` (§5).
 
 - **Sale cuando:** no repite un vídeo aprobado, cumple §1 y §2 y Mario ha visto el texto de la voz.
 
@@ -197,17 +197,17 @@ Va a la parte «2 · Preparación» del `plan.md` y la carpeta pasa a `videos/2-
   - **ElevenLabs**: «Martin Osborne – Deep and Passionate» con el plan comercial de Mario; ajustes en
     `textos-voz/VOZ.txt`. La locuta Mario, fuera.
   - **Local** (solo en inglés: en español pronuncia mal, Mario 2026-12-15): `fabrica/voz/decir.py <número|id> --idioma en`
-    la genera en este ordenador, gratis, y deja `textos-voz/<id>.wav`. Motor y voces: [`investigacion/VOZ.md`](investigacion/VOZ.md).
+    la genera en este ordenador, gratis, y deja `textos-voz/<id>/<id>.wav`. Motor y voces: [`investigacion/VOZ.md`](investigacion/VOZ.md).
   Publicaciones marcadas como contenido con IA.
 - **Cómo se escribe el texto** ([`OFICIO.md`](OFICIO.md), «Cómo se escribe para la voz» y lecciones V1-V10): una idea por
   línea (cada línea será un subtítulo) y cada línea acaba en punto; números **escritos como se dicen** («ochocientos
   veintiséis con cuarenta y cinco», la cifra exacta va en pantalla); tras «:» hay pausa; rutas de menú como se hablan
   («Finanzas e Impuestos»); «Nokfi» al final de una frase corta.
-- **Un texto por vídeo:** `textos-voz/<id>.txt` (lo escribe el brief; una frase por línea; en ElevenLabs, una etiqueta
-  de tono opcional al principio de la línea, como `[calm]`, que no se dice). El audio va al lado con el mismo nombre:
-  `textos-voz/<id>.mp3` (o .wav, .m4a…), uno solo. **Un texto ya locutado no se reescribe**: el audio se corta contra
+- **Una carpeta por vídeo:** `textos-voz/<id>/` con el texto `<id>.txt` (lo escribe el brief; una frase por línea; en ElevenLabs, una etiqueta
+  de tono opcional al principio de la línea, como `[calm]`, que no se dice). El audio va en la misma carpeta con el mismo nombre:
+  `textos-voz/<id>/<id>.mp3` (o .wav, .m4a…), uno solo. **Un texto ya locutado no se reescribe**: el audio se corta contra
   ese texto exacto; si cambia, se vuelve a locutar (la voz local se rehace sola: `workflow/pasos/voz.mjs`).
-- **Elegir toma** (si hay varias): transcribir cada una y quedarse con la que dice bien **todas las cifras y «Nokfi»** (`partir_audio.py <id> <toma> --prueba` con cada una). La elegida se queda como `textos-voz/<id>.mp3`; las demás, en `textos-voz/otras-tomas/` (`<id>-2.mp3`…), así nunca hay dos audios para el mismo vídeo.
+- **Elegir toma** (si hay varias): transcribir cada una y quedarse con la que dice bien **todas las cifras y «Nokfi»** (`partir_audio.py <id> <toma> --prueba` con cada una). La elegida se queda como `textos-voz/<id>/<id>.mp3`; las demás, en la misma carpeta como `<id>-2.mp3`… (no cuentan: solo vale el audio con el nombre exacto).
 - **Partir** (primero en prueba; busca solo la carpeta del vídeo en `videos/*/`):
   ```bash
   fabrica/voz/.venv/bin/python fabrica/voz/partir_audio.py <número|id> [audio] [--idioma en] --prueba
@@ -487,7 +487,7 @@ Todos: sin worktree, sin commits, nada fuera de `marketing/` (salvo leer el cód
 | **Modelo** | Receta aprobada de cómo se ve y se mueve un vídeo (M1-M5, S, V, A, G) — [`MODELOS.md`](MODELOS.md) |
 | **Formato** (F1-F10) | Estructura del guion (recorrido, la cifra, el mito…) — [`OFICIO.md`](OFICIO.md) |
 | **Réplica** | Vídeo que copia la mecánica y la edición de una referencia que eligió Mario, con contenido de Nokfi |
-| **Texto de la voz** | Lo que dice la voz de un vídeo, una frase por línea (`textos-voz/<id>.txt`) |
+| **Texto de la voz** | Lo que dice la voz de un vídeo, una frase por línea (`textos-voz/<id>/<id>.txt`) |
 | **Ancla** | Tiempo atado a la voz en `con-voz.mjs` (`"3/palabra"`) |
 | **Piezas** | Elementos de dibujo de cada montador (`piezas/con-voz/v*.js`, `piezas/sin-voz/v*.js`) |
 | **Biblioteca** | Grabaciones de la app en `biblioteca/grabaciones/<biblioteca>/` |

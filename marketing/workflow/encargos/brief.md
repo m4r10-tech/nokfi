@@ -67,7 +67,7 @@ Estás en el paso **brief** de la fábrica. Carpeta del vídeo: `{{carpeta}}`. H
      la app. Mira `fabrica/cine/plantilla/escena3d.py` para saber lo que se puede hacer.
 <!-- fin -->
 <!-- si voz=local|elevenlabs -->
-6. **La voz.** Escribe su texto en `textos-voz/{{id}}.txt` con las reglas de `docs/FABRICA.md` §5 y `docs/OFICIO.md`
+6. **La voz.** Escribe su texto en `textos-voz/{{id}}/{{id}}.txt` con las reglas de `docs/FABRICA.md` §5 y `docs/OFICIO.md`
    («Cómo se escribe para la voz»): una idea por línea (cada línea será un subtítulo y un tramo de la escena) que acaba
    en punto; los números, escritos como se dicen (la cifra exacta va en pantalla); en {{lengua}}. Frases cortas (4-12
    palabras), naturales, en segunda persona y sin leer lo que ya se ve. Que dure {{segundos}} s (unas 2,5 palabras por

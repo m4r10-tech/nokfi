@@ -35,7 +35,7 @@
   VoiceDesign a partir de una descripción («hombre de unos treinta, de España, cálido y cercano, voz de anuncio…») y una
   frase fija (`decir.py --disena es`). Es una voz inventada: no es de nadie.
 - **Cada vídeo** (`decir.py <número>`): el modelo Base la clona con `create_voice_clone_prompt` y dice cada línea de
-  `textos-voz/<id>.txt` por separado, con la misma semilla; las une con 0,4 s de pausa en `textos-voz/<id>.wav` y
+  `textos-voz/<id>/<id>.txt` por separado, con la misma semilla; las une con 0,4 s de pausa en `textos-voz/<id>/<id>.wav` y
   `partir_audio.py` la alinea y la corta como la de ElevenLabs.
 - Modelos (Hugging Face, en `~/.cache/huggingface/`): `Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign`,
   `Qwen/Qwen3-TTS-12Hz-1.7B-Base` y `Qwen/Qwen3-TTS-Tokenizer-12Hz`.

@@ -45,7 +45,7 @@ function crea(a, subido) {
 
 - **Método:** ${METODOS[metodo]}
 - **Fecha:** ${hoy()}
-- **Opciones:** ${describeOpciones(op)}${op.voz !== 'sin' ? `; el texto de la voz va en \`textos-voz/${id}.txt\`` : ''}
+- **Opciones:** ${describeOpciones(op)}${op.voz !== 'sin' ? `; el texto de la voz va en \`textos-voz/${id}/${id}.txt\`` : ''}
 ${referencia ? `- **Vídeo de referencia:** \`${path.relative(carpeta, referencia)}\` (fuera de git)\n` : ''}<!-- opciones: ${JSON.stringify(op)} -->
 
 ## Lo que ha pasado Mario (tal cual)
