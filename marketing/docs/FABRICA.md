@@ -106,7 +106,7 @@ marketing/
 | `registro.md` | sí | bitácora del workflow: un renglón con fecha por paso |
 | `referencia/` | no | el vídeo que se replica y su análisis en bruto (fotogramas, transcripción) |
 | `voz/` | no | `voz.wav`, `tiempos.json` (palabra a palabra), `externa.json`, `revision.json`, `frases/NN.wav` |
-| `entrega/` | no | `video.mp4`, `portada.png`, `texto.txt`, `titulo.txt`, `portada-ms.txt` (`sin-voz.mjs`: también `video-sin-musica.mp4`) |
+| `entrega/` | no | `video.mp4`, `portada.png`, `texto.txt`, `titulo.txt`, `portada-ms.txt` (`sin-voz.mjs`: también `video-sin-musica.mp4` y, con `--voz`, `video-con-voz.mp4`) |
 | `pruebas/` | no | `fotos/` de `--foto`, `hoja.jpg` (hoja de contactos), `control.json`, `claude-sesion.json` |
 
 Un vídeo **cambia de paso moviendo su carpeta entera** (el workflow lo hace con `node workflow/pasos/mover.mjs
@@ -263,12 +263,13 @@ node fabrica/montar/con-voz.mjs videos/<paso>/<id> --rehacer-sonido        # sol
 # Sin voz (A) y anuncios con voz en off: mismo esquema, sin --solapes
 node fabrica/montar/sin-voz.mjs videos/<paso>/<id> --foto 0.5 3.2 9.6
 node fabrica/montar/sin-voz.mjs videos/<paso>/<id>
+node fabrica/montar/sin-voz.mjs videos/<paso>/<id> --voz          # versión con voz → solo entrega/video-con-voz.mp4
 ```
 
 | Montador | Archivos | Qué tiene |
 |---|---|---|
 | `con-voz.mjs` | `piezas/con-voz/pagina.html` + `piezas/con-voz/v1.js` (M1-M5 v3), `v2.js` (lote 7), `v3.js` (V1, V2), `v4.js` (lotes 09-10: `opciones`, `linea`, `plano`, `objeto`, `apunte`, `tacha` con `rect`, complementos del `palito`), `v5.js` (lote 11: `opciones` con `activa`, `hojaCalculo`, `mesa`, `movil` con pantallas), `v6.js` (G1-G3: poses `grita`, `cortocircuito`, `respira`, `duerme` y efectos de tensión) | Tiempos por **ancla** de la voz: `"3"` (empieza la frase 3), `"3$"` (acaba), `"4/palabra"`, `"2+0.4"`. La palabra va como la escribió Whisper (cifras en número). Lee `voz/voz.wav` y `voz/tiempos.json` de la carpeta del vídeo. Opciones `--foto t…`, `--solapes`, `--rehacer-sonido`, `--tiempo` |
-| `sin-voz.mjs` | `piezas/sin-voz/pagina.html` + `piezas/sin-voz/v1.js` (A2-A4) + `piezas/sin-voz/v2.js` (A5-A10) + `piezas/sin-voz/v3.js` (A11-A14; solo con `"estilo"`) + `piezas/sin-voz/v4.js` (anuncio: mockups, texto cinético, tarjetas 3D; solo con `"estilo":"anuncio"`) | Tiempos en segundos o al ritmo de la música (`pulso`). Efectos sintetizados. Voz en off opcional (`"voz"`: lee `voz/voz.wav` y baja la música debajo). Saca `video.mp4` y `video-sin-musica.mp4`. Opción `--foto t…` |
+| `sin-voz.mjs` | `piezas/sin-voz/pagina.html` + `piezas/sin-voz/v1.js` (A2-A4) + `piezas/sin-voz/v2.js` (A5-A10) + `piezas/sin-voz/v3.js` (A11-A14; solo con `"estilo"`) + `piezas/sin-voz/v4.js` (anuncio: mockups, texto cinético, tarjetas 3D; solo con `"estilo":"anuncio"`) | Tiempos en segundos o al ritmo de la música (`pulso`). Efectos sintetizados. Voz en off opcional (`"voz"`: lee `voz/voz.wav` y baja la música debajo). Saca `video.mp4` y `video-sin-musica.mp4`. Con `--voz` (voz partida en `voz/`, aunque el guion no lleve `"voz"`) dura lo que la voz (o `"totalVoz"`) y saca solo `video-con-voz.mp4`, sin tocar los otros dos: la entrega tiene las tres versiones. Opción `--foto t…` |
 
 Estilo «anuncio» (`piezas/sin-voz/v4.js`, réplicas de anuncio; ejemplo: `videos/3-montados/033-un-solo-trabajo/guion.json`):
 escenas `papeles`, `palabra`, `marca`, `dispositivo`, `dos` y `cta`. Titular con `lineas` / `lineasAbajo`

@@ -5,6 +5,9 @@
 // Grabaciones: biblioteca/grabaciones/<biblio>/<clip>.mp4 + .json (fabrica/grabar/grabar-clips-hd.js).
 // Salida: <carpeta del vídeo>/entrega/video.mp4 (con música) y video-sin-musica.mp4 (solo efectos, para poner un sonido
 // de TikTok); --foto → <carpeta del vídeo>/pruebas/fotos/.
+// --voz: la versión con la voz en off (voz/voz.wav de partir_audio.py) aunque el guion no lleve "voz": true; dura lo que
+// la voz ("totalVoz" en el guion si hace falta otro) y deja SOLO entrega/video-con-voz.mp4 (voz, música y efectos), sin
+// tocar video.mp4 ni video-sin-musica.mp4: así la entrega tiene las tres versiones.
 // Sin límites de rendimiento (PC nuevo, 2026-12-10): ffmpeg usa todos los núcleos.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -22,6 +25,8 @@ if (!args[0]) { console.error('Uso: node fabrica/montar/sin-voz.mjs videos/<paso
 const GUION = fs.statSync(args[0]).isDirectory() ? path.join(args[0], 'guion.json') : args[0];
 const CARPETA = path.resolve(path.dirname(GUION));   // la carpeta del vídeo: guion, entrega/, pruebas/
 const g = JSON.parse(fs.readFileSync(GUION, 'utf8'));
+const CON_VOZ = args.includes('--voz');
+if (CON_VOZ) { g.voz = true; if (g.totalVoz) g.total = g.totalVoz; else delete g.total; if (g.portadaVoz) g.portada = g.portadaVoz; }
 // Vídeo «a medida» ("pagina": "escena.html"): la página es del propio vídeo y define window.pinta(t) con las utilidades
 // de medida.js (window.NK). Sin escenas de piezas ni efectos automáticos; sonido con ganancia fija; "clips" opcionales.
 const MEDIDA = !!g.pagina;
@@ -318,10 +323,13 @@ if (ACAB) ff(['-i', path.join(tmp, 'master.mkv'), '-vf', ACAB.exportar ? filtroI
 else ff(['-framerate', String(FPS), '-i', path.join(cuadros, '%05d.jpg'), '-vf', 'gradfun=1.5:16,scale=out_range=tv,format=yuv420p', '-color_range', 'tv', ...X264, video]);
 fs.mkdirSync(SALIDA, { recursive: true });
 const AUDIO = ACAB?.exportar || SON ? [...AUDIO_REDES, '-movflags', '+faststart'] : ['-c:a', 'aac', '-b:a', '192k'];
+if (CON_VOZ) ff(['-i', video, '-i', conMusica, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...AUDIO, '-shortest', path.join(SALIDA, 'video-con-voz.mp4')]);
+else {
 ff(['-i', video, '-i', conMusica, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...AUDIO, '-shortest', path.join(SALIDA, 'video.mp4')]);
 ff(['-i', video, '-i', sinMusica, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...AUDIO, '-shortest', path.join(SALIDA, 'video-sin-musica.mp4')]);
 ff(['-ss', String(g.portada ?? 4.6), '-i', path.join(SALIDA, 'video.mp4'), '-frames:v', '1', path.join(SALIDA, 'portada.png')]);
 fs.writeFileSync(path.join(SALIDA, 'texto.txt'), g.texto + '\n');
+}
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('✓', path.relative(process.cwd(), SALIDA), `· ${((Date.now() - t0) / 60000).toFixed(1)} min`);
 
