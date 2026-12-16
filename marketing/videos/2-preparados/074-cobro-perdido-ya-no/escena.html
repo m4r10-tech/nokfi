@@ -84,12 +84,12 @@ window.pinta = async (t) => {
     // ── 2 · los avisos se apilan alrededor del móvil con brillo verde y se acercan hasta taparlo ──
     for (const n of NOTIS) {
       const t0 = e2 - .05 + n.d / .14 * Math.max(.14, (q - e2 - 1) / 8); if (t < t0) continue;
-      const p = muelle(t, t0, 2.6, .75), acerca = ease.in(tramo(t, q - .8, q));
+      const p = muelle(t, t0, 2.6, .75), acerca = ease.in(tramo(t, q - .8, q)) + .35 * Math.max(0, t - q);
       const s = lerp(.6, 1, p) * (1 + acerca * (1.2 + n.z)), x = 540 + (n.x - 540 + 260) * (1 + acerca * (1 + n.z)) - 260, y = 960 + (n.y - 960) * (1 + acerca * (1.2 + n.z));
-      h += aviso(n, x, y, s, acerca * 8 * n.z, clamp(p * 2) * (1 - tramo(t, q + .1, q + .5)));
+      h += aviso(n, x, y, s, acerca * 8 * n.z, clamp(p * 2) * (1 - .55 * tramo(t, q + .1, q + .5)) * (1 - tramo(t, e3 - .25, e3)));
     }
     // «¿La reclamas tú?» y los puntos que se dispersan
-    if (t > q) { const p = ease.out(tramo(t, q, q + .3)), sal = tramo(t, Math.max(q + .8, e3 - .4), Math.max(q + 1.2, e3));
+    if (t > q) { const p = ease.out(tramo(t, q, q + .3)), sal = tramo(t, Math.max(q + .8, e3 - .12), Math.max(q + .92, e3));
       h += `<div class="abs" style="inset:0;background:rgba(255,255,255,${.55 * p})"></div>`;
       for (let i = 0; i < 46; i++) { const a = i * 2.39, r = 120 + (i * 53) % 700, s = t - (q + .15), x = 540 + Math.cos(a) * r * (1 + s * .5), y = 900 + Math.sin(a) * r * 1.4 * (1 + s * .5) - s * 60;
         h += `<div class="abs" style="left:${x}px;top:${y}px;width:${10 + i % 4 * 3}px;height:${10 + i % 4 * 3}px;border-radius:50%;background:${i % 3 ? '#7B6A62' : '#2FBF71'};opacity:${p * (1 - sal) * .7};filter:blur(${i % 5 === 0 ? 3 : 0}px)"></div>`; }
@@ -101,11 +101,11 @@ window.pinta = async (t) => {
     h += `<div class="abs" style="inset:0;background:radial-gradient(80% 60% at 50% 45%, #FFFFFF, #E3F1FB 70%, #CFE6F6)"></div>`;
     for (let i = 0; i < 5; i++) { const r = 200 + ((i * 240 + (t - e3) * 260) % 1200 + 1200) % 1200;
       h += `<div class="abs" style="left:${540 - r}px;top:${960 - r}px;width:${r * 2}px;height:${r * 2}px;border-radius:50%;border:3px solid rgba(255,255,255,${.9 * (1 - r / 1400)})"></div>`; }
-    if (t < e4) { const sal = tramo(t, e4 - .25, e4);
-      h += `<div class="abs" style="left:0;right:0;top:900px;text-align:center;font:800 88px J;letter-spacing:-2px;color:#0B1A33;opacity:${1 - sal};transform:scale(${1 + .08 * Math.max(0, t - e3)})">${descifra('Cobro perdido', t, e3, .6)}</div>`; }
-    else { const w1 = ease.out(tramo(t, e4, e4 + .3)), w2 = ease.out(tramo(t, e4 + .4, e4 + .75)), sal = tramo(t, e5 - .2, e5);
-      h += `<div class="abs" style="left:0;right:0;top:880px;text-align:center;font:800 ${lerp(150, 136, w2)}px J;letter-spacing:-5px;color:#0B1A33;opacity:${1 - sal};transform:scale(${1 + .1 * Math.max(0, t - e4 - .75)})">
-        <span style="opacity:${w1};filter:blur(${(1 - w1) * 10}px)">Ya</span> <span style="display:inline-block;background:linear-gradient(90deg,#2F7FE0,#8CC5FF);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:${w2};filter:blur(${(1 - w2) * 12}px)">no.</span></div>`; }
+    if (t < e4) { const sal = tramo(t, e4 - .1, e4);
+      h += `<div class="abs" style="left:0;right:0;top:900px;text-align:center;font:800 88px J;letter-spacing:-2px;color:#0B1A33;opacity:${1 - sal};transform:scale(${1 + .08 * Math.max(0, t - e3)})">${descifra('Cobro perdido', t, e3 - .1, .35)}</div>`; }
+    else { const tYa = Math.min(e4, pal(3, /^ya/i, e4) - .05), tNo = pal(3, /^no/i, e4 + .3) - .08, w1 = ease.out(tramo(t, tYa, tYa + .15)), w2 = ease.out(tramo(t, tNo, tNo + .15)), sal = tramo(t, e5 - .2, e5);
+      h += `<div class="abs" style="left:0;right:0;top:880px;text-align:center;font:800 ${lerp(150, 136, w2)}px J;letter-spacing:-5px;color:#0B1A33;opacity:${1 - sal};transform:scale(${(1 + .1 * Math.max(0, t - tNo - .2)) * (1 + .12 * clamp(muelle(t, tNo, 3, .35) - 1 + Math.max(0, 1 - (t - tNo) * 3)))})">
+        <span style="opacity:${w1};filter:blur(${(1 - w1) * 6}px)">Ya</span> <span style="display:inline-block;background:linear-gradient(90deg,#2F7FE0,#8CC5FF);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:${w2};filter:blur(${(1 - w2) * 12}px)">no.</span></div>`; }
   }
   // ── 5 · la noche morada con el orbe de la IA (cada cosa entra cuando la voz la dice) ──
   else if (t < e6) {
@@ -142,10 +142,10 @@ window.pinta = async (t) => {
     if (s > S && s < C) { const p = ease.out(tramo(s, S, S + .35)), sal = tramo(s, C - .2, C);
       h += `<div class="abs" style="left:0;right:0;top:900px;text-align:center;font:800 90px J;letter-spacing:-2px;color:#fff;opacity:${p * (1 - sal)};text-shadow:0 0 ${40 * (1 - p) + 20}px rgba(140,197,255,.9),0 0 80px rgba(63,143,238,.6);filter:blur(${(1 - p) * 8}px);transform:scale(${1 + .08 * (s - S)})">Siempre a tiempo</div>`; }
     // la tarjeta de cristal de Cobros
-    if (s > C) { const p = muelle(s, C, 2.4, .8), sal = ease.in(tramo(s, D - .25, D));
+    if (s > C) { const p = muelle(s, C, 2.4, .8), sal = ease.inOut(tramo(s, D - .35, D));
       const items = [['◔', 'Pendiente de cobro'], ['!', 'Vencido'], ['✓', 'Reclamar solas'], ['✉', 'Avisos 7 · 30 · 60']];
-      h += `<div class="abs" style="left:${540 - 230 - sal * 400}px;top:${760 - sal * 300}px;width:${460 + sal * 800}px;height:${400 + sal * 1200}px;border-radius:44px;transform:scale(${lerp(.7, 1, p) * (1 + .04 * (s - C))});opacity:${clamp(p * 2)};
-        background:${sal > 0 ? `rgba(150,160,180,${.3 + .6 * sal})` : 'rgba(30,30,60,.35)'};box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 30px 60px rgba(0,0,0,.4);overflow:hidden">
+      h += `<div class="abs" style="left:${lerp(310, -120, sal)}px;top:${lerp(760, -120, sal)}px;width:${lerp(460, 1320, sal)}px;height:${lerp(400, 2160, sal)}px;border-radius:${lerp(44, 0, sal)}px;transform:scale(${lerp(.7, 1, p) * (1 + .04 * (s - C))});opacity:${clamp(p * 2)};
+        background:${sal > 0 ? `rgba(${lerp(150, 255, Math.sqrt(sal))},${lerp(160, 255, Math.sqrt(sal))},${lerp(180, 255, Math.sqrt(sal))},${.3 + .7 * Math.sqrt(sal)})` : 'rgba(30,30,60,.35)'};box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 30px 60px rgba(0,0,0,.4);overflow:hidden">
         <div style="height:86px;background:linear-gradient(90deg,rgba(150,165,200,.75),rgba(110,125,170,.6));font:600 40px J;color:#fff;display:flex;align-items:center;padding:0 30px;opacity:${1 - sal}">Cobros</div>
         ${items.map(([ic, n], i) => `<div style="display:flex;gap:16px;align-items:center;padding:14px 30px;font:600 30px J;color:#E6ECF6;opacity:${clamp((s - C - .2 - i * .1) * 4) * (1 - sal)}"><span style="width:34px;text-align:center">${ic}</span>${n}</div>`).join('')}</div>`; }
   }
