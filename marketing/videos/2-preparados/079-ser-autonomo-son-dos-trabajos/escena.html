@@ -34,7 +34,9 @@ const CAJAS = {
 const R = (k, ancho, margen = 24) => { const [c, f, caja] = CAJAS[k]; return recorte(c, caja, ancho, { margen, foto: F[f], borde: 'rgba(140,197,255,.35)' }); };
 
 // noche con los dos halos
-const noche = (t, cian = 0) => `<div class="abs" style="inset:0;background:radial-gradient(55% 32% at 12% 6%, rgba(47,127,224,.55), transparent 70%),radial-gradient(55% 32% at 92% 96%, rgba(91,75,214,.55), transparent 70%),#04060C"></div>
+const motas = (t) => Array.from({ length: 18 }, (_, i) => { const v = 40 + (i * 37) % 70, y = 1980 - ((t * v + i * 271) % 2100), x = (i * 211) % 1080 + Math.sin(t * .8 + i) * 30, r = 3 + i % 4;
+  return `<i class="abs" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${r}px;height:${r}px;border-radius:50%;background:rgba(140,197,255,${.18 + (i % 3) * .1})"></i>`; }).join('');
+const noche = (t, cian = 0) => `<div class="abs" style="inset:0;background:radial-gradient(55% 32% at ${12 + Math.sin(t * .7) * 8}% ${6 + Math.cos(t * .5) * 5}%, rgba(47,127,224,.55), transparent 70%),radial-gradient(55% 32% at ${92 + Math.cos(t * .6) * 8}% ${96 + Math.sin(t * .8) * 5}%, rgba(91,75,214,.55), transparent 70%),#04060C"></div>${motas(t)}
   ${cian ? `<div class="abs" style="inset:0;opacity:${cian};background:linear-gradient(160deg,#5FD3F5 0%,#1FA8E0 45%,#2F7FE0 80%,#3A4FD0 100%)"></div>` : ''}`;
 // portátil de frente (como la referencia): pantalla con la app y la base fina
 const portatil = (img, y = 1020, w = 900) => `<div class="abs" style="left:${540 - w / 2}px;top:${y - w * .32}px;width:${w}px">
@@ -52,7 +54,14 @@ function titular(t, t0, txt, top = 330, sz = 76) {
 }
 // entrada de cada plano: desenfoque y escala que se asientan
 const entra = (t, t0, html) => { const p = ease.out(tramo(t, t0, t0 + .5)); return `<div class="abs" style="inset:0;opacity:${p};filter:blur(${(1 - p) * 16}px);transform:scale(${lerp(1.06, 1, p)})">${html}</div>`; };
-const pop = (t, t0, html, x, y, r = 0) => { const p = muelle(t, t0, 2.4, .7); return `<div class="abs" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%) rotate(${r}deg) scale(${p});opacity:${clamp(p * 2)};filter:drop-shadow(0 30px 40px rgba(0,0,0,.55))">${html}</div>`; };
+const brillo = (t, t0) => { const p = tramo(t, t0, t0 + .55); if (p <= 0 || p >= 1) return '';
+  return `<div class="abs" style="inset:0;overflow:hidden;border-radius:20px;pointer-events:none"><div class="abs" style="top:-20%;bottom:-20%;width:30%;left:${lerp(-40, 120, ease.inOut(p))}%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent)"></div></div>`; };
+const pop = (t, t0, html, x, y, r = 0) => { const p = muelle(t, t0, 2.4, .7); return `<div class="abs" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%) rotate(${r}deg) scale(${p});opacity:${clamp(p * 2)};filter:drop-shadow(0 30px 40px rgba(0,0,0,.55))">${html}${brillo(t, t0 + .35)}${brillo(t, t0 + 1.9)}</div>`; };
+// cámara del plano: claves [[segundos desde t0, x, y, zoom]] con muelles; el punto (x, y) queda en el centro
+const cam = (t, t0, claves, html) => `<div class="abs" style="inset:0;transform-origin:0 0;transform:${NK.camara(t, [[-1, { x: 540, y: 960, z: 1 }], ...claves.map(([d, x, y, z]) => [t0 + d, { x, y, z }])], 1.5, .85)}">${html}</div>`;
+// píldora que salta (confirmaciones)
+const pildora = (t, t0, txt, x, y) => { const p = muelle(t, t0, 2.6, .6); if (p <= 0) return '';
+  return `<div class="abs" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%) scale(${p});padding:18px 34px;border-radius:40px;background:#fff;color:#0E1A2E;font:800 38px J;white-space:nowrap;display:flex;gap:14px;align-items:center;box-shadow:0 20px 50px rgba(0,0,0,.5)">${tic}${txt}</div>`; };
 const tic = '<svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="none" stroke="#8CC5FF" stroke-width="2"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#8CC5FF" stroke-width="2.4" stroke-linecap="round"/></svg>';
 
 const P = [];
@@ -76,43 +85,57 @@ plano(e2, e4, (t, s) => {
   const m = ease.out(tramo(t, e3, e3 + .4));
   h += `<div class="abs" style="left:0;right:0;top:${lerp(600, 520, m)}px;text-align:center;font:800 84px J;letter-spacing:-2px;color:#fff;opacity:${ease.out(tramo(t, e2, e2 + .3)) * (1 - m)};transform:scale(${1 + .04 * (t - e2)})">Ser autónomo</div>
     <div class="abs" style="left:0;right:0;top:720px;text-align:center;font:800 64px J;color:rgba(255,255,255,.55);filter:blur(${lerp(14, 4, tramo(t, e2 + .8, e3))}px);opacity:${tramo(t, e2 + .8, e2 + 1.2) * (1 - m)}"><span style="display:inline-block;transform:scale(${1 + .05 * (t - e2)})">no debería sonar así</span></div>`;
+  ['Libro', 'Facturas', 'IA', 'Cobros', 'Impuestos', 'Plazos'].forEach((w, i) => { const t0 = e3 + .5 + i * .3, p = muelle(t, t0, 2.6, .6); if (p <= 0) return;
+    const a = -Math.PI / 2 + i * Math.PI / 3 + (t - e3) * .35, rx = 380 * p, ry = 300 * p;
+    h += `<div class="abs" style="left:${540 + Math.cos(a) * rx}px;top:${925 + Math.sin(a) * ry}px;transform:translate(-50%,-50%) scale(${p});padding:14px 28px;border-radius:30px;background:rgba(47,127,224,.22);border:2px solid rgba(140,197,255,.5);font:800 34px J;color:#fff">${w}</div>`; });
   if (m > 0) h += `<div class="abs" style="left:0;right:0;top:860px;display:flex;justify-content:center;opacity:${m};filter:blur(${(1 - m) * 12}px);transform:scale(${lerp(1.1, 1, m) * (1 + .035 * Math.max(0, t - e3))})">${NK.marca(130)}</div>`;
   return h;
 });
 // 3 · libro e impuestos en el portátil; las tarjetas salen de la pantalla
-plano(e4, e5, (t, s) => noche(t) + entra(t, e4, titular(t, e4, 'Tu libro y tus impuestos,|siempre bajo *control.') + portatil(F.libro) + pop(t, e4 + 1.6, R('tarjetas', 960), 540, 1380)) + `<div class="pie">Cuenta de demo</div>`);
+plano(e4, e5, (t, s) => noche(t) + cam(t, e4, [[2.2, 540, 1380, 1.0], [3.3, 540, 1050, .93], [4.3, 540, 1250, 1.05]], entra(t, e4, titular(t, e4, 'Tu libro y tus impuestos,|siempre bajo *control.') + portatil(F.libro) + pop(t, e4 + 1.3, R('tarjetas', 960), 540, 1380))) + `<div class="pie">Cuenta de demo</div>`);
 // 4 · facturas al momento, con su registro VERI*FACTU
-plano(e5, e6, (t, s) => noche(t) + entra(t, e5, titular(t, e5, 'Emite tus facturas|*al momento.') + portatil(F.fact) + pop(t, e5 + 1.4, R('totales', 620), 640, 1340, -2) + pop(t, e5 + 2.4, R('verifactu', 760), 480, 1560, 2)) + `<div class="pie" style="top:1700px">Cuenta de demo</div>`);
+plano(e5, e6, (t, s) => noche(t) + cam(t, e5, [[1.5, 640, 1340, 1.4], [2.2, 480, 1560, 1.25], [4.0, 540, 1250, 1.05]], entra(t, e5, titular(t, e5, 'Emite tus facturas|*al momento.') + portatil(F.fact) + pop(t, e5 + 1.1, R('totales', 620), 640, 1340, -2) + pop(t, e5 + 2.2, R('verifactu', 760), 480, 1560, 2))) + `<div class="pie" style="top:1700px">Cuenta de demo</div>`);
 // 5 · leer facturas con IA: PDF, fotos y electrónicas vuelan al botón
 plano(e6, e7, (t, s) => {
-  let h = noche(t) + entra(t, e6, titular(t, e6, 'Lee tus facturas|*con IA.') + portatil(F.libro) + pop(t, e6 + .9, R('barra', 900), 540, 1360));
+  let h = entra(t, e6, titular(t, e6, 'Lee tus facturas|*con IA.') + portatil(F.libro) + pop(t, e6 + .9, R('barra', 900), 540, 1360));
   ['PDF', 'Foto', 'XML'].forEach((x, i) => { const t0 = e6 + 1.8 + i * .35, p = ease.inOut(tramo(t, t0, t0 + .7));
     if (t < t0 || p >= 1) return;
     const sx = [120, 540, 960][i], sy = 1800, ex = 330, ey = 1360;
     h += `<div class="abs" style="left:${lerp(sx, ex, p) - 70}px;top:${lerp(sy, ey, p) - 50 - Math.sin(p * Math.PI) * 200}px;width:140px;height:100px;border-radius:18px;background:#fff;color:#2F7FE0;font:800 36px J;display:flex;align-items:center;justify-content:center;transform:scale(${1 - .6 * p}) rotate(${(1 - p) * (i - 1) * 20}deg);box-shadow:0 20px 40px rgba(0,0,0,.5)">${x}</div>`; });
-  return h;
+  h += pildora(t, e6 + 3.1, 'Datos leídos', 540, 1560);
+  return noche(t) + cam(t, e6, [[1.4, 540, 1360, 1.1], [2.9, 540, 1150, .95], [4.1, 540, 1300, 1.06]], h);
 });
 // 6 · lo que vence, lo reclama solo
-plano(e7, e8, (t, s) => noche(t) + entra(t, e7, titular(t, e7, 'Lo que vence,|se *reclama *solo.') + portatil(F.cobros) + pop(t, e7 + 1.3, R('vencido', 520), 300, 1380, -3) + pop(t, e7 + 2.1, R('reclamar', 1000), 540, 1580, 1)));
+plano(e7, e8, (t, s) => { const k = ease.inOut(tramo(t, e7 + 2.5, e7 + 3.1));
+  return noche(t) + cam(t, e7, [[1.5, 300, 1380, 1.6], [2.5, 540, 1500, 1.0], [4.2, 540, 1250, 1.05]], entra(t, e7, titular(t, e7, 'Lo que vence,|se *reclama *solo.') + portatil(F.cobros) + pop(t, e7 + 1.1, R('vencido', 520), 300, 1380, -3) + pop(t, e7 + 2.0, R('reclamar', 1000), 540, 1580, 1))
+    + (t > e7 + 2.4 ? NK.cursor(lerp(900, 880, k), lerp(1820, 1585, k), t, [e7 + 3.2]) : '') + pildora(t, e7 + 3.4, 'Recordatorio enviado', 540, 1760)); });
 // 7 · sabes cuánto apartar: la tarjeta sale del móvil
-plano(e8, e9, (t, s) => noche(t) + entra(t, e8, titular(t, e8, 'Sabes cuánto|*apartar.', 250) + movil(F.mvi, 900) + pop(t, e8 + 1.2, R('apartar', 820), 540, 1180)));
+plano(e8, e9, (t, s) => noche(t) + cam(t, e8, [[1.9, 540, 1180, 1.2], [3.1, 540, 800, 1.1], [4.1, 540, 1050, 1.02]], entra(t, e8, titular(t, e8, 'Sabes cuánto|*apartar.', 250) + movil(F.mvi, 900) + pop(t, e8 + 1.0, R('apartar', 820), 540, 1180))));
 // 8 · y los plazos, con aviso
-plano(e9, e10, (t, s) => noche(t) + entra(t, e9, titular(t, e9, 'Y cada plazo,|*con aviso.', 250) + movil(F.mvc, 900) + pop(t, e9 + 1.1, R('plazo', 820), 540, 1060) + pop(t, e9 + 2.0, R('avisar', 820), 540, 1400)));
+plano(e9, e10, (t, s) => noche(t) + cam(t, e9, [[1.5, 540, 1060, 1.2], [2.5, 540, 1400, 1.2], [3.9, 540, 1000, 1.02]], entra(t, e9, titular(t, e9, 'Y cada plazo,|*con aviso.', 250) + movil(F.mvc, 900) + pop(t, e9 + 1.0, R('plazo', 820), 540, 1060) + pop(t, e9 + 1.9, R('avisar', 820), 540, 1400)))
+  + (() => { const b = muelle(t, e9 + 3.2, 2.2, .75); if (b <= 0) return ''; return `<div class="abs" style="left:90px;right:90px;top:${lerp(-200, 150, b)}px;padding:26px 32px;border-radius:30px;background:rgba(255,255,255,.96);color:#0E1A2E;display:flex;gap:22px;align-items:center;box-shadow:0 30px 60px rgba(0,0,0,.5);transform:rotate(${Math.sin((t - e9 - 3.2) * 18) * Math.max(0, 1 - (t - e9 - 3.2) * 2) * 3}deg)">${NK.icono(76)}<div><div style="font:800 34px J">nokfi</div><div style="font:600 32px J;color:#5B6880">Se acerca un plazo</div></div></div>`; })());
 // 9 · fondo cian: tus modelos, listos para revisar
 plano(e10, e11, (t, s) => { const c = ease.out(tramo(t, e10, e10 + .5));
-  return noche(t, c) + titular(t, e10 + .2, 'Tus *modelos,|listos para revisar.', 300).replace('class="c"', 'style="color:#0B1A33"') + pop(t, e10 + .8, R('m303', 640), 360, 1030, -2) + pop(t, e10 + 1.3, R('m130', 640), 720, 1260, 2)
-    + `<div class="abs" style="left:0;right:0;top:1560px;text-align:center;font:600 32px J;color:rgba(255,255,255,.85);opacity:${tramo(t, e10 + 1.8, e10 + 2.2)}">Estimación del 303 y el 130 · los presentas tú</div>`; });
+  return noche(t, c) + cam(t, e10, [[2.3, 360, 1030, 1.4], [3.3, 720, 1260, 1.4], [4.4, 540, 1000, 1.0]], titular(t, e10 + .2, 'Tus *modelos,|listos para revisar.', 300).replace('class="c"', 'style="color:#0B1A33"') + pop(t, e10 + .8, R('m303', 640), 360, 1030, -2) + pop(t, e10 + 1.3, R('m130', 640), 720, 1260, 2))
+    + `<div class="abs" style="left:0;right:0;top:1560px;text-align:center;font:600 32px J;color:rgba(255,255,255,.85);opacity:${Math.max(tramo(t, e10 + 1.6, e10 + 1.9) * (1 - tramo(t, e10 + 2.1, e10 + 2.3)), tramo(t, e10 + 4.3, e10 + 4.6))}">Estimación del 303 y el 130 · los presentas tú</div>`; });
 // 10 · «Y mucho más.»
-plano(e11, e12, (t, s) => noche(t, 1) + `<div class="abs" style="inset:0;background:linear-gradient(200deg,transparent 30%,rgba(58,79,208,${tramo(t, e11, e12)}))"></div>` + titular(t, e11 + .1, 'Y mucho *más.', 860, 96).replace('class="c"', 'style="color:#0B1A33"'));
+plano(e11, e12, (t, s) => noche(t, 1) + `<div class="abs" style="inset:0;background:linear-gradient(200deg,transparent 30%,rgba(58,79,208,${tramo(t, e11, e12)}))"></div>`
+  + [F.libro, F.cobros, F.fact, F.imp, F.libro].map((img, i) => { const t0 = e11 - .3 + i * .55, p = tramo(t, t0, t0 + 1.4); if (p <= 0 || p >= 1) return '';
+    const izq = i % 2 === 0, x = izq ? lerp(-700, 1200, p) : lerp(1200, -700, p), y = [380, 1350, 520, 1250, 420][i];
+    return `<div class="abs" style="left:${x}px;top:${y}px;width:640px;height:400px;border-radius:22px;background:url('${img}') left top/cover;transform:rotate(${izq ? -8 : 8}deg) scale(${.9 + .2 * Math.sin(p * Math.PI)});box-shadow:0 40px 80px rgba(0,0,0,.45);opacity:.9"></div>`; }).join('')
+  + titular(t, e11 + .1, 'Y mucho *más.', 860, 96).replace('class="c"', 'style="color:#0B1A33"'));
 // 11 · «Ser autónomo vuelve a ser UN SOLO trabajo.»
 plano(e12, e13, (t, s) => { const u = muelle(t, e12 + 1.2, 2.4, .7);
   return noche(t) + `<div class="abs" style="left:0;right:0;top:640px;text-align:center;font:800 76px J;letter-spacing:-2px;color:#fff;line-height:1.15;opacity:${ease.out(tramo(t, e12, e12 + .4))}">Ser autónomo<br>vuelve a ser</div>
-    <div class="abs" style="left:0;right:0;top:860px;text-align:center;font:800 170px J;letter-spacing:-6px;transform:scale(${u});opacity:${clamp(u)}"><span class="c">UN SOLO</span></div>
+    ${[e12 + 1.2, e12 + 2.3, e12 + 3.3].map((a) => { const s = t - a; if (s < 0 || s > 1.1) return ''; const r = 120 + s * 900;
+      return `<div class="abs" style="left:${540 - r}px;top:${955 - r}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;border:4px solid rgba(140,197,255,${.7 * (1 - s / 1.1)})"></div>`; }).join('')}
+    <div class="abs" style="left:0;right:0;top:860px;text-align:center;font:800 170px J;letter-spacing:-6px;transform:scale(${u * (1 + .07 * muelle(t, e12 + 2.3, 3, .4) * Math.max(0, 1 - (t - e12 - 2.3)) + .05 * muelle(t, e12 + 3.3, 3, .4) * Math.max(0, 1 - (t - e12 - 3.3)))});opacity:${clamp(u)}"><span class="c" style="background-size:200% 100%;background-image:linear-gradient(90deg,#3F8FEE,#8CC5FF,#fff,#8CC5FF,#3F8FEE);background-position:${(-(t - e12) * 60) % 200}% 0">UN SOLO</span></div>
     <div class="abs" style="left:0;right:0;top:1080px;text-align:center;font:800 76px J;color:#fff;opacity:${ease.out(tramo(t, e12 + 1.7, e12 + 2.0))}">trabajo.</div>`; });
 // 12 · la marca con «Pruébalo 14 días gratis»
 plano(e13, T + 1, (t, s) => { const p = ease.out(tramo(t, e13, e13 + .4)), b = muelle(t, e13 + .7, 2.4, .7);
   return noche(t) + `<div class="abs" style="left:0;right:0;top:820px;display:flex;justify-content:center;opacity:${p};filter:blur(${(1 - p) * 12}px)">${NK.marca(140)}</div>
-    <div class="abs" style="left:0;right:0;top:1030px;display:flex;justify-content:center;transform:scale(${b})"><span style="padding:20px 46px;border-radius:50px;background:linear-gradient(90deg,#2F7FE0,#5B4BD6);font:800 44px J;color:#fff;box-shadow:0 16px 40px rgba(47,127,224,.45)">Pruébalo 14 días gratis</span></div>
+    <div class="abs" style="left:0;right:0;top:1030px;display:flex;justify-content:center;transform:scale(${b * (1 - .06 * Math.sin(Math.PI * clamp((t - e13 - 2.3) / .25)))})"><span style="position:relative;overflow:hidden;padding:20px 46px;border-radius:50px;background:linear-gradient(90deg,#2F7FE0,#5B4BD6);font:800 44px J;color:#fff;box-shadow:0 16px ${40 + 20 * Math.sin(t * 4)}px rgba(47,127,224,${.45 + .2 * Math.sin(t * 4)})">Pruébalo 14 días gratis${brillo(t, e13 + 1.1)}${brillo(t, e13 + 2.7)}</span></div>
+    ${t > e13 + 1.3 ? NK.cursor(lerp(860, 640, ease.inOut(tramo(t, e13 + 1.3, e13 + 2.2))), lerp(1500, 1075, ease.inOut(tramo(t, e13 + 1.3, e13 + 2.2))), t, [e13 + 2.3]) : ''}
     <div class="abs" style="left:0;right:0;top:1160px;text-align:center;font:600 38px J;color:rgba(255,255,255,.6);opacity:${tramo(t, e13 + 1.2, e13 + 1.6)}">nokfi.app</div>`; });
 
 // Cámara siempre viva: empuje lento en cada plano y deriva suave, para que nada se quede congelado
