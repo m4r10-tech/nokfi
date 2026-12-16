@@ -207,7 +207,7 @@ Va a la parte «2 · Preparación» del `plan.md` y la carpeta pasa a `videos/2-
   de tono opcional al principio de la línea, como `[calm]`, que no se dice). El audio va al lado con el mismo nombre:
   `textos-voz/<id>.mp3` (o .wav, .m4a…), uno solo. **Un texto ya locutado no se reescribe**: el audio se corta contra
   ese texto exacto; si cambia, se vuelve a locutar (la voz local se rehace sola: `workflow/pasos/voz.mjs`).
-- **Elegir toma** (si hay varias): transcribir cada una y quedarse con la que dice bien **todas las cifras y «Nokfi»**.
+- **Elegir toma** (si hay varias): transcribir cada una y quedarse con la que dice bien **todas las cifras y «Nokfi»** (`partir_audio.py <id> <toma> --prueba` con cada una). La elegida se queda como `textos-voz/<id>.mp3`; las demás, en `textos-voz/otras-tomas/` (`<id>-2.mp3`…), así nunca hay dos audios para el mismo vídeo.
 - **Partir** (primero en prueba; busca solo la carpeta del vídeo en `videos/*/`):
   ```bash
   fabrica/voz/.venv/bin/python fabrica/voz/partir_audio.py <número|id> [audio] [--idioma en] --prueba
