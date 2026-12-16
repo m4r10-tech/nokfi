@@ -64,7 +64,7 @@ plano(0, e2, (t, s) => {
   const N = [['Otra vez el 303…', 'Y el plazo acaba el viernes.', -3, 500, 380], ['Factura sin cobrar', 'Desde octubre. Tercer correo.', 4, 600, 700], ['Carta de Hacienda', '¿Qué me piden ahora?', -2, 480, 1000],
     ['¿Y el ticket de la gasolina?', 'Estaba en la guantera…', 5, 590, 1260], ['Cuota de autónomo', 'Cargo el día 30.', -4, 520, 840], ['Excel de gastos', 'versión_final_DEFINITIVA_2.xlsx', 3, 560, 1500]];
   let h = noche(t);
-  N.forEach(([a, b, r, x, y], i) => { const t0 = .1 + i * .9, p = ease.out(tramo(t, t0, t0 + .3)), z = lerp(1.6, 1, p);
+  N.forEach(([a, b, r, x, y], i) => { const t0 = i ? .1 + i * .9 : -1, p = ease.out(tramo(t, t0, t0 + .3)), z = lerp(1.6, 1, p);
     if (t < t0) return;
     h += `<div class="nota" style="left:${x - 320}px;top:${y - 90}px;transform:rotate(${r}deg) scale(${z});opacity:${clamp(p * 2)}"><div style="font:800 46px J">${a}</div><div style="font:600 32px J;color:#5B6880;margin-top:10px">${b}</div>
       <div style="display:flex;gap:12px;margin-top:20px">${[0, 1, 2].map((k) => `<i style="height:10px;border-radius:5px;background:#E1E6EF;width:${[120, 80, 160][k]}px"></i>`).join('')}</div></div>`; });
@@ -74,9 +74,9 @@ plano(0, e2, (t, s) => {
 plano(e2, e4, (t, s) => {
   let h = noche(t);
   const m = ease.out(tramo(t, e3, e3 + .4));
-  h += `<div class="abs" style="left:0;right:0;top:${lerp(600, 520, m)}px;text-align:center;font:800 84px J;letter-spacing:-2px;color:#fff;opacity:${ease.out(tramo(t, e2, e2 + .3)) * (1 - m)}">Ser autónomo</div>
-    <div class="abs" style="left:0;right:0;top:720px;text-align:center;font:800 64px J;color:rgba(255,255,255,.55);filter:blur(${lerp(14, 4, tramo(t, e2 + .8, e3))}px);opacity:${tramo(t, e2 + .8, e2 + 1.2) * (1 - m)}">no debería sonar así</div>`;
-  if (m > 0) h += `<div class="abs" style="left:0;right:0;top:860px;display:flex;justify-content:center;opacity:${m};filter:blur(${(1 - m) * 12}px);transform:scale(${lerp(1.1, 1, m)})">${NK.marca(130)}</div>`;
+  h += `<div class="abs" style="left:0;right:0;top:${lerp(600, 520, m)}px;text-align:center;font:800 84px J;letter-spacing:-2px;color:#fff;opacity:${ease.out(tramo(t, e2, e2 + .3)) * (1 - m)};transform:scale(${1 + .04 * (t - e2)})">Ser autónomo</div>
+    <div class="abs" style="left:0;right:0;top:720px;text-align:center;font:800 64px J;color:rgba(255,255,255,.55);filter:blur(${lerp(14, 4, tramo(t, e2 + .8, e3))}px);opacity:${tramo(t, e2 + .8, e2 + 1.2) * (1 - m)}"><span style="display:inline-block;transform:scale(${1 + .05 * (t - e2)})">no debería sonar así</span></div>`;
+  if (m > 0) h += `<div class="abs" style="left:0;right:0;top:860px;display:flex;justify-content:center;opacity:${m};filter:blur(${(1 - m) * 12}px);transform:scale(${lerp(1.1, 1, m) * (1 + .035 * Math.max(0, t - e3))})">${NK.marca(130)}</div>`;
   return h;
 });
 // 3 · libro e impuestos en el portátil; las tarjetas salen de la pantalla
@@ -115,10 +115,16 @@ plano(e13, T + 1, (t, s) => { const p = ease.out(tramo(t, e13, e13 + .4)), b = m
     <div class="abs" style="left:0;right:0;top:1030px;display:flex;justify-content:center;transform:scale(${b})"><span style="padding:20px 46px;border-radius:50px;background:linear-gradient(90deg,#2F7FE0,#5B4BD6);font:800 44px J;color:#fff;box-shadow:0 16px 40px rgba(47,127,224,.45)">Pruébalo 14 días gratis</span></div>
     <div class="abs" style="left:0;right:0;top:1160px;text-align:center;font:600 38px J;color:rgba(255,255,255,.6);opacity:${tramo(t, e13 + 1.2, e13 + 1.6)}">nokfi.app</div>`; });
 
+// Cámara siempre viva: empuje lento en cada plano y deriva suave, para que nada se quede congelado
+const VIVO = (t, a) => { const s = Math.max(0, t - a), z = 1.012 + .028 * Math.min(s / 7, 1);
+  return `position:absolute;inset:0;transform-origin:50% 45%;transform:scale(${z.toFixed(4)}) translate(${(Math.sin(t * .55) * 5).toFixed(2)}px,${(Math.cos(t * .43) * 5).toFixed(2)}px)`; };
 window.pinta = async (t) => {
   await listo;
   const p = P.find(([a, b]) => t >= a && t < b) || P[P.length - 1];
   capa.innerHTML = p[2](t, t - p[0]);
+  // paso entre planos con desenfoque (como la referencia), en vez de un corte seco
+  const pb = Math.max(0, p[0] > 0 ? 1 - (t - p[0]) / .22 : 0, p[1] < T ? 1 - (p[1] - t) / .18 : 0);
+  capa.style.cssText = VIVO(t, p[0]) + `;filter:blur(${(pb * 14).toFixed(1)}px) brightness(${(1 + pb * .25).toFixed(2)})`;
 };
 </script>
 </body></html>

@@ -89,7 +89,7 @@ plano(1.5, 2.05, (t) => esferas(t, 'Todo tu negocio, en un sitio'));
 plano(2.05, 4.0, (t) => constelacion(t, 2.05));
 // 4 · «nokfi» fino que aparece letra a letra y el punto (el icono)
 plano(4.0, 5.9, (t, s) => { const n = Math.floor(clamp(s * 9, 0, 5)), d = muelle(t, 4.9, 2.6, .6);
-  return fondoNegro(.5) + `<div class="abs" style="left:0;right:0;top:880px;display:flex;justify-content:center;align-items:center;gap:20px;font:300 140px O;color:#fff;letter-spacing:4px">${'nokfi'.slice(0, n)}<span style="display:inline-block;transform:scale(${d})">${icono(96)}</span></div>`; });
+  return fondoNegro(.5) + `<div class="abs" style="left:0;right:0;top:880px;display:flex;justify-content:center;align-items:center;gap:20px;font:300 140px O;color:#fff;letter-spacing:${4 + s * 6}px;transform:scale(${1 + .05 * s})">${'nokfi'.slice(0, n)}<span style="display:inline-block;transform:scale(${d})">${icono(96)}</span></div>`; });
 // 6 · rayas de luz que pasan (como el «warp») con el icono de búsqueda
 plano(5.9, 6.95, (t, s) => { let h = `<div class="abs" style="inset:0;background:#020407"></div>`;
   for (let i = 0; i < 14; i++) { const y = 380 + i * 90, w = 400 + (i * 97) % 600, x = ((i * 211 + s * (1400 + i * 120)) % 1900) - 500;
@@ -97,7 +97,7 @@ plano(5.9, 6.95, (t, s) => { let h = `<div class="abs" style="inset:0;background
   return h + `<div class="abs" style="left:480px;top:${900 + Math.sin(s * 6) * 10}px;width:120px;height:120px;border-radius:50%;background:#2F7FE0;box-shadow:0 0 40px #3F8FEE;display:flex;align-items:center;justify-content:center"><svg width="56" height="56" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M15 15l5 5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></div>`; });
 // 7 · la barra de búsqueda: «nokfi.app» se escribe; el cursor pulsa el botón azul
 plano(6.95, 9.0, (t, s) => { const clic = clamp(1 - Math.abs(t - 8.55) / .12), z = 1 + .25 * ease.in(tramo(t, 8.6, 9.0));
-  return fondoNegro(.3) + `<div class="abs" style="left:90px;top:880px;width:900px;height:160px;border-radius:80px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.25),0 0 ${clic * 60}px rgba(63,143,238,.8);display:flex;align-items:center;padding:0 22px 0 60px;transform:scale(${z})">
+  return fondoNegro(.3) + `<div class="abs" style="left:90px;top:880px;width:900px;height:160px;border-radius:80px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.25),0 0 ${clic * 60}px rgba(63,143,238,.8);display:flex;align-items:center;padding:0 22px 0 60px;transform:scale(${z * (1 + .025 * s)})">
     <span style="flex:1;font:400 66px O;color:#fff">${escribe('nokfi.app', t, 7.1, 9)}<span style="display:inline-block;width:5px;height:64px;background:#fff;vertical-align:middle;opacity:${Math.floor(t * 3) % 2}"></span></span>
     <div style="width:120px;height:120px;border-radius:50%;background:#2F7FE0;display:flex;align-items:center;justify-content:center;box-shadow:0 0 ${20 + clic * 50}px #3F8FEE"><svg width="56" height="56" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M15 15l5 5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></div></div>`
     + (t > 8.0 ? cursor3d(lerp(1150, 880, ease.out(tramo(t, 8.0, 8.4))), lerp(1300, 960, ease.out(tramo(t, 8.0, 8.4))), 1.2, -20, clic) : ''); });
@@ -148,7 +148,7 @@ plano(32.0, 33.6, (t, s) => { const clic = clamp(1 - Math.abs(s - .5) / .12), en
 // 33,6 · destello de luz y «Recordatorio enviado ✓»
 plano(33.6, 35.2, (t, s) => { const f = Math.max(0, 1 - s / .6);
   return `<div class="abs" style="inset:0;background:#020407"></div><div class="abs" style="left:-200px;right:-200px;top:${700 + s * 100}px;height:500px;background:linear-gradient(180deg,transparent,rgba(140,197,255,${.9 * f}),transparent);filter:blur(30px)"></div>`
-    + `<div class="abs" style="left:0;right:0;top:900px;text-align:center;opacity:${ease.out(tramo(s, .2, .5))};filter:blur(${(1 - ease.out(tramo(s, .2, .5))) * 8}px)"><span style="display:inline-block;padding:24px 48px;border-radius:60px;background:rgba(47,127,224,.25);box-shadow:inset 0 0 0 2px rgba(140,197,255,.5);font:600 52px O;color:#CFE6FF">Recordatorio enviado ✓</span></div>`; });
+    + `<div class="abs" style="left:0;right:0;top:900px;text-align:center;opacity:${ease.out(tramo(s, .2, .5))};filter:blur(${(1 - ease.out(tramo(s, .2, .5))) * 8}px)"><span style="display:inline-block;padding:24px 48px;border-radius:60px;background:rgba(47,127,224,.25);box-shadow:inset 0 0 0 2px rgba(140,197,255,.5);font:600 52px O;color:#CFE6FF;transform:scale(${1 + .06 * s})">Recordatorio enviado ✓</span></div>`; });
 // 35,2 · esferas otra vez
 plano(35.2, 37.0, (t) => esferas(t, 'Libro · Impuestos · Cobros · Plazos'));
 // 37 · la ventana entera de la app, de frente, con su brillo
@@ -158,16 +158,20 @@ plano(39.2, 40.8, (t, s) => fondoNegro(.4) + plano3d(`<div style="width:700px;he
   <div style="position:absolute;left:80px;top:300px;width:560px;height:140px;border-radius:24px;background:linear-gradient(180deg,#3F8FEE,#1456A2);box-shadow:0 20px 40px rgba(47,127,224,.5);font:700 66px O;color:#fff;display:flex;align-items:center;justify-content:center">Reclamar</div></div>`, { x: 560, y: 960, rx: 40, ry: -30, rz: 24, s: lerp(1.0, 1.08, s / 1.6) })
   + cursor3d(lerp(520, 470, s / 1.6), lerp(860, 840, s / 1.6), 1.1, 20, 0, 40));
 // 40,8 · «Finanzas e impuestos para autónomos»
-plano(40.8, 42.8, (t, s) => fondoNegro(.8) + `<div class="cap" style="top:920px;font-size:36px;opacity:${ease.out(tramo(s, 0, .3))}">Finanzas e impuestos para autónomos</div>`);
+plano(40.8, 42.8, (t, s) => fondoNegro(.8) + `<div class="cap" style="top:920px;font-size:36px;letter-spacing:${2 + s * 4}px;opacity:${ease.out(tramo(s, 0, .3))};transform:scale(${1 + .05 * s})">Finanzas e impuestos para autónomos</div>`);
 // 42,8 · la marca
 plano(42.8, 46, (t, s) => { const n = Math.floor(clamp(s * 9, 0, 5)), d = muelle(t, 43.5, 2.6, .6), o = 1 - tramo(t, 45.5, 46);
   return fondoNegro(.8) + `<div class="abs" style="left:0;right:0;top:880px;display:flex;justify-content:center;align-items:center;gap:20px;font:300 140px O;color:#fff;letter-spacing:4px;opacity:${o}">${'nokfi'.slice(0, n)}<span style="display:inline-block;transform:scale(${d})">${icono(96)}</span></div>
     <div class="abs" style="left:0;right:0;top:1080px;text-align:center;font:400 40px O;color:#8FA3BF;opacity:${ease.out(tramo(s, 1.2, 1.6)) * o}">nokfi.app</div>`; });
 
+// Cámara siempre viva: empuje lento en cada plano y deriva suave, para que nada se quede congelado
+const VIVO = (t, a) => { const s = Math.max(0, t - a), z = 1.012 + .028 * Math.min(s / 7, 1);
+  return `position:absolute;inset:0;transform-origin:50% 45%;transform:scale(${z.toFixed(4)}) translate(${(Math.sin(t * .55) * 5).toFixed(2)}px,${(Math.cos(t * .43) * 5).toFixed(2)}px)`; };
 window.pinta = async (t) => {
   await listo;
   const p = P.find(([a, b]) => t >= a && t < b) || P[P.length - 1];
   capa.innerHTML = p[2](t, t - p[0]);
+  capa.style.cssText = VIVO(t, p[0]);
 };
 </script>
 </body></html>

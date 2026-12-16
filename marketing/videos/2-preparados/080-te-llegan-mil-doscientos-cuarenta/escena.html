@@ -70,6 +70,9 @@ function factura(t, t0, marca) {
 const tarjeta = (x, y, tit, sub, val, p) => `<div class="tj" style="left:${x}px;top:${y}px;transform:scale(${p});opacity:${clamp(p * 1.5)}"><div style="font:800 36px J">${tit}</div><div style="display:flex;justify-content:space-between;margin-top:8px;font:600 26px J;color:#7D8899"><span>${sub}</span><span style="font:800 32px J;color:${ROJO}">${val}</span></div></div>`;
 const chip = (x, y, txt, p, r = 0, col = ROJO) => `<div class="abs" style="left:${x}px;top:${y}px;transform:rotate(${r}deg) scale(${p});opacity:${clamp(p * 1.5)};padding:12px 24px;border-radius:30px;background:#fff;box-shadow:0 10px 26px rgba(30,40,110,.2);font:800 32px J;color:${col};white-space:nowrap">${txt}</div>`;
 
+// Cámara siempre viva: empuje lento en cada plano y deriva suave, para que nada se quede congelado
+const VIVO = (t, a) => { const s = Math.max(0, t - a), z = 1.012 + .028 * Math.min(s / 7, 1);
+  return `position:absolute;inset:0;transform-origin:50% 45%;transform:scale(${z.toFixed(4)}) translate(${(Math.sin(t * .55) * 5).toFixed(2)}px,${(Math.cos(t * .43) * 5).toFixed(2)}px)`; };
 window.pinta = async (t) => {
   await listo;
   const [e1, e2, e3, e4, e5, e6, e7, e8] = E;
@@ -123,6 +126,7 @@ window.pinta = async (t) => {
   }
   h += subtitulo(t);
   capa.innerHTML = h;
+  capa.style.cssText = VIVO(t, E.filter((x) => x <= t).pop() || 0);
 };
 </script>
 </body></html>

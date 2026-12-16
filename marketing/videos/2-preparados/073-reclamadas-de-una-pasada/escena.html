@@ -42,6 +42,9 @@ function linea(x1, y1, x2, y2, o = 1) {
 }
 function cursorRedondo(x, y, clic = 0) { return `<div class="abs" style="left:${x - 28}px;top:${y - 28}px;width:56px;height:56px;border-radius:50%;background:#0A1B33;box-shadow:0 0 0 3px rgba(140,197,255,.35),0 10px 20px rgba(0,0,0,.5);transform:scale(${1 - .18 * clic})"></div>`; }
 
+// Cámara siempre viva: empuje lento en cada plano y deriva suave, para que nada se quede congelado
+const VIVO = (t, a) => { const s = Math.max(0, t - a), z = 1.012 + .028 * Math.min(s / 7, 1);
+  return `position:absolute;inset:0;transform-origin:50% 45%;transform:scale(${z.toFixed(4)}) translate(${(Math.sin(t * .55) * 5).toFixed(2)}px,${(Math.cos(t * .43) * 5).toFixed(2)}px)`; };
 window.pinta = async (t) => {
   let h = '';
   // 0-0,8 · «4T» gigante que se enciende desde abajo
@@ -118,13 +121,13 @@ window.pinta = async (t) => {
   // 12,5-13,8 · «Cobra sin perseguir»
   else if (t < 13.8) {
     const p = ease.out(tramo(t, 12.5, 12.9)), o = 1 - tramo(t, 13.6, 13.8);
-    h += suelo(.8, 1800) + `<div class="abs" style="left:0;right:0;top:870px;text-align:center;font:600 74px J;letter-spacing:-1.5px;color:#fff;opacity:${p * o};filter:blur(${(1 - p) * 10}px)">Cobra <span style="color:#8CC5FF">sin perseguir</span></div>`;
+    h += suelo(.8, 1800) + `<div class="abs" style="left:0;right:0;top:870px;text-align:center;font:600 74px J;letter-spacing:-1.5px;color:#fff;opacity:${p * o};filter:blur(${(1 - p) * 10}px);transform:scale(${1 + .07 * (t - 12.5)})">Cobra <span style="color:#8CC5FF">sin perseguir</span></div>`;
   }
   // 13,8-15,7 · la marca: el logo y «Prueba Nokfi» que entra palabra a palabra
   else if (t < 15.7) {
     const w1 = ease.out(tramo(t, 14.2, 14.5)), w2 = ease.out(tramo(t, 14.45, 14.75)), o = 1 - tramo(t, 15.5, 15.7);
-    h += suelo(.9, 1800) + `<div class="abs" style="left:0;right:0;top:870px;display:flex;justify-content:center;align-items:center;gap:26px;opacity:${o}">
-      <div style="filter:drop-shadow(0 0 20px rgba(140,197,255,.6))">${LOGO(130, '#8CC5FF')}</div>
+    h += suelo(.9, 1800) + `<div class="abs" style="left:0;right:0;top:870px;display:flex;justify-content:center;align-items:center;gap:26px;opacity:${o};transform:scale(${1 + .06 * (t - 13.8)})">
+      <div style="filter:drop-shadow(0 0 ${20 + 14 * Math.sin(t * 5)}px rgba(140,197,255,.6));transform:rotate(${Math.sin(t * 2.2) * 6}deg) scale(${1 + .05 * Math.sin(t * 3.3)})">${LOGO(130, '#8CC5FF')}</div>
       <span style="font:600 84px J;letter-spacing:-2px;color:#8CC5FF;opacity:${w1};filter:blur(${(1 - w1) * 8}px)">Prueba</span>
       <span style="font:600 84px J;letter-spacing:-2px;color:#8CC5FF;opacity:${w2};filter:blur(${(1 - w2) * 8}px);margin-left:-6px">Nokfi</span></div>`;
   }
@@ -139,6 +142,7 @@ window.pinta = async (t) => {
         <div style="margin-top:16px;font:600 32px J;color:#8FA3BF">Cobros · Recordatorios automáticos</div></div>`;
   }
   capa.innerHTML = h;
+  capa.style.cssText = VIVO(t, Math.floor(t / 4) * 4);
 };
 </script>
 </body></html>

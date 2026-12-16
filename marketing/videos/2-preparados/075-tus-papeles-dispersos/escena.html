@@ -50,6 +50,9 @@ function pal(txt, t, t0, cada = .18) {
   return txt.split(' ').map((w, i) => { const p = ease.out(clamp((t - t0 - i * cada) / .3)); return `<span style="display:inline-block;opacity:${p};filter:blur(${(1 - p) * 8}px)">${w}&nbsp;</span>`; }).join('');
 }
 
+// Cámara siempre viva: empuje lento en cada plano y deriva suave, para que nada se quede congelado
+const VIVO = (t, a) => { const s = Math.max(0, t - a), z = 1.012 + .028 * Math.min(s / 7, 1);
+  return `position:absolute;inset:0;transform-origin:50% 45%;transform:scale(${z.toFixed(4)}) translate(${(Math.sin(t * .55) * 5).toFixed(2)}px,${(Math.cos(t * .43) * 5).toFixed(2)}px)`; };
 window.pinta = async (t) => {
   let h = '';
   const [e1, e2, e3, e4, e5, e6] = E;
@@ -142,6 +145,7 @@ window.pinta = async (t) => {
       <div class="abs" style="left:0;right:0;top:1060px;text-align:center;font:600 36px J;color:#5E6878;opacity:${ease.out(tramo(s, 2, 2.5)) * (1 - sal)}">nokfi.app</div>`;
   }
   capa.innerHTML = h;
+  capa.style.cssText = VIVO(t, E.filter((x) => x <= t).pop() || 0);
 };
 </script>
 </body></html>

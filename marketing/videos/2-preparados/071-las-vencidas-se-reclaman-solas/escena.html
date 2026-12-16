@@ -185,6 +185,9 @@ function cierre(t) {
 }
 
 const fuenteIS = document.fonts.load('128px IS');
+// Cámara siempre viva: empuje lento en cada plano y deriva suave, para que nada se quede congelado
+const VIVO = (t, a) => { const s = Math.max(0, t - a), z = 1.012 + .028 * Math.min(s / 7, 1);
+  return `position:absolute;inset:0;transform-origin:50% 45%;transform:scale(${z.toFixed(4)}) translate(${(Math.sin(t * .55) * 5).toFixed(2)}px,${(Math.cos(t * .43) * 5).toFixed(2)}px)`; };
 window.pinta = async (t) => {
   await fuenteIS;
   let h = '';
@@ -206,6 +209,7 @@ window.pinta = async (t) => {
   h += cifra(t);
   h += cierre(t);
   capa.innerHTML = h;
+  capa.style.cssText = VIVO(t, E.filter((x) => x <= t).pop() || 0);
   // destellos blancos en los cambios de bloque (como en la referencia, 3 → 5 s y antes del cierre)
   const fl = (x) => Math.max(0, 1 - Math.abs(t - x) / .14);
   flash.style.opacity = Math.max(fl(E[2]) * .95, fl(E[6]) * .9);

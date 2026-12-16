@@ -214,10 +214,16 @@ plano(e13 - .1, T + 1, (t, s) => {
     <div class="abs" style="left:0;right:0;top:1260px;text-align:center;font:600 38px J;color:#7D8899;opacity:${ease.out(tramo(t, e13 + 1.5, e13 + 1.9))}">nokfi.app</div>`;
 });
 
+// Cámara siempre viva: empuje lento en cada plano y deriva suave, para que nada se quede congelado
+const VIVO = (t, a) => { const s = Math.max(0, t - a), z = 1.012 + .028 * Math.min(s / 7, 1);
+  return `position:absolute;inset:0;transform-origin:50% 45%;transform:scale(${z.toFixed(4)}) translate(${(Math.sin(t * .55) * 5).toFixed(2)}px,${(Math.cos(t * .43) * 5).toFixed(2)}px)`; };
 window.pinta = async (t) => {
   await listo;
   const p = P.find(([a, b]) => t >= a && t < b) || P[P.length - 1];
   capa.innerHTML = p[2](t, t - p[0]);
+  // paso entre planos con desenfoque (como la referencia), en vez de un corte seco
+  const pb = Math.max(0, p[0] > 0 ? 1 - (t - p[0]) / .22 : 0, p[1] < T ? 1 - (p[1] - t) / .18 : 0);
+  capa.style.cssText = VIVO(t, p[0]) + `;filter:blur(${(pb * 14).toFixed(1)}px) brightness(${(1 + pb * .25).toFixed(2)})`;
 };
 </script>
 </body></html>

@@ -57,6 +57,9 @@ function orbe(x, y, r, t) {
       box-shadow:0 0 ${r * .8}px rgba(63,143,238,.9),0 0 ${r * 2}px rgba(47,127,224,.6)"></div>`;
 }
 
+// Cámara siempre viva: empuje lento en cada plano y deriva suave, para que nada se quede congelado
+const VIVO = (t, a) => { const s = Math.max(0, t - a), z = 1.012 + .028 * Math.min(s / 7, 1);
+  return `position:absolute;inset:0;transform-origin:50% 45%;transform:scale(${z.toFixed(4)}) translate(${(Math.sin(t * .55) * 5).toFixed(2)}px,${(Math.cos(t * .43) * 5).toFixed(2)}px)`; };
 window.pinta = async (t) => {
   let h = '', fondo = '#FFFFFF';
   const [e1, e2, e3, e4, e5, e6] = E;
@@ -109,8 +112,9 @@ window.pinta = async (t) => {
     ox = lerp(ox, 820, ease.inOut(tramo(s, 1.7, 2.0))); oy = lerp(oy, 880, ease.inOut(tramo(s, 1.7, 2.0)));
     ox = lerp(ox, 330, ease.inOut(tramo(s, 2.0, 2.5))); oy = lerp(oy, 1060, ease.inOut(tramo(s, 2.0, 2.5)));
     ox = lerp(ox, 700, ease.inOut(tramo(s, 2.7, 3.1))); oy = lerp(oy, 1100, ease.inOut(tramo(s, 2.7, 3.1)));
+    oy += Math.sin(t * 2.6) * 14; ox += Math.cos(t * 1.9) * 8;
     const orbeFuera = tramo(s, 3.5, 3.7);
-    if (orbeFuera < 1) h += `<div style="opacity:${1 - orbeFuera}">${orbe(ox, oy, r, t)}</div>`;
+    if (orbeFuera < 1) h += `<div style="opacity:${1 - orbeFuera}">${orbe(ox, oy, r * (1 + .06 * Math.sin(t * 3.4)), t)}</div>`;
     // «Avisos automáticos» con la línea y la cruz
     if (s > 1.2 && s < 2.4) { const w1 = ease.out(tramo(s, 1.2, 1.45)), w2 = ease.out(tramo(s, 1.35, 1.7)), sal = tramo(s, 2.1, 2.4), l = ease.out(tramo(s, 1.3, 1.8));
       h += `<div class="abs" style="left:0;right:0;top:${lerp(640, 680, w2)}px;text-align:center;opacity:${1 - sal}"><span style="font:600 70px J;color:#fff;opacity:${w1}">Avisos</span> <span style="font:800 74px J;color:#3F8FEE;display:inline-block;opacity:${w2};transform:translateY(${(1 - w2) * -40}px)">automáticos</span>
@@ -124,7 +128,7 @@ window.pinta = async (t) => {
         <div class="abs" style="left:${540 - 300 * p}px;top:${1050 - 20}px;width:44px;height:44px;border-radius:50%;background:#2F7FE0;opacity:${p * (1 - sal)};display:flex;align-items:center;justify-content:center">${NK.LOGO(28)}</div>`; }
     // «Siempre a tiempo» que brilla
     if (s > 3.45) { const p = ease.out(tramo(s, 3.45, 3.8)), sal = tramo(s, 4.35, 4.55);
-      h += `<div class="abs" style="left:0;right:0;top:900px;text-align:center;font:800 90px J;letter-spacing:-2px;color:#fff;opacity:${p * (1 - sal)};text-shadow:0 0 ${40 * (1 - p) + 20}px rgba(140,197,255,.9),0 0 80px rgba(63,143,238,.6);filter:blur(${(1 - p) * 8}px)">Siempre a tiempo</div>`; }
+      h += `<div class="abs" style="left:0;right:0;top:900px;text-align:center;font:800 90px J;letter-spacing:-2px;color:#fff;opacity:${p * (1 - sal)};text-shadow:0 0 ${40 * (1 - p) + 20}px rgba(140,197,255,.9),0 0 80px rgba(63,143,238,.6);filter:blur(${(1 - p) * 8}px);transform:scale(${1 + .06 * (s - 3.45)})">Siempre a tiempo</div>`; }
     // la tarjeta de cristal de Cobros
     if (s > 4.5) { const p = muelle(s, 4.5, 2.4, .8), sal = ease.in(tramo(s, 5.55, 5.8));
       const items = [['◔', 'Pendiente de cobro'], ['!', 'Vencido'], ['✓', 'Reclamar solas'], ['✉', 'Avisos 7 · 30 · 60']];
@@ -143,6 +147,7 @@ window.pinta = async (t) => {
       <div style="display:flex;align-items:center;gap:24px;font:800 104px J;letter-spacing:-4px;color:#0B1A33">${icono(110)}nokfi</div><div style="font:600 40px J;color:#5E6878">Cobros que se reclaman solos</div></div>`;
   }
   capa.innerHTML = h;
+  capa.style.cssText = VIVO(t, E.filter((x) => x <= t).pop() || 0);
 };
 </script>
 </body></html>
