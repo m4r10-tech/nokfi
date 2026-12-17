@@ -31,6 +31,41 @@
    "vol": 0.3
   },
   {
+   "t": 0.4,
+   "s": "impacto/whoosh-golpe-1",
+   "vol": 0.5
+  },
+  {
+   "t": 0.45,
+   "s": "impacto/punetazo-2",
+   "vol": 0.9
+  },
+  {
+   "t": 0.45,
+   "s": "cinematico/subgrave-explosion-1",
+   "vol": 0.6
+  },
+  {
+   "t": 0.46,
+   "s": "impacto/golpe-madera-1",
+   "vol": 0.7
+  },
+  {
+   "t": 0.47,
+   "s": "impacto/golpe-tabla-1",
+   "vol": 0.8
+  },
+  {
+   "t": 0.5,
+   "s": "impacto/golpe-objeto-1",
+   "vol": 0.5
+  },
+  {
+   "t": 0.75,
+   "s": "papel/papeles-caen-1",
+   "vol": 0.45
+  },
+  {
    "t": 1.2,
    "s": "papel/deslizar-2",
    "vol": 0.25
@@ -130,5 +165,6 @@
    "s": "interfaz/exito-3",
    "vol": 0.35
   }
- ]
+ ],
+ "vozDesde": 0.9
 }
