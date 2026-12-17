@@ -4,3 +4,7 @@
 - 15/12/26, 22:28 · control: 2 fallos, 0 avisos (-14 LUFS, pico 0.5 dBTP)
 - 15/12/26, 23:09 · control: 1 fallos, 0 avisos (-14.1 LUFS, pico -3.3 dBTP)
 - 16/12/26, 0:26 · control: 1 fallos, 0 avisos (-14.1 LUFS, pico -3.3 dBTP)
+- 17/12/26, 12:01 · control: 2 fallos, 0 avisos (-14.3 LUFS, pico -0.7 dBTP)
+- 17/12/26, 16:37 · control: 2 fallos, 0 avisos (-14.1 LUFS, pico -0.8 dBTP)
+- 17/12/26, 16:58 · control: 2 fallos, 0 avisos (-14.1 LUFS, pico -0.8 dBTP)
+- 17/12/26, 17:57 · control: 1 fallos, 0 avisos (-14.3 LUFS, pico -1.4 dBTP)
