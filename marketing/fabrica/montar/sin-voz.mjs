@@ -239,7 +239,9 @@ function anclaFrase(a) {
   if (base == null) throw new Error(`"sfx": ancla ${a}: no hay frase ${n + 1} ${VOZ?.datos ? 'en la voz' : 'en "marcas"'}`);
   return +(base + (m[2] ? +m[2] : 0)).toFixed(3);
 }
-const sfxEv = eventosSfx((g.sfx || []).map((e) => ({ ...e, t: anclaFrase(e.t), hasta: anclaFrase(e.hasta) })));
+// "tVoz" / "hastaVoz": el instante en la versión con voz, cuando el golpe va a una palabra que no cae donde en la de música
+const conVoz = (e, k) => (VOZ?.datos && e[`${k}Voz`] != null ? e[`${k}Voz`] : e[k]);
+const sfxEv = eventosSfx((g.sfx || []).map((e) => ({ ...e, t: anclaFrase(conVoz(e, 't')), hasta: anclaFrase(conVoz(e, 'hasta')) })));
 if (g.sfxAuto) sfxEv.push(...sfxAutoA1(g, g.sfxAuto));
 if (g.sfxBiblioteca) for (let i = ev.length - 1; i >= 0; i--) {
   const nuevo = EQUIVALE[ev[i][0]]; if (!nuevo) continue;
