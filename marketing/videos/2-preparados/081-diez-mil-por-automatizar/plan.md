@@ -98,3 +98,9 @@ Avión de papel fuera de cuadro y la marca de Nokfi con la pastilla **nokfi.app*
 Texto en `textos-voz/081-diez-mil-por-automatizar/081-diez-mil-por-automatizar.txt` (una frase por línea). Con el audio:
 `fabrica/voz/.venv/bin/python fabrica/voz/partir_audio.py 081` y montar con `--voz`. La versión con música se monta ya,
 sin voz.
+
+Con la voz de Mario (toma `081-diez-mil-por-automatizar.mp3`, 30,9 s) los golpes van a la palabra (`vz()` en la escena,
+`"tVoz"` en el guion): las partidas pican en «Una agencia te pide», el total duele en «diez mil» y cae «+ IVA» en
+«por»; «Automatizaciones» se tacha cuando se dice (la frase 7 va 0,5 s tarde, así el MCP no se cierra antes de
+tiempo); los checks de Nokfi en «comprueba cada cifra»; «20 €/mes» en «veinte», el botón se hace nokfi.app en «nokfi»
+y el clic en «punto app». Si se cambia de toma, volver a medir esos instantes.
