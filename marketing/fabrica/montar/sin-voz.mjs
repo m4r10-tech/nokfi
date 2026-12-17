@@ -227,7 +227,17 @@ for (const e of g.escenas) {
 }
 for (const [n, t] of g.fx || []) ev.push([n, t]);   // efectos con tiempo absoluto (A11-A14)
 // ── Efectos de la biblioteca (acabado.mjs): "sfx" a mano, "sfxAuto" por escena y "sfxBiblioteca" (los de siempre, con la nueva)
-const sfxEv = eventosSfx(g.sfx);
+// "t" y "hasta" admiten anclas de frase, como en con-voz.mjs: "3" es el comienzo de la frase 3 (con voz, cuando suena; sin
+// ella, "marcas"[2]) y "3+0.4" / "3-0.08", un poco después o antes; así el efecto cae en su sitio en las dos versiones.
+function anclaFrase(a) {
+  if (a == null || typeof a === 'number') return a;
+  const m = String(a).match(/^(\d+)([+-][\d.]+)?$/);
+  if (!m) throw new Error(`"sfx": ancla mal escrita: ${a} (vale "3", "3+0.4" o "3-0.1")`);
+  const n = +m[1] - 1, base = VOZ?.datos ? VOZ.datos.tiempos[n]?.[0] : g.marcas?.[n];
+  if (base == null) throw new Error(`"sfx": ancla ${a}: no hay frase ${n + 1} ${VOZ?.datos ? 'en la voz' : 'en "marcas"'}`);
+  return +(base + (m[2] ? +m[2] : 0)).toFixed(3);
+}
+const sfxEv = eventosSfx((g.sfx || []).map((e) => ({ ...e, t: anclaFrase(e.t), hasta: anclaFrase(e.hasta) })));
 if (g.sfxAuto) sfxEv.push(...sfxAutoA1(g, g.sfxAuto));
 if (g.sfxBiblioteca) for (let i = ev.length - 1; i >= 0; i--) {
   const nuevo = EQUIVALE[ev[i][0]]; if (!nuevo) continue;
