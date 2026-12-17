@@ -1,0 +1,364 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 081 · Diez mil por automatizar. Método 3: idea de Mario → prompt howdevelop-733090 («cada transición demuestra una
+     función»). El presupuesto de 10.000 € de una agencia de IA, desmontado línea a línea: Nokfi lo para con un sello y
+     cada partida se tacha y se abre en lo que Nokfi ya hace (Agentes de IA con niveles y permisos, MCP con sus
+     herramientas, el nodo de n8n emitiendo la factura, la lectura de facturas con las comprobaciones de Nokfi), con
+     grabaciones reales de la app de demo; el total cae a 20 €/mes (plan Pro) y el presupuesto se va hecho avión de papel.
+     Tiempos por frase: voz (DATA.voz) o "marcas". Función pura de t. -->
+<style>
+  .abs { position: absolute; }
+  .mono { font-family: 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-weight: 600; letter-spacing: -.5px; }
+</style>
+</head><body>
+<div id="fondo" class="abs" style="inset:0"></div>
+<div id="todo" class="abs" style="inset:0;transform-origin:50% 45%">
+  <div id="cam" class="abs" style="left:0;top:0;width:1080px;height:1920px;transform-origin:0 0"></div>
+  <div id="encima" class="abs" style="inset:0"></div>
+</div>
+<div id="subs" class="abs" style="inset:0"></div>
+<script>
+const { K, clamp, lerp, tramo, ease, muelle, muelles, icono, LOGO, marca, cursor, recorte } = NK;
+const $ = (id) => document.getElementById(id);
+const fondo = $('fondo'), todo = $('todo'), cam = $('cam'), encima = $('encima'), subs = $('subs');
+const G = DATA.guion, T = G.total, VOZ = !!DATA.voz;
+const E = VOZ ? DATA.voz.tiempos.map(([a]) => a) : G.marcas;
+const at = (n, d = 0) => E[n - 1] + d;   // como las anclas de los efectos del guion: «n+d»
+const FINF = (n) => (VOZ ? DATA.voz.tiempos[n - 1][1] : (n < E.length ? E[n] - .15 : T - .3));
+const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const mezcla = (a, b, p) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * clamp(p))).join(',')})`; };
+const eur = (n) => n.toLocaleString('es-ES', { useGrouping: 'always' }) + ' €';
+
+// ── El presupuesto (coordenadas del mundo, dentro de la cámara) ──
+const CX = 110, CY = 430, CW = 860, F0 = 196, FH = 86;
+const filaY = (k) => CY + F0 + FH * k;
+const TOT = filaY(4) + 24, BOT = TOT + 168, CH = BOT + 112 + 48 - CY;   // total, botón y alto de la hoja
+const L = CX + 50, R = CX + CW - 50, W = CW - 100;
+const FILAS = [['Agente de IA a medida', 4800], ['Conexión con tu negocio', 2400], ['Automatizaciones', 1900], ['Lectura de facturas con IA', 900]];
+
+// ── Tiempos (los efectos del guion usan las mismas anclas) ──
+const ENTRA = [0, 1, 2, 3].map((k) => at(1, .25 + .4 * k));
+const IVA = at(1, 1.95), HIT = at(3, .03);
+const FRASE = [4, 6, 7, 8];   // frase en la que se tacha cada partida
+const TACHA = (k) => at(FRASE[k], .1), ABRE = (k) => at(FRASE[k], .4), LISTA = (k) => at(FRASE[k], .7);
+const CIERRA = (k) => at(k === 0 ? 6 : FRASE[k] + 1, -.3);
+
+// ── La app (grabaciones reales, cuenta de demo). Cajas en píxeles de la grabación, medidas a tamaño real ──
+const AG = 'agentes/oscuro/agentes', EX = 'desarrolladores/extract', FA = 'desarrolladores/factura-emitida';
+const foto = (clip, n) => `${NK.clips[clip].dir}/${String(n).padStart(5, '0')}.jpg`;
+const F = { cab: foto(AG, 10), niv: foto(AG, 160), per: foto(AG, 49), per2: foto(AG, 85), toast: foto(AG, 160), checks: foto(EX, 259), fact: foto(FA, 46) };
+const CAJA = { cab: [24, 350, 1030, 270], niv: [70, 670, 940, 280], per: [48, 728, 984, 652], per2: [48, 728, 984, 256],
+  toast: [72, 1572, 946, 108], checks: [110, 744, 740, 382], fact: [30, 190, 1020, 400] };
+const CLIP = { cab: AG, niv: AG, per: AG, per2: AG, toast: AG, checks: EX, fact: FA };
+const listo = NK.carga([...new Set(Object.values(F))]);
+const alto = (k, ancho) => CAJA[k][3] * (ancho - 52) / CAJA[k][2] + 52;
+const rec = (k, x, y, ancho, css = '') => `<div class="abs" style="left:${x}px;top:${y}px;${css}">${recorte(CLIP[k], CAJA[k], ancho, { foto: F[k] })}</div>`;
+// adonde se abre cada partida (pantalla) y el color con el que llega la caja
+const DEST = [[60, 420, 960, alto('cab', 960)], [60, 420, 960, 720], [60, 420, 960, 920], [110, 450, 860, alto('checks', 860)]];
+const FONDO_CAJA = ['#141414', '#0B1A33', '#0B1A33', '#141414'];
+
+// ── Cámara: centro del plano (mundo) y zoom, con inercia ──
+const enPantalla = (c, x, y) => [540 + c.z * (x - c.x), 960 + c.z * (y - c.y)];
+function camara(t) {
+  const fila = (k) => ({ x: 540, y: filaY(k) + FH / 2, z: 1.14 });
+  const claves = [
+    [0, { x: 540, y: 862, z: 1 }],
+    [at(2, -.15), { x: 540, y: BOT - 120, z: 1.1 }],
+    [at(3, .4), { x: 540, y: 880, z: .94 }],
+    [at(4, -.3), fila(0)], [at(6, -.3), fila(1)], [at(7, -.3), fila(2)], [at(8, -.3), fila(3)],
+    [at(9, -.25), { x: 540, y: 880, z: .94 }],
+    [at(9, 1.15), { x: 540, y: TOT + 60, z: 1.14 }],
+    [at(9, 2.0), { x: 540, y: BOT - 70, z: 1.06 }],
+    [at(10, 0), { x: 540, y: 900, z: .9 }],
+  ];
+  const eje = (q) => muelles(t, claves.map(([tt, c]) => [tt, c[q]]), 1.5, .9);
+  return { x: eje('x'), y: eje('y'), z: eje('z') + .06 * ease.inOut(tramo(t, 0, at(2, -.15))) };   // empuje lento en el gancho
+}
+const filaPantalla = (c, k) => { const [x, y] = enPantalla(c, CX + 26, filaY(k) + 4); return [x, y, (CW - 52) * c.z, (FH - 8) * c.z]; };
+
+// latido mientras el cursor va a firmar (frase 2)
+function latido(t) {
+  if (t < at(2) || t > HIT) return 0;
+  let v = 0;
+  for (let b = at(2, .12); b < HIT; b += .8) for (const d of [0, .22]) { const s = t - b - d; if (s >= 0 && s < .25) v = Math.max(v, (1 - s / .25) * (d ? .6 : 1)); }
+  return v;
+}
+
+const PLUMA = (col) => `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>`;
+const SELLO_W = [CX + CW - 70, CY - 22];   // el icono de Nokfi se queda pegado en la esquina del presupuesto
+
+// ── La hoja: el papel y lo escrito por separado (al doblarse en avión, lo escrito se va antes) ──
+function presupuesto(t) {
+  let h = '';
+  h += `<div class="abs" style="left:${L}px;top:${CY + 48}px;font:800 26px J;letter-spacing:5px;color:#8A95A8">PRESUPUESTO</div>`;
+  h += `<div class="abs" style="left:${L}px;top:${CY + 86}px;font:800 56px/1.1 J;letter-spacing:-1.5px;color:#0E1A2E;white-space:nowrap">Automatización con IA</div>`;
+  h += `<div class="abs" style="left:${L}px;top:${CY + 174}px;width:${W}px;height:3px;border-radius:2px;background:#E3E8F0"></div>`;
+  // el escaneo de Nokfi (frase 3): una luz azul recorre la hoja
+  const sc = tramo(t, at(3, 1.0), at(3, 1.65));
+  FILAS.forEach(([nom, imp], k) => {
+    // todas las partidas se leen ya en el fotograma 0; cada una «pica» en rojo a su pulso
+    const y = filaY(k), pu = t >= ENTRA[k] ? Math.exp(-(t - ENTRA[k]) * 6) : 0;
+    const ta = ease.out(tramo(t, TACHA(k), TACHA(k) + .28)), gris = clamp(ta * 1.5);
+    const yb = CY - 100 + (CH + 200) * ease.inOut(sc), luz = sc > 0 && sc < 1 ? clamp(1 - Math.abs(yb - (y + FH / 2)) / 120) : 0;
+    h += `<div class="abs" style="left:${L - 14}px;top:${y + 4}px;width:${W + 28}px;height:${FH - 8}px;border-radius:12px;background:rgba(${luz >= pu ? `63,143,238,${.16 * luz}` : `229,72,77,${.1 * pu}`})"></div>`;
+    h += `<div class="abs" style="left:${L}px;top:${y}px;width:${W}px;height:${FH}px;display:flex;align-items:center;justify-content:space-between">
+      <span style="font:600 36px J;color:${mezcla('#2A3547', '#AEB7C4', gris)}">${nom}</span><span style="display:inline-block;font:800 38px J;transform-origin:100% 50%;transform:scale(${1 + .16 * pu});color:${gris > 0 ? mezcla('#0E1A2E', '#AEB7C4', gris) : mezcla('#0E1A2E', '#E5484D', pu)}">${eur(imp)}</span></div>`;
+    if (k < 3) h += `<div class="abs" style="left:${L}px;top:${y + FH - 1}px;width:${W}px;height:2px;background:#EDF0F5"></div>`;
+    if (ta > 0) h += `<div class="abs" style="left:${CX + 34}px;top:${y + FH / 2 - 4}px;width:${(CW - 68) * ta}px;height:8px;border-radius:4px;background:${K.azul};transform:rotate(-.9deg);transform-origin:0 50%"></div>`;
+  });
+  if (sc > 0 && sc < 1) {
+    const yb = CY - 100 + (CH + 200) * ease.inOut(sc);
+    h += `<div class="abs" style="left:${CX}px;top:${CY}px;width:${CW}px;height:${CH}px;border-radius:30px;overflow:hidden"><div class="abs" style="left:0;right:0;top:${yb - CY - 150}px;height:160px;background:linear-gradient(180deg,rgba(63,143,238,0),rgba(63,143,238,.18) 75%,rgba(63,143,238,.6) 96%,rgba(63,143,238,0))"></div></div>`;
+  }
+  // total
+  h += `<div class="abs" style="left:${L}px;top:${TOT - 14}px;width:${W}px;height:4px;border-radius:2px;background:#0E1A2E"></div>`;
+  h += `<div class="abs" style="left:${L}px;top:${TOT + 22}px;font:800 30px J;letter-spacing:4px;color:#8A95A8">TOTAL</div>`;
+  const iv = tramo(t, IVA - .12, IVA), ivSale = ease.in(tramo(t, at(9, 1.05), at(9, 1.3)));
+  if (iv > 0 && ivSale < 1) h += `<div class="abs" style="left:${L - 4}px;top:${TOT + 70 + ivSale * 70}px;transform:rotate(${-9 - 35 * ivSale}deg) scale(${lerp(1.9, 1, ease.in(iv))});transform-origin:30% 50%;opacity:${clamp(iv * 3) * (1 - ivSale)};padding:2px 18px;border:5px solid ${K.error};border-radius:12px;font:800 38px J;color:${K.error};letter-spacing:1px">+ IVA</div>`;
+  // 10.000 €: se tacha (frase 9), se hace pequeño bajo «TOTAL» y cae «20 €/mes»
+  const tt = ease.out(tramo(t, at(9, .35), at(9, .62))), enc = ease.inOut(tramo(t, at(9, 1.1), at(9, 1.45)));
+  const duele = t >= at(1, 2.6) && t < at(2) ? Math.exp(-(t - at(1, 2.6)) * 5) : 0;   // el total «duele» antes de firmar
+  h += `<div class="abs" style="left:${R - 600}px;top:${TOT + 4}px;width:600px;height:124px;transform-origin:100% 50%;transform:translate(${enc * (L + 184 - R)}px,${enc * 26}px) scale(${lerp(1, .36, enc) * (1 + .08 * duele)})">
+    <div style="position:absolute;right:0;top:0;font:800 116px/124px J;letter-spacing:-4px;color:${mezcla('#E5484D', '#AEB7C4', enc)};white-space:nowrap;text-shadow:0 0 ${40 * duele}px rgba(229,72,77,${.6 * duele})">10.000 €</div>
+    ${tt > 0 ? `<div style="position:absolute;left:70px;top:56px;width:${548 * tt}px;height:13px;border-radius:7px;background:${K.azul};transform:rotate(-3deg);transform-origin:0 50%"></div>` : ''}</div>`;
+  const v = muelle(t, at(9, 1.18), 2.8, .62);
+  if (v > 0) h += `<div class="abs" style="left:${R - 600}px;top:${TOT + 4}px;width:600px;height:124px;text-align:right;white-space:nowrap;transform-origin:100% 50%;transform:translateY(${(1 - v) * -50}px) scale(${lerp(1.6, 1, clamp(v))});opacity:${clamp(v * 2.5)}"><span style="font:800 116px/124px J;letter-spacing:-4px;color:${K.marca}">20 €</span><span style="font:800 54px J;color:${K.azul}">/mes</span></div>`;
+  // botón: firmar y pagar → sellado → nokfi.app
+  const lat = latido(t), app = ease.inOut(tramo(t, at(9, 2.2), at(9, 2.5)));
+  const sellado = t >= HIT;
+  h += `<div class="abs" style="left:${L}px;top:${BOT}px;width:${W}px;height:112px;border-radius:24px;background:${sellado ? '#E9EEF5' : '#0E1A2E'};display:flex;align-items:center;justify-content:center;gap:18px;font:800 44px J;color:${sellado ? '#CED6E0' : '#fff'};transform:scale(${1 + .035 * lat});box-shadow:${sellado ? 'none' : `0 0 0 ${8 * lat}px rgba(229,72,77,${.25 * lat}),0 14px 30px rgba(14,26,46,.35)`}">${PLUMA(sellado ? '#CED6E0' : '#fff')}Firmar y pagar</div>`;
+  if (app > 0) h += `<div class="abs" style="left:${L}px;top:${BOT}px;width:${W}px;height:112px;border-radius:24px;background:linear-gradient(100deg,#3D95F5,${K.marca});display:flex;align-items:center;justify-content:center;gap:16px;font:800 50px J;color:#fff;opacity:${app};transform:scale(${lerp(.92, 1, app)});box-shadow:0 18px 40px rgba(47,127,224,.45)">nokfi.app<span style="font-size:46px">→</span></div>`;
+  if (sellado) {
+    const k = tramo(t, HIT, HIT + .1);
+    h += `<div class="abs" style="left:540px;top:${BOT + 56}px;transform:translate(-50%,-50%) rotate(-6deg) scale(${lerp(1.15, 1, k) * (1 + .3 * app)});opacity:${.94 * (1 - app)};display:flex;align-items:center;gap:12px;padding:4px 34px 4px 18px;border:7px solid ${K.azul};border-radius:20px;background:rgba(255,255,255,.86);color:${K.azul};font:800 76px/1.1 J;letter-spacing:2px;white-space:nowrap">${LOGO(72, K.azul)}¡PARA!</div>`;
+  }
+  if (t >= HIT + .7) h += `<div class="abs" style="left:${SELLO_W[0] - 55}px;top:${SELLO_W[1] - 55}px;transform:rotate(9deg);filter:drop-shadow(0 10px 16px rgba(0,0,0,.35))">${icono(110)}</div>`;
+  return h;
+}
+
+// ── El sello: el icono de Nokfi cae sobre el botón (golpe) y se va a la esquina del presupuesto ──
+function selloVuelo(t, c) {
+  if (t < HIT - .2 || t > HIT + .72) return '';
+  const b = enPantalla(c, 540, BOT + 56), q = enPantalla(c, ...SELLO_W);
+  let x = b[0], y = b[1], s = c.z, r = -6, op = 1, som = 1;
+  if (t < HIT) { const p = ease.in(tramo(t, HIT - .2, HIT)); y -= 50 * (1 - p); s *= lerp(2.6, 1, p); r = lerp(-16, -6, p); op = clamp((t - HIT + .2) * 8); som = 1.6 - .6 * p; }
+  else if (t < HIT + .12) s *= 1 - .06 * Math.sin(Math.PI * (t - HIT) / .12);
+  else { const p = ease.inOut(tramo(t, HIT + .12, HIT + .7)); x = lerp(b[0], q[0], p); y = lerp(b[1], q[1], p) - 170 * Math.sin(Math.PI * p); s *= lerp(1, .5, p); r = lerp(-6, 9, p); }
+  return `<div class="abs" style="left:${x - 110}px;top:${y - 110}px;width:220px;height:220px;transform:rotate(${r}deg) scale(${s});opacity:${op};filter:drop-shadow(0 ${26 * som}px ${36 * som}px rgba(0,0,0,.5))">${icono(220)}</div>`;
+}
+function golpeSello(t, c) {
+  const s = t - HIT; if (s < 0 || s > .45) return '';
+  const [x, y] = enPantalla(c, 540, BOT + 56), r = 80 + 720 * ease.out(s / .45), a = 1 - s / .45;
+  let h = `<div class="abs" style="left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;border:${12 * a}px solid rgba(140,197,255,${.75 * a})"></div>`;
+  for (let i = 0; i < 10; i++) { const ang = i * 36 + 12, d = 150 + 260 * ease.out(s / .3), l = 70 * a;
+    h += `<div class="abs" style="left:${x}px;top:${y}px;width:${l}px;height:8px;border-radius:4px;background:rgba(220,233,250,${a});transform:rotate(${ang}deg) translateX(${d}px);transform-origin:0 50%"></div>`; }
+  return h;
+}
+
+// ── Una partida que se abre: el recuadro sale de su fila (con la cámara de este fotograma) y crece hasta DEST ──
+function estadoCaja(t, c, k) {
+  if (t < ABRE(k)) return { p: 0, ver: 0, html: '' };
+  const a = muelle(t, ABRE(k), 2.3, .82), z = ease.inOut(tramo(t, CIERRA(k), CIERRA(k) + .3));
+  if (z >= 1) return { p: 0, ver: 0, html: '' };
+  const p = a * (1 - z), f = filaPantalla(c, k), d = DEST[k], r = f.map((v, i) => lerp(v, d[i], p));
+  const ver = clamp((a - .7) / .25) * (1 - clamp(z / .3));
+  const col = p < .45 ? mezcla('#D6E6FF', '#2F7FE0', p / .45) : mezcla('#2F7FE0', FONDO_CAJA[k], (p - .45) / .4);
+  return { p, ver, html: `<div class="abs" style="left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px;border-radius:${lerp(12, k === 1 || k === 2 ? 30 : 20, clamp(p))}px;background:${col};opacity:${clamp(p * 6)};box-shadow:0 0 0 2px rgba(140,197,255,${.35 * clamp(p)}),0 30px 80px rgba(0,0,0,${.5 * clamp(p)})"></div>` };
+}
+const resalta = (t, t0, [x, y, w, h]) => { const p = ease.out(tramo(t, t0, t0 + .22)); if (p <= 0) return '';
+  return `<div class="abs" style="left:${x}px;top:${y}px;width:${w * p}px;height:${h}px;border-radius:8px;background:rgba(63,143,238,.38);box-shadow:0 0 18px rgba(63,143,238,${.35 * p})"></div>`; };
+
+// 1 · Agentes de IA: cabecera + niveles por área (frase 4) → «Esperan tu permiso» y Aprobar (frase 5)
+const APROBAR = [585, 1222];   // centro del botón Aprobar en pantalla (caja per en 60,730)
+function agentes(t, ver) {
+  if (ver <= 0) return '';
+  let h = rec('cab', 60, 420, 960);
+  const nE = muelle(t, at(4, .95), 2.4, .8), nS = ease.in(tramo(t, at(5, -.05), at(5, .2)));
+  if (nE > 0 && nS < 1) h += `<div class="abs" style="inset:0;transform:translateY(${(1 - nE) * 90 - nS * 60}px);opacity:${clamp(nE * 2) * (1 - nS)}">${rec('niv', 60, 730, 960)}${resalta(t, at(4, 1.45), [100, 898, 162, 50])}${resalta(t, at(4, 2.15), [600, 898, 196, 50])}</div>`;
+  const pE = muelle(t, at(5, .05), 2.4, .8), sw = tramo(t, at(5, .95), at(5, 1.07));
+  if (pE > 0) {
+    h += `<div class="abs" style="inset:0;transform:translateY(${(1 - pE) * 120}px);opacity:${clamp(pE * 2)}">${sw < 1 ? rec('per', 60, 730, 960, `opacity:${1 - sw}`) : ''}${sw > 0 ? rec('per2', 60, 730, 960, `opacity:${sw}`) : ''}</div>`;
+    const tE = muelle(t, at(5, 1.2), 2.6, .78);
+    if (tE > 0) h += `<div class="abs" style="inset:0;transform:translateY(${(1 - tE) * 140}px);opacity:${clamp(tE * 2)}">${rec('toast', 60, 1042, 960)}</div>`;
+  }
+  return `<div class="abs" style="inset:0;opacity:${ver}">${h}</div>`;
+}
+
+// 2 · MCP: tu agente ⇄ Nokfi, con las herramientas de verdad y el contador hasta 33
+const BURBUJA = `<svg width="104" height="104" viewBox="0 0 24 24" fill="none" stroke="${K.hielo}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8 0 0 1-12.2 7.2L4 20l1.3-4.2A8.5 8 0 1 1 21 11.5z"/><circle cx="8.6" cy="11.5" r=".6" fill="${K.hielo}"/><circle cx="12.5" cy="11.5" r=".6" fill="${K.hielo}"/><circle cx="16.4" cy="11.5" r=".6" fill="${K.hielo}"/></svg>`;
+const TOOLS = ['issue_invoice', 'extract_invoices', 'calculate_vat', 'estimate_model_130', 'fiscal_calendar', 'list_invoices'];
+function mcp(t, ver) {
+  if (ver <= 0) return '';
+  const X0 = 60, Y0 = 420, t0 = LISTA(1);
+  let h = '';
+  const pA = muelle(t, t0 - .15, 2.6, .75), pB = muelle(t, t0 - .05, 2.6, .75);
+  h += `<div class="abs" style="left:${X0 + 70}px;top:${Y0 + 56}px;width:220px;height:196px;border-radius:34px;background:#12233F;box-shadow:0 0 0 2px rgba(140,197,255,.4);display:flex;align-items:center;justify-content:center;transform:scale(${lerp(.8, 1, clamp(pA))});opacity:${clamp(pA * 2)}">${BURBUJA}</div>`;
+  h += `<div class="abs" style="left:${X0 + 30}px;width:300px;top:${Y0 + 268}px;text-align:center;font:800 36px J;color:#fff;opacity:${clamp(pA * 2)}">Tu agente</div>`;
+  h += `<div class="abs" style="left:${X0 + 670}px;top:${Y0 + 56}px;width:220px;height:196px;display:flex;align-items:center;justify-content:center;transform:scale(${lerp(.8, 1, clamp(pB))});opacity:${clamp(pB * 2)}">${icono(184)}</div>`;
+  h += `<div class="abs" style="left:${X0 + 630}px;width:300px;top:${Y0 + 268}px;text-align:center;font:800 36px J;color:#fff;opacity:${clamp(pB * 2)}">Nokfi</div>`;
+  // la conexión: se dibuja y por ella van y vienen datos
+  const lx0 = X0 + 300, lx1 = X0 + 660, ly = Y0 + 154, lp = ease.out(tramo(t, t0, t0 + .3));
+  h += `<div class="abs" style="left:${lx0}px;top:${ly - 3}px;width:${(lx1 - lx0) * lp}px;height:6px;border-radius:3px;background:rgba(140,197,255,.45)"></div>`;
+  if (lp >= 1) for (let j = 0; j < 4; j++) {
+    const u = ((t - t0) * 1.1 + j / 4) % 1, ida = j % 2 === 0, x = ida ? lerp(lx0, lx1, u) : lerp(lx1, lx0, u);
+    h += `<div class="abs" style="left:${x - 9}px;top:${ly - 9}px;width:18px;height:18px;border-radius:50%;background:${ida ? K.cielo : K.claro};box-shadow:0 0 14px ${K.claro};opacity:${Math.sin(Math.PI * u)}"></div>`;
+  }
+  const pm = muelle(t, t0 + .15, 3, .6);
+  if (pm > 0) h += `<div class="abs" style="left:${(lx0 + lx1) / 2 - 95}px;top:${ly - 44}px;width:190px;height:88px;border-radius:44px;background:${K.azul};display:flex;align-items:center;justify-content:center;font:800 48px J;color:#fff;letter-spacing:1px;transform:scale(${pm});box-shadow:0 10px 30px rgba(47,127,224,.6)">MCP</div>`;
+  TOOLS.forEach((n, i) => {
+    const pp = muelle(t, t0 + .25 + i * .07, 3, .75); if (pp <= 0) return;
+    h += `<div class="abs" style="left:${X0 + 50 + (i % 2) * 440}px;top:${Y0 + 352 + Math.floor(i / 2) * 84}px;width:420px;height:66px;border-radius:16px;background:#10213D;box-shadow:0 0 0 2px rgba(140,197,255,.28);display:flex;align-items:center;gap:14px;padding:0 20px;transform:scale(${lerp(.7, 1, clamp(pp))});opacity:${clamp(pp * 2)}"><i style="width:12px;height:12px;border-radius:50%;background:${K.ok};flex:none"></i><span class="mono" style="font-size:29px;color:${K.hielo}">${n}</span></div>`;
+  });
+  const cu = tramo(t, t0 + .3, t0 + .9), num = Math.round(33 * ease.out(cu));
+  if (cu > 0) h += `<div class="abs" style="left:${X0}px;width:960px;top:${Y0 + 616}px;text-align:center;opacity:${clamp(cu * 5)};transform:scale(${1 + .08 * (1 - tramo(t, t0 + .9, t0 + 1.1)) * (cu >= 1 ? 1 : 0)})"><span style="font:800 72px J;color:#fff">${num}</span><span style="font:800 40px J;color:${K.cielo}"> herramientas</span></div>`;
+  return `<div class="abs" style="inset:0;opacity:${ver}">${h}</div>`;
+}
+
+// 3 · El nodo de n8n: «Pedido pagado» → «Nokfi · Emitir factura» → la factura de verdad
+const BOLSA = `<div style="width:84px;height:84px;border-radius:22px;background:${K.ok};display:flex;align-items:center;justify-content:center;flex:none"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l-1 12h-11l-1-12z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></div>`;
+const nodo = (x, y, ico, tit, sub, p, luz) => `<div class="abs" style="left:${x}px;top:${y}px;width:700px;height:120px;border-radius:26px;background:#12233F;box-shadow:0 0 0 ${2 + 2 * luz}px rgba(140,197,255,${.35 + .5 * luz}),0 0 ${44 * luz}px rgba(63,143,238,${.6 * luz});display:flex;align-items:center;gap:24px;padding:0 22px;transform:scale(${lerp(.85, 1, clamp(p))});opacity:${clamp(p * 2)}">${ico}<div><div style="font:800 40px/1.15 J;color:#fff;white-space:nowrap">${tit}</div><div style="font:600 26px/1.3 J;color:${K.gris}">${sub}</div></div></div>`;
+function conexion(t, x, y0, y1, ta, tb) {
+  const p = ease.inOut(tramo(t, ta, tb));
+  let h = `<div class="abs" style="left:${x - 3}px;top:${y0}px;width:6px;height:${y1 - y0}px;border-radius:3px;background:rgba(140,197,255,${.2 + .35 * clamp((t - ta) * 5)})"></div>`;
+  if (t > ta && t < tb + .15) h += `<div class="abs" style="left:${x - 13}px;top:${lerp(y0, y1, p) - 13}px;width:26px;height:26px;border-radius:50%;background:${K.cielo};box-shadow:0 0 20px ${K.claro};opacity:${1 - tramo(t, tb, tb + .15)}"></div>`;
+  return h;
+}
+function n8n(t, ver) {
+  if (ver <= 0) return '';
+  const X0 = 60, Y0 = 420, t0 = LISTA(2);
+  let h = '';
+  const pE = muelle(t, t0 - .15, 2.6, .8);
+  h += `<div class="abs" style="left:${X0}px;width:960px;top:${Y0 + 34}px;text-align:center;opacity:${clamp(pE * 2)};transform:translateY(${(1 - pE) * 20}px)"><span class="mono" style="display:inline-block;padding:10px 28px;border-radius:16px;background:#10213D;box-shadow:0 0 0 2px rgba(140,197,255,.3);font-size:34px;color:${K.cielo}">n8n-nodes-nokfi</span></div>`;
+  h += nodo(X0 + 130, Y0 + 130, BOLSA, 'Pedido pagado', 'Disparador', muelle(t, t0 - .05, 2.6, .78), 0);
+  h += conexion(t, X0 + 480, Y0 + 250, Y0 + 310, t0 + .1, t0 + .3);
+  const luz = tramo(t, t0 + .28, t0 + .34) * (1 - .6 * tramo(t, t0 + .5, t0 + 1));
+  h += nodo(X0 + 130, Y0 + 310, `<div style="flex:none">${icono(84)}</div>`, 'Nokfi · Emitir factura', 'Nodo de Nokfi', muelle(t, t0 + .03, 2.6, .78), luz);
+  h += conexion(t, X0 + 480, Y0 + 430, Y0 + 490, t0 + .35, t0 + .52);
+  const fE = muelle(t, t0 + .55, 2.6, .78);
+  if (fE > 0) h += rec('fact', X0 + 50, Y0 + 500, 860, `transform:scale(${lerp(.9, 1, clamp(fE))});transform-origin:50% 0;opacity:${clamp(fE * 2)}`);
+  return `<div class="abs" style="inset:0;opacity:${ver}">${h}</div>`;
+}
+
+// 4 · Lectura con IA: los «checks» del Playground y Nokfi comprobando cada uno
+const OKS = [[700, 813], [700, 861], [245, 957, 910], [725, 1004], [790, 1052]];   // final de cada «true» (px de la grabación) y, si su clave va en la línea de arriba, esa línea
+function checks(t, ver) {
+  if (ver <= 0) return '';
+  const [X, Y, AN] = DEST[3], t0 = LISTA(3), s = (AN - 52) / CAJA.checks[2], enY = (ry) => Y + 26 + (ry - CAJA.checks[1]) * s;
+  let h = rec('checks', X, Y, AN);
+  OKS.forEach(([rx, ry, ry0 = ry], i) => {
+    const p = muelle(t, t0 + .3 + i * .13, 3, .65); if (p <= 0) return;
+    const x = X + 26 + (rx - CAJA.checks[0]) * s + 34, y = enY(ry), y0 = enY(ry0);
+    h += `<div class="abs" style="left:${X + 28}px;top:${y0 - 23}px;width:${AN - 56}px;height:${y - y0 + 46}px;border-radius:10px;background:rgba(47,191,113,${.14 * clamp(p)})"></div>`;
+    h += `<div class="abs" style="left:${x - 23}px;top:${y - 23}px;width:46px;height:46px;border-radius:50%;background:${K.ok};display:flex;align-items:center;justify-content:center;transform:scale(${p});box-shadow:0 0 18px rgba(47,191,113,.55)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>`;
+  });
+  return `<div class="abs" style="inset:0;opacity:${ver}">${h}</div>`;
+}
+
+// ── Cursores (pantalla) ──
+function cursores(t, c) {
+  let h = '';
+  // frase 2: va despacio a firmar… y el sello lo aparta de un golpe
+  if (t > at(2, .05) && t < HIT + .4) {
+    const b = enPantalla(c, 470, BOT + 50), p = ease.inOut(tramo(t, at(2, .05), HIT - .05));
+    let x = lerp(1000, b[0], p), y = lerp(1760, b[1], p), r = 0, op = clamp((t - at(2, .05)) * 6);
+    if (t > HIT) { const k = ease.out(tramo(t, HIT, HIT + .35)); x += 320 * k; y += 420 * k; r = 70 * k; op *= 1 - k; }
+    h += `<div class="abs" style="left:0;top:0;width:1080px;height:1920px;opacity:${op};transform-origin:${x}px ${y}px;transform:rotate(${r}deg)">${cursor(x - 2, y - 2, t, [], 1.25)}</div>`;
+  }
+  // frase 5: aprueba el permiso
+  if (t > at(5, .1) && t < CIERRA(0) + .15) {
+    const p = ease.inOut(tramo(t, at(5, .1), at(5, .78))), sal = ease.inOut(tramo(t, at(5, 1.1), at(5, 1.7)));
+    const x = lerp(lerp(1010, APROBAR[0], p), 780, sal), y = lerp(lerp(1720, APROBAR[1], p), 1310, sal);
+    const op = clamp((t - at(5, .1)) * 6) * (1 - tramo(t, CIERRA(0) - .05, CIERRA(0) + .1));
+    h += `<div class="abs" style="left:0;top:0;opacity:${op}">${cursor(x - 2, y - 2, t, [at(5, .85)], 1.25)}</div>`;
+  }
+  // frase 9: entra en nokfi.app
+  if (t > at(9, 1.9) && t < at(10, .3)) {
+    const b = enPantalla(c, 610, BOT + 60), p = ease.inOut(tramo(t, at(9, 1.9), at(9, 2.6)));
+    const x = lerp(1010, b[0], p), y = lerp(1760, b[1], p), op = clamp((t - at(9, 1.9)) * 6) * (1 - tramo(t, at(10, 0), at(10, .2)));
+    h += `<div class="abs" style="left:0;top:0;opacity:${op}">${cursor(x - 2, y - 2, t, [at(9, 2.75)], 1.25)}</div>`;
+  }
+  return h;
+}
+
+// ── El avión de papel (frase 10): la hoja gira de canto y vuelve hecha avión, que sale volando; queda la marca ──
+const CEN = [540, CY + CH / 2];
+const AVION = `<svg class="abs" style="left:0;top:0" width="1080" height="1920"><defs><linearGradient id="ala" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EAF0F8"/></linearGradient></defs>
+  <polygon points="130,640 960,876 360,1110 430,900" fill="url(#ala)"/><polygon points="430,900 960,876 360,1110" fill="#CFD9E6"/><line x1="430" y1="900" x2="960" y2="876" stroke="#A9B6C8" stroke-width="4" stroke-linecap="round"/></svg>`;
+const B3 = (u, a, b, c, d) => (1 - u) ** 3 * a + 3 * (1 - u) ** 2 * u * b + 3 * (1 - u) * u * u * c + u ** 3 * d;
+const VUELO = [[0, 0], [260, 130], [660, 80], [1060, -1250]];
+const enVuelo = (u) => [B3(u, ...VUELO.map((q) => q[0])), B3(u, ...VUELO.map((q) => q[1]))];
+function hoja(t) {
+  const gi = ease.inOut(tramo(t, at(10, .1), at(10, .45))), u = ease.in(tramo(t, at(10, .45), at(10, 1.45)));
+  const papel = `<div class="abs" style="left:${CX}px;top:${CY}px;width:${CW}px;height:${CH}px;border-radius:30px;background:linear-gradient(180deg,#FFFFFF,#F4F7FB);${gi > 0 ? '' : 'box-shadow:0 50px 120px rgba(0,0,0,.55)'}"></div>`;
+  const texto = `<div class="abs" style="inset:0">${presupuesto(t)}</div>`;
+  if (gi <= 0) return papel + texto;
+  if (u >= 1) return estela(t, 1);
+  const phi = 180 * gi, avion = phi >= 90;
+  const [dx, dy] = enVuelo(u), a = enVuelo(Math.max(0, u - .001)), b = enVuelo(Math.min(1, u + .001));
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, rot = lerp(0, ang, clamp(u * 6));
+  const sc = lerp(1, .55, gi) * lerp(1, .3, u), sombra = Math.sin(Math.PI * gi);
+  const dentro = avion ? AVION : `${papel}${texto}<div class="abs" style="left:${CX}px;top:${CY}px;width:${CW}px;height:${CH}px;border-radius:30px;background:rgba(10,23,48,${.35 * sombra})"></div>`;
+  return estela(t, u) + `<div class="abs" style="left:0;top:0;width:1080px;height:1920px;transform-origin:${CEN[0]}px ${CEN[1]}px;transform:translate(${dx}px,${dy}px) rotate(${rot}deg) scale(${sc}) perspective(1800px) rotateY(${avion ? phi - 180 : phi}deg);filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))">${dentro}</div>`;
+}
+function estela(t, u) {
+  if (u <= 0) return '';
+  const n = 40, d = Array.from({ length: n + 1 }, (_, i) => { const [x, y] = enVuelo(u * i / n); return `${i ? 'L' : 'M'}${(CEN[0] + x).toFixed(1)} ${(CEN[1] + y).toFixed(1)}`; }).join(' ');
+  const op = .6 - .3 * tramo(t, at(10, 1.5), at(10, 2.6));
+  return `<svg class="abs" style="left:0;top:0;overflow:visible" width="1080" height="1920"><path d="${d}" fill="none" stroke="rgba(140,197,255,${op})" stroke-width="5" stroke-dasharray="16 18" stroke-linecap="round"/></svg>`;
+}
+function cierre(t) {
+  const a = at(10, 1.35); if (t < a) return '';
+  const m = muelle(t, a, 2.2, .75), p = muelle(t, a + .2, 2.4, .7);
+  return `<div class="abs" style="left:0;right:0;top:600px;display:flex;justify-content:center;transform:translateY(${(1 - m) * 50}px) scale(${lerp(.85, 1, clamp(m))});opacity:${clamp(m * 2)}">${marca(140)}</div>
+    <div class="abs" style="left:0;right:0;top:820px;text-align:center;transform:scale(${clamp(p)});opacity:${clamp(p * 2)}"><span style="display:inline-block;padding:22px 56px;border-radius:60px;background:${K.azul};box-shadow:0 20px 50px rgba(47,127,224,.5);font:800 66px J;color:#fff">nokfi.app</span></div>`;
+}
+
+// ── Subtítulos: con voz, los de la casa (NK.subtitulo); sin voz, lo mismo con los tiempos de "marcas" ──
+const FR = ['Una agencia te pide 10.000 € por automatizar con IA.', 'Y tú, a punto de firmar.', 'Para, que eso ya lo hace Nokfi.',
+  'Tus agentes trabajan con tus facturas y tus impuestos.', 'Y tú decides qué hacen solos.', 'Tu agente se conecta por MCP.',
+  'Y tus automatizaciones, con el nodo de n8n.', 'La IA lee tus facturas y Nokfi comprueba cada cifra.', '¿10.000 €? No: 20 € al mes, en nokfi.app.',
+  'Envíaselo a quien vaya a pagarle a una agencia.'];
+const largo = (w) => w.replace(/[^\p{L}\p{N}]/gu, '').length || 1;
+const TROZOS = VOZ ? [] : FR.flatMap((frase, i) => {
+  const a = E[i], b = FINF(i + 1), pal = frase.split(' '), tot = pal.reduce((s, w) => s + largo(w), 0);
+  let c = 0; const ws = pal.map((w) => { const ini = a + (b - a) * c / tot; c += largo(w); return { txt: w, ini, fin: a + (b - a) * c / tot }; });
+  const tr = []; let cur = [];
+  for (const w of ws) {
+    if (cur.length && (cur.length >= 3 || cur.reduce((s, x) => s + x.txt.length + 1, 0) + w.txt.length > 16)) { tr.push(cur); cur = []; }
+    cur.push(w); if (/[.,:;?!»]$/.test(w.txt)) { tr.push(cur); cur = []; }
+  }
+  if (cur.length) tr.push(cur);
+  return tr;
+});
+function subMusica(t) {
+  const s = TROZOS.find((z) => t >= z[0].ini - .05 && t < z.at(-1).fin + .12);
+  if (!s) return '';
+  const pop = 1 + .1 * (1 - ease.out(clamp((t - s[0].ini) / .16)));
+  const pal = s.map((w) => `<span style="display:inline-block;padding:2px 13px;border-radius:14px;background:${t >= w.ini && t < w.fin + .04 ? K.azul : 'none'};color:${t >= w.ini ? '#fff' : '#9DB0C9'}">${w.txt}</span>`).join('');
+  return `<div style="position:absolute;left:60px;width:960px;top:228px;text-align:center;z-index:900;transform:scale(${pop})"><p style="display:inline-block;font:800 70px/1.1 J;letter-spacing:-0.5px;color:#fff;background:rgba(8,20,39,.94);border-radius:26px;padding:16px 22px;box-shadow:0 14px 34px rgba(4,12,28,.35),inset 0 1px 0 rgba(255,255,255,.16)">${pal}</p></div>`;
+}
+
+window.pinta = async (t) => {
+  await listo;
+  const c = camara(t);
+  const flash = t >= HIT && t < HIT + .3 ? 1 - (t - HIT) / .3 : 0, lat = latido(t);
+  fondo.style.background = `radial-gradient(1100px 900px at 50% ${44 + 3 * Math.sin(t * .5)}%, rgba(47,127,224,${.2 + .35 * flash}), transparent 70%), radial-gradient(rgba(140,197,255,.09) 1.6px, transparent 2px) 0 ${((t * 14) % 44).toFixed(2)}px / 44px 44px, linear-gradient(180deg,#0A1730,${K.noche})`;
+  // las partidas abiertas oscurecen y desenfocan el presupuesto
+  const cajas = [0, 1, 2, 3].map((k) => estadoCaja(t, c, k));
+  const abierto = Math.max(...cajas.map((q) => clamp(q.p)));
+  cam.innerHTML = hoja(t);
+  cam.style.transform = `translate(540px,960px) scale(${c.z}) translate(${-c.x}px,${-c.y}px)`;
+  cam.style.filter = abierto > .002 ? `brightness(${1 - .62 * abierto}) blur(${(5 * abierto).toFixed(2)}px)` : 'none';
+  let h = lat > 0 ? `<div class="abs" style="inset:-40px;background:radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(229,72,77,${.24 * lat}) 100%)"></div>` : '';
+  h += cajas.map((q) => q.html).join('');
+  h += agentes(t, cajas[0].ver) + mcp(t, cajas[1].ver) + n8n(t, cajas[2].ver) + checks(t, cajas[3].ver);
+  h += golpeSello(t, c) + selloVuelo(t, c) + cursores(t, c) + cierre(t);
+  encima.innerHTML = h;
+  // cámara viva (nada quieto) y sacudida del sello
+  const s = t - HIT, sac = s > 0 && s < .6 ? 24 * Math.exp(-s * 8) : 0;
+  const dx = Math.sin(t * .55) * 4 + sac * Math.sin(s * 75), dy = Math.cos(t * .43) * 4 + sac * Math.cos(s * 61);
+  todo.style.transform = `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) scale(${(1.012 + .01 * Math.sin(t * .3)).toFixed(4)})`;
+  subs.innerHTML = VOZ ? NK.subtitulo(t, { y: 228 }) : subMusica(t);
+};
+</script>
+</body></html>
