@@ -358,7 +358,7 @@ obligatorio relleno con el color de fondo de la app: nunca la caja a pelo), `car
 (logo centrado), `euros`, `SEGURA` (zona segura de TikTok) y, con voz, `frase(n)` (inicio y fin de la frase n, para
 colocar los planos con lo que se dice) y `subtitulo(t, {y})` (subtítulos con el estilo de la casa). Plantilla para copiar:
 [`fabrica/montar/plantilla/`](../fabrica/montar/plantilla/). Campos del guion: `pagina`, `total`, `bpm`,
-`pulso0`, `musica`, `musicaDesde`, `clips` (grabaciones opcionales, con `biblio`), `sfx`, `volSfx`, `volMusica`, `techoSfx`,
+`pulso0`, `musica`, `musicaDesde`, `clips` (grabaciones opcionales, con `biblio`; un clip con «/» es una ruta dentro de `biblioteca/grabaciones/`, como `"agentes/oscuro/agentes"`, para mezclar bibliotecas), `sfx`, `volSfx`, `volMusica`, `techoSfx`,
 `ducking`, `limite` (techo del limitador, 0,84 por defecto; más bajo si los golpes secos pasan de −1 dBFS tras el AAC), `portada`, `texto`.
 `"mezcla": "efectos"` (la de la plantilla, 2026-12-14): la música va de fondo, `bajoMusica` dB por debajo del primer
 plano (efectos y voz; 12 sin voz y 16 con voz, medidos en LUFS integrados). Sin `musica` (o `"musica": null`), sin música.
