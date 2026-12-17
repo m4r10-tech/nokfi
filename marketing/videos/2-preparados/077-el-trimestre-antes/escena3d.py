@@ -1,13 +1,16 @@
-"""077 · El puñetazo que parte la mesa (Blender, física de cuerpos rígidos).
+"""077 · El puñetazo que revienta la mesa (Blender, física).
 
-Plano subjetivo de pie delante de una mesa de madera con el 303, tickets, pósit, calculadora, taza y boli. En PG un
-brazo entra desde detrás de la cámara y da un puñetazo en el centro: la mesa se parte en dos mitades por una grieta
-dentada, cada mitad cae girando sobre sus patas, saltan astillas y todo lo que había encima sale despedido y cae al
-suelo. Todo con la física de Blender (Bullet): lo que está sobre la mesa se suelta en el golpe con la velocidad del
-golpe. Después la cámara se acerca despacio a los restos. La escena HTML pone estos fotogramas de fondo (hasta el
-rebobinado, que los pasa al revés); a partir de FIN no se usan y salen en negro (rápidos de renderizar).
+Plano de pie delante de una mesa de madera con el 303, tickets, pósit, calculadora, taza y boli. Primero la cámara
+recorre la mesa (el 303 con «PLAZO: HOY», los tickets) y se aleja; en PG (el grito de la voz: la página hace coincidir
+este segundo con el comienzo de la frase 3) un brazo sube el puño y lo baja de golpe sobre el 303: el tablero revienta en
+unos 30 cachos (celdas de Voronoi alargadas a lo largo de la veta, más pequeñas cerca del golpe), saltan astillas, las
+patas caen con su esquina de tablero atornillada y los papeles (tela fina con la rigidez del papel) caen al suelo
+doblándose. Física de Blender: Bullet para lo rígido y tela para el papel. Luego la cámara baja hacia los restos. La
+página pone estos fotogramas de fondo y en «el trimestre antes» los pasa al revés. Desde FIN no se usan (salen vacíos,
+rápidos de renderizar).
 Excepción a «sin manos»: Mario pidió un brazo de verdad para este vídeo (2026-12-17).
 """
+import hashlib
 import math
 import os
 import subprocess
@@ -21,12 +24,13 @@ import cine as C
 C.preparar(motor='EEVEE', niebla=0.0, fondo='#9EC9E8', luz_fondo=0.35)
 s = bpy.context.scene
 F = C.s2f
-PG = 0.45            # instante del puñetazo (el mismo que en escena.html y los efectos del guion)
-FIN = 11.5           # a partir de aquí la escena ya no se ve en el vídeo
+PG = 6.7             # el puñetazo, en segundos de esta escena (la página lo pone en el comienzo del grito)
+FIN = 11.2           # a partir de aquí la escena ya no se ve en el vídeo
 FG = F(PG)           # fotograma del impacto
+W, D, H, GR = 1.2, 0.7, 0.74, 0.034   # tablero: ancho (x), fondo (y), altura de la cara de arriba, grosor
+IMP = Vector((0.0, -0.03, H))         # dónde pega el puño (en el 303)
 
-# ── Texturas de los papeles (las dibuja Pillow, del entorno de fabrica/voz; se guardan en pruebas/cine/texturas) ──
-TEX = os.path.join(C.CARPETA or '/tmp', 'pruebas', 'cine', 'texturas')
+# ── Texturas de los papeles: las dibuja Pillow (entorno de fabrica/voz) en pruebas/cine/texturas/<huella del dibujo> ──
 FUENTES = os.path.join(C.MARKETING, 'biblioteca', 'fuentes')
 PY = os.path.join(C.MARKETING, 'fabrica', 'voz', '.venv', 'bin', 'python')
 DIBUJA = r'''
@@ -35,26 +39,28 @@ from PIL import Image, ImageDraw, ImageFont
 tex, fu = sys.argv[1], sys.argv[2]
 os.makedirs(tex, exist_ok=True)
 mono = glob.glob(os.path.join(fu, 'jetbrains-mono', '*.ttf'))[0]
+semi, extra = os.path.join(fu, 'Jakarta-SemiBold.ttf'), os.path.join(fu, 'Jakarta-ExtraBold.ttf')
 def f(p, n): return ImageFont.truetype(p, n)
 # el 303
 im = Image.new('RGB', (1040, 1440), '#FBFAF6'); d = ImageDraw.Draw(im)
 pf = os.path.join(fu, 'PlayfairDisplay-Variable.ttf')
 d.text((80, 90), 'MODELO 303', font=f(pf, 118), fill='#23314A')
 d.text((84, 235), '4.º trimestre', font=f(pf, 64), fill='#2F7FE0')
-d.text((84, 330), 'IVA · Autoliquidación', font=f(os.path.join(fu, 'Jakarta-SemiBold.ttf'), 40), fill='#6B7686')
-for i in range(9):
-    y = 430 + i * 92
-    d.rectangle((84, y, 956, y + 60), outline='#C9CED6', width=3)
-    d.text((100, y + 12), ['Base imponible', 'Tipo 21 %', 'Cuota devengada', 'IVA soportado', 'Deducible', 'Resultado', 'Compensaciones', 'A ingresar', 'Firma'][i], font=f(os.path.join(fu, 'Jakarta-SemiBold.ttf'), 32), fill='#8A93A2')
-st = Image.new('RGBA', (620, 190), (0, 0, 0, 0)); ds = ImageDraw.Draw(st)
-ds.rounded_rectangle((8, 8, 612, 182), 24, outline='#E5484D', width=14)
-ds.text((48, 26), 'PLAZO: HOY', font=f(os.path.join(fu, 'Jakarta-ExtraBold.ttf'), 112), fill='#E5484D')
-st = st.rotate(8, expand=True, resample=Image.BICUBIC)
-im.paste(st, (330, 1140), st)
+d.text((84, 330), 'IVA · Autoliquidación', font=f(semi, 40), fill='#6B7686')
+for i in range(8):
+    y = 430 + i * 88
+    d.rectangle((84, y, 956, y + 58), outline='#C9CED6', width=3)
+    d.text((100, y + 11), ['Base imponible', 'Tipo 21 %', 'Cuota devengada', 'IVA soportado', 'Deducible', 'Resultado', 'Compensaciones', 'A ingresar'][i], font=f(semi, 32), fill='#8A93A2')
+# el sello «PLAZO: HOY», medido para que quepa entero
+fs = f(extra, 100); bb = fs.getbbox('PLAZO: HOY'); tw, th = bb[2] - bb[0], bb[3] - bb[1]
+st = Image.new('RGBA', (tw + 96, th + 76), (0, 0, 0, 0)); ds = ImageDraw.Draw(st)
+ds.rounded_rectangle((7, 7, tw + 89, th + 69), 22, outline='#E5484D', width=12)
+ds.text((48 - bb[0], 38 - bb[1]), 'PLAZO: HOY', font=fs, fill='#E5484D')
+st = st.rotate(7, expand=True, resample=Image.BICUBIC)
+im.paste(st, (1040 - st.width - 60, 1440 - st.height - 60), st)
 im.save(os.path.join(tex, '303.png'))
 # los tickets
-nombres = ['Gasolinera', 'Papelería', 'Café', 'Ferretería', 'Imprenta', 'Parking', 'Taxi']
-for i, n in enumerate(nombres):
+for i, n in enumerate(['Gasolinera', 'Papelería', 'Café', 'Ferretería', 'Imprenta', 'Parking', 'Taxi']):
     im = Image.new('RGB', (320, 680), '#FFFFFF'); d = ImageDraw.Draw(im)
     d.text((30, 30), 'TICKET', font=f(mono, 48), fill='#333')
     d.text((30, 100), n, font=f(mono, 34), fill='#444')
@@ -73,6 +79,7 @@ im = Image.new('RGB', (360, 120), '#B9C7A2'); d = ImageDraw.Draw(im)
 d.text((330, 10), '0,00', font=f(mono, 84), fill='#2B313B', anchor='ra')
 im.save(os.path.join(tex, 'pantalla.png'))
 '''
+TEX = os.path.join(C.CARPETA or '/tmp', 'pruebas', 'cine', 'texturas', hashlib.sha1(DIBUJA.encode()).hexdigest()[:10])
 if not os.path.exists(os.path.join(TEX, 'pantalla.png')):
     subprocess.run([PY, '-I', '-c', DIBUJA, TEX, FUENTES], check=True)
 
@@ -84,11 +91,16 @@ def nodos(nombre):
     return m, m.node_tree, m.node_tree.nodes['Principled BSDF']
 
 
-def madera(nombre, claro, oscuro, escala=3.0, rug=0.42, estira=30.0):
-    """Madera procedural: vetas a lo largo de X (ruido muy estirado) en dos tonos y un relieve suave."""
+def madera(nombre, claro, oscuro, escala=3.0, rug=0.42, estira=30.0, atributo=None, fibras=0.0):
+    """Madera procedural: vetas a lo largo de X (ruido muy estirado) en dos tonos y un relieve suave. Con «atributo», las
+    coordenadas salen de ese atributo de la malla (la posición en reposo: la veta sigue igual cuando el tablero se rompe).
+    Con «fibras» (fuerza del relieve), la madera rota: fibras arrancadas a lo largo de la veta, con surcos más oscuros."""
     m, nt, b = nodos(nombre)
     n = nt.nodes
-    co = n.new('ShaderNodeTexCoord')
+    if atributo:
+        co = n.new('ShaderNodeAttribute'); co.attribute_type = 'GEOMETRY'; co.attribute_name = atributo; sale = co.outputs['Vector']
+    else:
+        co = n.new('ShaderNodeTexCoord'); sale = co.outputs['Object']
     mp = n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.2, estira, 1.2)
     w = n.new('ShaderNodeTexNoise'); w.inputs['Scale'].default_value = escala; w.inputs['Detail'].default_value = 10.0
     w.inputs['Roughness'].default_value = 0.62; w.inputs['Distortion'].default_value = 0.4
@@ -97,10 +109,22 @@ def madera(nombre, claro, oscuro, escala=3.0, rug=0.42, estira=30.0):
     r.color_ramp.elements[0].color = C.color(oscuro); r.color_ramp.elements[1].color = C.color(claro)
     bu = n.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = 0.05
     L = nt.links.new
-    L(co.outputs['Object'], mp.inputs['Vector']); L(mp.outputs['Vector'], w.inputs['Vector'])
+    L(sale, mp.inputs['Vector']); L(mp.outputs['Vector'], w.inputs['Vector'])
     L(w.outputs['Fac'], r.inputs['Fac']); L(r.outputs['Color'], b.inputs['Base Color'])
     L(w.outputs['Fac'], bu.inputs['Height']); L(bu.outputs['Normal'], b.inputs['Normal'])
     b.inputs['Roughness'].default_value = rug
+    if fibras:
+        mf = n.new('ShaderNodeMapping'); mf.inputs['Scale'].default_value = (2.0, 70.0, 70.0)
+        nf = n.new('ShaderNodeTexNoise'); nf.inputs['Scale'].default_value = 5.0; nf.inputs['Detail'].default_value = 6.0
+        nf.inputs['Roughness'].default_value = 0.7
+        L(sale, mf.inputs['Vector']); L(mf.outputs['Vector'], nf.inputs['Vector'])
+        L(nf.outputs['Fac'], bu.inputs['Height']); bu.inputs['Strength'].default_value = fibras
+        rf = n.new('ShaderNodeValToRGB')
+        rf.color_ramp.elements[0].position = 0.35; rf.color_ramp.elements[0].color = (0.5, 0.42, 0.34, 1.0)
+        rf.color_ramp.elements[1].position = 0.6; rf.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+        L(nf.outputs['Fac'], rf.inputs['Fac'])
+        vm = n.new('ShaderNodeVectorMath'); vm.operation = 'MULTIPLY'
+        L(r.outputs['Color'], vm.inputs[0]); L(rf.outputs['Color'], vm.inputs[1]); L(vm.outputs['Vector'], b.inputs['Base Color'])
     return m
 
 
@@ -124,19 +148,11 @@ def liso(nombre, c, rug=0.5, metal=0.0):
     return m
 
 
-def papel(nombre, imagen):
-    """La imagen por la cara de arriba (normal +Z del objeto) y blanco roto por detrás, como el papel de verdad."""
+def impreso(nombre, imagen):
+    """La cara impresa del papel (la imagen por UV)."""
     m, nt, b = nodos(nombre)
-    n = nt.nodes
-    tx = n.new('ShaderNodeTexImage'); tx.image = bpy.data.images.load(os.path.join(TEX, imagen))
-    co = n.new('ShaderNodeTexCoord')
-    sp = n.new('ShaderNodeSeparateXYZ')
-    gt = n.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = 0.5
-    mx = n.new('ShaderNodeMix'); mx.data_type = 'RGBA'
-    mx.inputs['A'].default_value = C.color('#ECEAE4')
-    L = nt.links.new
-    L(co.outputs['Normal'], sp.inputs['Vector']); L(sp.outputs['Z'], gt.inputs[0]); L(gt.outputs['Value'], mx.inputs['Factor'])
-    L(tx.outputs['Color'], mx.inputs['B']); L(mx.outputs['Result'], b.inputs['Base Color'])
+    tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = bpy.data.images.load(os.path.join(TEX, imagen))
+    nt.links.new(tx.outputs['Color'], b.inputs['Base Color'])
     b.inputs['Roughness'].default_value = 0.85
     return m
 
@@ -144,9 +160,13 @@ def papel(nombre, imagen):
 def piel():
     m, nt, b = nodos('piel')
     n = nt.nodes
-    b.inputs['Base Color'].default_value = C.color('#C98E6E')
-    b.inputs['Roughness'].default_value = 0.5
-    b.inputs['Subsurface Weight'].default_value = 0.35
+    b.inputs['Roughness'].default_value = 0.55
+    b.inputs['Subsurface Weight'].default_value = 0.22
+    tono = n.new('ShaderNodeTexNoise'); tono.inputs['Scale'].default_value = 45.0; tono.inputs['Detail'].default_value = 3.0
+    rt = n.new('ShaderNodeValToRGB')
+    rt.color_ramp.elements[0].position = 0.38; rt.color_ramp.elements[0].color = C.color('#B5735A')
+    rt.color_ramp.elements[1].position = 0.66; rt.color_ramp.elements[1].color = C.color('#D3A083')
+    nt.links.new(tono.outputs['Fac'], rt.inputs['Fac']); nt.links.new(rt.outputs['Color'], b.inputs['Base Color'])
     b.inputs['Subsurface Radius'].default_value = (1.0, 0.35, 0.18)
     b.inputs['Subsurface Scale'].default_value = 0.012
     no = n.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 900.0; no.inputs['Detail'].default_value = 4.0
@@ -159,59 +179,57 @@ def tela():
     """Sudadera marino de Nokfi con trama fina."""
     m, nt, b = nodos('tela')
     n = nt.nodes
-    b.inputs['Base Color'].default_value = C.color('#14243F')
-    b.inputs['Roughness'].default_value = 0.9
-    b.inputs['Sheen Weight'].default_value = 0.6
+    b.inputs['Base Color'].default_value = C.color('#1A2C4A')
+    b.inputs['Roughness'].default_value = 0.88
+    b.inputs['Sheen Weight'].default_value = 0.25
+    b.inputs['Sheen Tint'].default_value = C.color('#5D7398')
     no = n.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 1400.0
     bu = n.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = 0.15
     nt.links.new(no.outputs['Fac'], bu.inputs['Height']); nt.links.new(bu.outputs['Normal'], b.inputs['Normal'])
     return m
 
 
-M_TABLA = madera('tabla', '#C89A64', '#8E6236')
-M_ASTILLA = madera('astilla', '#E8C895', '#B8894F', escala=8.0, rug=0.8, estira=6.0)
+M_TABLA = madera('tabla', '#C89A64', '#8E6236', atributo='reposo')
+M_ROTA = madera('rota', '#E8C895', '#B8894F', escala=8.0, rug=0.85, estira=6.0, atributo='reposo', fibras=0.6)   # la madera de dentro, sin barniz
+M_ASTILLA = madera('astilla', '#E8C895', '#B8894F', escala=8.0, rug=0.8, estira=6.0, fibras=0.4)
 M_PATA = liso('pata', '#2B313B', 0.35, 0.8)
 M_SUELO = cemento('suelo', '#8E8984', '#A29D97')
 M_PARED = liso('pared', '#2E557C', 0.85)
+M_DORSO = liso('dorso', '#F1EFE9', 0.9)   # la cara de atrás del papel
 
 
 # ── Utilidades ──
-def malla(nombre, bm, mats):
-    me = bpy.data.meshes.new(nombre)
-    bm.to_mesh(me); bm.free()
-    o = bpy.data.objects.new(nombre, me)
-    s.collection.objects.link(o)
-    for mt in mats: me.materials.append(mt)
-    return o
+def deselecciona():
+    for o in bpy.context.selected_objects: o.select_set(False)
 
 
-def prisma(bm, pts, z0, z1, mat_lado=lambda c: 1):
-    """Extruye un polígono (x, y) de z0 a z1 en el bmesh; las caras laterales con el material que diga mat_lado(centro)."""
-    vs = [bm.verts.new((x, y, z0)) for x, y in pts]
-    f = bm.faces.new(vs)
-    if f.normal.z > 0: f.normal_flip()
-    r = bmesh.ops.extrude_face_region(bm, geom=[f])
-    nuevos = [e for e in r['geom'] if isinstance(e, bmesh.types.BMVert)]
-    bmesh.ops.translate(bm, verts=nuevos, vec=(0, 0, z1 - z0))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    for fa in bm.faces:
-        fa.material_index = 0 if abs(fa.normal.z) > 0.5 else mat_lado(fa.calc_center_median())
+def solo_escala(o):
+    """Aplica solo la escala (en Blender 5, transform_apply sin más también aplica posición y giro)."""
+    deselecciona(); bpy.context.view_layer.objects.active = o; o.select_set(True)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    o.select_set(False)
 
 
 def caja(nombre, pos, tam, mat):
-    """C.caja con el origen en su centro (en Blender 5, C.caja lo deja en 0,0,0 y la física lo necesita en el centro)."""
-    o = C.caja(nombre, pos, tam, mat)
-    bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = o; o.select_set(True)
-    bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS'); o.select_set(False)
+    """Una caja con el origen en su centro (la física gira cada objeto alrededor de su origen)."""
+    bpy.ops.mesh.primitive_cube_add(location=pos)
+    o = bpy.context.object; o.name = nombre
+    o.scale = (tam[0] / 2, tam[1] / 2, tam[2] / 2)
+    solo_escala(o)
+    o.data.materials.append(mat)
     return o
 
 
-def caja_bm(bm, c, t):
-    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(c) @ Matrix.Diagonal((*t, 1)))
+def reposo(o, mundo=None):
+    """Guarda en la malla la posición en reposo de cada vértice (atributo «reposo», para la veta de la madera)."""
+    me = o.data
+    a = me.attributes.new('reposo', 'FLOAT_VECTOR', 'POINT')
+    mw = mundo if mundo is not None else o.matrix_world
+    for i, v in enumerate(me.vertices): a.data[i].vector = mw @ v.co
 
 
 def fisica(o, tipo='ACTIVE', masa=1.0, forma='CONVEX_HULL', friccion=0.6, rebote=0.1, margen=0.001, capas=(0,), amort=(0.04, 0.1)):
-    bpy.ops.object.select_all(action='DESELECT')
+    deselecciona()
     bpy.context.view_layer.objects.active = o
     o.select_set(True)
     bpy.ops.rigidbody.object_add(type=tipo)
@@ -224,9 +242,17 @@ def fisica(o, tipo='ACTIVE', masa=1.0, forma='CONVEX_HULL', friccion=0.6, rebote
     return rb
 
 
+def choca_papel(o):
+    """Que los papeles (tela) choquen con este objeto."""
+    o.modifiers.new('choque-papel', 'COLLISION')
+    o.collision.thickness_outer = 0.002
+    o.collision.cloth_friction = 6.0
+    o.collision.damping = 0.4
+
+
 def suelta(o, t, vel=(0, 0, 0), giro=(0, 0, 0)):
-    """Quieto (cinemático) hasta t; en el fotograma de t se mueve con la velocidad vel (m/s) y el giro (rad/s) y desde
-    el siguiente sigue con la física con esa velocidad (Blender la conserva al soltarlo)."""
+    """Quieto (cinemático) hasta t; en el fotograma siguiente se mueve con la velocidad vel (m/s) y el giro (rad/s) y desde
+    ahí sigue con la física con esa velocidad (Blender la conserva al soltarlo)."""
     rb = o.rigid_body
     f0 = F(t)
     rb.kinematic = True
@@ -239,7 +265,7 @@ def suelta(o, t, vel=(0, 0, 0), giro=(0, 0, 0)):
     rb.keyframe_insert('kinematic', frame=f0 + 1)
     rb.kinematic = False
     rb.keyframe_insert('kinematic', frame=f0 + 2)
-    rb.kinematic = True   # el valor de antes de f0+1 lo dan las claves
+    rb.kinematic = True
     for fc in C._curvas(o.animation_data.action):
         for k in fc.keyframe_points: k.interpolation = 'LINEAR' if fc.data_path in ('location', 'rotation_euler') else 'CONSTANT'
 
@@ -250,177 +276,240 @@ def rnd(i, k=1.0):
     return (x - math.floor(x)) * 2 - 1
 
 
+def casco(puntos):
+    """Casco convexo de unos puntos (bmesh), sin los que quedan dentro."""
+    bm = bmesh.new()
+    vistos = []
+    for p in puntos:
+        if all((p - q).length > 1e-6 for q in vistos): vistos.append(p)
+    vs = [bm.verts.new(p) for p in vistos]
+    r = bmesh.ops.convex_hull(bm, input=vs)
+    sobran = list(dict.fromkeys(v for v in r['geom_interior'] + r['geom_unused'] if isinstance(v, bmesh.types.BMVert)))
+    if sobran: bmesh.ops.delete(bm, geom=sobran, context='VERTS')
+    return bm
+
+
+def voronoi(semillas, lo, hi, estira):
+    """Celdas de Voronoi de la caja lo-hi: [(índice de la semilla, puntos de la celda)], convexas. Las distancias se miden
+    con X encogida «estira» veces: las piezas salen alargadas a lo largo de X, como la madera, que rompe siguiendo la veta."""
+    esc = lambda p: Vector((p[0] / estira, p[1], p[2]))
+    S = [esc(p) for p in semillas]
+    a, b = esc(lo), esc(hi)
+    celdas = []
+    for i, p in enumerate(S):
+        pts = [Vector((x, y, z)) for x in (a.x, b.x) for y in (a.y, b.y) for z in (a.z, b.z)]
+        for j, q in enumerate(S):
+            if i == j: continue
+            n, m = (q - p).normalized(), (p + q) / 2
+            if all((c - m).dot(n) <= 1e-9 for c in pts): continue
+            bm = casco(pts)
+            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-7, plane_co=m, plane_no=n, clear_outer=True)
+            pts = [v.co.copy() for v in bm.verts]
+            bm.free()
+            if len(pts) < 4: break
+        if len(pts) >= 4: celdas.append((i, [Vector((c.x * estira, c.y, c.z)) for c in pts]))
+    return celdas
+
+
 bpy.ops.rigidbody.world_add()
 mundo = s.rigidbody_world
 mundo.substeps_per_frame, mundo.solver_iterations = 30, 30
+mundo.use_split_impulse = True
+mundo.effector_weights.force = 0.0   # el empujón del golpe (campo de fuerza) solo mueve los papeles
 mundo.point_cache.frame_start, mundo.point_cache.frame_end = 1, F(FIN)
 
 # ── La habitación ──
 suelo = caja('suelo', (0, 0, -0.05), (8, 8, 0.1), M_SUELO)
 fisica(suelo, 'PASSIVE', forma='BOX', friccion=0.8, capas=(0, 1))
-C.caja('pared', (0, 1.6, 1.5), (8, 0.1, 3), M_PARED)
-C.caja('zocalo', (0, 1.545, 0.05), (8, 0.02, 0.1), liso('zocalo', '#E8EDF2', 0.6))
-ventana = C.plano('ventana', (0.75, 1.54, 1.55), 1.1, 1.0, C.brillo('cielo', '#BFE3FF', 3.0))
+choca_papel(suelo)
+caja('pared', (0, 1.6, 1.5), (8, 0.1, 3), M_PARED)
+caja('zocalo', (0, 1.545, 0.05), (8, 0.02, 0.1), liso('zocalo', '#E8EDF2', 0.6))
+C.plano('ventana', (0.75, 1.54, 1.55), 1.1, 1.0, C.brillo('cielo', '#BFE3FF', 3.0))
+M_MARCO = liso('marco', '#E8EDF2', 0.5)
 for nombre, c, t in (('marco-ab', (0.75, 1.53, 1.04), (1.2, 0.05, 0.06)), ('marco-ar', (0.75, 1.53, 2.06), (1.2, 0.05, 0.06)),
                      ('marco-iz', (0.18, 1.53, 1.55), (0.06, 0.05, 1.08)), ('marco-de', (1.32, 1.53, 1.55), (0.06, 0.05, 1.08)),
                      ('marco-me', (0.75, 1.53, 1.55), (0.03, 0.05, 1.0))):
-    C.caja(nombre, c, t, liso('marco', '#E8EDF2', 0.5))
+    caja(nombre, c, t, M_MARCO)
 sol = bpy.data.lights.new('sol', 'SUN'); sol.energy = 3.2; sol.color = C.color('#FFF1DC')[:3]; sol.angle = math.radians(3)
 o = bpy.data.objects.new('sol', sol); s.collection.objects.link(o); o.rotation_euler = (math.radians(50), math.radians(-28), math.radians(200))
 C.luz('relleno', (-1.2, -1.6, 2.4), '#DCE9FA', 260, tam=2.5, mira=(0, 0, 0.6))
 C.luz('contra', (0.9, 1.3, 2.2), '#FFE2BF', 160, tam=1.5, mira=(0, 0, 0.7))
 
-# ── La mesa: dos mitades separadas por una grieta dentada (al principio quietas; en el golpe se sueltan) ──
-W, D, H, GR = 1.2, 0.7, 0.74, 0.034
-grieta = [(0.012 + 0.018 * math.sin(i * 1.7) + 0.011 * rnd(i, 3), -D / 2 + D * i / 22) for i in range(23)]
-grieta = [(x + (0.006 if i % 2 else -0.006), y) for i, (x, y) in enumerate(grieta)]   # dientes de astilla
-mitades = []
-for lado in (-1, 1):
-    bm = bmesh.new()
-    borde = [(x + lado * 0.002, y) for x, y in grieta]
-    if lado < 0: pts = [(-W / 2, -D / 2)] + borde + [(-W / 2, D / 2)]
-    else: pts = [(W / 2, D / 2)] + borde[::-1] + [(W / 2, -D / 2)]
-    if lado > 0: pts = pts[::-1]   # siempre en sentido antihorario
-    prisma(bm, pts, H - GR, H, lambda c: 1 if abs(c.x) < 0.06 else 2)
-    for py in (-D / 2 + 0.06, D / 2 - 0.06):
-        n0 = len(bm.faces)
-        caja_bm(bm, (lado * (W / 2 - 0.06), py, (H - GR) / 2), (0.045, 0.045, H - GR))
-        for fa in list(bm.faces)[n0:]: fa.material_index = 3
-    o = malla(f'mitad{"I" if lado < 0 else "D"}', bm, [M_TABLA, M_ASTILLA, M_TABLA, M_PATA])
-    for p in o.data.polygons: p.use_smooth = False
-    bv = o.modifiers.new('bisel', 'BEVEL'); bv.width = 0.002; bv.segments = 2; bv.limit_method = 'ANGLE'
-    bpy.ops.object.select_all(action='DESELECT')
-    bpy.context.view_layer.objects.active = o; o.select_set(True)
-    bpy.ops.object.origin_set(type='ORIGIN_CENTER_OF_MASS', center='MEDIAN'); o.select_set(False)
-    fisica(o, masa=7.0, forma='MESH', friccion=0.9, rebote=0.05, margen=0.0005)
-    o.rigid_body.kinematic = True   # se mueve con su mecánica (abajo); lo de encima choca con ella
-    mitades.append(o)
+# ── El tablero en cachos (quietos hasta el golpe) ──
+semillas = []
+for i in range(26):   # muchas cerca del golpe (trozos pequeños) y cada vez menos lejos
+    u = (i + 0.5) / 26
+    r_, a_ = 0.03 + 0.5 * u ** 1.5, i * 2.39996 + rnd(i, 31) * 0.5
+    x, y = IMP.x + r_ * math.cos(a_) * 1.4, IMP.y + r_ * math.sin(a_) * 0.8
+    if abs(x) < W / 2 - 0.02 and abs(y) < D / 2 - 0.02: semillas.append((x, y, H - GR / 2 + rnd(i, 32) * GR * 0.3))
+for k, (gx, gy) in enumerate([(gx, gy) for gx in (-0.5, -0.2, 0.2, 0.5) for gy in (-0.24, 0.24)]):   # y unas pocas por todo el tablero
+    semillas.append((gx + rnd(k, 33) * 0.05, gy + rnd(k, 34) * 0.04, H - GR / 2 + rnd(k, 35) * GR * 0.3))
+ESTIRA = 2.2
+trozos, de_semilla = [], {}
+for k, (isem, pts) in enumerate(voronoi(semillas, (-W / 2, -D / 2, H - GR), (W / 2, D / 2, H), ESTIRA)):
+    bm = casco(pts)
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(1.0), verts=bm.verts[:], edges=bm.edges[:])
+    vol = bm.calc_volume()
+    c = sum((v.co for v in bm.verts), Vector()) / len(bm.verts)
+    for fa in bm.faces:   # tablero barnizado por fuera; madera rota en las caras de la rotura
+        q, n = fa.calc_center_median(), fa.normal
+        fuera = (abs(n.z) > 0.95 and (q.z > H - 1e-4 or q.z < H - GR + 1e-4)) or (abs(n.x) > 0.95 and abs(q.x) > W / 2 - 1e-4) or (abs(n.y) > 0.95 and abs(q.y) > D / 2 - 1e-4)
+        fa.material_index = 0 if fuera else 1
+    for v in bm.verts: v.co -= c
+    me = bpy.data.meshes.new(f'trozo{k}')
+    bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(f'trozo{k}', me); s.collection.objects.link(o)
+    o.location = c
+    me.materials.append(M_TABLA); me.materials.append(M_ROTA)
+    reposo(o, Matrix.Translation(c))
+    fisica(o, masa=max(0.05, vol * 650), friccion=0.7, rebote=0.12, margen=0.0006, amort=(0.04, 0.12))
+    choca_papel(o)
+    trozos.append((o, c)); de_semilla[isem] = o
 
-# Cómo cae cada mitad: el borde roto (E) baja por el centro mientras las patas resbalan hacia fuera por el suelo; cae
-# como en caída libre (con el empujón del puño), toca el suelo, rebota dos veces y se queda. Un grado de libertad: el
-# giro θ, con la altura de E = (H-GR)·cosθ − ancho·sinθ (pie en el suelo).
-ANCHO_PIE = W / 2 - 0.06 + 0.0225
+# las patas, cada una atornillada al cacho de su esquina (el que contiene el punto donde se apoya)
+patas = []
+for kx in (-1, 1):
+    for ky in (-1, 1):
+        px, py = kx * (W / 2 - 0.06), ky * (D / 2 - 0.06)
+        p = caja(f'pata{len(patas)}', (px, py, (H - GR) / 2), (0.045, 0.045, H - GR), M_PATA)
+        fisica(p, masa=1.6, forma='BOX', friccion=0.8, rebote=0.1, margen=0.0006)
+        choca_papel(p)
+        isem = min(de_semilla, key=lambda i: ((semillas[i][0] - px) / ESTIRA) ** 2 + (semillas[i][1] - py) ** 2)
+        esquina = de_semilla[isem]
+        tor = bpy.data.objects.new(f'tornillo{len(patas)}', None); s.collection.objects.link(tor)
+        tor.location = (px, py, H - GR)
+        deselecciona(); bpy.context.view_layer.objects.active = tor; tor.select_set(True)
+        bpy.ops.rigidbody.constraint_add(type='FIXED')
+        tor.rigid_body_constraint.object1, tor.rigid_body_constraint.object2 = p, esquina
+        tor.select_set(False)
+        patas.append((p, esquina, Vector((kx, ky * 0.6, 0)).normalized(), Vector((px, py, 0))))
 
+# en el golpe: lo de cerca baja deprisa y se abre hacia fuera girando (el borde de dentro hacia abajo); lo de lejos apenas
+de_pata = {e.name for _, e, _, _ in patas}
+for k, (o, c) in enumerate(trozos):
+    if o.name in de_pata: continue
+    v = Vector((c.x - IMP.x, c.y - IMP.y, 0)); r_ = v.length; u = v.normalized() if r_ > 1e-6 else Vector((1, 0, 0))
+    f = math.exp(-r_ / 0.22)
+    vel = u * (0.1 + 0.8 * f) + Vector((rnd(k, 41) * 0.1, rnd(k, 42) * 0.1, -(0.3 + 3.0 * f) + rnd(k, 43) * 0.2))
+    giro = u.cross(Vector((0, 0, 1))) * (1.5 + 7.0 * f) + Vector((rnd(k, 44), rnd(k, 45), rnd(k, 46))) * (0.5 + 3.5 * f)
+    suelta(o, PG, vel, giro)
+# cada pata con su esquina cae hacia fuera girando sobre el pie (la misma rotación para las dos: van atornilladas)
+for k, (p, e, u, pie) in enumerate(patas):
+    w = Vector((0, 0, 1)).cross(u) * (1.1 + 0.25 * rnd(k, 47))
+    for ob in (p, e):
+        suelta(ob, PG, w.cross(ob.location - pie), w)
 
-def altura_borde(g, v0, a, r1, r2):
-    """Altura del borde roto g segundos después del golpe: caída con v0 y a; luego dos rebotes de altura r1 y r2."""
-    h0 = H - GR
-    if g <= 0: return h0
-    t1 = (-v0 + math.sqrt(v0 * v0 + 2 * a * h0)) / a
-    if g < t1: return h0 - v0 * g - a * g * g / 2
-    for r in (r1, r2):
-        d = 2 * math.sqrt(2 * r / 9.81)
-        if g < t1 + d: u = g - t1; return max(0.0, 4 * r * u / d * (1 - u / d))
-        t1 += d
-    return 0.0
-
-
-def giro_de(h):
-    lo, hi = 0.0, math.atan2(H - GR, ANCHO_PIE)
-    for _ in range(40):
-        m_ = (lo + hi) / 2
-        if (H - GR) * math.cos(m_) - ANCHO_PIE * math.sin(m_) > h: lo = m_
-        else: hi = m_
-    return (lo + hi) / 2
-
-
-for o, lado, v0, r1, tor in ((mitades[0], -1, 1.6, 0.045, 0.025), (mitades[1], 1, 1.9, 0.03, -0.03)):
-    M0 = o.matrix_world.copy()
-    E0 = Vector((lado * 0.002, 0.0, H - GR))
-    for f in range(1, F(FIN) + 1):
-        g = (f - 1) / C.FPS - PG
-        th = giro_de(altura_borde(g, v0, 8.8, r1, r1 * 0.25))
-        h = altura_borde(g, v0, 8.8, r1, r1 * 0.25)
-        k = th / giro_de(0.0)
-        Et = Vector((lado * (0.002 + 0.012 * k), 0.006 * k * lado, h))
-        R = Matrix.Rotation(-lado * th, 4, 'Y') @ Matrix.Rotation(tor * k, 4, 'X')
-        o.matrix_world = Matrix.Translation(Et) @ R @ Matrix.Translation(-E0) @ M0
-        o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
-    o.rigid_body.keyframe_insert('kinematic', frame=1)
-    for fc in C._curvas(o.animation_data.action):
-        for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
-
-# el tablero entero hasta el golpe (las mitades dejan ver la raya de la grieta): tapa las dos y desaparece en el impacto
+# el tablero entero hasta el golpe (los cachos dejarían ver sus juntas): los tapa y desaparece cuando se mueven
 entero = caja('tablero-entero', (0, 0, H - GR / 2 + 0.0004), (W + 0.001, D + 0.001, GR + 0.0016), M_TABLA)
-entero.hide_render = False; entero.keyframe_insert('hide_render', frame=FG - 1)
-entero.hide_render = True; entero.keyframe_insert('hide_render', frame=FG)
+bpy.context.view_layer.update()
+reposo(entero)
+entero.hide_render = False; entero.keyframe_insert('hide_render', frame=FG)
+entero.hide_render = True; entero.keyframe_insert('hide_render', frame=FG + 1)
 
-# ── Lo que hay encima (se suelta en el golpe con un salto) ──
-def hoja(nombre, imagen, w, h, pos, rz, grueso=0.0012):
-    bpy.ops.mesh.primitive_plane_add(location=pos, rotation=(0, 0, math.radians(rz)))
+
+# ── Los papeles: tela fina con la rigidez del papel (se doblan al caer); impresos por delante, en blanco por detrás ──
+def hoja(nombre, imagen, w, h, pos, rz, nx, ny, dobla=1.0):
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=nx, y_subdivisions=ny, size=1.0, location=pos, rotation=(0, 0, math.radians(rz)))
     o = bpy.context.object; o.name = nombre
-    o.scale = (w / 2, h / 2, 1); bpy.ops.object.transform_apply(scale=True)
-    so = o.modifiers.new('grueso', 'SOLIDIFY'); so.thickness = grueso; so.offset = 0
-    bpy.ops.object.modifier_apply(modifier='grueso')
-    o.data.materials.append(papel(nombre, imagen))
-    o.select_set(False)
+    o.scale = (w, h, 1)
+    solo_escala(o)
+    for pl in o.data.polygons: pl.use_smooth = True
+    o.data.materials.append(impreso(nombre, imagen)); o.data.materials.append(M_DORSO)
+    o['dobla'] = dobla
     return o
 
 
+def papel(o):
+    """La tela del papel. Se pone después de pasar la física rígida a fotogramas clave: la tela solo choca bien con lo
+    que se mueve por claves (con la física rígida en marcha vería los cachos donde estaban en reposo y flotaría)."""
+    tl = o.modifiers.new('papel', 'CLOTH')
+    st = tl.settings
+    st.quality = 10
+    st.mass = 0.3
+    st.air_damping = 3.0
+    st.bending_model = 'ANGULAR'
+    st.tension_stiffness = st.compression_stiffness = st.shear_stiffness = 80.0
+    st.bending_stiffness = 40.0 * o['dobla']
+    st.tension_damping = st.compression_damping = st.shear_damping = 5.0
+    st.bending_damping = 0.3
+    cs = tl.collision_settings
+    cs.use_collision, cs.distance_min, cs.collision_quality = True, 0.0015, 4
+    cs.use_self_collision = False
+    tl.point_cache.frame_start, tl.point_cache.frame_end = FG - 2, F(FIN)
+    so = o.modifiers.new('grosor', 'SOLIDIFY'); so.thickness = 0.0004; so.offset = 0; so.material_offset = 1; so.material_offset_rim = 1
+
+
 arriba = H + 0.0019
-objetos = []
-p303 = hoja('303', '303.png', 0.27, 0.374, (-0.02, -0.03, arriba), -7)
-fisica(p303, masa=0.006, forma='BOX', friccion=0.5, rebote=0.05, margen=0.0004, amort=(0.6, 0.6))
-objetos.append((p303, (-0.15, -0.9, 1.5), (1.5, -2.5, 0.8)))
+papeles = [hoja('303', '303.png', 0.27, 0.374, (IMP.x - 0.02, IMP.y, arriba), -7, 18, 25, 3.0)]
 for i in range(7):
     x, y = 0.30 + (i % 3) * 0.04 + rnd(i, 1) * 0.02, -0.16 + i * 0.05
-    t = hoja(f'ticket{i}', f'ticket{i}.png', 0.08, 0.17, (x, y, arriba + 0.0014 * (i + 1)), rnd(i, 2) * 35)
-    fisica(t, masa=0.002, forma='BOX', friccion=0.5, rebote=0.1, margen=0.0004, amort=(0.75, 0.6))
-    objetos.append((t, (rnd(i, 4) * 0.7, -0.9 + rnd(i, 5) * 0.35, 1.6 + rnd(i, 6) * 0.4), (rnd(i, 7) * 9, rnd(i, 8) * 9, rnd(i, 9) * 6)))
-posit = hoja('posit', 'posit.png', 0.085, 0.085, (-0.33, 0.2, arriba), 8, 0.0008)
-fisica(posit, masa=0.001, forma='BOX', friccion=0.5, margen=0.0003, amort=(0.85, 0.7))
-objetos.append((posit, (-0.3, -0.6, 1.5), (4, -6, 3)))
+    papeles.append(hoja(f'ticket{i}', f'ticket{i}.png', 0.08, 0.17, (x, y, arriba + 0.0012 * (i + 1)), rnd(i, 2) * 35, 6, 12, 0.6))
+papeles.append(hoja('posit', 'posit.png', 0.085, 0.085, (-0.33, 0.2, arriba), 8, 6, 6, 2.0))
+
+# el empujón del golpe a los papeles: un instante de fuerza desde debajo del impacto (solo a la tela)
+bpy.ops.object.effector_add(type='FORCE', location=(IMP.x, IMP.y, H - 0.12))
+campo = bpy.context.object; campo.name = 'empujon'
+campo.field.use_max_distance, campo.field.distance_max = True, 0.75
+campo.field.falloff_type, campo.field.falloff_power = 'SPHERE', 1.0
+for f_, v_ in ((FG, 0.0), (FG + 1, 3000.0), (FG + 3, 0.0)):
+    campo.field.strength = v_; campo.keyframe_insert('field.strength', frame=f_)
+deselecciona()
 
 # calculadora: cuerpo, pantalla y teclas en una pieza
 bm = bmesh.new()
-caja_bm(bm, (0, 0, 0.009), (0.09, 0.15, 0.018))
+bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((0, 0, 0.009)) @ Matrix.Diagonal((0.09, 0.15, 0.018, 1)))
 for fa in bm.faces: fa.material_index = 0
 for r_ in range(5):
     for c_ in range(4):
         n0 = len(bm.faces)
-        caja_bm(bm, (-0.03 + c_ * 0.02, -0.06 + r_ * 0.02, 0.0195), (0.014, 0.013, 0.004))
+        bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((-0.03 + c_ * 0.02, -0.06 + r_ * 0.02, 0.0195)) @ Matrix.Diagonal((0.014, 0.013, 0.004, 1)))
         for fa in list(bm.faces)[n0:]: fa.material_index = 1
-calc = malla('calculadora', bm, [liso('calc', '#2B313B', 0.45), liso('tecla', '#4A525F', 0.4)])
-calc.location, calc.rotation_euler = (-0.36, -0.14, H), (0, 0, math.radians(12))
-pant = C.plano('pantalla', (0, 0.048, 0.0185), 0.07, 0.024, None, rot=(0, 0, 0))
-pant.data.materials.clear(); pant.data.materials.append(papel('pantalla', 'pantalla.png')); pant.parent = calc
+me = bpy.data.meshes.new('calculadora'); bm.to_mesh(me); bm.free()
+calc = bpy.data.objects.new('calculadora', me); s.collection.objects.link(calc)
+me.materials.append(liso('calc', '#2B313B', 0.45)); me.materials.append(liso('tecla', '#4A525F', 0.4))
+calc.location, calc.rotation_euler = (-0.36, -0.14, H + 0.0004), (0, 0, math.radians(12))
+bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0, 0.048, 0.0185))
+pant = bpy.context.object; pant.scale = (0.07, 0.024, 1); solo_escala(pant)
+pant.data.materials.append(impreso('pantalla', 'pantalla.png')); pant.parent = calc
 fisica(calc, masa=0.15, friccion=0.6, rebote=0.2)
-objetos.append((calc, (-0.35, -0.5, 1.2), (3, 2, 5)))
+choca_papel(calc)
 
 # taza con café y boli
-bpy.ops.mesh.primitive_cylinder_add(radius=0.042, depth=0.095, location=(0.36, 0.2, H + 0.0475), vertices=40)
+bpy.ops.mesh.primitive_cylinder_add(radius=0.042, depth=0.095, location=(0.36, 0.2, H + 0.048), vertices=40)
 taza = bpy.context.object; taza.name = 'taza'
 taza.data.materials.append(liso('ceramica', '#F4F6F8', 0.15))
 bpy.ops.mesh.primitive_torus_add(major_radius=0.026, minor_radius=0.007, location=(0.402, 0.2, H + 0.05), rotation=(math.pi / 2, 0, 0))
 asa = bpy.context.object; asa.data.materials.append(taza.data.materials[0])
 bpy.ops.mesh.primitive_cylinder_add(radius=0.037, depth=0.002, location=(0.36, 0.2, H + 0.085), vertices=40)
 cafe = bpy.context.object; cafe.data.materials.append(liso('cafe', '#2A1A10', 0.08))
-for o in (asa, cafe): o.select_set(True)
-bpy.context.view_layer.objects.active = taza; taza.select_set(True); bpy.ops.object.join()
-bpy.ops.object.origin_set(type='ORIGIN_CENTER_OF_MASS', center='MEDIAN'); taza.select_set(False)
-for p in taza.data.polygons: p.use_smooth = True
+deselecciona()
+for o in (asa, cafe, taza): o.select_set(True)
+bpy.context.view_layer.objects.active = taza; bpy.ops.object.join()
+bpy.ops.object.origin_set(type='ORIGIN_CENTER_OF_MASS', center='MEDIAN'); deselecciona()
+for pl in taza.data.polygons: pl.use_smooth = True
 fisica(taza, masa=0.3, friccion=0.5, rebote=0.25)
-objetos.append((taza, (0.3, -0.45, 1.1), (2, -3, 1)))
-bpy.ops.mesh.primitive_cylinder_add(radius=0.0055, depth=0.14, location=(-0.17, 0.22, H + 0.0056), rotation=(0, math.pi / 2, math.radians(25)), vertices=16)
+choca_papel(taza)
+bpy.ops.mesh.primitive_cylinder_add(radius=0.0055, depth=0.14, location=(-0.17, 0.22, H + 0.006), rotation=(0, math.pi / 2, math.radians(25)), vertices=16)
 boli = bpy.context.object; boli.name = 'boli'; boli.data.materials.append(liso('boli', '#2F7FE0', 0.3))
-boli.select_set(False)
+deselecciona()
 fisica(boli, masa=0.01, friccion=0.4, rebote=0.3)
-objetos.append((boli, (-0.2, -0.5, 1.3), (6, 14, 2)))
-for o, v, g in objetos: suelta(o, PG, v, g)
+# con el golpe todo da un saltito y luego cae con los cachos
+for o, v, g in ((calc, (-0.25, -0.15, 0.7), (2, 1.5, 3)), (taza, (0.2, -0.1, 0.6), (1.5, -2, 1)), (boli, (-0.15, -0.1, 0.9), (4, 9, 2))):
+    suelta(o, PG, v, g)
 
-# astillas: trozos de madera que salen de la grieta (solo chocan con el suelo)
-for i in range(46):
-    gr = i < 8
-    x, y = grieta[min(22, max(0, 10 + int(rnd(i, 10) * 7)))]
-    tam = (0.06 + 0.05 * abs(rnd(i, 11)), 0.012 + 0.01 * abs(rnd(i, 12)), 0.01) if gr else (0.018 + 0.03 * abs(rnd(i, 11)), 0.004 + 0.005 * abs(rnd(i, 12)), 0.003)
-    a = caja(f'astilla{i}', (x, y, H - 0.012), tam, M_ASTILLA)
-    a.rotation_euler = (rnd(i, 13), rnd(i, 14), rnd(i, 15) * 3)
-    fisica(a, masa=0.02 if gr else 0.004, forma='BOX', friccion=0.7, rebote=0.2, margen=0.0005, capas=(1,), amort=(0.1, 0.1))
+# astillas: tiras de madera que salen de la rotura (solo chocan con el suelo)
+for i in range(28):
+    gr = i < 6
     ang = rnd(i, 16) * math.pi
-    v = (1.1 if gr else 1.8) * (0.5 + abs(rnd(i, 17)))
-    suelta(a, PG, (math.cos(ang) * v * 0.8, math.sin(ang) * v * 0.5 - 0.2, (1.4 if gr else 2.2) + abs(rnd(i, 18)) * 1.6), (rnd(i, 19) * 25, rnd(i, 20) * 25, rnd(i, 21) * 25))
-    a.hide_render = True; a.keyframe_insert('hide_render', frame=FG - 1)
-    a.hide_render = False; a.keyframe_insert('hide_render', frame=FG)
+    rr = 0.02 + 0.06 * abs(rnd(i, 10))
+    tam = (0.05 + 0.05 * abs(rnd(i, 11)), 0.01 + 0.008 * abs(rnd(i, 12)), 0.008) if gr else (0.016 + 0.03 * abs(rnd(i, 11)), 0.003 + 0.004 * abs(rnd(i, 12)), 0.0025)
+    a = caja(f'astilla{i}', (IMP.x + math.cos(ang) * rr * 1.4, IMP.y + math.sin(ang) * rr * 0.8, H - 0.012), tam, M_ASTILLA)
+    a.rotation_euler = (rnd(i, 13) * 0.4, rnd(i, 14) * 0.4, ang)
+    fisica(a, masa=0.02 if gr else 0.004, forma='BOX', friccion=0.7, rebote=0.2, margen=0.0005, capas=(1,), amort=(0.1, 0.1))
+    v = (0.7 if gr else 1.1) * (0.5 + abs(rnd(i, 17)))
+    suelta(a, PG, (math.cos(ang) * v * 0.6, math.sin(ang) * v * 0.4, (0.8 if gr else 1.2) + abs(rnd(i, 18)) * 0.8), (rnd(i, 19) * 25, rnd(i, 20) * 25, rnd(i, 21) * 25))
+    a.hide_render = True; a.keyframe_insert('hide_render', frame=FG)
+    a.hide_render = False; a.keyframe_insert('hide_render', frame=FG + 1)
 
 # ── El brazo: sudadera marino, muñeca y puño cerrado (nudillos, cuatro dedos doblados y el pulgar por delante) ──
 # Ejes locales: -Z, hacia donde pega; +Y, el dorso de la mano; +X, del meñique al índice. El origen, en la cara de los nudillos.
@@ -430,7 +519,7 @@ brazo = bpy.data.objects.new('brazo', None); s.collection.objects.link(brazo)
 
 def pieza(o, mat):
     o.data.materials.clear(); o.data.materials.append(mat)
-    for p in getattr(o.data, 'polygons', []): p.use_smooth = True
+    for pl in getattr(o.data, 'polygons', []): pl.use_smooth = True
     o.parent = brazo
     o.select_set(False)
     return o
@@ -451,7 +540,6 @@ def bola(nombre, c, esc, mat):
     return pieza(o, mat)
 
 
-# dorso y palma
 bpy.ops.mesh.primitive_cube_add(location=(0, 0.002, 0.058))
 mano = bpy.context.object; mano.name = 'mano'; mano.scale = (0.044, 0.02, 0.046)
 sb = mano.modifiers.new('suave', 'SUBSURF'); sb.levels = sb.render_levels = 3
@@ -466,48 +554,92 @@ tubo('pulgar', [(0.044, -0.006, 0.09), (0.05, -0.026, 0.06), (0.04, -0.044, 0.03
      [0.016, 0.014, 0.012, 0.0112, 0.0104, 0.0095], M_PIEL)
 tubo('muneca', [(0, 0.0, 0.08), (0, 0.002, 0.13), (0, 0.004, 0.2)], [0.03, 0.027, 0.03], M_PIEL)
 manga = tubo('manga', [(0, 0.006, 0.15), (0, 0.01, 0.4), (0, 0.02, 0.8), (0, 0.03, 1.3)], [0.042, 0.05, 0.058, 0.065], M_TELA)
-bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = manga; manga.select_set(True)
+manga.data.resolution_u, manga.data.bevel_resolution = 80, 12   # malla fina para los pliegues
+deselecciona(); bpy.context.view_layer.objects.active = manga; manga.select_set(True)
 bpy.ops.object.convert(target='MESH'); manga = bpy.context.object; manga.select_set(False)
-for p in manga.data.polygons: p.use_smooth = True
-dsp = manga.modifiers.new('arrugas', 'DISPLACE')
-tx = bpy.data.textures.new('arrugas', 'CLOUDS'); tx.noise_scale = 0.05; dsp.texture = tx; dsp.strength = 0.012; dsp.texture_coords = 'OBJECT'
+for v in manga.data.vertices:   # pliegues sueltos y torcidos, a trozos: la tela se amontona en el puño y en el codo
+    z = v.co.z; eje = Vector((0.0, 0.006 + (z - 0.15) / 1.15 * 0.024, z)); rad = v.co - eje; rad.z = 0.0
+    if rad.length < 1e-6: continue
+    th = math.atan2(rad.y, rad.x)
+    amp = 0.0008 + 0.005 * math.exp(-((z - 0.2) / 0.07) ** 2) + 0.0035 * math.exp(-((z - 0.55) / 0.07) ** 2)
+    cresta = (0.5 + 0.5 * math.sin(z * 150.0 + 8.0 * math.sin(z * 9.0) + 2.0 * th + 1.2 * math.sin(th * 3.0 + z * 11.0))) ** 3
+    trozo = 0.5 + 0.5 * math.sin(th + z * 19.0 + 2.0 * math.sin(z * 7.0))   # cada pliegue rodea solo parte del brazo
+    v.co += rad.normalized() * amp * cresta * (0.35 + 0.65 * trozo)
+for pl in manga.data.polygons: pl.use_smooth = True
 tubo('puno', [(0, 0.005, 0.145), (0, 0.006, 0.17)], [0.046, 0.046], M_TELA)
 
-# el puñetazo: desde detrás de la cámara (hombro derecho) al centro de la mesa
-IMP = Vector((0.0, -0.03, H + 0.004))
-HOMBRO = Vector((0.95, -0.45, 1.55))
-d = (IMP - HOMBRO).normalized()
-z = -d
-y = (Vector((0.3, 0.2, 1.0)) - Vector((0.3, 0.2, 1.0)).dot(z) * z).normalized()
-x = y.cross(z)
-giro = Matrix((x, y, z)).transposed().to_euler()
-brazo.rotation_euler = giro
-recorrido = [(0.0, -1.6), (0.15, -1.55), (0.3, -0.75), (0.4, -0.24), (PG, 0.0), (PG + 0.06, 0.1), (0.58, 0.15), (0.68, 0.1), (1.0, -1.6), (FIN, -1.6)]
-for t, k in recorrido:
-    brazo.location = IMP + d * k
-    brazo.keyframe_insert('location', frame=F(t))
+# el golpe: alguien de pie a la derecha de la mesa (el hombro, justo fuera de cuadro, a un brazo del 303) saca el puño
+# hacia arriba, lo baja en arco acelerando, atraviesa el tablero roto, rebota un poco, se queda un instante y lo retira.
+# El puño está siempre en HOMBRO + dirección × largo (gira desde el hombro), así la manga nunca cruza el plano; fuera de
+# ese segundo y medio el brazo no se ve.
+HOMBRO = Vector((0.52, -0.38, 1.32))
+
+
+def desde_hombro(p):
+    v = p - HOMBRO
+    return v.normalized(), v.length
+
+
+ARRIBA, GOLPE = desde_hombro(IMP + Vector((0.2, -0.27, 1.0))), desde_hombro(IMP)
+PASA, REBOTE = desde_hombro(IMP + Vector((-0.02, 0.01, -0.21))), desde_hombro(IMP + Vector((0.0, 0.0, -0.14)))
+FUERA = (ARRIBA[0], 0.0)
+TRAMOS = [(PG - 0.6, FUERA, PG - 0.25, ARRIBA, lambda u: 1 - (1 - u) ** 2),   # lo sube (fuera de cuadro) y se frena
+          (PG - 0.25, ARRIBA, PG, GOLPE, lambda u: u ** 2.4),                  # baja en arco acelerando
+          (PG, GOLPE, PG + 0.08, PASA, lambda u: 1 - (1 - u) ** 2),            # atraviesa y se frena
+          (PG + 0.08, PASA, PG + 0.25, REBOTE, lambda u: u * u * (3 - 2 * u)), # rebota un poco
+          (PG + 0.32, REBOTE, PG + 0.8, FUERA, lambda u: u * u)]               # y lo retira deprisa
+
+
+def puno_en(t):
+    """(dirección desde el hombro, largo) en el segundo t."""
+    if t <= TRAMOS[0][0] or t >= TRAMOS[-1][2]: return FUERA
+    for i, (t0, (d0, l0), t1, (d1, l1), e) in enumerate(TRAMOS):
+        if t < t0: return TRAMOS[i - 1][3]   # entre dos tramos, quieto donde acabó el anterior
+        if t <= t1:
+            u = e((t - t0) / (t1 - t0))
+            return d0.lerp(d1, u).normalized(), l0 + (l1 - l0) * u
+    return FUERA
+
+
+prev = None
+for f in range(F(PG - 0.7), F(PG + 1.1) + 1):
+    t = (f - 1) / C.FPS
+    d, largo = puno_en(t)
+    z = -d
+    pista = Vector((0.2, -1.0, 0.5))
+    y = (pista - pista.dot(z) * z).normalized()
+    giro = Matrix((y.cross(z), y, z)).transposed()
+    eul = giro.to_euler('XYZ', prev) if prev else giro.to_euler('XYZ')
+    prev = eul
+    brazo.location, brazo.rotation_euler = HOMBRO + d * largo, eul
+    brazo.keyframe_insert('location', frame=f); brazo.keyframe_insert('rotation_euler', frame=f)
 for fc in C._curvas(brazo.animation_data.action):
     for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
-for fc in C._curvas(brazo.animation_data.action):
-    for kp in fc.keyframe_points:
-        if kp.co.x > F(PG + 0.1): kp.interpolation = 'BEZIER'
-# el puño choca: una caja cinemática con la forma del puño, invisible, que empuja la mesa al hundirse
-bpy.ops.mesh.primitive_cube_add(location=(0, -0.012, 0.03))
+for pz in brazo.children:
+    for f, oculto in ((F(PG - 0.62), True), (F(PG - 0.6), False), (F(PG + 0.8), False), (F(PG + 0.82), True)):
+        pz.hide_render = oculto; pz.keyframe_insert('hide_render', frame=f)
+# lo que choca del puño: una caja invisible del tamaño del puño, a ras de los nudillos, que empuja cachos y papeles
+bpy.ops.mesh.primitive_cube_add(location=(0, -0.012, 0.032))
 choque = bpy.context.object; choque.name = 'choque-puno'; choque.scale = (0.04, 0.03, 0.032)
-bpy.ops.object.transform_apply(scale=True)
+solo_escala(choque)
 choque.parent = brazo; choque.hide_render = True; choque.display_type = 'WIRE'
 fisica(choque, masa=5.0, forma='BOX', capas=(0,))
 choque.rigid_body.kinematic = True
-choque.select_set(False)
-s.frame_set(1)
+choca_papel(choque)
+# después de atravesar el tablero deja de chocar (se encoge): al retirarse no arrastra papeles ni cachos
+for f, k in ((F(PG + 0.12), 1.0), (F(PG + 0.12) + 1, 0.001)):
+    choque.scale = (k, k, k); choque.keyframe_insert('scale', frame=f)
+deselecciona()
 
-# ── Cámara: de pie delante de la mesa, a mano; en el golpe da un respingo y luego baja despacio hacia los restos ──
+# ── Cámara: recorre la mesa (el 303, los tickets), se aleja antes del grito, el golpe la sacude y baja hacia los restos ──
 cam, foco = C.camara(lente=30, apertura=5.6)
-pasos = [(0.0, (0.0, -1.72, 1.72), (0.0, 0.0, 0.58)), (PG, (0.0, -1.66, 1.68), (0.0, 0.0, 0.58)),
-         (PG + 0.25, (0.02, -1.76, 1.76), (0.0, -0.05, 0.45)), (2.2, (0.0, -1.75, 1.7), (0.0, -0.15, 0.3)),
-         (5.0, (-0.08, -1.55, 1.45), (0.0, -0.3, 0.15)), (8.0, (0.06, -1.5, 1.32), (0.0, -0.35, 0.1)), (FIN, (0.1, -1.45, 1.25), (0.0, -0.4, 0.08))]
+pasos = [(0.0, (-0.1, -0.62, 1.2), (-0.02, -0.05, H)), (2.0, (0.1, -0.64, 1.17), (0.12, -0.02, H)),
+         (3.6, (0.3, -0.8, 1.24), (0.33, 0.0, H)), (4.5, (0.26, -0.95, 1.3), (0.25, 0.0, H - 0.05)),
+         (5.9, (0.0, -1.64, 1.64), (0.0, 0.0, 0.55)), (PG, (0.0, -1.58, 1.6), (0.0, 0.0, 0.55)),
+         (PG + 0.3, (0.02, -1.7, 1.7), (0.0, -0.02, 0.48)), (8.2, (0.05, -1.58, 1.4), (0.0, -0.1, 0.22)),
+         (9.6, (-0.05, -1.48, 1.26), (0.0, -0.14, 0.14)), (FIN, (-0.1, -1.42, 1.18), (0.0, -0.15, 0.12))]
 C.recorrido(cam, foco, pasos)
-# temblor de cámara al hombro y el golpe (se suma con un vacío padre)
+# temblor de cámara a mano y el del golpe (con un vacío padre, para sumarlos)
 apoyo = bpy.data.objects.new('apoyo', None); s.collection.objects.link(apoyo)
 cam.parent = apoyo
 for f in range(1, F(FIN) + 1):
@@ -515,12 +647,31 @@ for f in range(1, F(FIN) + 1):
     g = t - PG
     sac = math.exp(-g * 6.0) if g > 0 else 0.0
     apoyo.location = (0.004 * math.sin(t * 2.1) + 0.03 * sac * math.sin(t * 83), 0.0, 0.003 * math.cos(t * 1.7) + 0.025 * sac * math.cos(t * 71))
-    apoyo.rotation_euler = (0.012 * sac * math.sin(t * 61), 0.02 * sac * math.sin(t * 57), 0.0)
-    apoyo.keyframe_insert('location', frame=f); apoyo.keyframe_insert('rotation_euler', frame=f)
-# después de FIN no se ve: la cámara no recorta nada (fotogramas en negro y rápidos)
+    apoyo.keyframe_insert('location', frame=f)
+# después de FIN no se ve: la cámara no recorta nada (fotogramas vacíos y rápidos)
+cam.data.clip_start = 0.01
 cam.data.clip_end = 100.0; cam.data.keyframe_insert('clip_end', frame=F(FIN))
-cam.data.clip_end = 0.0011; cam.data.clip_start = 0.001; cam.data.keyframe_insert('clip_end', frame=F(FIN) + 1)
+cam.data.clip_end = 0.011; cam.data.keyframe_insert('clip_end', frame=F(FIN) + 1)
 
-# la física, calculada ya (así las fotos sueltas de --foto salen bien)
+# ── La física: primero lo rígido, pasado a fotogramas clave (el puño, que va colgado del brazo, se queda como está);
+# luego la tela de los papeles, que choca con esas claves. Todo calculado ya, así las fotos sueltas de --foto salen bien.
+# (el operador de Blender que lo hace, rigidbody.bake_to_keyframes, no funciona sin ventana: se hace aquí a mano)
+rigidos = [o for o in s.objects if o.rigid_body and o.rigid_body.type == 'ACTIVE' and o is not choque]
+donde = {o: [] for o in rigidos}
+for f in range(1, F(FIN) + 1):
+    s.frame_set(f)
+    for o in rigidos: donde[o].append(o.matrix_world.copy())
+mundo.enabled = False
+for o in rigidos:
+    o.rotation_mode, prev = 'XYZ', None
+    for f, m in enumerate(donde[o], start=1):
+        loc, rot, _ = m.decompose()
+        prev = rot.to_euler('XYZ', prev) if prev else rot.to_euler('XYZ')
+        o.location, o.rotation_euler = loc, prev
+        o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
+    for fc in C._curvas(o.animation_data.action):
+        if fc.data_path in ('location', 'rotation_euler'):
+            for k in fc.keyframe_points: k.interpolation = 'LINEAR'
+for o in papeles: papel(o)
 for f in range(1, F(FIN) + 1): s.frame_set(f)
 s.frame_set(1)

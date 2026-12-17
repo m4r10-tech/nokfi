@@ -1,9 +1,9 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <!-- 077 · El trimestre antes. Réplica plano a plano de ref-sintaxio-examen-3d con objetos en lugar de muñecos (regla: sin
-     caras): plano subjetivo en 3D (escena3d.py, Blender con física) de un brazo que parte en dos la mesa del 303 y todo cae
-     al suelo, el grito con sacudida y destello rojo, la ventana, el rebobinado «⏪ EL TRIMESTRE ANTES» (la escena 3D al revés) con líneas de VHS y, en el último tercio, la
-     app real a pantalla completa (grabaciones de la cuenta de demo) con «14 días gratis» y nokfi.app. Subtítulo palabra a
+     caras): en 3D (escena3d.py, Blender con física) la mesa del 303 y, en el grito, un brazo que la revienta de un puñetazo
+     en cachos y todo cae al suelo, con sacudida y destello rojo, el rebobinado «⏪ EL TRIMESTRE ANTES» (la escena 3D al
+     revés) con líneas de VHS y, en el último tercio, la app real a pantalla completa (grabaciones de la cuenta de demo) con «14 días gratis» y nokfi.app. Subtítulo palabra a
      palabra arriba con la palabra que suena enmarcada, como en la referencia. Tiempos por frase (voz o "marcas"). -->
 <style>
   .abs { position: absolute; }
@@ -46,27 +46,16 @@ async function appEn(clip, s) {
   if (APP.dataset.url !== url) { APP.src = url; APP.dataset.url = url; await APP.decode(); }
   return APP.src;
 }
-// ── El puñetazo en 3D (escena3d.py, Blender con física): un brazo parte la mesa en dos y todo cae al suelo ──
-// fondo3d(t): el fotograma 3D del segundo t (el rebobinado pide segundos hacia atrás). Se pinta dentro de la capa, así
-// la sacudida, el zoom y la cámara viva le afectan igual que a lo demás.
-const PG = .45;   // instante del puñetazo (el mismo que en escena3d.py)
+// ── El puñetazo en 3D (escena3d.py, Blender con física): un brazo revienta la mesa del 303 y todo cae al suelo ──
+// En la escena 3D el golpe es en el segundo PG3D; aquí cae en el comienzo del grito (frase 3), con voz o sin ella: el
+// segundo de la escena que se ve es t + PG3D − e3. fondo3d(s) pinta el fotograma del segundo s de la escena (el
+// rebobinado pide segundos hacia atrás) dentro de la capa, así la sacudida y el zoom le afectan igual que a lo demás.
+const PG3D = 6.7;   // el puñetazo en escena3d.py (PG)
 const F3D = document.createElement('img');
-async function fondo3d(t, estilo = '') {
-  const c = DATA.cine, f = Math.min(c.n, Math.max(1, Math.floor(t * c.fps + 1e-6) + 1)), url = `${c.dir}/${String(f).padStart(5, '0')}.jpg`;
+async function fondo3d(s, estilo = '') {
+  const c = DATA.cine, f = Math.min(c.n, Math.max(1, Math.floor(s * c.fps + 1e-6) + 1)), url = `${c.dir}/${String(f).padStart(5, '0')}.jpg`;
   if (F3D.dataset.url !== url) { F3D.src = url; F3D.dataset.url = url; await F3D.decode(); }
   return `<img src="${url}" class="abs" style="left:0;top:0;width:1080px;height:1920px;${estilo}">`;
-}
-// Ventana a pantalla completa (cielo, nubes, árboles) con papeles que la cruzan
-function ventana(t, s) {
-  let p = '';
-  for (let i = 0; i < 8; i++) { const x = -200 + ((s * 900 + i * 260) % 1500), y = 700 + Math.sin(i * 2.3) * 300 + s * 120 * (i % 3);
-    p += `<div class="abs" style="left:${x}px;top:${y}px;width:${60 + i % 3 * 30}px;height:${80 + i % 2 * 30}px;background:#fff;transform:rotate(${s * 400 + i * 50}deg) skewX(20deg);opacity:.95"></div>`; }
-  return `<div class="abs" style="inset:0;background:#2E5E5A"></div>
-    <div class="abs" style="left:90px;top:420px;width:900px;height:880px;border:26px solid #DDE3E8;background:linear-gradient(#5BB3F0,#BFE6FF 60%);overflow:hidden">
-      ${[[120, 120], [470, 60], [640, 200]].map(([x, y]) => `<div class="abs" style="left:${x + s * 30}px;top:${y}px;width:220px;height:80px;border-radius:40px;background:#fff"></div>`).join('')}
-      <div class="abs" style="left:-40px;right:-40px;top:520px;height:400px;background:#4CC24A"></div>
-      ${[0, 1, 2].map((i) => `<div class="abs" style="left:${60 + i * 300}px;top:${420 - i % 2 * 30}px;width:240px;height:240px;border-radius:50%;background:#2FA33A"></div>`).join('')}
-      <div class="abs" style="left:0;right:0;top:500px;height:18px;background:#DDE3E8"></div></div>${p}`;
 }
 
 // Cámara siempre viva: empuje lento en cada plano y deriva suave, para que nada se quede congelado
@@ -76,24 +65,21 @@ const VIVO = (t, a) => { const s = Math.max(0, t - a), v = !!DATA.voz, z = v ? 1
 window.pinta = async (t) => {
   let h = '';
   const [e1, e2, e3, e4, e5, e6, e7, e8] = E;
+  const en3d = (x) => x + PG3D - e3;   // el segundo de la escena 3D que se ve en el segundo x del vídeo
   if (t < e3) {
-    // 1-2 · plano subjetivo en 3D: el brazo entra, pega en el 303 y la mesa se parte; la cámara baja hacia los restos
-    h += await fondo3d(t);
-  } else if (t < e4 + 1.9) {
-    // 3-4 · el grito: destello rojo, sacudida, zoom de golpe y papeles que vuelan
-    const s = t - e3, sac = Math.max(0, 1 - s / .6) + (t > e4 ? Math.max(0, 1 - (t - e4) / .5) : 0);
-    const sx = Math.sin(t * 70) * 30 * sac, sy = Math.cos(t * 63) * 24 * sac, vuel = ease.out(tramo(t, e4 - .3, e4 + 1.2));
-    h += await fondo3d(t, `transform-origin:50% 60%;transform:translate(${sx}px,${sy}px) scale(${1.08 + .1 * sac + .06 * vuel})`) + `
-      <div class="abs" style="inset:0;background:radial-gradient(70% 60% at 50% 55%, rgba(229,72,77,${.35 * sac + .12}), rgba(229,72,77,${.45 * sac}))"></div>`;
+    // 1-2 · en 3D: la cámara recorre la mesa (el 303 con «PLAZO: HOY», los tickets), se aleja y asoma el puño
+    h += await fondo3d(en3d(t));
   } else if (t < e5) {
-    // la ventana con papeles que vuelan; empieza el rebobinado
-    const s = t - (e4 + 1.9);
-    h += ventana(t, s);
+    // 3-4 · el grito: el puñetazo revienta la mesa (con su propia sacudida de cámara), destello rojo; en «¡Ni esta factura!»
+    // otra sacudida con zoom de golpe mientras los papeles acaban de caer
+    const s = t - e3, s4 = t - e4, sac = .45 * Math.max(0, 1 - s / .5) + (s4 > 0 ? Math.max(0, 1 - s4 / .5) : 0);
+    const sx = Math.sin(t * 70) * 22 * sac, sy = Math.cos(t * 63) * 18 * sac;
+    h += await fondo3d(en3d(t), `transform-origin:50% 60%;transform:translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) scale(${(1 + .06 * sac).toFixed(4)})`) + `
+      <div class="abs" style="inset:0;background:radial-gradient(70% 60% at 50% 55%, rgba(229,72,77,${(.3 * sac).toFixed(3)}), rgba(229,72,77,${(.42 * sac + .05).toFixed(3)}))"></div>`;
   } else if (t < e6 - .25) {
-    // 5 · «⏪ EL TRIMESTRE ANTES»: líneas de VHS y la escena 3D rebobinada hasta la mesa entera
-    // el rebobinado pasa la física al revés: los papeles vuelven a la mesa y la mesa se recompone
+    // 5 · «⏪ EL TRIMESTRE ANTES»: la escena 3D al revés (los cachos vuelven a la mesa, el puño se va) con líneas de VHS
     const r = tramo(t, e5, e6 - .25);
-    h += await fondo3d(e5 * (1 - ease.inOut(r)));
+    h += await fondo3d(lerp(en3d(e5), PG3D - .7, ease.inOut(r)));
     h += `<div class="abs" style="inset:0;background:rgba(40,60,90,.22);mix-blend-mode:multiply"></div>`;
     for (let i = 0; i < 6; i++) { const y = ((i * 340 + t * 900) % 2100) - 100; h += `<div class="abs" style="left:0;right:0;top:${y}px;height:${4 + i % 2 * 3}px;background:rgba(255,255,255,.75)"></div>`; }
     h += `<div class="abs" style="left:0;right:0;top:520px;text-align:center"><span style="display:inline-flex;align-items:center;gap:18px;padding:18px 36px;border-radius:50px;background:#0B0D12;font:800 46px J;color:#fff">
@@ -111,7 +97,8 @@ window.pinta = async (t) => {
   }
   h += subtitulo(t);
   capa.innerHTML = h;
-  capa.style.cssText = VIVO(t, E.filter((x) => x <= t).pop() || 0);
+  // la escena 3D ya lleva su cámara: la cámara viva, solo en la app
+  capa.style.cssText = t < e6 - .25 ? 'position:absolute;inset:0' : VIVO(t, E.filter((x) => x <= t).pop() || 0);
 };
 </script>
 </body></html>

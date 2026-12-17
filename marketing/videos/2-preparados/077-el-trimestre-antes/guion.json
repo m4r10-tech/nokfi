@@ -18,6 +18,7 @@
  "musicaDesde": 0,
  "mezcla": "efectos",
  "techoSfx": -12,
+ "limite": 0.75,
  "portada": 5.9,
  "biblio": "app-general/oscuro",
  "clips": [
@@ -26,142 +27,157 @@
  ],
  "sfx": [
   {
-   "t": 0.05,
+   "t": "1+0.05",
    "s": "papel/hoja-3",
    "vol": 0.3
   },
   {
-   "t": 0.4,
-   "s": "impacto/whoosh-golpe-1",
-   "vol": 0.5
-  },
-  {
-   "t": 0.45,
-   "s": "impacto/punetazo-2",
-   "vol": 0.9
-  },
-  {
-   "t": 0.45,
-   "s": "cinematico/subgrave-explosion-1",
-   "vol": 0.6
-  },
-  {
-   "t": 0.46,
-   "s": "impacto/golpe-madera-1",
-   "vol": 0.7
-  },
-  {
-   "t": 0.7,
-   "s": "impacto/golpe-tabla-1",
-   "vol": 0.9
-  },
-  {
-   "t": 0.75,
-   "s": "papel/papeles-caen-1",
-   "vol": 0.45
-  },
-  {
-   "t": 0.98,
-   "s": "impacto/golpe-objeto-1",
-   "vol": 0.5
-  },
-  {
-   "t": 1.2,
+   "t": "1+1.2",
    "s": "papel/deslizar-2",
    "vol": 0.25
   },
   {
-   "t": 2.6,
+   "t": "1+2.6",
    "s": "papel/roce-1",
    "vol": 0.25
   },
   {
-   "t": 3.2,
-   "s": "transicion/whoosh-medio-2",
-   "vol": 0.3
+   "t": "2+0.6",
+   "s": "transicion/whoosh-aire-3",
+   "vol": 0.25
   },
   {
-   "t": 4.3,
-   "s": "papel/arrugar-2",
-   "vol": 0.3
-  },
-  {
-   "t": 5.3,
+   "t": "3-0.5",
    "s": "transicion/riser-corto-1",
    "vol": 0.3
   },
   {
-   "t": 5.6,
-   "s": "impacto/golpe-cine-2",
-   "vol": 0.32
+   "t": "3",
+   "s": "impacto/whoosh-golpe-3",
+   "vol": 0.5
   },
   {
-   "t": 5.62,
-   "s": "papel/papeles-caen-1",
+   "t": "3",
+   "s": "impacto/punetazo-2",
+   "vol": 0.9
+  },
+  {
+   "t": "3",
+   "s": "cinematico/subgrave-explosion-1",
+   "vol": 0.6
+  },
+  {
+   "t": "3+0.01",
+   "s": "cinematico/explosion-crujido-1",
+   "vol": 0.45
+  },
+  {
+   "t": "3+0.02",
+   "s": "impacto/golpe-madera-1",
+   "vol": 0.8
+  },
+  {
+   "t": "3+0.3",
+   "s": "impacto/caida-grave-1",
+   "vol": 0.7
+  },
+  {
+   "t": "3+0.27",
+   "s": "impacto/golpe-tabla-1",
+   "vol": 0.9
+  },
+  {
+   "t": "3+0.35",
+   "s": "impacto/toque-madera-1",
+   "vol": 0.6
+  },
+  {
+   "t": "3+0.42",
+   "s": "impacto/golpe-madera-1",
+   "vol": 0.45
+  },
+  {
+   "t": "3+0.53",
+   "s": "impacto/golpe-plastico-1",
+   "vol": 0.45
+  },
+  {
+   "t": "3+0.54",
+   "s": "impacto/toque-cristal-1",
+   "vol": 0.3
+  },
+  {
+   "t": "3+0.65",
+   "s": "impacto/toque-madera-1",
+   "vol": 0.5
+  },
+  {
+   "t": "3+0.83",
+   "s": "impacto/golpe-madera-1",
    "vol": 0.35
   },
   {
-   "t": 6.9,
+   "t": "3+1.9",
+   "s": "papel/papeles-caen-1",
+   "vol": 0.4
+  },
+  {
+   "t": "3+1.0",
+   "s": "papel/deslizar-2",
+   "vol": 0.25
+  },
+  {
+   "t": "4",
    "s": "impacto/golpe-cine-3",
    "vol": 0.32
   },
   {
-   "t": 6.95,
+   "t": "4+0.05",
    "s": "papel/hoja-5",
    "vol": 0.3
   },
   {
-   "t": 7.2,
-   "s": "transicion/whoosh-aire-3",
-   "vol": 0.3
-  },
-  {
-   "t": 8.8,
-   "s": "transicion/whoosh-largo-2",
-   "vol": 0.3
-  },
-  {
-   "t": 9.6,
+   "t": "5",
    "s": "transicion/rebobinado-2",
    "vol": 0.32
   },
   {
-   "t": 10.2,
+   "t": "5+0.6",
    "s": "glitch/interferencia-2",
    "vol": 0.25
   },
   {
-   "t": 12.35,
+   "t": "6-0.25",
    "s": "transicion/zoom-entrada-1",
    "vol": 0.35
   },
   {
-   "t": 12.9,
+   "t": "6+0.3",
    "s": "interfaz/scroll-2",
    "vol": 0.3
   },
   {
-   "t": 14.4,
+   "t": "7",
    "s": "interfaz/clic-suave-3",
    "vol": 0.35
   },
   {
-   "t": 14.6,
+   "t": "7+0.2",
    "s": "interfaz/abrir-2",
    "vol": 0.3
   },
   {
-   "t": 15.3,
+   "t": "7+0.9",
    "s": "interfaz/correcto-2",
    "vol": 0.3
   },
   {
-   "t": 16.4,
+   "t": "8+0.2",
    "s": "transicion/whoosh-tecno-3",
    "vol": 0.3
   },
   {
-   "t": 16.7,
+   "t": "8+0.5",
    "s": "interfaz/exito-3",
    "vol": 0.35
   }
