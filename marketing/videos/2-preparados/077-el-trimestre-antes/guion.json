@@ -51,19 +51,19 @@
    "vol": 0.7
   },
   {
-   "t": 0.47,
+   "t": 0.7,
    "s": "impacto/golpe-tabla-1",
-   "vol": 0.8
-  },
-  {
-   "t": 0.5,
-   "s": "impacto/golpe-objeto-1",
-   "vol": 0.5
+   "vol": 0.9
   },
   {
    "t": 0.75,
    "s": "papel/papeles-caen-1",
    "vol": 0.45
+  },
+  {
+   "t": 0.98,
+   "s": "impacto/golpe-objeto-1",
+   "vol": 0.5
   },
   {
    "t": 1.2,
@@ -166,5 +166,6 @@
    "vol": 0.35
   }
  ],
- "vozDesde": 0.9
+ "vozDesde": 0.9,
+ "cine": "escena3d.py"
 }

@@ -1,8 +1,8 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <!-- 077 · El trimestre antes. Réplica plano a plano de ref-sintaxio-examen-3d con objetos en lugar de muñecos (regla: sin
-     caras): plano subjetivo sobre la mesa con el 303 el último día, la cámara al hombro, el grito con sacudida, papeles que
-     vuelan y destello rojo, la ventana, el rebobinado «⏪ EL TRIMESTRE ANTES» con líneas de VHS y, en el último tercio, la
+     caras): plano subjetivo en 3D (escena3d.py, Blender con física) de un brazo que parte en dos la mesa del 303 y todo cae
+     al suelo, el grito con sacudida y destello rojo, la ventana, el rebobinado «⏪ EL TRIMESTRE ANTES» (la escena 3D al revés) con líneas de VHS y, en el último tercio, la
      app real a pantalla completa (grabaciones de la cuenta de demo) con «14 días gratis» y nokfi.app. Subtítulo palabra a
      palabra arriba con la palabra que suena enmarcada, como en la referencia. Tiempos por frase (voz o "marcas"). -->
 <style>
@@ -46,62 +46,15 @@ async function appEn(clip, s) {
   if (APP.dataset.url !== url) { APP.src = url; APP.dataset.url = url; await APP.decode(); }
   return APP.src;
 }
-// ── La mesa en perspectiva (plano subjetivo) con el 303, tickets, nota y calculadora ──
-// Al principio un puñetazo (fuera de plano: solo su sombra y la estela) la parte en dos por el 303.
-// rota: 0-1, cuánto se han hundido las dos mitades (en V, por la grieta); grieta: 0-1, cuánto se ha abierto;
-// golpe: segundos desde el impacto (astillas, polvo y el bote de lo que hay encima); sombra: 0-1, el puño que llega.
-const PG = .45;   // instante del puñetazo
-const IMP = [1060, 1050];   // punto del golpe en la superficie de la mesa (en el 303)
-const GRIETA = [[990, -3000], [990, 0], [1012, 180], [984, 340], [1032, 520], [1004, 700], [1046, 880], [1060, 1050], [1096, 1200], [1068, 1380], [1112, 1560], [1088, 1760], [1132, 1980], [1116, 2200], [1116, 5000]];
-const RAMAS = [[[1060, 1050], [960, 1010], [880, 1060], [790, 1030]], [[1060, 1050], [1150, 990], [1240, 1010], [1330, 950]], [[1060, 1050], [1010, 1150], [930, 1240]], [[1060, 1050], [1160, 1120], [1210, 1230], [1300, 1260]], [[1060, 1050], [1030, 930], [1080, 840]], [[1060, 1050], [1120, 1000], [1150, 900]]];
-const ASTILLAS = Array.from({ length: 70 }, (_, i) => { const a = i * 2.399, v = 220 + (i * 97) % 620, gr = i < 10;   // las 10 primeras, trozos grandes del tablero
-  return { vx: Math.cos(a) * v * (gr ? .5 : 1), vy: Math.sin(a) * v * .8 * (gr ? .5 : 1), vz: (gr ? 380 : 500) + (i * 131) % 700, g: gr ? 60 + i * 7 : [12, 20, 30, 40][i % 4], h: gr ? 30 + i * 3 : [6, 9, 12, 7][i % 4], c: ['#5E656D', '#8F969E', '#3E444B', '#F4F1EA', '#A8AEB5'][i % 5], r0: i * 37, rv: (i % 2 ? 1 : -1) * (400 + i * 23) }; });
-const linea = (pts, w, c, k = 1) => { let L = 0; const seg = pts.slice(1).map((q, i) => { const d = Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]); L += d; return d; });
-  return `<polyline points="${pts.map((q) => q.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="bevel" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - k)}"/>`; };
-function mesa(t, { rx = 52, x = 0, y = 0, z = 1, rz = 0, desorden = 0, vuelan = 0, rota = 0, grieta = 0, golpe = -1, sombra = 0 } = {}) {
-  // bote de lo que hay encima de la mesa con el golpe (sube y cae dos veces)
-  const bote = (k) => golpe < 0 ? 0 : Math.max(0, Math.sin(Math.min(golpe, .9) * Math.PI / .3)) * Math.exp(-golpe * 3.2) * 90 * k;
-  const papel = `<div class="abs" style="left:300px;top:700px;width:520px;height:700px;background:#FBFAF6;box-shadow:0 10px 20px rgba(0,0,0,.25);transform:translate(0,${-bote(.5) * .9}px) scale(${1 + bote(.5) / 500}) rotate(-8deg);padding:40px 44px;color:#23314A">
-      <div style="font:700 44px Georgia,serif;letter-spacing:2px">MODELO 303</div><div style="font:italic 400 32px Georgia,serif;color:#2F7FE0;margin-top:6px">4.º trimestre</div>
-      ${Array.from({ length: 9 }, (_, i) => `<div style="height:2px;background:#C9CED6;margin-top:${i ? 40 : 34}px"></div>`).join('')}
-      <div style="position:absolute;right:40px;bottom:60px;font:800 40px J;color:#E5484D;transform:rotate(-6deg);border:5px solid #E5484D;padding:4px 14px;border-radius:8px">PLAZO: HOY</div></div>`;
-  let tickets = '';
-  for (let i = 0; i < 7; i++) { const vx = Math.sin(i * 2.1) * 900 * vuelan, vy = -Math.abs(Math.cos(i * 1.7)) * 1200 * vuelan, r = (i * 47 % 60 - 30) + vuelan * (i % 2 ? 300 : -260) + (golpe >= 0 ? Math.min(golpe, .5) * (i % 2 ? 40 : -50) : 0);
-    tickets += `<div class="abs" style="left:${820 + (i % 3) * 30 + vx}px;top:${560 + i * 60 + vy}px;width:200px;height:300px;background:#fff;box-shadow:0 6px 12px rgba(0,0,0,.2);transform:translate(0,${-bote(1 + i % 3 * .4) * .9}px) scale(${1 + bote(1 + i % 3 * .4) / 500}) rotate(${r + desorden * Math.sin(t * 9 + i) * 4}deg);padding:20px;font:600 20px monospace;color:#555">TICKET<br>${['Gasolinera', 'Papelería', 'Café', 'Ferretería', 'Imprenta', 'Parking', 'Taxi'][i]}<br>${(12 + i * 7.35).toFixed(2).replace('.', ',')} €</div>`; }
-  // la grieta, las ramas y la abolladura (en la superficie: cada mitad se lleva su parte)
-  const marcas = grieta > 0 ? `<svg class="abs" style="left:0;top:0;overflow:visible" width="2080" height="2200">${linea(GRIETA.slice(1, -1), 7, 'rgba(20,16,12,.85)', clamp(grieta * 1.6))}${RAMAS.map((r, i) => linea(r, 4 - i % 2, 'rgba(30,26,22,.7)', clamp(grieta * 2 - i * .12))).join('')}</svg>
-      <div class="abs" style="left:${IMP[0] - 120}px;top:${IMP[1] - 120}px;width:240px;height:240px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,${.45 * grieta}),transparent)"></div>` : '';
-  const ensombra = sombra > 0 ? `<div class="abs" style="left:${IMP[0] - 260 * (1.6 - sombra)}px;top:${IMP[1] - 200 * (1.6 - sombra)}px;width:${520 * (1.6 - sombra)}px;height:${400 * (1.6 - sombra)}px;border-radius:50%;background:radial-gradient(closest-side,rgba(10,12,16,${.9 * Math.pow(sombra, .6)}),transparent);filter:blur(${30 * (1 - sombra) + 8}px)"></div>` : '';
-  const encima = `<div class="abs" style="left:500px;top:0;width:1080px;height:2200px;transform-style:preserve-3d">${papel}${tickets}
-        <div class="abs" style="left:80px;top:420px;width:220px;height:220px;background:#FFE46B;transform:translate(0,${-bote(.8) * .9}px) scale(${1 + bote(.8) / 500}) rotate(${6 + desorden * Math.sin(t * 7) * 3 + (golpe >= 0 ? 14 * Math.min(golpe * 3, 1) : 0)}deg);box-shadow:0 6px 12px rgba(0,0,0,.2);padding:26px;font:700 44px 'Patrick Hand',J;color:#5E4B2F">¿IVA?<br>¿130?</div>
-        <div class="abs" style="left:60px;top:1100px;width:260px;height:380px;border-radius:30px;background:#2B313B;box-shadow:0 10px 20px rgba(0,0,0,.35);padding:30px;transform:translate(0,${-bote(.6) * .9}px) scale(${1 + bote(.6) / 500}) rotate(${golpe >= 0 ? -9 * Math.min(golpe * 3, 1) : 0}deg)"><div style="height:80px;border-radius:10px;background:#B9C7A2;font:700 46px monospace;color:#2B313B;text-align:right;padding:12px 14px">0,00</div>
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px">${Array(16).fill('<i style="height:40px;border-radius:8px;background:#4A525F"></i>').join('')}</div></div></div>`;
-  const tablero = `<div class="abs" style="inset:0;background:linear-gradient(180deg,#8F969E,#A8AEB5)"></div>${marcas}${encima}${ensombra}`;
-  let sup;
-  if (rota <= 0) sup = tablero;
-  else {   // dos mitades que se hunden por la grieta, con el hueco oscuro debajo
-    const pts = GRIETA.map(([a, b]) => `${a}px ${b}px`), izq = `polygon(-3000px -3000px,${pts.join(',')},-3000px 5000px)`, der = `polygon(${pts.join(',')},5000px 5000px,5000px -3000px)`;
-    const ang = 13 * rota, hund = 46 * rota, abre = 16 * rota, ox = (k) => GRIETA[7][0];
-    const hueco = `polygon(${GRIETA.map(([a, b]) => `${a - 26}px ${b}px`).join(',')},${[...GRIETA].reverse().map(([a, b]) => `${a + 26}px ${b}px`).join(',')})`;
-    sup = `<div class="abs" style="inset:0;clip-path:${hueco};background:linear-gradient(90deg,#0E0B09,#2A221B 50%,#0E0B09);transform:translateZ(-90px)"></div>
-      <div class="abs" style="inset:0;transform-style:preserve-3d;clip-path:${izq};transform-origin:${ox()}px 1050px;transform:translate(${-abre}px,0) translateZ(${-hund}px) rotateY(${ang}deg) rotateZ(${-1.2 * rota}deg)">${tablero}</div>
-      <div class="abs" style="inset:0;transform-style:preserve-3d;clip-path:${der};transform-origin:${ox()}px 1050px;transform:translate(${abre}px,0) translateZ(${-hund * 1.15}px) rotateY(${-ang * 1.15}deg) rotateZ(${1.5 * rota}deg)">${tablero}</div>`;
-  }
-  // astillas que saltan con gravedad y el polvo del golpe
-  let extra = '';
-  if (golpe >= 0 && golpe < 2.5) {
-    for (const a of ASTILLAS) { const s = golpe, zt = a.vz * s - 1700 * s * s, tz = Math.max(0, zt), sx = a.vx * Math.min(s, a.vz / 850 + .1), sy = a.vy * Math.min(s, a.vz / 850 + .1);
-      extra += `<div class="abs" style="left:${IMP[0] + sx}px;top:${IMP[1] + sy}px;width:${a.g}px;height:${a.h}px;background:${a.c};clip-path:polygon(0 20%,35% 0,100% 30%,80% 100%,10% 85%);transform:translateZ(${tz.toFixed(1)}px) rotate(${(a.r0 + (zt > 0 ? a.rv * s : a.rv * a.vz / 1700)).toFixed(0)}deg) rotateX(${zt > 0 ? -50 : 0}deg);box-shadow:0 1px 2px rgba(0,0,0,.35)"></div>`; }
-    for (let i = 0; i < 4; i++) { const s = golpe, k = ease.out(clamp(s / 1.2)), r = 80 + i * 30 + k * (160 + i * 40), o = .32 * (1 - clamp(s / (.9 + i * .15)));
-      extra += `<div class="abs" style="left:${IMP[0] - r + Math.cos(i * 1.9) * 120 * k}px;top:${IMP[1] - r + Math.sin(i * 1.9) * 90 * k}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:radial-gradient(closest-side,rgba(205,200,190,${o}),transparent);transform:translateZ(${30 + k * 140 + i * 10}px) rotateX(-50deg);filter:blur(10px)"></div>`; }
-  }
-  return `<div class="abs" style="left:0;top:0;width:1080px;height:1920px;perspective:1100px;perspective-origin:540px 600px">
-    <div class="abs" style="left:-500px;top:200px;width:2080px;height:2200px;transform:translate(${x}px,${y}px) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${z});transform-origin:1040px 900px;transform-style:preserve-3d">${sup}${extra}</div></div>`;
-}
-// Fondo de la habitación (pared, estantería, ventana) en colores planos, como la referencia
-function sala(t, k = 1) {
-  return `<div class="abs" style="inset:0;background:linear-gradient(180deg,#26476B 0%,#3E6E8E 35%,#79B8B0 62%,#9EC9BE 100%)"></div>
-    <div class="abs" style="left:620px;top:140px;width:520px;height:500px;background:#E8F4FF;border:16px solid #CFD7DE;opacity:${k}"><div style="position:absolute;inset:0;background:linear-gradient(#7CC5F5,#BFE6FF)"></div></div>`;
+// ── El puñetazo en 3D (escena3d.py, Blender con física): un brazo parte la mesa en dos y todo cae al suelo ──
+// fondo3d(t): el fotograma 3D del segundo t (el rebobinado pide segundos hacia atrás). Se pinta dentro de la capa, así
+// la sacudida, el zoom y la cámara viva le afectan igual que a lo demás.
+const PG = .45;   // instante del puñetazo (el mismo que en escena3d.py)
+const F3D = document.createElement('img');
+async function fondo3d(t, estilo = '') {
+  const c = DATA.cine, f = Math.min(c.n, Math.max(1, Math.floor(t * c.fps + 1e-6) + 1)), url = `${c.dir}/${String(f).padStart(5, '0')}.jpg`;
+  if (F3D.dataset.url !== url) { F3D.src = url; F3D.dataset.url = url; await F3D.decode(); }
+  return `<img src="${url}" class="abs" style="left:0;top:0;width:1080px;height:1920px;${estilo}">`;
 }
 // Ventana a pantalla completa (cielo, nubes, árboles) con papeles que la cruzan
 function ventana(t, s) {
@@ -123,33 +76,24 @@ const VIVO = (t, a) => { const s = Math.max(0, t - a), v = !!DATA.voz, z = v ? 1
 window.pinta = async (t) => {
   let h = '';
   const [e1, e2, e3, e4, e5, e6, e7, e8] = E;
-  const hombro = (k = 1) => [Math.sin(t * 2.1) * 14 * k + Math.sin(t * 5.3) * 4 * k, Math.cos(t * 1.7) * 10 * k];
   if (t < e3) {
-    // 1-2 · plano subjetivo: la mesa con el 303; luego la cámara recorre el desorden
-    const [hx, hy] = hombro(), p = ease.inOut(tramo(t, e2 - .2, e2 + .6));
-    // el puñetazo (fuera de plano): la sombra del puño crece, estela, impacto en PG; la mesa se parte y todo salta
-    const g = t - PG, sac = g > 0 ? Math.exp(-g * 5.5) : 0, rota = g > 0 ? ease.out(clamp((g - .04) / .4)) * (1 + .08 * Math.sin(clamp((g - .04) / .4) * Math.PI)) : 0;
-    h += `<div class="abs" style="inset:0;transform:translate(${(Math.sin(t * 83) * 55 * sac).toFixed(1)}px,${(Math.cos(t * 71) * 45 * sac).toFixed(1)}px) rotate(${(Math.sin(t * 57) * 2.2 * sac).toFixed(2)}deg) scale(${(1 + .12 * sac).toFixed(3)})">`
-      + sala(t) + mesa(t, { rx: lerp(50, 44, p), x: hx + lerp(0, -380, p), y: hy + lerp(0, 120, p), z: lerp(1.05, 1.15, p), rz: lerp(-6, 4, p), desorden: p, sombra: tramo(t, PG - .42, PG) * (g < .05 ? 1 : 0), grieta: clamp(g / .14), rota, golpe: g >= 0 ? g : -1 }) + '</div>';
-    if (g > -.11 && g < .03) { const k = clamp((g + .11) / .11);   // estela del puño, movida y desenfocada, un instante
-      h += `<div class="abs" style="left:${lerp(330, 370, k)}px;top:${lerp(-900, 840, k)}px;width:520px;height:900px;border-radius:45%;background:radial-gradient(closest-side,#0C0E12,rgba(12,14,18,.75) 60%,transparent);filter:blur(${lerp(40, 22, k)}px);opacity:${g < 0 ? .95 : .4}"></div>`; }
-    if (g >= 0 && g < .12) h += `<div class="abs" style="inset:0;background:#fff;opacity:${(.75 * (1 - g / .12)).toFixed(2)}"></div>`;
-    // borde oscuro desenfocado en primer plano (la lámpara), como la cabeza de la referencia
-    h += `<div class="abs" style="left:${-260 + hx * 2}px;top:${-100 + lerp(0, 300, p)}px;width:520px;height:1400px;border-radius:50%;background:#1A1F27;filter:blur(18px);opacity:${lerp(.95, .6, p)}"></div>`;
+    // 1-2 · plano subjetivo en 3D: el brazo entra, pega en el 303 y la mesa se parte; la cámara baja hacia los restos
+    h += await fondo3d(t);
   } else if (t < e4 + 1.9) {
     // 3-4 · el grito: destello rojo, sacudida, zoom de golpe y papeles que vuelan
     const s = t - e3, sac = Math.max(0, 1 - s / .6) + (t > e4 ? Math.max(0, 1 - (t - e4) / .5) : 0);
     const sx = Math.sin(t * 70) * 30 * sac, sy = Math.cos(t * 63) * 24 * sac, vuel = ease.out(tramo(t, e4 - .3, e4 + 1.2));
-    h += sala(t) + `<div class="abs" style="inset:0;transform:translate(${sx}px,${sy}px) scale(${1.08 + .1 * sac})">${mesa(t, { rx: 40, x: -200, y: 60, z: 1.25, rz: 6, desorden: 1, vuelan: vuel, rota: 1, grieta: 1 })}</div>
+    h += await fondo3d(t, `transform-origin:50% 60%;transform:translate(${sx}px,${sy}px) scale(${1.08 + .1 * sac + .06 * vuel})`) + `
       <div class="abs" style="inset:0;background:radial-gradient(70% 60% at 50% 55%, rgba(229,72,77,${.35 * sac + .12}), rgba(229,72,77,${.45 * sac}))"></div>`;
   } else if (t < e5) {
     // la ventana con papeles que vuelan; empieza el rebobinado
     const s = t - (e4 + 1.9);
     h += ventana(t, s);
   } else if (t < e6 - .25) {
-    // 5 · «⏪ EL TRIMESTRE ANTES»: líneas de VHS y la mesa ordenada otra vez (todo vuelve atrás)
-    const [hx, hy] = hombro(.6), r = tramo(t, e5, e6 - .25);
-    h += sala(t) + mesa(t, { rx: 50, x: hx - 380 * (1 - ease.out(r)), y: hy, z: 1.05, rz: -6, vuelan: Math.max(0, .8 - ease.out(r) * 2), rota: 1 - ease.inOut(clamp(r * 1.6)), grieta: 1 - ease.inOut(clamp(r * 1.6 - .3)) });
+    // 5 · «⏪ EL TRIMESTRE ANTES»: líneas de VHS y la escena 3D rebobinada hasta la mesa entera
+    // el rebobinado pasa la física al revés: los papeles vuelven a la mesa y la mesa se recompone
+    const r = tramo(t, e5, e6 - .25);
+    h += await fondo3d(e5 * (1 - ease.inOut(r)));
     h += `<div class="abs" style="inset:0;background:rgba(40,60,90,.22);mix-blend-mode:multiply"></div>`;
     for (let i = 0; i < 6; i++) { const y = ((i * 340 + t * 900) % 2100) - 100; h += `<div class="abs" style="left:0;right:0;top:${y}px;height:${4 + i % 2 * 3}px;background:rgba(255,255,255,.75)"></div>`; }
     h += `<div class="abs" style="left:0;right:0;top:520px;text-align:center"><span style="display:inline-flex;align-items:center;gap:18px;padding:18px 36px;border-radius:50px;background:#0B0D12;font:800 46px J;color:#fff">
