@@ -10,12 +10,13 @@ import { summaryLines, toolLabel } from '../utils/agentSummary';
 import { Badge, ErrorBox } from './ui';
 
 /** S21 — lo que espera el sí del dueño. Lo usan Inicio, Agentes y la página del enlace del email. */
-const REASON = { already_paid: 'rAlreadyPaid', issuer_incomplete: 'rIssuer', ledger_entry_not_found: 'rGone', not_found: 'rGone', original_not_found: 'rGone', email_failed: 'rEmail', email_unavailable: 'rEmail', send_rate_limited: 'rEmail', already_done: 'rDone' };
+const REASON = { already_paid: 'rAlreadyPaid', issuer_incomplete: 'rIssuer', ledger_entry_not_found: 'rGone', not_found: 'rGone', original_not_found: 'rGone', email_failed: 'rEmail', email_unavailable: 'rEmail', send_rate_limited: 'rEmail', already_done: 'rDone', customer_tax_id_required: 'rCustomer' };
 const reasonOf = (t, e) => t(`approvals.${e?.field === 'issue_date_before_last' ? 'rDate' : REASON[e?.error] || 'rOther'}`);
 
 /** Frase con lo que ha pasado al decidir → { ok, text }. */
 export function outcome(t, a) {
   if (a.status === 'rejected') return { ok: true, text: t('approvals.rejected') };
+  if (a.result?.sent === false) return { ok: false, text: t('approvals.issuedNotSent', { n: a.result.number }) };
   if (a.executed || a.executed_at) return { ok: true, text: t('approvals.done') };
   if (a.error) return { ok: false, text: t('approvals.failed', { reason: reasonOf(t, a.error) }) };
   return { ok: true, text: t('approvals.approvedOnly') };
@@ -38,12 +39,29 @@ export function ApprovalList({ items, onChange }) {
     const r = await approvalsApi.decide(a.kind, a.id, approve);
     setBusy(false);
     if (!r.ok) setError(decideError(t, r));
-    else { const o = outcome(t, r.data); if (o.ok) toast.success(o.text); else setError(o.text); }
+    else { const o = outcome(t, r.data); if (o.ok) toast.success(o.text); else if (r.data.executed) toast.error(o.text); else setError(o.text); }
     if (r.ok || r.status === 404) onChange();
+  };
+  // S21: el día 1 pueden esperar varias facturas que se repiten: se emiten todas de una vez.
+  const bills = items.filter(a => a.kind === 'automation' && ['auto_issue', 'auto_issue_send'].includes(a.tool));
+  const issueAll = async () => {
+    setBusy(true); setError(null);
+    let n = 0, bad = null;
+    for (const a of bills) {
+      const r = await approvalsApi.decide(a.kind, a.id, true);
+      const o = r.ok ? outcome(t, r.data) : { ok: false, text: decideError(t, r) };
+      if (r.ok && r.data.executed) n++;
+      if (!o.ok) bad ||= `${a.summary.party || ''}: ${o.text}`;
+    }
+    setBusy(false);
+    if (n) toast.success(t('approvals.issuedAll', { n }));
+    if (bad) setError(bad);
+    onChange();
   };
   return (
     <>
       {error && <ErrorBox>{error}</ErrorBox>}
+      {bills.length > 1 && <button disabled={busy} onClick={issueAll} className="btn btn-primary btn-sm self-start mt-3 mb-1"><Check size={14} /> {t('approvals.issueAll', { n: bills.length, v: eur(bills.reduce((s, a) => s + a.amount, 0), lang) })}</button>}
       <ul className="flex flex-col text-sm">
         {items.map((a, i) => (
           <li key={`${a.kind}-${a.id}`} className="flex flex-wrap items-center gap-3 py-3" style={{ borderTop: i ? '1px solid var(--border)' : 'none' }}>

@@ -119,6 +119,7 @@ me.get('/export', requireLicense, (req, res) => {
     tax_reserves: db.prepare('SELECT year, quarter, amount, updated_at FROM tax_reserves WHERE license_id = ?').all(l.id),
     leak_dismissals: db.prepare('SELECT party_key, party_name, created_at FROM leak_dismissals WHERE license_id = ?').all(l.id),
     agents: require('../db/agents').exportAgents(l.id), // S19
+    ...require('../db/billing-plans').exportPlans(l.id), // S21: quotes y recurring_invoices
     automations: require('../db/automations').exportAutomations(l.id), // S21
     oauth_connections: require('../db/oauth').exportConnections(l.id), // S20: apps conectadas por OAuth (sin tokens)
     passports: require('../db/passports').listPassports(l.id, { withDocument: true }), // S20

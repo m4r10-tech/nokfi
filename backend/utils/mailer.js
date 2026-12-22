@@ -476,9 +476,18 @@ const INVOICE_TEXTS = {
   pl: { subject: 'Faktura {n} od {company}', hello: (n) => `Dzień dobry${n ? ` ${n}` : ''},`, body: 'w załączniku przesyłamy fakturę {n} z dnia {date} na kwotę {total} (PDF).', due: 'Termin płatności: {due}.', thanks: 'Z poważaniem', footer: (c) => `Ten e-mail wysyła ${c} za pośrednictwem Nokfi. W razie pytań po prostu odpowiedz na tę wiadomość.` }
 };
 
+// S21: presupuestos.
+const QUOTE_TEXTS = {
+  es: { subject: 'Presupuesto {n} de {company}', body: 'Te enviamos el presupuesto {n} del {date} por un importe de {total}. Lo tienes adjunto en PDF. Si te encaja, responde a este mensaje.', due: 'Válido hasta: {due}.' },
+  en: { subject: 'Quote {n} from {company}', body: 'Please find attached quote {n} dated {date} for {total} (PDF). If you are happy with it, just reply to this message.', due: 'Valid until: {due}.' },
+  fr: { subject: 'Devis {n} de {company}', body: 'Veuillez trouver ci-joint le devis {n} du {date} d\'un montant de {total} (PDF). S\'il vous convient, répondez à ce message.', due: 'Valable jusqu\'au : {due}.' },
+  it: { subject: 'Preventivo {n} di {company}', body: 'In allegato il preventivo {n} del {date} per un importo di {total} (PDF). Se va bene, risponda a questo messaggio.', due: 'Valido fino al: {due}.' },
+  de: { subject: 'Angebot {n} von {company}', body: 'anbei erhalten Sie das Angebot {n} vom {date} über {total} (PDF). Wenn es Ihnen zusagt, antworten Sie einfach auf diese Nachricht.', due: 'Gültig bis: {due}.' },
+  pl: { subject: 'Oferta {n} od {company}', body: 'w załączniku przesyłamy ofertę {n} z dnia {date} na kwotę {total} (PDF). Jeśli Państwu odpowiada, prosimy odpowiedzieć na tę wiadomość.', due: 'Ważna do: {due}.' }
+};
 function buildInvoiceEmail({ invoice, message }) {
   const l = INVOICE_TEXTS[invoice.lang] ? invoice.lang : 'es';
-  const tx = INVOICE_TEXTS[l];
+  const tx = invoice.kind === 'P' ? { ...INVOICE_TEXTS[l], ...QUOTE_TEXTS[l] } : INVOICE_TEXTS[l];
   const loc = LOCALES[l];
   const date = (s) => new Date(`${s}T00:00:00Z`).toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const company = invoice.issuer?.name || '';

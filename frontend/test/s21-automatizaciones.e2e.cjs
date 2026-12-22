@@ -4,6 +4,7 @@
  *   A  Aprobar desde el email (/app/aprobar#token) y desde Inicio y Agentes
  *   B  Extracto del banco (Finanzas → Banco): subir, confirmar, decidir y deshacer
  *   C  Automatizaciones: ensayo, encender, pedir permiso y apagar
+ *   D  Presupuestos y facturas que se repiten: crear, enviar, facturar, repetir y emitir las del día
  * En cada pantalla: sin errores de consola, sin desbordes a 360 px ni textos sin traducir.
  * Uso: VITE_API_URL=/api npm run build && node test/s21-automatizaciones.e2e.cjs   (SHOTS=<carpeta> guarda capturas; ONLY=A)
  */
@@ -53,7 +54,7 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     }));
   }
   const T = { check, open, shot, everywhere, demo, B, req: (m) => require(path.join(B, m)) };
-  const parts = { A: partA, B: partB, C: partC };
+  const parts = { A: partA, B: partB, C: partC, D: partD };
   for (const [k, fn] of Object.entries(parts)) if (!only || only.includes(k)) { try { await fn(T); } catch (e) { check(`parte ${k} terminó`, false, e.stack.slice(0, 600)); } }
   check('sin errores de consola', errors.length === 0, errors.join('\n'));
   await browser.close(); demo.close();
@@ -193,4 +194,75 @@ async function partC({ check, open, shot, everywhere, demo, req }) {
   check('C apagar: nada queda esperando', !DB.get(demo.licId, 'collect').enabled && DB.listPending(demo.licId).length === 0);
   await shot(p, 'C-historial');
   await p.context().close();
+}
+
+async function partD({ check, open, shot, everywhere, demo, req }) {
+  const D = req('db/invoicing'), P = req('db/billing-plans'), Auto = req('services/automations'), DB = req('db/automations'), { getDB, getLicenseById } = req('db/database'), M = req('services/invoicing/model');
+  const id = demo.licId, license = getLicenseById(id);
+  D.saveBillingProfile(id, { legal_name: 'Taller García SL', tax_id: 'B12345674', address: 'Calle Uno 1', postal_code: '28001', city: 'Madrid', province: 'Madrid', iban: 'ES9121000418450200051332', payment_terms_days: 15 });
+  const main = (p) => p.innerText('main'), dialog = (p) => p.getByRole('dialog');
+
+  /* Presupuesto → factura */
+  let p = await open('/app/finanzas/facturas');
+  await p.getByRole('link', { name: 'Presupuestos' }).click(); await p.getByText('Aún no tienes presupuestos').waitFor();
+  await shot(p, 'D-presupuestos-vacio');
+  await p.getByRole('link', { name: 'Nuevo presupuesto' }).click(); await p.locator('#ie-d0').waitFor();
+  check('D el formulario de presupuesto no habla de emitir ni de tique sin cliente', !/Emitir|Sin cliente/.test(await main(p)) && /Válido hasta/.test(await main(p)));
+  if (await p.getByRole('button', { name: 'Cliente nuevo' }).count()) await p.getByRole('button', { name: 'Cliente nuevo' }).click();
+  await p.locator('#ie-c-name').fill('Bar La Plaza SL'); await p.locator('#ie-c-tax_id, #ie-c-nif').first().fill('B12345674'); await p.locator('#ie-c-email').fill('bar@plaza.es');
+  await p.locator('#ie-d0').fill('Reforma de la cocina'); await p.locator('#ie-p0').fill('1000');
+  await shot(p, 'D-presupuesto-nuevo');
+  await p.getByRole('button', { name: 'Guardar presupuesto' }).click(); await dialog(p).waitFor();
+  check('D guardar abre el presupuesto con su número y su total', /Presupuesto P\d{4}-0001/.test(await dialog(p).innerText()) && /1210,00|1\.210,00/.test(await dialog(p).innerText()));
+  await shot(p, 'D-presupuesto');
+  const [dl] = await Promise.all([p.waitForEvent('download'), dialog(p).getByRole('button', { name: 'PDF' }).click()]);
+  check('D el PDF se descarga', /^presupuesto_P/.test(dl.suggestedFilename()));
+  if (process.env.SHOTS) await dl.saveAs(path.join(process.env.SHOTS, 'D-presupuesto.pdf'));
+  await dialog(p).getByRole('button', { name: 'Cambiar' }).click(); await p.locator('#ie-p0').waitFor();
+  check('D al cambiarlo vienen sus datos', await p.locator('#ie-p0').inputValue() === '1000' && await p.locator('#ie-d0').inputValue() === 'Reforma de la cocina');
+  await p.locator('#ie-p0').fill('1200'); await p.getByRole('button', { name: 'Guardar presupuesto' }).click(); await dialog(p).waitFor();
+  await dialog(p).getByRole('button', { name: 'Lo ha aceptado' }).click(); await dialog(p).getByText('Aceptado', { exact: true }).waitFor();
+  await dialog(p).getByRole('button', { name: 'Convertir en factura' }).click();
+  await p.getByText(/no se puede cambiar ni borrar/).waitFor(); await shot(p, 'D-facturar');
+  const before = D.listInvoices(id).length;
+  await dialog(p).getByRole('button', { name: 'Emitir factura' }).dblclick(); await p.waitForURL(/facturas\?open=/); await dialog(p).waitFor();
+  const inv = D.listInvoices(id)[0];
+  check('D a factura en un clic (y un doble clic no hace dos)', D.listInvoices(id).length === before + 1 && inv.total === 1452 && inv.source === 'quote');
+
+  /* Repetir */
+  await dialog(p).getByRole('button', { name: 'Repetir' }).waitFor(); await shot(p, 'D-factura');
+  await dialog(p).getByRole('button', { name: 'Repetir' }).click(); await p.locator('#rp-every').waitFor();
+  await dialog(p).getByLabel('Conceptos 1').fill('Mantenimiento {mes}');
+  check('D repetir: pregunta por defecto y enseña cómo quedará el concepto', /Sin tu sí no se emite nada/.test(await dialog(p).innerText()) && /Mantenimiento \S+ de \d{4}/.test(await dialog(p).innerText()));
+  await p.locator('#rp-every').selectOption('3'); const q3 = await p.locator('#rp-next').inputValue(); await p.locator('#rp-every').selectOption('1');
+  check('D la fecha cambia con la frecuencia', q3 > await p.locator('#rp-next').inputValue());
+  await shot(p, 'D-repetir');
+  await dialog(p).getByRole('button', { name: 'Repetir' }).click(); await p.waitForURL(/facturas\/repetir/); await p.getByText(/Cada mes · próxima/).waitFor();
+  const rec = P.listRecurring(id)[0];
+  check('D queda en la lista, cada mes', /Cada mes · próxima/.test(await main(p)) && rec.send && !rec.auto);
+  await p.getByRole('button', { name: 'Pausar' }).click(); await p.getByText('En pausa', { exact: true }).waitFor();
+  await p.getByRole('button', { name: 'Reanudar' }).click(); await p.getByRole('button', { name: 'Pausar' }).waitFor();
+  check('D pausar y reanudar', P.getRecurring(id, rec.id).active);
+  await p.getByRole('button', { name: 'Cambiar la repetición' }).click(); await dialog(p).getByLabel('Conceptos 1').fill('Cuota {mes}'); await dialog(p).getByRole('button', { name: 'Guardar' }).click(); await p.getByText(/Cuota \S+ de \d{4}/).waitFor();
+  check('D cambiar el concepto', P.getRecurring(id, rec.id).body.lines[0].description === 'Cuota {mes}');
+  await p.context().close();
+
+  /* El día que toca: dos a la vez desde Inicio */
+  const svc = req('services/invoicing/recurring');
+  svc.create({ license, body: { from_invoice_id: inv.id, every_months: 1, next_date: M.addDays(M.todayMadrid(), 1), send: false } });
+  getDB().prepare('UPDATE recurring_invoices SET next_date = ? WHERE license_id = ?').run(M.todayMadrid(), id);
+  await Auto.runOne(license, DB.get(id, 'recurring'), new Date(`${M.todayMadrid()}T10:00:00Z`));
+  await everywhere('D-inicio', '/app/home');
+  await everywhere('D-repetidas', '/app/finanzas/facturas/repetir');
+  await everywhere('D-facturas', '/app/finanzas/facturas');
+  await everywhere('D-factura', `/app/finanzas/facturas?open=${inv.id}`);
+  await everywhere('D-presupuesto', '/app/finanzas/facturas/presupuestos?open=1');
+  await everywhere('D-nuevo', '/app/finanzas/facturas/nueva?quote=new');
+  p = await open('/app/home');
+  await shot(p, 'D-inicio');
+  const n = D.listInvoices(id).length;
+  await p.getByRole('button', { name: /Emitir las 2/ }).click(); await p.waitForTimeout(1500);
+  check('D «Emitir las 2» las emite y desaparecen de Inicio', D.listInvoices(id).length === n + 2 && await p.getByRole('button', { name: 'Aprobar' }).count() === 0);
+  check('D sin email configurado lo dice, no lo calla', /se emitió, pero el email no salió/.test(await main(p)));
+  await shot(p, 'D-inicio-hecho'); await p.context().close();
 }

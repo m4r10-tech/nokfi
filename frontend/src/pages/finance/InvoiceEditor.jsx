@@ -9,7 +9,7 @@ import { Section, Field, ErrorBox, Notice, Segmented, Modal } from '../../compon
 import CustomerForm, { emptyCustomer } from '../../components/finance/CustomerForm';
 import {
   VAT_RATES, IRPF_RATES, EXEMPTIONS, PAYMENT_METHODS, RECTIFY_KINDS, INVOICE_LANGS, SIMPLIFIED_MAX,
-  computeTotals, lineAmount, emptyLine, invoiceError, irpfHintKey
+  computeTotals, lineAmount, emptyLine, invoiceError, quoteError, irpfHintKey
 } from '../../components/finance/invoiceUtils';
 import { eur, todayIso } from '../../utils/money';
 
@@ -19,6 +19,7 @@ const addDays = (iso, d) => { const x = new Date(`${iso}T00:00:00Z`); x.setUTCDa
 /**
  * Sesión 11 (tanda 2): factura nueva. ?from=<id> la duplica; ?rectify=<id>
  * prepara una rectificativa por diferencias con las líneas en negativo.
+ * S21: ?quote=new|<id> hace un presupuesto con el mismo formulario.
  * Antes de emitir se confirma: una factura emitida ya no se puede editar.
  */
 export default function InvoiceEditor() {
@@ -29,6 +30,9 @@ export default function InvoiceEditor() {
   const [params] = useSearchParams();
   const fromId = params.get('from');
   const rectifyId = params.get('rectify');
+  const quoteParam = params.get('quote'); // S21: 'new' o el id del presupuesto que se cambia
+  const quoteId = quoteParam && quoteParam !== 'new' ? quoteParam : null;
+  const [quote, setQuote] = useState(null);
 
   const [settings, setSettings] = useState(null);
   const [customers, setCustomers] = useState([]);
@@ -46,20 +50,23 @@ export default function InvoiceEditor() {
     (async () => {
       const [st, cs, src] = await Promise.all([
         invoicingApi.settings(), invoicingApi.customers(),
-        fromId || rectifyId ? invoicingApi.get(fromId || rectifyId) : Promise.resolve(null)
+        quoteId ? invoicingApi.quote(quoteId) : fromId || rectifyId ? invoicingApi.get(fromId || rectifyId) : Promise.resolve(null)
       ]);
       if (!st.ok) { setError(invoiceError(t, st)); return; }
+      if (quoteId && !src.ok) { setError(quoteError(t, src)); return; }
       const p = st.data.profile;
       setSettings(st.data);
       const list = cs.ok ? cs.data.customers : [];
       setCustomers(list);
       const today = todayIso();
       const base = {
-        issue_date: today, due_date: addDays(today, p.payment_terms_days), operation_date: '', irpf_rate: p.default_irpf_rate,
+        issue_date: today, due_date: addDays(today, quoteParam ? 30 : p.payment_terms_days), operation_date: '', irpf_rate: p.default_irpf_rate,
         exemption: 'E1', payment_method: 'transfer', iban: groupIban(p.iban), notes: '', lang: p.invoice_lang, equivalence_surcharge: false,
         lines: [emptyLine(p.default_vat_rate)], rectification_kind: 'R1', rectification_reason: ''
       };
-      const inv = src?.ok ? src.data.invoice : null;
+      const q = quoteId ? src.data : null;
+      if (q) { setQuote(q); Object.assign(base, { issue_date: q.issue_date, due_date: q.valid_until, ...(q.body.iban ? { iban: groupIban(q.body.iban) } : {}) }); }
+      const inv = q ? { ...q.body, customer_id: q.customer_id, customer: q.customer } : src?.ok ? src.data.invoice : null;
       if (inv) {
         const lines = inv.lines.map(l => ({ description: l.description, quantity: rectifyId ? -l.quantity : l.quantity, unit: l.unit, unit_price: l.unit_price, discount_pct: l.discount_pct, vat_rate: l.vat_rate }));
         Object.assign(base, { lines, irpf_rate: inv.irpf_rate, exemption: inv.exemption || 'E1', payment_method: inv.payment_method, notes: rectifyId ? '' : inv.notes, lang: inv.lang, equivalence_surcharge: inv.equivalence_surcharge });
@@ -70,7 +77,7 @@ export default function InvoiceEditor() {
       } else if (!list.length) setMode('new');
       setF(base);
     })();
-  }, [fromId, rectifyId, t]);
+  }, [fromId, rectifyId, quoteId, quoteParam, t]);
 
   const set = (k, v) => setF(prev => ({ ...prev, [k]: v }));
   const setLine = (i, k, v) => setF(prev => ({ ...prev, lines: prev.lines.map((l, j) => (j === i ? { ...l, [k]: v } : l)) }));
@@ -87,6 +94,7 @@ export default function InvoiceEditor() {
       notes: f.notes, lang: f.lang, equivalence_surcharge: original ? f.equivalence_surcharge : surcharge,
       lines: f.lines.map(l => ({ ...l, quantity: Number(l.quantity), unit_price: Number(l.unit_price), discount_pct: Number(l.discount_pct) || 0, vat_rate: Number(l.vat_rate) }))
     };
+    if (quoteParam) { out.valid_until = out.due_date; delete out.due_date; }
     if (f.operation_date) out.operation_date = f.operation_date;
     if (hasZero) out.exemption = f.exemption;
     if (['transfer', 'direct_debit'].includes(f.payment_method)) out.iban = f.iban;
@@ -95,6 +103,15 @@ export default function InvoiceEditor() {
     } else if (mode === 'saved' && customerId) out.customer_id = Number(customerId);
     else if (mode === 'new') out.customer = customer;
     return out;
+  };
+
+  const saveQuote = async () => {
+    setBusy(true); setError(null);
+    const res = await invoicingApi.saveQuote(quoteId, body());
+    setBusy(false);
+    if (!res.ok) { setError(quoteError(t, res)); return; }
+    toast.success(t('quotes.savedOk', { n: res.data.number }));
+    navigate(`/app/finanzas/facturas/presupuestos?open=${res.data.id}`);
   };
 
   const issue = async () => {
@@ -117,11 +134,13 @@ export default function InvoiceEditor() {
   const valid = f.lines.length > 0 && f.lines.every(l => l.description.trim() && l.unit_price !== '' && Number(l.quantity) !== 0)
     && (original ? f.rectification_reason.trim() : mode !== 'saved' || customerId) && (mode !== 'new' || original || customer.name.trim());
 
+  const backTo = quoteParam ? '/app/finanzas/facturas/presupuestos' : '/app/finanzas/facturas';
+
   return (
-    <form onSubmit={(e) => { e.preventDefault(); if (valid) setConfirming(true); }} className="flex flex-col gap-4">
+    <form onSubmit={(e) => { e.preventDefault(); if (valid && !busy) { if (quoteParam) saveQuote(); else setConfirming(true); } }} className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <Link to="/app/finanzas/facturas" className="btn btn-ghost btn-sm"><ArrowLeft size={15} /> {t('invoices.back')}</Link>
-        <h2 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>{original ? t('invoices.rectifyTitle', { n: original.number }) : t('invoices.new')}</h2>
+        <Link to={backTo} className="btn btn-ghost btn-sm"><ArrowLeft size={15} /> {t(quoteParam ? 'quotes.title' : 'invoices.back')}</Link>
+        <h2 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>{original ? t('invoices.rectifyTitle', { n: original.number }) : quoteParam ? (quote ? t('quotes.edit', { n: quote.number }) : t('quotes.new')) : t('invoices.new')}</h2>
       </div>
 
       {settings.missing.length > 0 && <Notice tone="warning">{t('invoices.missingData')}</Notice>}
@@ -152,7 +171,7 @@ export default function InvoiceEditor() {
               else if (mode === 'none') setF(prev => ({ ...prev, payment_method: 'transfer', due_date: addDays(prev.issue_date, settings.profile.payment_terms_days) }));
             }} size="sm" label={t('finance.client')} options={[
               ...(customers.length ? [{ value: 'saved', label: t('invoices.savedCustomer') }] : []),
-              { value: 'new', label: t('invoices.newCustomer') }, { value: 'none', label: t('invoices.noCustomerOption') }
+              { value: 'new', label: t('invoices.newCustomer') }, ...(quoteParam ? [] : [{ value: 'none', label: t('invoices.noCustomerOption') }])
             ]} />
             {mode === 'saved' && (
               <select value={customerId} onChange={(e) => setCustomerId(e.target.value)} className="input" aria-label={t('finance.client')} required>
@@ -162,7 +181,7 @@ export default function InvoiceEditor() {
             )}
             {mode === 'new' && <CustomerForm value={customer} onChange={setCustomer} idPrefix="ie-c" />}
             {mode === 'none' && <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{t('invoices.simplifiedHint', { max: SIMPLIFIED_MAX })}</p>}
-            {mode !== 'none' && noNif && <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{t('invoices.noNifHint', { max: SIMPLIFIED_MAX })}</p>}
+            {mode !== 'none' && !quoteParam && noNif && <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{t('invoices.noNifHint', { max: SIMPLIFIED_MAX })}</p>}
           </div>
         </Section>
       )}
@@ -204,8 +223,8 @@ export default function InvoiceEditor() {
       <Section title={t('invoices.details')}>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Field label={t('finance.date')} htmlFor="ie-date"><input id="ie-date" type="date" value={f.issue_date} max={todayIso()} onChange={(e) => set('issue_date', e.target.value)} className="input" required /></Field>
-          {!original && <Field label={t('finance.dueDate')} htmlFor="ie-due"><input id="ie-due" type="date" value={f.due_date || ''} min={f.issue_date} onChange={(e) => set('due_date', e.target.value)} className="input" /></Field>}
-          <Field label={t('invoices.operationDate')} htmlFor="ie-op" hint={t('invoices.operationHint')}><input id="ie-op" type="date" value={f.operation_date} onChange={(e) => set('operation_date', e.target.value)} className="input" /></Field>
+          {!original && <Field label={t(quoteParam ? 'quotes.validUntil' : 'finance.dueDate')} htmlFor="ie-due"><input id="ie-due" type="date" value={f.due_date || ''} min={f.issue_date} onChange={(e) => set('due_date', e.target.value)} className="input" /></Field>}
+          {!quoteParam && <Field label={t('invoices.operationDate')} htmlFor="ie-op" hint={t('invoices.operationHint')}><input id="ie-op" type="date" value={f.operation_date} onChange={(e) => set('operation_date', e.target.value)} className="input" /></Field>}
           <Field label={t('finance.irpfRate')} htmlFor="ie-irpf" hint={t(irpfHintKey(outlet?.profile?.legalForm))}>
             <select id="ie-irpf" value={f.irpf_rate} onChange={(e) => set('irpf_rate', Number(e.target.value))} className="input">
               {IRPF_RATES.map(v => <option key={v} value={v}>{v} %</option>)}
@@ -252,14 +271,14 @@ export default function InvoiceEditor() {
           <dt className="font-semibold pt-1 text-base" style={{ color: 'var(--text-primary)', borderTop: '1px solid var(--border)' }}>{t('finance.total')}</dt>
           <dd className="text-right font-semibold pt-1 text-base" style={{ color: 'var(--text-primary)', borderTop: '1px solid var(--border)' }}>{eur(totals.total, lang)}</dd>
         </dl>
-        {!original && noNif && totals.total > SIMPLIFIED_MAX && <p className="text-xs mt-2 text-right" style={{ color: 'var(--warning)' }}>{t('invoices.errors.customer_tax_id_required', { max: SIMPLIFIED_MAX })}</p>}
+        {!original && !quoteParam && noNif && totals.total > SIMPLIFIED_MAX && <p className="text-xs mt-2 text-right" style={{ color: 'var(--warning)' }}>{t('invoices.errors.customer_tax_id_required', { max: SIMPLIFIED_MAX })}</p>}
       </Section>
 
       {error && <ErrorBox>{error}</ErrorBox>}
       <div className="flex justify-end gap-2">
-        <Link to="/app/finanzas/facturas" className="btn btn-secondary">{t('common.cancel')}</Link>
+        <Link to={backTo} className="btn btn-secondary">{t('common.cancel')}</Link>
         <button type="submit" disabled={!valid || busy || settings.missing.length > 0} className="btn btn-primary">
-          {original ? <Undo2 size={15} /> : <FileCheck2 size={15} />} {original ? t('invoices.issueRectification') : t('invoices.issue')}
+          {quoteParam && busy ? <Loader2 size={15} className="animate-spin" /> : original ? <Undo2 size={15} /> : <FileCheck2 size={15} />} {original ? t('invoices.issueRectification') : t(quoteParam ? 'quotes.save' : 'invoices.issue')}
         </button>
       </div>
 

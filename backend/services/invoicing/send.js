@@ -55,4 +55,4 @@ async function sendInvoice({ license, id, body = {}, ip = null }) {
   }
 }
 
-module.exports = { sendInvoice, EMAIL };
+module.exports = { sendInvoice, allowSend, SEND_LIMIT, EMAIL };

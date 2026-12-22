@@ -273,6 +273,7 @@ function initDB() {
       require('./credits').runCreditsSchema(db); // S15b (U1): paquetes de créditos
       require('./agents').runAgentsSchema(db); // S19: agentes de IA
       require('./bank').runBankSchema(db); // S21: extracto del banco
+      require('./billing-plans').runBillingPlansSchema(db); // S21: presupuestos y facturas que se repiten
       require('./automations').runAutomationsSchema(db); // S21: automatizaciones
       require('./oauth').runOAuthSchema(db); // S20: OAuth del servidor MCP
       require('./passports').runPassportsSchema(db); // S20: pasaporte financiero firmado

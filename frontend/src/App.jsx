@@ -63,6 +63,8 @@ const Ayuda = lazy(() => import('./pages/Ayuda'));
 const FinanceLayout = lazy(() => import('./pages/finance/FinanceLayout'));
 const Ledger = lazy(() => import('./pages/finance/Ledger'));
 const Invoices = lazy(() => import('./pages/finance/Invoices'));
+const Quotes = lazy(() => import('./pages/finance/Quotes')); // S21
+const Recurring = lazy(() => import('./pages/finance/Recurring')); // S21
 const InvoiceEditor = lazy(() => import('./pages/finance/InvoiceEditor'));
 const Taxes = lazy(() => import('./pages/finance/Taxes'));
 const Receivables = lazy(() => import('./pages/finance/Receivables'));
@@ -132,6 +134,8 @@ export default function App() {
                 <Route path="libro" element={<Ledger />} />
                 <Route path="facturas" element={<Invoices />} />
                 <Route path="facturas/nueva" element={<InvoiceEditor />} />
+                <Route path="facturas/presupuestos" element={<Quotes />} />
+                <Route path="facturas/repetir" element={<Recurring />} />
                 <Route path="impuestos" element={<Taxes />} />
                 <Route path="cobros" element={<Receivables />} />
                 <Route path="banco" element={<Bank />} />

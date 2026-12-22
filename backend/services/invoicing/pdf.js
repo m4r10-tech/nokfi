@@ -27,7 +27,7 @@ const LOCALES = { es: 'es-ES', en: 'en-GB', fr: 'fr-FR', it: 'it-IT', de: 'de-DE
 
 const L = {
   es: {
-    F1: 'FACTURA', F2: 'FACTURA SIMPLIFICADA', R: 'FACTURA RECTIFICATIVA', number: 'Número', date: 'Fecha', operation: 'Fecha de la operación',
+    P: 'PRESUPUESTO', valid: 'Válido hasta', F1: 'FACTURA', F2: 'FACTURA SIMPLIFICADA', R: 'FACTURA RECTIFICATIVA', number: 'Número', date: 'Fecha', operation: 'Fecha de la operación',
     due: 'Vencimiento', customer: 'Cliente', nif: 'NIF', description: 'Descripción', qty: 'Cant.', price: 'Precio', disc: 'Dto.', vat: 'IVA', amount: 'Importe',
     base: 'Base imponible', vatAmount: 'Cuota IVA', re: 'Recargo de equivalencia', irpf: 'Retención IRPF', total: 'TOTAL', breakdown: 'Desglose de impuestos',
     rate: 'Tipo', payment: 'Forma de pago', iban: 'IBAN', notes: 'Observaciones', rectifies: 'Rectifica la factura', reason: 'Motivo',
@@ -36,7 +36,7 @@ const L = {
     exemptions: { E1: 'Operación exenta (art. 20 LIVA)', E2: 'Exportación exenta (art. 21 LIVA)', E3: 'Operación exenta (art. 22 LIVA)', E4: 'Operación exenta (arts. 23 y 24 LIVA)', E5: 'Entrega intracomunitaria exenta (art. 25 LIVA)', E6: 'Operación exenta', N1: 'Operación no sujeta (arts. 7 y 14 LIVA)', N2: 'Operación no sujeta por reglas de localización', S2: 'Inversión del sujeto pasivo (art. 84.Uno.2.º LIVA)' }
   },
   en: {
-    F1: 'INVOICE', F2: 'SIMPLIFIED INVOICE', R: 'CORRECTIVE INVOICE', number: 'Number', date: 'Date', operation: 'Date of supply',
+    P: 'QUOTE', valid: 'Valid until', F1: 'INVOICE', F2: 'SIMPLIFIED INVOICE', R: 'CORRECTIVE INVOICE', number: 'Number', date: 'Date', operation: 'Date of supply',
     due: 'Due date', customer: 'Customer', nif: 'Tax ID', description: 'Description', qty: 'Qty', price: 'Price', disc: 'Disc.', vat: 'VAT', amount: 'Amount',
     base: 'Taxable amount', vatAmount: 'VAT', re: 'Equivalence surcharge', irpf: 'Income tax withholding', total: 'TOTAL', breakdown: 'Tax breakdown',
     rate: 'Rate', payment: 'Payment method', iban: 'IBAN', notes: 'Notes', rectifies: 'Corrects invoice', reason: 'Reason',
@@ -45,7 +45,7 @@ const L = {
     exemptions: { E1: 'VAT exempt (art. 20 Spanish VAT Act)', E2: 'Exempt export (art. 21 Spanish VAT Act)', E3: 'VAT exempt (art. 22 Spanish VAT Act)', E4: 'VAT exempt (arts. 23-24 Spanish VAT Act)', E5: 'Exempt intra-EU supply (art. 25 Spanish VAT Act)', E6: 'VAT exempt', N1: 'Not subject to VAT (arts. 7 and 14 Spanish VAT Act)', N2: 'Not subject to Spanish VAT (place of supply rules)', S2: 'Reverse charge' }
   },
   fr: {
-    F1: 'FACTURE', F2: 'FACTURE SIMPLIFIÉE', R: 'FACTURE RECTIFICATIVE', number: 'Numéro', date: 'Date', operation: "Date de l'opération",
+    P: 'DEVIS', valid: 'Valable jusqu’au', F1: 'FACTURE', F2: 'FACTURE SIMPLIFIÉE', R: 'FACTURE RECTIFICATIVE', number: 'Numéro', date: 'Date', operation: "Date de l'opération",
     due: 'Échéance', customer: 'Client', nif: 'N° fiscal', description: 'Description', qty: 'Qté', price: 'Prix', disc: 'Rem.', vat: 'TVA', amount: 'Montant',
     base: 'Base imposable', vatAmount: 'TVA', re: "Supplément d'équivalence", irpf: "Retenue à la source (IRPF)", total: 'TOTAL', breakdown: 'Détail des taxes',
     rate: 'Taux', payment: 'Mode de paiement', iban: 'IBAN', notes: 'Observations', rectifies: 'Rectifie la facture', reason: 'Motif',
@@ -54,7 +54,7 @@ const L = {
     exemptions: { E1: 'Opération exonérée (art. 20 LIVA)', E2: 'Exportation exonérée (art. 21 LIVA)', E3: 'Opération exonérée (art. 22 LIVA)', E4: 'Opération exonérée (art. 23 et 24 LIVA)', E5: 'Livraison intracommunautaire exonérée (art. 25 LIVA)', E6: 'Opération exonérée', N1: 'Opération non soumise (art. 7 et 14 LIVA)', N2: 'Opération non soumise (règles de localisation)', S2: 'Autoliquidation' }
   },
   it: {
-    F1: 'FATTURA', F2: 'FATTURA SEMPLIFICATA', R: 'FATTURA RETTIFICATIVA', number: 'Numero', date: 'Data', operation: "Data dell'operazione",
+    P: 'PREVENTIVO', valid: 'Valido fino al', F1: 'FATTURA', F2: 'FATTURA SEMPLIFICATA', R: 'FATTURA RETTIFICATIVA', number: 'Numero', date: 'Data', operation: "Data dell'operazione",
     due: 'Scadenza', customer: 'Cliente', nif: 'Cod. fiscale', description: 'Descrizione', qty: 'Q.tà', price: 'Prezzo', disc: 'Sc.', vat: 'IVA', amount: 'Importo',
     base: 'Imponibile', vatAmount: 'IVA', re: 'Sovrattassa di equivalenza', irpf: "Ritenuta d'acconto (IRPF)", total: 'TOTALE', breakdown: 'Riepilogo imposte',
     rate: 'Aliquota', payment: 'Pagamento', iban: 'IBAN', notes: 'Note', rectifies: 'Rettifica la fattura', reason: 'Motivo',
@@ -63,7 +63,7 @@ const L = {
     exemptions: { E1: 'Operazione esente (art. 20 LIVA)', E2: 'Esportazione esente (art. 21 LIVA)', E3: 'Operazione esente (art. 22 LIVA)', E4: 'Operazione esente (artt. 23 e 24 LIVA)', E5: 'Cessione intracomunitaria esente (art. 25 LIVA)', E6: 'Operazione esente', N1: 'Operazione non soggetta (artt. 7 e 14 LIVA)', N2: 'Operazione non soggetta (regole di territorialità)', S2: 'Inversione contabile' }
   },
   de: {
-    F1: 'RECHNUNG', F2: 'VEREINFACHTE RECHNUNG', R: 'RECHNUNGSKORREKTUR', number: 'Nummer', date: 'Datum', operation: 'Leistungsdatum',
+    P: 'ANGEBOT', valid: 'Gültig bis', F1: 'RECHNUNG', F2: 'VEREINFACHTE RECHNUNG', R: 'RECHNUNGSKORREKTUR', number: 'Nummer', date: 'Datum', operation: 'Leistungsdatum',
     due: 'Fällig am', customer: 'Kunde', nif: 'Steuernr.', description: 'Beschreibung', qty: 'Menge', price: 'Preis', disc: 'Rab.', vat: 'MwSt.', amount: 'Betrag',
     base: 'Nettobetrag', vatAmount: 'MwSt.', re: 'Ausgleichszuschlag', irpf: 'Quellensteuer (IRPF)', total: 'GESAMT', breakdown: 'Steueraufstellung',
     rate: 'Satz', payment: 'Zahlungsart', iban: 'IBAN', notes: 'Hinweise', rectifies: 'Korrigiert Rechnung', reason: 'Grund',
@@ -72,7 +72,7 @@ const L = {
     exemptions: { E1: 'Steuerbefreit (Art. 20 span. UStG)', E2: 'Steuerfreie Ausfuhr (Art. 21 span. UStG)', E3: 'Steuerbefreit (Art. 22 span. UStG)', E4: 'Steuerbefreit (Art. 23 und 24 span. UStG)', E5: 'Steuerfreie innergemeinschaftliche Lieferung (Art. 25 span. UStG)', E6: 'Steuerbefreit', N1: 'Nicht steuerbar (Art. 7 und 14 span. UStG)', N2: 'Nicht steuerbar (Ortsregeln)', S2: 'Steuerschuldnerschaft des Leistungsempfängers' }
   },
   pl: {
-    F1: 'FAKTURA', F2: 'FAKTURA UPROSZCZONA', R: 'FAKTURA KORYGUJĄCA', number: 'Numer', date: 'Data', operation: 'Data sprzedaży',
+    P: 'OFERTA', valid: 'Ważna do', F1: 'FAKTURA', F2: 'FAKTURA UPROSZCZONA', R: 'FAKTURA KORYGUJĄCA', number: 'Numer', date: 'Data', operation: 'Data sprzedaży',
     due: 'Termin płatności', customer: 'Nabywca', nif: 'NIP', description: 'Opis', qty: 'Ilość', price: 'Cena', disc: 'Rab.', vat: 'VAT', amount: 'Kwota',
     base: 'Wartość netto', vatAmount: 'VAT', re: 'Dopłata wyrównawcza', irpf: 'Zaliczka na podatek (IRPF)', total: 'RAZEM', breakdown: 'Zestawienie podatków',
     rate: 'Stawka', payment: 'Forma płatności', iban: 'IBAN', notes: 'Uwagi', rectifies: 'Koryguje fakturę', reason: 'Przyczyna',
@@ -184,7 +184,7 @@ function renderInvoicePdf(inv, opts = {}) {
   doc.moveDown(0.3);
   const meta = [[t.number, inv.number], [t.date, f.date(inv.issue_date)]];
   if (inv.operation_date) meta.push([t.operation, f.date(inv.operation_date)]);
-  if (inv.due_date && !inv.kind.startsWith('R')) meta.push([t.due, f.date(inv.due_date)]);
+  if (inv.due_date && !inv.kind.startsWith('R')) meta.push([inv.kind === 'P' ? t.valid : t.due, f.date(inv.due_date)]);
   let my = doc.y;
   for (const [k, v] of meta) {
     doc.font('regular').fontSize(9).fillColor(MUTED).text(k, rx, my, { width: rw * 0.5 });
@@ -304,7 +304,7 @@ function renderInvoicePdf(inv, opts = {}) {
   if (!inv.kind.startsWith('R')) {
     const pay = [t.methods[inv.payment_method] || inv.payment_method];
     if (inv.iban) pay.push(`${t.iban}: ${groupIban(inv.iban)}`);
-    if (inv.due_date) pay.push(`${t.due}: ${f.date(inv.due_date)}`);
+    if (inv.due_date && inv.kind !== 'P') pay.push(`${t.due}: ${f.date(inv.due_date)}`);
     para(t.payment, pay.join(' · '));
   }
   para(t.notes, inv.notes);
@@ -333,7 +333,7 @@ function renderInvoicePdf(inv, opts = {}) {
     doc.page.margins.bottom = 0; // escribir en el margen sin que pdfkit abra otra página
     const fy = doc.page.height - 36;
     doc.font('regular').fontSize(7.5).fillColor(MUTED);
-    doc.text(`${inv.number} · ${t.footer}`, left, fy, { width: width * 0.7, lineBreak: false });
+    doc.text(`${inv.number} · ${inv.kind === 'P' ? 'Nokfi' : t.footer}`, left, fy, { width: width * 0.7, lineBreak: false });
     doc.text(`${t.page} ${i + 1}/${range.count}`, left + width * 0.7, fy, { width: width * 0.3, align: 'right', lineBreak: false });
   }
 

@@ -20,6 +20,11 @@
  *   POST   /api/invoicing/verifactu/retry     reintenta ya los pendientes con error de envío
  *   POST   /api/invoicing/verifactu/records/:id/resubmit   subsana un registro rechazado
  *
+ *   Presupuestos (S21): GET /quotes · POST /quotes · GET|PUT|DELETE /quotes/:id · POST /quotes/:id/status { status }
+ *     GET /quotes/:id/pdf · POST /quotes/:id/send { to?, message? } · POST /quotes/:id/invoice  → factura, una sola vez
+ *   Se repiten (S21):   GET /recurring · POST /recurring { from_invoice_id, every_months, next_date, end_date?, auto?, send?, descriptions? }
+ *     PATCH|DELETE /recurring/:id
+ *
  * Todo scopeado por req.license.id (requireLicense).
  */
 
@@ -34,6 +39,9 @@ const M = require('../services/invoicing/model');
 const { sendInvoice } = require('../services/invoicing/send');
 const V = require('../db/verifactu');
 const VF = require('../services/verifactu');
+const P = require('../db/billing-plans');
+const Quotes = require('../services/invoicing/quotes');
+const Recurring = require('../services/invoicing/recurring');
 
 const router = express.Router();
 router.use(requireLicense);
@@ -121,5 +129,34 @@ router.post('/verifactu/retry', (req, res) => res.json({ queued: V.retryNow(req.
 router.post('/verifactu/records/:id/resubmit', (req, res) => send(res, VF.resubmit(req.license.id, idOf(req))));
 
 router.post('/invoices/:id/send', async (req, res) => send(res, await sendInvoice({ license: req.license, id: idOf(req), body: req.body || {}, ip: req.ip })));
+
+/* ── Presupuestos (S21) ── */
+const obj = (req) => (req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {});
+const ctx = (req) => ({ license: req.license, id: idOf(req), body: obj(req), ip: req.ip });
+router.get('/quotes', (req, res) => res.json({ quotes: P.listQuotes(req.license.id) }));
+router.post('/quotes', (req, res) => send(res, Quotes.save({ license: req.license, body: obj(req) })));
+router.get('/quotes/:id', (req, res) => {
+  const q = P.getQuote(req.license.id, idOf(req));
+  if (!q) return res.status(404).json({ error: 'not_found' });
+  res.json(q);
+});
+// Con id 0 (no es un número) save() crearía uno nuevo.
+router.put('/quotes/:id', (req, res) => (idOf(req) ? send(res, Quotes.save(ctx(req))) : res.status(404).json({ error: 'not_found' })));
+router.delete('/quotes/:id', (req, res) => send(res, Quotes.remove(ctx(req))));
+router.post('/quotes/:id/status', (req, res) => send(res, Quotes.setStatus({ ...ctx(req), status: obj(req).status })));
+router.post('/quotes/:id/invoice', (req, res) => send(res, Quotes.toInvoice(ctx(req))));
+router.post('/quotes/:id/send', async (req, res) => send(res, await Quotes.send(ctx(req))));
+router.get('/quotes/:id/pdf', async (req, res) => {
+  const out = await Quotes.pdf(ctx(req));
+  if (!out.file) return send(res, out);
+  res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${out.file.filename}"`, 'Cache-Control': 'no-store' });
+  res.send(out.file.body);
+});
+
+/* ── Facturas que se repiten (S21) ── */
+router.get('/recurring', (req, res) => res.json({ recurring: P.listRecurring(req.license.id) }));
+router.post('/recurring', (req, res) => send(res, Recurring.create(ctx(req))));
+router.patch('/recurring/:id', (req, res) => send(res, Recurring.update(ctx(req))));
+router.delete('/recurring/:id', (req, res) => send(res, Recurring.remove(ctx(req))));
 
 module.exports = router;

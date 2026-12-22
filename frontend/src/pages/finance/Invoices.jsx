@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Plus, FileText, Users, Building2, Download, Send, Copy, Undo2, Ban, Loader2, Search, AlertTriangle, ChevronDown, Check, XCircle, ShieldCheck } from 'lucide-react';
+import { Plus, FileText, Users, Building2, Download, Send, Copy, Undo2, Ban, Loader2, Search, AlertTriangle, ChevronDown, Check, XCircle, ShieldCheck, FileSignature, Repeat } from 'lucide-react';
 import { invoicingApi } from '../../middleware/api';
 import { apiErrorMessage, isConnectivityError } from '../../middleware/errors';
 import { useLang } from '../../context/LangContext';
@@ -11,6 +11,7 @@ import Skeleton from '../../components/Skeleton';
 import { Section, Kpi, Segmented, Badge, Modal, Field, ErrorBox, Notice } from '../../components/ui';
 import BillingSettings from '../../components/finance/BillingSettings';
 import Customers from '../../components/finance/Customers';
+import RepeatForm from '../../components/finance/RepeatForm';
 import Verifactu from '../../components/finance/Verifactu';
 import { invoiceState, invoiceError, verifactuState, EINVOICE_FORMATS } from '../../components/finance/invoiceUtils';
 import { eur, isoDate, num, currentQuarter, todayIso } from '../../utils/money';
@@ -75,6 +76,8 @@ export default function Invoices() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to="/app/finanzas/facturas/nueva" className={`btn btn-primary btn-sm ${canIssue ? '' : 'opacity-60 pointer-events-none'}`} aria-disabled={!canIssue}><Plus size={14} /> {t('invoices.new')}</Link>
+          <Link to="/app/finanzas/facturas/presupuestos" className="btn btn-secondary btn-sm"><FileSignature size={14} /> {t('quotes.title')}</Link>
+          <Link to="/app/finanzas/facturas/repetir" className="btn btn-secondary btn-sm"><Repeat size={14} /> {t('recurring.short')}</Link>
           <button onClick={() => setModal('customers')} className="btn btn-secondary btn-sm"><Users size={14} /> {t('invoices.customers')}</button>
           <button onClick={() => setModal('settings')} className="btn btn-secondary btn-sm"><Building2 size={14} /> {t('invoices.settings')}</button>
           <button onClick={() => setModal('verifactu')} className="btn btn-secondary btn-sm"><ShieldCheck size={14} /> {t('verifactu.title')}</button>
@@ -232,6 +235,7 @@ function InvoiceDetail({ id, onClose, onChanged }) {
       </Modal>
     );
   }
+  if (step === 'repeat') return <RepeatForm invoice={inv} onClose={() => setStep(null)} onSaved={() => navigate('/app/finanzas/facturas/repetir')} />;
   if (step === 'cancel') {
     return (
       <Modal title={t('invoices.cancelTitle', { n: inv.number })} onClose={() => setStep(null)} footer={<>
@@ -275,6 +279,7 @@ function InvoiceDetail({ id, onClose, onChanged }) {
       {issued && !inv.rectified_by.length && <button onClick={() => { setError(null); setStep('cancel'); }} className="btn btn-ghost order-5 sm:order-none sm:mr-auto" style={{ color: 'var(--negative)' }}><Ban size={15} /> {t('invoices.cancel')}</button>}
       {issued && !inv.kind.startsWith('R') && <button onClick={() => navigate(`/app/finanzas/facturas/nueva?rectify=${inv.id}`)} className="btn btn-secondary order-4 sm:order-none"><Undo2 size={15} /> {t('invoices.rectify')}</button>}
       {!inv.kind.startsWith('R') && <button onClick={() => navigate(`/app/finanzas/facturas/nueva?from=${inv.id}`)} className="btn btn-secondary order-3 sm:order-none"><Copy size={15} /> {t('invoices.duplicate')}</button>}
+      {issued && !inv.kind.startsWith('R') && <button onClick={() => { setError(null); setStep('repeat'); }} className="btn btn-secondary order-3 sm:order-none"><Repeat size={15} /> {t('recurring.repeat')}</button>}
       {issued && <button onClick={() => { setError(null); setStep('send'); }} className="btn btn-secondary order-2 sm:order-none"><Send size={15} /> {t('invoices.send')}</button>}
       <div className="relative order-1 col-span-2 sm:order-none">
         <button onClick={() => setMenu(m => !m)} disabled={downloading} className="btn btn-primary w-full" aria-haspopup="menu" aria-expanded={menu}>

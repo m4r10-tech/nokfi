@@ -94,6 +94,8 @@ function sweep(now = new Date()) {
   const db = getDB(), at = sql(now), ago = (ms) => sql(new Date(now.getTime() - ms));
   db.prepare("UPDATE automation_runs SET status = 'expired', done_at = ? WHERE status = 'pending' AND expires_at <= ?").run(at, at);
   // Si el proceso se cortó en plena acción no se sabe si salió: no se repite, se avisa.
+  // Las facturas que se repiten sí: emitir y pasar de periodo van juntos, así que volver a mirar no duplica.
+  db.prepare("UPDATE automation_runs SET status = 'gone', done_at = ? WHERE recipe = 'recurring' AND status = 'running' AND COALESCE(decided_at, created_at) <= ?").run(at, ago(15 * 60000));
   db.prepare("UPDATE automation_runs SET status = 'failed', done_at = ?, next_at = NULL, result_json = ? WHERE status = 'running' AND COALESCE(decided_at, created_at) <= ?").run(at, JSON.stringify({ error: 'interrupted' }), ago(15 * 60000));
   db.prepare('DELETE FROM automation_runs WHERE created_at < ?').run(ago(400 * 86400000));
 }

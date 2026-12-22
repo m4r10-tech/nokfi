@@ -12,7 +12,7 @@ const Auto = require('../services/automations');
 
 const router = express.Router();
 router.use(requireLicense);
-router.param('recipe', (req, res, next, id) => (Auto.has(id) ? next() : res.status(404).json({ error: 'not_found' })));
+router.param('recipe', (req, res, next, id) => (Auto.inCatalog(id) ? next() : res.status(404).json({ error: 'not_found' })));
 const reply = (res, out) => (out.error ? res.status(400).json({ error: 'invalid_input', field: out.error }) : res.json(out));
 const body = (req) => (req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {});
 

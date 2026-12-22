@@ -17,6 +17,9 @@ const MAX_PER_RUN = 25;
 const APPROVAL_DAYS = 7;
 const MAX_ATTEMPTS = 5;
 const has = (id) => typeof id === 'string' && Object.hasOwn(RECIPES, id);
+// Las facturas que se repiten usan este motor, pero se llevan desde Facturas: no salen en el catálogo.
+const VISIBLE = Object.keys(RECIPES).filter(id => !RECIPES[id].hidden);
+const inCatalog = (id) => VISIBLE.includes(id);
 
 /** Valida lo que llega de la pantalla. → { config } o { error } */
 function cleanConfig(id, raw, cur) {
@@ -35,7 +38,7 @@ function cleanConfig(id, raw, cur) {
   return { config: { enabled, mode, max_amount: max, params } };
 }
 
-const needsYes = (row, c) => row.mode !== 'auto' || (row.max_amount !== null && (c.amount || 0) > row.max_amount);
+const needsYes = (row, c) => (typeof c.ask === 'boolean' ? c.ask : row.mode !== 'auto' || (row.max_amount !== null && (c.amount || 0) > row.max_amount));
 
 /** Hace un caso que ya está en 'running'. */
 async function execute(license, run, { now = new Date(), ip = null, backTo = null } = {}) {
@@ -47,7 +50,7 @@ async function execute(license, run, { now = new Date(), ip = null, backTo = nul
     out = await R.run(license, run.args, { now, ip });
   } catch (e) { console.error('[AUTOMATIONS]', run.recipe, e.message); out = { error: 'internal_error' }; }
   if (out.ok) DB.move(license.id, run.id, 'running', 'done', { now, result: { ok: true, ...(out.result || {}) } });
-  else if (out.retry && backTo) DB.move(license.id, run.id, 'running', backTo, { now, result: { error: out.error } }); // lo pidió el dueño: que pueda volver a pulsar
+  else if (backTo && (out.retry || R.fallbackAsk)) DB.move(license.id, run.id, 'running', backTo, { now, result: { error: out.error, field: out.field } }); // que el dueño pueda arreglarlo y volver a pulsar
   else {
     const again = out.retry && run.attempts + 1 < MAX_ATTEMPTS;
     DB.move(license.id, run.id, 'running', 'failed', { now, result: { error: out.error }, attempt: true, next: again ? new Date(now.getTime() + EVERY_MS * 2 ** (run.attempts + 1)) : null });
@@ -77,8 +80,10 @@ async function runOne(license, row, now = new Date()) {
       const run = DB.openRun(license.id, row.recipe, c, 'pending', now, new Date(now.getTime() + APPROVAL_DAYS * 86400000));
       if (run) { asked++; lastAsk = run; }
     } else {
-      const run = DB.openRun(license.id, row.recipe, c, 'running', now);
-      if (run && (await execute(license, run, { now })).ok) done++;
+      const run = DB.openRun(license.id, row.recipe, c, 'running', now, R.fallbackAsk ? new Date(now.getTime() + APPROVAL_DAYS * 86400000) : null);
+      if (!run) continue;
+      if ((await execute(license, run, { now, backTo: R.fallbackAsk ? 'pending' : null })).ok) done++;
+      else if (DB.getRun(license.id, run.id).status === 'pending') { asked++; lastAsk = run; } // no ha podido sola: se lo dice al dueño
     }
   }
   // Un solo email aunque haya varias: enseña una y dice cuántas más esperan en Inicio.
@@ -156,7 +161,7 @@ const view = (license, id, stats, now) => {
 };
 function list(license, now = new Date()) {
   const stats = DB.stats(license.id, now);
-  return { automations: Object.keys(RECIPES).map(id => view(license, id, stats, now)),
+  return { automations: VISIBLE.map(id => view(license, id, stats, now)),
     history: DB.listRuns(license.id, 50).map(({ args: _a, case_key: _k, attempts: _n, ...r }) => r), approval_emails: A.getApprovalEmails(license.id) };
 }
 /** El ensayo: el último mes y lo que haría ahora mismo si se enciende. */
@@ -181,7 +186,7 @@ function save(license, id, raw, ip, now = new Date()) {
 /** Para Inicio. */
 function summary(license, now = new Date()) {
   const rows = Object.keys(RECIPES).map(id => DB.get(license.id, id)).filter(r => r?.enabled);
-  return { on: rows.length, issues: rows.map(r => ({ recipe: r.recipe, ...issueOf(license, r, now) })).filter(x => x.code) };
+  return { on: rows.filter(r => inCatalog(r.recipe)).length, issues: rows.map(r => ({ recipe: r.recipe, ...issueOf(license, r, now) })).filter(x => x.code) };
 }
 
 /* ── Permisos (services/approvals.js) ── */
@@ -195,10 +200,11 @@ const approvals = {
     const run = DB.listPending(license.id).find(r => r.id === id);
     if (!run || !DB.move(license.id, id, 'pending', approve ? 'running' : 'rejected', { decided: true })) return gone;
     audit('AUTOMATION_DECIDED', { license_id: license.id, ip, detail: `id=${id} ${approve ? 'approved' : 'rejected'}` });
+    if (!approve) RECIPES[run.recipe].onReject?.(license, run.args);
     if (!approve) return { status: 200, body: { ...approvals.get(license.id, id), executed: false, error: null } };
     const out = await execute(license, run, { ip, backTo: 'pending' });
-    return { status: 200, body: { ...approvals.get(license.id, id), status: 'approved', executed: !!out.ok, error: out.ok ? null : { error: out.error } } };
+    return { status: 200, body: { ...approvals.get(license.id, id), status: 'approved', executed: !!out.ok, result: out.result || null, error: out.ok ? null : { error: out.error, field: out.field } } };
   }
 };
 
-module.exports = { RECIPES, has, runAll, runOne, startScheduler, list, preview, save, summary, issueOf, approvals };
+module.exports = { RECIPES, has, inCatalog, runAll, runOne, startScheduler, list, preview, save, summary, issueOf, approvals };
