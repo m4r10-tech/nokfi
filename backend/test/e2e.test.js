@@ -1584,6 +1584,7 @@ async function main() {
   // Sesión 21 — fallos de la revisión y automatizaciones.
   if (wants('session21-aprobar')) await require('./session21-aprobar.tests')({ post, put, get, call, check, checkAsync, getDB });
   if (wants('session21-banco')) await require('./session21-banco.tests')({ call, check, getDB });
+  if (wants('session21-automatizaciones')) await require('./session21-automatizaciones.tests')({ call, check, getDB });
   if (wants('session21')) await require('./session21.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b T4 lote 11 — cifras, libro y facturas (retenciones antiguas, cobro, 5 %, recordatorios).
   if (wants('session15b-t4-cifras')) await require('./session15b-t4-cifras.tests')({ post, put, get, call, check, checkAsync, getDB });

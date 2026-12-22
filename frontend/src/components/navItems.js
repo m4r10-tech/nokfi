@@ -1,4 +1,4 @@
-import { LayoutDashboard, ClipboardList, FileSpreadsheet, History, Calculator, Settings, Wallet, LifeBuoy, Gauge, KeyRound, BookOpen, Workflow, Webhook, Play, ScrollText, Users, Bot } from 'lucide-react';
+import { LayoutDashboard, ClipboardList, FileSpreadsheet, History, Calculator, Settings, Wallet, LifeBuoy, Gauge, KeyRound, BookOpen, Workflow, Webhook, Play, ScrollText, Users, Bot, Zap } from 'lucide-react';
 
 /**
  * Navegación de la app privada — fuente única para la Sidebar (escritorio) y
@@ -12,6 +12,7 @@ import { LayoutDashboard, ClipboardList, FileSpreadsheet, History, Calculator, S
 export const NAV_ITEMS = [
   { to: '/app/home', icon: LayoutDashboard, key: 'nav.home', mobile: 'bar' },
   { to: '/app/finanzas', icon: Wallet, key: 'nav.finance', mobile: 'bar' },
+  { to: '/app/automatizaciones', icon: Zap, key: 'nav.automations', mobile: 'more' },
   { to: '/app/cuestionario', icon: ClipboardList, key: 'nav.questionnaire', shortKey: 'nav.questionnaireShort', mobile: 'bar' },
   { to: '/app/excel', icon: FileSpreadsheet, key: 'nav.excel', shortKey: 'nav.excelShort', mobile: 'bar' },
   { to: '/app/historial', icon: History, key: 'nav.history', mobile: 'more' },

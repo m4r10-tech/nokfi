@@ -127,6 +127,7 @@ finance.get('/receivables', requireLicense, (req, res) => {
   // Recordatorios automáticos ya enviados (etapa 1-3) por factura.
   const sent = sentStages(req.license.id);
   for (const p of out.pending) p.auto_stage = sent[p.id] || 0;
+  out.automation = require('../db/automations').isOn(req.license.id, 'collect'); // S21: la lleva la automatización
   res.json(out);
 });
 
@@ -249,6 +250,7 @@ dashboard.get('/', requireLicense, (req, res) => {
     actions: { ...actionStats(id), next: openActions },
     ledger_count: entries.length,
     approvals: require('../services/approvals').listPending(id), // S21: lo que espera el sí del dueño
+    automations: require('../services/automations').summary(req.license), // S21
     // Cuota REAL gastada hoy (incluye lecturas de facturas y llamadas por API, que no van al historial).
     ai_used_today: countAiAnalysesToday(id),
     ai_pack_credits: creditBalance(id), // S15b (U1): saldo de paquetes de créditos

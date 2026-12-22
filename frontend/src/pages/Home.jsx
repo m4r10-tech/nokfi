@@ -11,7 +11,8 @@ import { apiErrorMessage, isConnectivityError } from '../middleware/errors';
 import { useLang } from '../context/LangContext';
 import { useAuth } from '../context/AuthContext';
 import { ApprovalList } from '../components/Approvals';
-import { Section } from '../components/ui';
+import { Section, Notice } from '../components/ui';
+import { issueText } from '../utils/automations';
 import Skeleton from '../components/Skeleton';
 import ErrorState from '../components/ErrorState';
 import { toolLabelKey } from '../utils/nokfiLinks';
@@ -89,6 +90,10 @@ export default function Home() {
           <ApprovalList items={dash.approvals} onChange={load} />
         </Section>
       )}
+
+      {ready && dash.automations?.issues.map(x => (
+        <Notice key={x.recipe} tone="warning" icon={AlertTriangle}>{t('auto.homeIssue', { name: t(`auto.${x.recipe}_title`) })} {issueText(t, x)} <Link to="/app/automatizaciones" className="underline">{t('auto.view')}</Link></Notice>
+      ))}
 
       {failure ? (
         <ErrorState compact offline={isConnectivityError(failure)} message={apiErrorMessage(t, failure)} onRetry={load} />

@@ -10,7 +10,7 @@ import { summaryLines, toolLabel } from '../utils/agentSummary';
 import { Badge, ErrorBox } from './ui';
 
 /** S21 — lo que espera el sí del dueño. Lo usan Inicio, Agentes y la página del enlace del email. */
-const REASON = { already_paid: 'rAlreadyPaid', issuer_incomplete: 'rIssuer', ledger_entry_not_found: 'rGone', not_found: 'rGone', original_not_found: 'rGone' };
+const REASON = { already_paid: 'rAlreadyPaid', issuer_incomplete: 'rIssuer', ledger_entry_not_found: 'rGone', not_found: 'rGone', original_not_found: 'rGone', email_failed: 'rEmail', email_unavailable: 'rEmail', send_rate_limited: 'rEmail', already_done: 'rDone' };
 const reasonOf = (t, e) => t(`approvals.${e?.field === 'issue_date_before_last' ? 'rDate' : REASON[e?.error] || 'rOther'}`);
 
 /** Frase con lo que ha pasado al decidir → { ok, text }. */

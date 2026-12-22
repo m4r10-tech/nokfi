@@ -185,6 +185,12 @@ export const financeApi = {
   calendar: (year) => request(`/finance/calendar${qs({ year })}`, { auth: true }),
   benchmark: () => request('/finance/benchmark', { auth: true })
 };
+/** S21: automatizaciones. */
+export const automationsApi = {
+  list: () => request('/automations', { auth: true }),
+  preview: (recipe, config) => request(`/automations/${encodeURIComponent(recipe)}/preview`, { method: 'POST', auth: true, body: config }),
+  save: (recipe, config) => request(`/automations/${encodeURIComponent(recipe)}`, { method: 'PUT', auth: true, body: config })
+};
 /** S21: extracto del banco. */
 export const bankApi = {
   get: () => request('/bank', { auth: true }),

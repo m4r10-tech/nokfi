@@ -1,0 +1,4 @@
+/** S21 — qué le pasa a una automatización, en una frase. Lo usan Automatizaciones e Inicio. */
+export const ISSUE_LINK = { no_balance: '/app/finanzas/banco', balance_old: '/app/finanzas/banco' };
+const KEY = { no_balance: 'iNoBalance', balance_old: 'iBalanceOld', email_failed: 'iEmail', interrupted: 'iInterrupted', not_running: 'iNotRunning' };
+export const issueText = (t, issue) => t(`auto.${KEY[issue.code] || 'iEmail'}`, { n: issue.n ?? 0 });

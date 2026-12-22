@@ -66,6 +66,7 @@ const Invoices = lazy(() => import('./pages/finance/Invoices'));
 const InvoiceEditor = lazy(() => import('./pages/finance/InvoiceEditor'));
 const Taxes = lazy(() => import('./pages/finance/Taxes'));
 const Receivables = lazy(() => import('./pages/finance/Receivables'));
+const Automatizaciones = lazy(() => import('./pages/Automatizaciones'));
 const Bank = lazy(() => import('./pages/finance/Bank'));
 const Leaks = lazy(() => import('./pages/finance/Leaks'));
 const Forecast = lazy(() => import('./pages/finance/Forecast'));
@@ -140,6 +141,7 @@ export default function App() {
                 <Route path="sector" element={<Benchmark />} />
                 <Route path="pasaporte" element={<Passport />} />
               </Route>
+              <Route path="automatizaciones" element={<Automatizaciones />} />
               <Route path="historial" element={<Historial />} />
               <Route path="historial/:id" element={<HistorialDetalle />} />
               <Route path="calculadoras" element={<Calculadoras />} />

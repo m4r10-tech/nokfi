@@ -71,7 +71,8 @@ const KINDS = {
       require('./webhooks').emit(license.id, 'agent.approval_decided', { approval_id: id, tool: a.tool, status, executed, ...(error ? { error: error.error } : {}) }, { livemode: a.livemode });
       return { status: 200, body: { ...A.getApproval(license.id, id), status, executed, error } };
     }
-  }
+  },
+  get automation() { return require('./automations').approvals; } // S21: lo que las automatizaciones preguntan antes de hacer
 };
 
 const listPending = (license_id) => Object.values(KINDS).flatMap(k => k.pending(license_id)).sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id - a.id);

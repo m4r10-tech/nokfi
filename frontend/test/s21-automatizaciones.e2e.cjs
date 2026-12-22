@@ -3,6 +3,7 @@
  * con la cuenta de ejemplo de backend/scripts/demo-account.js; no toca producción).
  *   A  Aprobar desde el email (/app/aprobar#token) y desde Inicio y Agentes
  *   B  Extracto del banco (Finanzas → Banco): subir, confirmar, decidir y deshacer
+ *   C  Automatizaciones: ensayo, encender, pedir permiso y apagar
  * En cada pantalla: sin errores de consola, sin desbordes a 360 px ni textos sin traducir.
  * Uso: VITE_API_URL=/api npm run build && node test/s21-automatizaciones.e2e.cjs   (SHOTS=<carpeta> guarda capturas; ONLY=A)
  */
@@ -52,7 +53,7 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     }));
   }
   const T = { check, open, shot, everywhere, demo, B, req: (m) => require(path.join(B, m)) };
-  const parts = { A: partA, B: partB };
+  const parts = { A: partA, B: partB, C: partC };
   for (const [k, fn] of Object.entries(parts)) if (!only || only.includes(k)) { try { await fn(T); } catch (e) { check(`parte ${k} terminó`, false, e.stack.slice(0, 600)); } }
   check('sin errores de consola', errors.length === 0, errors.join('\n'));
   await browser.close(); demo.close();
@@ -142,5 +143,54 @@ async function partB({ check, open, shot, everywhere, demo, req }) {
   p = await open('/app/finanzas/banco');
   await p.getByRole('button', { name: 'Borrar los movimientos' }).click(); await p.getByRole('dialog').getByRole('button', { name: 'Borrar los movimientos' }).click(); await p.waitForTimeout(500);
   check('B borrar los movimientos', req('db/bank').listMovements(demo.licId).length === 0);
+  await p.context().close();
+}
+
+async function partC({ check, open, shot, everywhere, demo, req }) {
+  const DB = req('db/automations'), Auto = req('services/automations'), { getLicenseById } = req('db/database');
+  const main = (p) => p.innerText('main');
+  let p = await open('/app/home');
+  await p.getByRole('link', { name: 'Automatizaciones' }).first().click(); await p.getByRole('heading', { name: 'Automatizaciones' }).waitFor();
+  const card = (n) => p.locator('section', { has: p.getByRole('heading', { name: n }) });
+  const c = card('Que nadie me deba dinero mucho tiempo');
+  check('C todo sale apagado', await p.getByRole('button', { name: 'Probar y encender' }).count() === 4);
+  await c.getByRole('button', { name: 'Probar y encender' }).click(); await c.getByText('En los últimos 30 días').waitFor();
+  check('C el ensayo enseña datos de la cuenta', /Transportes López|Grúas Ramírez/.test(await c.innerText()) && /te preguntará por/.test(await c.innerText()));
+  await shot(p, 'C-ensayo');
+  await c.getByLabel('Días vencida para el primer aviso').fill('abc');
+  check('C un dato que no vale no deja encender', await c.getByRole('button', { name: 'Encender', exact: true }).isDisabled() && /Entre 1 y 90/.test(await c.innerText()));
+  await c.getByLabel('Días vencida para el primer aviso').fill('3');
+  await c.getByRole('radio', { name: 'Hazlo solo' }).click(); await c.getByLabel('Hasta qué importe (€)').fill('1.500,50');
+  await c.getByText('saldrán emails a clientes').waitFor();
+  check('C en «hazlo solo» avisa de lo que saldrá al encender', true); await shot(p, 'C-solo');
+  await c.getByRole('radio', { name: 'Pregúntame antes' }).click(); await p.waitForTimeout(700);
+  await c.getByRole('button', { name: 'Encender', exact: true }).click(); await c.getByText('Encendida').waitFor();
+  const row = DB.get(demo.licId, 'collect');
+  check('C queda encendida, preguntando y a los 3 días', row.enabled && row.mode === 'ask' && row.params.days === 3 && DB.listRuns(demo.licId).length === 0, JSON.stringify(row));
+  // El servidor la pasa cada 5 minutos; aquí se lanza una pasada a las 10:00.
+  const at = new Date(); at.setUTCHours(10, 0, 0, 0);
+  await Auto.runOne(getLicenseById(demo.licId), DB.get(demo.licId, 'collect'), at);
+  const n = DB.listPending(demo.licId).length;
+  await p.goto(demo.webUrl + '/app/home', { waitUntil: 'networkidle' });
+  check('C lo que pide sale en Inicio con cliente e importe', n > 0 && await p.getByRole('button', { name: 'Aprobar' }).count() === n && /Nokfi · Reclamar un cobro por email/.test(await main(p)));
+  await shot(p, 'C-inicio');
+  await p.getByRole('button', { name: 'Aprobar' }).first().click(); await p.getByText('el email no ha podido salir').waitFor();
+  check('C sin servicio de email: lo dice y sigue pendiente', DB.listPending(demo.licId).length === n);
+  await p.getByRole('button', { name: 'Rechazar' }).first().click(); await p.waitForTimeout(600);
+  check('C rechazar: desaparece', DB.listPending(demo.licId).length === n - 1);
+  await p.goto(demo.webUrl + '/app/finanzas/cobros', { waitUntil: 'networkidle' });
+  check('C Cobros dice que la lleva la automatización', /se encarga tu automatización/.test(await main(p)));
+  Auto.save(getLicenseById(demo.licId), 'cash_alert', { enabled: true, params: { threshold: 5000, days: 60 } });
+  Auto.save(getLicenseById(demo.licId), 'bills_due', { enabled: true });
+  req('db/database').upsertCompanyProfile(demo.licId, { cash_balance: 6200, cash_balance_date: new Date(Date.now() - 45 * 86400000).toISOString().slice(0, 10) });
+  await p.goto(demo.webUrl + '/app/home', { waitUntil: 'networkidle' });
+  check('C Inicio avisa si una automatización no puede trabajar bien', /necesita que la mires/.test(await main(p)) && /45 días/.test(await main(p)));
+  await Promise.all([everywhere('C-auto', '/app/automatizaciones'), (async () => {
+    for (const lang of ['de', 'pl']) { const q = await open('/app/automatizaciones', { lang, width: 360 }); await q.locator('section button[aria-expanded=false]').nth(3).click(); await q.waitForTimeout(700); check(`C panel abierto · ${lang} 360px cabe`, await q.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)); await q.context().close(); }
+  })()]);
+  await p.goto(demo.webUrl + '/app/automatizaciones', { waitUntil: 'networkidle' });
+  await card('Que nadie me deba dinero mucho tiempo').getByRole('button', { name: 'Apagar' }).click(); await p.waitForTimeout(700);
+  check('C apagar: nada queda esperando', !DB.get(demo.licId, 'collect').enabled && DB.listPending(demo.licId).length === 0);
+  await shot(p, 'C-historial');
   await p.context().close();
 }

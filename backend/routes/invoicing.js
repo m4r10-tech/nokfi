@@ -28,12 +28,10 @@
 const express = require('express');
 const { requireLicense } = require('../middleware/requireLicense');
 const { idempotencyFor, INVOICE_TTL_HOURS } = require('../middleware/idempotency');
-const { audit } = require('../db/database');
 const D = require('../db/invoicing');
 const S = require('../services/invoicing');
 const M = require('../services/invoicing/model');
-const { renderInvoicePdf } = require('../services/invoicing/pdf');
-const { sendInvoiceEmail } = require('../utils/mailer');
+const { sendInvoice } = require('../services/invoicing/send');
 const V = require('../db/verifactu');
 const VF = require('../services/verifactu');
 
@@ -122,48 +120,6 @@ router.post('/verifactu/retry', (req, res) => res.json({ queued: V.retryNow(req.
 
 router.post('/verifactu/records/:id/resubmit', (req, res) => send(res, VF.resubmit(req.license.id, idOf(req))));
 
-// Tope de envíos por cuenta (evita usar Nokfi para spam): 30 por hora.
-const SEND_LIMIT = 30;
-const sendLog = new Map();
-function allowSend(license_id) {
-  const now = Date.now();
-  const recent = (sendLog.get(license_id) || []).filter(t => now - t < 3600_000);
-  if (recent.length >= SEND_LIMIT) { sendLog.set(license_id, recent); return false; }
-  recent.push(now);
-  sendLog.set(license_id, recent);
-  return true;
-}
-
-const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
-
-router.post('/invoices/:id/send', async (req, res) => {
-  const inv = D.getInvoice(req.license.id, idOf(req));
-  if (!inv || !inv.livemode) return res.status(404).json({ error: 'not_found' });
-  if (inv.status !== 'issued') return res.status(409).json({ error: 'invoice_cancelled', message: 'No se envía una factura anulada.' });
-  const to = String(req.body?.to || inv.customer?.email || '').trim().toLowerCase();
-  if (!EMAIL.test(to)) return res.status(400).json({ error: 'invalid_input', field: 'to', message: 'Falta un email válido del cliente.' });
-  if (!allowSend(req.license.id)) return res.status(429).json({ error: 'send_rate_limited', message: `Máximo ${SEND_LIMIT} envíos por hora.` });
-  const profile = D.getBillingProfile(req.license.id);
-  const replyTo = profile.email || req.license.email;
-  try {
-    const format = ['ubl', 'facturae', 'facturx'].includes(req.body?.format) ? req.body.format : null;
-    const attachments = [];
-    if (format) {
-      const e = await S.einvoice({ license: req.license, id: inv.id, format });
-      if (!e.file) return send(res, e);
-      attachments.push({ filename: e.file.filename, content: Buffer.isBuffer(e.file.body) ? e.file.body : Buffer.from(e.file.body, 'utf8') });
-    }
-    // Factur-X ya es el PDF (con el XML dentro); con UBL/Facturae va también el PDF.
-    if (format !== 'facturx') attachments.unshift({ filename: S.pdfName(inv), content: await renderInvoicePdf(inv, await S.pdfOptions(req.license, inv)) });
-    const r = await sendInvoiceEmail({ to, replyTo, invoice: inv, message: req.body?.message, attachments });
-    if (r?.skipped) return res.status(503).json({ error: 'email_unavailable', message: 'El envío de emails no está disponible ahora mismo.' });
-    D.addEvent(req.license.id, inv.id, 'emailed', format ? `${to} (${format})` : to);
-    audit('INVOICE_EMAILED', { license_id: req.license.id, ip: req.ip, detail: `id=${inv.id}` });
-    res.json({ sent: true, to });
-  } catch (e) {
-    console.error('[INVOICE_SEND]', e.message);
-    res.status(502).json({ error: 'email_failed', message: 'No se ha podido enviar el email. Inténtalo de nuevo.' });
-  }
-});
+router.post('/invoices/:id/send', async (req, res) => send(res, await sendInvoice({ license: req.license, id: idOf(req), body: req.body || {}, ip: req.ip })));
 
 module.exports = router;

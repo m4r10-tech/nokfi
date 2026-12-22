@@ -355,6 +355,7 @@ app.use('/api/me', accountRoutes.me);               // descargar / borrar mis da
 app.use('/api/client-errors', accountRoutes.telemetry); // errores del frontend (C8)
 app.use('/api/events', accountRoutes.webEvents);       // eventos de la web pública, sin cookies (sesión 12)
 app.use('/api/approvals', require('./routes/approvals')); // S21: lo que espera el sí del dueño (sesión o enlace del email)
+app.use('/api/automations', require('./routes/automations')); // S21
 app.use('/api/bank', require('./routes/bank'));           // S21: extracto del banco
 app.use('/api/share', shareRoutes.share);          // enlaces de solo lectura para la gestoría
 app.use('/api/shared', shareRoutes.shared);        // vista pública del enlace (token)
@@ -434,6 +435,9 @@ initDB()
 
     // C4 — avisos del calendario fiscal por email (cada 6 h; no en tests).
     require('./services/reminders').startReminderScheduler();
+
+    // S21 — automatizaciones de cada cuenta, cada 5 minutos (no en tests).
+    require('./services/automations').startScheduler();
 
     // Sesión 9 — API: trabajos que quedaron a medias, reintentos de webhooks,
     // eventos fiscales y limpieza de datos con caducidad (no en tests).
