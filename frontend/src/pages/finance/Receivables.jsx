@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useOutletContext } from 'react-router-dom';
-import { HandCoins, Mail, Check, Loader2, Copy, BellRing, AtSign, Info, Sparkles } from 'lucide-react';
+import { Link, useOutletContext } from 'react-router-dom';
+import { HandCoins, Mail, Check, Loader2, Copy, BellRing, AtSign, Info, Sparkles, Building } from 'lucide-react';
 import { financeApi, ledgerApi } from '../../middleware/api';
 import { apiErrorMessage, isConnectivityError } from '../../middleware/errors';
 import { useLang } from '../../context/LangContext';
@@ -80,6 +80,8 @@ export default function Receivables() {
           <span className="block text-xs mt-0.5 leading-relaxed" style={{ color: 'var(--text-muted)' }}>{t('finance.receivables.autoHint')}</span>
         </span>
       </label>
+
+      <Link to="/app/finanzas/banco" className="text-sm inline-flex items-center gap-1.5 underline self-start" style={{ color: 'var(--accent-text)' }}><Building size={14} className="shrink-0" /> {t('bank.fromReceivables')}</Link>
 
       <Section title={t('finance.receivables.listTitle')}>
         <ul className="flex flex-col -mx-2">

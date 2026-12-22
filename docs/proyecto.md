@@ -26,6 +26,9 @@
 - **Integraciones**: API pública v1, servidor MCP 1.6.0, nodo n8n 0.4.0
   (publicado en npm; sin las herramientas de agentes). Ficha del registro oficial de MCP
   (`app.nokfi/nokfi`) en `integrations/mcp-registry/server.json`.
+- **Extracto del banco (S21)**: Finanzas → Banco lee en el navegador el extracto (Excel, CSV o Norma 43),
+  propone qué factura es cada movimiento (importe y nombre o número), separa los pagos sin factura y pone el
+  saldo. Nada se marca como cobrado o pagado sin confirmarlo (`services/bank.js`, `middleware/bankFile.js`).
 - **Agentes de IA (S19)**: 15 herramientas sin IA ni créditos para el agente del
   usuario (ver, revisar, simular y escribir), con permisos del dueño y comprobantes
   firmados. Lo que pide permiso llega al dueño por email y a Inicio; al aprobarlo, Nokfi lo hace
@@ -53,7 +56,7 @@
   facturación), en castellano (raíz) e inglés (`/en/…`), prerenderizadas en el
   build y con `sitemap.xml` y `llms.txt`. Ver §24.
 - **Idiomas de la app**: es, en, fr, it, de, pl.
-- **Tests**: `cd backend && node test/e2e.test.js` → **1150** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **1169** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas).
 
@@ -209,7 +212,7 @@ nokfi/
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents, passports (S20)
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20)
-│   └── test/           # e2e.test.js + session*.tests.js (1150)
+│   └── test/           # e2e.test.js + session*.tests.js (1169)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -287,7 +290,7 @@ onboarding.
 (normas del dueño), `agent_approvals` (permisos, con la huella del contenido y
 7 días de caducidad), `agent_actions` (comprobantes firmados), `agent_entries`
 (apuntes añadidos por agentes), `party_ibans` (huella y 4 últimos del IBAN de un proveedor,
-nunca entero) y `bank_movements` (movimientos que pasa el agente). Son tablas nuevas: las
+nunca entero) y `bank_movements` (movimientos del extracto que sube el dueño, `key_id` 0, o que pasa el agente, con la factura con la que casan). Son tablas nuevas: las
 anteriores no cambian. Se borran con la licencia y salen en «descargar mis datos» (de las listas largas,
 5.000 filas como mucho; del IBAN, los 4 últimos caracteres, no la huella). El secreto que firma los
 comprobantes y hace la huella **no está en la base de datos**: ver [`deploy.md`](deploy.md) §1.

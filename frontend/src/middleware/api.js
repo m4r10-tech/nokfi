@@ -185,6 +185,14 @@ export const financeApi = {
   calendar: (year) => request(`/finance/calendar${qs({ year })}`, { auth: true }),
   benchmark: () => request('/finance/benchmark', { auth: true })
 };
+/** S21: extracto del banco. */
+export const bankApi = {
+  get: () => request('/bank', { auth: true }),
+  import: (movements, balance) => request('/bank/import', { method: 'POST', auth: true, body: { movements, balance } }),
+  confirm: (items) => request('/bank/confirm', { method: 'POST', auth: true, body: { items } }),
+  setState: (id, action) => request(`/bank/${encodeURIComponent(id)}`, { method: 'POST', auth: true, body: { action } }),
+  remove: () => request('/bank', { method: 'DELETE', auth: true })
+};
 export const dashboardApi = { get: () => request('/dashboard', { auth: true }) };
 
 /** Descarga un archivo con la sesión (PDF de una factura). Devuelve { ok, status, data? }. */

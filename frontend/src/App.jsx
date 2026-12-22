@@ -66,6 +66,7 @@ const Invoices = lazy(() => import('./pages/finance/Invoices'));
 const InvoiceEditor = lazy(() => import('./pages/finance/InvoiceEditor'));
 const Taxes = lazy(() => import('./pages/finance/Taxes'));
 const Receivables = lazy(() => import('./pages/finance/Receivables'));
+const Bank = lazy(() => import('./pages/finance/Bank'));
 const Leaks = lazy(() => import('./pages/finance/Leaks'));
 const Forecast = lazy(() => import('./pages/finance/Forecast'));
 const FiscalCalendar = lazy(() => import('./pages/finance/FiscalCalendar'));
@@ -132,6 +133,7 @@ export default function App() {
                 <Route path="facturas/nueva" element={<InvoiceEditor />} />
                 <Route path="impuestos" element={<Taxes />} />
                 <Route path="cobros" element={<Receivables />} />
+                <Route path="banco" element={<Bank />} />
                 <Route path="fugas" element={<Leaks />} />
                 <Route path="prevision" element={<Forecast />} />
                 <Route path="calendario" element={<FiscalCalendar />} />

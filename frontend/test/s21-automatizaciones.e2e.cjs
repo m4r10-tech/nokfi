@@ -2,6 +2,7 @@
  * S21 — automatizaciones, en el navegador y con el backend de verdad (réplica local
  * con la cuenta de ejemplo de backend/scripts/demo-account.js; no toca producción).
  *   A  Aprobar desde el email (/app/aprobar#token) y desde Inicio y Agentes
+ *   B  Extracto del banco (Finanzas → Banco): subir, confirmar, decidir y deshacer
  * En cada pantalla: sin errores de consola, sin desbordes a 360 px ni textos sin traducir.
  * Uso: VITE_API_URL=/api npm run build && node test/s21-automatizaciones.e2e.cjs   (SHOTS=<carpeta> guarda capturas; ONLY=A)
  */
@@ -31,7 +32,7 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
   async function open(url, { auth = true, lang = 'es', width = 1280, theme = 'light' } = {}) {
     const c = await browser.newContext({ viewport: { width, height: width < 600 ? 800 : 900 }, reducedMotion: 'reduce', serviceWorkers: 'block', acceptDownloads: true });
     await c.addInitScript(([tok, l, th]) => { try { if (tok) sessionStorage.setItem('nokfi_session_token', tok); localStorage.setItem('nokfi_lang', l); localStorage.setItem('nokfi_theme', th); localStorage.setItem('nokfi.news.2026-10-invoicing', '1'); } catch { /* nada */ } }, [auth ? demo.token : null, lang, theme]);
-    const p = await c.newPage();
+    const p = await c.newPage(); p.setDefaultTimeout(8000);
     p.on('console', m => { if (m.type() === 'error' && !/404|409|400|429|422|net::ERR/.test(m.text())) errors.push(`${url}: ${m.text().slice(0, 200)}`); });
     p.on('pageerror', e => errors.push(`${url}: ${e.message}`));
     await p.goto(demo.webUrl + url, { waitUntil: 'networkidle' });
@@ -51,7 +52,7 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     }));
   }
   const T = { check, open, shot, everywhere, demo, B, req: (m) => require(path.join(B, m)) };
-  const parts = { A: partA };
+  const parts = { A: partA, B: partB };
   for (const [k, fn] of Object.entries(parts)) if (!only || only.includes(k)) { try { await fn(T); } catch (e) { check(`parte ${k} terminó`, false, e.stack.slice(0, 600)); } }
   check('sin errores de consola', errors.length === 0, errors.join('\n'));
   await browser.close(); demo.close();
@@ -98,4 +99,48 @@ async function partA({ check, open, shot, everywhere, demo, req }) {
   await ask(4);
   await everywhere('A-inicio', '/app/home');
   await everywhere('A-enlace', link(await ask(5)), { auth: false });
+}
+
+async function partB({ check, open, shot, everywhere, demo, req }) {
+  const F = req('db/finance'), { getCompanyProfile, upsertCompanyProfile } = req('db/database');
+  const by = (n) => F.allEntries(demo.licId).find(e => e.invoice_number === n);
+  const dmy = (d) => d.split('-').reverse().join('/'), ago = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+  F.insertEntries(demo.licId, ['G-1001', 'G-1002'].map(n => F.normalizeEntry({ type: 'income', party_name: 'Gemelos SL', invoice_number: n, invoice_date: ago(30), base: 500, vat_rate: 0, vat_amount: 0, total: 500 }).entry));
+  upsertCompanyProfile(demo.licId, { cash_balance: 6200, cash_balance_date: ago(20) });
+  const csv = Buffer.from(['Titular;Taller García', '', 'Fecha;Concepto;Importe;Saldo',
+    `${dmy(ago(1))};TRANSF GRUAS RAMIREZ F-2026-067;1.161,60;9.000,00`, `${dmy(ago(2))};GEMELOS SL;500,00;7.838,40`, `${dmy(ago(3))};COMPRA FERRETERIA EL TORNILLO;-88,40;7.338,40`,
+    `${dmy(ago(4))};RECIBO TGSS CUOTA AUTONOMOS;-310,00;7.426,80`, `${dmy(ago(5))};INGRESO EN EFECTIVO;250,00;7.736,80`].join('\n'), 'latin1');
+  const file = { name: 'movimientos.csv', mimeType: 'text/csv', buffer: csv };
+
+  let p = await open('/app/finanzas/cobros');
+  await p.getByRole('link', { name: /Sube el extracto/ }).click(); await p.getByRole('heading', { name: /Suelta aquí/ }).waitFor();
+  check('B se llega desde Cobros', p.url().endsWith('/finanzas/banco'));
+  await p.setInputFiles('input[type=file]', { name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from('Producto;Stock\nTornillo;5') });
+  await p.getByText('No encontramos en este archivo').waitFor(); check('B un archivo que no es un extracto: lo explica', true);
+  await p.setInputFiles('input[type=file]', file); await p.getByRole('button', { name: 'Guardar y cuadrar' }).waitFor();
+  check('B antes de guardar enseña qué hay y no envía nada', /5 movimientos/.test(await p.innerText('main')) && /9\.000,00/.test(await p.innerText('main')) && req('db/bank').listMovements(demo.licId).length === 0);
+  await shot(p, 'B-vista-previa');
+  await p.getByRole('button', { name: 'Guardar y cuadrar' }).click(); await p.getByRole('button', { name: 'Confirmar 1' }).waitFor();
+  const prof = getCompanyProfile(demo.licId);
+  check('B saldo del extracto guardado con su fecha', prof.cash_balance === 9000 && prof.cash_balance_date === ago(1), JSON.stringify([prof.cash_balance, prof.cash_balance_date]));
+  check('B nada queda cobrado sin confirmar', !by('F-2026-067').paid);
+  await shot(p, 'B-cuadrar');
+  await everywhere('B-cuadrar', '/app/finanzas/banco');
+  await p.getByRole('button', { name: 'Confirmar 1' }).click(); await p.getByText('1 factura al día').waitFor();
+  check('B confirmar: cobrada con la fecha del banco', by('F-2026-067').paid && by('F-2026-067').paid_at === ago(1));
+  await p.locator('select').selectOption({ index: 2 }); await p.getByRole('button', { name: 'Es esta' }).click(); await p.waitForTimeout(500);
+  check('B dudoso: se cobra solo la elegida', by('G-1002').paid !== by('G-1001').paid);
+  await p.getByRole('button', { name: 'No lleva factura' }).first().click(); await p.waitForTimeout(400);
+  await p.getByText('Confirmados', { exact: false }).first().click();
+  await p.getByRole('button', { name: 'Deshacer' }).first().click(); await p.waitForTimeout(500);
+  check('B deshacer: vuelve a estar pendiente', [by('F-2026-067'), by('G-1001'), by('G-1002')].filter(e => e.paid).length === 1);
+  await p.setInputFiles('input[type=file]', file); await p.getByRole('button', { name: 'Guardar y cuadrar' }).click(); await p.getByText('ya estaban guardados').waitFor();
+  check('B subirlo dos veces no duplica', req('db/bank').listMovements(demo.licId).length === 5);
+  await p.goto(demo.webUrl + '/app/finanzas/prevision', { waitUntil: 'networkidle' });
+  check('B la previsión sale del saldo nuevo', /9\.000/.test(await p.innerText('main')));
+  await p.context().close();
+  p = await open('/app/finanzas/banco');
+  await p.getByRole('button', { name: 'Borrar los movimientos' }).click(); await p.getByRole('dialog').getByRole('button', { name: 'Borrar los movimientos' }).click(); await p.waitForTimeout(500);
+  check('B borrar los movimientos', req('db/bank').listMovements(demo.licId).length === 0);
+  await p.context().close();
 }

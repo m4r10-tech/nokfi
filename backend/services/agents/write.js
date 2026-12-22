@@ -6,7 +6,6 @@
 
 'use strict';
 
-const crypto = require('crypto');
 const F = require('../../db/finance');
 const A = require('../../db/agents');
 const C = require('./context');
@@ -122,16 +121,14 @@ async function importMovements(ctx) {
   const raw = body.movements;
   if (!Array.isArray(raw) || !raw.length || raw.length > 200) return C.bad('"movements" debe ser una lista de 1 a 200 movimientos.');
   const d = C.load(license, livemode);
-  const list = [], times = new Map();
+  const rows = [];
   for (const [i, m] of raw.entries()) {
     if (!obj(m) || !realDate(m.date) || m.date > addDays(d.ref, 1) || typeof m.amount !== 'number' || !Number.isFinite(m.amount) || !m.amount || Math.abs(m.amount) > 1e8
       || (m.concept !== undefined && typeof m.concept !== 'string') || (m.id !== undefined && typeof m.id !== 'string')) return C.bad(`Movimiento ${i + 1}: "date" (YYYY-MM-DD), "amount" (no 0) o "concept" no es válido.`);
     const concept = sanitizeFreeText(m.concept || '').slice(0, 200).trim(), amount = r2(m.amount);
-    const basis = m.id ? `id:${m.id}` : `${m.date}|${amount}|${concept.toLowerCase()}`;
-    const n = m.id ? 0 : (times.get(basis) || 0); // dos cafés iguales el mismo día son dos movimientos
-    times.set(basis, n + 1);
-    list.push({ date: m.date, amount, concept, fingerprint: crypto.createHash('sha256').update(`${basis}#${n}`).digest('hex') });
+    rows.push({ date: m.date, amount, concept, ref: m.id });
   }
+  const list = require('../bank').withFingerprints(rows); // la misma huella que el extracto subido en la web
   return Ctl.guarded({ ...ctx, tool: 'import_bank_movements', area: 'other', payload: raw, summary: { count: list.length } }, () => {
     const pend = receivables(d.entries, d.ref).pending.map(p => ({ id: p.id, total: p.total, date: p.invoice_date, party: p.party_name, number: p.invoice_number }));
     const owed = d.entries.filter(e => e.type === 'expense' && !e.paid).map(e => ({ id: e.id, total: e.total, date: e.invoice_date, party: e.party_name, number: e.invoice_number }));
