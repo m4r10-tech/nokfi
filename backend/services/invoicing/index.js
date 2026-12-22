@@ -114,6 +114,23 @@ function setStatus({ license, id, body = {}, ip = null, livemode = true }) {
   return { status: 200, body: out.invoice };
 }
 
+/**
+ * Edita un apunte del libro. Si es de una factura emitida en Nokfi y cambia el
+ * cobro, lo anota en la factura y avisa por webhook, igual que setStatus.
+ */
+function updateLedgerEntry({ license, id, patch }) {
+  const F = require('../../db/finance');
+  const before = F.getEntry(license.id, id);
+  const out = F.updateEntry(license.id, id, patch);
+  if (out && !out.error && before.invoice_id && before.paid !== out.paid) {
+    const status = out.paid ? 'paid' : 'unpaid';
+    D.addEvent(license.id, before.invoice_id, status, out.paid_at || '');
+    const inv = D.getInvoice(license.id, before.invoice_id);
+    if (inv) emit(license, STATUS_EVENT[status], inv);
+  }
+  return out;
+}
+
 /** Una factura con sus eventos y su registro VERI*FACTU (API). */
 function get({ license, id, livemode = true }) {
   const inv = find(license, id, livemode);
@@ -159,4 +176,4 @@ async function einvoice({ license, id, format, livemode = true }) {
   return { status: 200, file: r };
 }
 
-module.exports = { issue, cancel, setStatus, get, list, einvoice, pdf, pdfOptions, pdfName, MESSAGES };
+module.exports = { issue, cancel, setStatus, updateLedgerEntry, get, list, einvoice, pdf, pdfOptions, pdfName, MESSAGES };

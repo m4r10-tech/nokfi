@@ -437,7 +437,8 @@ function buildCollectionEmail({ lang, stage, company, entry }) {
   const vars = {
     n: entry.invoice_number || '—',
     date: date(entry.invoice_date),
-    due: date(entry.due_date),
+    // Sin vencimiento se asume emisión + 30 días (igual que services/collections.js).
+    due: date(entry.due_date || new Date(Date.parse(`${entry.invoice_date}T00:00:00Z`) + 30 * 86400000).toISOString().slice(0, 10)),
     total: Number(entry.total || 0).toLocaleString(loc, { style: 'currency', currency: 'EUR' })
   };
   const fill = (s) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');

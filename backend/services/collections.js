@@ -17,6 +17,7 @@
 
 const { getDB, getCompanyProfile } = require('../db/database');
 const { sendCollectionEmail } = require('../utils/mailer');
+const A = require('../db/agents');
 
 const STAGES = [[60, 3], [30, 2], [7, 1]];
 const MAX_OVERDUE = 180;
@@ -25,12 +26,13 @@ const MIN_GAP_DAYS = 14;
 const DAY = 86400000;
 
 const addDays = (isoDate, n) => new Date(Date.parse(`${isoDate}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10);
+/** Vencimiento de una factura; sin fecha, emisión + 30 días. */
+const dueOf = (e) => e.due_date || addDays(e.invoice_date, 30);
 const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY);
 
 /** Etapa que corresponde hoy a una factura (0 = ninguna). */
 function stageFor(entry, today) {
-  const due = entry.due_date || addDays(entry.invoice_date, 30);
-  const overdue = daysBetween(due, today);
+  const overdue = daysBetween(dueOf(entry), today);
   if (overdue > MAX_OVERDUE) return 0;
   const hit = STAGES.find(([d]) => overdue >= d);
   return hit ? hit[1] : 0;
@@ -87,12 +89,13 @@ async function runAutoCollections(now = new Date()) {
     const profile = getCompanyProfile(lic.id) || {};
     const done = sentStages(lic.id);
     const lastDay = lastSentDays(lic.id);
+    const rules = A.getRules(lic.id); // las empresas bloqueadas por el dueño no reciben nada
     // Sesión 11: nunca se reclama una factura que el cliente ha rechazado.
     // Lo que se reclama es lo que queda tras las rectificativas; ni estas ni lo ya saldado se reclaman.
     const entries = db.prepare(`SELECT l.*, l.total + COALESCE((SELECT SUM(r.total) FROM invoices r WHERE r.rectifies_id = l.invoice_id AND r.status = 'issued'), 0) AS due_total
       FROM ledger_entries l WHERE l.license_id = ? AND l.type = 'income' AND l.paid = 0 AND l.party_email != ''
       AND (l.invoice_id IS NULL OR l.invoice_id NOT IN (SELECT id FROM invoices WHERE customer_status = 'rejected' OR rectifies_id IS NOT NULL))`)
-      .all(lic.id).filter(e => e.due_total > 0.005).map(e => ({ ...e, total: Math.round(e.due_total * 100) / 100 }));
+      .all(lic.id).filter(e => e.due_total > 0.005 && !A.isBlocked(rules, e)).map(e => ({ ...e, total: Math.round(e.due_total * 100) / 100 }));
     let n = 0;
     for (const e of entries) {
       if (n >= MAX_PER_RUN) break;
@@ -103,7 +106,7 @@ async function runAutoCollections(now = new Date()) {
       try {
         await sendCollectionEmail({
           to: e.party_email, replyTo: lic.email, lang: profile.lang || 'es', stage,
-          company: profile.company_name || lic.email, entry: e
+          company: profile.company_name || lic.email, entry: { ...e, due_date: dueOf(e) }
         });
         sent++; n++;
       } catch (err) {

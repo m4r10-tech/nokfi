@@ -98,7 +98,7 @@ async function markPaid(ctx) {
    
     summary: { party: e.party_name || e.party_nif, invoice_number: e.invoice_number, total: e.total, paid_at } }, () => {
     if (livemode) {
-      const r = F.updateEntry(license.id, e.id, { paid: true, paid_at });
+      const r = require('../invoicing').updateLedgerEntry({ license, id: e.id, patch: { paid: true, paid_at } });
       if (!r || r.error) return { status: 409, body: { error: r?.error || 'ledger_entry_not_found' } };
     }
     return { status: 200, body: { ledger_entry_id: e.id, paid: true, paid_at, saved: !!livemode } };

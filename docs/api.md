@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.5.0** y nodo **n8n 0.4.0**. e2e: **1116**.
+> **v1**, servidor **MCP 1.5.0** y nodo **n8n 0.4.0**. e2e: **1126**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -708,6 +708,9 @@ creciente (1 min → 12 h) y reenvío manual desde el panel. Eventos:
 `invoice.rejected` · `invoice.accepted` · `invoice.paid` · `invoice.unpaid` ·
 `verifactu.accepted` · `verifactu.rejected`.
 
+`invoice.paid` e `invoice.unpaid` salen cada vez que cambia el cobro de una factura emitida en Nokfi,
+se marque desde la factura, desde Cobros, desde el Libro, por la API o con un agente.
+
 Agentes de IA (S19). Los webhooks suscritos a `*` los reciben también, sin cambiar nada:
 
 | Evento | Cuándo | `data` |
@@ -862,7 +865,8 @@ impuestos):
   nivel 1. Como Impuestos no tiene aún ninguna acción propia, su nivel solo cuenta para esto.
 - **Normas del dueño**: máximo por acción, caja mínima, empresas bloqueadas y notas. Al escribir
   solo se impone el **máximo**. La caja mínima y las empresas bloqueadas cambian lo que responde
-  `check_action`, pero no frenan una escritura. Las notas solo se enseñan al agente.
+  `check_action`, pero no frenan una escritura. Las notas solo se enseñan al agente. A una empresa
+  bloqueada tampoco se le envían los recordatorios automáticos de cobro.
 
 Cuando hace falta permiso:
 

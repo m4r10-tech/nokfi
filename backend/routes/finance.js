@@ -83,7 +83,7 @@ function normalizeOrError(r) {
 ledger.patch('/:id', requireLicense, (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return res.status(400).json({ error: 'invalid_id' });
-  const out = F.updateEntry(req.license.id, id, req.body || {});
+  const out = require('../services/invoicing').updateLedgerEntry({ license: req.license, id, patch: req.body || {} });
   if (!out) return res.status(404).json({ error: 'not_found', message: 'Apunte no encontrado.' });
   if (out.error === 'invoice_locked') return res.status(409).json({ error: 'invoice_locked', message: 'Este apunte es de una factura emitida en Nokfi: para cambiarlo, rectifica la factura.' });
   if (out.error) return res.status(400).json({ error: 'invalid_input', field: out.error });

@@ -49,7 +49,7 @@ function checkAction({ license, apiKey, livemode, body = {} }) {
   const add = (severity, code, message) => reasons.push({ severity, code, message });
   const history = d.entries.filter(e => e.type === wanted && C.keyOf(e) === key && e.id !== entry?.id);
 
-  if (d.rules.blocked_parties.some(b => String(b).toLowerCase() === a.party_name.toLowerCase() || (a.party_nif && String(b).toUpperCase().replace(/[\s.-]/g, '') === a.party_nif))) add('block', 'party_blocked', 'El dueño ha bloqueado a esta empresa en sus normas.');
+  if (A.isBlocked(d.rules, a)) add('block', 'party_blocked', 'El dueño ha bloqueado a esta empresa en sus normas.');
   if (a.party_nif) {
     const spanish = /^(ES)?[0-9A-Z]\d{7}[0-9A-Z]$/.test(a.party_nif);
     if (spanish && !validSpanishTaxId(a.party_nif)) add('block', 'tax_id_invalid', 'El NIF no es válido (no cuadra la letra o dígito de control).');

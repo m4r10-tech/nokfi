@@ -130,6 +130,12 @@ function getRules(license_id) {
   return { max_amount: r?.max_amount ?? null, min_cash: r?.min_cash ?? null, blocked_parties: json(r?.blocked_json, []), notes: json(r?.notes_json, []) };
 }
 
+/** ¿Está esta empresa en las bloqueadas por el dueño? Por nombre exacto (sin mayúsculas) o por NIF. */
+function isBlocked(rules, { party_name = '', party_nif = '' }) {
+  const name = String(party_name || '').trim().toLowerCase(), nif = String(party_nif || '').toUpperCase().replace(/[\s.-]/g, '');
+  return rules.blocked_parties.some(b => { const s = String(b).trim(); return !!s && ((name && s.toLowerCase() === name) || (nif && s.toUpperCase().replace(/[\s.-]/g, '') === nif)); });
+}
+
 function saveRules(license_id, r) {
   getDB().prepare(`INSERT INTO owner_rules (license_id, max_amount, min_cash, blocked_json, notes_json) VALUES (?, ?, ?, ?, ?)
     ON CONFLICT(license_id) DO UPDATE SET max_amount = excluded.max_amount, min_cash = excluded.min_cash, blocked_json = excluded.blocked_json, notes_json = excluded.notes_json, updated_at = datetime('now')`)
@@ -224,7 +230,7 @@ function exportAgents(license_id) {
 }
 
 module.exports = {
-  AREAS, DEFAULT_LEVEL, runAgentsSchema, cleanLevels, getProfile, listProfiles, saveProfile, removeProfile, getRules, saveRules,
+  AREAS, DEFAULT_LEVEL, runAgentsSchema, cleanLevels, getProfile, listProfiles, saveProfile, removeProfile, getRules, saveRules, isBlocked,
   findOpenApproval, countPending, createApproval, getApproval, useApproval, releaseApproval, decideApproval, listApprovals,
   insertAction, listActions, lastBalanceReceipt, getPartyIban, savePartyIban, listPartyIbans, removePartyIban,
   markEntries, getAgentEntry, markUndone, listAgentEntries, insertMovement, exportAgents

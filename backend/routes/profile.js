@@ -135,6 +135,12 @@ router.put('/', requireLicense, (req, res) => {
     return res.status(400).json({ error: 'empty_profile', message: 'El perfil no contiene campos válidos.' });
   }
 
+  // Previsión guarda saldo y colchón a la vez: si solo ha cambiado el colchón,
+  // el saldo sigue siendo el de su fecha (no se ha vuelto a mirar el banco).
+  const current = getCompanyProfile(req.license.id);
+  if (current && incoming.cash_balance !== undefined && incoming.cash_balance === current.cash_balance
+    && incoming.cash_alert_threshold !== undefined && incoming.cash_alert_threshold !== (current.cash_alert_threshold || 0)) delete incoming.cash_balance_date;
+
   // upsertCompanyProfile hace el merge con el perfil actual (preserva campos no
   // enviados). El resultado ya está saneado/validado/enum-filtrado.
   const saved = upsertCompanyProfile(req.license.id, incoming);
