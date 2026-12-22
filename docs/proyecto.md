@@ -23,12 +23,13 @@
   último respaldo desde 2026-10; ver `docs/deploy.md` «IA local»). Cerebras
   salió el 2026-10-22. Topes de gasto opcionales en `utils/aiBudget.js`. Gemini
   ya no se usa por defecto (queda como proveedor opcional en el código).
-- **Integraciones**: API pública v1, servidor MCP 1.5.0, nodo n8n 0.4.0
+- **Integraciones**: API pública v1, servidor MCP 1.6.0, nodo n8n 0.4.0
   (publicado en npm; sin las herramientas de agentes). Ficha del registro oficial de MCP
   (`app.nokfi/nokfi`) en `integrations/mcp-registry/server.json`.
-- **Agentes de IA (S19)**: 14 herramientas sin IA ni créditos para el agente del
+- **Agentes de IA (S19)**: 15 herramientas sin IA ni créditos para el agente del
   usuario (ver, revisar, simular y escribir), con permisos del dueño y comprobantes
-  firmados. 33 herramientas en total en el MCP (con `verify_passport` y `list_passports`, S20). Ver `docs/api.md` §13 bis y, sobre
+  firmados. Lo que pide permiso llega al dueño por email y a Inicio; al aprobarlo, Nokfi lo hace
+  en el momento (S21). 34 herramientas en total en el MCP (con `verify_passport` y `list_passports`, S20). Ver `docs/api.md` §13 bis y, sobre
   lo que aún no hace, sus «Límites conocidos».
 - **Conectar por OAuth (S20, fase 9, backend)**: el MCP admite OAuth 2.1 (especificación
   MCP 2026-07-28): metadatos en `/.well-known/oauth-*`, clientes por CIMD (con anti-SSRF) o DCR,
@@ -52,7 +53,7 @@
   facturación), en castellano (raíz) e inglés (`/en/…`), prerenderizadas en el
   build y con `sitemap.xml` y `llms.txt`. Ver §24.
 - **Idiomas de la app**: es, en, fr, it, de, pl.
-- **Tests**: `cd backend && node test/e2e.test.js` → **1126** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **1150** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas).
 
@@ -208,7 +209,7 @@ nokfi/
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents, passports (S20)
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20)
-│   └── test/           # e2e.test.js + session*.tests.js (1126)
+│   └── test/           # e2e.test.js + session*.tests.js (1150)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/

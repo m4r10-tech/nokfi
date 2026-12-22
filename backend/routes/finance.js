@@ -248,6 +248,7 @@ dashboard.get('/', requireLicense, (req, res) => {
     health: health?.meta?.health ? { ...health.meta.health, analysis_id: health.id, created_at: health.created_at } : null,
     actions: { ...actionStats(id), next: openActions },
     ledger_count: entries.length,
+    approvals: require('../services/approvals').listPending(id), // S21: lo que espera el sí del dueño
     // Cuota REAL gastada hoy (incluye lecturas de facturas y llamadas por API, que no van al historial).
     ai_used_today: countAiAnalysesToday(id),
     ai_pack_credits: creditBalance(id), // S15b (U1): saldo de paquetes de créditos

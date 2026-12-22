@@ -10,6 +10,8 @@ import { eur, isoDate, quarterLabel } from '../utils/money';
 import { apiErrorMessage, isConnectivityError } from '../middleware/errors';
 import { useLang } from '../context/LangContext';
 import { useAuth } from '../context/AuthContext';
+import { ApprovalList } from '../components/Approvals';
+import { Section } from '../components/ui';
 import Skeleton from '../components/Skeleton';
 import ErrorState from '../components/ErrorState';
 import { toolLabelKey } from '../utils/nokfiLinks';
@@ -80,6 +82,13 @@ export default function Home() {
       )}
 
       <NewsNotice t={t} />
+
+      {ready && dash.approvals?.length > 0 && (
+        <Section title={t('dev.ag_pending')}>
+          <p className="text-sm -mt-1" style={{ color: 'var(--text-secondary)' }}>{t('approvals.homeHint')}</p>
+          <ApprovalList items={dash.approvals} onChange={load} />
+        </Section>
+      )}
 
       {failure ? (
         <ErrorState compact offline={isConnectivityError(failure)} message={apiErrorMessage(t, failure)} onRetry={load} />

@@ -1,4 +1,27 @@
 export default {
+  approvals: {
+    metaTitle: "Zatwierdź prośbę",
+    asks: "{name} prosi o Twoją zgodę",
+    yourAgent: "Twój agent",
+    homeHint: "Po zatwierdzeniu Nokfi zrobi to od razu.",
+    until: "Możesz zdecydować do {date}.",
+    done: "Zatwierdzono i wykonano",
+    approvedOnly: "Zatwierdzono. Zostanie wykonane, gdy agent poprosi ponownie.",
+    rejected: "Odrzucono. Nic nie zostało zrobione.",
+    failed: "Zatwierdzono, ale nie udało się tego wykonać: {reason}",
+    rAlreadyPaid: "było już oznaczone jako zapłacone.",
+    rGone: "to już nie istnieje.",
+    rIssuer: "brakuje Twoich danych do faktur (Finanse › Faktury).",
+    rDate: "data jest wcześniejsza niż na ostatniej fakturze.",
+    rOther: "dane się zmieniły lub są nieprawidłowe.",
+    disconnected: "Ten agent nie jest już połączony: możesz tylko odrzucić.",
+    gone: "Już zdecydowano lub prośba wygasła.",
+    invalidTitle: "Ten link już nie działa",
+    invalidDesc: "Wygasł lub jest niekompletny. Zaloguj się do Nokfi: na ekranie głównym zobaczysz, co czeka na Twoją zgodę.",
+    openApp: "Otwórz Nokfi",
+    emails: "Wyślij mi e-mail, gdy coś czeka na moją zgodę",
+    emailsHint: "Zdecydujesz prosto z e-maila. Najwyżej 10 dziennie."
+  },
   dev: {
     // Sesión 9 — API Bloque 2: panel de Desarrolladores
     whErr_http: 'serwer odpowiedział HTTP {status}',

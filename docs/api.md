@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.5.0** y nodo **n8n 0.4.0**. e2e: **1126**.
+> **v1**, servidor **MCP 1.6.0** y nodo **n8n 0.4.0**. e2e: **1150**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -720,7 +720,7 @@ Agentes de IA (S19). Los webhooks suscritos a `*` los reciben también, sin camb
 | `leak.detected` | Este mes hay un cargo repetido o una subida de precio (una vez por caso) | `kind` (`duplicate`: `supplier`, `total`, `ledger_entry_id`; `price_increase`: `supplier`, `pct`, `from`, `to`) |
 | `agent.entry_added` | Un agente añade apuntes al libro | `agent`, `ledger_entry_ids`, `type`, `total` |
 | `agent.approval_requested` | Un agente pide permiso | `approval_id`, `tool`, `area`, `amount`, `summary`, `agent` |
-| `agent.approval_decided` | El dueño aprueba o rechaza | `approval_id`, `tool`, `status` |
+| `agent.approval_decided` | El dueño aprueba o rechaza | `approval_id`, `tool`, `status`, `executed` (¿lo ha hecho ya Nokfi?) y `error` si no se pudo |
 
 Los tres primeros se calculan cada hora, solo con datos reales, en Pro y Max y como mucho 20 por
 pasada y cuenta. `agent.entry_added` solo sale con clave real; los de permisos, en el modo de la clave.
@@ -740,9 +740,9 @@ modo → `400 too_many_endpoints`.
 
 (No confundir con `POST /api/webhooks/stripe`, el webhook **entrante** de Stripe de §4.)
 
-## 13. Servidor MCP (`/api/mcp`, versión 1.5.0)
+## 13. Servidor MCP (`/api/mcp`, versión 1.6.0)
 
-MCP por HTTP (`POST /api/mcp`, JSON-RPC) con la misma clave de API. 33 herramientas: las 14 de
+MCP por HTTP (`POST /api/mcp`, JSON-RPC) con la misma clave de API. 34 herramientas: las 15 de
 agentes (§13 bis) y estas 19:
 `extract_invoices`, `analyze`, `validate_tax_id`, `calculate_vat`,
 `calculate_withholding`, `estimate_model_130`, `fiscal_calendar`, `get_usage`,
@@ -760,7 +760,7 @@ remoto `streamable-http`); su `version` va siempre igual que la del servidor.
 ### 13 bis. Agentes de IA (S19)
 
 Nokfi ayuda al agente de IA de cada usuario: le da cifras comprobadas, revisa lo que va a
-hacer y le pide permiso al dueño cuando hace falta. Son **14 herramientas** (33 en total en el
+hacer y le pide permiso al dueño cuando hace falta. Son **15 herramientas** (34 en total en el
 MCP), **sin IA y sin créditos**.
 
 - Por MCP (`tools/call`) o por REST: `POST /api/v1/agent/<herramienta>` con un cuerpo JSON.
@@ -782,6 +782,7 @@ comprobantes, marcados como de prueba. `complete_task` siempre da `404 task_not_
 | `get_client` | `query` (NIF o nombre) | Facturado, pendiente, vencido, puntualidad, `tone` (`friendly`, `firm`, `formal`) y hasta 10 facturas pendientes. `404 client_not_found`, `409 several_clients` (con la lista) |
 | `get_owner_rules` | — | `rules`, `agent` (nombre, niveles y máximo; `null` si la clave no está configurada) y `default_level` |
 | `get_tasks` | — | `tasks`, ordenadas por `priority` (1 = más urgente) |
+| `get_approval` | `approval_id` | `status`: `pending`, `approved`, `done` (ya hecho; `result` trae la respuesta), `failed` (aprobado, pero no se pudo; `result` dice por qué), `rejected` o `expired`. `404 approval_not_found` si no lo pidió esta clave |
 | `list_agent_actions` | `limit?` (1-200; 50 por defecto), `before?` | Comprobantes de **esta** clave y de su modo |
 | `check_action` | `type` y `amount`, más `party_name` o `party_nif`. Opcionales: `invoice_number`, `invoice_date`, `due_date`, `base`, `vat_rate`, `vat_amount`, `irpf_amount`, `iban`, `ledger_entry_id` (obligatorio en `claim_payment`; rellena el resto) | `verdict`, `reasons`, `needs_owner_confirmation`, `agent_can_write`, `receipt_id`. `404 ledger_entry_not_found` |
 | `simulate` | `decisions` (1-10) | `baseline`, `simulated` (un punto por semana en `series`), `difference`, `assumed_monthly_income`, `notes`. Sin saldo: `needs_balance`. `404 client_not_found` |
@@ -876,13 +877,25 @@ Cuando hace falta permiso:
   "approval_id": 1,
   "status": "pending",
   "expires_at": "2026-12-10 19:48:04",
-  "message": "El dueño tiene que aprobarlo en Nokfi (Desarrolladores → Agentes). Cuando lo apruebe, repite exactamente la misma llamada."
+  "message": "El dueño tiene que aprobarlo (le llega un email y lo ve en Inicio). Cuando lo apruebe, Nokfi lo hará solo: consulta get_approval. Repetir la misma llamada no lo hace dos veces."
 }
 ```
 
-1. El dueño lo aprueba o lo rechaza en la web.
-2. El agente repite **la misma llamada con la misma clave**. Si cambia un dato, es otro permiso.
-3. Vale **una vez** y hasta **7 días desde que se pidió** (hora UTC). Si la acción falla, no se gasta.
+1. El dueño lo aprueba o lo rechaza en Inicio, en Desarrolladores → Agentes o desde el email que le llega.
+2. **Al aprobarlo, Nokfi lo hace en el momento (S21)**, con los mismos controles que si lo pidiera el agente.
+3. El agente se entera con `get_approval` o con el webhook `agent.approval_decided`. Si repite **la misma
+   llamada con la misma clave**, recibe el resultado y no se hace dos veces. Si cambia un dato, es otro permiso.
+4. Vale **una vez** y hasta **7 días desde que se pidió** (hora UTC). Si al aprobarlo ya no se puede hacer,
+   `get_approval` da `failed` con el motivo y el permiso no se gasta.
+
+**Aprobar desde el email.** Solo para claves reales, como mucho 10 emails al día y con interruptor en
+Desarrolladores → Agentes. El enlace (`/app/aprobar#<token>`) enseña la petición sin iniciar sesión y no decide
+nada hasta pulsar un botón. El token va en el `#`, así que no llega a los registros del servidor; en la base de
+datos solo está su huella, y caduca con el permiso. Rutas de la web: `GET /api/approvals`,
+`POST /api/approvals/:kind/:id { approve }` (con sesión), `POST /api/approvals/link/view { token }` y
+`POST /api/approvals/link/decide { token, approve }` (`404 approval_link_invalid`). Aprobar algo de un agente ya
+desconectado da `409 agent_disconnected`. El contenido pedido se borra al hacerlo, al rechazarlo o al caducar; el
+resultado, al caducar.
 
 En `mark_entry_paid`, sin `paid_at` se usa la fecha del día en que se ejecuta (el permiso sigue
 valiendo aunque se apruebe otro día). En `check_action`, `pay` exige un importe mayor que 0. Rechazado → `403 owner_rejected` hasta que caduque. Con 50

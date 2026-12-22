@@ -1582,6 +1582,7 @@ async function main() {
   // S15b T4 lote 10 — pagos, API y seguridad (Checkout solo tarjeta, alta bloqueada, CORS, MCP…).
   if (wants('session15b-t4')) await require('./session15b-t4.tests')({ post, put, get, call, check, checkAsync, getDB });
   // Sesión 21 — fallos de la revisión y automatizaciones.
+  if (wants('session21-aprobar')) await require('./session21-aprobar.tests')({ post, put, get, call, check, checkAsync, getDB });
   if (wants('session21')) await require('./session21.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b T4 lote 11 — cifras, libro y facturas (retenciones antiguas, cobro, 5 %, recordatorios).
   if (wants('session15b-t4-cifras')) await require('./session15b-t4-cifras.tests')({ post, put, get, call, check, checkAsync, getDB });

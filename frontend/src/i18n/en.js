@@ -1,4 +1,27 @@
 export default {
+  approvals: {
+    metaTitle: "Approve a request",
+    asks: "{name} is asking for your permission",
+    yourAgent: "Your agent",
+    homeHint: "When you approve, Nokfi does it right away.",
+    until: "You can decide until {date}.",
+    done: "Approved and done",
+    approvedOnly: "Approved. It will be done when the agent asks again.",
+    rejected: "Rejected. Nothing has been done.",
+    failed: "You approved it, but it could not be done: {reason}",
+    rAlreadyPaid: "it was already marked as collected or paid.",
+    rGone: "it no longer exists.",
+    rIssuer: "your billing details are missing (Finance › Invoices).",
+    rDate: "the date is earlier than your last invoice.",
+    rOther: "the details have changed or are not valid.",
+    disconnected: "This agent is no longer connected: you can only reject it.",
+    gone: "It was already decided or has expired.",
+    invalidTitle: "This link no longer works",
+    invalidDesc: "It has expired or is incomplete. Sign in to Nokfi: Home shows what is waiting for your permission.",
+    openApp: "Open Nokfi",
+    emails: "Email me when something is waiting for my permission",
+    emailsHint: "You can decide straight from the email. 10 a day at most."
+  },
   dev: {
     // Sesión 9 — API Bloque 2: panel de Desarrolladores
     whErr_http: 'the server answered HTTP {status}',

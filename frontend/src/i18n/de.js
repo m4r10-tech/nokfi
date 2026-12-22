@@ -1,4 +1,27 @@
 export default {
+  approvals: {
+    metaTitle: "Anfrage genehmigen",
+    asks: "{name} bittet um deine Erlaubnis",
+    yourAgent: "Dein Agent",
+    homeHint: "Wenn du genehmigst, erledigt Nokfi es sofort.",
+    until: "Du kannst bis zum {date} entscheiden.",
+    done: "Genehmigt und erledigt",
+    approvedOnly: "Genehmigt. Es wird erledigt, wenn der Agent erneut fragt.",
+    rejected: "Abgelehnt. Es wurde nichts gemacht.",
+    failed: "Du hast es genehmigt, aber es konnte nicht erledigt werden: {reason}",
+    rAlreadyPaid: "es war bereits als bezahlt markiert.",
+    rGone: "es existiert nicht mehr.",
+    rIssuer: "deine Rechnungsdaten fehlen (Finanzen › Rechnungen).",
+    rDate: "das Datum liegt vor deiner letzten Rechnung.",
+    rOther: "die Daten haben sich geändert oder sind ungültig.",
+    disconnected: "Dieser Agent ist nicht mehr verbunden: Du kannst nur ablehnen.",
+    gone: "Bereits entschieden oder abgelaufen.",
+    invalidTitle: "Dieser Link funktioniert nicht mehr",
+    invalidDesc: "Er ist abgelaufen oder unvollständig. Melde dich bei Nokfi an: Auf der Startseite siehst du, was auf dich wartet.",
+    openApp: "Nokfi öffnen",
+    emails: "E-Mail an mich, wenn etwas auf meine Erlaubnis wartet",
+    emailsHint: "Du kannst direkt aus der E-Mail entscheiden. Höchstens 10 pro Tag."
+  },
   dev: {
     // Sesión 9 — API Bloque 2: panel de Desarrolladores
     whErr_http: 'der Server antwortete mit HTTP {status}',

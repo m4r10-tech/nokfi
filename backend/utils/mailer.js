@@ -544,6 +544,7 @@ async function sendOpsReportEmail({ to, report: r }) {
 }
 
 module.exports = {
+  dispatch, baseTemplate, escapeHtml, headerName, LOCALES, APP_URL,
   sendInvoiceEmail, buildInvoiceEmail,
   sendOpsReportEmail,
   sendCollectionEmail,

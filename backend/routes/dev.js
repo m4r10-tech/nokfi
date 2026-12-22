@@ -103,7 +103,7 @@ router.get('/agents', (req, res) => {
   const profiles = new Map(AG.listProfiles(id).map(p => [p.key_id, p]));
   res.json({
     keys: require('../db/apikeys').listApiKeys(id).filter(k => !k.revoked_at).map(k => ({ id: k.id, name: k.name, prefix: k.prefix, mode: k.mode, oauth: !!k.oauth, last_used_at: k.last_used_at, profile: profiles.get(k.id) || null })),
-    rules: AG.getRules(id), approvals: AG.listApprovals(id, { pending: true }), actions: AG.listActions(id, { limit: 50 }),
+    rules: AG.getRules(id), approval_emails: AG.getApprovalEmails(id), approvals: AG.listApprovals(id, { pending: true }), actions: AG.listActions(id, { limit: 50 }),
     entries: AG.listAgentEntries(id, 50), ibans: AG.listPartyIbans(id), areas: AG.AREAS
   });
 });
@@ -134,14 +134,13 @@ router.delete('/agents/keys/:id', (req, res) => {
   audit('AGENT_PROFILE_REMOVED', { license_id: req.license.id, ip: req.ip, detail: `key=${idParam(req)}` });
   res.json({ success: true });
 });
-router.post('/agents/approvals/:id', (req, res) => {
+router.post('/agents/approvals/:id', async (req, res) => {
   if (typeof req.body?.approve !== 'boolean') return badInput(res, 'approve');
-  const id = idParam(req);
-  if (!AG.decideApproval(req.license.id, id, req.body.approve)) return res.status(404).json({ error: 'not_found' });
-  const a = AG.getApproval(req.license.id, id);
-  audit('AGENT_APPROVAL_DECIDED', { license_id: req.license.id, ip: req.ip, detail: `id=${id} ${a.status}` });
-  webhooks.emit(req.license.id, 'agent.approval_decided', { approval_id: id, tool: a.tool, status: a.status }, { livemode: a.livemode });
-  res.json(a);
+  send(res, await require('../services/approvals').decide(req.license, 'agent', idParam(req), req.body.approve, { ip: req.ip }));
+});
+router.put('/agents/approval-emails', (req, res) => {
+  if (typeof req.body?.enabled !== 'boolean') return badInput(res, 'enabled');
+  res.json({ enabled: AG.setApprovalEmails(req.license.id, req.body.enabled) });
 });
 router.post('/agents/entries/:id/undo', (req, res) => {
   const row = AG.getAgentEntry(req.license.id, idParam(req));

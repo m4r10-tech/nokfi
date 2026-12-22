@@ -1,4 +1,27 @@
 export default {
+  approvals: {
+    metaTitle: "Approvare una richiesta",
+    asks: "{name} ti chiede il permesso",
+    yourAgent: "Il tuo agente",
+    homeHint: "Quando approvi, Nokfi lo fa subito.",
+    until: "Puoi decidere fino al {date}.",
+    done: "Approvato e fatto",
+    approvedOnly: "Approvato. Sarà fatto quando l’agente lo chiederà di nuovo.",
+    rejected: "Rifiutato. Non è stato fatto nulla.",
+    failed: "L’hai approvato, ma non è stato possibile farlo: {reason}",
+    rAlreadyPaid: "era già segnata come incassata o pagata.",
+    rGone: "non esiste più.",
+    rIssuer: "mancano i tuoi dati di fatturazione (Finanze › Fatture).",
+    rDate: "la data è precedente a quella della tua ultima fattura.",
+    rOther: "i dati sono cambiati o non sono validi.",
+    disconnected: "Questo agente non è più connesso: puoi solo rifiutare.",
+    gone: "Era già deciso o è scaduto.",
+    invalidTitle: "Questo link non funziona più",
+    invalidDesc: "È scaduto o incompleto. Entra in Nokfi: nella Home vedi cosa attende il tuo permesso.",
+    openApp: "Apri Nokfi",
+    emails: "Avvisami via email quando qualcosa attende il mio permesso",
+    emailsHint: "Potrai decidere direttamente dall’email. Al massimo 10 al giorno."
+  },
   dev: {
     // Sesión 9 — API Bloque 2: panel de Desarrolladores
     whErr_http: 'il server ha risposto HTTP {status}',

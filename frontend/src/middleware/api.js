@@ -266,7 +266,7 @@ export const devApi = {
   saveAgent: (id, body) => request(`/dev/agents/keys/${encodeURIComponent(id)}`, { method: 'PUT', auth: true, body }),
   removeAgent: (id) => request(`/dev/agents/keys/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true }),
   saveAgentRules: (body) => request('/dev/agents/rules', { method: 'PUT', auth: true, body }),
-  decideApproval: (id, approve) => request(`/dev/agents/approvals/${encodeURIComponent(id)}`, { method: 'POST', auth: true, body: { approve } }),
+  setApprovalEmails: (enabled) => request('/dev/agents/approval-emails', { method: 'PUT', auth: true, body: { enabled } }),
   undoAgentEntry: (id) => request(`/dev/agents/entries/${encodeURIComponent(id)}/undo`, { method: 'POST', auth: true }),
   forgetIban: (party_key) => request('/dev/agents/ibans', { method: 'DELETE', auth: true, body: { party_key } }),
   playground: (body) => request('/dev/playground', { method: 'POST', auth: true, body })
@@ -279,6 +279,12 @@ export const oauthApi = {
   deny: (id) => request(`/oauth/request/${encodeURIComponent(id)}/deny`, { method: 'POST', auth: true }),
   connections: () => request('/oauth/connections', { auth: true }),
   disconnect: (id) => request(`/oauth/connections/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true })
+};
+// S21 — lo que espera el sí del dueño: con sesión (Inicio, Agentes) o con el enlace del email.
+export const approvalsApi = {
+  decide: (kind, id, approve) => request(`/approvals/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`, { method: 'POST', auth: true, body: { approve } }),
+  viewLink: (token) => request('/approvals/link/view', { method: 'POST', body: { token } }),
+  decideLink: (token, approve) => request('/approvals/link/decide', { method: 'POST', body: { token, approve } })
 };
 export const shareApi = {
   list: () => request('/share', { auth: true }),

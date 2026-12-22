@@ -28,6 +28,7 @@ const ApiDocs = lazy(() => import('./pages/ApiDocs'));
 const Compartido = lazy(() => import('./pages/Compartido'));
 // S20 (fase 9): pantalla de permiso de «Conectar con un clic» (OAuth del MCP).
 const Conectar = lazy(() => import('./pages/Conectar'));
+const Aprobar = lazy(() => import('./pages/Aprobar'));
 const Verificar = lazy(() => import('./pages/Verificar'));
 const Legal = lazy(() => import('./pages/Legal'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -101,6 +102,8 @@ export default function App() {
             {/* S20: la abre GET /oauth/authorize (?req=<id>); sin sesión pide entrar y vuelve (no prerenderizada, noindex). */}
             <Route path="/conectar" element={<Conectar />} />
             {/* S20: verificar un pasaporte financiero (público, noindex, sin prerender). */}
+            {/* S21: decidir desde el email, sin sesión. Bajo /app para que Nginx y el service worker ya la sirvan. */}
+            <Route path="/app/aprobar" element={<Aprobar />} />
             <Route path="/verificar" element={<Verificar />} />
             <Route path="/verificar/:id" element={<Verificar />} />
 

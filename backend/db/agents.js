@@ -8,8 +8,7 @@
  *   agent_entries    qué apuntes del libro añadió un agente
  *   party_ibans      huella + 4 últimos del IBAN de un proveedor (nunca entero)
  *   bank_movements   movimientos del banco que pasa el agente
- *
- * Solo tablas nuevas: ninguna tabla anterior cambia.
+ *   approval_links   enlaces de un solo uso para aprobar desde el email (S21, solo la huella)
  */
 
 'use strict';
@@ -95,7 +94,23 @@ function runAgentsSchema(db) {
       created_at   TEXT    NOT NULL DEFAULT (datetime('now')),
       UNIQUE (license_id, fingerprint)
     );
+    CREATE TABLE IF NOT EXISTS approval_links (
+      token_hash   TEXT    PRIMARY KEY,
+      license_id   INTEGER NOT NULL REFERENCES licenses(id) ON DELETE CASCADE,
+      kind         TEXT    NOT NULL,
+      ref_id       INTEGER NOT NULL,
+      expires_at   TEXT    NOT NULL,
+      created_at   TEXT    NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_approval_links ON approval_links(license_id, created_at);
   `);
+  // S21: lo que hace falta para que Nokfi haga la acción al aprobarla y el agente recoja el resultado.
+  const { ensureColumn } = require('./schema4');
+  ensureColumn(db, 'agent_approvals', 'args_json', 'TEXT DEFAULT NULL');
+  ensureColumn(db, 'agent_approvals', 'result_json', 'TEXT DEFAULT NULL');
+  ensureColumn(db, 'agent_approvals', 'executed_at', 'TEXT DEFAULT NULL');
+  ensureColumn(db, 'agent_approvals', 'delivered_at', 'TEXT DEFAULT NULL');
+  ensureColumn(db, 'owner_rules', 'approval_emails', 'INTEGER NOT NULL DEFAULT 1');
 }
 
 const json = (s, d) => { try { return JSON.parse(s); } catch { return d; } };
@@ -145,7 +160,7 @@ function saveRules(license_id, r) {
 
 /* ── Aprobaciones ── */
 const LIVE = "expires_at > datetime('now')";
-const toApproval = (r) => ({ id: r.id, key_id: r.key_id, tool: r.tool, area: r.area, amount: r.amount, summary: json(r.summary_json, {}), status: r.status, livemode: !!r.livemode, created_at: r.created_at, decided_at: r.decided_at, expires_at: r.expires_at });
+const toApproval = (r) => ({ id: r.id, key_id: r.key_id, tool: r.tool, area: r.area, amount: r.amount, summary: json(r.summary_json, {}), status: r.status, livemode: !!r.livemode, created_at: r.created_at, decided_at: r.decided_at, expires_at: r.expires_at, executed_at: r.executed_at, error: r.executed_at ? null : json(r.result_json, null) });
 
 function findOpenApproval(key_id, hash) {
   const r = getDB().prepare(`SELECT * FROM agent_approvals WHERE key_id = ? AND payload_hash = ? AND status IN ('pending','approved','rejected') AND ${LIVE} ORDER BY id DESC LIMIT 1`).get(key_id, hash);
@@ -153,8 +168,8 @@ function findOpenApproval(key_id, hash) {
 }
 const countPending = (license_id) => getDB().prepare(`SELECT COUNT(*) c FROM agent_approvals WHERE license_id = ? AND status = 'pending' AND ${LIVE}`).get(license_id).c;
 function createApproval(a) {
-  const info = getDB().prepare('INSERT INTO agent_approvals (license_id, key_id, tool, area, amount, payload_hash, summary_json, livemode) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-    .run(a.license_id, a.key_id, a.tool, a.area, a.amount, a.hash, JSON.stringify(a.summary), a.livemode ? 1 : 0);
+  const info = getDB().prepare('INSERT INTO agent_approvals (license_id, key_id, tool, area, amount, payload_hash, summary_json, livemode, args_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(a.license_id, a.key_id, a.tool, a.area, a.amount, a.hash, JSON.stringify(a.summary), a.livemode ? 1 : 0, a.args === undefined ? null : JSON.stringify(a.args));
   return getApproval(a.license_id, Number(info.lastInsertRowid));
 }
 function getApproval(license_id, id) {
@@ -169,6 +184,54 @@ function decideApproval(license_id, id, approve) {
   return getDB().prepare(`UPDATE agent_approvals SET status = ?, decided_at = datetime('now') WHERE id = ? AND license_id = ? AND status = 'pending' AND ${LIVE}`)
     .run(approve ? 'approved' : 'rejected', id, license_id).changes > 0;
 }
+/** Contenido exacto que pidió el agente (undefined en los permisos de antes de la S21). */
+function approvalArgs(license_id, id) {
+  const r = getDB().prepare('SELECT args_json FROM agent_approvals WHERE id = ? AND license_id = ?').get(id, license_id);
+  return r?.args_json ? json(r.args_json, undefined) : undefined;
+}
+/** Hecho por Nokfi tras el sí del dueño: el agente recoge `out` la próxima vez que repita la llamada. */
+const saveExecuted = (id, out) => getDB().prepare("UPDATE agent_approvals SET status = 'used', executed_at = datetime('now'), result_json = ?, args_json = NULL WHERE id = ?").run(JSON.stringify(out), id);
+/** Aprobado, pero no se pudo hacer: se guarda el motivo. */
+const saveExecError = (id, error) => getDB().prepare('UPDATE agent_approvals SET result_json = ? WHERE id = ?').run(JSON.stringify(error), id);
+/** Resultado de lo que ya hizo Nokfi, una sola vez: repetir la llamada no lo hace dos veces. */
+function takeExecuted(key_id, hash) {
+  const r = getDB().prepare(`SELECT id, result_json FROM agent_approvals WHERE key_id = ? AND payload_hash = ? AND executed_at IS NOT NULL AND delivered_at IS NULL AND ${LIVE} ORDER BY id LIMIT 1`).get(key_id, hash);
+  if (!r || !getDB().prepare("UPDATE agent_approvals SET delivered_at = datetime('now') WHERE id = ? AND delivered_at IS NULL").run(r.id).changes) return null;
+  return { id: r.id, out: json(r.result_json, null) };
+}
+/** Estado de un permiso para el agente que lo pidió. */
+function approvalStatus(license_id, key_id, id) {
+  const r = getDB().prepare(`SELECT *, (${LIVE}) AS live FROM agent_approvals WHERE id = ? AND license_id = ? AND key_id = ?`).get(id, license_id, key_id);
+  if (!r) return null;
+  const status = r.executed_at || r.status === 'used' ? 'done' : r.status === 'rejected' ? 'rejected' : !r.live ? 'expired' : r.status === 'approved' && r.result_json ? 'failed' : r.status;
+  return { approval_id: r.id, tool: r.tool, status, expires_at: r.expires_at, result: r.result_json ? (r.executed_at ? json(r.result_json, {}).body : json(r.result_json, null)) : null };
+}
+/** El contenido pedido y el resultado no se guardan más de lo que hace falta. */
+const purgeApprovals = () => getDB().prepare(`UPDATE agent_approvals SET args_json = NULL, result_json = NULL WHERE (args_json IS NOT NULL OR result_json IS NOT NULL) AND (status = 'rejected' OR NOT ${LIVE})`).run().changes;
+
+/* ── Enlaces de aprobación por email ── */
+const linkHash = (t) => require('crypto').createHash('sha256').update(t).digest('hex');
+function createApprovalLink(license_id, kind, ref_id, expires_at) {
+  const token = require('crypto').randomBytes(32).toString('base64url');
+  getDB().prepare('INSERT INTO approval_links (token_hash, license_id, kind, ref_id, expires_at) VALUES (?, ?, ?, ?, ?)').run(linkHash(token), license_id, kind, ref_id, expires_at);
+  return token;
+}
+function resolveApprovalLink(token) {
+  if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{40,50}$/.test(token)) return null;
+  return getDB().prepare("SELECT license_id, kind, ref_id FROM approval_links WHERE token_hash = ? AND expires_at > datetime('now')").get(linkHash(token)) || null;
+}
+const approvalLinksToday = (license_id) => getDB().prepare("SELECT COUNT(*) c FROM approval_links WHERE license_id = ? AND created_at > datetime('now', '-1 day')").get(license_id).c;
+const purgeApprovalLinks = () => getDB().prepare("DELETE FROM approval_links WHERE expires_at < datetime('now', '-1 day')").run().changes;
+function getApprovalEmails(license_id) {
+  const r = getDB().prepare('SELECT approval_emails e FROM owner_rules WHERE license_id = ?').get(license_id);
+  return r ? !!r.e : true;
+}
+function setApprovalEmails(license_id, on) {
+  getDB().prepare(`INSERT INTO owner_rules (license_id, approval_emails) VALUES (?, ?)
+    ON CONFLICT(license_id) DO UPDATE SET approval_emails = excluded.approval_emails`).run(license_id, on ? 1 : 0);
+  return getApprovalEmails(license_id);
+}
+
 function listApprovals(license_id, { pending = false, limit = 100 } = {}) {
   return getDB().prepare(`SELECT * FROM agent_approvals WHERE license_id = ? ${pending ? `AND status = 'pending' AND ${LIVE}` : ''} ORDER BY id DESC LIMIT ?`).all(license_id, limit).map(toApproval);
 }
@@ -222,7 +285,8 @@ function insertMovement(license_id, key_id, m) {
 function exportAgents(license_id) {
   const db = getDB();
   return {
-    profiles: listProfiles(license_id), rules: getRules(license_id), approvals: listApprovals(license_id, { limit: 5000 }),
+    profiles: listProfiles(license_id), rules: getRules(license_id), approvals: listApprovals(license_id, { limit: 5000 }), approval_emails: getApprovalEmails(license_id),
+    approval_contents: db.prepare('SELECT id, args_json, result_json FROM agent_approvals WHERE license_id = ? AND (args_json IS NOT NULL OR result_json IS NOT NULL)').all(license_id),
     actions: db.prepare('SELECT id, key_id, livemode, receipt_json, signature, created_at FROM agent_actions WHERE license_id = ? ORDER BY id DESC LIMIT 5000').all(license_id),
     entries: listAgentEntries(license_id, 5000), party_ibans: listPartyIbans(license_id),
     bank_movements: db.prepare('SELECT date, amount, concept, created_at FROM bank_movements WHERE license_id = ? ORDER BY date DESC LIMIT 5000').all(license_id)
@@ -232,6 +296,8 @@ function exportAgents(license_id) {
 module.exports = {
   AREAS, DEFAULT_LEVEL, runAgentsSchema, cleanLevels, getProfile, listProfiles, saveProfile, removeProfile, getRules, saveRules, isBlocked,
   findOpenApproval, countPending, createApproval, getApproval, useApproval, releaseApproval, decideApproval, listApprovals,
+  approvalArgs, saveExecuted, saveExecError, takeExecuted, approvalStatus, purgeApprovals,
+  createApprovalLink, resolveApprovalLink, approvalLinksToday, purgeApprovalLinks, getApprovalEmails, setApprovalEmails,
   insertAction, listActions, lastBalanceReceipt, getPartyIban, savePartyIban, listPartyIbans, removePartyIban,
   markEntries, getAgentEntry, markUndone, listAgentEntries, insertMovement, exportAgents
 };
