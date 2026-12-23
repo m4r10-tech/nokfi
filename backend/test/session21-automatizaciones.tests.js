@@ -156,6 +156,10 @@ module.exports = async function session21AutoTests({ call, check, getDB }) {
     db.upsertCompanyProfile(g.id, { cash_balance: 90000, cash_balance_date: ago(45) });
     check('S21 auto: un saldo de hace más de 30 días se avisa', () => { const i = Auto.issueOf(g.license, DB.get(g.id, 'cash_alert'), now); return i.code === 'balance_old' && i.n === 45; });
     check('S21 auto: si lleva dos horas sin pasar, se ve', () => Auto.issueOf(g.license, DB.get(g.id, 'bills_due'), later(15 + 121)).code === 'not_running');
+    check('S21 auto: al volver a encenderla no dice que lleva horas sin pasar', () => {
+      const row = { ...DB.get(g.id, 'bills_due'), last_run_at: '2026-01-10 08:00:00', enabled_at: '2026-01-10 13:00:00' }, at = (h) => Auto.issueOf(g.license, row, new Date(`2026-01-10T${h}:00Z`))?.code;
+      return at('13:04') !== 'not_running' && at('14:59') !== 'not_running' && at('15:01') === 'not_running';
+    });
     // Pasada completa: una cuenta bloqueada no hace nada.
     getDB().prepare("UPDATE licenses SET status = 'suspended' WHERE id = ?").run(g.id);
     check('S21 auto: una cuenta que no está activa no ejecuta nada', () => !DB.listEnabled().some(x => x.license_id === g.id));

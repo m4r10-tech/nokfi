@@ -109,7 +109,9 @@ const emailDown = new Set();
 /** ¿Funciona? Qué le falta a una automatización encendida, o null. */
 function issueOf(license, row, now = new Date()) {
   if (!row?.enabled) return null;
-  if (row.last_run_at && now.getTime() - Date.parse(`${row.last_run_at.replace(' ', 'T')}Z`) > 2 * 3600000) return { code: 'not_running' };
+  // Recién encendida cuenta desde ahora, no desde la última pasada de antes de apagarla.
+  const since = [row.last_run_at, row.enabled_at].filter(Boolean).sort().pop();
+  if (since && now.getTime() - Date.parse(`${since.replace(' ', 'T')}Z`) > 2 * 3600000) return { code: 'not_running' };
   if (RECIPES[row.recipe].notify && emailDown.has(license.id)) return { code: 'email_failed' };
   const f = DB.lastFailed(license.id, row.recipe, now);
   if (f && ['email_failed', 'email_unavailable', 'send_rate_limited', 'interrupted', 'internal_error'].includes(f.result?.error)) return { code: f.result.error === 'interrupted' ? 'interrupted' : 'email_failed' };
