@@ -4,7 +4,7 @@
 > que se usa para construir el frontend en concordancia exacta. Cualquier cambio
 > en las rutas del backend debe reflejarse aquí ANTES de tocar el frontend.
 >
-> Estado actual (**2026-10-02, sesión 12**): suscripción mensual con **Stripe**
+> Estado actual (**2026-12-23, sesión 21**): suscripción mensual con **Stripe**
 > (3 Products: Mini / Pro / Max; trial de 14 días en Mini; precios desde el
 > `.env`, catálogo en `GET /api/payments/plans`). Auth por **email + clave +
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
@@ -600,7 +600,8 @@ Aplica a `/api/proxy/ai`, `/api/analyses`, `/api/profile`,
 | `GET /api/finance/leaks` · `POST/DELETE /api/finance/leaks/dismiss` | Fugas de dinero (suscripciones, subidas de proveedores…) |
 | `GET /api/finance/forecast` · `GET /api/finance/benchmark` | Previsión de caja y comparación con el sector |
 | `GET /api/finance/calendar?year=` | Calendario fiscal (`utils/fiscalCalendar.js`; la web pública usa una copia en `frontend/src/utils/fiscalCalendar.js`, comprobada con `npm run check:seo`) |
-| `GET /api/dashboard` | Resumen del panel de inicio |
+| `GET /api/dashboard` | Resumen del panel de inicio. S21: lleva `approvals` (lo que espera el sí del dueño, §13 bis) y `automations` (`{ on, issues }`, §9 bis) |
+| `GET /api/bank` · `POST /api/bank/import` · `POST /api/bank/confirm` · `POST /api/bank/:id` · `DELETE /api/bank` | **S21, extracto del banco.** El archivo se lee en el navegador; aquí llegan solo fecha, importe y concepto. `GET` → `{ movements, counts, from, to, balance }`, cada movimiento con su `group` (`sure`, `doubt`, `already`, `missing`, `income`, `other`, `done` o `ignored`) y las facturas que pueden ser (`candidates`). `import` `{ movements: [{ date, amount, concept? }], balance?: { amount, date } }` (1 a 3.000) → 201 con `added`, `already_known` y `balance_updated`: subir dos veces lo mismo no lo duplica, un saldo más viejo no pisa al guardado y de un IBAN en el concepto quedan los 4 últimos. `confirm` `{ items: [{ id, ledger_entry_id }] }` (1 a 500) marca la factura como cobrada o pagada el día del movimiento → `{ confirmed, failed }` (`movement_not_open`, `entry_not_valid`). `/:id` `{ action: 'ignore' \| 'restore' }`. `DELETE` borra los movimientos; lo ya confirmado se queda |
 
 ## 9. Emisión de facturas (`/api/invoicing`, sesión 11)  *(auth: Bearer)*
 
@@ -615,6 +616,13 @@ Misma lógica para la app, la API v1 y el MCP (`services/invoicing`).
 | `GET /invoices/:id/pdf` · `GET /invoices/:id/xml?format=ubl|facturae|facturx|cii` | PDF con QR y factura electrónica |
 | `POST /invoices/:id/send` | Enviar por email al cliente |
 | `GET /verifactu`, `GET /verifactu/chain`, `POST /verifactu/retry`, `POST /verifactu/records/:id/resubmit` | Panel VERI*FACTU: registros encadenados (SHA-256), comprobación de la cadena y reintentos |
+| `GET/POST /quotes`, `GET/PUT/DELETE /quotes/:id` | **S21, presupuestos.** El mismo cuerpo que una factura (`customer_id` o `customer`, `lines`, `irpf_rate`, `exemption`, `payment_method`, `iban`, `notes`, `lang`, `equivalence_surcharge`) más `valid_until` (30 días si no se manda). Número propio (`P2026-0001`), sin libro ni VERI*FACTU. Cambiar uno lo devuelve a `open` |
+| `POST /quotes/:id/status` · `GET /quotes/:id/pdf` · `POST /quotes/:id/send` | `{ status: 'open' \| 'accepted' \| 'rejected' }` · PDF · `{ to?, message? }`: lo manda al cliente con el PDF |
+| `POST /quotes/:id/invoice` | Lo convierte en factura con fecha de hoy, **una sola vez** → 201 con la factura. Un presupuesto ya facturado no se cambia, borra ni factura otra vez: `409 quote_invoiced` |
+| `GET/POST /recurring`, `PATCH/DELETE /recurring/:id` | **S21, facturas que se repiten**, a partir de una emitida: `{ from_invoice_id, every_months: 1\|2\|3\|6\|12, next_date, end_date?, auto?, send?, descriptions? }`. `next_date`, desde mañana. `descriptions`, una por línea; `{mes}` se cambia por el mes. `auto: false` (por defecto) = ese día pregunta en Inicio y por email. `PATCH` admite además `active` (pausar o reanudar: no emite de golpe las de los meses en pausa). Errores: `409 not_repeatable` (rectificativa o anulada), `409 too_many` (200 por cuenta) |
+
+Enviar una factura o un presupuesto por email comparte un tope de 30 por hora y cuenta: `429 send_rate_limited`;
+sin servicio de email, `503 email_unavailable`; si el envío falla, `502 email_failed`.
 
 `POST /invoices` admite **`Idempotency-Key`** (opcional, 1–255 caracteres; S15b T4): la web
 manda una por intento de emitir o rectificar (la misma mientras no cambie la factura). Un
@@ -629,6 +637,35 @@ VERI*FACTU: `VERIFACTU_ENV=off|test|prod` (prod, además, `VERIFACTU_PROD_ENABLE
 `VERIFACTU_LICENSES` (licencias con envío), certificado `VERIFACTU_CERT_PATH` +
 `VERIFACTU_CERT_PASSWORD`, productor `VERIFACTU_PRODUCER_NAME` / `_NIF`. En producción
 está **apagado**: los registros se generan y quedan pendientes, no se envían.
+
+### 9 bis. Automatizaciones (`/api/automations`, S21)  *(auth: Bearer)*
+
+Catálogo cerrado de recetas con interruptor, todas apagadas al principio. El motor las revisa cada 5 minutos y ningún
+caso se hace dos veces.
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /` | `{ automations, history, approval_emails }`. Cada receta: `recipe`, `notify`, `enabled`, `mode`, `max_amount`, `params`, `limits` (mínimo, máximo y valor por defecto de cada parámetro), `last_run_at`, `done_30d`, `pending` e `issue` (`null` si funciona) |
+| `POST /:recipe/preview` | `{ params?, mode?, max_amount? }` → el ensayo: qué habría hecho en los últimos 30 días (`items`, `count`, `total`, `notes`) y qué haría ahora (`now`). No envía ni guarda nada |
+| `PUT /:recipe` | `{ enabled?, mode?, max_amount?, params? }`. Al apagarla, lo que esperaba el sí del dueño deja de esperar |
+
+| Receta | Qué hace | Parámetros |
+|---|---|---|
+| `collect` | Reclama por email las facturas vencidas (hasta 3 avisos) | `days` 1-90 (7) |
+| `send_invoice` | Envía cada factura a los 10 minutos de emitirla, si no se ha enviado a mano | — |
+| `cash_alert` | Avisa al dueño si la caja va a bajar de una cifra | `threshold` (1.000), `days` 15-90 (30) |
+| `bills_due` | Avisa al dueño de los pagos que vencen | `days` 1-30 (5) |
+| `quarter_missing` | Avisa al dueño de las facturas que faltan antes de cerrar el trimestre | `days` 3-25 (15) |
+| `quarter_send` | Manda el trimestre a la gestoría | `days` 3-25 (10) |
+
+- `mode: 'ask'` (por defecto) pregunta cada vez; `'auto'` lo hace sola hasta `max_amount` (`null` = sin tope) y pregunta por
+  encima. Lo que pregunta sale en Inicio y por email, y caduca a los 7 días (§13 bis, «Aprobar desde el email»). Las que
+  solo avisan (`notify: true`) no preguntan.
+- `issue.code`: `not_running` (más de dos horas sin revisarse), `email_failed`, `interrupted`, `no_balance`,
+  `balance_old`, `no_advisor`. En `GET /api/dashboard` sale además `not_sent`: una factura que se repite se emitió, pero
+  su email no salió.
+- Errores: `404 not_found` si la receta no existe; `400 invalid_input` con `field` (`enabled`, `mode`, `max_amount` o
+  `params.<nombre>`).
 
 ## 10. Cuenta, desarrolladores y telemetría
 

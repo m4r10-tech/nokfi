@@ -41,7 +41,7 @@
   EUR cada uno; Portal con proration `None`. Migrado y desplegado.
 - **Deuda H (cuota IA TOCTOU)**: **resuelta** — cuota atómica por slots en
   `ai_usage` (ver `api.md` §2).
-- **Backend**: 107/107 e2e PASS, PM2 `nokfi-backend` `:3001`.
+- **Backend**: PM2 `nokfi-backend` `:3001`. Los e2e que pasan hoy están en `README.md` («Tests»).
 
 **Pendiente (no bloqueante, cosmético):** forwarding `info@/help@/soporte@nokfi.app`
 vía Namecheap (gratis; CF no proxya MX/TXT).

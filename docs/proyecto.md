@@ -1,13 +1,13 @@
 # Nokfi — Documento maestro del producto
 
-> Última actualización: **2026-10-02 (sesión 12)**. Estado: **producción en vivo
+> Última actualización: **2026-12-23 (sesión 21)**. Estado: **producción en vivo
 > bajo HTTPS con Cloudflare (Full strict) y cobros reales Stripe**.
 >
 > Este es el documento de referencia del producto Nokfi. Para el contrato técnico
 > Backend↔Frontend ver [`api.md`](api.md); para el despliegue y operación del VPS
 > ver [`deploy.md`](deploy.md). Las secciones 20-23 son históricas (handoffs).
 
-## 0. Estado actual (2026-10-02)
+## 0. Estado actual (2026-12-23)
 
 - **Producto**: diagnóstico y finanzas para autónomos y pymes de España. Libro de
   facturas (lectura con IA de PDF, fotos y facturas electrónicas), impuestos del
