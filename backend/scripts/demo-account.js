@@ -16,7 +16,10 @@ const http = require('http');
 
 // DEMO_PORT / DEMO_WEB_PORT: para correr varias réplicas a la vez (QA S15).
 const PORT = Number(process.env.DEMO_PORT) || 4105, WEB = Number(process.env.DEMO_WEB_PORT) || 4106;
-const DB = path.join(os.tmpdir(), `nokfi-screens-${Date.now()}.db`);
+// El puerto va en el nombre: dos réplicas que arrancan en el mismo milisegundo compartían la BD.
+const DB = path.join(os.tmpdir(), `nokfi-screens-${PORT}-${Date.now()}.db`);
+const clean = () => { for (const f of ['', '-wal', '-shm', '.agent-secret', '.files']) try { fs.rmSync(DB + f, { force: true, recursive: true }); } catch { /* nada */ } };
+process.on('exit', clean); // /tmp es memoria: nada queda atrás, tampoco si falla
 Object.assign(process.env, {
   NODE_ENV: 'test', PORT: String(PORT), DB_PATH: DB, BASE_URL: `http://localhost:${PORT}`,
   // S15b T4: el origen permitido sigue a DEMO_WEB_PORT (antes fijo en 4106: con otro puerto, CORS rechazaba los POST).
@@ -179,7 +182,7 @@ async function prepareDemo() {
   require('../db/database').getDB().prepare("UPDATE analyses SET created_at = datetime('now', '-2 days') WHERE id = ?").run(aid);
 
   const server = webServer();
-  const close = () => { server.close(); try { fs.unlinkSync(DB); } catch { /* nada */ } };
+  const close = () => { server.close(); clean(); };
   return { token, licId, aid, webUrl: `http://localhost:${WEB}`, server, close };
 }
 

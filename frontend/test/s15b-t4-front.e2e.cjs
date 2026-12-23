@@ -334,7 +334,7 @@ async function main() {
       };
       const es = await measure('/calculadora-iva', 'es');
       if (DEBUG) console.log(es.js);
-      check('F5 /calculadora-iva (es): JS ≤ 175 KB gzip (antes ~204 KB)', es.kb <= 175, `${es.kb} KB`);
+      check('F5 /calculadora-iva (es): JS ≤ 190 KB gzip (antes ~204 KB; S22 añadió 10 KB de textos)', es.kb <= 190, `${es.kb} KB`);
       check('F5 /calculadora-iva (es): no descarga el diccionario ni el contenido público en inglés', !es.js.some(x => /\/en-[\w-]+\.js$/.test(x.p)), es.js.map(x => x.p));
       check('F5 /calculadora-iva (es): castellano, con calculadora y viva tras hidratar, sin errores', es.info.lang === 'es' && /IVA/.test(es.info.h1) && es.info.inputs > 0 && es.live && es.errors.length === 0, { ...es.info, live: es.live, errors: es.errors });
       const en = await measure('/en/spain-vat-calculator', 'es');

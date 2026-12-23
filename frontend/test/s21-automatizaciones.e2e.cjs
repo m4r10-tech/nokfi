@@ -123,6 +123,7 @@ async function partA({ check, open, shot, everywhere, demo, req }) {
   await ask(4);
   await everywhere('A-inicio', '/app/home');
   await everywhere('A-enlace', link(await ask(5)), { auth: false });
+  for (const x of A.listApprovals(demo.licId, { pending: true })) A.decideApproval(demo.licId, x.id, false); // las partes C y D cuentan lo que espera en Inicio
 }
 
 async function partB({ check, open, shot, everywhere, demo, req }) {
