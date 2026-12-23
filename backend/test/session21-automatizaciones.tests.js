@@ -170,6 +170,7 @@ module.exports = async function session21AutoTests({ call, check, getDB }) {
     const rec = await call('GET', '/api/finance/receivables', { headers: { Authorization: `Bearer ${a.tok}` } });
     check('S21 auto: Cobros sabe que la lleva una automatización', () => rec.data.automation === true);
   } finally {
+    getDB().prepare("UPDATE company_profiles SET auto_collections = 0 WHERE license_id IN (SELECT id FROM licenses WHERE key LIKE 'S21T-%')").run(); // que no escriban a clientes en los bloques siguientes
     global.fetch = saved.fetch;
     if (saved.key === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = saved.key;
   }

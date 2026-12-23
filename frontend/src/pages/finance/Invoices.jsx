@@ -279,7 +279,6 @@ function InvoiceDetail({ id, onClose, onChanged }) {
       {issued && !inv.rectified_by.length && <button onClick={() => { setError(null); setStep('cancel'); }} className="btn btn-ghost order-5 sm:order-none sm:mr-auto" style={{ color: 'var(--negative)' }}><Ban size={15} /> {t('invoices.cancel')}</button>}
       {issued && !inv.kind.startsWith('R') && <button onClick={() => navigate(`/app/finanzas/facturas/nueva?rectify=${inv.id}`)} className="btn btn-secondary order-4 sm:order-none"><Undo2 size={15} /> {t('invoices.rectify')}</button>}
       {!inv.kind.startsWith('R') && <button onClick={() => navigate(`/app/finanzas/facturas/nueva?from=${inv.id}`)} className="btn btn-secondary order-3 sm:order-none"><Copy size={15} /> {t('invoices.duplicate')}</button>}
-      {issued && !inv.kind.startsWith('R') && <button onClick={() => { setError(null); setStep('repeat'); }} className="btn btn-secondary order-3 sm:order-none"><Repeat size={15} /> {t('recurring.repeat')}</button>}
       {issued && <button onClick={() => { setError(null); setStep('send'); }} className="btn btn-secondary order-2 sm:order-none"><Send size={15} /> {t('invoices.send')}</button>}
       <div className="relative order-1 col-span-2 sm:order-none">
         <button onClick={() => setMenu(m => !m)} disabled={downloading} className="btn btn-primary w-full" aria-haspopup="menu" aria-expanded={menu}>
@@ -303,6 +302,7 @@ function InvoiceDetail({ id, onClose, onChanged }) {
             <Badge tone={st.tone}>{t(`invoices.state.${st.key}`)}</Badge>
             <Badge>{t(`invoices.kind.${inv.kind.startsWith('R') ? 'R' : inv.kind}`)} · {inv.kind}</Badge>
             <span style={{ color: 'var(--text-muted)' }}>{isoDate(inv.issue_date, lang)}{inv.due_date && !inv.kind.startsWith('R') ? ` · ${t('finance.dueDate')} ${isoDate(inv.due_date, lang)}` : ''}</span>
+            {issued && !inv.kind.startsWith('R') && <button onClick={() => { setError(null); setStep('repeat'); }} className="btn btn-secondary btn-sm ml-auto"><Repeat size={14} /> {t('recurring.repeat')}</button>}
           </div>
           {issued && !inv.kind.startsWith('R') && (
             <div className="flex flex-wrap items-center gap-2 rounded-xl px-3 py-2" style={{ background: 'var(--surface-2)' }}>
