@@ -148,4 +148,7 @@ const recipe = {
   simulate: () => ({ items: [], notes: [] })
 };
 
-module.exports = { create, update, remove, addMonths, nextFrom, fillMonth, recipe };
+/** La lista, con la ficha actual del cliente: es la que se usará al emitir y enviar. */
+const list = (license) => DB.listRecurring(license.id).map(r => ({ ...r, customer: customerNow(license.id, r) }));
+
+module.exports = { create, update, remove, list, customerNow, addMonths, nextFrom, fillMonth, recipe };

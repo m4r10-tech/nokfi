@@ -10,12 +10,12 @@ import { EVERY, MONTH_TOKEN, firstDate, fillMonth, withToken } from '../../utils
 
 const tomorrow = () => { const d = new Date(`${todayIso()}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
 
-/** S21 — repetir una factura ya emitida (`invoice`) o cambiar una repetición (`rec`). */
-export default function RepeatForm({ invoice, rec, onClose, onSaved }) {
+/** S21 — repetir una factura ya emitida (`invoice`, con el `email` que tiene hoy su cliente) o cambiar una repetición (`rec`). */
+export default function RepeatForm({ invoice, email, rec, onClose, onSaved }) {
   const { t, lang } = useLang();
   const toast = useToast();
   const src = rec ? rec.body : invoice;
-  const customer = rec ? rec.customer : invoice.customer;
+  const to = rec ? rec.customer?.email : email;
   const token = MONTH_TOKEN[lang] || MONTH_TOKEN.es;
   const [f, setF] = useState(() => (rec
     ? { every_months: rec.every_months, next_date: rec.next_date, end_date: rec.end_date || '', auto: rec.auto, send: rec.send, descriptions: src.lines.map(l => l.description) }
@@ -60,9 +60,9 @@ export default function RepeatForm({ invoice, rec, onClose, onSaved }) {
           {f.descriptions.map((d, i) => <input key={i} className="input" maxLength={480} required aria-label={`${t('recurring.concepts')} ${i + 1}`} value={d} onChange={(e) => set('descriptions', f.descriptions.map((x, j) => (j === i ? e.target.value : x)))} />)}
           {f.next_date && <p className="text-xs break-words" style={{ color: 'var(--text-muted)' }}>{t('recurring.conceptsHint', { token, example: fillMonth(f.descriptions[0] || '', f.next_date, src.lang) })}</p>}
         </div>
-        {customer?.email ? (
+        {to ? (
           <label className="flex items-start gap-2.5 text-sm cursor-pointer" style={{ color: 'var(--text-primary)' }}>
-            <input type="checkbox" className="w-4 h-4 mt-0.5 shrink-0" checked={f.send} onChange={(e) => set('send', e.target.checked)} /> <span className="min-w-0 break-words">{t('recurring.send', { email: customer.email })}</span>
+            <input type="checkbox" className="w-4 h-4 mt-0.5 shrink-0" checked={f.send} onChange={(e) => set('send', e.target.checked)} /> <span className="min-w-0 break-words">{t('recurring.send', { email: to })}</span>
           </label>
         ) : <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t('recurring.noEmail')}</p>}
         <div className="flex flex-col gap-2 items-start">

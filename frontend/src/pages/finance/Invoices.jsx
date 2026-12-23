@@ -235,7 +235,7 @@ function InvoiceDetail({ id, onClose, onChanged }) {
       </Modal>
     );
   }
-  if (step === 'repeat') return <RepeatForm invoice={inv} onClose={() => setStep(null)} onSaved={() => navigate('/app/finanzas/facturas/repetir')} />;
+  if (step === 'repeat') return <RepeatForm invoice={inv} email={data.customer_email} onClose={() => setStep(null)} onSaved={() => navigate('/app/finanzas/facturas/repetir')} />;
   if (step === 'cancel') {
     return (
       <Modal title={t('invoices.cancelTitle', { n: inv.number })} onClose={() => setStep(null)} footer={<>

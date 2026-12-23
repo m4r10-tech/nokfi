@@ -7,7 +7,8 @@
  *   D  Presupuestos y facturas que se repiten: crear, enviar, facturar, repetir y emitir las del día
  *   E  Trimestre: qué falta, pedir la factura, adjuntar y guardar documentos, ZIP y envío a la gestoría
  * En cada pantalla: sin errores de consola, sin desbordes a 360 px ni textos sin traducir.
- * Uso: VITE_API_URL=/api npm run build && node test/s21-automatizaciones.e2e.cjs   (SHOTS=<carpeta> guarda capturas; ONLY=A)
+ * Uso: VITE_API_URL=/api npm run build && node test/s21-automatizaciones.e2e.cjs   (SHOTS=<carpeta> guarda capturas; ONLY=A;
+ *      AXE_PATH=<…/axe.min.js> mira también la accesibilidad de cada pantalla: se instala como en s15b-a11y)
  */
 'use strict';
 
@@ -17,7 +18,7 @@ const path = require('path');
 const { chromium } = require('/home/mario/Escritorio/Proyectos/n8n-nodes-nokfi/node_modules/playwright-core');
 const B = path.join(__dirname, '../../backend');
 const { prepareDemo, CHROME } = require(path.join(B, 'scripts/demo-account.js'));
-const SHOTS = process.env.SHOTS || '';
+const SHOTS = process.env.SHOTS || '', AXE = process.env.AXE_PATH || '';
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
 let ok = 0, bad = 0;
 const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ ${name}`); } else { bad++; console.log(`❌ ${name} ${extra}`); } };
@@ -41,7 +42,23 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     await p.goto(demo.webUrl + url, { waitUntil: 'networkidle' });
     return p;
   }
-  const shot = async (p, name) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true }); };
+  const shot = async (p, name) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true }); if (AXE) await axe(p, name); };
+  /** Accesibilidad de lo que se ve en ese momento, en claro y en oscuro (los mismos fallos que mira s15b-a11y). */
+  const a11y = []; let views = 0;
+  async function axe(p, name) {
+    await p.addScriptTag({ path: AXE });
+    const found = await p.evaluate(async () => {
+      const html = document.documentElement, was = html.className, out = [];
+      for (const theme of ['light', 'dark']) {
+        html.classList.remove('theme-light', 'theme-dark'); html.classList.add(`theme-${theme}`); await new Promise(r => setTimeout(r, 250));
+        const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] }, resultTypes: ['violations'] });
+        out.push(...r.violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => `${theme} ${v.id}×${v.nodes.length} ${v.nodes.slice(0, 3).map(n => `${n.html.slice(0, 110)} (${(n.any[0]?.message || '').slice(0, 130)})`).join(' | ')}`));
+      }
+      html.className = was;
+      return out;
+    });
+    views += 2; a11y.push(...found.map(f => `${name}: ${f}`));
+  }
   const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   const rawKeys = (p) => p.evaluate(() => (document.body.innerText.match(/\b(approvals|bank|auto|quotes|recurring|quarterClose|finance|dev|home|common)\.[a-zA-Z_]{3,}\b/g) || []).join());
   /** La misma pantalla en móvil, oscuro y los otros idiomas. */
@@ -58,6 +75,7 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
   const parts = { A: partA, B: partB, C: partC, D: partD, E: partE };
   for (const [k, fn] of Object.entries(parts)) if (!only || only.includes(k)) { try { await fn(T); } catch (e) { check(`parte ${k} terminó`, false, e.stack.slice(0, 600)); } }
   check('sin errores de consola', errors.length === 0, errors.join('\n'));
+  if (AXE) check(`accesibilidad: axe sin fallos serious/critical en ${views} vistas`, views > 0 && a11y.length === 0, `\n${a11y.join('\n')}`);
   await browser.close(); demo.close();
   log(`${ok} OK  ${bad} FAIL`);
   process.exit(bad ? 1 : 0);
@@ -232,6 +250,13 @@ async function partD({ check, open, shot, everywhere, demo, req }) {
   const [dl] = await Promise.all([p.waitForEvent('download'), dialog(p).getByRole('button', { name: 'PDF' }).click()]);
   check('D el PDF se descarga', /^presupuesto_P/.test(dl.suggestedFilename()));
   if (process.env.SHOTS) await dl.saveAs(path.join(process.env.SHOTS, 'D-presupuesto.pdf'));
+  // El correo se queda aquí: nada sale de este ordenador.
+  const real = global.fetch, key = process.env.RESEND_API_KEY; let mail = null; process.env.RESEND_API_KEY = 're_prueba';
+  global.fetch = async (u, o) => { if (!/api\.resend\.com/.test(String(u))) return real(u, o); mail = JSON.parse(o.body); return { ok: true, status: 200, text: async () => '', json: async () => ({}) }; };
+  await dialog(p).getByRole('button', { name: 'Enviar' }).click(); await p.locator('#qs-to').waitFor(); await dialog(p).getByRole('button', { name: 'Enviar' }).click();
+  const told = await p.getByText('Enviado a bar@plaza.es').waitFor().then(() => true, () => false);
+  global.fetch = real; if (key === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = key;
+  check('D enviar el presupuesto: sale con su PDF y no lo llama factura', told && mail?.to[0] === 'bar@plaza.es' && /^presupuesto_P/.test(mail.attachments[0].filename), JSON.stringify([told, mail?.to]));
   await dialog(p).getByRole('button', { name: 'Cambiar' }).click(); await p.locator('#ie-p0').waitFor();
   check('D al cambiarlo vienen sus datos', await p.locator('#ie-p0').inputValue() === '1000' && await p.locator('#ie-d0').inputValue() === 'Reforma de la cocina');
   await p.locator('#ie-p0').fill('1200'); await p.getByRole('button', { name: 'Guardar presupuesto' }).click(); await dialog(p).waitFor();
@@ -243,11 +268,13 @@ async function partD({ check, open, shot, everywhere, demo, req }) {
   const inv = D.listInvoices(id)[0];
   check('D a factura en un clic (y un doble clic no hace dos)', D.listInvoices(id).length === before + 1 && inv.total === 1452 && inv.source === 'quote');
 
-  /* Repetir */
+  /* Repetir (el cliente ha cambiado de email después de la factura) */
+  D.updateCustomer(id, inv.customer_id, { ...inv.customer, email: 'nuevo@plaza.es' }); await p.reload({ waitUntil: 'networkidle' });
   await dialog(p).getByRole('button', { name: 'Repetir' }).waitFor(); await shot(p, 'D-factura');
   await dialog(p).getByRole('button', { name: 'Repetir' }).click(); await p.locator('#rp-every').waitFor();
   await dialog(p).getByLabel('Conceptos 1').fill('Mantenimiento {mes}');
   check('D repetir: pregunta por defecto y enseña cómo quedará el concepto', /Sin tu sí no se emite nada/.test(await dialog(p).innerText()) && /Mantenimiento \S+ de \d{4}/.test(await dialog(p).innerText()));
+  check('D repetir: enseña el email al que saldrá, el de hoy', /nuevo@plaza\.es/.test(await dialog(p).innerText()) && !/bar@plaza\.es|no tiene email/.test(await dialog(p).innerText()), await dialog(p).innerText());
   await p.locator('#rp-every').selectOption('3'); const q3 = await p.locator('#rp-next').inputValue(); await p.locator('#rp-every').selectOption('1');
   check('D la fecha cambia con la frecuencia', q3 > await p.locator('#rp-next').inputValue());
   await shot(p, 'D-repetir');
@@ -275,7 +302,7 @@ async function partD({ check, open, shot, everywhere, demo, req }) {
   p = await open('/app/home');
   await shot(p, 'D-inicio');
   const n = D.listInvoices(id).length;
-  await p.getByRole('button', { name: /Emitir las 2/ }).click(); await p.waitForTimeout(1500);
+  await p.getByRole('button', { name: /Emitir las 2/ }).click(); await p.getByText(/se emitió, pero el email no salió/).first().waitFor().catch(() => {}); await p.waitForTimeout(500);
   check('D «Emitir las 2» las emite y desaparecen de Inicio', D.listInvoices(id).length === n + 2 && await p.getByRole('button', { name: 'Aprobar' }).count() === 0);
   check('D sin email configurado lo dice, no lo calla', /se emitió, pero el email no salió/.test(await main(p)));
   await shot(p, 'D-inicio-hecho'); await p.context().close();

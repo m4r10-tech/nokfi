@@ -86,7 +86,7 @@ function Detail({ q, onClose, onChanged }) {
 
   if (step === 'send') return (
     <Modal title={t('quotes.one', { n: q.number })} onClose={() => go(null)} footer={<>{back}<button type="submit" form="qs-form" disabled={busy || !to} className="btn btn-primary">{spin(Send)} {t('invoices.send')}</button></>}>
-      <form id="qs-form" className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); act(() => invoicingApi.sendQuote(q.id, { to, message }), (r) => { toast.success(t('invoices.sentTo', { to: r.data.to })); go(null); onChanged(); }); }}>
+      <form id="qs-form" className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); act(() => invoicingApi.sendQuote(q.id, { to, message }), (r) => { toast.success(t('quarterClose.sentTo', { email: r.data.to })); go(null); onChanged(); }); }}>
         <Field label={t('invoices.sendTo')} htmlFor="qs-to"><input id="qs-to" type="email" value={to} onChange={(e) => setTo(e.target.value)} className="input" required autoFocus /></Field>
         <Field label={t('invoices.sendMessage')} htmlFor="qs-msg"><textarea id="qs-msg" value={message} onChange={(e) => setMessage(e.target.value)} maxLength={2000} rows={4} className="input !h-auto py-2" /></Field>
         {error && <ErrorBox>{error}</ErrorBox>}

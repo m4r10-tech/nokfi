@@ -97,7 +97,7 @@ router.post('/invoices', idempotencyFor({ hours: INVOICE_TTL_HOURS }), (req, res
 router.get('/invoices/:id', (req, res) => {
   const inv = D.getInvoice(req.license.id, idOf(req));
   if (!inv || !inv.livemode) return res.status(404).json({ error: 'not_found' });
-  res.json({ invoice: inv, events: D.listEvents(req.license.id, inv.id), verifactu: V.recordsForInvoice(req.license.id, inv.id) });
+  res.json({ invoice: inv, events: D.listEvents(req.license.id, inv.id), verifactu: V.recordsForInvoice(req.license.id, inv.id), customer_email: Recurring.customerNow(req.license.id, inv)?.email || '' });
 });
 
 router.post('/invoices/:id/cancel', (req, res) => send(res, S.cancel({ license: req.license, id: idOf(req), reason: req.body?.reason, ip: req.ip })));
@@ -156,7 +156,7 @@ router.get('/quotes/:id/pdf', safe(async (req, res) => {
 }));
 
 /* ── Facturas que se repiten (S21) ── */
-router.get('/recurring', (req, res) => res.json({ recurring: P.listRecurring(req.license.id) }));
+router.get('/recurring', (req, res) => res.json({ recurring: Recurring.list(req.license) }));
 router.post('/recurring', (req, res) => send(res, Recurring.create(ctx(req))));
 router.patch('/recurring/:id', (req, res) => send(res, Recurring.update(ctx(req))));
 router.delete('/recurring/:id', (req, res) => send(res, Recurring.remove(ctx(req))));

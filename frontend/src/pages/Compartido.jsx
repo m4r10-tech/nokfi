@@ -114,7 +114,7 @@ export default function Compartido() {
             </div>
 
             <Section title={t('share.taxesTitle')}>
-              <div className="overflow-x-auto -mx-1">
+              <div role="region" tabIndex={0} aria-label={t('share.taxesTitle')} className="overflow-x-auto -mx-1">
                 <table className="w-full text-sm tabular">
                   <thead><tr style={{ color: 'var(--text-muted)' }} className="text-xs text-left">
                     <th className="p-2 font-medium">{t('finance.quarter')}</th>
@@ -145,7 +145,7 @@ export default function Compartido() {
               {entries.length === 0 ? (
                 <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t('share.empty')}</p>
               ) : (
-                <div className="overflow-x-auto -mx-1">
+                <div role="region" tabIndex={0} aria-label={`${t('finance.ledgerSheet')} ${data.year}`} className="overflow-x-auto -mx-1">
                   <table className="w-full text-sm tabular">
                     <thead><tr style={{ color: 'var(--text-muted)' }} className="text-xs text-left">
                       <th className="p-2 font-medium">{t('finance.date')}</th>

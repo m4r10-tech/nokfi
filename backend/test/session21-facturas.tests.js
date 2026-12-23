@@ -83,6 +83,11 @@ module.exports = async function session21FacturasTests({ call, check, getDB }) {
     r = await api(c, 'POST', '/recurring', { from_invoice_id: base.id, every_months: 1, next_date: M.addDays(today, 1), descriptions: ['Mantenimiento {mes}'] });
     const rec = r.data;
     check('S21 facturas: repetir queda preguntando y enviando por defecto', () => r.status === 201 && !rec.auto && rec.send && rec.active && rec.total === 121 && rec.body.terms_days === 15 && DB.isOn(c.id, 'recurring'));
+    // El cliente cambia de email: la ventana de repetir y la lista tienen que enseñar el que se va a usar.
+    D.updateCustomer(c.id, rec.customer_id, { ...CUSTOMER, email: 'nuevo@cliente.es' });
+    const listed = (await api(c, 'GET', '/recurring')).data.recurring[0], detail = (await api(c, 'GET', `/invoices/${base.id}`)).data;
+    D.updateCustomer(c.id, rec.customer_id, CUSTOMER);
+    check('S21 facturas: al repetir se ve el email al que saldrá (el de hoy), no el que tenía la factura', () => listed.customer.email === 'nuevo@cliente.es' && detail.customer_email === 'nuevo@cliente.es' && detail.invoice.customer.email === 'fijo@cliente.es');
     r = await call('GET', '/api/automations', { headers: { Authorization: `Bearer ${c.tok}` } });
     const hidden = await call('PUT', '/api/automations/recurring', { body: { enabled: false }, headers: { Authorization: `Bearer ${c.tok}` } });
     check('S21 facturas: no sale en el catálogo de automatizaciones ni se toca desde ahí', () => !r.data.automations.some(x => x.recipe === 'recurring') && hidden.status === 404 && Auto.summary(c.license).on === 0);
