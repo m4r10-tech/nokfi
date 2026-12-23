@@ -73,8 +73,8 @@ export default function Aprobar() {
         {o ? <><Notice tone={o.ok ? 'positive' : 'warning'} icon={o.ok ? CheckCircle2 : AlertTriangle}>{o.text}</Notice>{away ? <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t('away.apClose')}</p> : open}</> : (
           <>
             <div className="grid grid-cols-2 gap-2">
-              <button disabled={busy} onClick={() => decide(false)} className="btn btn-secondary"><X size={15} /> {t('dev.ag_reject')}</button>
-              <button disabled={busy} onClick={() => decide(true)} className="btn btn-primary">{busy ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />} {t('dev.ag_approve')}</button>
+              <button disabled={busy} onClick={() => decide(false)} className="btn btn-secondary"><X size={15} className="shrink-0" /> {t('dev.ag_reject')}</button>
+              <button disabled={busy} onClick={() => decide(true)} className="btn btn-primary">{busy ? <Loader2 size={15} className="animate-spin shrink-0" /> : <Check size={15} className="shrink-0" />} {t('dev.ag_approve')}</button>
             </div>
             <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{t(a.kind === 'deal' ? 'deal.yesHint' : 'approvals.homeHint')} {t('approvals.until', { date: isoDate(a.expires_at.slice(0, 10), lang) })}</p>
           </>
