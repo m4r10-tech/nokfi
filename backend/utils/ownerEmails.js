@@ -89,6 +89,8 @@ const sendApprovalEmail = ({ to, ...o }) => dispatch({ to, ...buildApprovalEmail
 /* ── Avisos de las automatizaciones (solo informan) ── */
 const NOTICE = {
   es: {
+    decision_result: { subject: (x) => (x.n === 1 ? `Resultado: ${x.label}` : `Ya tienes el resultado de ${x.n} cambios`), body: (x) => (x.n === 1 ? `Han pasado tres meses desde el cambio que apuntaste. ${x.result}` : 'Han pasado tres meses desde estos cambios que apuntaste:'), cta: 'Ver el resultado', off: 'Te lo envía Nokfi porque apuntaste un cambio en Previsión.',
+      moreExpected: (v) => `Esperabas ${v} más.`, lessExpected: (v) => `Esperabas ${v} menos.`, noneExpected: 'No esperabas ningún cambio.', more: (v) => `Han sido ${v} más.`, less: (v) => `Han sido ${v} menos.`, same: 'No ha cambiado nada.', noInvoices: 'No hay facturas desde entonces, así que no se puede comparar.', noExpenses: 'No hay gastos apuntados desde entonces, así que no se puede comparar.' },
     quarter_missing: { subject: (x) => (x.covers ? (x.n === 1 ? `Te falta 1 factura del ${x.q}` : `Te faltan ${x.n} facturas del ${x.q}`) : `Sube el extracto para cerrar el ${x.q}`), body: (x) => (x.covers ? `Son pagos del banco sin factura en tu libro. El plazo del trimestre acaba el ${x.date}. Desde Nokfi puedes pedírselas a cada proveedor.` : `El plazo del trimestre acaba el ${x.date}. Con el extracto del banco, Nokfi te dice qué facturas te faltan.`), cta: 'Cerrar el trimestre' },
     cash_alert: { subject: (x) => `Tu caja puede bajar de ${x.threshold}`, body: (x) => `Con los cobros y pagos que tienes en Nokfi, el ${x.date} tu saldo bajaría de ${x.threshold}. El punto más bajo sería ${x.min}, el ${x.min_date}.`, cta: 'Ver la previsión' },
     bills_due: { subject: (x) => (x.n === 1 ? 'Tienes 1 pago que vence pronto' : `Tienes ${x.n} pagos que vencen pronto`), body: (x) => `Vencen en los próximos ${x.days} días:`, cta: 'Ver el libro' },
@@ -96,6 +98,8 @@ const NOTICE = {
     off: 'Te lo envía una automatización que encendiste tú. Puedes apagarla en Automatizaciones.'
   },
   en: {
+    decision_result: { subject: (x) => (x.n === 1 ? `Result: ${x.label}` : `The results of ${x.n} changes are in`), body: (x) => (x.n === 1 ? `Three months have passed since the change you noted down. ${x.result}` : 'Three months have passed since these changes you noted down:'), cta: 'See the result', off: 'Nokfi sends you this because you noted down a change in Forecast.',
+      moreExpected: (v) => `You expected ${v} more.`, lessExpected: (v) => `You expected ${v} less.`, noneExpected: 'You expected no change.', more: (v) => `It was ${v} more.`, less: (v) => `It was ${v} less.`, same: 'Nothing changed.', noInvoices: 'There are no invoices since then, so there is nothing to compare.', noExpenses: 'There are no expenses recorded since then, so there is nothing to compare.' },
     quarter_missing: { subject: (x) => (x.covers ? (x.n === 1 ? `1 invoice is missing for ${x.q}` : `${x.n} invoices are missing for ${x.q}`) : `Upload your statement to close ${x.q}`), body: (x) => (x.covers ? `These are bank payments with no invoice in your ledger. The quarter’s deadline is ${x.date}. You can ask each supplier for them from Nokfi.` : `The quarter’s deadline is ${x.date}. With your bank statement, Nokfi tells you which invoices are missing.`), cta: 'Close the quarter' },
     cash_alert: { subject: (x) => `Your cash may drop below ${x.threshold}`, body: (x) => `Based on the income and payments in Nokfi, your balance would drop below ${x.threshold} on ${x.date}. The lowest point would be ${x.min} on ${x.min_date}.`, cta: 'View the forecast' },
     bills_due: { subject: (x) => (x.n === 1 ? 'You have 1 payment due soon' : `You have ${x.n} payments due soon`), body: (x) => `Due in the next ${x.days} days:`, cta: 'Open the ledger' },
@@ -103,6 +107,8 @@ const NOTICE = {
     off: 'Sent by an automation you turned on. You can turn it off in Automations.'
   },
   fr: {
+    decision_result: { subject: (x) => (x.n === 1 ? `Résultat : ${x.label}` : `Les résultats de ${x.n} changements sont là`), body: (x) => (x.n === 1 ? `Trois mois se sont écoulés depuis le changement que vous avez noté. ${x.result}` : 'Trois mois se sont écoulés depuis ces changements que vous avez notés :'), cta: 'Voir le résultat', off: 'Nokfi vous l’envoie car vous avez noté un changement dans Prévision.',
+      moreExpected: (v) => `Vous attendiez ${v} de plus.`, lessExpected: (v) => `Vous attendiez ${v} de moins.`, noneExpected: 'Vous n’attendiez aucun changement.', more: (v) => `Résultat : ${v} de plus.`, less: (v) => `Résultat : ${v} de moins.`, same: 'Rien n’a changé.', noInvoices: 'Il n’y a aucune facture depuis : impossible de comparer.', noExpenses: 'Aucune dépense enregistrée depuis : impossible de comparer.' },
     quarter_missing: { subject: (x) => (x.covers ? (x.n === 1 ? `Il vous manque 1 facture du ${x.q}` : `Il vous manque ${x.n} factures du ${x.q}`) : `Importez le relevé pour clôturer le ${x.q}`), body: (x) => (x.covers ? `Ce sont des paiements bancaires sans facture dans votre registre. L’échéance du trimestre est le ${x.date}. Depuis Nokfi, vous pouvez les demander à chaque fournisseur.` : `L’échéance du trimestre est le ${x.date}. Avec le relevé bancaire, Nokfi vous dit quelles factures manquent.`), cta: 'Clôturer le trimestre' },
     cash_alert: { subject: (x) => `Votre trésorerie peut passer sous ${x.threshold}`, body: (x) => `D’après les encaissements et paiements présents dans Nokfi, votre solde passerait sous ${x.threshold} le ${x.date}. Le point le plus bas serait de ${x.min}, le ${x.min_date}.`, cta: 'Voir la prévision' },
     bills_due: { subject: (x) => (x.n === 1 ? 'Vous avez 1 paiement à échéance proche' : `Vous avez ${x.n} paiements à échéance proche`), body: (x) => `Échéance dans les ${x.days} prochains jours :`, cta: 'Voir le registre' },
@@ -110,6 +116,8 @@ const NOTICE = {
     off: 'Envoyé par une automatisation que vous avez activée. Vous pouvez la désactiver dans Automatisations.'
   },
   de: {
+    decision_result: { subject: (x) => (x.n === 1 ? `Ergebnis: ${x.label}` : `Die Ergebnisse von ${x.n} Änderungen sind da`), body: (x) => (x.n === 1 ? `Seit der Änderung, die du notiert hast, sind drei Monate vergangen. ${x.result}` : 'Seit diesen Änderungen, die du notiert hast, sind drei Monate vergangen:'), cta: 'Ergebnis ansehen', off: 'Nokfi schickt dir das, weil du unter Prognose eine Änderung notiert hast.',
+      moreExpected: (v) => `Du hast ${v} mehr erwartet.`, lessExpected: (v) => `Du hast ${v} weniger erwartet.`, noneExpected: 'Du hast keine Änderung erwartet.', more: (v) => `Es waren ${v} mehr.`, less: (v) => `Es waren ${v} weniger.`, same: 'Es hat sich nichts geändert.', noInvoices: 'Seitdem gibt es keine Rechnungen, daher ist kein Vergleich möglich.', noExpenses: 'Seitdem sind keine Ausgaben erfasst, daher ist kein Vergleich möglich.' },
     quarter_missing: { subject: (x) => (x.covers ? (x.n === 1 ? `Dir fehlt 1 Rechnung für ${x.q}` : `Dir fehlen ${x.n} Rechnungen für ${x.q}`) : `Lade den Kontoauszug hoch, um ${x.q} abzuschließen`), body: (x) => (x.covers ? `Das sind Bankzahlungen ohne Rechnung in deinem Journal. Die Frist für das Quartal endet am ${x.date}. In Nokfi kannst du sie bei jedem Lieferanten anfordern.` : `Die Frist für das Quartal endet am ${x.date}. Mit dem Kontoauszug sagt dir Nokfi, welche Rechnungen fehlen.`), cta: 'Quartal abschließen' },
     cash_alert: { subject: (x) => `Dein Kontostand könnte unter ${x.threshold} fallen`, body: (x) => `Nach den Ein- und Auszahlungen in Nokfi würde dein Kontostand am ${x.date} unter ${x.threshold} fallen. Der tiefste Stand wäre ${x.min} am ${x.min_date}.`, cta: 'Prognose ansehen' },
     bills_due: { subject: (x) => (x.n === 1 ? '1 Zahlung ist bald fällig' : `${x.n} Zahlungen sind bald fällig`), body: (x) => `Fällig in den nächsten ${x.days} Tagen:`, cta: 'Journal öffnen' },
@@ -117,6 +125,8 @@ const NOTICE = {
     off: 'Gesendet von einer Automatisierung, die du eingeschaltet hast. Du kannst sie unter Automatisierungen ausschalten.'
   },
   it: {
+    decision_result: { subject: (x) => (x.n === 1 ? `Risultato: ${x.label}` : `Ecco i risultati di ${x.n} cambiamenti`), body: (x) => (x.n === 1 ? `Sono passati tre mesi dal cambiamento che hai annotato. ${x.result}` : 'Sono passati tre mesi da questi cambiamenti che hai annotato:'), cta: 'Vedi il risultato', off: 'Te lo invia Nokfi perché hai annotato un cambiamento in Previsione.',
+      moreExpected: (v) => `Ti aspettavi ${v} in più.`, lessExpected: (v) => `Ti aspettavi ${v} in meno.`, noneExpected: 'Non ti aspettavi nessun cambiamento.', more: (v) => `Sono stati ${v} in più.`, less: (v) => `Sono stati ${v} in meno.`, same: 'Non è cambiato nulla.', noInvoices: 'Da allora non ci sono fatture, quindi non si può confrontare.', noExpenses: 'Da allora non ci sono spese registrate, quindi non si può confrontare.' },
     quarter_missing: { subject: (x) => (x.covers ? (x.n === 1 ? `Ti manca 1 fattura del ${x.q}` : `Ti mancano ${x.n} fatture del ${x.q}`) : `Carica l’estratto conto per chiudere il ${x.q}`), body: (x) => (x.covers ? `Sono pagamenti bancari senza fattura nel tuo registro. La scadenza del trimestre è il ${x.date}. Da Nokfi puoi chiederle a ogni fornitore.` : `La scadenza del trimestre è il ${x.date}. Con l’estratto conto, Nokfi ti dice quali fatture mancano.`), cta: 'Chiudi il trimestre' },
     cash_alert: { subject: (x) => `La tua cassa può scendere sotto ${x.threshold}`, body: (x) => `Con gli incassi e i pagamenti presenti in Nokfi, il ${x.date} il tuo saldo scenderebbe sotto ${x.threshold}. Il punto più basso sarebbe ${x.min}, il ${x.min_date}.`, cta: 'Vedi la previsione' },
     bills_due: { subject: (x) => (x.n === 1 ? 'Hai 1 pagamento in scadenza' : `Hai ${x.n} pagamenti in scadenza`), body: (x) => `Scadono nei prossimi ${x.days} giorni:`, cta: 'Apri il registro' },
@@ -124,6 +134,8 @@ const NOTICE = {
     off: 'Inviato da un’automazione che hai attivato tu. Puoi disattivarla in Automazioni.'
   },
   pl: {
+    decision_result: { subject: (x) => (x.n === 1 ? `Wynik: ${x.label}` : `Są już wyniki zapisanych zmian: ${x.n}`), body: (x) => (x.n === 1 ? `Minęły trzy miesiące od zmiany, którą zapisano w Nokfi. ${x.result}` : 'Minęły trzy miesiące od tych zapisanych zmian:'), cta: 'Zobacz wynik', off: 'Nokfi wysyła tę wiadomość, bo w Prognozie jest zapisana zmiana.',
+      moreExpected: (v) => `Oczekiwana zmiana: o ${v} więcej.`, lessExpected: (v) => `Oczekiwana zmiana: o ${v} mniej.`, noneExpected: 'Nie oczekiwano żadnej zmiany.', more: (v) => `Wyszło o ${v} więcej.`, less: (v) => `Wyszło o ${v} mniej.`, same: 'Nic się nie zmieniło.', noInvoices: 'Od tego czasu nie ma faktur, więc nie da się porównać.', noExpenses: 'Od tego czasu nie ma zapisanych wydatków, więc nie da się porównać.' },
     quarter_missing: { subject: (x) => (x.covers ? `Brakujące faktury za ${x.q}: ${x.n}` : `Prześlij wyciąg, aby zamknąć ${x.q}`), body: (x) => (x.covers ? `To płatności bankowe bez faktury w Twoim rejestrze. Termin za kwartał upływa ${x.date}. W Nokfi możesz poprosić o nie każdego dostawcę.` : `Termin za kwartał upływa ${x.date}. Na podstawie wyciągu Nokfi powie Ci, których faktur brakuje.`), cta: 'Zamknij kwartał' },
     cash_alert: { subject: (x) => `Twoje saldo może spaść poniżej ${x.threshold}`, body: (x) => `Według wpływów i płatności w Nokfi Twoje saldo spadnie poniżej ${x.threshold} dnia ${x.date}. Najniższy poziom to ${x.min}, dnia ${x.min_date}.`, cta: 'Zobacz prognozę' },
     bills_due: { subject: (x) => `Zbliżające się terminy płatności: ${x.n}`, body: (x) => `Termin w ciągu najbliższych dni (${x.days}):`, cta: 'Otwórz rejestr' },
@@ -131,13 +143,19 @@ const NOTICE = {
     off: 'Wysłane przez włączoną przez Ciebie automatyzację. Możesz ją wyłączyć w sekcji Automatyzacje.'
   }
 };
-const NOTICE_URL = { cash_alert: '/app/finanzas/prevision', bills_due: '/app/finanzas/libro', balance_old: '/app/finanzas/banco', quarter_missing: '/app/finanzas/trimestre' };
+const NOTICE_URL = { cash_alert: '/app/finanzas/prevision', bills_due: '/app/finanzas/libro', balance_old: '/app/finanzas/banco', quarter_missing: '/app/finanzas/trimestre', decision_result: '/app/finanzas/prevision/decisiones' };
+/** S22 (¿Acerté?): «Esperabas 900 € más. Han sido 640 € más.» */
+function decisionLine(tx, i, eur) {
+  if (i.no_data) return i.metric === 'spent' ? tx.noExpenses : tx.noInvoices;
+  const v = (n) => eur(Math.abs(n)).replace(/[.,]00(?=\D*$)/, '');
+  return `${i.expected ? tx[i.expected > 0 ? 'moreExpected' : 'lessExpected'](v(i.expected)) : tx.noneExpected} ${i.change ? tx[i.change > 0 ? 'more' : 'less'](v(i.change)) : tx.same}`;
+}
 
 function buildNoticeEmail({ lang: l, kind, items = [], days = 0 }) {
   const lang = langOf(l), tx = NOTICE[lang][kind], eur = money(lang), date = day(lang), one = items[0] || {};
-  const x = { n: items.length, days, ...(kind === 'cash_alert' ? { threshold: eur(one.threshold), min: eur(one.min), date: date(one.date), min_date: date(one.min_date) } : {}), ...(kind === 'quarter_missing' ? { n: one.n, covers: one.covers, q: one.number, date: date(one.deadline) } : {}) };
+  const x = { n: items.length, days, ...(kind === 'cash_alert' ? { threshold: eur(one.threshold), min: eur(one.min), date: date(one.date), min_date: date(one.min_date) } : {}), ...(kind === 'quarter_missing' ? { n: one.n, covers: one.covers, q: one.number, date: date(one.deadline) } : {}), ...(kind === 'decision_result' ? { label: one.party, result: decisionLine(tx, one, eur) } : {}) };
   const subject = tx.subject(x);
-  const list = kind === 'bills_due' ? items.slice(0, 20).map(i => [i.party, i.number, eur(i.total), date(i.date)].filter(Boolean).join(' · ')) : kind === 'quarter_missing' ? (one.list || []).map(i => [date(i.date), i.concept, eur(i.amount)].filter(Boolean).join(' · ')) : [];
+  const list = kind === 'decision_result' ? (items.length > 1 ? items.map(i => `${i.party}: ${decisionLine(tx, i, eur)}`) : []) : kind === 'bills_due' ? items.slice(0, 20).map(i => [i.party, i.number, eur(i.total), date(i.date)].filter(Boolean).join(' · ')) : kind === 'quarter_missing' ? (one.list || []).map(i => [date(i.date), i.concept, eur(i.amount)].filter(Boolean).join(' · ')) : [];
   const html = baseTemplate({
     title: subject,
     bodyHtml: `
@@ -145,7 +163,7 @@ function buildNoticeEmail({ lang: l, kind, items = [], days = 0 }) {
       <p style="color:#c9c9c5;line-height:1.6;">${escapeHtml(tx.body(x))}</p>
       ${list.map(t => `<div style="color:#F5F5F5;font-size:14px;line-height:1.8;">${escapeHtml(t)}</div>`).join('')}
       <p style="margin:24px 0;"><a href="${APP_URL}${NOTICE_URL[kind]}" style="background:#1456A2;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;">${escapeHtml(tx.cta)}</a></p>
-      <p style="color:#6b6b67;font-size:12px;line-height:1.6;">${escapeHtml(NOTICE[lang].off)}</p>
+      <p style="color:#6b6b67;font-size:12px;line-height:1.6;">${escapeHtml(tx.off || NOTICE[lang].off)}</p>
     `
   });
   return { subject, html };

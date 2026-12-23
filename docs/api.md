@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1460**.
+> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1530**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -667,6 +667,26 @@ caso se hace dos veces.
   su email no salió.
 - Errores: `404 not_found` si la receta no existe; `400 invalid_input` con `field` (`enabled`, `mode`, `max_amount` o
   `params.<nombre>`).
+
+### 9 ter. ¿Acerté? (`/api/decisions`, S22)  *(auth: Bearer)*
+
+Cambios que apunta el dueño y su comparación con las facturas al mes, a los dos y a los tres meses. Importes sin IVA. No está en la API v1 ni en el MCP.
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /` | `{ decisions, accuracy, today, ready, clients }`. `ready.billed` y `ready.spent` dicen si hay datos en los 3 meses completos anteriores; `clients`, los que se pueden elegir en `lose_client` (`key`, `name`, `monthly`); `accuracy` es `null` con menos de 3 terminadas y, si no, `{ total, hits, bias }` |
+| `POST /preview` | `{ kind, pct \| amount \| client, start_date?, expected_monthly? }` → `metric`, `baseline_monthly` (`_from`, `_to`), `suggested_monthly`, `expected_monthly`, `expected_total` (en tres meses), `cash_90` (cuánto cambia la caja a 90 días, `null` sin saldo) y `notes` (`few_months`). No guarda nada |
+| `POST /` | Lo mismo y `label` (1 a 80 caracteres) → `201` con la decisión |
+| `PATCH /:id` | `{ label?, expected_monthly? }`, solo mientras está en marcha |
+| `DELETE /:id` | La borra |
+
+- `kind`: `price_change` (`pct` de −100 a 200), `extra_income`, `hire`, `recurring_expense` y `one_off_expense` (`amount` mayor que 0) o
+  `lose_client` (`client`: su `key`, NIF o nombre). En `hire` y `one_off_expense`, `expected_monthly` es obligatorio al guardar.
+- `start_date`: hoy por defecto; de 30 días atrás a 90 adelante. Si es futura, se compara con los 3 últimos meses ya completos.
+- Cada decisión lleva `steps` (`months` 1, 2 y 3, `date`, `reached`, `expected`, `change`, `no_data`), `verdict` (`hit`, `less`, `more` o `null`) y
+  `hints` (`client_stopped`, `client_new`, `season`, `other_decision`). Las ventanas son meses naturales desde `start_date`, con el fin (`date`)
+  fuera; si el mes no tiene ese día, su último día. A los tres meses pasa de `tracking` a `done` y su resultado ya no cambia.
+- Errores: `400 invalid_input` con `field`; `404 not_found`; `409 not_enough_data` (con `metric`), `too_many` (50 en marcha) y `finished`.
 
 ## 10. Cuenta, desarrolladores y telemetría
 

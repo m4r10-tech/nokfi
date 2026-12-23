@@ -278,6 +278,7 @@ function initDB() {
       require('./quarter').runQuarterSchema(db); // S21: cerrar el trimestre
       require('./automations').runAutomationsSchema(db); // S21: automatizaciones
       require('./agent-permits').runAgentPermitsSchema(db); // S22: carnet de los agentes
+      require('./decisions').runDecisionsSchema(db); // S22: ¿Acerté?
       require('./oauth').runOAuthSchema(db); // S20: OAuth del servidor MCP
       require('./passports').runPassportsSchema(db); // S20: pasaporte financiero firmado
       require('./schema4').fixNegativeWithholdings(db); // S15b T5: retenciones negativas antiguas → positivas

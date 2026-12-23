@@ -74,6 +74,7 @@ const Bank = lazy(() => import('./pages/finance/Bank'));
 const Quarter = lazy(() => import('./pages/finance/Quarter')); // S21
 const Leaks = lazy(() => import('./pages/finance/Leaks'));
 const Forecast = lazy(() => import('./pages/finance/Forecast'));
+const Decisions = lazy(() => import('./pages/finance/Decisions')); // S22
 const FiscalCalendar = lazy(() => import('./pages/finance/FiscalCalendar'));
 const Benchmark = lazy(() => import('./pages/finance/Benchmark'));
 const Passport = lazy(() => import('./pages/finance/Passport'));
@@ -146,6 +147,7 @@ export default function App() {
                 <Route path="trimestre" element={<Quarter />} />
                 <Route path="fugas" element={<Leaks />} />
                 <Route path="prevision" element={<Forecast />} />
+                <Route path="prevision/decisiones" element={<Decisions />} />
                 <Route path="calendario" element={<FiscalCalendar />} />
                 <Route path="sector" element={<Benchmark />} />
                 <Route path="pasaporte" element={<Passport />} />

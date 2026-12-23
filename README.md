@@ -27,6 +27,8 @@ Stripe).
   movimiento y pone el saldo. Nada se marca como cobrado o pagado sin confirmarlo.
 - **Cierre del trimestre** — qué facturas faltan, pedírselas al proveedor por email y mandar a la gestoría un
   enlace con el ZIP (libro, facturas emitidas, documentos guardados y lista de lo que falta).
+- **¿Acerté?** — en Previsión se apunta un cambio («subir precios un 5 %»), Nokfi dice lo que espera y a los
+  tres meses lo compara con las facturas: «Esperabas 900 € más. Han sido 640 € más.»
 - **Automatizaciones con interruptor** — reclamar cobros, enviar cada factura al emitirla, avisar de caja baja, de
   pagos que vencen y de lo que falta del trimestre, y mandárselo a la gestoría. Antes de encenderlas se ve qué
   habrían hecho el último mes; preguntan siempre (en Inicio y por email) o actúan solas hasta un importe.
@@ -104,7 +106,7 @@ formulario de Stripe incrustado (Embedded Checkout), que empieza a cargar nada m
 
 ```
 nokfi/
-├── backend/            # API — Express + SQLite; test/ (e2e 1460/1460)
+├── backend/            # API — Express + SQLite; test/ (e2e 1530/1530)
 ├── frontend/           # PWA — React + Vite + Tailwind (build same-origin /api)
 ├── integrations/n8n/   # nodo de n8n (publicado en npm)
 ├── integrations/mcp-registry/ # server.json del registro oficial de MCP
@@ -131,7 +133,7 @@ cp .env.example .env   # ADMIN_SECRET (≥32), claves de IA, Stripe, Resend, PLA
 npm install --omit=optional
 npm run dev            # → http://localhost:3001
 ```
-Tests: `cd backend && node test/e2e.test.js` (**1460/1460**, sin red: la IA se simula). `node test/paralelo.js`
+Tests: `cd backend && node test/e2e.test.js` (**1530/1530**, sin red: la IA se simula). `node test/paralelo.js`
 pasa los mismos en varios procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese.
 
 ### Frontend
@@ -153,7 +155,8 @@ npm run dev            # → http://localhost:5173
 - ✅ Emisión de facturas con factura electrónica y registros VERI\*FACTU, en la app y en la API
 - ✅ Automatizaciones, extracto del banco, presupuestos, facturas que se repiten y cierre del trimestre
 - ✅ Carnet de los agentes y presupuestos que el cliente negocia y acepta con un enlace
-- ✅ e2e **1460/1460**
+- ✅ ¿Acerté?: cambios apuntados y comparados con las facturas a los tres meses
+- ✅ e2e **1530/1530**
 - 🔜 Encender el envío de VERI\*FACTU a la AEAT (hoy los registros se generan y quedan pendientes)
 - 🔜 Probar las herramientas de agentes en clientes reales de Claude y ChatGPT
 - 🔜 Posicionamiento y apps para Play Store y App Store

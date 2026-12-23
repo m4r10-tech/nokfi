@@ -8,6 +8,7 @@ import { useLang } from '../../context/LangContext';
 import ErrorState from '../../components/ErrorState';
 import Skeleton from '../../components/Skeleton';
 import { Section, Kpi, Segmented, Notice, Field } from '../../components/ui';
+import DecisionsCard from '../../components/finance/DecisionsCard';
 import { eur, isoDate, quarterLabel } from '../../utils/money';
 
 /**
@@ -63,10 +64,13 @@ export default function Forecast() {
 
   if (data.needs_balance) {
     return (
-      <Section title={t('finance.forecast.startTitle')}>
-        <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>{t('finance.forecast.startDesc')}</p>
-        {balanceForm}
-      </Section>
+      <div className="flex flex-col gap-4">
+        <Section title={t('finance.forecast.startTitle')}>
+          <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>{t('finance.forecast.startDesc')}</p>
+          {balanceForm}
+        </Section>
+        <DecisionsCard />
+      </div>
     );
   }
 
@@ -155,6 +159,7 @@ export default function Forecast() {
         </Section>
       </div>
 
+      <DecisionsCard />
       <Section title={t('finance.forecast.updateBalance')}>{balanceForm}</Section>
       <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{t('finance.forecast.method')}</p>
     </div>

@@ -92,7 +92,7 @@ export default function Home() {
       )}
 
       {ready && dash.automations?.issues.map(x => (
-        <Notice key={x.recipe} tone="warning" icon={AlertTriangle}>{t('auto.homeIssue', { name: t(`auto.${x.recipe}_title`) })} {issueText(t, x)} <Link to={x.recipe === 'recurring' ? '/app/finanzas/facturas' : x.recipe === 'quote_deal' ? '/app/finanzas/facturas/presupuestos' : '/app/automatizaciones'} className="underline">{t('auto.view')}</Link></Notice>
+        <Notice key={x.recipe} tone="warning" icon={AlertTriangle}>{t('auto.homeIssue', { name: t(`auto.${x.recipe}_title`) })} {issueText(t, x)} <Link to={x.recipe === 'recurring' ? '/app/finanzas/facturas' : x.recipe === 'quote_deal' ? '/app/finanzas/facturas/presupuestos' : x.recipe === 'decision_result' ? '/app/finanzas/prevision/decisiones' : '/app/automatizaciones'} className="underline">{t('auto.view')}</Link></Notice>
       ))}
 
       {failure ? (

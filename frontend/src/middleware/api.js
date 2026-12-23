@@ -191,6 +191,15 @@ export const automationsApi = {
   preview: (recipe, config) => request(`/automations/${encodeURIComponent(recipe)}/preview`, { method: 'POST', auth: true, body: config }),
   save: (recipe, config) => request(`/automations/${encodeURIComponent(recipe)}`, { method: 'PUT', auth: true, body: config })
 };
+
+/** S22 — ¿Acerté?: cambios apuntados y su comparación a los tres meses. */
+export const decisionsApi = {
+  list: () => request('/decisions', { auth: true }),
+  preview: (body) => request('/decisions/preview', { method: 'POST', auth: true, body }),
+  create: (body) => request('/decisions', { method: 'POST', auth: true, body }),
+  update: (id, body) => request(`/decisions/${id}`, { method: 'PATCH', auth: true, body }),
+  remove: (id) => request(`/decisions/${id}`, { method: 'DELETE', auth: true })
+};
 /** S21: extracto del banco. */
 export const bankApi = {
   get: () => request('/bank', { auth: true }),

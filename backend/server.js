@@ -358,6 +358,7 @@ app.use('/api/events', accountRoutes.webEvents);       // eventos de la web púb
 app.use('/api/approvals', require('./routes/approvals')); // S21: lo que espera el sí del dueño (sesión o enlace del email)
 app.use('/api/automations', require('./routes/automations')); // S21
 app.use('/api/deals', require('./routes/deals')); // S22: el cliente ve, negocia y acepta un presupuesto con su enlace
+app.use('/api/decisions', require('./routes/decisions')); // S22: ¿Acerté?
 app.use('/api/bank', require('./routes/bank'));           // S21: extracto del banco
 app.use('/api/quarter', require('./routes/quarter'));     // S21: cerrar el trimestre
 app.use('/api/share', shareRoutes.share);          // enlaces de solo lectura para la gestoría

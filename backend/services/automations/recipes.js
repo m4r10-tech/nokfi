@@ -167,5 +167,5 @@ const billsDue = {
 };
 
 const Quarter = require('../quarter');
-module.exports = { collect, send_invoice: sendInvoiceRecipe, cash_alert: cashAlert, bills_due: billsDue, recurring: require('../invoicing/recurring').recipe, quote_deal: require('../invoicing/deals').recipe,
+module.exports = { collect, send_invoice: sendInvoiceRecipe, cash_alert: cashAlert, bills_due: billsDue, recurring: require('../invoicing/recurring').recipe, quote_deal: require('../invoicing/deals').recipe, decision_result: require('../decisions').recipe,
   quarter_missing: Quarter.quarterMissing, quarter_send: Quarter.quarterSend, ask_supplier: Quarter.askSupplier, collectStage, WINDOW };
