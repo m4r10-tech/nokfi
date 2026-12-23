@@ -73,6 +73,7 @@ export default function Quarter() {
 
   const { quarter: q, missing, incomplete, documents, bank, storage } = data;
   const label = quarterLabel(t, q.n, q.year), saved = documents.filter(d => d.file).length;
+  const touches = !!bank.from && bank.from <= q.to && bank.to >= q.from; // si el extracto es de otras fechas, no se sabe qué falta
   const ready = bank.covers && !missing.length && !incomplete.length;
 
   return (
@@ -88,15 +89,15 @@ export default function Quarter() {
           </select>
         </div>
         <div className="grid grid-cols-3 gap-2 sm:gap-3">
-          <Kpi label={t('quarterClose.kpiMissing')} value={bank.from ? missing.length : '—'} />
+          <Kpi label={t('quarterClose.kpiMissing')} value={touches ? missing.length : '—'} />
           <Kpi label={t('quarterClose.kpiIncomplete')} value={incomplete.length} />
           <Kpi label={t('quarterClose.kpiDocs')} value={`${saved}/${documents.length}`} />
         </div>
       </div>
 
-      {error && <ErrorBox>{error}</ErrorBox>}
+      {error && <ErrorBox reveal>{error}</ErrorBox>}
       {!bank.covers && (
-        <Notice tone="warning" icon={Building}>{bank.from ? t('quarterClose.bankPartial', { a: isoDate(bank.from, lang), b: isoDate(bank.to, lang) }) : t('quarterClose.bankNone')} <Link className="underline" to="/app/finanzas/banco">{t('auto.fix')}</Link></Notice>
+        <Notice tone="warning" icon={Building}>{touches ? t('quarterClose.bankPartial', { a: isoDate(bank.from, lang), b: isoDate(bank.to, lang) }) : t('quarterClose.bankNone')} <Link className="underline" to="/app/finanzas/banco">{t('auto.fix')}</Link></Notice>
       )}
       {ready && <Notice tone="positive" icon={Check}>{t(data.closed ? 'quarterClose.ready' : 'quarterClose.readySoFar')}</Notice>}
 

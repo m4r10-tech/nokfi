@@ -63,6 +63,9 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
   process.exit(bad ? 1 : 0);
 })();
 
+/** ¿El aviso de error se ve sin mover la página? */
+const inView = (p) => p.locator('main [role=alert]').first().evaluate(e => { const b = e.getBoundingClientRect(); return b.height > 0 && b.top >= 0 && b.bottom <= innerHeight; }, null, { timeout: 3000 }).catch(() => false);
+
 async function partA({ check, open, shot, everywhere, demo, req }) {
   const A = req('db/agents'), F = req('db/finance');
   const { createApiKey } = req('db/apikeys');
@@ -143,6 +146,16 @@ async function partB({ check, open, shot, everywhere, demo, req }) {
   check('B la previsión sale del saldo nuevo', /9\.000/.test(await p.innerText('main')));
   await p.context().close();
   p = await open('/app/finanzas/banco');
+  await p.setViewportSize({ width: 1280, height: 420 }); await p.route('**/api/bank', (r) => (r.request().method() === 'DELETE' ? r.abort('connectionclosed') : r.continue()));
+  await p.getByRole('button', { name: 'Borrar los movimientos' }).click(); await p.getByRole('dialog').getByRole('button', { name: 'Borrar los movimientos' }).click(); await p.getByRole('dialog').waitFor({ state: 'detached' });
+  check('B si el borrado falla, el error se ve en pantalla y no se borra nada', await inView(p) && req('db/bank').listMovements(demo.licId).length === 5);
+  await p.unroute('**/api/bank'); await p.setViewportSize({ width: 1280, height: 900 });
+  // Con Banco y Trimestre son 11 pestañas: en un ordenador se ven todas, sin barra de desplazamiento.
+  for (const [lang, width] of [['es', 1280], ['de', 1280], ['fr', 1024], ['pl', 1580]]) {
+    const q = await open('/app/finanzas/banco', { lang, width });
+    const r = await q.evaluate(() => { const n = document.querySelector('main nav'), b = n.getBoundingClientRect(); return { over: n.scrollWidth - n.clientWidth, out: [...n.querySelectorAll('a')].filter(a => a.getBoundingClientRect().right > b.right + 1).length, tabs: n.querySelectorAll('a').length }; });
+    check(`B pestañas de Finanzas a la vista · ${lang} ${width}px`, r.tabs === 11 && r.over <= 0 && !r.out, JSON.stringify(r)); await shot(q, `B-pestanas-${lang}-${width}`); await q.context().close();
+  }
   await p.getByRole('button', { name: 'Borrar los movimientos' }).click(); await p.getByRole('dialog').getByRole('button', { name: 'Borrar los movimientos' }).click(); await p.waitForTimeout(500);
   check('B borrar los movimientos', req('db/bank').listMovements(demo.licId).length === 0);
   await p.context().close();
@@ -289,6 +302,10 @@ async function partE({ check, open, shot, everywhere, demo, req }) {
     const missing = Q.overview({ id }, q.id).missing.length;
     check('E dice cuántas facturas faltan', missing >= 2 && (await main(p)).includes(`Te faltan ${missing} facturas`), String(missing));
     await shot(p, 'E-faltan');
+    // Un trimestre que el extracto no toca: no se sabe qué falta, así que no puede decir «0».
+    await p.locator('main select').first().selectOption({ index: 1 }); await p.getByText('Sin el extracto del banco', { exact: false }).waitFor({ timeout: 3000 }).catch(() => {});
+    check('E trimestre fuera del extracto: «—» y no «Faltan 0»', /Faltan\s+—/.test(await main(p)) && /Sin el extracto del banco/.test(await main(p)), (await main(p)).slice(0, 400));
+    await p.locator('main select').first().selectOption({ index: 0 }); await p.getByText(`Te faltan ${missing} facturas`).waitFor();
 
     /* Pedir la factura */
     const row = (txt) => p.locator('li').filter({ hasText: txt });
@@ -364,6 +381,12 @@ async function partE({ check, open, shot, everywhere, demo, req }) {
 
     /* Borrar todo */
     await p.goto(demo.webUrl + '/app/finanzas/trimestre', { waitUntil: 'networkidle' });
+    // Si el borrado falla (se corta la conexión), el error tiene que verse desde donde está el botón.
+    const cut = (r) => (r.request().method() === 'DELETE' ? r.abort('connectionclosed') : r.continue());
+    await p.setViewportSize({ width: 1280, height: 420 }); await p.route('**/api/quarter/files**', cut);
+    await p.getByRole('button', { name: 'Borrar los documentos' }).click(); await dialog(p).getByRole('button', { name: 'Borrar los documentos' }).click(); await dialog(p).waitFor({ state: 'detached' });
+    check('E si el borrado falla, el error se ve en pantalla y no se borra nada', await inView(p) && DBQ.listFiles(id).length > 0);
+    await p.unroute('**/api/quarter/files**', cut); await p.setViewportSize({ width: 1280, height: 900 });
     await p.getByRole('button', { name: 'Borrar los documentos' }).click(); await dialog(p).getByRole('button', { name: 'Borrar los documentos' }).click(); await dialog(p).waitFor({ state: 'detached' });
     check('E borrar los documentos los quita del disco', DBQ.listFiles(id).length === 0 && fs.readdirSync(Files.DIR).length === 0);
     await p.context().close();

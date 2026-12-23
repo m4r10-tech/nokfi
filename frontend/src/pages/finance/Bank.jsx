@@ -118,7 +118,7 @@ export default function Bank() {
         </button>
       </div>
 
-      {error && <ErrorBox>{error}</ErrorBox>}
+      {error && <ErrorBox reveal>{error}</ErrorBox>}
 
       {file && (
         <Section title={file.name}>

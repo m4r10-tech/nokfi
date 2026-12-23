@@ -50,7 +50,7 @@ export default function Recurring() {
         <Link to="/app/finanzas/facturas" className="btn btn-ghost btn-sm"><ArrowLeft size={15} /> {t('invoices.back')}</Link>
         <h2 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>{t('recurring.title')}</h2>
       </div>
-      {error && <ErrorBox>{error}</ErrorBox>}
+      {error && <ErrorBox reveal>{error}</ErrorBox>}
       {failure ? <ErrorState offline={isConnectivityError(failure)} message={apiErrorMessage(t, failure)} onRetry={load} />
         : !list ? <div className="card p-4 flex flex-col gap-3" aria-busy="true">{[0, 1].map(i => <Skeleton key={i} className="h-12" />)}</div>
         : !list.length ? (

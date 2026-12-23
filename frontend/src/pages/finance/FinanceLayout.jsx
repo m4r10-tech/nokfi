@@ -41,7 +41,7 @@ export default function FinanceLayout() {
     <div className="max-w-5xl">
       <PageHeader title={t('finance.title')} description={t('finance.subtitle')} />
       <nav ref={nav} aria-label={t('finance.title')} className="-mx-4 px-4 md:mx-0 md:px-0 mb-5 overflow-x-auto">
-        <div className="inline-flex gap-1 rounded-xl p-1" style={{ background: 'var(--surface-1)', border: '1px solid var(--border)' }}>
+        <div className="inline-flex md:flex-wrap gap-1 rounded-xl p-1" style={{ background: 'var(--surface-1)', border: '1px solid var(--border)' }}>
           {FINANCE_TABS.map(({ to, icon: Icon, key }) => (
             <NavLink key={to} to={`/app/finanzas/${to}`}
               className={({ isActive }) => `inline-flex items-center gap-1.5 rounded-lg px-3 h-10 md:h-9 text-sm font-medium whitespace-nowrap ${isActive ? 'tab-active' : ''}`}

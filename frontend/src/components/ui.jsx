@@ -117,10 +117,13 @@ export function Modal({ title, onClose, children, footer, wide }) {
   );
 }
 
-export function ErrorBox({ children, code }) {
+/** `reveal`: si queda fuera de la vista (el botón está más abajo), la página se mueve hasta él. */
+export function ErrorBox({ children, code, reveal = false }) {
+  const box = useRef(null);
+  useEffect(() => { if (reveal) box.current?.scrollIntoView({ block: 'nearest' }); }, [reveal, children]);
   if (!children) return null;
   return (
-    <div role="alert" className="anim-msg text-sm rounded-lg px-3 py-2 flex items-start gap-2" style={{ background: 'var(--negative-soft)', color: 'var(--negative)' }}>
+    <div ref={box} role="alert" style={{ scrollMargin: '5rem 0', background: 'var(--negative-soft)', color: 'var(--negative)' }} className="anim-msg text-sm rounded-lg px-3 py-2 flex items-start gap-2">
       <AlertTriangle size={15} className="mt-0.5 shrink-0" />
       <span className="flex-1">{children}{code && <code className="ml-2 text-[11px] opacity-75">{code}</code>}</span>
     </div>
