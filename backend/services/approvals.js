@@ -42,6 +42,9 @@ async function replay(license, a, args, ip) {
   }
 }
 
+/** S22: si el agente tiene el carnet encendido, la decisión del dueño cuenta. */
+const countForPermit = (a, kind) => a.livemode && require('./agents/permit').count(a.key_id, kind, a.id);
+
 const agentName = (a) => {
   const r = getDB().prepare('SELECT k.name, p.name AS agent FROM api_keys k LEFT JOIN agent_profiles p ON p.key_id = k.id WHERE k.id = ?').get(a.key_id);
   return r?.agent || r?.name || '';
@@ -63,9 +66,10 @@ const KINDS = {
         let out;
         try { out = await replay(license, a, args, ip); } catch (e) { console.error('[APPROVALS]', a.tool, e.message); out = null; }
         executed = !!out && out.status < 300;
-        if (executed) A.saveExecuted(id, out);
+        if (executed) { A.saveExecuted(id, out); countForPermit(a, 'approved'); }
         else { error = { error: out?.body?.error || 'internal_error', field: out?.body?.field, message: out?.body?.message || 'No se ha podido hacer.' }; A.saveExecError(id, error); }
       }
+      if (!approve) countForPermit(a, 'rejected');
       const status = approve ? 'approved' : 'rejected';
       audit('AGENT_APPROVAL_DECIDED', { license_id: license.id, ip, detail: `id=${id} ${status}${executed ? ' hecho' : error ? ` error=${error.error}` : ''}` });
       require('./webhooks').emit(license.id, 'agent.approval_decided', { approval_id: id, tool: a.tool, status, executed, ...(error ? { error: error.error } : {}) }, { livemode: a.livemode });

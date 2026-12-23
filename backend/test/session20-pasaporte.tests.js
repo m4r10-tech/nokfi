@@ -230,7 +230,7 @@ module.exports = async function session20PasaporteTests({ post, get, call, check
   const list = (await rpc(live, 'tools/list')).data.result?.tools || [];
   check('S20P MCP: verify_passport y list_passports, de solo lectura; ninguna para crear', () =>
     ['verify_passport', 'list_passports'].every(n => list.find(t => t.name === n)?.annotations?.readOnlyHint === true)
-    && list.filter(t => /passport/.test(t.name)).length === 2 && list.length === 34);
+    && list.filter(t => /passport/.test(t.name)).length === 2 && list.length === 36);
   await checkAsync('S20P MCP verify_passport con clave de prueba (por id y con el JSON)', Promise.all([
     rpc(test, 'tools/call', { name: 'verify_passport', arguments: { id: doc.id } }), rpc(test, 'tools/call', { name: 'verify_passport', arguments: { passport: tampered } }),
     rpc(test, 'tools/call', { name: 'verify_passport', arguments: {} })]),

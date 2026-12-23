@@ -28,6 +28,7 @@ npm run indexnow       # tras desplegar: avisa a Bing (IndexNow) de las páginas
 npm run test:einvoice  # lector de facturas electrónicas (Facturae, UBL, CII)
 node test/s21-banco.test.mjs     # lector de extractos: CaixaBank, BBVA, Santander, Revolut, N26, Norma 43… (sin navegador)
 VITE_API_URL=/api npm run build && node test/s21-automatizaciones.e2e.cjs   # S21: aprobar, banco… (Playwright; ONLY=B para una parte)
+VITE_API_URL=/api npm run build:spa && node test/s22-carnet.e2e.cjs   # S22: carnet de un agente, de principio a fin (Playwright, puertos 4411/4412)
 node test/s15b-cifras.test.mjs   # CSV del libro, trimestres traducidos, errores de XML (sin navegador)
 VITE_API_URL=/api npx vite build && node test/s15b-cifras.e2e.cjs   # Impuestos, Cobros, Libro e Inicio en Chromium (Playwright)
 node test/s15b-t4-cifras.test.mjs   # xlsx/ods del libro (fecha y 0,00), signo −, trimestres de lo importado, IRPF de sociedades, textos (sin navegador)

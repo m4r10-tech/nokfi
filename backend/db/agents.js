@@ -166,6 +166,8 @@ function findOpenApproval(key_id, hash) {
   const r = getDB().prepare(`SELECT * FROM agent_approvals WHERE key_id = ? AND payload_hash = ? AND status IN ('pending','approved','rejected') AND ${LIVE} ORDER BY id DESC LIMIT 1`).get(key_id, hash);
   return r ? toApproval(r) : null;
 }
+/** S22: ¿ya pidió esto mismo y sigue abierto, o está hecho y aún no ha recogido el resultado? */
+const hasRequest = (key_id, hash) => !!findOpenApproval(key_id, hash) || !!getDB().prepare(`SELECT 1 FROM agent_approvals WHERE key_id = ? AND payload_hash = ? AND executed_at IS NOT NULL AND delivered_at IS NULL AND ${LIVE}`).get(key_id, hash);
 const countPending = (license_id) => getDB().prepare(`SELECT COUNT(*) c FROM agent_approvals WHERE license_id = ? AND status = 'pending' AND ${LIVE}`).get(license_id).c;
 function createApproval(a) {
   const info = getDB().prepare('INSERT INTO agent_approvals (license_id, key_id, tool, area, amount, payload_hash, summary_json, livemode, args_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
@@ -295,7 +297,7 @@ function exportAgents(license_id) {
 
 module.exports = {
   AREAS, DEFAULT_LEVEL, runAgentsSchema, cleanLevels, getProfile, listProfiles, saveProfile, removeProfile, getRules, saveRules, isBlocked,
-  findOpenApproval, countPending, createApproval, getApproval, useApproval, releaseApproval, decideApproval, listApprovals,
+  findOpenApproval, hasRequest, countPending, createApproval, getApproval, useApproval, releaseApproval, decideApproval, listApprovals,
   approvalArgs, saveExecuted, saveExecError, takeExecuted, approvalStatus, purgeApprovals,
   createApprovalLink, resolveApprovalLink, approvalLinksToday, purgeApprovalLinks, getApprovalEmails, setApprovalEmails,
   insertAction, listActions, lastBalanceReceipt, getPartyIban, savePartyIban, listPartyIbans, removePartyIban,

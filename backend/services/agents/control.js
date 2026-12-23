@@ -16,6 +16,7 @@
 const crypto = require('crypto');
 const A = require('../../db/agents');
 const Sec = require('./secret');
+const Permit = require('./permit'); // S22
 
 const MAX_PENDING = 50;
 const forbid = (body) => ({ status: 403, body });
@@ -35,6 +36,24 @@ const levelOf = (profile, area) => {
   return area === 'other' ? Math.max(...Object.values(profile.levels)) : profile.levels[area];
 };
 
+/**
+ * Lo que puede hacer un agente en un área: { verdict, reason }. Lo usan guarded() y check_action.
+ * S22: con el carnet encendido solo puede quedar igual o más frenado, nunca más libre. Lo que el dueño
+ * ya aprobó (`replay`) se hace aunque el agente esté sin examen o retirado.
+ */
+function verdictFor({ profile, rules, permit = null, area, amount, alwaysAsk = false, replay = false }) {
+  const limits = [profile?.max_amount, rules.max_amount];
+  let verdict = decide({ level: levelOf(profile, area), amount, limits });
+  if (area === 'other' && verdict === 'ask' && !alwaysAsk) verdict = 'allow'; // no mueve dinero: solo lo impide el nivel 1
+  // El saldo de caja cambia todos los cálculos: pide permiso siempre, sin importar el máximo.
+  if (alwaysAsk && verdict !== 'deny') verdict = 'ask';
+  if (verdict === 'deny') return { verdict, reason: 'level_read_only' };
+  if (permit && !replay && Permit.locked(permit)) return { verdict: 'deny', reason: 'exam_required' };
+  if (permit && area !== 'other' && verdict === 'allow') verdict = replay ? 'ask' : decide({ level: 3, amount, limits: [Permit.margin(permit, limits)] });
+  if (permit && permit.state === 'practice' && area !== 'other') verdict = 'ask';
+  return { verdict, reason: null };
+}
+
 function record({ license, apiKey, livemode, tool, area, amount = null, verdict, reasons = [], summary = {} }) {
   const profile = A.getProfile(apiKey.id);
   const receipt = {
@@ -53,19 +72,21 @@ async function guarded({ license, apiKey, livemode, tool, area, amount = null, p
   const profile = apiKey ? A.getProfile(apiKey.id) : null;
   if (!apiKey || (legacy && !profile)) return run();
   Sec.secretId(); // sin secreto válido no habrá comprobante: se para ANTES de hacer nada
-  const level = levelOf(profile, area);
-  let verdict = decide({ level, amount, limits: [profile?.max_amount, A.getRules(license.id).max_amount] });
-  if (area === 'other' && verdict === 'ask' && !alwaysAsk) verdict = 'allow'; // no mueve dinero: solo lo impide el nivel 1
-  // El saldo de caja cambia todos los cálculos: pide permiso siempre, sin importar el máximo.
-  if (alwaysAsk && verdict !== 'deny') verdict = 'ask';
+  const permit = livemode ? Permit.active(apiKey.id) : null; // S22: null si no está encendido
+  const v = verdictFor({ profile, rules: A.getRules(license.id), permit, area, amount, alwaysAsk, replay });
+  let verdict = v.verdict;
   const base = { license, apiKey, livemode, tool, area, amount, summary };
   if (verdict === 'deny') {
-    record({ ...base, verdict: 'denied', reasons: ['level_read_only'] });
+    record({ ...base, verdict: 'denied', reasons: [v.reason] });
+    if (v.reason === 'exam_required') return forbid({ error: 'agent_exam_required', state: permit.state, message: 'El dueño pide un examen antes de dejarte escribir. Hazlo tú: llama a start_exam y entrega las respuestas con submit_exam.' });
     return forbid({ error: 'agent_read_only', message: 'El dueño ha puesto este agente en «solo leer» para esta área.', area });
   }
   let approval = null;
+  const hashOf = () => crypto.createHash('sha256').update(Sec.canonical({ tool, livemode: !!livemode, payload })).digest('hex');
+  // S22: el margen sube solo. Si esto mismo ya se pidió, sigue por el permiso: así no se hace dos veces.
+  if (permit && verdict === 'allow' && area !== 'other' && A.hasRequest(apiKey.id, hashOf())) verdict = 'ask';
   if (verdict === 'ask') {
-    const hash = crypto.createHash('sha256').update(Sec.canonical({ tool, livemode: !!livemode, payload })).digest('hex');
+    const hash = hashOf();
     const made = replay ? null : A.takeExecuted(apiKey.id, hash);
     if (made?.out) return made.out; // ya lo hizo Nokfi al aprobarlo el dueño
     approval = A.findOpenApproval(apiKey.id, hash);
@@ -89,4 +110,4 @@ async function guarded({ license, apiKey, livemode, tool, area, amount = null, p
   return out;
 }
 
-module.exports = { decide, levelOf, guarded, record };
+module.exports = { decide, levelOf, verdictFor, guarded, record };

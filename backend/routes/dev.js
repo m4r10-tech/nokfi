@@ -93,6 +93,7 @@ router.get('/jobs', (req, res) => res.json({ jobs: jobs.listJobs(req.license.id,
 
 /* ── S19: agentes de IA (lo maneja el dueño con su sesión web) ── */
 const AG = require('../db/agents');
+const Permit = require('../services/agents/permit'); // S22
 const { sanitizeFreeText } = require('../utils/sanitize');
 const limitOf = (v) => (v === null || v === undefined || v === '' ? null : (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1e8 ? Math.round(v * 100) / 100 : undefined));
 const textList = (v) => (v === undefined ? [] : Array.isArray(v) && v.length <= 50 && v.every(x => typeof x === 'string') ? v.map(x => sanitizeFreeText(x).trim().slice(0, 200)).filter(Boolean) : undefined);
@@ -100,10 +101,10 @@ const badInput = (res, field) => res.status(400).json({ error: 'invalid_input', 
 
 router.get('/agents', (req, res) => {
   const id = req.license.id;
-  const profiles = new Map(AG.listProfiles(id).map(p => [p.key_id, p]));
+  const profiles = new Map(AG.listProfiles(id).map(p => [p.key_id, p])), rules = AG.getRules(id);
   res.json({
-    keys: require('../db/apikeys').listApiKeys(id).filter(k => !k.revoked_at).map(k => ({ id: k.id, name: k.name, prefix: k.prefix, mode: k.mode, oauth: !!k.oauth, last_used_at: k.last_used_at, profile: profiles.get(k.id) || null })),
-    rules: AG.getRules(id), approval_emails: AG.getApprovalEmails(id), approvals: AG.listApprovals(id, { pending: true }), actions: AG.listActions(id, { limit: 50 }),
+    keys: require('../db/apikeys').listApiKeys(id).filter(k => !k.revoked_at).map(k => ({ id: k.id, name: k.name, prefix: k.prefix, mode: k.mode, oauth: !!k.oauth, last_used_at: k.last_used_at, profile: profiles.get(k.id) || null, permit: Permit.forOwner(id, k.id, rules, profiles.get(k.id)) })),
+    rules, approval_emails: AG.getApprovalEmails(id), approvals: AG.listApprovals(id, { pending: true }), actions: AG.listActions(id, { limit: 50 }),
     entries: AG.listAgentEntries(id, 50), ibans: AG.listPartyIbans(id), areas: AG.AREAS
   });
 });
@@ -130,10 +131,17 @@ router.delete('/agents/keys/:id', (req, res) => {
   // funcionarían sin límites (control.js): para quitarla se desconecta, no se le quitan los límites.
   const key = require('../db/database').getDB().prepare('SELECT oauth FROM api_keys WHERE id = ? AND license_id = ?').get(idParam(req), req.license.id);
   if (key?.oauth) return res.status(409).json({ error: 'oauth_profile_required', message: 'Una conexión OAuth siempre tiene sus permisos. Para quitarla, desconéctala en Conexiones.' });
+  if (Permit.active(idParam(req))?.license_id === req.license.id) return res.status(409).json({ error: 'permit_on', message: 'Este agente tiene el carnet encendido. Quítalo antes de quitar los límites.' });
   if (!AG.removeProfile(req.license.id, idParam(req))) return res.status(404).json({ error: 'not_found' });
   audit('AGENT_PROFILE_REMOVED', { license_id: req.license.id, ip: req.ip, detail: `key=${idParam(req)}` });
   res.json({ success: true });
 });
+// S22: carnet del agente.
+router.put('/agents/keys/:id/permit', (req, res) => {
+  if (typeof req.body?.enabled !== 'boolean') return badInput(res, 'enabled');
+  send(res, Permit.setEnabled(req.license, idParam(req), req.body.enabled, { ip: req.ip }));
+});
+router.post('/agents/keys/:id/permit/reset', (req, res) => send(res, Permit.reset(req.license, idParam(req), { ip: req.ip })));
 router.post('/agents/approvals/:id', async (req, res) => {
   if (typeof req.body?.approve !== 'boolean') return badInput(res, 'approve');
   send(res, await require('../services/approvals').decide(req.license, 'agent', idParam(req), req.body.approve, { ip: req.ip }));
@@ -145,7 +153,9 @@ router.put('/agents/approval-emails', (req, res) => {
 router.post('/agents/entries/:id/undo', (req, res) => {
   const row = AG.getAgentEntry(req.license.id, idParam(req));
   if (!row || row.undone_at) return res.status(404).json({ error: 'not_found' });
-  send(res, require('../services/agents/write').undo(req.license, idParam(req)));
+  const out = require('../services/agents/write').undo(req.license, idParam(req));
+  if (out.status === 200) Permit.count(row.key_id, 'undone', row.ledger_entry_id); // S22
+  send(res, out);
 });
 router.delete('/agents/ibans', (req, res) => {
   const key = typeof req.body?.party_key === 'string' ? req.body.party_key : '';

@@ -122,6 +122,7 @@ me.get('/export', requireLicense, (req, res) => {
     ...require('../db/billing-plans').exportPlans(l.id), // S21: quotes y recurring_invoices
     quarter: require('../db/quarter').exportQuarter(l.id), // S21: gestoría, facturas pedidas y lista de documentos
     automations: require('../db/automations').exportAutomations(l.id), // S21
+    agent_permits: require('../db/agent-permits').exportPermits(l.id), // S22
     oauth_connections: require('../db/oauth').exportConnections(l.id), // S20: apps conectadas por OAuth (sin tokens)
     passports: require('../db/passports').listPassports(l.id, { withDocument: true }), // S20
     api_calls: db.prepare('SELECT key_id, method, path, status, error_code, ms, created_at FROM api_calls WHERE license_id = ? ORDER BY id DESC LIMIT 5000').all(l.id),

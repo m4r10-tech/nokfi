@@ -45,10 +45,13 @@ Stripe).
   **conectar con un clic** (OAuth 2.1, S20): la app abre `/conectar`, el dueño elige qué puede hacer
   el agente y aprueba; las conexiones se ven y se cortan en Agentes › Conexiones. Ver
   [`docs/api.md`](docs/api.md) §13 ter.
-- **Ayudante de agentes de IA** (pestaña Agentes): 15 herramientas sin IA ni créditos, por
-  MCP (34 en total) o REST. Resumen del negocio, revisión antes de actuar, gemelo financiero,
+- **Ayudante de agentes de IA** (pestaña Agentes): 17 herramientas sin IA ni créditos, por
+  MCP (36 en total) o REST. Resumen del negocio, revisión antes de actuar, gemelo financiero,
   permisos del dueño (los aprueba en Inicio o desde el email) y comprobantes firmados. Detalle y
   límites en [`docs/api.md`](docs/api.md) §13 bis.
+- **Carnet para tus IAs** (S22, pestaña Agentes, apagado por defecto): la IA hace un examen con trampas sobre una empresa
+  inventada; si aprueba, pregunta siempre, y con cada acierto con el dueño puede hacer más sola, sin pasar de su máximo.
+  Si le rechazan o le deshacen algo, pierde puntos. Ver [`docs/api.md`](docs/api.md) §13 bis.
 - **Pasaporte financiero firmado** (S20, Pro y Max): el dueño elige qué afirmar (facturación de 12 meses,
   cobros a tiempo, meses con datos) y el umbral; Nokfi firma con Ed25519 solo lo que se cumple, sin la
   cifra exacta, válido 30 días y revocable. Cualquiera lo comprueba en `/verificar` o en `/api/passports/verify`. Ver
@@ -98,7 +101,7 @@ formulario de Stripe incrustado (Embedded Checkout), que empieza a cargar nada m
 
 ```
 nokfi/
-├── backend/            # API — Express + SQLite; test/ (e2e 1283/1283)
+├── backend/            # API — Express + SQLite; test/ (e2e 1375/1375)
 ├── frontend/           # PWA — React + Vite + Tailwind (build same-origin /api)
 ├── integrations/n8n/   # nodo de n8n (publicado en npm)
 ├── integrations/mcp-registry/ # server.json del registro oficial de MCP
@@ -125,7 +128,7 @@ cp .env.example .env   # ADMIN_SECRET (≥32), claves de IA, Stripe, Resend, PLA
 npm install --omit=optional
 npm run dev            # → http://localhost:3001
 ```
-Tests: `cd backend && node test/e2e.test.js` (**1283/1283**, sin red: la IA se simula). `node test/paralelo.js`
+Tests: `cd backend && node test/e2e.test.js` (**1375/1375**, sin red: la IA se simula). `node test/paralelo.js`
 pasa los mismos en varios procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese.
 
 ### Frontend
@@ -146,7 +149,7 @@ npm run dev            # → http://localhost:5173
   (con OAuth) + nodo n8n, agentes con permisos y pasaporte financiero firmado
 - ✅ Emisión de facturas con factura electrónica y registros VERI\*FACTU, en la app y en la API
 - ✅ Automatizaciones, extracto del banco, presupuestos, facturas que se repiten y cierre del trimestre
-- ✅ e2e **1283/1283**
+- ✅ e2e **1375/1375**
 - 🔜 Encender el envío de VERI\*FACTU a la AEAT (hoy los registros se generan y quedan pendientes)
 - 🔜 Probar las herramientas de agentes en clientes reales de Claude y ChatGPT
 - 🔜 Posicionamiento y apps para Play Store y App Store

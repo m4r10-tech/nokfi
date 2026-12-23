@@ -14,6 +14,7 @@ import Skeleton from '../../components/Skeleton';
 import { Section, Badge, ErrorBox, Field } from '../../components/ui';
 import { ApprovalList } from '../../components/Approvals';
 import OAuthConnections from '../../components/dev/OAuthConnections';
+import AgentPermit from '../../components/dev/AgentPermit';
 
 const muted = { color: 'var(--text-secondary)' };
 const row = (i) => ({ borderTop: i ? '1px solid var(--border)' : 'none' });
@@ -96,7 +97,7 @@ export default function DevAgents() {
                   {k.profile && <p className="text-xs" style={muted}>{data.areas.map(a => `${t(`dev.ag_a_${a}`)}: ${t(`dev.ag_l${k.profile.levels[a]}`)}`).join(' · ')}</p>}
                   {k.profile && data.areas.some(a => k.profile.levels[a] === 3) && <p className="text-xs" style={muted}>{effectiveLimit(k.profile, data.rules) === null ? t('dev.ag_limitNone') : t('dev.ag_limitNow', { x: fmt.eur(effectiveLimit(k.profile, data.rules)) })}</p>}
                 </div>
-                {k.profile && !k.oauth && <button disabled={busy} className="btn btn-ghost btn-sm" onClick={() => run(devApi.removeAgent(k.id), t('dev.ag_removed'))}>{t('dev.ag_remove')}</button>}
+                {k.profile && !k.oauth && !k.permit?.enabled && <button disabled={busy} className="btn btn-ghost btn-sm" onClick={() => run(devApi.removeAgent(k.id), t('dev.ag_removed'))}>{t('dev.ag_remove')}</button>}
                 <button className="btn btn-ghost btn-sm" onClick={() => edit(k)}>{k.profile ? t('dev.ag_edit') : t('dev.ag_setup')}</button>
               </div>
               {editing?.id === k.id && (
@@ -113,6 +114,7 @@ export default function DevAgents() {
                   <div className="sm:col-span-2 flex gap-2"><button disabled={busy} className="btn btn-primary btn-sm">{t('dev.ag_save')}</button><button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(null)}>{t('common.cancel')}</button></div>
                 </form>
               )}
+              <AgentPermit agent={k} rules={data.rules} onChange={load} />
             </li>
           ))}
         </ul>

@@ -9,6 +9,7 @@ const A = require('../../db/agents');
 const C = require('./context');
 const Ctl = require('./control');
 const Sec = require('./secret');
+const Permit = require('./permit'); // S22
 const { checkInvoice, validSpanishTaxId } = require('../invoiceChecks');
 const { validIban } = require('../invoicing/model');
 const { addDays, r2 } = require('../../utils/finance');
@@ -29,6 +30,7 @@ function checkAction({ license, apiKey, livemode, body = {} }) {
     if (body[k] !== undefined && (!ISO.test(String(body[k])) || isNaN(Date.parse(`${body[k]}T00:00:00Z`)) || new Date(`${body[k]}T00:00:00Z`).toISOString().slice(0, 10) !== body[k])) return C.bad(`"${k}" debe ser una fecha real YYYY-MM-DD.`);
   }
   const area = TYPES[type];
+  const permit = livemode ? Permit.active(apiKey.id) : null; // S22: null si no está encendido
   const d = C.load(license, livemode);
   const entryId = Number(body.ledger_entry_id);
   const entry = body.ledger_entry_id === undefined ? null : d.entries.find(e => e.id === entryId);
@@ -118,14 +120,15 @@ function checkAction({ license, apiKey, livemode, body = {} }) {
           if (known.iban_hash !== hash) add('block', 'iban_changed', `El IBAN no es el de siempre (terminaba en ${known.last4}). Puede ser un fraude: que el dueño lo confirme con el proveedor.`);
         } else {
           add('warn', 'iban_new', 'Es la primera vez que Nokfi ve el IBAN de este proveedor: compruébalo.');
-          if (!reasons.some(x => x.severity === 'block')) A.savePartyIban(license.id, key, a.party_name || a.party_nif, Sec.secretId(), hash, iban.slice(-4));
+          // S22: sin el examen aprobado no se guarda (podría ser el de un proveedor inventado).
+          if (!reasons.some(x => x.severity === 'block') && !(permit && Permit.locked(permit))) A.savePartyIban(license.id, key, a.party_name || a.party_nif, Sec.secretId(), hash, iban.slice(-4));
         }
       }
     }
   }
 
   const profile = A.getProfile(apiKey.id);
-  const decision = Ctl.decide({ level: Ctl.levelOf(profile, area), amount: a.amount, limits: [profile?.max_amount, d.rules.max_amount] });
+  const decision = Ctl.verdictFor({ profile, rules: d.rules, permit, area, amount: a.amount }).verdict;
   const verdict = reasons.some(x => x.severity === 'block') ? 'block' : reasons.length ? 'warn' : 'allow';
   const summary = { party: a.party_name || a.party_nif, invoice_number: a.invoice_number };
   const receipt = Ctl.record({ license, apiKey, livemode, tool: `check_action:${type}`, area, amount: a.amount, verdict, reasons: reasons.map(x => x.code), summary });
