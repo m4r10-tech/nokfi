@@ -485,7 +485,8 @@ const QUOTE_TEXTS = {
   de: { subject: 'Angebot {n} von {company}', body: 'anbei erhalten Sie das Angebot {n} vom {date} über {total} (PDF). Wenn es Ihnen zusagt, antworten Sie einfach auf diese Nachricht.', due: 'Gültig bis: {due}.' },
   pl: { subject: 'Oferta {n} od {company}', body: 'w załączniku przesyłamy ofertę {n} z dnia {date} na kwotę {total} (PDF). Jeśli Państwu odpowiada, prosimy odpowiedzieć na tę wiadomość.', due: 'Ważna do: {due}.' }
 };
-function buildInvoiceEmail({ invoice, message }) {
+/** link (S22): { text, label, url } para responder a un presupuesto en línea. Sin él, el email es el de siempre. */
+function buildInvoiceEmail({ invoice, message, link }) {
   const l = INVOICE_TEXTS[invoice.lang] ? invoice.lang : 'es';
   const tx = invoice.kind === 'P' ? { ...INVOICE_TEXTS[l], ...QUOTE_TEXTS[l] } : INVOICE_TEXTS[l];
   const loc = LOCALES[l];
@@ -503,7 +504,9 @@ function buildInvoiceEmail({ invoice, message }) {
       ${p(tx.hello(invoice.customer?.name || ''))}
       ${p(fill(tx.body))}
       ${invoice.due_date && !invoice.kind.startsWith('R') ? p(fill(tx.due)) : ''}
-      ${custom ? custom.split(/\n{2,}/).map(par => p(par)).join('') : ''}
+      ${custom ? custom.split(/\n{2,}/).map(par => p(par)).join('') : ''}${link ? `
+      ${p(link.text)}
+      <p style="margin:0 0 22px;"><a href="${escapeHtml(link.url)}" style="background:#1456A2;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;display:inline-block;">${escapeHtml(link.label)}</a></p>` : ''}
       <p style="margin:0 0 14px;line-height:1.6;">${escapeHtml(tx.thanks)}<br><strong>${escapeHtml(company)}</strong></p>
       ${p(tx.footer(company), 'color:#8b949e;font-size:12px;margin-top:28px;')}
     </div>
@@ -511,8 +514,8 @@ function buildInvoiceEmail({ invoice, message }) {
   return { subject, html };
 }
 
-async function sendInvoiceEmail({ to, replyTo, invoice, message, attachments }) {
-  const { subject, html } = buildInvoiceEmail({ invoice, message });
+async function sendInvoiceEmail({ to, replyTo, invoice, message, attachments, link }) {
+  const { subject, html } = buildInvoiceEmail({ invoice, message, link });
   const name = headerName(invoice.issuer?.name);
   return dispatch({ to, subject, html, replyTo, attachments, fromName: name ? `${name} (vía Nokfi)` : undefined });
 }

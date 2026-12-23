@@ -22,6 +22,8 @@
  *
  *   Presupuestos (S21): GET /quotes · POST /quotes · GET|PUT|DELETE /quotes/:id · POST /quotes/:id/status { status }
  *     GET /quotes/:id/pdf · POST /quotes/:id/send { to?, message? } · POST /quotes/:id/invoice  → factura, una sola vez
+ *     Con enlace (S22): GET|POST|DELETE /quotes/:id/deal · POST /quotes/:id/deal/preview · POST /quotes/:id/deal/link
+ *       POST /quotes/:id/deal/deposit { date } · PUT /quotes/:id/deal/delivered { date } · POST /quotes/:id/send { link: true }
  *   Se repiten (S21):   GET /recurring · POST /recurring { from_invoice_id, every_months, next_date, end_date?, auto?, send?, descriptions? }
  *     PATCH|DELETE /recurring/:id
  *
@@ -41,6 +43,7 @@ const V = require('../db/verifactu');
 const VF = require('../services/verifactu');
 const P = require('../db/billing-plans');
 const Quotes = require('../services/invoicing/quotes');
+const Deals = require('../services/invoicing/deals');
 const Recurring = require('../services/invoicing/recurring');
 
 const safe = require('../utils/safeRoute');
@@ -154,6 +157,15 @@ router.get('/quotes/:id/pdf', safe(async (req, res) => {
   res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${out.file.filename}"`, 'Cache-Control': 'no-store' });
   res.send(out.file.body);
 }));
+
+/* ── El enlace del cliente (S22). Lo que hace el cliente va en routes/deals.js ── */
+router.get('/quotes/:id/deal', (req, res) => send(res, Deals.ownerView(ctx(req))));
+router.post('/quotes/:id/deal', (req, res) => send(res, Deals.save(ctx(req))));
+router.delete('/quotes/:id/deal', (req, res) => send(res, Deals.cancel(ctx(req))));
+router.post('/quotes/:id/deal/preview', (req, res) => send(res, Deals.preview(ctx(req))));
+router.post('/quotes/:id/deal/link', (req, res) => send(res.set('Cache-Control', 'no-store'), Deals.link(ctx(req))));
+router.post('/quotes/:id/deal/deposit', (req, res) => send(res, Deals.deposit(ctx(req))));
+router.put('/quotes/:id/deal/delivered', (req, res) => send(res, Deals.delivered(ctx(req))));
 
 /* ── Facturas que se repiten (S21) ── */
 router.get('/recurring', (req, res) => res.json({ recurring: Recurring.list(req.license) }));

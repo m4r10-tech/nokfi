@@ -8,6 +8,7 @@ const D = require('../../db/invoicing');
 const DB = require('../../db/billing-plans');
 const M = require('./model');
 const S = require('./index');
+const Deals = () => require('./deals'); // S22: el enlace del cliente (se carga al usarlo: deals.js usa este archivo)
 const { audit } = require('../../db/database');
 
 const bad = (error, extra = {}) => ({ status: error === 'invalid_input' ? 400 : 422, body: { error, message: S.MESSAGES[error] || 'Dato no válido.', ...extra } });
@@ -35,8 +36,11 @@ function save({ license, id = null, body = {} }) {
   const cur = id ? DB.getQuote(license.id, id) : null;
   if (id && !cur) return notFound;
   if (cur?.status === 'invoiced') return locked;
+  const no = cur && Deals().guardQuote(license.id, id);
+  if (no) return no;
   const r = build(license, body, cur?.issue_date);
   if (r.out) return r.out;
+  if (cur) Deals().release(license.id, id); // el enlace enseñaba el presupuesto de antes
   return { status: id ? 200 : 201, body: id ? DB.updateQuote(license.id, id, r.quote) : DB.createQuote(license.id, r.quote) };
 }
 
@@ -44,20 +48,27 @@ function setStatus({ license, id, status }) {
   if (!['open', 'accepted', 'rejected'].includes(status)) return bad('invalid_input', { field: 'status' });
   const q = DB.getQuote(license.id, id);
   if (!q) return notFound;
+  if (q.status === 'invoiced') return locked;
+  const deal = Deals().onStatus(license.id, id, status);
+  if (deal) return deal === 'same' ? { status: 200, body: q } : deal;
   return DB.setQuoteStatus(license.id, id, status) ? { status: 200, body: DB.getQuote(license.id, id) } : locked;
 }
 
 /** Presupuesto → factura con fecha de hoy. Una sola vez: emitir y apuntarlo van en la misma transacción. */
-function toInvoice({ license, id, ip }) {
+function toInvoice({ license, id, ip, extra = {} }) {
   const { getDB } = require('../../db/database');
   return getDB().transaction(() => {
     const q = DB.getQuote(license.id, id);
     if (!q) return notFound;
     if (q.status === 'invoiced') return { ...locked, body: { ...locked.body, invoice_id: q.invoice_id } };
+    const no = Deals().guardQuote(license.id, id);
+    if (no && no.body.error !== 'quote_accepted') return no;
+    const taken = Deals().depositTaken(license.id, id); // S22: la señal ya tiene su factura: se resta
+    const lines = taken ? { lines: [...q.body.lines, ...taken.lines] } : {};
     // Los datos del cliente son los de ahora (puede haberse completado el NIF), si sigue en la lista.
     const who = q.customer_id && D.getCustomer(license.id, q.customer_id) ? { customer_id: q.customer_id } : { customer: q.customer, save_customer: false };
-    const out = S.issue({ license, body: { ...q.body, ...who }, source: 'quote', ip });
-    if (out.status === 201) { DB.markInvoiced(license.id, id, out.body.id); audit('QUOTE_INVOICED', { license_id: license.id, ip, detail: `id=${id} factura=${out.body.id}` }); }
+    const out = S.issue({ license, body: { ...q.body, ...lines, ...who, ...extra }, source: 'quote', ip });
+    if (out.status === 201) { Deals().release(license.id, id); DB.markInvoiced(license.id, id, out.body.id); Deals().syncEngine(license.id); audit('QUOTE_INVOICED', { license_id: license.id, ip, detail: `id=${id} factura=${out.body.id}` }); }
     return out;
   })();
 }
@@ -81,9 +92,12 @@ async function send({ license, id, body = {}, ip = null }) {
   if (!r.file) return r;
   const to = String(body.to || r.doc.customer?.email || '').trim().toLowerCase();
   if (!EMAIL.test(to)) return bad('invalid_input', { field: 'to' });
+  if (body.link !== undefined && typeof body.link !== 'boolean') return bad('invalid_input', { field: 'link' });
+  const url = body.link ? Deals().link({ license, id }) : null;
+  if (url && url.status !== 201) return url;
   if (!allowSend(license.id)) return { status: 429, body: { error: 'send_rate_limited', message: `Máximo ${SEND_LIMIT} envíos por hora.` } };
   try {
-    const s = await require('../../utils/mailer').sendInvoiceEmail({ to, replyTo: D.getBillingProfile(license.id).email || license.email, invoice: r.doc, message: body.message, attachments: [{ filename: r.file.filename, content: r.file.body }] });
+    const s = await require('../../utils/mailer').sendInvoiceEmail({ to, replyTo: D.getBillingProfile(license.id).email || license.email, invoice: r.doc, message: body.message, ...(url ? { link: require('../../utils/dealEmails').quoteLink(r.doc.lang, url.body.token) } : {}), attachments: [{ filename: r.file.filename, content: r.file.body }] });
     if (s?.skipped) return { status: 503, body: { error: 'email_unavailable', message: 'El envío de emails no está disponible ahora mismo.' } };
   } catch (e) {
     console.error('[QUOTE_SEND]', e.message);
@@ -96,6 +110,9 @@ async function send({ license, id, body = {}, ip = null }) {
 function remove({ license, id }) {
   const q = DB.getQuote(license.id, id);
   if (!q) return notFound;
+  if (q.status === 'invoiced') return locked;
+  const no = Deals().guardQuote(license.id, id);
+  if (no) return no;
   return DB.deleteQuote(license.id, id) ? { status: 200, body: { success: true } } : locked;
 }
 

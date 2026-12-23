@@ -1588,6 +1588,7 @@ async function main() {
   if (wants('session21-facturas')) await require('./session21-facturas.tests')({ call, check, getDB });
   if (wants('session21-trimestre')) await require('./session21-trimestre.tests')({ call, check, getDB });
   if (wants('session22-carnet')) await require('./session22-carnet.tests')({ call, check, getDB }); // S22: carnet de los agentes
+  if (wants('session22-negociar')) await require('./session22-negociar.tests')({ call, check, getDB }); // S22: presupuestos que se aceptan y negocian con un enlace
   if (wants('session21')) await require('./session21.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b T4 lote 11 — cifras, libro y facturas (retenciones antiguas, cobro, 5 %, recordatorios).
   if (wants('session15b-t4-cifras')) await require('./session15b-t4-cifras.tests')({ post, put, get, call, check, checkAsync, getDB });

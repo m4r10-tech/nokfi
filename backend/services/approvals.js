@@ -76,6 +76,7 @@ const KINDS = {
       return { status: 200, body: { ...A.getApproval(license.id, id), status, executed, error } };
     }
   },
+  get deal() { return require('./invoicing/deals').approvals; }, // S22: el precio que propone un cliente (solo decide el dueño)
   get automation() { return require('./automations').approvals; } // S21: lo que las automatizaciones preguntan antes de hacer
 };
 

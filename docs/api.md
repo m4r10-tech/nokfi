@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1375**.
+> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1460**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -617,8 +617,9 @@ Misma lógica para la app, la API v1 y el MCP (`services/invoicing`).
 | `POST /invoices/:id/send` | Enviar por email al cliente |
 | `GET /verifactu`, `GET /verifactu/chain`, `POST /verifactu/retry`, `POST /verifactu/records/:id/resubmit` | Panel VERI*FACTU: registros encadenados (SHA-256), comprobación de la cadena y reintentos |
 | `GET/POST /quotes`, `GET/PUT/DELETE /quotes/:id` | **S21, presupuestos.** El mismo cuerpo que una factura (`customer_id` o `customer`, `lines`, `irpf_rate`, `exemption`, `payment_method`, `iban`, `notes`, `lang`, `equivalence_surcharge`) más `valid_until` (30 días si no se manda). Número propio (`P2026-0001`), sin libro ni VERI*FACTU. Cambiar uno lo devuelve a `open` |
-| `POST /quotes/:id/status` · `GET /quotes/:id/pdf` · `POST /quotes/:id/send` | `{ status: 'open' \| 'accepted' \| 'rejected' }` · PDF · `{ to?, message? }`: lo manda al cliente con el PDF |
+| `POST /quotes/:id/status` · `GET /quotes/:id/pdf` · `POST /quotes/:id/send` | `{ status: 'open' \| 'accepted' \| 'rejected' }` · PDF · `{ to?, message?, link? }`: lo manda al cliente con el PDF; con `link: true` (S22), también con un enlace para responder |
 | `POST /quotes/:id/invoice` | Lo convierte en factura con fecha de hoy, **una sola vez** → 201 con la factura. Un presupuesto ya facturado no se cambia, borra ni factura otra vez: `409 quote_invoiced` |
+| `GET/POST/DELETE /quotes/:id/deal` y lo que cuelga | **S22, el enlace del cliente**: ver §16 |
 | `GET/POST /recurring`, `PATCH/DELETE /recurring/:id` | **S21, facturas que se repiten**, a partir de una emitida: `{ from_invoice_id, every_months: 1\|2\|3\|6\|12, next_date, end_date?, auto?, send?, descriptions? }`. `next_date`, desde mañana. `descriptions`, una por línea; `{mes}` se cambia por el mes. `auto: false` (por defecto) = ese día pregunta en Inicio y por email. `PATCH` admite además `active` (pausar o reanudar: no emite de golpe las de los meses en pausa). Errores: `409 not_repeatable` (rectificativa o anulada), `409 too_many` (200 por cuenta) |
 
 Enviar una factura o un presupuesto por email comparte un tope de 30 por hora y cuenta: `429 send_rate_limited`;
@@ -934,7 +935,7 @@ nada hasta pulsar un botón. El token va en el `#`, así que no llega a los regi
 datos solo está su huella, y caduca con el permiso. Rutas de la web: `GET /api/approvals`,
 `POST /api/approvals/:kind/:id { approve }` (con sesión), `POST /api/approvals/link/view { token }` y
 `POST /api/approvals/link/decide { token, approve }` (`404 approval_link_invalid`). Aprobar algo de un agente ya
-desconectado da `409 agent_disconnected`. El contenido pedido se borra al hacerlo, al rechazarlo o al caducar; el
+desconectado da `409 agent_disconnected`. El `kind` `deal` (S22) es el precio que propone un cliente (§16): solo lo decide el dueño. El contenido pedido se borra al hacerlo, al rechazarlo o al caducar; el
 resultado, al caducar.
 
 En `mark_entry_paid`, sin `paid_at` se usa la fecha del día en que se ejecuta (el permiso sigue
@@ -1167,6 +1168,46 @@ Si cambia la clave, los pasaportes anteriores dan `invalid_signature`.
 **MCP y API** (cualquier clave): `verify_passport` (`{ id }` o `{ passport }`) y `list_passports`
 (los del dueño; vacía con `nk_test_`), las dos `readOnlyHint`. Por REST, `POST /api/v1/passports/verify`
 y `GET /api/v1/passports`. **Ninguna para crear**: lo hace el dueño en la web.
+
+---
+
+## 16. Presupuestos con enlace (`/api/deals`, S22)
+
+Sin enlace, un presupuesto funciona como en §9. No está en la API v1, el MCP ni n8n.
+
+**Dueño** *(auth: Bearer, bajo `/api/invoicing/quotes/:id`)*
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /deal` | `{ deal, ready }`. `deal` es `null` si no hay; si no, `status`, normas, opciones enseñadas, `events`, `accepted`, `deposit`, `withdrawal` y emails sin salir (`unsent`) |
+| `POST /deal` | Crea el acuerdo → 201. `customer_type: 'business' \| 'consumer'` (obligatorio), `deposit?: { pct: 1-100, days: 0-60 }`, `negotiate?`, `min_base` (sin impuestos) y `steps` (1 a 3: `{ off, deposit, days }`, cada una con más señal que el precio normal). Si es un particular, `consumer: { kind: 'service' \| 'product', by_date, right: 'yes' \| 'custom' \| 'urgent', return_cost? }` |
+| `POST /deal/preview` | Cuánto queda con cada rebaja, sin guardar nada |
+| `POST /deal/link` | `{ url, token }`. Cada llamada da un enlace nuevo; los de antes siguen valiendo |
+| `DELETE /deal` | Anula el enlace abierto |
+| `POST /deal/deposit { date }` | La señal ha llegado: emite su factura, cobrada (con el 100 %, la del presupuesto entero) → 201. Todo o nada |
+| `PUT /deal/delivered { date }` | Día de entrega de un producto: desde ahí cuentan los 14 días |
+
+Errores: `400 invalid_input` con `field` (en `steps`, también `index` y `reason`: `off`, `deposit`, `days`, `repeated` o `below_min`),
+`409 iban_required`, `409 phone_required`, `409 deal_open`, `409 no_deal`, `409 no_deposit`, `409 deposit_done`, `409 quote_answered`, `409 quote_expired`,
+`409 quote_invoiced`, `409 too_many` (enlaces de más).
+Cambiar, facturar, borrar o marcar un presupuesto con el enlace abierto lo anula. Aceptado por el cliente, cambiarlo, borrarlo o
+reabrirlo da `409 quote_accepted`; si desistió, `409 quote_withdrawn`; si lo cancelaron, `409 quote_cancelled`. `POST /invoice` resta la señal ya facturada.
+
+**Cliente** *(sin sesión; el token va en el cuerpo)*. Todas son `POST` y admiten `lang`:
+
+| Ruta | Cuerpo | Qué hace |
+|---|---|---|
+| `/view` | `{ token }` | El presupuesto, las opciones ya ofrecidas (`options[].n`) y qué puede hacer (`can_ask`, `can_propose`) |
+| `/ask` | `{ token, total }` | Pide otro precio → `{ result: 'offer' \| 'max', n, view }`. Tres respuestas como mucho; repetir la cifra no gasta |
+| `/propose` | `{ token, total, name, email, message? }` | Se lo pasa al dueño (2 como mucho, 7 días para decidir) → 201 |
+| `/accept` | `{ token, option, total, name, email, tax_id?, address?, postal_code?, city?, start_early? }` | Acepta una vez. `total` es el que estaba viendo: si no coincide, `409 deal_changed` |
+| `/decline` | `{ token }` | Dice que no |
+| `/withdraw` | `{ token, name, email }` | Desiste (particulares, dentro del plazo) |
+| `/pdf` | `{ token }` | El PDF |
+
+El token va en el `#` de `/app/presupuesto#<token>`; en la base de datos solo está su huella. Uno malo, caducado, anulado o de una
+cuenta cerrada da siempre el mismo `404 deal_link_invalid`. `409 deal_closed`, `deal_changed` y `not_available` pueden traer `view`, con cómo está ahora.
+Ninguna respuesta lleva el mínimo del dueño ni las rebajas que aún no se han ofrecido. Límite: 60 peticiones cada 15 minutos por IP (`429 rate_limited`).
 
 ---
 

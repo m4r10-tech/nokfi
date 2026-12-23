@@ -34,6 +34,15 @@
 - **Presupuestos (S21)**: Finanzas → Facturas → Presupuestos. Mismo cálculo, PDF y email que una factura (6 idiomas), con
   número propio (P2026-0001) y fecha de validez; se cambian o se borran hasta que se convierten en factura, una sola vez.
   No van al libro ni a VERI*FACTU (`services/invoicing/quotes.js`).
+- **Presupuestos que negocian solos (S22)**: apagado de serie; se enciende en cada presupuesto con «Preparar el enlace». El cliente
+  lo abre en `/app/presupuesto#<token>` sin cuenta, y puede aceptarlo, rechazarlo o pedir otro precio. Contesta Nokfi con las
+  normas del dueño (mínimo secreto y de 1 a 3 rebajas a cambio de señal; sin IA; tres respuestas como mucho); si no puede bajar más,
+  el cliente propone un precio y lo decide el dueño desde Inicio o el email (permiso de tipo `deal`, que un agente no puede decidir).
+  La aceptación se guarda firmada, con los textos que vio y sin su IP. La señal lleva su factura el día que el dueño dice que ha
+  llegado, y la final la resta. Con un particular: información previa, casilla para empezar antes, botón para desistir durante el
+  plazo y acuse por email. Cálculo puro en `services/invoicing/negotiate.js`, servicio en `deals.js`, textos legales en
+  `dealTexts.js` (fuente única: el servidor los manda a la página), emails en `utils/dealEmails.js`, tablas en `db/quote-deals.js`.
+  Los emails que fallan y los recordatorios de la señal van por la receta oculta `quote_deal` del motor de automatizaciones.
 - **Facturas que se repiten (S21)**: «Repetir» en una factura emitida (cada 1, 2, 3, 6 o 12 meses, con `{mes}` en el concepto).
   El día que toca se pregunta en Inicio y por email y, con el sí, se emite y se envía; también puede emitirse sola si el dueño
   lo elige. Emitir y pasar al periodo siguiente van en la misma transacción: ningún periodo se emite dos veces
@@ -80,9 +89,9 @@
   facturación), en castellano (raíz) e inglés (`/en/…`), prerenderizadas en el
   build y con `sitemap.xml` y `llms.txt`. Ver §24.
 - **Idiomas de la app**: es, en, fr, it, de, pl.
-- **Tests**: `cd backend && node test/e2e.test.js` → **1375** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **1460** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
-  y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin).
+  y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente).
 
 ---
 
@@ -236,7 +245,7 @@ nokfi/
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents, passports (S20)
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20)
-│   └── test/           # e2e.test.js + session*.tests.js (1375)
+│   └── test/           # e2e.test.js + session*.tests.js (1460)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -314,7 +323,7 @@ onboarding.
 (normas del dueño), `agent_approvals` (permisos, con la huella del contenido y
 7 días de caducidad), `agent_actions` (comprobantes firmados), `agent_entries`
 (apuntes añadidos por agentes), `party_ibans` (huella y 4 últimos del IBAN de un proveedor,
-nunca entero) y `ledger_files`, `invoice_requests` y `quarter_sends` (S21: documentos guardados, facturas pedidas y trimestres enviados, `db/quarter.js`), `quotes`, `quote_counters` y `recurring_invoices` (S21: presupuestos y facturas que se repiten, `db/billing-plans.js`), `automations` y `automation_runs` (S21: automatizaciones y sus casos), `bank_movements` (movimientos del extracto que sube el dueño, `key_id` 0, o que pasa el agente, con la factura con la que casan). Son tablas nuevas: las
+nunca entero) y `ledger_files`, `invoice_requests` y `quarter_sends` (S21: documentos guardados, facturas pedidas y trimestres enviados, `db/quarter.js`), `quotes`, `quote_counters` y `recurring_invoices` (S21: presupuestos y facturas que se repiten, `db/billing-plans.js`), `quote_deals`, `quote_deal_links` (solo la huella de cada enlace), `quote_deal_events`, `quote_deal_proposals` y `quote_deal_mails` (S22: presupuestos con enlace, `db/quote-deals.js`), `automations` y `automation_runs` (S21: automatizaciones y sus casos), `bank_movements` (movimientos del extracto que sube el dueño, `key_id` 0, o que pasa el agente, con la factura con la que casan). Son tablas nuevas: las
 anteriores no cambian. Se borran con la licencia y salen en «descargar mis datos» (de las listas largas,
 5.000 filas como mucho; del IBAN, los 4 últimos caracteres, no la huella). El secreto que firma los
 comprobantes y hace la huella **no está en la base de datos**: ver [`deploy.md`](deploy.md) §1.

@@ -274,6 +274,7 @@ function initDB() {
       require('./agents').runAgentsSchema(db); // S19: agentes de IA
       require('./bank').runBankSchema(db); // S21: extracto del banco
       require('./billing-plans').runBillingPlansSchema(db); // S21: presupuestos y facturas que se repiten
+      require('./quote-deals').runQuoteDealsSchema(db); // S22: presupuestos que se aceptan con un enlace
       require('./quarter').runQuarterSchema(db); // S21: cerrar el trimestre
       require('./automations').runAutomationsSchema(db); // S21: automatizaciones
       require('./agent-permits').runAgentPermitsSchema(db); // S22: carnet de los agentes

@@ -120,6 +120,7 @@ me.get('/export', requireLicense, (req, res) => {
     leak_dismissals: db.prepare('SELECT party_key, party_name, created_at FROM leak_dismissals WHERE license_id = ?').all(l.id),
     agents: require('../db/agents').exportAgents(l.id), // S19
     ...require('../db/billing-plans').exportPlans(l.id), // S21: quotes y recurring_invoices
+    quote_deals: require('../db/quote-deals').exportDeals(l.id), // S22: acuerdos con su aceptación firmada (sin enlaces)
     quarter: require('../db/quarter').exportQuarter(l.id), // S21: gestoría, facturas pedidas y lista de documentos
     automations: require('../db/automations').exportAutomations(l.id), // S21
     agent_permits: require('../db/agent-permits').exportPermits(l.id), // S22

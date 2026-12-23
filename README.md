@@ -20,6 +20,9 @@ Stripe).
 - **Emisión de facturas** — PDF con QR, factura electrónica (UBL, Facturae, Factur-X y CII) y registros
   **VERI\*FACTU** encadenados (el envío a la AEAT está apagado). **Presupuestos** que se convierten en
   factura una sola vez y **facturas que se repiten** cada 1, 2, 3, 6 o 12 meses.
+- **Presupuestos que negocian solos** — el cliente abre un enlace, pide otro precio, Nokfi contesta con las
+  normas del dueño (nunca por debajo de su mínimo) y acepta sin crear cuenta. Señal con su factura, y
+  derecho de desistimiento si es un particular.
 - **Extracto del banco** — se lee en el navegador (Excel, CSV o Norma 43), propone qué factura es cada
   movimiento y pone el saldo. Nada se marca como cobrado o pagado sin confirmarlo.
 - **Cierre del trimestre** — qué facturas faltan, pedírselas al proveedor por email y mandar a la gestoría un
@@ -101,7 +104,7 @@ formulario de Stripe incrustado (Embedded Checkout), que empieza a cargar nada m
 
 ```
 nokfi/
-├── backend/            # API — Express + SQLite; test/ (e2e 1375/1375)
+├── backend/            # API — Express + SQLite; test/ (e2e 1460/1460)
 ├── frontend/           # PWA — React + Vite + Tailwind (build same-origin /api)
 ├── integrations/n8n/   # nodo de n8n (publicado en npm)
 ├── integrations/mcp-registry/ # server.json del registro oficial de MCP
@@ -128,7 +131,7 @@ cp .env.example .env   # ADMIN_SECRET (≥32), claves de IA, Stripe, Resend, PLA
 npm install --omit=optional
 npm run dev            # → http://localhost:3001
 ```
-Tests: `cd backend && node test/e2e.test.js` (**1375/1375**, sin red: la IA se simula). `node test/paralelo.js`
+Tests: `cd backend && node test/e2e.test.js` (**1460/1460**, sin red: la IA se simula). `node test/paralelo.js`
 pasa los mismos en varios procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese.
 
 ### Frontend
@@ -149,7 +152,8 @@ npm run dev            # → http://localhost:5173
   (con OAuth) + nodo n8n, agentes con permisos y pasaporte financiero firmado
 - ✅ Emisión de facturas con factura electrónica y registros VERI\*FACTU, en la app y en la API
 - ✅ Automatizaciones, extracto del banco, presupuestos, facturas que se repiten y cierre del trimestre
-- ✅ e2e **1375/1375**
+- ✅ Carnet de los agentes y presupuestos que el cliente negocia y acepta con un enlace
+- ✅ e2e **1460/1460**
 - 🔜 Encender el envío de VERI\*FACTU a la AEAT (hoy los registros se generan y quedan pendientes)
 - 🔜 Probar las herramientas de agentes en clientes reales de Claude y ChatGPT
 - 🔜 Posicionamiento y apps para Play Store y App Store

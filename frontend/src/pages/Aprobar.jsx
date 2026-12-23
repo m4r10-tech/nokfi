@@ -57,7 +57,7 @@ export default function Aprobar() {
   const o = a.status !== 'pending' ? outcome(t, a) : null;
   return (
     <AuthShell>
-      <h1 className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>{t('approvals.asks', { name: a.agent || t('approvals.yourAgent') })}</h1>
+      <h1 className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>{t(a.kind === 'deal' ? 'deal.asks' : 'approvals.asks', { name: a.agent || t('approvals.yourAgent') })}</h1>
       <div className="rounded-xl p-4 my-4 flex flex-col gap-1.5" style={{ background: 'var(--surface-2)' }}>
         <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{toolLabel(a.tool, t)}</p>
         {typeof a.amount === 'number' && <p className="text-2xl font-semibold tabular" style={{ color: 'var(--text-primary)' }}>{eur(a.amount, lang)}</p>}
@@ -71,7 +71,7 @@ export default function Aprobar() {
               <button disabled={busy} onClick={() => decide(false)} className="btn btn-secondary"><X size={15} /> {t('dev.ag_reject')}</button>
               <button disabled={busy} onClick={() => decide(true)} className="btn btn-primary">{busy ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />} {t('dev.ag_approve')}</button>
             </div>
-            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{t('approvals.homeHint')} {t('approvals.until', { date: isoDate(a.expires_at.slice(0, 10), lang) })}</p>
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{t(a.kind === 'deal' ? 'deal.yesHint' : 'approvals.homeHint')} {t('approvals.until', { date: isoDate(a.expires_at.slice(0, 10), lang) })}</p>
           </>
         )}
       </div>

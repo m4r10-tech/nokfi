@@ -202,10 +202,10 @@ export const bankApi = {
 export const dashboardApi = { get: () => request('/dashboard', { auth: true }) };
 
 /** Descarga un archivo con la sesión (PDF de una factura). Devuelve { ok, status, data? }. */
-async function download(path, fallbackName) {
+async function download(path, fallbackName, init) {
   let res;
   try {
-    res = await fetch(`${API_BASE}${path}`, { headers: sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {} });
+    res = await fetch(`${API_BASE}${path}`, init || { headers: sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {} });
   } catch {
     return { ok: false, status: 0, data: { error: 'network_error' } };
   }
@@ -272,6 +272,14 @@ export const invoicingApi = {
   sendQuote: (id, data) => request(`/invoicing/quotes/${encodeURIComponent(id)}/send`, { method: 'POST', auth: true, body: data }),
   quoteToInvoice: (id) => request(`/invoicing/quotes/${encodeURIComponent(id)}/invoice`, { method: 'POST', auth: true }),
   quotePdf: (id, number) => download(`/invoicing/quotes/${encodeURIComponent(id)}/pdf`, `presupuesto_${number || id}.pdf`),
+  // S22: el enlace del cliente.
+  deal: (id) => request(`/invoicing/quotes/${encodeURIComponent(id)}/deal`, { auth: true }),
+  saveDeal: (id, data) => request(`/invoicing/quotes/${encodeURIComponent(id)}/deal`, { method: 'POST', auth: true, body: data }),
+  cancelDeal: (id) => request(`/invoicing/quotes/${encodeURIComponent(id)}/deal`, { method: 'DELETE', auth: true }),
+  previewDeal: (id, data, signal) => request(`/invoicing/quotes/${encodeURIComponent(id)}/deal/preview`, { method: 'POST', auth: true, body: data, signal }),
+  dealLink: (id) => request(`/invoicing/quotes/${encodeURIComponent(id)}/deal/link`, { method: 'POST', auth: true }),
+  dealDeposit: (id, date) => request(`/invoicing/quotes/${encodeURIComponent(id)}/deal/deposit`, { method: 'POST', auth: true, body: { date } }),
+  dealDelivered: (id, date) => request(`/invoicing/quotes/${encodeURIComponent(id)}/deal/delivered`, { method: 'PUT', auth: true, body: { date } }),
   recurring: () => request('/invoicing/recurring', { auth: true }),
   createRecurring: (data) => request('/invoicing/recurring', { method: 'POST', auth: true, body: data }),
   updateRecurring: (id, data) => request(`/invoicing/recurring/${encodeURIComponent(id)}`, { method: 'PATCH', auth: true, body: data }),
@@ -330,6 +338,11 @@ export const approvalsApi = {
   decide: (kind, id, approve) => request(`/approvals/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`, { method: 'POST', auth: true, body: { approve } }),
   viewLink: (token) => request('/approvals/link/view', { method: 'POST', body: { token } }),
   decideLink: (token, approve) => request('/approvals/link/decide', { method: 'POST', body: { token, approve } })
+};
+/** S22: el cliente con el enlace de un presupuesto, sin sesión. El token va siempre en el cuerpo. */
+export const dealsApi = {
+  call: (action, token, data) => request(`/deals/${action}`, { method: 'POST', body: { ...data, token } }),
+  pdf: (token) => download('/deals/pdf', 'presupuesto.pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) })
 };
 export const shareApi = {
   list: () => request('/share', { auth: true }),

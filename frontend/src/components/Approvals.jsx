@@ -15,6 +15,7 @@ const reasonOf = (t, e) => t(`approvals.${e?.field === 'issue_date_before_last' 
 
 /** Frase con lo que ha pasado al decidir → { ok, text }. */
 export function outcome(t, a) {
+  if (a.kind === 'deal' && ['approved', 'rejected'].includes(a.status)) return { ok: true, text: t(a.status === 'approved' ? 'deal.saidYes' : 'deal.saidNo') };
   if (a.status === 'rejected') return { ok: true, text: t('approvals.rejected') };
   if (a.result?.sent === false) return { ok: false, text: t('approvals.issuedNotSent', { n: a.result.number }) };
   if (a.executed || a.executed_at) return { ok: true, text: t('approvals.done') };
@@ -25,7 +26,9 @@ export const decideError = (t, r) => (r.data?.error === 'agent_disconnected' ? t
 
 export function ApprovalSummary({ a }) {
   const { t, lang } = useLang();
-  const lines = summaryLines(a.summary, { eur: (n) => eur(n, lang), date: (d) => isoDate(d, lang) });
+  const s = a.summary;
+  // S22: el precio que propone un cliente.
+  const lines = a.kind === 'deal' ? [t('deal.offers', { v: eur(s.offered, lang) }), t('deal.yours', { v: eur(s.price, lang), n: s.number }), s.below_min && t('deal.belowMin'), s.message && `«${s.message}»`].filter(Boolean) : summaryLines(a.summary, { eur: (n) => eur(n, lang), date: (d) => isoDate(d, lang) });
   return <ul className="text-sm flex flex-col gap-0.5" style={{ color: 'var(--text-secondary)' }}>{lines.map((x, i) => <li key={i} className="break-words">{x}</li>)}{!lines.length && <li>{toolLabel(a.tool, t)}</li>}</ul>;
 }
 
@@ -66,7 +69,7 @@ export function ApprovalList({ items, onChange }) {
         {items.map((a, i) => (
           <li key={`${a.kind}-${a.id}`} className="flex flex-wrap items-center gap-3 py-3" style={{ borderTop: i ? '1px solid var(--border)' : 'none' }}>
             <div className="flex-1 min-w-0" style={{ flexBasis: '14rem' }}>
-              <p style={{ color: 'var(--text-primary)' }}><strong>{a.agent || t('approvals.yourAgent')}</strong> · {toolLabel(a.tool, t)}{!a.livemode && <> <Badge>{t('dev.ag_test')}</Badge></>}</p>
+              <p style={{ color: 'var(--text-primary)' }}>{a.kind === 'deal' ? <strong>{t('deal.asks', { name: a.agent })}</strong> : <><strong>{a.agent || t('approvals.yourAgent')}</strong> · {toolLabel(a.tool, t)}</>}{!a.livemode && <> <Badge>{t('dev.ag_test')}</Badge></>}</p>
               <ApprovalSummary a={a} />
               <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>{shortDateTime(a.created_at, lang)}</p>
             </div>

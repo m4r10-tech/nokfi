@@ -29,6 +29,7 @@ const Compartido = lazy(() => import('./pages/Compartido'));
 // S20 (fase 9): pantalla de permiso de «Conectar con un clic» (OAuth del MCP).
 const Conectar = lazy(() => import('./pages/Conectar'));
 const Aprobar = lazy(() => import('./pages/Aprobar'));
+const Presupuesto = lazy(() => import('./pages/Presupuesto'));
 const Verificar = lazy(() => import('./pages/Verificar'));
 const Legal = lazy(() => import('./pages/Legal'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -109,6 +110,8 @@ export default function App() {
             {/* S20: verificar un pasaporte financiero (público, noindex, sin prerender). */}
             {/* S21: decidir desde el email, sin sesión. Bajo /app para que Nginx y el service worker ya la sirvan. */}
             <Route path="/app/aprobar" element={<Aprobar />} />
+            {/* S22: el cliente ve, negocia y acepta un presupuesto con su enlace, sin cuenta ni menús. */}
+            <Route path="/app/presupuesto" element={<Presupuesto />} />
             <Route path="/verificar" element={<Verificar />} />
             <Route path="/verificar/:id" element={<Verificar />} />
 

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Plus, FileSignature, FileCheck2, Send, Download, Pencil, Trash2, Loader2, Check, X, Undo2 } from 'lucide-react';
+import { ArrowLeft, Plus, FileSignature, FileCheck2, Send, Download, Pencil, Trash2, Loader2, Check, X, Undo2, AlertTriangle } from 'lucide-react';
 import { invoicingApi } from '../../middleware/api';
 import { apiErrorMessage, isConnectivityError } from '../../middleware/errors';
 import { useLang } from '../../context/LangContext';
@@ -8,8 +8,9 @@ import { useToast } from '../../context/ToastContext';
 import EmptyState from '../../components/EmptyState';
 import ErrorState from '../../components/ErrorState';
 import Skeleton from '../../components/Skeleton';
-import { Section, Badge, Modal, Field, ErrorBox } from '../../components/ui';
+import { Section, Badge, Modal, Field, ErrorBox, Notice } from '../../components/ui';
 import { quoteError } from '../../components/finance/invoiceUtils';
+import QuoteDeal, { useDeal, isFrozen } from '../../components/finance/QuoteDeal';
 import { eur, isoDate, todayIso } from '../../utils/money';
 
 const TONE = { open: 'warning', accepted: 'positive', rejected: 'muted', invoiced: 'accent', expired: 'muted' };
@@ -68,7 +69,10 @@ function Detail({ q, onClose, onChanged }) {
   const { t, lang } = useLang();
   const toast = useToast();
   const navigate = useNavigate();
-  const [step, setStep] = useState(null); // 'send' | 'invoice' | 'remove'
+  const [step, setStep] = useState(null); // 'send' | 'invoice' | 'remove' | 'change' | 'accepted' | 'rejected'
+  const deal = useDeal(q.id), dealt = deal.data?.deal; // S22: el enlace del cliente
+  const live = dealt?.status === 'open', frozen = isFrozen(dealt), over = ['cancelled', 'withdrawn'].includes(dealt?.status);
+  const [withLink, setWithLink] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [to, setTo] = useState(q.customer?.email || '');
@@ -80,15 +84,18 @@ function Detail({ q, onClose, onChanged }) {
     if (r.ok) done(r); else { setError(quoteError(t, r)); if (r.data?.error === 'quote_invoiced') onChanged(); }
   };
   const go = (s) => { setError(null); setStep(s); };
-  const status = (s) => act(() => invoicingApi.setQuoteStatus(q.id, s), onChanged);
+  const status = (s) => act(() => invoicingApi.setQuoteStatus(q.id, s), () => { setStep(null); deal.reload(); onChanged(); });
+  const change = () => navigate(`/app/finanzas/facturas/nueva?quote=${q.id}`);
+  const voids = live && <div className="mb-3"><Notice tone="warning" icon={AlertTriangle}>{t('deal.willVoid')}</Notice></div>;
   const spin = (Icon) => (busy ? <Loader2 size={15} className="animate-spin" /> : <Icon size={15} />);
   const back = <button type="button" onClick={() => go(null)} className="btn btn-secondary">{t('common.cancel')}</button>;
 
   if (step === 'send') return (
     <Modal title={t('quotes.one', { n: q.number })} onClose={() => go(null)} footer={<>{back}<button type="submit" form="qs-form" disabled={busy || !to} className="btn btn-primary">{spin(Send)} {t('invoices.send')}</button></>}>
-      <form id="qs-form" className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); act(() => invoicingApi.sendQuote(q.id, { to, message }), (r) => { toast.success(t('quarterClose.sentTo', { email: r.data.to })); go(null); onChanged(); }); }}>
+      <form id="qs-form" className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); act(() => invoicingApi.sendQuote(q.id, { to, message, ...(live && withLink ? { link: true } : {}) }), (r) => { toast.success(t('quarterClose.sentTo', { email: r.data.to })); go(null); onChanged(); }); }}>
         <Field label={t('invoices.sendTo')} htmlFor="qs-to"><input id="qs-to" type="email" value={to} onChange={(e) => setTo(e.target.value)} className="input" required autoFocus /></Field>
         <Field label={t('invoices.sendMessage')} htmlFor="qs-msg"><textarea id="qs-msg" value={message} onChange={(e) => setMessage(e.target.value)} maxLength={2000} rows={4} className="input !h-auto py-2" /></Field>
+        {live && <label className="flex items-start gap-2.5 text-sm cursor-pointer" style={{ color: 'var(--text-primary)' }}><input type="checkbox" checked={withLink} onChange={(e) => setWithLink(e.target.checked)} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" /> {t('deal.withLink')}</label>}
         {error && <ErrorBox>{error}</ErrorBox>}
       </form>
     </Modal>
@@ -96,6 +103,7 @@ function Detail({ q, onClose, onChanged }) {
   if (step === 'invoice') return (
     <Modal title={t('quotes.toInvoice')} onClose={() => go(null)} footer={<>{back}<button type="button" disabled={busy} autoFocus className="btn btn-primary"
       onClick={() => act(() => invoicingApi.quoteToInvoice(q.id), (r) => { toast.success(t('invoices.issuedOk', { n: r.data.number })); navigate(`/app/finanzas/facturas?open=${r.data.id}`); })}>{spin(FileCheck2)} {t('invoices.issue')}</button></>}>
+      {voids}
       <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t('quotes.toInvoiceText', { v: eur(q.total, lang), name: q.customer?.name })}</p>
       {error && <div className="mt-3"><ErrorBox>{error}</ErrorBox></div>}
     </Modal>
@@ -103,19 +111,27 @@ function Detail({ q, onClose, onChanged }) {
   if (step === 'remove') return (
     <Modal title={t('quotes.remove')} onClose={() => go(null)} footer={<>{back}<button type="button" disabled={busy} className="btn btn-danger"
       onClick={() => act(() => invoicingApi.removeQuote(q.id), () => { toast.success(t('quotes.removedOk')); onClose(); onChanged(); })}>{spin(Trash2)} {t('quotes.remove')}</button></>}>
+      {voids}
       <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t('quotes.removeText', { n: q.number })}</p>
       {error && <div className="mt-3"><ErrorBox>{error}</ErrorBox></div>}
+    </Modal>
+  );
+
+  if (step === 'change' || step === 'accepted' || step === 'rejected') return (
+    <Modal title={t('quotes.one', { n: q.number })} onClose={() => go(null)} footer={<>{back}<button type="button" disabled={busy} autoFocus onClick={() => (step === 'change' ? change() : status(step))} className="btn btn-primary">{t('deal.goOn')}</button></>}>
+      {voids || <p className="text-sm mb-3" style={{ color: 'var(--text-secondary)' }}>{t('deal.endDeal')}</p>}
+      {error && <ErrorBox>{error}</ErrorBox>}
     </Modal>
   );
 
   const done = q.status === 'invoiced', s = stateOf(q);
   return (
     <Modal title={t('quotes.one', { n: q.number })} onClose={onClose} wide footer={<div className="grid grid-cols-2 gap-2 sm:contents">
-      {!done && <button onClick={() => go('remove')} className="btn btn-ghost order-5 sm:order-none sm:mr-auto" style={{ color: 'var(--negative)' }}><Trash2 size={15} /> {t('quotes.remove')}</button>}
-      {!done && <button onClick={() => navigate(`/app/finanzas/facturas/nueva?quote=${q.id}`)} className="btn btn-secondary order-4 sm:order-none"><Pencil size={15} /> {t('quotes.change')}</button>}
+      {!done && !frozen && <button onClick={() => go('remove')} className="btn btn-ghost order-5 sm:order-none sm:mr-auto" style={{ color: 'var(--negative)' }}><Trash2 size={15} /> {t('quotes.remove')}</button>}
+      {!done && !frozen && <button onClick={() => (live ? go('change') : change())} className="btn btn-secondary order-4 sm:order-none"><Pencil size={15} /> {t('quotes.change')}</button>}
       <button disabled={busy} onClick={() => act(() => invoicingApi.quotePdf(q.id, q.number), () => {})} className="btn btn-secondary order-3 sm:order-none"><Download size={15} /> PDF</button>
       {!done && <button onClick={() => go('send')} className="btn btn-secondary order-2 sm:order-none"><Send size={15} /> {t('invoices.send')}</button>}
-      {!done && <button onClick={() => go('invoice')} className="btn btn-primary order-1 col-span-2 sm:order-none"><FileCheck2 size={15} /> {t('quotes.toInvoice')}</button>}
+      {!done && !over && <button onClick={() => go('invoice')} className="btn btn-primary order-1 col-span-2 sm:order-none"><FileCheck2 size={15} /> {t('quotes.toInvoice')}</button>}
       {done && q.invoice_id && <Link to={`/app/finanzas/facturas?open=${q.invoice_id}`} className="btn btn-primary order-1 col-span-2 sm:order-none">{t('quotes.seeInvoice', { n: q.invoice_number })}</Link>}
     </div>}>
       <div className="flex flex-col gap-4 text-sm">
@@ -126,9 +142,10 @@ function Detail({ q, onClose, onChanged }) {
         {!done && (
           <div className="flex flex-wrap gap-2">
             {q.status === 'open' ? <>
-              <button disabled={busy} onClick={() => status('accepted')} className="btn btn-secondary btn-sm"><Check size={14} /> {t('quotes.markAccepted')}</button>
-              <button disabled={busy} onClick={() => status('rejected')} className="btn btn-ghost btn-sm"><X size={14} /> {t('quotes.markRejected')}</button>
-            </> : <button disabled={busy} onClick={() => status('open')} className="btn btn-ghost btn-sm"><Undo2 size={14} /> {t('quotes.reopen')}</button>}
+              <button disabled={busy} onClick={() => (live ? go('accepted') : status('accepted'))} className="btn btn-secondary btn-sm"><Check size={14} /> {t('quotes.markAccepted')}</button>
+              <button disabled={busy} onClick={() => (live ? go('rejected') : status('rejected'))} className="btn btn-ghost btn-sm"><X size={14} /> {t('quotes.markRejected')}</button>
+            </> : dealt?.status === 'accepted' ? <button disabled={busy} onClick={() => go('rejected')} className="btn btn-ghost btn-sm"><X size={14} /> {t('quotes.markRejected')}</button>
+              : !over && <button disabled={busy} onClick={() => status('open')} className="btn btn-ghost btn-sm"><Undo2 size={14} /> {t('quotes.reopen')}</button>}
           </div>
         )}
         <div>
@@ -145,6 +162,7 @@ function Detail({ q, onClose, onChanged }) {
           ))}
           <li className="flex justify-between gap-3 py-2 font-semibold" style={{ borderTop: '1px solid var(--border)', color: 'var(--text-primary)' }}><span>{t('finance.total')}</span><span className="tabular">{eur(q.total, lang)}</span></li>
         </ul>
+        <QuoteDeal q={q} deal={deal} onChanged={onChanged} onSend={() => go('send')} />
         {q.body.notes && <p className="whitespace-pre-wrap break-words" style={{ color: 'var(--text-secondary)' }}>{q.body.notes}</p>}
         {error && <ErrorBox>{error}</ErrorBox>}
       </div>

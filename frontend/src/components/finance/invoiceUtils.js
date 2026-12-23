@@ -76,7 +76,8 @@ export function invoiceError(t, res) {
 }
 
 /** Igual, para un presupuesto (S21). */
-export const quoteError = (t, res) => (res?.data?.error === 'quote_invoiced' ? t('quotes.eInvoiced') : res?.data?.field === 'valid_until' ? t('quotes.eValid') : invoiceError(t, res));
+const DEAL_ERRORS = ['iban_required', 'phone_required', 'quote_accepted', 'quote_withdrawn', 'quote_cancelled', 'quote_answered', 'quote_expired', 'deal_open', 'no_deal', 'deposit_done'];
+export const quoteError = (t, res) => (DEAL_ERRORS.includes(res?.data?.error) ? t(`deal.e_${res.data.error}`) : res?.data?.error === 'quote_invoiced' ? t('quotes.eInvoiced') : res?.data?.field === 'valid_until' ? t('quotes.eValid') : invoiceError(t, res));
 
 /** Formatos de factura electrónica que se pueden descargar o adjuntar. */
 export const EINVOICE_FORMATS = ['facturx', 'ubl', 'facturae'];
