@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { HandCoins, Send, TrendingDown, CalendarClock, Loader2, AlertTriangle, Play, Power, SlidersHorizontal } from 'lucide-react';
+import { HandCoins, Send, TrendingDown, CalendarClock, Loader2, AlertTriangle, Play, Power, SlidersHorizontal, FileSearch, FolderCheck } from 'lucide-react';
 import { automationsApi, devApi } from '../middleware/api';
 import { apiErrorMessage, isConnectivityError } from '../middleware/errors';
 import { useLang } from '../context/LangContext';
@@ -9,7 +9,7 @@ import PageHeader from '../components/PageHeader';
 import ErrorState from '../components/ErrorState';
 import Skeleton from '../components/Skeleton';
 import { Section, Segmented, Field, Badge, ErrorBox, Notice } from '../components/ui';
-import { eur, isoDate } from '../utils/money';
+import { eur, isoDate, quarterLabel } from '../utils/money';
 import { parseAmount } from '../middleware/fileReaders';
 import { toolLabel } from '../utils/agentSummary';
 import { issueText, ISSUE_LINK } from '../utils/automations';
@@ -19,7 +19,8 @@ import { issueText, ISSUE_LINK } from '../utils/automations';
  * ensayo (qué habría hecho el último mes con los datos de la cuenta) y se elige si pregunta siempre
  * o lo hace sola hasta un importe.
  */
-const ICON = { collect: HandCoins, send_invoice: Send, cash_alert: TrendingDown, bills_due: CalendarClock };
+const ICON = { collect: HandCoins, send_invoice: Send, cash_alert: TrendingDown, bills_due: CalendarClock, quarter_missing: FileSearch, quarter_send: FolderCheck };
+const QUARTER = ['quarter_missing', 'quarter_send']; // van por trimestres: sin «último mes», ni «ahora», ni tope
 const STATUS_TONE = { done: 'positive', pending: 'warning', running: 'warning', failed: 'negative', rejected: 'muted', expired: 'muted' };
 
 export default function Automatizaciones() {
@@ -77,7 +78,7 @@ export default function Automatizaciones() {
   );
 }
 const ST = { done: 'sDone', pending: 'sPending', running: 'sPending', failed: 'sFailed', rejected: 'sRejected', expired: 'sExpired' };
-const ERR = { email_failed: 'eEmail', email_unavailable: 'eEmail', send_rate_limited: 'eLimit', interrupted: 'eInterrupted' };
+const ERR = { email_failed: 'eEmail', email_unavailable: 'eEmail', send_rate_limited: 'eLimit', interrupted: 'eInterrupted', no_advisor: 'eNoAdvisor', too_many_links: 'eLinks' };
 
 function Recipe({ a, open, onOpen, onSaved }) {
   const { t } = useLang();
@@ -104,7 +105,7 @@ function Recipe({ a, open, onOpen, onSaved }) {
           {a.enabled && <p className="text-xs mt-1.5" style={{ color: 'var(--text-muted)' }}>{a.notify ? t('auto.modeNotify') : a.mode === 'auto' ? t('auto.modeAuto') : t('auto.modeAsk')} · {t('auto.done30', { n: a.done_30d })}{a.pending > 0 && ` · ${t('auto.waiting', { n: a.pending })}`}</p>}
         </div>
       </div>
-      {a.issue && <div className="mt-3"><Notice tone="warning" icon={AlertTriangle}>{issueText(t, a.issue)}{ISSUE_LINK[a.issue.code] && <> <Link className="underline" to={ISSUE_LINK[a.issue.code]}>{t('auto.fix')}</Link></>}</Notice></div>}
+      {a.issue && <div className="mt-3"><Notice tone="warning" icon={AlertTriangle}>{issueText(t, a.issue)}{ISSUE_LINK[a.issue.code] && <> <Link className="underline" to={ISSUE_LINK[a.issue.code]}>{t(a.issue.code === 'no_advisor' ? 'auto.fixAdvisor' : 'auto.fix')}</Link></>}</Notice></div>}
       {error && <div className="mt-3"><ErrorBox>{error}</ErrorBox></div>}
       <div className="flex flex-wrap gap-2 mt-3">
         <button type="button" onClick={onOpen} aria-expanded={open} className={`btn btn-sm ${a.enabled || open ? 'btn-secondary' : 'btn-primary'}`}>{a.enabled ? <SlidersHorizontal size={14} /> : <Play size={14} />} {a.enabled ? t('auto.adjust') : t('auto.try')}</button>
@@ -169,7 +170,7 @@ function Setup({ a, onSaved }) {
             <input id={id(k)} className="input" inputMode="decimal" value={form.params[k]} aria-invalid={bad === k} onChange={(e) => setForm(f => ({ ...f, params: { ...f.params, [k]: e.target.value } }))} />
           </Field>
         ))}
-        {!a.notify && form.mode === 'auto' && (
+        {!a.notify && form.mode === 'auto' && !QUARTER.includes(a.recipe) && (
           <Field label={t('auto.max')} htmlFor={id('max')} hint={t('auto.maxHint')}>
             <input id={id('max')} className="input" inputMode="decimal" value={form.max} aria-invalid={bad === 'max'} onChange={(e) => setForm(f => ({ ...f, max: e.target.value }))} />
           </Field>
@@ -190,14 +191,17 @@ function Setup({ a, onSaved }) {
 function Rehearsal({ a, sim }) {
   const { t, lang } = useLang();
   const [all, setAll] = useState(false);
+  const q = (x) => quarterLabel(t, ...x.label.split('T ')); // «4T 2026» → en el idioma de la app
   const note = (x) => ({
     no_email: () => t('auto.nNoEmail', { n: x.n }), by_hand: () => t('auto.nByHand', { n: x.n }), no_balance: () => t('auto.iNoBalance'), balance_old: () => t('auto.iBalanceOld', { n: x.n }),
-    would_alert: () => t('auto.nAlert', { date: isoDate(x.date, lang), v: eur(x.min, lang), min: isoDate(x.min_date, lang) }), would_not_alert: () => t('auto.nNoAlert', { v: eur(x.min, lang), min: isoDate(x.min_date, lang) })
+    would_alert: () => t('auto.nAlert', { date: isoDate(x.date, lang), v: eur(x.min, lang), min: isoDate(x.min_date, lang) }), would_not_alert: () => t('auto.nNoAlert', { v: eur(x.min, lang), min: isoDate(x.min_date, lang) }),
+    q_when: () => t('auto.nQWhen', { date: isoDate(x.date, lang), q: q(x) }), q_no_bank: () => t('auto.nQNoBank', { q: q(x) }), q_missing: () => t('auto.nQMissing', { n: x.n, q: q(x) }),
+    q_send: () => t('auto.nQSend', { date: isoDate(x.date, lang), q: q(x), to: x.to }), q_no_advisor: () => t('auto.nQNoAdvisor')
   })[x.code]?.();
   const items = all ? sim.items : sim.items.slice(0, 5);
   return (
     <>
-      {a.recipe !== 'cash_alert' && <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{sim.count ? t(`auto.${a.recipe}_sim`, { n: sim.count, v: eur(sim.total, lang) }) : t('auto.simNone')}</p>}
+      {a.recipe !== 'cash_alert' && !QUARTER.includes(a.recipe) && <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{sim.count ? t(`auto.${a.recipe}_sim`, { n: sim.count, v: eur(sim.total, lang) }) : t('auto.simNone')}</p>}
       {items.length > 0 && (
         <ul className="flex flex-col gap-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
           {items.map((x, i) => <li key={i} className="flex gap-2"><span className="flex-1 min-w-0 break-words">{[isoDate(x.date, lang), x.party, x.number, x.stage && t('auto.stage', { n: x.stage })].filter(Boolean).join(' · ')}</span><span className="tabular whitespace-nowrap">{eur(x.total, lang)}</span></li>)}
@@ -205,7 +209,7 @@ function Rehearsal({ a, sim }) {
       )}
       {sim.items.length > 5 && <button type="button" onClick={() => setAll(v => !v)} className="btn btn-ghost btn-sm self-start !px-0">{all ? t('auto.less') : t('bank.more', { n: sim.items.length - 5 })}</button>}
       {sim.notes.map((x, i) => <p key={i} className="text-sm" style={{ color: 'var(--text-secondary)' }}>{note(x)}</p>)}
-      {!a.enabled && sim.now && a.recipe !== 'send_invoice' && <p className="text-sm" style={{ color: 'var(--text-primary)' }}>{!sim.now.count ? t('auto.nowNone') : sim.now.ask === sim.now.count ? t('auto.nowAsk', { n: sim.now.count, v: eur(sim.now.total, lang) }) : t('auto.nowDo', { n: sim.now.count - sim.now.ask, ask: sim.now.ask })}</p>}
+      {!a.enabled && sim.now && a.recipe !== 'send_invoice' && !QUARTER.includes(a.recipe) && <p className="text-sm" style={{ color: 'var(--text-primary)' }}>{!sim.now.count ? t('auto.nowNone') : sim.now.ask === sim.now.count ? t('auto.nowAsk', { n: sim.now.count, v: eur(sim.now.total, lang) }) : t('auto.nowDo', { n: sim.now.count - sim.now.ask, ask: sim.now.ask })}</p>}
       {!a.enabled && a.recipe === 'send_invoice' && <p className="text-sm" style={{ color: 'var(--text-primary)' }}>{t('auto.nowFuture')}</p>}
     </>
   );

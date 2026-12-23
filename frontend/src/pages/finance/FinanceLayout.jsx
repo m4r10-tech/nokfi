@@ -1,6 +1,6 @@
 import { useRef, useEffect } from 'react';
 import { NavLink, Outlet, useOutletContext, useLocation } from 'react-router-dom';
-import { BookOpen, FileText, Landmark, HandCoins, Droplets, LineChart, CalendarDays, BarChart3, BadgeCheck, Building } from 'lucide-react';
+import { BookOpen, FileText, Landmark, HandCoins, Droplets, LineChart, CalendarDays, BarChart3, BadgeCheck, Building, FolderCheck } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
 import PageHeader from '../../components/PageHeader';
 
@@ -16,6 +16,7 @@ export const FINANCE_TABS = [
   { to: 'impuestos', icon: Landmark, key: 'finance.tabTaxes' },
   { to: 'cobros', icon: HandCoins, key: 'finance.tabReceivables' },
   { to: 'banco', icon: Building, key: 'bank.tab' },
+  { to: 'trimestre', icon: FolderCheck, key: 'quarterClose.tab' },
   { to: 'fugas', icon: Droplets, key: 'finance.tabLeaks' },
   { to: 'prevision', icon: LineChart, key: 'finance.tabForecast' },
   { to: 'calendario', icon: CalendarDays, key: 'finance.tabCalendar' },

@@ -120,6 +120,7 @@ me.get('/export', requireLicense, (req, res) => {
     leak_dismissals: db.prepare('SELECT party_key, party_name, created_at FROM leak_dismissals WHERE license_id = ?').all(l.id),
     agents: require('../db/agents').exportAgents(l.id), // S19
     ...require('../db/billing-plans').exportPlans(l.id), // S21: quotes y recurring_invoices
+    quarter: require('../db/quarter').exportQuarter(l.id), // S21: gestoría, facturas pedidas y lista de documentos
     automations: require('../db/automations').exportAutomations(l.id), // S21
     oauth_connections: require('../db/oauth').exportConnections(l.id), // S20: apps conectadas por OAuth (sin tokens)
     passports: require('../db/passports').listPassports(l.id, { withDocument: true }), // S20
@@ -168,6 +169,7 @@ me.delete('/', requireLicense, async (req, res) => {
   }
   audit('ACCOUNT_DELETED_BY_USER', { license_id: l.id, ip: req.ip, detail: `plan=${l.plan}` });
   getDB().prepare('DELETE FROM ai_usage WHERE license_id = ?').run(l.id);
+  require('../services/files').removeAll(l.id); // S21: documentos guardados en disco
   deleteLicense(l.id); // CASCADE: sesiones, perfil, historial, tareas, libro, claves…
   anonymizeLogs(l);
   res.json({ success: true });

@@ -214,7 +214,8 @@ async function download(path, fallbackName) {
     return { ok: false, status: res.status, data };
   }
   const blob = await res.blob();
-  const name = (res.headers.get('content-disposition') || '').match(/filename="([^"]+)"/)?.[1] || fallbackName;
+  const cd = res.headers.get('content-disposition') || '', utf8 = cd.match(/filename\*=UTF-8''([^;]+)/)?.[1];
+  const name = (utf8 && decodeURIComponent(utf8)) || cd.match(/filename="([^"]+)"/)?.[1] || fallbackName;
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = name;
@@ -222,6 +223,21 @@ async function download(path, fallbackName) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
   return { ok: true, status: res.status };
 }
+
+/* ── S21: cerrar el trimestre (Finanzas → Trimestre) ── */
+export const quarterApi = {
+  get: (q) => request(`/quarter${qs({ q })}`, { auth: true }),
+  setAdvisor: (email, lang) => request('/quarter/advisor', { method: 'PUT', auth: true, body: { email, lang } }),
+  request: (body) => request('/quarter/requests', { method: 'POST', auth: true, body }),
+  stop: (id) => request(`/quarter/requests/${encodeURIComponent(id)}/stop`, { method: 'POST', auth: true }),
+  send: (quarter, message) => request('/quarter/send', { method: 'POST', auth: true, body: { quarter, message } }),
+  package: (q) => download(`/quarter/package${qs({ q })}`, `trimestre_${q}.zip`),
+  // El cuerpo es el propio archivo (Blob), no JSON.
+  putFile: (entryId, blob, name) => request(`/quarter/files/${encodeURIComponent(entryId)}${qs({ name })}`, { method: 'PUT', auth: true, body: blob, isFormData: true }),
+  getFile: (entryId) => download(`/quarter/files/${encodeURIComponent(entryId)}`, 'documento'),
+  deleteFile: (entryId) => request(`/quarter/files/${encodeURIComponent(entryId)}`, { method: 'DELETE', auth: true }),
+  deleteFiles: () => request('/quarter/files', { method: 'DELETE', auth: true })
+};
 
 /* ── Sesión 11: emisión de facturas ── */
 /** Clave aleatoria para Idempotency-Key (crypto.randomUUID solo existe en contextos seguros). */
@@ -318,7 +334,8 @@ export const shareApi = {
   create: (label, days) => request('/share', { method: 'POST', auth: true, body: { label, days } }),
   revoke: (id) => request(`/share/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true }),
   // Vista pública: el token del enlace es la credencial (sin sesión).
-  view: (token, year) => request(`/shared/${encodeURIComponent(token)}${qs({ year })}`)
+  view: (token, year) => request(`/shared/${encodeURIComponent(token)}${qs({ year })}`),
+  package: (token) => download(`/shared/${encodeURIComponent(token)}/package`, 'trimestre.zip')
 };
 // S20 (fase 10): pasaporte financiero firmado. Crear, listar y revocar con sesión;
 // verificar es público (sin sesión): por id (enlace) o con el JSON firmado.

@@ -166,4 +166,6 @@ const billsDue = {
   }
 };
 
-module.exports = { collect, send_invoice: sendInvoiceRecipe, cash_alert: cashAlert, bills_due: billsDue, recurring: require('../invoicing/recurring').recipe, collectStage, WINDOW };
+const Quarter = require('../quarter');
+module.exports = { collect, send_invoice: sendInvoiceRecipe, cash_alert: cashAlert, bills_due: billsDue, recurring: require('../invoicing/recurring').recipe,
+  quarter_missing: Quarter.quarterMissing, quarter_send: Quarter.quarterSend, ask_supplier: Quarter.askSupplier, collectStage, WINDOW };

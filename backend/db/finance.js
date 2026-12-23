@@ -2,7 +2,8 @@
  * db/finance.js — V1: libro de ingresos y gastos + V2: lo apartado para Hacienda.
  *
  * ⚠️ Cambio de modelo de datos (aprobado): los DATOS extraídos de las facturas
- * se guardan en el servidor (por licencia); el ARCHIVO de la factura no.
+ * se guardan en el servidor (por licencia); el ARCHIVO de la factura no, salvo que
+ * el dueño lo elija (S21, services/files.js).
  * Política de privacidad actualizada en consecuencia.
  */
 

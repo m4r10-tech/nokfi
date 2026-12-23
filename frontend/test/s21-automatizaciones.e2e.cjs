@@ -5,6 +5,7 @@
  *   B  Extracto del banco (Finanzas → Banco): subir, confirmar, decidir y deshacer
  *   C  Automatizaciones: ensayo, encender, pedir permiso y apagar
  *   D  Presupuestos y facturas que se repiten: crear, enviar, facturar, repetir y emitir las del día
+ *   E  Trimestre: qué falta, pedir la factura, adjuntar y guardar documentos, ZIP y envío a la gestoría
  * En cada pantalla: sin errores de consola, sin desbordes a 360 px ni textos sin traducir.
  * Uso: VITE_API_URL=/api npm run build && node test/s21-automatizaciones.e2e.cjs   (SHOTS=<carpeta> guarda capturas; ONLY=A)
  */
@@ -35,7 +36,7 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     const c = await browser.newContext({ viewport: { width, height: width < 600 ? 800 : 900 }, reducedMotion: 'reduce', serviceWorkers: 'block', acceptDownloads: true });
     await c.addInitScript(([tok, l, th]) => { try { if (tok) sessionStorage.setItem('nokfi_session_token', tok); localStorage.setItem('nokfi_lang', l); localStorage.setItem('nokfi_theme', th); localStorage.setItem('nokfi.news.2026-10-invoicing', '1'); } catch { /* nada */ } }, [auth ? demo.token : null, lang, theme]);
     const p = await c.newPage(); p.setDefaultTimeout(8000);
-    p.on('console', m => { if (m.type() === 'error' && !/404|409|400|429|422|net::ERR/.test(m.text())) errors.push(`${url}: ${m.text().slice(0, 200)}`); });
+    p.on('console', m => { if (m.type() === 'error' && !/404|409|400|415|429|422|net::ERR/.test(m.text())) errors.push(`${url}: ${m.text().slice(0, 200)}`); });
     p.on('pageerror', e => errors.push(`${url}: ${e.message}`));
     await p.goto(demo.webUrl + url, { waitUntil: 'networkidle' });
     return p;
@@ -54,7 +55,7 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     }));
   }
   const T = { check, open, shot, everywhere, demo, B, req: (m) => require(path.join(B, m)) };
-  const parts = { A: partA, B: partB, C: partC, D: partD };
+  const parts = { A: partA, B: partB, C: partC, D: partD, E: partE };
   for (const [k, fn] of Object.entries(parts)) if (!only || only.includes(k)) { try { await fn(T); } catch (e) { check(`parte ${k} terminó`, false, e.stack.slice(0, 600)); } }
   check('sin errores de consola', errors.length === 0, errors.join('\n'));
   await browser.close(); demo.close();
@@ -154,7 +155,7 @@ async function partC({ check, open, shot, everywhere, demo, req }) {
   await p.getByRole('link', { name: 'Automatizaciones' }).first().click(); await p.getByRole('heading', { name: 'Automatizaciones' }).waitFor();
   const card = (n) => p.locator('section', { has: p.getByRole('heading', { name: n }) });
   const c = card('Que nadie me deba dinero mucho tiempo');
-  check('C todo sale apagado', await p.getByRole('button', { name: 'Probar y encender' }).count() === 4);
+  check('C todo sale apagado', await p.getByRole('button', { name: 'Probar y encender' }).count() === 6);
   await c.getByRole('button', { name: 'Probar y encender' }).click(); await c.getByText('En los últimos 30 días').waitFor();
   check('C el ensayo enseña datos de la cuenta', /Transportes López|Grúas Ramírez/.test(await c.innerText()) && /te preguntará por/.test(await c.innerText()));
   await shot(p, 'C-ensayo');
@@ -265,4 +266,106 @@ async function partD({ check, open, shot, everywhere, demo, req }) {
   check('D «Emitir las 2» las emite y desaparecen de Inicio', D.listInvoices(id).length === n + 2 && await p.getByRole('button', { name: 'Aprobar' }).count() === 0);
   check('D sin email configurado lo dice, no lo calla', /se emitió, pero el email no salió/.test(await main(p)));
   await shot(p, 'D-inicio-hecho'); await p.context().close();
+}
+
+async function partE({ check, open, shot, everywhere, demo, req }) {
+  const fs = require('fs');
+  const id = demo.licId, F = req('db/finance'), DBQ = req('db/quarter'), Q = req('services/quarter'), Bank = req('services/bank'), Files = req('services/files'), DB = req('db/automations');
+  const q = Q.current(), today = F.todayIso(), end = q.to < today ? q.to : today, label = `${q.n}T ${q.year}`;
+  const main = (p) => p.innerText('main'), dialog = (p) => p.getByRole('dialog');
+  // El correo se queda aquí: nada sale de este ordenador.
+  const mails = [], real = global.fetch, key = process.env.RESEND_API_KEY;
+  process.env.RESEND_API_KEY = 're_prueba';
+  global.fetch = async (u, o) => { if (!/api\.resend\.com/.test(String(u))) return real(u, o); mails.push(JSON.parse(o.body)); return { ok: true, status: 200, text: async () => '', json: async () => ({}) }; };
+  try {
+    F.insertEntries(id, [{ party_name: 'Ferretería El Tornillo', party_nif: 'B12345674', invoice_number: 'T-77', party_email: 'tornillo@prov.es' }, { party_name: 'Papelería Sol', party_nif: '', invoice_number: '' }].map(o => F.normalizeEntry({ type: 'expense', invoice_date: end, base: 100, vat_rate: 21, vat_amount: 21, total: 121, paid: true, ...o }).entry));
+
+    let p = await open('/app/finanzas/trimestre');
+    check('E sin extracto lo dice y lleva a Banco', /Sin el extracto del banco/.test(await main(p)) && await p.getByRole('link', { name: 'Subir el extracto' }).count() === 1);
+    check('E avisa de los gastos sin NIF ni número', /1 gasto con datos sin rellenar|\d+ gastos con datos sin rellenar/.test(await main(p)) && /Faltan NIF y número/.test(await main(p)));
+    await shot(p, 'E-sin-banco');
+    Bank.importRows(id, [{ date: q.from, amount: -88.4, concept: 'COMPRA FERRETERIA EL TORNILLO' }, { date: end, amount: -45, concept: 'PAGO TARJETA 4512 GASOLINERA LA RUTA' }, { date: end, amount: -19.9, concept: 'COMISION' }], null);
+    await p.reload({ waitUntil: 'networkidle' });
+    const missing = Q.overview({ id }, q.id).missing.length;
+    check('E dice cuántas facturas faltan', missing >= 2 && (await main(p)).includes(`Te faltan ${missing} facturas`), String(missing));
+    await shot(p, 'E-faltan');
+
+    /* Pedir la factura */
+    const row = (txt) => p.locator('li').filter({ hasText: txt });
+    await row('COMPRA FERRETERIA').getByRole('button', { name: 'Pedir la factura' }).click(); await dialog(p).waitFor();
+    check('E pedir: propone el proveedor y su email', await p.locator('#ak-email').inputValue() === 'tornillo@prov.es' && /Tornillo/.test(await p.locator('#ak-name').inputValue()));
+    await p.locator('#ak-message').fill('Es la de los tornillos'); await shot(p, 'E-pedir');
+    await dialog(p).getByRole('button', { name: 'Enviar' }).dblclick(); await p.getByText(/Pedida a tornillo@prov\.es/).waitFor();
+    check('E pedir: sale un solo email, en su nombre', mails.length === 1 && mails[0].to[0] === 'tornillo@prov.es' && /tornillos/.test(mails[0].html) && /insistirá si no llega/.test(await main(p)));
+    await row('COMPRA FERRETERIA').getByRole('button', { name: 'No insistir' }).click(); await p.getByText('insistirá si no llega').waitFor({ state: 'detached' });
+    check('E «No insistir» para los recordatorios', !DBQ.listRequests(id)[0].insist && !DB.isOn(id, 'ask_supplier'));
+    await row('GASOLINERA').getByRole('button', { name: 'No lleva factura' }).click(); await row('GASOLINERA').waitFor({ state: 'detached' });
+    check('E «No lleva factura» la quita de la lista', Q.overview({ id }, q.id).missing.length === missing - 1);
+
+    /* Documentos */
+    const pdf = Buffer.from('%PDF-1.4\nfactura de prueba\n%%EOF');
+    await p.getByText('Documentos de tus gastos').click();
+    await p.setInputFiles('input[aria-label="Adjuntar: Ferretería El Tornillo"]', { name: 'malo.pdf', mimeType: 'application/pdf', buffer: Buffer.from('MZ no es un pdf') }); await p.getByText('Ese archivo no vale').waitFor();
+    check('E un archivo que no es lo que dice: no se guarda', DBQ.listFiles(id).length === 0);
+    await p.setInputFiles('input[aria-label="Adjuntar: Ferretería El Tornillo"]', { name: 'tornillo ñ.pdf', mimeType: 'application/pdf', buffer: pdf }); await p.getByRole('button', { name: /Descargar: tornillo/ }).waitFor();
+    const f = DBQ.listFiles(id)[0], disk = fs.readFileSync(path.join(Files.DIR, f.disk_name));
+    check('E adjuntar: guardado y cifrado en el disco', !!f && !disk.includes('factura de prueba'));
+    const [d1] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /Descargar: tornillo/ }).click()]);
+    check('E se descarga igual que se subió', d1.suggestedFilename() === 'tornillo ñ.pdf' && fs.readFileSync(await d1.path()).equals(pdf), d1.suggestedFilename());
+    await shot(p, 'E-documentos');
+
+    /* Paquete y gestoría */
+    const [zip] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Descargar ZIP' }).click()]);
+    const list = (b) => ['LEEME.txt', 'libro_gastos.csv', 'libro_ingresos.csv', 'facturas_recibidas/'].every(x => b.includes(x));
+    check('E el ZIP trae el libro y los documentos', zip.suggestedFilename() === `trimestre_${q.id}.zip` && list(fs.readFileSync(await zip.path())));
+    await p.locator('#qc-email').fill('gestoria@ejemplo.es'); await p.locator('#qc-message').fill('Va todo');
+    await p.getByRole('button', { name: 'Enviar a la gestoría' }).dblclick(); await p.getByText(/Enviado el .* a gestoria@ejemplo\.es/).waitFor();
+    check('E a la gestoría sale un solo email y queda apuntado', mails.length === 2 && mails[1].to[0] === 'gestoria@ejemplo.es' && DBQ.listSends(id, q.id).length === 1 && DBQ.getAdvisor(id).email === 'gestoria@ejemplo.es');
+    const link = mails[1].html.match(/\/compartido\/[\w-]+/)[0];
+    await p.getByRole('button', { name: 'Enviar otra vez' }).click(); await p.getByText('Acabas de enviarlo').waitFor();
+    check('E repetirlo al momento no manda otro', mails.length === 2);
+    await shot(p, 'E-enviado');
+    let g = await open(link, { auth: false });
+    check('E la gestoría ve el trimestre sin cuenta', new RegExp(`Documentos del ${label}`).test(await main(g)));
+    const [z2] = await Promise.all([g.waitForEvent('download'), g.getByRole('button', { name: 'Descargar ZIP' }).click()]);
+    check('E la gestoría descarga el mismo paquete', list(fs.readFileSync(await z2.path())));
+    await shot(g, 'E-gestoria'); await g.context().close();
+    await everywhere('E-trimestre', '/app/finanzas/trimestre'); await everywhere('E-gestoria', link, { auth: false });
+
+    /* Guardar los documentos al leer facturas (XML: sin IA) */
+    const xml = fs.readFileSync(path.join(__dirname, 'fixtures/einvoice/ubl.xml'), 'utf8'), number = /<cbc:ID>([^<]+)<\/cbc:ID>/.exec(xml)[1];
+    const read = async (name) => {
+      await p.goto(demo.webUrl + '/app/finanzas/trimestre', { waitUntil: 'networkidle' }); await p.getByRole('button', { name: 'Subir facturas' }).first().click();
+      await p.locator('input[type=file]:not([webkitdirectory])').first().setInputFiles({ name, mimeType: 'application/xml', buffer: Buffer.from(xml.replace(number, name)) });
+      await p.getByRole('button', { name: /^Leer/ }).last().click(); await p.getByText('Guardar también los documentos').waitFor();
+    };
+    await read('S21-1.xml'); const box = p.getByLabel(/Guardar también los documentos/), n0 = DBQ.listFiles(id).length;
+    check('E guardar documentos viene apagado', !(await box.isChecked())); await shot(p, 'E-leer');
+    await p.getByRole('button', { name: /Guardar 1/ }).click(); await p.getByText('Documentos de tus gastos').waitFor();
+    check('E sin marcarlo no se guarda el archivo', DBQ.listFiles(id).length === n0);
+    await read('S21-2.xml'); await box.check(); await p.getByRole('button', { name: /Guardar 1/ }).click(); await p.getByText('Documentos de tus gastos').waitFor();
+    check('E marcándolo se guarda con su apunte', DBQ.listFiles(id).length === n0 + 1 && F.getEntry(id, DBQ.listFiles(id).sort((x, y) => y.id - x.id)[0].ledger_entry_id).invoice_number === 'S21-2.xml');
+
+    /* Automatizaciones */
+    DBQ.setAdvisor(id, { email: '', lang: 'es' });
+    await p.goto(demo.webUrl + '/app/automatizaciones', { waitUntil: 'networkidle' });
+    const card = (name) => p.getByRole('region', { name });
+    await card('Antes de acabar el trimestre').getByRole('button', { name: 'Probar y encender' }).click(); await p.getByText(/te faltan facturas: \d+/).waitFor();
+    check('E ensayo del aviso: desde cuándo y qué falta hoy', new RegExp(`Para el ${label} miraría`).test(await main(p)) && !/no habría hecho nada/.test(await main(p))); await shot(p, 'E-auto-aviso');
+    await card('Antes de acabar el trimestre').getByRole('button', { name: 'Encender', exact: true }).click(); await card('Antes de acabar el trimestre').getByText('Encendida', { exact: true }).waitFor();
+    await card('Manda el trimestre a mi gestoría').getByRole('button', { name: 'Probar y encender' }).click(); await p.getByText('escríbelo en Finanzas').waitFor();
+    check('E mandarlo sin email de la gestoría: dice que falta', true);
+    DBQ.setAdvisor(id, { email: 'gestoria@ejemplo.es', lang: 'es' }); await p.reload({ waitUntil: 'networkidle' });
+    await card('Manda el trimestre a mi gestoría').getByRole('button', { name: 'Probar y encender' }).click(); await p.getByText(/saldría para gestoria@ejemplo\.es/).waitFor();
+    await card('Manda el trimestre a mi gestoría').getByRole('radio', { name: 'Hazlo solo' }).click();
+    check('E «Hazlo solo» sin tope de importe (aquí no hay importe)', await card('Manda el trimestre a mi gestoría').getByLabel('Hasta qué importe').count() === 0); await shot(p, 'E-auto-enviar');
+    await card('Manda el trimestre a mi gestoría').getByRole('button', { name: 'Encender', exact: true }).click(); await p.waitForTimeout(600);
+    check('E queda encendida', DB.isOn(id, 'quarter_send') && DB.isOn(id, 'quarter_missing'));
+
+    /* Borrar todo */
+    await p.goto(demo.webUrl + '/app/finanzas/trimestre', { waitUntil: 'networkidle' });
+    await p.getByRole('button', { name: 'Borrar los documentos' }).click(); await dialog(p).getByRole('button', { name: 'Borrar los documentos' }).click(); await dialog(p).waitFor({ state: 'detached' });
+    check('E borrar los documentos los quita del disco', DBQ.listFiles(id).length === 0 && fs.readdirSync(Files.DIR).length === 0);
+    await p.context().close();
+  } finally { global.fetch = real; if (key === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = key; fs.rmSync(Files.DIR, { recursive: true, force: true }); }
 }

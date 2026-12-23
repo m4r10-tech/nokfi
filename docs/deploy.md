@@ -75,6 +75,11 @@ Cadena de tráfico: **Cliente → TLS → Cloudflare (edge, valida LE) → TLS �
   cuando ya existía el archivo), los comprobantes antiguos dejan de comprobarse y los IBAN vuelven a
   salir como nuevos. **Comprobar que son 64 hex exactos**: el arranque
   no lo valida, y con un valor malo, las rutas de agentes dan 500 y no se escribe nada.
+- **Documentos de los usuarios (S21)**: `<DB_PATH>.files/` (por defecto `backend/db/nokfi.db.files/`, 700, archivos 600,
+  git-ignored), cifrados con una clave que sale del secreto de los agentes: sin ese secreto no se pueden leer. **No van
+  en la copia de la BD ni en R2** (así se dice en la privacidad). Al cambiar de servidor se copian aparte, junto al
+  secreto; si faltan, la app sigue y solo avisa de que ese documento no está. Con menos de 3 GB libres en el disco no se
+  guardan más. Se borran a los 15 meses.
 - **`.env` (con secretos) NUNCA se commitea** (gitignored, mode 600). Backups
   con timestamp (`cp .env .env.bak.$(date…)`). Reiniciar con `pm2 restart
   --update-env` tras tocar env.
@@ -374,7 +379,7 @@ Notas:
 - Las copias locales viven en el mismo disco (corrupción o borrado accidental);
   la copia **fuera del VPS** es la de R2 (abajo).
 - Ninguna de las dos incluye el secreto de los agentes (`<DB_PATH>.agent-secret` o
-  `AGENT_SECRET`): ver §1.
+  `AGENT_SECRET`) ni los documentos de los usuarios (`<DB_PATH>.files/`): ver §1.
 
 ### Copia fuera del VPS: Cloudflare R2 (activa desde la S14, 2026-10-15)
 Tras cada copia local verificada, `backup-db.sh` llama a

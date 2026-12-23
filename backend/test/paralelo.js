@@ -33,7 +33,7 @@ function run(name, port) {
       if (m) { ok += Number(m[1]); bads += Number(m[2]); }
       if (!m || (code && !Number(m[2]))) crashed++;
       if (code) console.log(`── ${name}\n${out.split('\n').filter(l => /❌|CRASH|FATAL|Error/.test(l)).slice(0, 25).join('\n') || out.slice(-800)}`);
-      for (const f of ['', '-wal', '-shm', '.agent-secret']) fs.rmSync(path.join(__dirname, `test-e2e-${port}.db${f}`), { force: true });
+      for (const f of ['', '-wal', '-shm', '.agent-secret', '.files']) fs.rmSync(path.join(__dirname, `test-e2e-${port}.db${f}`), { force: true, recursive: true });
       resolve();
     });
   });

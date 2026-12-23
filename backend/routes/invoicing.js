@@ -43,6 +43,8 @@ const P = require('../db/billing-plans');
 const Quotes = require('../services/invoicing/quotes');
 const Recurring = require('../services/invoicing/recurring');
 
+const safe = require('../utils/safeRoute');
+
 const router = express.Router();
 router.use(requireLicense);
 
@@ -145,13 +147,13 @@ router.put('/quotes/:id', (req, res) => (idOf(req) ? send(res, Quotes.save(ctx(r
 router.delete('/quotes/:id', (req, res) => send(res, Quotes.remove(ctx(req))));
 router.post('/quotes/:id/status', (req, res) => send(res, Quotes.setStatus({ ...ctx(req), status: obj(req).status })));
 router.post('/quotes/:id/invoice', (req, res) => send(res, Quotes.toInvoice(ctx(req))));
-router.post('/quotes/:id/send', async (req, res) => send(res, await Quotes.send(ctx(req))));
-router.get('/quotes/:id/pdf', async (req, res) => {
+router.post('/quotes/:id/send', safe(async (req, res) => send(res, await Quotes.send(ctx(req)))));
+router.get('/quotes/:id/pdf', safe(async (req, res) => {
   const out = await Quotes.pdf(ctx(req));
   if (!out.file) return send(res, out);
   res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${out.file.filename}"`, 'Cache-Control': 'no-store' });
   res.send(out.file.body);
-});
+}));
 
 /* ── Facturas que se repiten (S21) ── */
 router.get('/recurring', (req, res) => res.json({ recurring: P.listRecurring(req.license.id) }));

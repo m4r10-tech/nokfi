@@ -132,6 +132,7 @@ async function runAll(now = new Date()) {
   const total = { done: 0, asked: 0 };
   try {
     DB.sweep(now);
+    require('../files').sweep();
     for (const row of DB.listEnabled()) {
       if (!has(row.recipe)) continue;
       const license = getLicenseById(row.license_id);

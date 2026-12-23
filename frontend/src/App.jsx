@@ -70,6 +70,7 @@ const Taxes = lazy(() => import('./pages/finance/Taxes'));
 const Receivables = lazy(() => import('./pages/finance/Receivables'));
 const Automatizaciones = lazy(() => import('./pages/Automatizaciones'));
 const Bank = lazy(() => import('./pages/finance/Bank'));
+const Quarter = lazy(() => import('./pages/finance/Quarter')); // S21
 const Leaks = lazy(() => import('./pages/finance/Leaks'));
 const Forecast = lazy(() => import('./pages/finance/Forecast'));
 const FiscalCalendar = lazy(() => import('./pages/finance/FiscalCalendar'));
@@ -139,6 +140,7 @@ export default function App() {
                 <Route path="impuestos" element={<Taxes />} />
                 <Route path="cobros" element={<Receivables />} />
                 <Route path="banco" element={<Bank />} />
+                <Route path="trimestre" element={<Quarter />} />
                 <Route path="fugas" element={<Leaks />} />
                 <Route path="prevision" element={<Forecast />} />
                 <Route path="calendario" element={<FiscalCalendar />} />

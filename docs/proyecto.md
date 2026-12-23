@@ -41,6 +41,12 @@
 - **Extracto del banco (S21)**: Finanzas → Banco lee en el navegador el extracto (Excel, CSV o Norma 43),
   propone qué factura es cada movimiento (importe y nombre o número), separa los pagos sin factura y pone el
   saldo. Nada se marca como cobrado o pagado sin confirmarlo (`services/bank.js`, `middleware/bankFile.js`).
+- **Cierre del trimestre (S21)**: Finanzas → Trimestre dice qué pagos del banco siguen sin factura y qué gastos no tienen
+  NIF o número, pide la factura al proveedor por email (y se la recuerda a los 7 y 14 días) y manda a la gestoría un
+  enlace de 90 días con un ZIP: libro, facturas emitidas en PDF, documentos guardados y lista de lo que falta. Dos
+  recetas más en Automatizaciones: avisar de lo que falta y mandarlo solo (`services/quarter.js`).
+- **Documentos guardados (S21)**: solo si el dueño los adjunta o lo marca al leer facturas (apagado por defecto). Cifrados
+  con AES-256-GCM en `<DB_PATH>.files/`, 4 MB por archivo, 200 MB por cuenta, 15 meses (`services/files.js`).
 - **Agentes de IA (S19)**: 15 herramientas sin IA ni créditos para el agente del
   usuario (ver, revisar, simular y escribir), con permisos del dueño y comprobantes
   firmados. Lo que pide permiso llega al dueño por email y a Inicio; al aprobarlo, Nokfi lo hace
@@ -68,7 +74,7 @@
   facturación), en castellano (raíz) e inglés (`/en/…`), prerenderizadas en el
   build y con `sitemap.xml` y `llms.txt`. Ver §24.
 - **Idiomas de la app**: es, en, fr, it, de, pl.
-- **Tests**: `cd backend && node test/e2e.test.js` → **1239** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **1276** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas).
 
@@ -224,7 +230,7 @@ nokfi/
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents, passports (S20)
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20)
-│   └── test/           # e2e.test.js + session*.tests.js (1239)
+│   └── test/           # e2e.test.js + session*.tests.js (1276)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -302,7 +308,7 @@ onboarding.
 (normas del dueño), `agent_approvals` (permisos, con la huella del contenido y
 7 días de caducidad), `agent_actions` (comprobantes firmados), `agent_entries`
 (apuntes añadidos por agentes), `party_ibans` (huella y 4 últimos del IBAN de un proveedor,
-nunca entero) y `quotes`, `quote_counters` y `recurring_invoices` (S21: presupuestos y facturas que se repiten, `db/billing-plans.js`), `automations` y `automation_runs` (S21: automatizaciones y sus casos), `bank_movements` (movimientos del extracto que sube el dueño, `key_id` 0, o que pasa el agente, con la factura con la que casan). Son tablas nuevas: las
+nunca entero) y `ledger_files`, `invoice_requests` y `quarter_sends` (S21: documentos guardados, facturas pedidas y trimestres enviados, `db/quarter.js`), `quotes`, `quote_counters` y `recurring_invoices` (S21: presupuestos y facturas que se repiten, `db/billing-plans.js`), `automations` y `automation_runs` (S21: automatizaciones y sus casos), `bank_movements` (movimientos del extracto que sube el dueño, `key_id` 0, o que pasa el agente, con la factura con la que casan). Son tablas nuevas: las
 anteriores no cambian. Se borran con la licencia y salen en «descargar mis datos» (de las listas largas,
 5.000 filas como mucho; del IBAN, los 4 últimos caracteres, no la huella). El secreto que firma los
 comprobantes y hace la huella **no está en la base de datos**: ver [`deploy.md`](deploy.md) §1.
@@ -355,9 +361,9 @@ Detalle de cada endpoint y sus códigos de error: ver [`api.md`](api.md).
 |------|------|------|
 | Auth | `/api/auth/{activate,login,verify,logout,reveal-key,change-password,request-password-reset,confirm-password-reset}` | según ruta |
 | IA | `POST /api/ai/analyze`, `/api/actions`, `POST /api/chat` (`/api/proxy/ai` responde 410) | Bearer |
-| Finanzas | `/api/ledger`, `/api/finance/*`, `/api/dashboard`, `/api/invoicing/*` | Bearer |
+| Finanzas | `/api/ledger`, `/api/finance/*`, `/api/dashboard`, `/api/invoicing/*`, `/api/bank/*`, `/api/quarter/*`, `/api/automations/*` | Bearer |
 | Cuenta | `/api/keys`, `/api/me`, `/api/share`, `/api/dev/*` | Bearer |
-| Público | `/api/shared/:token`, `/api/client-errors`, `/api/events`, `/api/geo` | sin auth (con límite) |
+| Público | `/api/shared/:token` (y `/package`), `/api/client-errors`, `/api/events`, `/api/geo` | sin auth (con límite) |
 | API v1 / MCP | `/api/v1/*`, `/api/mcp` | clave `nk_live_` / `nk_test_` (sin clave: `openapi.json`, `agent/public-key` y `agent/verify-receipt`); en `/api/mcp`, también token OAuth (S20) |
 | OAuth (S20) | `/.well-known/oauth-*`, `/oauth/{authorize,token,register,revoke}` · `/api/oauth/*` | público (con límite) · Bearer |
 | Historial | `/api/analyses`, `/api/analyses/:id` | Bearer (scoped por licencia) |

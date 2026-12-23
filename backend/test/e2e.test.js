@@ -1586,6 +1586,7 @@ async function main() {
   if (wants('session21-banco')) await require('./session21-banco.tests')({ call, check, getDB });
   if (wants('session21-automatizaciones')) await require('./session21-automatizaciones.tests')({ call, check, getDB });
   if (wants('session21-facturas')) await require('./session21-facturas.tests')({ call, check, getDB });
+  if (wants('session21-trimestre')) await require('./session21-trimestre.tests')({ call, check, getDB });
   if (wants('session21')) await require('./session21.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b T4 lote 11 — cifras, libro y facturas (retenciones antiguas, cobro, 5 %, recordatorios).
   if (wants('session15b-t4-cifras')) await require('./session15b-t4-cifras.tests')({ post, put, get, call, check, checkAsync, getDB });

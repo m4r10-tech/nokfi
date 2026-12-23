@@ -231,7 +231,8 @@ const generalLimiter = rateLimit({
   // y un análisis lento hace decenas mientras espera.
   // S15b V4: /auth/verify y /auth/logout van aparte (sessionLimiter): con 200/15 min
   // compartidos, un 429 en verify dejaba la app en un spinner sin fin.
-  skip: (req) => req.path.startsWith('/pending/') || req.path === '/auth/verify' || req.path === '/auth/logout',
+  // Subir los documentos de un trimestre son muchas peticiones seguidas: tienen su propio límite (routes/quarter.js).
+  skip: (req) => (req.method === 'PUT' && req.path.startsWith('/quarter/files/')) || req.path.startsWith('/pending/') || req.path === '/auth/verify' || req.path === '/auth/logout',
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'rate_limited', message: 'Demasiadas peticiones. Inténtalo en unos minutos.' }
@@ -357,6 +358,7 @@ app.use('/api/events', accountRoutes.webEvents);       // eventos de la web púb
 app.use('/api/approvals', require('./routes/approvals')); // S21: lo que espera el sí del dueño (sesión o enlace del email)
 app.use('/api/automations', require('./routes/automations')); // S21
 app.use('/api/bank', require('./routes/bank'));           // S21: extracto del banco
+app.use('/api/quarter', require('./routes/quarter'));     // S21: cerrar el trimestre
 app.use('/api/share', shareRoutes.share);          // enlaces de solo lectura para la gestoría
 app.use('/api/shared', shareRoutes.shared);        // vista pública del enlace (token)
 app.use('/api/v1', v1Routes);                       // API pública para automatizaciones (F4)
