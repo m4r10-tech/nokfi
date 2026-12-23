@@ -87,6 +87,9 @@ const decide = async (license, kind, id, approve, opts = {}) => (Object.hasOwn(K
 /** Email al dueño con el enlace. Nunca lanza: si falla, sigue en Inicio y en Agentes. */
 async function notify(license, kind, id) {
   try {
+    // S22: de vacaciones, puede ir a la persona de confianza (true) o esperar al resumen del día (false). Sin ausencia, null: como siempre.
+    const away = require('./away').route(license, kind, id), handled = away && await away;
+    if (typeof handled === 'boolean') return handled;
     if (!A.getApprovalEmails(license.id) || A.approvalLinksToday(license.id) >= MAX_EMAILS_DAY) return false;
     const a = get(license.id, kind, id);
     if (!a) return false;

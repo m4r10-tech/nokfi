@@ -32,6 +32,9 @@ Stripe).
 - **Automatizaciones con interruptor** — reclamar cobros, enviar cada factura al emitirla, avisar de caja baja, de
   pagos que vencen y de lo que falta del trimestre, y mandárselo a la gestoría. Antes de encenderlas se ve qué
   habrían hecho el último mes; preguntan siempre (en Inicio y por email) o actúan solas hasta un importe.
+- **Modo vacaciones** — se eligen los días, qué automatizaciones siguen y, si se quiere, quién decide por el dueño (cobros,
+  facturas y apuntes hasta un importe, por email y sin cuenta). Cada tarde llega una línea con lo que ha pasado y, al
+  volver, todo queda como estaba.
 - **Fugas, previsión de caja a 90 días y comparativa con tu sector** (datos INE).
 - **Diagnóstico** — 30 preguntas (Sí / A medias / No / No aplica) → nota de salud
   calculada con reglas fijas + informe con prioridades y plan enlazado a la app.
@@ -106,7 +109,7 @@ formulario de Stripe incrustado (Embedded Checkout), que empieza a cargar nada m
 
 ```
 nokfi/
-├── backend/            # API — Express + SQLite; test/ (e2e 1530/1530)
+├── backend/            # API — Express + SQLite; test/ (e2e 1603/1603)
 ├── frontend/           # PWA — React + Vite + Tailwind (build same-origin /api)
 ├── integrations/n8n/   # nodo de n8n (publicado en npm)
 ├── integrations/mcp-registry/ # server.json del registro oficial de MCP
@@ -133,7 +136,7 @@ cp .env.example .env   # ADMIN_SECRET (≥32), claves de IA, Stripe, Resend, PLA
 npm install --omit=optional
 npm run dev            # → http://localhost:3001
 ```
-Tests: `cd backend && node test/e2e.test.js` (**1530/1530**, sin red: la IA se simula). `node test/paralelo.js`
+Tests: `cd backend && node test/e2e.test.js` (**1603/1603**, sin red: la IA se simula). `node test/paralelo.js`
 pasa los mismos en varios procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese.
 
 ### Frontend
@@ -156,7 +159,8 @@ npm run dev            # → http://localhost:5173
 - ✅ Automatizaciones, extracto del banco, presupuestos, facturas que se repiten y cierre del trimestre
 - ✅ Carnet de los agentes y presupuestos que el cliente negocia y acepta con un enlace
 - ✅ ¿Acerté?: cambios apuntados y comparados con las facturas a los tres meses
-- ✅ e2e **1530/1530**
+- ✅ Modo vacaciones: el negocio sigue unos días sin el dueño, con una persona de confianza que decide hasta un importe
+- ✅ e2e **1603/1603**
 - 🔜 Encender el envío de VERI\*FACTU a la AEAT (hoy los registros se generan y quedan pendientes)
 - 🔜 Probar las herramientas de agentes en clientes reales de Claude y ChatGPT
 - 🔜 Posicionamiento y apps para Play Store y App Store

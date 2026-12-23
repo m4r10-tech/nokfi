@@ -8,6 +8,7 @@ import { useToast } from '../context/ToastContext';
 import PageHeader from '../components/PageHeader';
 import ErrorState from '../components/ErrorState';
 import Skeleton from '../components/Skeleton';
+import AwayCard from '../components/AwayCard';
 import { Section, Segmented, Field, Badge, ErrorBox, Notice } from '../components/ui';
 import { eur, isoDate, quarterLabel } from '../utils/money';
 import { parseAmount } from '../middleware/fileReaders';
@@ -48,6 +49,7 @@ export default function Automatizaciones() {
       <PageHeader title={t('auto.title')} description={t('auto.subtitle')} />
       {!data ? <div className="grid gap-3"><Skeleton className="h-28" /><Skeleton className="h-28" /><Skeleton className="h-28" /></div> : (
         <div className="flex flex-col gap-4">
+          <AwayCard />
           {data.automations.map(a => (
             <Recipe key={a.recipe} a={a} open={open === a.recipe} onOpen={() => setOpen(open === a.recipe ? null : a.recipe)} onSaved={() => { setOpen(null); load(); }} />
           ))}

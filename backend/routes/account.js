@@ -125,6 +125,7 @@ me.get('/export', requireLicense, (req, res) => {
     automations: require('../db/automations').exportAutomations(l.id), // S21
     agent_permits: require('../db/agent-permits').exportPermits(l.id), // S22
     decisions: require('../db/decisions').exportDecisions(l.id), // S22: ¿Acerté?
+    away: require('../db/away').exportAway(l.id), // S22: ausencias y lo que decidió la persona de confianza (sin enlaces)
     oauth_connections: require('../db/oauth').exportConnections(l.id), // S20: apps conectadas por OAuth (sin tokens)
     passports: require('../db/passports').listPassports(l.id, { withDocument: true }), // S20
     api_calls: db.prepare('SELECT key_id, method, path, status, error_code, ms, created_at FROM api_calls WHERE license_id = ? ORDER BY id DESC LIMIT 5000').all(l.id),

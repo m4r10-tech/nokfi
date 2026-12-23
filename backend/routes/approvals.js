@@ -17,6 +17,7 @@ const { requireLicense } = require('../middleware/requireLicense');
 const { getLicenseById } = require('../db/database');
 const A = require('../db/agents');
 const S = require('../services/approvals');
+const Away = require('../services/away'); // S22
 
 const router = express.Router();
 const send = (res, out) => res.status(out.status).json(out.body);
@@ -31,13 +32,16 @@ function byLink(req, res) {
   res.set('Cache-Control', 'no-store');
   const link = A.resolveApprovalLink(req.body?.token);
   const license = link && getLicenseById(link.license_id);
-  if (!license || license.status !== 'active') { res.status(404).json({ error: 'approval_link_invalid', message: 'El enlace no es válido o ha caducado.' }); return null; }
-  return { license, ...link };
+  // S22: el enlace de la persona de confianza solo vale mientras pueda decidir esto; si no, como uno caducado.
+  const away = license && link.away_id ? Away.forLink(license, link) : null;
+  if (!license || license.status !== 'active' || (link.away_id && !away)) { res.status(404).json({ error: 'approval_link_invalid', message: 'El enlace no es válido o ha caducado.' }); return null; }
+  return { license, ...link, away };
 }
 
 router.post('/link/view', linkLimiter, (req, res) => {
   const l = byLink(req, res);
   if (!l) return;
+  if (l.away) return res.json(l.away.view);
   const a = S.get(l.license.id, l.kind, l.ref_id);
   if (!a) return res.status(404).json({ error: 'approval_link_invalid' });
   const { id: _i, key_id: _k, ...view } = a;
@@ -47,6 +51,7 @@ router.post('/link/view', linkLimiter, (req, res) => {
 router.post('/link/decide', linkLimiter, async (req, res) => {
   if (typeof req.body?.approve !== 'boolean') return bad(res);
   const l = byLink(req, res);
+  if (l?.away) return send(res, await Away.decide(l.license, l.away, req.body.approve));
   if (l) send(res, await S.decide(l.license, l.kind, l.ref_id, req.body.approve, { ip: req.ip }));
 });
 

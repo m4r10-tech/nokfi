@@ -135,6 +135,7 @@ async function runAll(now = new Date()) {
   try {
     DB.sweep(now);
     require('../files').sweep();
+    try { await require('../away').tick(now); } catch (e) { console.error('[AWAY]', e.message); } // S22: modo vacaciones
     for (const row of DB.listEnabled()) {
       if (!has(row.recipe)) continue;
       const license = getLicenseById(row.license_id);

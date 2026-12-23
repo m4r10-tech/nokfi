@@ -30,6 +30,7 @@ const Compartido = lazy(() => import('./pages/Compartido'));
 const Conectar = lazy(() => import('./pages/Conectar'));
 const Aprobar = lazy(() => import('./pages/Aprobar'));
 const Presupuesto = lazy(() => import('./pages/Presupuesto'));
+const Ausencia = lazy(() => import('./pages/Ausencia'));
 const Verificar = lazy(() => import('./pages/Verificar'));
 const Legal = lazy(() => import('./pages/Legal'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -70,6 +71,7 @@ const InvoiceEditor = lazy(() => import('./pages/finance/InvoiceEditor'));
 const Taxes = lazy(() => import('./pages/finance/Taxes'));
 const Receivables = lazy(() => import('./pages/finance/Receivables'));
 const Automatizaciones = lazy(() => import('./pages/Automatizaciones'));
+const Vacaciones = lazy(() => import('./pages/Vacaciones'));
 const Bank = lazy(() => import('./pages/finance/Bank'));
 const Quarter = lazy(() => import('./pages/finance/Quarter')); // S21
 const Leaks = lazy(() => import('./pages/finance/Leaks'));
@@ -113,6 +115,8 @@ export default function App() {
             <Route path="/app/aprobar" element={<Aprobar />} />
             {/* S22: el cliente ve, negocia y acepta un presupuesto con su enlace, sin cuenta ni menús. */}
             <Route path="/app/presupuesto" element={<Presupuesto />} />
+            {/* S22: la persona de confianza acepta (o no) decidir por el dueño mientras está fuera, sin cuenta. */}
+            <Route path="/app/ausencia" element={<Ausencia />} />
             <Route path="/verificar" element={<Verificar />} />
             <Route path="/verificar/:id" element={<Verificar />} />
 
@@ -153,6 +157,7 @@ export default function App() {
                 <Route path="pasaporte" element={<Passport />} />
               </Route>
               <Route path="automatizaciones" element={<Automatizaciones />} />
+              <Route path="automatizaciones/vacaciones" element={<Vacaciones />} />
               <Route path="historial" element={<Historial />} />
               <Route path="historial/:id" element={<HistorialDetalle />} />
               <Route path="calculadoras" element={<Calculadoras />} />

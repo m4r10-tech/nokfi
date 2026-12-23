@@ -59,9 +59,19 @@ function dealLines(s, lang) {
   return [tx.quote(s.number), tx.offered(eur(s.offered)), tx.price(eur(s.price)), ...(s.below_min ? [tx.min] : []), ...(s.message ? [`«${s.message}»`] : [])];
 }
 
+/** S22: a la persona de confianza, mientras el dueño está fuera (approval.away = { owner, until }). */
+const AWAY = {
+  es: { asks: (o) => `${o} te pide que decidas`, safe: (o) => `Te llega porque aceptaste decidir por ${o} mientras está fuera. Quien tenga este enlace puede decidir: no reenvíes este email.` },
+  en: { asks: (o) => `${o} needs you to decide`, safe: (o) => `You get this because you agreed to decide for ${o} while they are away. Anyone with this link can decide: do not forward this email.` },
+  fr: { asks: (o) => `${o} vous demande de décider`, safe: (o) => `Vous le recevez car vous avez accepté de décider pour ${o} pendant son absence. Toute personne ayant ce lien peut décider : ne transférez pas cet email.` },
+  de: { asks: (o) => `${o} braucht deine Entscheidung`, safe: (o) => `Du bekommst das, weil du ${o} während der Abwesenheit vertrittst. Wer diesen Link hat, kann entscheiden: Leite diese E-Mail nicht weiter.` },
+  it: { asks: (o) => `${o} ti chiede di decidere`, safe: (o) => `Lo ricevi perché hai accettato di decidere per ${o} durante la sua assenza. Chi ha questo link può decidere: non inoltrare questa email.` },
+  pl: { asks: (o) => `${o} prosi Cię o decyzję`, safe: (o) => `Otrzymujesz to, bo zgadzasz się decydować w imieniu: ${o}, na czas nieobecności. Każdy, kto ma ten link, może zdecydować: nie przesyłaj dalej tej wiadomości.` }
+};
+
 function buildApprovalEmail({ lang: l, approval: a, token, others = 0 }) {
-  const lang = langOf(l), deal = a.kind === 'deal', tx = deal ? { ...APPROVAL[lang], ...DEAL[lang] } : APPROVAL[lang];
-  const who = a.agent || tx.agent;
+  const lang = langOf(l), away = a.away && AWAY[lang], deal = a.kind === 'deal', tx = deal ? { ...APPROVAL[lang], ...DEAL[lang] } : APPROVAL[lang];
+  const who = away ? a.away.owner : a.agent || tx.agent;
   const what = ACTIONS[lang][a.tool] || a.tool;
   const amount = typeof a.amount === 'number' ? ` · ${money(lang)(a.amount)}` : '';
   const url = `${APP_URL}/app/aprobar#${token}`;
@@ -70,7 +80,7 @@ function buildApprovalEmail({ lang: l, approval: a, token, others = 0 }) {
   const html = baseTemplate({
     title: subject,
     bodyHtml: `
-      <h2 style="margin-top:0;color:#F5F5F5;">${escapeHtml(tx.asks(who))}</h2>
+      <h2 style="margin-top:0;color:#F5F5F5;">${escapeHtml((away || tx).asks(who))}</h2>
       <div style="background:#0F0F0F;border:1px solid #2A2A28;border-radius:8px;padding:16px;color:#F5F5F5;line-height:1.6;">
         <strong>${escapeHtml(`${what}${amount}`)}</strong>
         ${(deal ? dealLines(a.summary, lang) : summaryLines(a.summary, lang)).slice(0, 20).map(x => `<div style="color:#c9c9c5;font-size:14px;">${escapeHtml(x)}</div>`).join('')}
@@ -78,7 +88,7 @@ function buildApprovalEmail({ lang: l, approval: a, token, others = 0 }) {
       <p style="margin:24px 0;"><a href="${url}" style="background:#1456A2;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;">${escapeHtml(tx.cta)}</a></p>
       ${p(tx.how)}
       ${p(`${tx.until(day(lang)(a.expires_at))}${others > 0 ? ` ${tx.others(others)}` : ''}`)}
-      ${p(`${tx.safe} ${a.kind === 'automation' ? tx.offAuto : tx.off}`, 'color:#6b6b67;font-size:12px;')}
+      ${p(away ? away.safe(who) : `${tx.safe} ${a.kind === 'automation' ? tx.offAuto : tx.off}`, 'color:#6b6b67;font-size:12px;')}
     `
   });
   return { subject, html };

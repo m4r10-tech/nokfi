@@ -200,6 +200,18 @@ export const decisionsApi = {
   update: (id, body) => request(`/decisions/${id}`, { method: 'PATCH', auth: true, body }),
   remove: (id) => request(`/decisions/${id}`, { method: 'DELETE', auth: true })
 };
+/** S22: modo vacaciones. `link*`: la persona de confianza, sin sesión (el token del enlace es la credencial). */
+export const awayApi = {
+  get: () => request('/away', { auth: true }),
+  check: (body) => request('/away/check', { method: 'POST', auth: true, body }),
+  create: (body) => request('/away', { method: 'POST', auth: true, body }),
+  update: (id, body) => request(`/away/${id}`, { method: 'PATCH', auth: true, body }),
+  end: (id) => request(`/away/${id}/end`, { method: 'POST', auth: true }),
+  cancel: (id) => request(`/away/${id}`, { method: 'DELETE', auth: true }),
+  resend: (id) => request(`/away/${id}/resend`, { method: 'POST', auth: true }),
+  linkView: (token) => request('/away/link/view', { method: 'POST', body: { token } }),
+  linkAnswer: (token, accept) => request('/away/link/answer', { method: 'POST', body: { token, accept } })
+};
 /** S21: extracto del banco. */
 export const bankApi = {
   get: () => request('/bank', { auth: true }),

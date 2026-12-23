@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1530**.
+> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1603**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -688,6 +688,29 @@ Cambios que apunta el dueño y su comparación con las facturas al mes, a los do
   fuera; si el mes no tiene ese día, su último día. A los tres meses pasa de `tracking` a `done` y su resultado ya no cambia.
 - Errores: `400 invalid_input` con `field`; `404 not_found`; `409 not_enough_data` (con `metric`), `too_many` (50 en marcha) y `finished`.
 
+### 9 quater. Modo vacaciones (`/api/away`, S22)  *(auth: Bearer; `/link/*`, público)*
+
+Una ausencia del dueño: fechas, automatizaciones de esos días y persona que decide por él. No está en la API v1 ni en el MCP.
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /` | `{ today, limits, period, last, automations, auto_collections, owner_name }`. `period`: la preparada o en marcha, o `null`; `last`: la última terminada, durante 30 días |
+| `POST /check` | Lo mismo que para crear, a medio rellenar → `{ checks, rehearsal }`. No guarda ni envía nada |
+| `POST /` | `{ starts_on, ends_on, owner_name?, delegate?: { name, email, cap } \| null, automations?: { <receta>: { enabled?, mode?, max_amount? } } }` → `201`. Recetas: `collect`, `send_invoice` y `quarter_send`. `owner_name` es obligatorio con `delegate`. `invite_error` dice si no salió el email a la persona (se reintenta solo) |
+| `PATCH /:id` | Cambia los campos que lleguen, solo antes de empezar. Con otro email, la persona tiene que aceptar de nuevo |
+| `POST /:id/end` · `DELETE /:id` | «Ya he vuelto» (manda el resumen) · cancelar, preparada o en marcha |
+| `POST /:id/resend` | Otro email para aceptar; el enlace anterior deja de valer |
+| `POST /link/view` · `POST /link/answer` | **Públicas**, con el token de `/app/ausencia#<token>` en el cuerpo: `{ token }` y `{ token, accept }`. Devuelven `owner`, `name`, `starts_on`, `ends_on`, `cap` y `state` (`pending`, `accepted`, `declined`) |
+
+- `starts_on`: de hoy a 120 días; 60 días de duración como mucho. Las fechas son días de España.
+- `checks[].code`: `email_down`, `delegate_pending`, `delegate_declined`, `tax_due`, `bills_due`, `cash_low`, `no_balance`, `balance_old`,
+  `approvals_waiting`, `recurring_due`, `quotes_expiring` y `collect_off`.
+- La persona solo decide `auto_collect`, `auto_send_invoice`, `auto_issue` y `auto_issue_send` (automatizaciones) e `issue_invoice`,
+  `add_ledger_entries` y `mark_entry_paid` (agentes), con importe y hasta `cap`. Sus emails cuentan en el tope de 10 al día.
+- Errores: `400 invalid_input` con `field` (`delegate.email`, `automations.collect.max_amount`…); `404 not_found` y, en los enlaces,
+  `away_link_invalid`; `409 away_exists`, `away_started`, `away_not_active`, `away_closed`, `away_no_invite` y `already_declined`;
+  al reenviar, `429 send_rate_limited`, `502 email_failed` y `503 email_unavailable`.
+
 ## 10. Cuenta, desarrolladores y telemetría
 
 | Ruta | Auth | Qué hace |
@@ -955,7 +978,7 @@ nada hasta pulsar un botón. El token va en el `#`, así que no llega a los regi
 datos solo está su huella, y caduca con el permiso. Rutas de la web: `GET /api/approvals`,
 `POST /api/approvals/:kind/:id { approve }` (con sesión), `POST /api/approvals/link/view { token }` y
 `POST /api/approvals/link/decide { token, approve }` (`404 approval_link_invalid`). Aprobar algo de un agente ya
-desconectado da `409 agent_disconnected`. El `kind` `deal` (S22) es el precio que propone un cliente (§16): solo lo decide el dueño. El contenido pedido se borra al hacerlo, al rechazarlo o al caducar; el
+desconectado da `409 agent_disconnected`. El `kind` `deal` (S22) es el precio que propone un cliente (§16): solo lo decide el dueño. Si el enlace es el de la persona de confianza del modo vacaciones (S22, §9 quater), la petición lleva `away: { owner, until }` y sin ids, y el enlace da `404` en cuanto deja de poder decidirla. El contenido pedido se borra al hacerlo, al rechazarlo o al caducar; el
 resultado, al caducar.
 
 En `mark_entry_paid`, sin `paid_at` se usa la fecha del día en que se ejecuta (el permiso sigue

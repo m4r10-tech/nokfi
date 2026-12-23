@@ -54,18 +54,23 @@ export default function Aprobar() {
     );
   }
   if (!a) return <AuthShell>{error ? <ErrorBox>{error}</ErrorBox> : <p className="text-sm flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}><Loader2 size={15} className="animate-spin" /> {t('common.loading')}</p>}</AuthShell>;
-  const o = a.status !== 'pending' ? outcome(t, a) : null;
+  let o = a.status !== 'pending' ? outcome(t, a) : null;
+  // S22: decide la persona de confianza. Ni se le mandan arreglos que no puede hacer, ni entra en Nokfi.
+  const { away } = a;
+  if (away && o && !o.ok) o = { ok: false, text: a.result?.sent === false ? t('away.apNotSent', { n: a.result.number, owner: away.owner }) : t('away.apFailed', { owner: away.owner }) };
   return (
     <AuthShell>
-      <h1 className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>{t(a.kind === 'deal' ? 'deal.asks' : 'approvals.asks', { name: a.agent || t('approvals.yourAgent') })}</h1>
+      <h1 className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>{away ? t('away.apTitle', { owner: away.owner }) : t(a.kind === 'deal' ? 'deal.asks' : 'approvals.asks', { name: a.agent || t('approvals.yourAgent') })}</h1>
+      {away && <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>{t('away.apFor', { owner: away.owner, d: isoDate(away.until, lang, { day: 'numeric', month: 'long' }) })}</p>}
       <div className="rounded-xl p-4 my-4 flex flex-col gap-1.5" style={{ background: 'var(--surface-2)' }}>
         <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{toolLabel(a.tool, t)}</p>
         {typeof a.amount === 'number' && <p className="text-2xl font-semibold tabular" style={{ color: 'var(--text-primary)' }}>{eur(a.amount, lang)}</p>}
         <ApprovalSummary a={a} />
+        {away && a.kind === 'agent' && a.agent && <p className="text-xs break-words" style={{ color: 'var(--text-muted)' }}>{t('away.apBy', { name: a.agent })}</p>}
       </div>
       <div className="flex flex-col gap-3" aria-live="polite">
         {error && <ErrorBox>{error}</ErrorBox>}
-        {o ? <><Notice tone={o.ok ? 'positive' : 'warning'} icon={o.ok ? CheckCircle2 : AlertTriangle}>{o.text}</Notice>{open}</> : (
+        {o ? <><Notice tone={o.ok ? 'positive' : 'warning'} icon={o.ok ? CheckCircle2 : AlertTriangle}>{o.text}</Notice>{away ? <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t('away.apClose')}</p> : open}</> : (
           <>
             <div className="grid grid-cols-2 gap-2">
               <button disabled={busy} onClick={() => decide(false)} className="btn btn-secondary"><X size={15} /> {t('dev.ag_reject')}</button>

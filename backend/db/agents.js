@@ -111,6 +111,7 @@ function runAgentsSchema(db) {
   ensureColumn(db, 'agent_approvals', 'executed_at', 'TEXT DEFAULT NULL');
   ensureColumn(db, 'agent_approvals', 'delivered_at', 'TEXT DEFAULT NULL');
   ensureColumn(db, 'owner_rules', 'approval_emails', 'INTEGER NOT NULL DEFAULT 1');
+  ensureColumn(db, 'approval_links', 'away_id', 'INTEGER DEFAULT NULL'); // S22: enlace de la persona de confianza (vacío = del dueño)
 }
 
 const json = (s, d) => { try { return JSON.parse(s); } catch { return d; } };
@@ -213,14 +214,14 @@ const purgeApprovals = () => getDB().prepare(`UPDATE agent_approvals SET args_js
 
 /* ── Enlaces de aprobación por email ── */
 const linkHash = (t) => require('crypto').createHash('sha256').update(t).digest('hex');
-function createApprovalLink(license_id, kind, ref_id, expires_at) {
+function createApprovalLink(license_id, kind, ref_id, expires_at, away_id = null) {
   const token = require('crypto').randomBytes(32).toString('base64url');
-  getDB().prepare('INSERT INTO approval_links (token_hash, license_id, kind, ref_id, expires_at) VALUES (?, ?, ?, ?, ?)').run(linkHash(token), license_id, kind, ref_id, expires_at);
+  getDB().prepare('INSERT INTO approval_links (token_hash, license_id, kind, ref_id, expires_at, away_id) VALUES (?, ?, ?, ?, ?, ?)').run(linkHash(token), license_id, kind, ref_id, expires_at, away_id);
   return token;
 }
 function resolveApprovalLink(token) {
   if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{40,50}$/.test(token)) return null;
-  return getDB().prepare("SELECT license_id, kind, ref_id FROM approval_links WHERE token_hash = ? AND expires_at > datetime('now')").get(linkHash(token)) || null;
+  return getDB().prepare("SELECT license_id, kind, ref_id, away_id FROM approval_links WHERE token_hash = ? AND expires_at > datetime('now')").get(linkHash(token)) || null;
 }
 const approvalLinksToday = (license_id) => getDB().prepare("SELECT COUNT(*) c FROM approval_links WHERE license_id = ? AND created_at > datetime('now', '-1 day')").get(license_id).c;
 const purgeApprovalLinks = () => getDB().prepare("DELETE FROM approval_links WHERE expires_at < datetime('now', '-1 day')").run().changes;
