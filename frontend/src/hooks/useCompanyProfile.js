@@ -52,9 +52,11 @@ export function useCompanyProfile() {
     return () => { alive = false; };
   }, []);
 
-  const updateProfile = (partial) => {
+  // remote: false = el servidor ya lo ha guardado (S21: el saldo del extracto); solo se actualiza lo que se ve.
+  const updateProfile = (partial, { remote = true } = {}) => {
     // UI responsiva: estado local actualizado en el acto.
     setProfile(p => ({ ...EMPTY_PROFILE, ...p, ...partial }));
+    if (!remote) return;
     // ACUMULA los partials en vez de mandar solo el último: así editar
     // companyName y, dentro de 600ms, sector no pierde el cambio del primero
     // (antes, el último partial pisaba a los anteriores). El backend hace merge

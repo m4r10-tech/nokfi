@@ -37,7 +37,7 @@ function keys() {
   const priv = crypto.createPrivateKey({ key: Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), derive('nokfi-receipts')]), format: 'der', type: 'pkcs8' });
   const pub = crypto.createPublicKey(priv);
   const publicPem = pub.export({ type: 'spki', format: 'pem' });
-  cache = { hmac: derive('nokfi-iban'), priv, pub, publicPem, secretId: crypto.createHash('sha256').update(publicPem).digest('hex').slice(0, 12) };
+  cache = { hmac: derive('nokfi-iban'), files: derive('nokfi-files'), priv, pub, publicPem, secretId: crypto.createHash('sha256').update(publicPem).digest('hex').slice(0, 12) };
   return cache;
 }
 
@@ -61,4 +61,4 @@ function verifyBytes(buf, signature) {
 const publicJwk = () => ({ ...keys().pub.export({ format: 'jwk' }), kid: keys().secretId, alg: 'EdDSA', use: 'sig' });
 const ibanHash = (licenseId, iban) => crypto.createHmac('sha256', keys().hmac).update(`${licenseId}:${iban}`).digest('hex');
 
-module.exports = { canonical, sign, verify, ibanHash, secretId: () => keys().secretId, publicPem: () => keys().publicPem, signBytes, verifyBytes, publicJwk };
+module.exports = { filesKey: () => keys().files, canonical, sign, verify, ibanHash, secretId: () => keys().secretId, publicPem: () => keys().publicPem, signBytes, verifyBytes, publicJwk };

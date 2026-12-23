@@ -12,6 +12,7 @@ backend/db/*.db
 backend/db/*.db-journal
 backend/db/*.db-wal
 backend/db/*.db-shm
+backend/db/*.db.files/
 backend/db/backups/
 
 # Artefactos de sesión de desarrollo / capturas

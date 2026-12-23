@@ -1,0 +1,141 @@
+/**
+ * utils/ownerEmails.js — S21: emails al dueño de la cuenta que piden su sí.
+ * El envío y la plantilla son los de utils/mailer.js. Seis idiomas.
+ */
+
+'use strict';
+
+const { dispatch, baseTemplate, escapeHtml, LOCALES, APP_URL } = require('./mailer');
+
+const ACTIONS = {
+  es: { add_ledger_entries: 'Añadir apuntes al libro', undo_agent_entry: 'Deshacer un apunte', mark_entry_paid: 'Marcar como cobrada o pagada', set_cash_balance: 'Actualizar el saldo de caja', issue_invoice: 'Emitir una factura', rectify_invoice: 'Emitir una factura rectificativa', cancel_invoice: 'Anular una factura', set_invoice_status: 'Cambiar el estado de una factura', auto_collect: 'Reclamar un cobro por email', auto_send_invoice: 'Enviar una factura al cliente', auto_issue: 'Emitir una factura que se repite', auto_issue_send: 'Emitir y enviar una factura que se repite', auto_quarter_send: 'Enviar el trimestre a la gestoría' },
+  en: { add_ledger_entries: 'Add entries to the books', undo_agent_entry: 'Undo an entry', mark_entry_paid: 'Mark as collected or paid', set_cash_balance: 'Update the cash balance', issue_invoice: 'Issue an invoice', rectify_invoice: 'Issue a corrective invoice', cancel_invoice: 'Cancel an invoice', set_invoice_status: 'Change an invoice status', auto_collect: 'Chase a payment by email', auto_send_invoice: 'Send an invoice to the customer', auto_issue: 'Issue a recurring invoice', auto_issue_send: 'Issue and send a recurring invoice', auto_quarter_send: 'Send the quarter to the accountant' },
+  fr: { add_ledger_entries: 'Ajouter des écritures au livre', undo_agent_entry: 'Annuler une écriture', mark_entry_paid: 'Marquer comme encaissée ou payée', set_cash_balance: 'Mettre à jour le solde de trésorerie', issue_invoice: 'Émettre une facture', rectify_invoice: 'Émettre une facture rectificative', cancel_invoice: 'Annuler une facture', set_invoice_status: "Changer le statut d'une facture", auto_collect: 'Relancer un impayé par email', auto_send_invoice: 'Envoyer une facture au client', auto_issue: 'Émettre une facture récurrente', auto_issue_send: 'Émettre et envoyer une facture récurrente', auto_quarter_send: 'Envoyer le trimestre au comptable' },
+  de: { add_ledger_entries: 'Buchungen hinzufügen', undo_agent_entry: 'Buchung rückgängig machen', mark_entry_paid: 'Als bezahlt markieren', set_cash_balance: 'Kassenstand aktualisieren', issue_invoice: 'Rechnung ausstellen', rectify_invoice: 'Korrekturrechnung ausstellen', cancel_invoice: 'Rechnung stornieren', set_invoice_status: 'Rechnungsstatus ändern', auto_collect: 'Zahlung per E-Mail anmahnen', auto_send_invoice: 'Rechnung an den Kunden senden', auto_issue: 'Wiederkehrende Rechnung ausstellen', auto_issue_send: 'Wiederkehrende Rechnung ausstellen und senden', auto_quarter_send: 'Das Quartal an die Steuerberatung senden' },
+  it: { add_ledger_entries: 'Aggiungere voci al registro', undo_agent_entry: 'Annullare una voce', mark_entry_paid: 'Segnare come incassata o pagata', set_cash_balance: 'Aggiornare il saldo di cassa', issue_invoice: 'Emettere una fattura', rectify_invoice: 'Emettere una fattura rettificativa', cancel_invoice: 'Annullare una fattura', set_invoice_status: 'Cambiare lo stato di una fattura', auto_collect: 'Sollecitare un pagamento via email', auto_send_invoice: 'Inviare una fattura al cliente', auto_issue: 'Emettere una fattura ricorrente', auto_issue_send: 'Emettere e inviare una fattura ricorrente', auto_quarter_send: 'Inviare il trimestre al commercialista' },
+  pl: { add_ledger_entries: 'Dodanie wpisów do księgi', undo_agent_entry: 'Cofnięcie wpisu', mark_entry_paid: 'Oznaczenie jako zapłacone', set_cash_balance: 'Aktualizacja salda', issue_invoice: 'Wystawienie faktury', rectify_invoice: 'Wystawienie faktury korygującej', cancel_invoice: 'Anulowanie faktury', set_invoice_status: 'Zmiana statusu faktury', auto_collect: 'Przypomnienie o płatności e-mailem', auto_send_invoice: 'Wysłanie faktury do klienta', auto_issue: 'Wystawienie faktury cyklicznej', auto_issue_send: 'Wystawienie i wysłanie faktury cyklicznej', auto_quarter_send: 'Wysłanie kwartału do biura rachunkowego' }
+};
+const APPROVAL = {
+  es: { asks: (n) => `${n} te pide permiso`, agent: 'Tu agente', cta: 'Ver y decidir', how: 'El botón abre la petición. Nada se hace hasta que pulses «Aprobar»; si lo apruebas, Nokfi lo hace al momento.', until: (d) => `Puedes decidir hasta el ${d}.`, others: (n) => `Hay ${n} más esperando en Inicio.`, safe: 'Quien tenga este enlace puede decidir por ti: no reenvíes este email.', off: 'Puedes desactivar estos avisos en Desarrolladores › Agentes.', offAuto: 'Puedes desactivar estos avisos en Automatizaciones.' },
+  en: { asks: (n) => `${n} is asking for your permission`, agent: 'Your agent', cta: 'View and decide', how: 'The button opens the request. Nothing happens until you press “Approve”; if you approve it, Nokfi does it right away.', until: (d) => `You can decide until ${d}.`, others: (n) => `${n} more waiting on your Home screen.`, safe: 'Anyone with this link can decide for you: do not forward this email.', off: 'You can turn these emails off in Developers › Agents.', offAuto: 'You can turn these emails off in Automations.' },
+  fr: { asks: (n) => `${n} vous demande la permission`, agent: 'Votre agent', cta: 'Voir et décider', how: 'Le bouton ouvre la demande. Rien ne se fait tant que vous n’appuyez pas sur « Approuver » ; si vous l’approuvez, Nokfi le fait aussitôt.', until: (d) => `Vous pouvez décider jusqu’au ${d}.`, others: (n) => `${n} de plus en attente dans l’Accueil.`, safe: 'Toute personne ayant ce lien peut décider à votre place : ne transférez pas cet email.', off: 'Vous pouvez désactiver ces emails dans Développeurs › Agents.', offAuto: 'Vous pouvez désactiver ces emails dans Automatisations.' },
+  de: { asks: (n) => `${n} bittet um deine Erlaubnis`, agent: 'Dein Agent', cta: 'Ansehen und entscheiden', how: 'Der Button öffnet die Anfrage. Es passiert nichts, bis du auf „Genehmigen“ klickst; dann erledigt Nokfi es sofort.', until: (d) => `Du kannst bis zum ${d} entscheiden.`, others: (n) => `${n} weitere warten auf der Startseite.`, safe: 'Wer diesen Link hat, kann für dich entscheiden: Leite diese E-Mail nicht weiter.', off: 'Du kannst diese E-Mails unter Entwickler › Agenten abschalten.', offAuto: 'Du kannst diese E-Mails unter Automatisierungen abschalten.' },
+  it: { asks: (n) => `${n} ti chiede il permesso`, agent: 'Il tuo agente', cta: 'Vedi e decidi', how: 'Il pulsante apre la richiesta. Non succede nulla finché non premi «Approva»; se approvi, Nokfi lo fa subito.', until: (d) => `Puoi decidere fino al ${d}.`, others: (n) => `Altre ${n} in attesa nella Home.`, safe: 'Chi ha questo link può decidere al posto tuo: non inoltrare questa email.', off: 'Puoi disattivare queste email in Sviluppatori › Agenti.', offAuto: 'Puoi disattivare queste email in Automazioni.' },
+  pl: { asks: (n) => `${n} prosi o Twoją zgodę`, agent: 'Twój agent', cta: 'Zobacz i zdecyduj', how: 'Przycisk otwiera prośbę. Nic się nie stanie, dopóki nie klikniesz „Zatwierdź”; po zatwierdzeniu Nokfi zrobi to od razu.', until: (d) => `Możesz zdecydować do ${d}.`, others: (n) => `Kolejne oczekujące na ekranie głównym: ${n}.`, safe: 'Każdy, kto ma ten link, może zdecydować za Ciebie: nie przesyłaj dalej tej wiadomości.', off: 'Możesz wyłączyć te wiadomości w sekcji Deweloperzy › Agenci.', offAuto: 'Możesz wyłączyć te wiadomości w sekcji Automatyzacje.' }
+};
+
+const langOf = (l) => (APPROVAL[l] ? l : 'es');
+const money = (lang) => (n) => Number(n || 0).toLocaleString(LOCALES[lang], { style: 'currency', currency: 'EUR' });
+const day = (lang) => (s) => new Date(`${String(s).slice(0, 10)}T00:00:00Z`).toLocaleDateString(LOCALES[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+/** Datos de la petición en líneas cortas (mismo criterio que frontend/src/utils/agentSummary.js). */
+function summaryLines(s, lang) {
+  const eur = money(lang), date = day(lang);
+  const item = (x) => String(x)
+    .replace(/^([+−])(-?\d+(?:\.\d+)?) €(?= · )/, (_, sign, n) => eur(sign === '−' ? -Number(n) : Number(n)))
+    .replace(/^(\S+ × .* · )(-?\d+(?:\.\d+)?) €$/, (_, head, n) => head + eur(Number(n)))
+    .replace(/( · )(\d{4}-\d{2}-\d{2})$/, (_, dot, d) => dot + date(d));
+  const hide = s?.items ? ['type', 'count', 'total'] : [];
+  return Object.entries(s || {}).filter(([k, v]) => !hide.includes(k) && v !== null && v !== '' && v !== undefined).flatMap(([k, v]) => {
+    if (Array.isArray(v)) return v.map(item);
+    if (['total', 'total_with_vat', 'balance'].includes(k) && typeof v === 'number') return [eur(v)];
+    if (k === 'paid_at') return [date(v)];
+    if (/_id$/.test(k)) return [`#${v}`];
+    return [String(v)];
+  });
+}
+
+function buildApprovalEmail({ lang: l, approval: a, token, others = 0 }) {
+  const lang = langOf(l), tx = APPROVAL[lang];
+  const who = a.agent || tx.agent;
+  const what = ACTIONS[lang][a.tool] || a.tool;
+  const amount = typeof a.amount === 'number' ? ` · ${money(lang)(a.amount)}` : '';
+  const url = `${APP_URL}/app/aprobar#${token}`;
+  const p = (t, style = 'color:#c9c9c5;') => `<p style="${style}line-height:1.6;">${escapeHtml(t)}</p>`;
+  const subject = `${who}: ${what}${amount}`.replace(/[\r\n]+/g, ' ').slice(0, 180);
+  const html = baseTemplate({
+    title: subject,
+    bodyHtml: `
+      <h2 style="margin-top:0;color:#F5F5F5;">${escapeHtml(tx.asks(who))}</h2>
+      <div style="background:#0F0F0F;border:1px solid #2A2A28;border-radius:8px;padding:16px;color:#F5F5F5;line-height:1.6;">
+        <strong>${escapeHtml(`${what}${amount}`)}</strong>
+        ${summaryLines(a.summary, lang).slice(0, 20).map(x => `<div style="color:#c9c9c5;font-size:14px;">${escapeHtml(x)}</div>`).join('')}
+      </div>
+      <p style="margin:24px 0;"><a href="${url}" style="background:#1456A2;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;">${escapeHtml(tx.cta)}</a></p>
+      ${p(tx.how)}
+      ${p(`${tx.until(day(lang)(a.expires_at))}${others > 0 ? ` ${tx.others(others)}` : ''}`)}
+      ${p(`${tx.safe} ${a.kind === 'automation' ? tx.offAuto : tx.off}`, 'color:#6b6b67;font-size:12px;')}
+    `
+  });
+  return { subject, html };
+}
+
+const sendApprovalEmail = ({ to, ...o }) => dispatch({ to, ...buildApprovalEmail(o) });
+
+/* ── Avisos de las automatizaciones (solo informan) ── */
+const NOTICE = {
+  es: {
+    quarter_missing: { subject: (x) => (x.covers ? (x.n === 1 ? `Te falta 1 factura del ${x.q}` : `Te faltan ${x.n} facturas del ${x.q}`) : `Sube el extracto para cerrar el ${x.q}`), body: (x) => (x.covers ? `Son pagos del banco sin factura en tu libro. El plazo del trimestre acaba el ${x.date}. Desde Nokfi puedes pedírselas a cada proveedor.` : `El plazo del trimestre acaba el ${x.date}. Con el extracto del banco, Nokfi te dice qué facturas te faltan.`), cta: 'Cerrar el trimestre' },
+    cash_alert: { subject: (x) => `Tu caja puede bajar de ${x.threshold}`, body: (x) => `Con los cobros y pagos que tienes en Nokfi, el ${x.date} tu saldo bajaría de ${x.threshold}. El punto más bajo sería ${x.min}, el ${x.min_date}.`, cta: 'Ver la previsión' },
+    bills_due: { subject: (x) => (x.n === 1 ? 'Tienes 1 pago que vence pronto' : `Tienes ${x.n} pagos que vencen pronto`), body: (x) => `Vencen en los próximos ${x.days} días:`, cta: 'Ver el libro' },
+    balance_old: { subject: () => 'El aviso de caja necesita tu saldo', body: (x) => (x.days ? `Tu saldo es de hace ${x.days} días, así que el aviso de caja puede fallar. Actualízalo o sube el extracto del banco.` : 'Has encendido el aviso de caja, pero falta tu saldo. Ponlo o sube el extracto del banco.'), cta: 'Subir el extracto' },
+    off: 'Te lo envía una automatización que encendiste tú. Puedes apagarla en Automatizaciones.'
+  },
+  en: {
+    quarter_missing: { subject: (x) => (x.covers ? (x.n === 1 ? `1 invoice is missing for ${x.q}` : `${x.n} invoices are missing for ${x.q}`) : `Upload your statement to close ${x.q}`), body: (x) => (x.covers ? `These are bank payments with no invoice in your ledger. The quarter’s deadline is ${x.date}. You can ask each supplier for them from Nokfi.` : `The quarter’s deadline is ${x.date}. With your bank statement, Nokfi tells you which invoices are missing.`), cta: 'Close the quarter' },
+    cash_alert: { subject: (x) => `Your cash may drop below ${x.threshold}`, body: (x) => `Based on the income and payments in Nokfi, your balance would drop below ${x.threshold} on ${x.date}. The lowest point would be ${x.min} on ${x.min_date}.`, cta: 'View the forecast' },
+    bills_due: { subject: (x) => (x.n === 1 ? 'You have 1 payment due soon' : `You have ${x.n} payments due soon`), body: (x) => `Due in the next ${x.days} days:`, cta: 'Open the ledger' },
+    balance_old: { subject: () => 'The cash alert needs your balance', body: (x) => (x.days ? `Your balance is ${x.days} days old, so the cash alert may be wrong. Update it or upload your bank statement.` : 'You turned on the cash alert, but your balance is missing. Enter it or upload your bank statement.'), cta: 'Upload the statement' },
+    off: 'Sent by an automation you turned on. You can turn it off in Automations.'
+  },
+  fr: {
+    quarter_missing: { subject: (x) => (x.covers ? (x.n === 1 ? `Il vous manque 1 facture du ${x.q}` : `Il vous manque ${x.n} factures du ${x.q}`) : `Importez le relevé pour clôturer le ${x.q}`), body: (x) => (x.covers ? `Ce sont des paiements bancaires sans facture dans votre registre. L’échéance du trimestre est le ${x.date}. Depuis Nokfi, vous pouvez les demander à chaque fournisseur.` : `L’échéance du trimestre est le ${x.date}. Avec le relevé bancaire, Nokfi vous dit quelles factures manquent.`), cta: 'Clôturer le trimestre' },
+    cash_alert: { subject: (x) => `Votre trésorerie peut passer sous ${x.threshold}`, body: (x) => `D’après les encaissements et paiements présents dans Nokfi, votre solde passerait sous ${x.threshold} le ${x.date}. Le point le plus bas serait de ${x.min}, le ${x.min_date}.`, cta: 'Voir la prévision' },
+    bills_due: { subject: (x) => (x.n === 1 ? 'Vous avez 1 paiement à échéance proche' : `Vous avez ${x.n} paiements à échéance proche`), body: (x) => `Échéance dans les ${x.days} prochains jours :`, cta: 'Voir le registre' },
+    balance_old: { subject: () => 'L’alerte de trésorerie a besoin de votre solde', body: (x) => (x.days ? `Votre solde date d’il y a ${x.days} jours : l’alerte de trésorerie peut se tromper. Mettez-le à jour ou importez le relevé bancaire.` : 'Vous avez activé l’alerte de trésorerie, mais votre solde manque. Saisissez-le ou importez le relevé bancaire.'), cta: 'Importer le relevé' },
+    off: 'Envoyé par une automatisation que vous avez activée. Vous pouvez la désactiver dans Automatisations.'
+  },
+  de: {
+    quarter_missing: { subject: (x) => (x.covers ? (x.n === 1 ? `Dir fehlt 1 Rechnung für ${x.q}` : `Dir fehlen ${x.n} Rechnungen für ${x.q}`) : `Lade den Kontoauszug hoch, um ${x.q} abzuschließen`), body: (x) => (x.covers ? `Das sind Bankzahlungen ohne Rechnung in deinem Journal. Die Frist für das Quartal endet am ${x.date}. In Nokfi kannst du sie bei jedem Lieferanten anfordern.` : `Die Frist für das Quartal endet am ${x.date}. Mit dem Kontoauszug sagt dir Nokfi, welche Rechnungen fehlen.`), cta: 'Quartal abschließen' },
+    cash_alert: { subject: (x) => `Dein Kontostand könnte unter ${x.threshold} fallen`, body: (x) => `Nach den Ein- und Auszahlungen in Nokfi würde dein Kontostand am ${x.date} unter ${x.threshold} fallen. Der tiefste Stand wäre ${x.min} am ${x.min_date}.`, cta: 'Prognose ansehen' },
+    bills_due: { subject: (x) => (x.n === 1 ? '1 Zahlung ist bald fällig' : `${x.n} Zahlungen sind bald fällig`), body: (x) => `Fällig in den nächsten ${x.days} Tagen:`, cta: 'Journal öffnen' },
+    balance_old: { subject: () => 'Die Liquiditätswarnung braucht deinen Kontostand', body: (x) => (x.days ? `Dein Kontostand ist ${x.days} Tage alt, daher kann die Warnung falsch liegen. Aktualisiere ihn oder lade den Kontoauszug hoch.` : 'Du hast die Liquiditätswarnung eingeschaltet, aber dein Kontostand fehlt. Trage ihn ein oder lade den Kontoauszug hoch.'), cta: 'Auszug hochladen' },
+    off: 'Gesendet von einer Automatisierung, die du eingeschaltet hast. Du kannst sie unter Automatisierungen ausschalten.'
+  },
+  it: {
+    quarter_missing: { subject: (x) => (x.covers ? (x.n === 1 ? `Ti manca 1 fattura del ${x.q}` : `Ti mancano ${x.n} fatture del ${x.q}`) : `Carica l’estratto conto per chiudere il ${x.q}`), body: (x) => (x.covers ? `Sono pagamenti bancari senza fattura nel tuo registro. La scadenza del trimestre è il ${x.date}. Da Nokfi puoi chiederle a ogni fornitore.` : `La scadenza del trimestre è il ${x.date}. Con l’estratto conto, Nokfi ti dice quali fatture mancano.`), cta: 'Chiudi il trimestre' },
+    cash_alert: { subject: (x) => `La tua cassa può scendere sotto ${x.threshold}`, body: (x) => `Con gli incassi e i pagamenti presenti in Nokfi, il ${x.date} il tuo saldo scenderebbe sotto ${x.threshold}. Il punto più basso sarebbe ${x.min}, il ${x.min_date}.`, cta: 'Vedi la previsione' },
+    bills_due: { subject: (x) => (x.n === 1 ? 'Hai 1 pagamento in scadenza' : `Hai ${x.n} pagamenti in scadenza`), body: (x) => `Scadono nei prossimi ${x.days} giorni:`, cta: 'Apri il registro' },
+    balance_old: { subject: () => 'L’avviso di cassa ha bisogno del tuo saldo', body: (x) => (x.days ? `Il tuo saldo è di ${x.days} giorni fa, quindi l’avviso di cassa può sbagliare. Aggiornalo o carica l’estratto conto.` : 'Hai attivato l’avviso di cassa, ma manca il tuo saldo. Inseriscilo o carica l’estratto conto.'), cta: 'Carica l’estratto' },
+    off: 'Inviato da un’automazione che hai attivato tu. Puoi disattivarla in Automazioni.'
+  },
+  pl: {
+    quarter_missing: { subject: (x) => (x.covers ? `Brakujące faktury za ${x.q}: ${x.n}` : `Prześlij wyciąg, aby zamknąć ${x.q}`), body: (x) => (x.covers ? `To płatności bankowe bez faktury w Twoim rejestrze. Termin za kwartał upływa ${x.date}. W Nokfi możesz poprosić o nie każdego dostawcę.` : `Termin za kwartał upływa ${x.date}. Na podstawie wyciągu Nokfi powie Ci, których faktur brakuje.`), cta: 'Zamknij kwartał' },
+    cash_alert: { subject: (x) => `Twoje saldo może spaść poniżej ${x.threshold}`, body: (x) => `Według wpływów i płatności w Nokfi Twoje saldo spadnie poniżej ${x.threshold} dnia ${x.date}. Najniższy poziom to ${x.min}, dnia ${x.min_date}.`, cta: 'Zobacz prognozę' },
+    bills_due: { subject: (x) => `Zbliżające się terminy płatności: ${x.n}`, body: (x) => `Termin w ciągu najbliższych dni (${x.days}):`, cta: 'Otwórz rejestr' },
+    balance_old: { subject: () => 'Alert gotówkowy potrzebuje Twojego salda', body: (x) => (x.days ? `Twoje saldo nie było aktualizowane od ${x.days} dni, więc alert może się mylić. Zaktualizuj je lub prześlij wyciąg bankowy.` : 'Włączono alert gotówkowy, ale brakuje Twojego salda. Wpisz je lub prześlij wyciąg bankowy.'), cta: 'Prześlij wyciąg' },
+    off: 'Wysłane przez włączoną przez Ciebie automatyzację. Możesz ją wyłączyć w sekcji Automatyzacje.'
+  }
+};
+const NOTICE_URL = { cash_alert: '/app/finanzas/prevision', bills_due: '/app/finanzas/libro', balance_old: '/app/finanzas/banco', quarter_missing: '/app/finanzas/trimestre' };
+
+function buildNoticeEmail({ lang: l, kind, items = [], days = 0 }) {
+  const lang = langOf(l), tx = NOTICE[lang][kind], eur = money(lang), date = day(lang), one = items[0] || {};
+  const x = { n: items.length, days, ...(kind === 'cash_alert' ? { threshold: eur(one.threshold), min: eur(one.min), date: date(one.date), min_date: date(one.min_date) } : {}), ...(kind === 'quarter_missing' ? { n: one.n, covers: one.covers, q: one.number, date: date(one.deadline) } : {}) };
+  const subject = tx.subject(x);
+  const list = kind === 'bills_due' ? items.slice(0, 20).map(i => [i.party, i.number, eur(i.total), date(i.date)].filter(Boolean).join(' · ')) : kind === 'quarter_missing' ? (one.list || []).map(i => [date(i.date), i.concept, eur(i.amount)].filter(Boolean).join(' · ')) : [];
+  const html = baseTemplate({
+    title: subject,
+    bodyHtml: `
+      <h2 style="margin-top:0;color:#F5F5F5;">${escapeHtml(subject)}</h2>
+      <p style="color:#c9c9c5;line-height:1.6;">${escapeHtml(tx.body(x))}</p>
+      ${list.map(t => `<div style="color:#F5F5F5;font-size:14px;line-height:1.8;">${escapeHtml(t)}</div>`).join('')}
+      <p style="margin:24px 0;"><a href="${APP_URL}${NOTICE_URL[kind]}" style="background:#1456A2;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;">${escapeHtml(tx.cta)}</a></p>
+      <p style="color:#6b6b67;font-size:12px;line-height:1.6;">${escapeHtml(NOTICE[lang].off)}</p>
+    `
+  });
+  return { subject, html };
+}
+const sendNoticeEmail = ({ to, ...o }) => dispatch({ to, ...buildNoticeEmail(o) });
+
+module.exports = { ACTIONS, NOTICE, summaryLines, buildApprovalEmail, sendApprovalEmail, buildNoticeEmail, sendNoticeEmail };

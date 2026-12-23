@@ -1,4 +1,4 @@
-import { FileReadError } from './fileErrors';
+import { FileReadError } from './fileErrors.js';
 
 /**
  * Lectura LOCAL de archivos (sesión 4). Todo ocurre en el navegador: los
@@ -20,13 +20,13 @@ export const extOf = (name) => {
  * que un CSV en UTF-8 salía con tildes rotas ("bÃ¡sica"). Se prueba UTF-8
  * estricto y, si no es válido, Windows-1252 (lo que exporta Excel en España).
  */
-function decodeCsv(buffer) {
+export function decodeCsv(buffer) {
   try { return new TextDecoder('utf-8', { fatal: true }).decode(buffer).replace(/^\uFEFF/, ''); }
   catch { return new TextDecoder('windows-1252').decode(buffer); }
 }
 
 /** Date de SheetJS (medianoche local, a veces con segundos de desfase) → 'YYYY-MM-DD'. */
-function dateToIso(d) {
+export function dateToIso(d) {
   const r = new Date(d.getTime() + 60000); // absorbe el desfase de segundos de SheetJS
   return `${r.getFullYear()}-${String(r.getMonth() + 1).padStart(2, '0')}-${String(r.getDate()).padStart(2, '0')}`;
 }

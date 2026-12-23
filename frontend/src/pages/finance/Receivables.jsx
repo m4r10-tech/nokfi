@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useOutletContext } from 'react-router-dom';
-import { HandCoins, Mail, Check, Loader2, Copy, BellRing, AtSign, Info, Sparkles } from 'lucide-react';
+import { Link, useOutletContext } from 'react-router-dom';
+import { HandCoins, Mail, Check, Loader2, Copy, BellRing, AtSign, Info, Sparkles, Building } from 'lucide-react';
 import { financeApi, ledgerApi } from '../../middleware/api';
 import { apiErrorMessage, isConnectivityError } from '../../middleware/errors';
 import { useLang } from '../../context/LangContext';
@@ -73,13 +73,19 @@ export default function Receivables() {
           hint={data.avg_collection_days == null ? t('finance.receivables.avgDaysNone') : undefined} />
       </div>
 
+      {data.automation ? (
+        <p className="card p-4 text-sm flex items-start gap-2" style={{ color: 'var(--text-secondary)' }}><BellRing size={15} className="shrink-0 mt-0.5" /> <span>{t('auto.receivables')} <Link to="/app/automatizaciones" className="underline">{t('auto.view')}</Link></span></p>
+      ) : (
       <label className="card p-4 flex items-start gap-3 cursor-pointer">
         <input type="checkbox" checked={!!profile.autoCollections} onChange={(e) => updateProfile({ autoCollections: e.target.checked })} className="w-4 h-4 mt-0.5" />
         <span className="min-w-0">
           <span className="text-sm font-medium inline-flex items-center gap-1.5" style={{ color: 'var(--text-primary)' }}><BellRing size={14} /> {t('finance.receivables.autoTitle')}</span>
-          <span className="block text-xs mt-0.5 leading-relaxed" style={{ color: 'var(--text-muted)' }}>{t('finance.receivables.autoHint')}</span>
+          <span className="block text-xs mt-0.5 leading-relaxed" style={{ color: 'var(--text-muted)' }}>{t('finance.receivables.autoHint')} <Link to="/app/automatizaciones" className="underline">{t('auto.receivablesTry')}</Link></span>
         </span>
       </label>
+      )}
+
+      <Link to="/app/finanzas/banco" className="text-sm inline-flex items-center gap-1.5 underline self-start" style={{ color: 'var(--accent-text)' }}><Building size={14} className="shrink-0" /> {t('bank.fromReceivables')}</Link>
 
       <Section title={t('finance.receivables.listTitle')}>
         <ul className="flex flex-col -mx-2">
@@ -91,7 +97,7 @@ export default function Receivables() {
                   {p.invoice_number ? `${p.invoice_number} · ` : ''}{isoDate(p.invoice_date, lang)}{p.due_date ? ` → ${isoDate(p.due_date, lang)}` : ''}
                   {p.client_avg_days != null && ` · ${t('finance.receivables.clientAvg').replace('{n}', p.client_avg_days)}`}
                 </p>
-                {profile.autoCollections && (p.party_email ? (
+                {(profile.autoCollections || data.automation) && (p.party_email ? (
                   <p className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>
                     {p.party_email} · {p.auto_stage ? t('finance.receivables.autoSent', { n: p.auto_stage }) : t('finance.receivables.autoNone')}
                   </p>

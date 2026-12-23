@@ -26,6 +26,8 @@ npm run check:seo      # páginas públicas con contenido es/en, calendario igua
 npm run check:stripe   # (tras el build) Stripe.js ni en el HTML prerenderizado ni en la carga inicial, solo en un chunk perezoso; el service worker NO tiene ninguna ruta de Stripe (si la tuviera, haría él el fetch de js.stripe.com con la CSP de sw.js y fallaría)
 npm run indexnow       # tras desplegar: avisa a Bing (IndexNow) de las páginas públicas; con rutas, solo esas
 npm run test:einvoice  # lector de facturas electrónicas (Facturae, UBL, CII)
+node test/s21-banco.test.mjs     # lector de extractos: CaixaBank, BBVA, Santander, Revolut, N26, Norma 43… (sin navegador)
+VITE_API_URL=/api npm run build && node test/s21-automatizaciones.e2e.cjs   # S21: aprobar, banco… (Playwright; ONLY=B para una parte)
 node test/s15b-cifras.test.mjs   # CSV del libro, trimestres traducidos, errores de XML (sin navegador)
 VITE_API_URL=/api npx vite build && node test/s15b-cifras.e2e.cjs   # Impuestos, Cobros, Libro e Inicio en Chromium (Playwright)
 node test/s15b-t4-cifras.test.mjs   # xlsx/ods del libro (fecha y 0,00), signo −, trimestres de lo importado, IRPF de sociedades, textos (sin navegador)

@@ -11,11 +11,14 @@
 
 // ── Entorno ──────────────────────────────────────────────────
 process.env.NODE_ENV = 'test';
-process.env.PORT = '3999';               // fijo: server.js auto-listen al requerirlo
-process.env.DB_PATH = __dirname + '/test-e2e.db';
+// S21: test/paralelo.js lanza trozos a la vez, cada uno con su puerto y su BD (E2E_ONLY). Sin esas variables, todo seguido.
+process.env.PORT = process.env.E2E_PORT || '3999'; // fijo: server.js auto-listen al requerirlo
+process.env.DB_PATH = __dirname + `/test-e2e${process.env.E2E_PORT ? '-' + process.env.E2E_PORT : ''}.db`;
+const ONLY = process.env.E2E_ONLY ? process.env.E2E_ONLY.split(',') : null;
+const wants = (name) => !ONLY || ONLY.includes(name);
 process.env.SOCIAL_MEDIA_DIR = require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'nokfi-redes-media-')); // sesión 13
 process.env.ADMIN_SECRET = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4';
-process.env.BASE_URL = 'http://localhost:3999';
+process.env.BASE_URL = `http://localhost:${process.env.PORT}`;
 // Determinismo: forzamos los precios del catálogo /plans a los defaults 5/20/50
 // ANTES de que server.js corra dotenv.config() (sin override, no nos pisa). Así el
 // smoke de /plans no depende de un .env local con valores distintos.
@@ -129,6 +132,7 @@ async function main() {
   const testPassword = 'StrongP4ss!';
 
   try {
+  if (wants('base')) {
 
   // Autocomprobación: una comprobación async que responde false cuenta como fallo.
   {
@@ -1547,57 +1551,65 @@ async function main() {
 
   // ═══════════════════════════════════════════════════════════
   // Sesión 4 — núcleo de valor, API v1, RGPD… (test/session4.tests.js)
+  } // base
   // ═══════════════════════════════════════════════════════════
-  await require('./session4.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session4')) await require('./session4.tests')({ post, put, get, call, check, checkAsync, getDB });
   // Sesión 9 — API Bloque 2: async, webhooks, idempotencia, eventos, nk_test_, panel.
-  await require('./session9.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session9')) await require('./session9.tests')({ post, put, get, call, check, checkAsync, getDB });
   // Sesión 10 — frontend P2 (lo que toca el backend).
-  await require('./session10.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session10')) await require('./session10.tests')({ post, put, get, call, check, checkAsync, getDB });
   // Sesión 11 — factura electrónica B2B + VERI*FACTU.
-  await require('./session11.tests')({ post, put, get, call, check, checkAsync, getDB });
-  await require('./session11b.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session11')) await require('./session11.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session11b')) await require('./session11b.tests')({ post, put, get, call, check, checkAsync, getDB });
   // Sesión 12 — SEO: eventos de la web pública sin cookies.
-  await require('./session12.tests')({ post, put, get, call, check, checkAsync, getDB });
-  await require('./session13.tests')({ post, check });
-  await require('./session13.tests').media({ get, check });
+  if (wants('session12')) await require('./session12.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session13')) await require('./session13.tests')({ post, check });
+  if (wants('session13')) await require('./session13.tests').media({ get, check });
   // S15b lote 2 — modelo de cobro nuevo, bloqueo por impago, /reveal una vez, borrado de cuenta.
-  await require('./session15b.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session15b')) await require('./session15b.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b lote 8: API (modo prueba separado, lotes MCP, Retry-After, idempotencia, SSRF IPv6).
-  await require('./session15api.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session15api')) await require('./session15api.tests')({ post, put, get, call, check, checkAsync, getDB });
   // Sesión 15b, lote 4 — cifras e impuestos.
-  await require('./session15b-cifras.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session15b-cifras')) await require('./session15b-cifras.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b lote 3 — seguridad de la app (sesiones, CORS, client_errors, log, webhooks).
-  await require('./session15b-seguridad.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session15b-seguridad')) await require('./session15b-seguridad.tests')({ post, put, get, call, check, checkAsync, getDB });
   // Sesión 15b, lote 5 — IA y diagnóstico (chat en otros idiomas, plazos etiquetados, historial).
-  await require('./session15b-ia.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session15b-ia')) await require('./session15b-ia.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b lote 1 — peticiones: packs de créditos, «créditos», sociedades sin 130.
-  await require('./session15b-peticiones.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session15b-peticiones')) await require('./session15b-peticiones.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b lote 6 — visual y móvil: /api/auth/verify fuera del limitador general.
-  await require('./session15b-visual.tests')({ post, check });
+  if (wants('session15b-visual')) await require('./session15b-visual.tests')({ post, check });
   // S15b T4 lote 10 — pagos, API y seguridad (Checkout solo tarjeta, alta bloqueada, CORS, MCP…).
-  await require('./session15b-t4.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session15b-t4')) await require('./session15b-t4.tests')({ post, put, get, call, check, checkAsync, getDB });
+  // Sesión 21 — fallos de la revisión y automatizaciones.
+  if (wants('session21-aprobar')) await require('./session21-aprobar.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session21-banco')) await require('./session21-banco.tests')({ call, check, getDB });
+  if (wants('session21-automatizaciones')) await require('./session21-automatizaciones.tests')({ call, check, getDB });
+  if (wants('session21-facturas')) await require('./session21-facturas.tests')({ call, check, getDB });
+  if (wants('session21-trimestre')) await require('./session21-trimestre.tests')({ call, check, getDB });
+  if (wants('session21')) await require('./session21.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b T4 lote 11 — cifras, libro y facturas (retenciones antiguas, cobro, 5 %, recordatorios).
-  await require('./session15b-t4-cifras.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session15b-t4-cifras')) await require('./session15b-t4-cifras.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b T4 lote 12 — IA y diagnóstico (cancelar en el servidor, reserva, compensación, facturas…).
-  await require('./session15b-t4-ia.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session15b-t4-ia')) await require('./session15b-t4-ia.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S18 — pago integrado (Stripe Embedded Checkout): /payments/config y embedded:true en los 3 checkouts.
-  await require('./session18.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session18')) await require('./session18.tests')({ post, put, get, call, check, checkAsync, getDB });
   // Campos del cuerpo que no son texto: 4xx y el servidor sigue vivo (antes una petición lo tumbaba).
-  await require('./seguridad-tipos.tests')({ get, check });
+  if (wants('seguridad-tipos')) await require('./seguridad-tipos.tests')({ get, check });
   // S18d — /pago carga al entrar: create-checkout sin email (lo pide Stripe) y el webhook con customer_details.email.
-  await require('./session18d.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session18d')) await require('./session18d.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S19: Nokfi, ayudante de los agentes de IA
-  await require('./session19.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session19')) await require('./session19.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S20: arreglos fiscales (inversión del sujeto pasivo en la N2 a la UE, gastos metidos tarde)
-  await require('./session20.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session20')) await require('./session20.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S20 (fase 9): OAuth 2.1 del servidor MCP (metadatos, CIMD/DCR, PKCE, tokens, permisos, RGPD).
-  await require('./session20-oauth.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session20-oauth')) await require('./session20-oauth.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S20 (fase 10): pasaporte financiero firmado
-  await require('./session20-pasaporte.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session20-pasaporte')) await require('./session20-pasaporte.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S20 (tanda 3): fallos que encontró el atacante (descarga lenta, IPv6 no canónicas)
-  await require('./session20-ataque.tests')({ post, put, get, call, check, checkAsync, getDB });
+  if (wants('session20-ataque')) await require('./session20-ataque.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b T4 lote 9 — el backend escucha en HOST (127.0.0.1 en producción).
-  {
+  if (wants('base')) {
     const { listenHost } = require('../utils/listenHost');
     check('S15b S9: HOST=127.0.0.1 → el servidor escucha solo en 127.0.0.1', () => listenHost({ HOST: '127.0.0.1' }) === '127.0.0.1');
     check('S15b S9: sin HOST escucha en todas las interfaces (desarrollo y tests)', () => listenHost({}) === undefined && listenHost({ HOST: '  ' }) === undefined);

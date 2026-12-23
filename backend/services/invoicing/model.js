@@ -195,6 +195,11 @@ function buildInvoice(body, ctx) {
     if (simplifiedOriginal !== (kind === 'R5')) return { error: 'invalid_input', field: 'rectification_kind' };
     if (!txt(body.rectification_reason, 300)) return { error: 'invalid_input', field: 'rectification_reason' };
     if (totals.total === 0 && totals.base === 0) return { error: 'invalid_input', field: 'lines' };
+  } else if (ctx.quote) {
+    // S21: presupuesto. No es una factura: sin NIF obligatorio ni tope; due_date es hasta cuándo vale.
+    kind = 'P';
+    if (!customer) return { error: 'invalid_input', field: 'customer_name' };
+    if (totals.total <= 0) return { error: 'invalid_input', field: 'total' };
   } else {
     kind = customer?.tax_id ? 'F1' : 'F2';
     if (totals.total <= 0) return { error: 'invalid_input', field: 'total' };

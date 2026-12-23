@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { Eye, Loader2, Link2Off } from 'lucide-react';
+import { Eye, Loader2, Link2Off, FolderDown } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 import { shareApi } from '../middleware/api';
 import { useSeo } from '../seo/useSeo';
 import { PublicHeader, PublicFooter } from '../components/PublicChrome';
-import { Section, Kpi, Badge } from '../components/ui';
+import { Section, Kpi, Badge, ErrorBox } from '../components/ui';
 import ExportMenu from '../components/ExportMenu';
 import { categoryLabel, vatPeriodTag, vatQuarterOf } from '../components/finance/EntryForm';
-import { eur, isoDate } from '../utils/money';
+import { eur, isoDate, quarterLabel } from '../utils/money';
 
 /**
  * Vista de solo lectura para la gestoría (sesión 4). El usuario crea el
@@ -22,6 +22,7 @@ export default function Compartido() {
   const [year, setYear] = useState(null);
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
+  const [zip, setZip] = useState(null); // S21: descarga del trimestre: 'busy' | 'error'
   // Sesión 12: enlace privado de solo lectura → fuera de Google.
   useSeo({ title: t('share.metaTitle'), noindex: true });
 
@@ -40,6 +41,8 @@ export default function Compartido() {
     });
     return () => { alive = false; };
   }, [token, year]);
+
+  const downloadZip = async () => { setZip('busy'); const r = await shareApi.package(token); setZip(r.ok ? null : 'error'); };
 
   const entries = data?.entries || [];
   const income = entries.filter(e => e.type === 'income').reduce((s, e) => s + e.base, 0);
@@ -92,6 +95,17 @@ export default function Compartido() {
                 <ExportMenu formats={['csv', 'xlsx', 'pdf']} doc={{ title: `${data.company.name} · ${t('finance.ledgerSheet')} ${data.year}`, fileBase: `libro_${data.year}`, tables: [exportTable] }} />
               </div>
             </header>
+
+            {data.package_quarter && (
+              <div className="card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="flex-1 min-w-0">
+                  <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{t('quarterClose.sharedTitle', { q: quarterLabel(t, data.package_quarter.slice(6), data.package_quarter.slice(0, 4)) })}</h2>
+                  <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>{t('quarterClose.sharedDesc')}</p>
+                  {zip === 'error' && <div className="mt-2"><ErrorBox>{t('errors.server')}</ErrorBox></div>}
+                </div>
+                <button type="button" disabled={zip === 'busy'} onClick={downloadZip} className="btn btn-primary self-start sm:self-auto shrink-0">{zip === 'busy' ? <Loader2 size={15} className="animate-spin" /> : <FolderDown size={15} />} {t('quarterClose.download')}</button>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
               <Kpi label={t('finance.incomeBase')} value={eur(income, lang)} />

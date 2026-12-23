@@ -272,6 +272,10 @@ function initDB() {
       require('./verifactu').runVerifactuSchema(db); // sesión 11 (tanda 4): VERI*FACTU
       require('./credits').runCreditsSchema(db); // S15b (U1): paquetes de créditos
       require('./agents').runAgentsSchema(db); // S19: agentes de IA
+      require('./bank').runBankSchema(db); // S21: extracto del banco
+      require('./billing-plans').runBillingPlansSchema(db); // S21: presupuestos y facturas que se repiten
+      require('./quarter').runQuarterSchema(db); // S21: cerrar el trimestre
+      require('./automations').runAutomationsSchema(db); // S21: automatizaciones
       require('./oauth').runOAuthSchema(db); // S20: OAuth del servidor MCP
       require('./passports').runPassportsSchema(db); // S20: pasaporte financiero firmado
       require('./schema4').fixNegativeWithholdings(db); // S15b T5: retenciones negativas antiguas → positivas

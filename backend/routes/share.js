@@ -9,6 +9,7 @@
  *     GET    /api/shared/:token?year=YYYY → empresa, impuestos por trimestre y
  *                                           libro del año. Solo lectura, sin
  *                                           emails de clientes, noindex.
+ *     GET    /api/shared/:token/package   → ZIP del trimestre (S21), si el enlace es de un trimestre
  */
 
 'use strict';
@@ -16,9 +17,10 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { requireLicense } = require('../middleware/requireLicense');
-const { getCompanyProfile, audit } = require('../db/database');
+const { getCompanyProfile, getLicenseById, audit } = require('../db/database');
 const S = require('../db/shares');
 const F = require('../db/finance');
+const safe = require('../utils/safeRoute');
 const { taxSummary, quarterOf } = require('../utils/finance');
 
 const share = express.Router();
@@ -72,9 +74,18 @@ shared.get('/:token', sharedLimiter, (req, res) => {
   const years = [...new Set(all.map(e => Number(e.invoice_date.slice(0, 4))))].sort((a, b) => b - a);
   res.json({
     company: { name: profile.company_name || '', tax_id: profile.tax_id || '', legal_form: profile.legal_form || '', sector: profile.sector || '' },
-    label: link.label, expires_at: link.expires_at, year, years: years.length ? years : [cq.year],
+    label: link.label, expires_at: link.expires_at, package_quarter: link.package_quarter || null, year, years: years.length ? years : [cq.year],
     quarters, entries
   });
 });
+
+// S21: ZIP del trimestre. Solo si el enlace se creó para eso, y solo ese trimestre.
+shared.get('/:token/package', sharedLimiter, safe(async (req, res) => {
+  res.set('X-Robots-Tag', 'noindex, nofollow');
+  const link = S.resolveShareToken(req.params.token), Q = require('../services/quarter');
+  const q = link && Q.parse(link.package_quarter), license = q && getLicenseById(link.license_id);
+  if (!license) return res.status(404).json({ error: 'share_not_found' });
+  require('./quarter').sendZip(res, await Q.buildPackage(license, q));
+}));
 
 module.exports = { share, shared };

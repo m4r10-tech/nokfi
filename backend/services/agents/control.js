@@ -6,8 +6,9 @@
  * - Clave sin perfil: las herramientas de antes de la S19 funcionan igual que
  *   siempre (`legacy: true`); las nuevas que escriben van en nivel 2.
  *
- * El permiso queda atado al contenido exacto (huella del cuerpo): el agente
- * repite la MISMA llamada cuando el dueño la aprueba, y vale una sola vez.
+ * El permiso queda atado al contenido exacto (huella del cuerpo) y vale una
+ * sola vez. S21: al aprobarlo, Nokfi lo hace (services/approvals.js, que llega
+ * aquí con `replay`); si el agente repite la misma llamada, recibe el resultado.
  */
 
 'use strict';
@@ -48,7 +49,7 @@ function record({ license, apiKey, livemode, tool, area, amount = null, verdict,
  * Ejecuta `run` si el agente puede. Sin apiKey (la web: es el dueño) no hay control.
  * @returns {Promise<{status, body}>}
  */
-async function guarded({ license, apiKey, livemode, tool, area, amount = null, payload = {}, summary = {}, legacy = false, alwaysAsk = false }, run) {
+async function guarded({ license, apiKey, livemode, tool, area, amount = null, payload = {}, summary = {}, legacy = false, alwaysAsk = false, body, replay = false }, run) {
   const profile = apiKey ? A.getProfile(apiKey.id) : null;
   if (!apiKey || (legacy && !profile)) return run();
   Sec.secretId(); // sin secreto válido no habrá comprobante: se para ANTES de hacer nada
@@ -65,17 +66,20 @@ async function guarded({ license, apiKey, livemode, tool, area, amount = null, p
   let approval = null;
   if (verdict === 'ask') {
     const hash = crypto.createHash('sha256').update(Sec.canonical({ tool, livemode: !!livemode, payload })).digest('hex');
+    const made = replay ? null : A.takeExecuted(apiKey.id, hash);
+    if (made?.out) return made.out; // ya lo hizo Nokfi al aprobarlo el dueño
     approval = A.findOpenApproval(apiKey.id, hash);
     if (!approval) {
       if (A.countPending(license.id) >= MAX_PENDING) return { status: 429, body: { error: 'too_many_pending_approvals', message: 'Hay demasiadas acciones esperando al dueño. Pídele que las revise en Desarrolladores → Agentes.' } };
-      approval = A.createApproval({ license_id: license.id, key_id: apiKey.id, tool, area, amount, hash, summary, livemode });
+      approval = A.createApproval({ license_id: license.id, key_id: apiKey.id, tool, area, amount, hash, summary, livemode, args: body ?? payload });
       record({ ...base, verdict: 'approval_requested' });
       require('../webhooks').emit(license.id, 'agent.approval_requested', { approval_id: approval.id, tool, area, amount, summary, agent: profile?.name || apiKey.name || '' }, { livemode: !!livemode });
+      if (livemode) require('../approvals').notify(license, 'agent', approval.id);
     }
     if (approval.status === 'rejected') return forbid({ error: 'owner_rejected', approval_id: approval.id, message: 'El dueño ha rechazado esta acción. No la repitas.' });
     if (approval.status !== 'approved' || !A.useApproval(approval.id)) {
       return forbid({ error: 'owner_approval_required', approval_id: approval.id, status: 'pending', expires_at: approval.expires_at,
-        message: 'El dueño tiene que aprobarlo en Nokfi (Desarrolladores → Agentes). Cuando lo apruebe, repite exactamente la misma llamada.' });
+        message: 'El dueño tiene que aprobarlo (le llega un email y lo ve en Inicio). Cuando lo apruebe, Nokfi lo hará solo: consulta get_approval. Repetir la misma llamada no lo hace dos veces.' });
     }
   }
   let out;

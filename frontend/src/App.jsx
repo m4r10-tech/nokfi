@@ -28,6 +28,7 @@ const ApiDocs = lazy(() => import('./pages/ApiDocs'));
 const Compartido = lazy(() => import('./pages/Compartido'));
 // S20 (fase 9): pantalla de permiso de «Conectar con un clic» (OAuth del MCP).
 const Conectar = lazy(() => import('./pages/Conectar'));
+const Aprobar = lazy(() => import('./pages/Aprobar'));
 const Verificar = lazy(() => import('./pages/Verificar'));
 const Legal = lazy(() => import('./pages/Legal'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -62,9 +63,14 @@ const Ayuda = lazy(() => import('./pages/Ayuda'));
 const FinanceLayout = lazy(() => import('./pages/finance/FinanceLayout'));
 const Ledger = lazy(() => import('./pages/finance/Ledger'));
 const Invoices = lazy(() => import('./pages/finance/Invoices'));
+const Quotes = lazy(() => import('./pages/finance/Quotes')); // S21
+const Recurring = lazy(() => import('./pages/finance/Recurring')); // S21
 const InvoiceEditor = lazy(() => import('./pages/finance/InvoiceEditor'));
 const Taxes = lazy(() => import('./pages/finance/Taxes'));
 const Receivables = lazy(() => import('./pages/finance/Receivables'));
+const Automatizaciones = lazy(() => import('./pages/Automatizaciones'));
+const Bank = lazy(() => import('./pages/finance/Bank'));
+const Quarter = lazy(() => import('./pages/finance/Quarter')); // S21
 const Leaks = lazy(() => import('./pages/finance/Leaks'));
 const Forecast = lazy(() => import('./pages/finance/Forecast'));
 const FiscalCalendar = lazy(() => import('./pages/finance/FiscalCalendar'));
@@ -101,6 +107,8 @@ export default function App() {
             {/* S20: la abre GET /oauth/authorize (?req=<id>); sin sesión pide entrar y vuelve (no prerenderizada, noindex). */}
             <Route path="/conectar" element={<Conectar />} />
             {/* S20: verificar un pasaporte financiero (público, noindex, sin prerender). */}
+            {/* S21: decidir desde el email, sin sesión. Bajo /app para que Nginx y el service worker ya la sirvan. */}
+            <Route path="/app/aprobar" element={<Aprobar />} />
             <Route path="/verificar" element={<Verificar />} />
             <Route path="/verificar/:id" element={<Verificar />} />
 
@@ -127,14 +135,19 @@ export default function App() {
                 <Route path="libro" element={<Ledger />} />
                 <Route path="facturas" element={<Invoices />} />
                 <Route path="facturas/nueva" element={<InvoiceEditor />} />
+                <Route path="facturas/presupuestos" element={<Quotes />} />
+                <Route path="facturas/repetir" element={<Recurring />} />
                 <Route path="impuestos" element={<Taxes />} />
                 <Route path="cobros" element={<Receivables />} />
+                <Route path="banco" element={<Bank />} />
+                <Route path="trimestre" element={<Quarter />} />
                 <Route path="fugas" element={<Leaks />} />
                 <Route path="prevision" element={<Forecast />} />
                 <Route path="calendario" element={<FiscalCalendar />} />
                 <Route path="sector" element={<Benchmark />} />
                 <Route path="pasaporte" element={<Passport />} />
               </Route>
+              <Route path="automatizaciones" element={<Automatizaciones />} />
               <Route path="historial" element={<Historial />} />
               <Route path="historial/:id" element={<HistorialDetalle />} />
               <Route path="calculadoras" element={<Calculadoras />} />

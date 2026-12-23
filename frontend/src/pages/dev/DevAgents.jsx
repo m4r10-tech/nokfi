@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useLayoutEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, X, Undo2 } from 'lucide-react';
+import { Undo2 } from 'lucide-react';
 import { devApi } from '../../middleware/api';
 import { apiErrorMessage, isConnectivityError } from '../../middleware/errors';
 import { useLang } from '../../context/LangContext';
@@ -12,6 +12,7 @@ import PageHeader from '../../components/PageHeader';
 import ErrorState from '../../components/ErrorState';
 import Skeleton from '../../components/Skeleton';
 import { Section, Badge, ErrorBox, Field } from '../../components/ui';
+import { ApprovalList } from '../../components/Approvals';
 import OAuthConnections from '../../components/dev/OAuthConnections';
 
 const muted = { color: 'var(--text-secondary)' };
@@ -75,20 +76,12 @@ export default function DevAgents() {
 
       <Section title={t('dev.ag_pending')}>
         {!data.approvals.length ? <p className="text-sm" style={muted}>{t('dev.ag_pendingEmpty')}</p> : (
-          <ul className="flex flex-col text-sm">
-            {data.approvals.map((a, i) => (
-              <li key={a.id} className="flex flex-wrap items-center gap-3 py-3" style={row(i)}>
-                <div className="flex-1 min-w-0" style={{ flexBasis: '14rem' }}>
-                  <p><strong>{keyName(a.key_id)}</strong> · {toolLabel(a.tool, t)}{!a.livemode && <> <Badge>{t('dev.ag_test')}</Badge></>}</p>
-                  <p className="text-xs break-words" style={muted}>{summaryLines(a.summary, fmt).join(' · ')}</p>
-                  <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{shortDateTime(a.created_at, lang)}</p>
-                </div>
-                <button disabled={busy} className="btn btn-ghost btn-sm" onClick={() => run(devApi.decideApproval(a.id, false), t('dev.ag_rejected'))}><X size={14} /> {t('dev.ag_reject')}</button>
-                <button disabled={busy} className="btn btn-primary btn-sm" onClick={() => run(devApi.decideApproval(a.id, true), t('dev.ag_approved'))}><Check size={14} /> {t('dev.ag_approve')}</button>
-              </li>
-            ))}
-          </ul>
+          <ApprovalList items={data.approvals.map(a => ({ ...a, kind: 'agent', agent: keyName(a.key_id) }))} onChange={load} />
         )}
+        <label className="flex items-start gap-3 cursor-pointer mt-3 pt-3" style={{ borderTop: '1px solid var(--border)' }}>
+          <input type="checkbox" checked={data.approval_emails} disabled={busy} onChange={(e) => run(devApi.setApprovalEmails(e.target.checked), t('dev.ag_saved'))} className="w-4 h-4 mt-0.5" />
+          <span className="text-sm">{t('approvals.emails')}<span className="block text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>{t('approvals.emailsHint')}</span></span>
+        </label>
       </Section>
 
       <Section title={t('dev.ag_agents')}>

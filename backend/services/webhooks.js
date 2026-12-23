@@ -290,6 +290,7 @@ function startApiScheduler() {
   const hourly = () => {
     try { runFiscalEvents(); } catch (e) { console.error('[WEBHOOKS] fiscal:', e.message); }
     try { require('./agents/events').runAgentEvents(); } catch (e) { console.error('[WEBHOOKS] agentes:', e.message); }
+    try { const A = require('../db/agents'); A.purgeApprovals(); A.purgeApprovalLinks(); } catch (e) { console.error('[AGENTS] limpieza:', e.message); }
     try { W.purgeWebhookData(); } catch (e) { console.error('[WEBHOOKS] limpieza:', e.message); }
   };
   setTimeout(hourly, 90 * 1000).unref();

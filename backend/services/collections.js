@@ -17,6 +17,7 @@
 
 const { getDB, getCompanyProfile } = require('../db/database');
 const { sendCollectionEmail } = require('../utils/mailer');
+const A = require('../db/agents');
 
 const STAGES = [[60, 3], [30, 2], [7, 1]];
 const MAX_OVERDUE = 180;
@@ -25,12 +26,13 @@ const MIN_GAP_DAYS = 14;
 const DAY = 86400000;
 
 const addDays = (isoDate, n) => new Date(Date.parse(`${isoDate}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10);
+/** Vencimiento de una factura; sin fecha, emisión + 30 días. */
+const dueOf = (e) => e.due_date || addDays(e.invoice_date, 30);
 const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY);
 
 /** Etapa que corresponde hoy a una factura (0 = ninguna). */
 function stageFor(entry, today) {
-  const due = entry.due_date || addDays(entry.invoice_date, 30);
-  const overdue = daysBetween(due, today);
+  const overdue = daysBetween(dueOf(entry), today);
   if (overdue > MAX_OVERDUE) return 0;
   const hit = STAGES.find(([d]) => overdue >= d);
   return hit ? hit[1] : 0;
@@ -69,51 +71,61 @@ function sentStages(licenseId) {
   return out;
 }
 
+/** Facturas que se pueden reclamar: sin cobrar, con email, no rechazadas ni de empresas bloqueadas por el dueño. */
+function claimable(licenseId) {
+  const rules = A.getRules(licenseId);
+  // Sesión 11: nunca se reclama una factura que el cliente ha rechazado.
+  // Lo que se reclama es lo que queda tras las rectificativas; ni estas ni lo ya saldado se reclaman.
+  return getDB().prepare(`SELECT l.*, l.total + COALESCE((SELECT SUM(r.total) FROM invoices r WHERE r.rectifies_id = l.invoice_id AND r.status = 'issued'), 0) AS due_total
+    FROM ledger_entries l WHERE l.license_id = ? AND l.type = 'income' AND l.paid = 0 AND l.party_email != ''
+    AND (l.invoice_id IS NULL OR l.invoice_id NOT IN (SELECT id FROM invoices WHERE customer_status = 'rejected' OR rectifies_id IS NOT NULL))`)
+    .all(licenseId).filter(e => e.due_total > 0.005 && !A.isBlocked(rules, e)).map(e => ({ ...e, total: Math.round(e.due_total * 100) / 100 }));
+}
+
+/** Envía un aviso y lo apunta. false = ese aviso ya se había enviado; 'skipped' = no hay servicio de email. Lanza si falla. */
+async function sendStage(lic, e, stage, sentAt) {
+  const db = getDB(), key = `collect-${e.id}`, profile = getCompanyProfile(lic.id) || {};
+  // sent_at con la hora del propio run (no la del reloj) para que el hueco entre avisos se mida igual en los tests.
+  if (db.prepare('INSERT OR IGNORE INTO reminders_sent (license_id, deadline_key, lead_days, sent_at) VALUES (?, ?, ?, ?)').run(lic.id, key, stage, sentAt).changes === 0) return false;
+  try {
+    const r = await sendCollectionEmail({
+      to: e.party_email, replyTo: lic.email, lang: profile.lang || 'es', stage,
+      company: profile.company_name || lic.email, entry: { ...e, due_date: dueOf(e) }
+    });
+    return r?.skipped ? 'skipped' : true;
+  } catch (err) {
+    db.prepare('DELETE FROM reminders_sent WHERE license_id = ? AND deadline_key = ? AND lead_days = ?').run(lic.id, key, stage);
+    throw err;
+  }
+}
+
 async function runAutoCollections(now = new Date()) {
   // Programador horario: no enviar emails de madrugada (07:00 UTC ≈ 09:00 en España).
   if (now.getUTCHours() < 7) return 0;
   const today = now.toISOString().slice(0, 10);
-  const db = getDB();
-  const licenses = db.prepare(`
+  // S21: si la lleva la automatización «Reclamar cobros» (que puede pedir permiso), aquí no se envía nada.
+  const licenses = getDB().prepare(`
     SELECT l.id, l.email FROM licenses l JOIN company_profiles p ON p.license_id = l.id
     WHERE l.status = 'active' AND p.auto_collections = 1
+      AND NOT EXISTS (SELECT 1 FROM automations a WHERE a.license_id = l.id AND a.recipe = 'collect' AND a.enabled = 1)
   `).all();
-  // sent_at con la hora del propio run (no la del reloj) para que el hueco entre avisos se mida igual en los tests.
   const sentAt = now.toISOString().slice(0, 19).replace('T', ' ');
-  const mark = db.prepare('INSERT OR IGNORE INTO reminders_sent (license_id, deadline_key, lead_days, sent_at) VALUES (?, ?, ?, ?)');
-  const unmark = db.prepare('DELETE FROM reminders_sent WHERE license_id = ? AND deadline_key = ? AND lead_days = ?');
   let sent = 0;
   for (const lic of licenses) {
-    const profile = getCompanyProfile(lic.id) || {};
     const done = sentStages(lic.id);
     const lastDay = lastSentDays(lic.id);
-    // Sesión 11: nunca se reclama una factura que el cliente ha rechazado.
-    // Lo que se reclama es lo que queda tras las rectificativas; ni estas ni lo ya saldado se reclaman.
-    const entries = db.prepare(`SELECT l.*, l.total + COALESCE((SELECT SUM(r.total) FROM invoices r WHERE r.rectifies_id = l.invoice_id AND r.status = 'issued'), 0) AS due_total
-      FROM ledger_entries l WHERE l.license_id = ? AND l.type = 'income' AND l.paid = 0 AND l.party_email != ''
-      AND (l.invoice_id IS NULL OR l.invoice_id NOT IN (SELECT id FROM invoices WHERE customer_status = 'rejected' OR rectifies_id IS NOT NULL))`)
-      .all(lic.id).filter(e => e.due_total > 0.005).map(e => ({ ...e, total: Math.round(e.due_total * 100) / 100 }));
     let n = 0;
-    for (const e of entries) {
+    for (const e of claimable(lic.id)) {
       if (n >= MAX_PER_RUN) break;
       const stage = nextStage(e, today, done[e.id] || 0, lastDay[e.id]);
       if (!stage) continue;
-      const key = `collect-${e.id}`;
-      if (mark.run(lic.id, key, stage, sentAt).changes === 0) continue;
       try {
-        await sendCollectionEmail({
-          to: e.party_email, replyTo: lic.email, lang: profile.lang || 'es', stage,
-          company: profile.company_name || lic.email, entry: e
-        });
-        sent++; n++;
-      } catch (err) {
-        unmark.run(lic.id, key, stage);
-        console.error('[COLLECTIONS] Fallo enviando recordatorio de cobro:', err.message);
-      }
+        if (await sendStage(lic, e, stage, sentAt)) { sent++; n++; }
+      } catch (err) { console.error('[COLLECTIONS] Fallo enviando recordatorio de cobro:', err.message); }
     }
   }
   if (sent) console.log(`[COLLECTIONS] ${sent} recordatorios de cobro enviados`);
   return sent;
 }
 
-module.exports = { runAutoCollections, stageFor, nextStage, sentStages };
+module.exports = { runAutoCollections, stageFor, nextStage, sentStages, lastSentDays, claimable, sendStage, dueOf, MAX_OVERDUE, MIN_GAP_DAYS };

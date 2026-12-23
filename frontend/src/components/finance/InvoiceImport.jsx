@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2, ScanLine, AlertTriangle, Info, Check, X, FileText, FileCode2, Eye, EyeOff } from 'lucide-react';
-import { aiApi, ledgerApi } from '../../middleware/api';
+import { aiApi, ledgerApi, quarterApi } from '../../middleware/api';
 import { apiErrorMessage } from '../../middleware/errors';
 import { readPdf, imageToJpeg, extOf, IMAGE_EXT } from '../../middleware/fileReaders';
 import { fileErrorMessage, FileReadError } from '../../middleware/fileErrors';
@@ -14,6 +14,7 @@ import { lateVatPeriod } from '../../utils/fiscalCalendar';
 import { todayIso } from '../../utils/money';
 import { nameCase } from '../../utils/names';
 import { invoiceDoubts } from '../../utils/invoiceDoubts';
+import { DOC_MAX, documentToStore } from '../../utils/documentFile';
 
 /**
  * V1 — Facturas leídas por la IA → libro (sesión 4).
@@ -21,7 +22,8 @@ import { invoiceDoubts } from '../../utils/invoiceDoubts';
  * Fotos (JPG/PNG/WebP) o PDF, sueltos o una carpeta entera (F3). En el
  * navegador: los PDF con texto se extraen aquí; los escaneados y las fotos
  * se reducen y se envían a la IA (Gemini lee imágenes y PDF) SOLO para
- * leerlos: el archivo no se guarda. Lo que se guarda son los DATOS que el
+ * leerlos: el archivo no se guarda, salvo que el dueño marque la casilla para
+ * tenerlo con su apunte (S21, services/files.js). Lo que se guarda son los DATOS que el
  * usuario revisa y confirma, factura a factura, junto a la vista previa
  * del documento (sesión 10). Solo se marcan los campos dudosos.
  * Coste: 1 crédito por lectura, aunque vaya en varios lotes (job); las
@@ -52,6 +54,10 @@ export default function InvoiceImport({ profile, onSaved, onCancel }) {
   const [dupes, setDupes] = useState(null);
   // S20 (art. 99 LIVA): gastos de trimestres ya presentados → su IVA en el trimestre actual (marcado por defecto).
   const [lateOn, setLateOn] = useState(true);
+  // S21: guardar también los documentos. Apagado hasta que el dueño lo elige; se recuerda en este navegador.
+  const [keep, setKeep] = useState(() => { try { return localStorage.getItem('nokfi.keepFiles') === '1'; } catch { return false; } });
+  const onKeep = (on) => { setKeep(on); try { localStorage.setItem('nokfi.keepFiles', on ? '1' : '0'); } catch { /* sin almacenamiento */ } };
+  const fileOf = (r) => files.get(r.file_name) || files.get(String(r.file_name).replace(/ \(\d+\)$/, ''));
   const taxId = (profile?.taxId || '').toUpperCase();
 
   // Archivo de cada factura, para la vista previa (se pinta en el navegador).
@@ -183,11 +189,23 @@ export default function InvoiceImport({ profile, onSaved, onCancel }) {
     }));
     if (!entries.length) { setSaving(false); onCancel(); return; }
     const res = await ledgerApi.create(entries, force);
+    let unsaved = 0;
+    if (res.ok && keep) {
+      for (const [i, r] of selected.entries()) {
+        const file = fileOf(r);
+        if (!file) { unsaved++; continue; }
+        try {
+          const doc = await documentToStore(file);
+          if (doc.blob.size > DOC_MAX || !(await quarterApi.putFile(res.data.ids[i], doc.blob, doc.name)).ok) unsaved++;
+        } catch { unsaved++; }
+      }
+    }
     setSaving(false);
     if (res.status === 409) { setDupes(res.data.duplicates || []); return; }
     if (res.data?.field === 'vat_period') { setError(t('finance.vatPeriodError')); return; }
     if (!res.ok) { setError(apiErrorMessage(t, res)); return; }
     toast.success(t('finance.import.saved', { n: res.data.ids.length }));
+    if (unsaved) toast.error(t('quarterClose.keepFailed', { n: unsaved }));
     onSaved(entries);
   };
 
@@ -259,7 +277,7 @@ export default function InvoiceImport({ profile, onSaved, onCancel }) {
             const included = rows.filter(x => x.include);
             return rows.map(r => (
               <InvoiceCard key={r.key} r={r} update={update}
-                file={files.get(r.file_name) || files.get(String(r.file_name).replace(/ \(\d+\)$/, ''))}
+                file={fileOf(r)}
                 dupe={!!dupes?.includes(included.indexOf(r))} />
             ));
           })()}
@@ -269,6 +287,12 @@ export default function InvoiceImport({ profile, onSaved, onCancel }) {
             <label className="flex items-center gap-2 text-sm rounded-lg p-3" style={{ background: 'var(--warning-soft)', color: 'var(--text-primary)' }}>
               <input type="checkbox" checked={lateOn} onChange={(ev) => setLateOn(ev.target.checked)} className="w-4 h-4 shrink-0" />
               {t('finance.lateVatImport', { q: periodLabel(t, lateQuarter, lateQuarter.slice(0, 4)) })}
+            </label>
+          )}
+          {rows.length > 0 && (
+            <label className="flex items-start gap-2.5 text-sm cursor-pointer" style={{ color: 'var(--text-primary)' }}>
+              <input type="checkbox" checked={keep} onChange={(ev) => onKeep(ev.target.checked)} className="w-4 h-4 mt-0.5 shrink-0" />
+              <span>{t('quarterClose.keep')}<span className="block text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>{t('quarterClose.keepHint')}</span></span>
             </label>
           )}
           {dupes && dupes.length > 0 ? (

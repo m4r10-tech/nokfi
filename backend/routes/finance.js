@@ -83,7 +83,7 @@ function normalizeOrError(r) {
 ledger.patch('/:id', requireLicense, (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return res.status(400).json({ error: 'invalid_id' });
-  const out = F.updateEntry(req.license.id, id, req.body || {});
+  const out = require('../services/invoicing').updateLedgerEntry({ license: req.license, id, patch: req.body || {} });
   if (!out) return res.status(404).json({ error: 'not_found', message: 'Apunte no encontrado.' });
   if (out.error === 'invoice_locked') return res.status(409).json({ error: 'invoice_locked', message: 'Este apunte es de una factura emitida en Nokfi: para cambiarlo, rectifica la factura.' });
   if (out.error) return res.status(400).json({ error: 'invalid_input', field: out.error });
@@ -127,6 +127,7 @@ finance.get('/receivables', requireLicense, (req, res) => {
   // Recordatorios automáticos ya enviados (etapa 1-3) por factura.
   const sent = sentStages(req.license.id);
   for (const p of out.pending) p.auto_stage = sent[p.id] || 0;
+  out.automation = require('../db/automations').isOn(req.license.id, 'collect'); // S21: la lleva la automatización
   res.json(out);
 });
 
@@ -248,6 +249,8 @@ dashboard.get('/', requireLicense, (req, res) => {
     health: health?.meta?.health ? { ...health.meta.health, analysis_id: health.id, created_at: health.created_at } : null,
     actions: { ...actionStats(id), next: openActions },
     ledger_count: entries.length,
+    approvals: require('../services/approvals').listPending(id), // S21: lo que espera el sí del dueño
+    automations: require('../services/automations').summary(req.license), // S21
     // Cuota REAL gastada hoy (incluye lecturas de facturas y llamadas por API, que no van al historial).
     ai_used_today: countAiAnalysesToday(id),
     ai_pack_credits: creditBalance(id), // S15b (U1): saldo de paquetes de créditos

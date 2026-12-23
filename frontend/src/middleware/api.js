@@ -185,6 +185,20 @@ export const financeApi = {
   calendar: (year) => request(`/finance/calendar${qs({ year })}`, { auth: true }),
   benchmark: () => request('/finance/benchmark', { auth: true })
 };
+/** S21: automatizaciones. */
+export const automationsApi = {
+  list: () => request('/automations', { auth: true }),
+  preview: (recipe, config) => request(`/automations/${encodeURIComponent(recipe)}/preview`, { method: 'POST', auth: true, body: config }),
+  save: (recipe, config) => request(`/automations/${encodeURIComponent(recipe)}`, { method: 'PUT', auth: true, body: config })
+};
+/** S21: extracto del banco. */
+export const bankApi = {
+  get: () => request('/bank', { auth: true }),
+  import: (movements, balance) => request('/bank/import', { method: 'POST', auth: true, body: { movements, balance } }),
+  confirm: (items) => request('/bank/confirm', { method: 'POST', auth: true, body: { items } }),
+  setState: (id, action) => request(`/bank/${encodeURIComponent(id)}`, { method: 'POST', auth: true, body: { action } }),
+  remove: () => request('/bank', { method: 'DELETE', auth: true })
+};
 export const dashboardApi = { get: () => request('/dashboard', { auth: true }) };
 
 /** Descarga un archivo con la sesión (PDF de una factura). Devuelve { ok, status, data? }. */
@@ -200,7 +214,8 @@ async function download(path, fallbackName) {
     return { ok: false, status: res.status, data };
   }
   const blob = await res.blob();
-  const name = (res.headers.get('content-disposition') || '').match(/filename="([^"]+)"/)?.[1] || fallbackName;
+  const cd = res.headers.get('content-disposition') || '', utf8 = cd.match(/filename\*=UTF-8''([^;]+)/)?.[1];
+  const name = (utf8 && decodeURIComponent(utf8)) || cd.match(/filename="([^"]+)"/)?.[1] || fallbackName;
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = name;
@@ -208,6 +223,21 @@ async function download(path, fallbackName) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
   return { ok: true, status: res.status };
 }
+
+/* ── S21: cerrar el trimestre (Finanzas → Trimestre) ── */
+export const quarterApi = {
+  get: (q) => request(`/quarter${qs({ q })}`, { auth: true }),
+  setAdvisor: (email, lang) => request('/quarter/advisor', { method: 'PUT', auth: true, body: { email, lang } }),
+  request: (body) => request('/quarter/requests', { method: 'POST', auth: true, body }),
+  stop: (id) => request(`/quarter/requests/${encodeURIComponent(id)}/stop`, { method: 'POST', auth: true }),
+  send: (quarter, message) => request('/quarter/send', { method: 'POST', auth: true, body: { quarter, message } }),
+  package: (q) => download(`/quarter/package${qs({ q })}`, `trimestre_${q}.zip`),
+  // El cuerpo es el propio archivo (Blob), no JSON.
+  putFile: (entryId, blob, name) => request(`/quarter/files/${encodeURIComponent(entryId)}${qs({ name })}`, { method: 'PUT', auth: true, body: blob, isFormData: true }),
+  getFile: (entryId) => download(`/quarter/files/${encodeURIComponent(entryId)}`, 'documento'),
+  deleteFile: (entryId) => request(`/quarter/files/${encodeURIComponent(entryId)}`, { method: 'DELETE', auth: true }),
+  deleteFiles: () => request('/quarter/files', { method: 'DELETE', auth: true })
+};
 
 /* ── Sesión 11: emisión de facturas ── */
 /** Clave aleatoria para Idempotency-Key (crypto.randomUUID solo existe en contextos seguros). */
@@ -233,6 +263,19 @@ export const invoicingApi = {
   send: (id, data) => request(`/invoicing/invoices/${encodeURIComponent(id)}/send`, { method: 'POST', auth: true, body: data }),
   pdf: (id, number) => download(`/invoicing/invoices/${encodeURIComponent(id)}/pdf`, `factura_${number || id}.pdf`),
   einvoice: (id, number, format) => download(`/invoicing/invoices/${encodeURIComponent(id)}/xml${qs({ format })}`, `factura_${number || id}_${format}`),
+  // S21: presupuestos y facturas que se repiten.
+  quotes: () => request('/invoicing/quotes', { auth: true }),
+  quote: (id) => request(`/invoicing/quotes/${encodeURIComponent(id)}`, { auth: true }),
+  saveQuote: (id, data) => request(`/invoicing/quotes${id ? `/${encodeURIComponent(id)}` : ''}`, { method: id ? 'PUT' : 'POST', auth: true, body: data }),
+  removeQuote: (id) => request(`/invoicing/quotes/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true }),
+  setQuoteStatus: (id, status) => request(`/invoicing/quotes/${encodeURIComponent(id)}/status`, { method: 'POST', auth: true, body: { status } }),
+  sendQuote: (id, data) => request(`/invoicing/quotes/${encodeURIComponent(id)}/send`, { method: 'POST', auth: true, body: data }),
+  quoteToInvoice: (id) => request(`/invoicing/quotes/${encodeURIComponent(id)}/invoice`, { method: 'POST', auth: true }),
+  quotePdf: (id, number) => download(`/invoicing/quotes/${encodeURIComponent(id)}/pdf`, `presupuesto_${number || id}.pdf`),
+  recurring: () => request('/invoicing/recurring', { auth: true }),
+  createRecurring: (data) => request('/invoicing/recurring', { method: 'POST', auth: true, body: data }),
+  updateRecurring: (id, data) => request(`/invoicing/recurring/${encodeURIComponent(id)}`, { method: 'PATCH', auth: true, body: data }),
+  removeRecurring: (id) => request(`/invoicing/recurring/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true }),
   setStatus: (id, body) => request(`/invoicing/invoices/${encodeURIComponent(id)}/status`, { method: 'POST', auth: true, body }),
   verifactu: (filter) => request(`/invoicing/verifactu${qs({ filter })}`, { auth: true }),
   verifactuChain: () => request('/invoicing/verifactu/chain', { auth: true }),
@@ -266,7 +309,7 @@ export const devApi = {
   saveAgent: (id, body) => request(`/dev/agents/keys/${encodeURIComponent(id)}`, { method: 'PUT', auth: true, body }),
   removeAgent: (id) => request(`/dev/agents/keys/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true }),
   saveAgentRules: (body) => request('/dev/agents/rules', { method: 'PUT', auth: true, body }),
-  decideApproval: (id, approve) => request(`/dev/agents/approvals/${encodeURIComponent(id)}`, { method: 'POST', auth: true, body: { approve } }),
+  setApprovalEmails: (enabled) => request('/dev/agents/approval-emails', { method: 'PUT', auth: true, body: { enabled } }),
   undoAgentEntry: (id) => request(`/dev/agents/entries/${encodeURIComponent(id)}/undo`, { method: 'POST', auth: true }),
   forgetIban: (party_key) => request('/dev/agents/ibans', { method: 'DELETE', auth: true, body: { party_key } }),
   playground: (body) => request('/dev/playground', { method: 'POST', auth: true, body })
@@ -280,12 +323,19 @@ export const oauthApi = {
   connections: () => request('/oauth/connections', { auth: true }),
   disconnect: (id) => request(`/oauth/connections/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true })
 };
+// S21 — lo que espera el sí del dueño: con sesión (Inicio, Agentes) o con el enlace del email.
+export const approvalsApi = {
+  decide: (kind, id, approve) => request(`/approvals/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`, { method: 'POST', auth: true, body: { approve } }),
+  viewLink: (token) => request('/approvals/link/view', { method: 'POST', body: { token } }),
+  decideLink: (token, approve) => request('/approvals/link/decide', { method: 'POST', body: { token, approve } })
+};
 export const shareApi = {
   list: () => request('/share', { auth: true }),
   create: (label, days) => request('/share', { method: 'POST', auth: true, body: { label, days } }),
   revoke: (id) => request(`/share/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true }),
   // Vista pública: el token del enlace es la credencial (sin sesión).
-  view: (token, year) => request(`/shared/${encodeURIComponent(token)}${qs({ year })}`)
+  view: (token, year) => request(`/shared/${encodeURIComponent(token)}${qs({ year })}`),
+  package: (token) => download(`/shared/${encodeURIComponent(token)}/package`, 'trimestre.zip')
 };
 // S20 (fase 10): pasaporte financiero firmado. Crear, listar y revocar con sesión;
 // verificar es público (sin sesión): por id (enlace) o con el JSON firmado.
