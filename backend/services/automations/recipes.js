@@ -7,6 +7,7 @@
  *   find       casos de ahora: { key, tool, amount, summary, args }
  *   check      vuelve a mirar un caso justo antes de hacerlo → null o el código de por qué ya no
  *   run        lo hace → { ok } o { error, retry? }
+ *   quiet      pide permiso sin mandar su propio email (S22: ya va en el de la meta)
  *   hidden     no sale en el catálogo · fallbackAsk: si falla sola, pregunta · onReject: al decir que no
  *   simulate   el ensayo: qué habría hecho en los últimos 30 días con los datos de la cuenta
  */
@@ -167,5 +168,5 @@ const billsDue = {
 };
 
 const Quarter = require('../quarter');
-module.exports = { collect, send_invoice: sendInvoiceRecipe, cash_alert: cashAlert, bills_due: billsDue, recurring: require('../invoicing/recurring').recipe, quote_deal: require('../invoicing/deals').recipe, decision_result: require('../decisions').recipe,
+module.exports = { collect, send_invoice: sendInvoiceRecipe, cash_alert: cashAlert, bills_due: billsDue, recurring: require('../invoicing/recurring').recipe, quote_deal: require('../invoicing/deals').recipe, decision_result: require('../decisions').recipe, goal_weekly: require('../goals').weekly, goal_step: require('../goals').stepRecipe,
   quarter_missing: Quarter.quarterMissing, quarter_send: Quarter.quarterSend, ask_supplier: Quarter.askSupplier, collectStage, WINDOW };

@@ -13,6 +13,7 @@ import { useAuth } from '../context/AuthContext';
 import { ApprovalList } from '../components/Approvals';
 import { Section, Notice } from '../components/ui';
 import { issueText } from '../utils/automations';
+import { GoalLine, GOAL_PATH } from '../components/finance/GoalCard';
 import Skeleton from '../components/Skeleton';
 import ErrorState from '../components/ErrorState';
 import { toolLabelKey } from '../utils/nokfiLinks';
@@ -92,8 +93,10 @@ export default function Home() {
       )}
 
       {ready && dash.automations?.issues.map(x => (
-        <Notice key={x.recipe} tone="warning" icon={AlertTriangle}>{t('auto.homeIssue', { name: t(`auto.${x.recipe}_title`) })} {issueText(t, x)} <Link to={x.recipe === 'recurring' ? '/app/finanzas/facturas' : x.recipe === 'quote_deal' ? '/app/finanzas/facturas/presupuestos' : x.recipe === 'decision_result' ? '/app/finanzas/prevision/decisiones' : '/app/automatizaciones'} className="underline">{t('auto.view')}</Link></Notice>
+        <Notice key={x.recipe} tone="warning" icon={AlertTriangle}>{t('auto.homeIssue', { name: t(`auto.${x.recipe}_title`) })} {issueText(t, x)} <Link to={x.recipe === 'recurring' ? '/app/finanzas/facturas' : x.recipe === 'quote_deal' ? '/app/finanzas/facturas/presupuestos' : x.recipe === 'decision_result' ? '/app/finanzas/prevision/decisiones' : x.recipe.startsWith('goal_') ? GOAL_PATH : '/app/automatizaciones'} className="underline">{t('auto.view')}</Link></Notice>
       ))}
+
+      {ready && <GoalLine />}
 
       {failure ? (
         <ErrorState compact offline={isConnectivityError(failure)} message={apiErrorMessage(t, failure)} onRetry={load} />

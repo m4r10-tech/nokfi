@@ -32,6 +32,7 @@ VITE_API_URL=/api npm run build:spa && node test/s22-carnet.e2e.cjs   # S22: car
 VITE_API_URL=/api npm run build:spa && node test/s22-negociar.e2e.cjs   # S22: presupuesto con enlace, dueño y cliente (Playwright, puertos 4421/4422)
 VITE_API_URL=/api npm run build:spa && node test/s22-acerte.e2e.cjs     # S22: ¿Acerté?, apuntar un cambio y ver su resultado (Playwright, puertos 4431/4432)
 VITE_API_URL=/api npm run build:spa && node test/s22-vacaciones.e2e.cjs # S22: modo vacaciones, el dueño y su persona de confianza (Playwright, puertos 4441/4442)
+VITE_API_URL=/api npm run build:spa && node test/s22-meta.e2e.cjs       # S22: ponle una meta, los pasos, Inicio y el día final (Playwright, puertos 4451/4452)
 node test/s15b-cifras.test.mjs   # CSV del libro, trimestres traducidos, errores de XML (sin navegador)
 VITE_API_URL=/api npx vite build && node test/s15b-cifras.e2e.cjs   # Impuestos, Cobros, Libro e Inicio en Chromium (Playwright)
 node test/s15b-t4-cifras.test.mjs   # xlsx/ods del libro (fecha y 0,00), signo −, trimestres de lo importado, IRPF de sociedades, textos (sin navegador)

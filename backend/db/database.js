@@ -279,6 +279,7 @@ function initDB() {
       require('./automations').runAutomationsSchema(db); // S21: automatizaciones
       require('./agent-permits').runAgentPermitsSchema(db); // S22: carnet de los agentes
       require('./decisions').runDecisionsSchema(db); // S22: ¿Acerté?
+      require('./goals').runGoalsSchema(db); // S22: ponle una meta
       require('./away').runAwaySchema(db); // S22: modo vacaciones
       require('./oauth').runOAuthSchema(db); // S20: OAuth del servidor MCP
       require('./passports').runPassportsSchema(db); // S20: pasaporte financiero firmado

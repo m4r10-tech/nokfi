@@ -9,6 +9,7 @@ import ErrorState from '../../components/ErrorState';
 import Skeleton from '../../components/Skeleton';
 import { Section, Kpi, Segmented, Notice, Field } from '../../components/ui';
 import DecisionsCard from '../../components/finance/DecisionsCard';
+import GoalCard from '../../components/finance/GoalCard';
 import { eur, isoDate, quarterLabel } from '../../utils/money';
 
 /**
@@ -69,6 +70,7 @@ export default function Forecast() {
           <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>{t('finance.forecast.startDesc')}</p>
           {balanceForm}
         </Section>
+        <GoalCard />
         <DecisionsCard />
       </div>
     );
@@ -159,6 +161,7 @@ export default function Forecast() {
         </Section>
       </div>
 
+      <GoalCard />
       <DecisionsCard />
       <Section title={t('finance.forecast.updateBalance')}>{balanceForm}</Section>
       <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{t('finance.forecast.method')}</p>

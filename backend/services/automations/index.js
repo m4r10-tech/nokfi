@@ -87,7 +87,7 @@ async function runOne(license, row, now = new Date()) {
     }
   }
   // Un solo email aunque haya varias: enseña una y dice cuántas más esperan en Inicio.
-  if (lastAsk) await require('../approvals').notify(license, 'automation', lastAsk.id);
+  if (lastAsk && !R.quiet) await require('../approvals').notify(license, 'automation', lastAsk.id);
   return { done, asked };
 }
 

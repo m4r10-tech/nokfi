@@ -359,6 +359,7 @@ app.use('/api/approvals', require('./routes/approvals')); // S21: lo que espera 
 app.use('/api/automations', require('./routes/automations')); // S21
 app.use('/api/deals', require('./routes/deals')); // S22: el cliente ve, negocia y acepta un presupuesto con su enlace
 app.use('/api/decisions', require('./routes/decisions')); // S22: ¿Acerté?
+app.use('/api/goals', require('./routes/goals')); // S22: ponle una meta
 app.use('/api/away', require('./routes/away')); // S22: modo vacaciones (el dueño, y la persona de confianza con su enlace)
 app.use('/api/bank', require('./routes/bank'));           // S21: extracto del banco
 app.use('/api/quarter', require('./routes/quarter'));     // S21: cerrar el trimestre

@@ -1591,6 +1591,7 @@ async function main() {
   if (wants('session22-negociar')) await require('./session22-negociar.tests')({ call, check, getDB }); // S22: presupuestos que se aceptan y negocian con un enlace
   if (wants('session22-acerte')) await require('./session22-acerte.tests')({ call, check, getDB }); // S22: ¿Acerté?
   if (wants('session22-vacaciones')) await require('./session22-vacaciones.tests')({ call, check, getDB }); // S22: modo vacaciones
+  if (wants('session22-meta')) await require('./session22-meta.tests')({ call, check, getDB }); // S22: ponle una meta
   if (wants('session21')) await require('./session21.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b T4 lote 11 — cifras, libro y facturas (retenciones antiguas, cobro, 5 %, recordatorios).
   if (wants('session15b-t4-cifras')) await require('./session15b-t4-cifras.tests')({ post, put, get, call, check, checkAsync, getDB });

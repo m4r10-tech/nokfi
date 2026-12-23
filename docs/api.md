@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1603**.
+> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1699**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -710,6 +710,29 @@ Una ausencia del dueño: fechas, automatizaciones de esos días y persona que de
 - Errores: `400 invalid_input` con `field` (`delegate.email`, `automations.collect.max_amount`…); `404 not_found` y, en los enlaces,
   `away_link_invalid`; `409 away_exists`, `away_started`, `away_not_active`, `away_closed`, `away_no_invite` y `already_declined`;
   al reenviar, `429 send_rate_limited`, `502 email_failed` y `503 email_unavailable`.
+
+### 9 quinquies. Ponle una meta (`/api/goals`, S22)  *(auth: Bearer)*
+
+Cuánto quiere tener el dueño en el banco el último día de un mes. Una en marcha por cuenta. No está en la API v1 ni en el MCP.
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /` | `{ today, months, balance, goal, plan, last }`. `months`: los que se pueden elegir (`month`, `date`); `balance`: `amount`, `date` y `age` (días) o `null`; `goal`: `id`, `amount`, `month`, `on_date`, `ended`, `last_week`, o `null`; `last`: la última terminada (`status`, `closed_balance`) si no hay otra en marcha |
+| `POST /check` | `{ amount, month }` (`"2027-06"`) → el plan. No guarda nada |
+| `POST /` | Lo mismo → `201` con la respuesta de `GET /` |
+| `PATCH /:id` · `DELETE /:id` | Cambia `amount` o `month` · la deja |
+| `POST /:id/steps/:stepId/do` | «Hazlo»: reclama el cobro o recuerda el presupuesto. Si el permiso ya esperaba en Inicio, es ese mismo |
+| `POST /:id/steps/:stepId/done` · `/skip` | «Hecho» (solo `cut`) · «No me interesa» |
+| `POST /:id/close` | `{ balance }`, desde el día de la meta: guarda el saldo y la cierra |
+
+- Plan: `projection`, `gap`, `lines` (`code`, `amount`, `est` si es una estimación; suman `projection`), `later_tax` (impuestos que se pagan después), `status`
+  (`on_track`, `possible`, `unrealistic`), `reason` (`no_time`, `too_much`), `suggestion`, `losing`, `no_rhythm` y `steps`.
+- `lines[].code`: `balance`, `since`, `owed`, `usual_income`, `fixed`, `usual_spend`, `taxes` y `future_irpf`.
+- `steps[].kind`: `claim`, `quote`, `cut`, `sell` y `price`. `can_do`: lo puede hacer Nokfi. `need`: lo que falta (`email`, `invoice`, `answer`). `handled`: lo lleva
+  «Reclamar cobros». Solo los tres primeros tienen `id` y `status` (`open`, `asked`).
+- `last.status`: `reached`, `missed` o `unknown` (14 días sin saldo de esos días).
+- Errores: `400 invalid_input` con `field` (`amount`, `month`, `balance`); `404 not_found`; `409 no_balance`, `goal_active`, `goal_closed`, `goal_ended`,
+  `goal_not_ended`, `step_closed` y `not_yours`; al enviar, `429 send_rate_limited`, `502 email_failed` y `503 email_unavailable`.
 
 ## 10. Cuenta, desarrolladores y telemetría
 

@@ -200,6 +200,16 @@ export const decisionsApi = {
   update: (id, body) => request(`/decisions/${id}`, { method: 'PATCH', auth: true, body }),
   remove: (id) => request(`/decisions/${id}`, { method: 'DELETE', auth: true })
 };
+/** S22 — Ponle una meta. `step`: what = do (hazlo) | done (hecho) | skip (no me interesa). */
+export const goalsApi = {
+  get: () => request('/goals', { auth: true }),
+  check: (body) => request('/goals/check', { method: 'POST', auth: true, body }),
+  create: (body) => request('/goals', { method: 'POST', auth: true, body }),
+  update: (id, body) => request(`/goals/${id}`, { method: 'PATCH', auth: true, body }),
+  drop: (id) => request(`/goals/${id}`, { method: 'DELETE', auth: true }),
+  step: (id, stepId, what) => request(`/goals/${id}/steps/${stepId}/${what}`, { method: 'POST', auth: true }),
+  close: (id, balance) => request(`/goals/${id}/close`, { method: 'POST', auth: true, body: { balance } })
+};
 /** S22: modo vacaciones. `link*`: la persona de confianza, sin sesión (el token del enlace es la credencial). */
 export const awayApi = {
   get: () => request('/away', { auth: true }),
