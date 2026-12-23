@@ -100,6 +100,18 @@ module.exports = async function session15bCifrasTests({ post, put, get, call, ch
     get('/api/finance/receivables', aut.tok),
     r => r.status === 200 && r.data.avg_collection_days === 31);
 
+  // ── S21: una rectificativa se guarda como pagada el mismo día; no es un cobro «en 0 días» ──
+  {
+    const inc = (id, date, paid_at, total, extra = {}) => ({ id, type: 'income', party_name: 'Alfa SL', party_nif: 'B1', invoice_number: `D-${id}`, invoice_date: date, base: total / 1.21, vat_amount: total - total / 1.21, irpf_amount: 0, total, paid: !!paid_at, paid_at, rectified_total: 0, ...extra });
+    const cobrada = inc(1, '2026-01-01', '2026-03-02', 121), pendiente = inc(5, '2026-04-01', null, 121); // cobrada a los 60 días
+    const abonos = [inc(2, '2026-03-10', '2026-03-10', -12.1, { is_rectification: true }), inc(3, '2026-03-11', '2026-03-11', 12.1, { is_rectification: true }), inc(4, '2026-03-12', '2026-03-12', -24.2)]; // de menos, de más y apuntado a mano
+    const rec = U.receivables([cobrada, ...abonos, pendiente], '2026-04-10');
+    check('S21 cobros: las rectificativas no bajan los días medios (60, no 15)', () => rec.avg_collection_days === 60 && rec.pending.length === 1 && rec.pending[0].client_avg_days === 60);
+    check('S21 cobros: solo con rectificativas no hay media (antes, «0 días»)', () => { const r = U.receivables([...abonos, pendiente], '2026-04-10'); return r.avg_collection_days === null && r.pending[0].client_avg_days === null; });
+    check('S21 previsión: el cobro sin vencimiento se espera a los días reales del cliente (31-05)', () => U.forecast({ entries: [cobrada, ...abonos, pendiente], balance: 0, days: 90, refDate: '2026-04-10' }).flows.find(f => f.kind === 'receivable')?.date === '2026-05-31');
+    check('S21 agentes: la ficha del cliente tampoco cuenta los abonos como cobros', () => { const C = require('../services/agents/context'); const s = C.clientStats({ entries: [cobrada, ...abonos, pendiente], ref: '2026-04-10' }, C.keyOf(cobrada)); return s.avg_days_to_pay === 60 && s.paid_invoices === 1 && s.on_time_pct === 0; });
+  }
+
   // ── L1: retención siempre positiva ──
   let retId = null;
   await checkAsync('S15b L1: apunte manual con retención −15 se guarda como 15 y queda para revisar (no cuadra con 136)',

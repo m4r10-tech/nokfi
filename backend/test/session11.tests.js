@@ -197,6 +197,9 @@ async function tanda2({ post, put, get, call, check, checkAsync, getDB }) {
     const e = getDB().prepare('SELECT total, paid FROM ledger_entries WHERE invoice_id = ?').get(r1.id);
     return e && e.total === -47.7 && e.paid === 1;
   });
+  await checkAsync('S21 cobros: emitir una rectificativa no crea un cobro «en 0 días»', get('/api/finance/receivables', tok),
+    // La F2 solo tiene un abono y nadie la ha pagado: su media es desconocida. La de f1, cobrada de verdad hoy, sí es 0.
+    r => { const p = (r.data.pending || []).find(x => x.invoice_number === f2.number); return r.status === 200 && !!p && p.total === 11 && p.client_avg_days === null; });
 
   // ── Anulación ──
   await checkAsync('S11 facturas: no se anula una factura con rectificativas (409)', post(`/api/invoicing/invoices/${f1.id}/cancel`, { reason: 'x' }, tok),

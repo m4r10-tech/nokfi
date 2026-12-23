@@ -132,10 +132,13 @@ function partyKey(e) {
   return (e.party_nif || '').toUpperCase() || (e.party_name || '').trim().toLowerCase();
 }
 
+/** Un cobro de verdad. Una rectificativa o un abono se guardan como pagados el mismo día y no dicen cuánto tarda el cliente. */
+const isCollected = (e) => e.type === 'income' && !!e.paid && !!e.paid_at && !e.is_rectification && e.total > 0;
+
 function receivables(entries, refDate = today()) {
   const incomes = entries.filter(e => e.type === 'income');
   const byClient = new Map();
-  for (const e of incomes.filter(x => x.paid && x.paid_at)) {
+  for (const e of incomes.filter(isCollected)) {
     const k = partyKey(e);
     const days = daysBetween(e.invoice_date, String(e.paid_at).slice(0, 10));
     if (days < 0) continue;
@@ -383,4 +386,4 @@ function formatEur(n, lang = 'es') {
   return s.replace(/[\u00a0\u202f]/g, ' ');
 }
 
-module.exports = { formatEur, isSubscriptionCategory, quarterOf, quarterRange, periodKey, lateVatPeriod, vatForQuarter, irpf130ForQuarter, taxSummary, receivables, leaks, forecast, addDays, r2 };
+module.exports = { formatEur, isSubscriptionCategory, quarterOf, quarterRange, periodKey, lateVatPeriod, vatForQuarter, irpf130ForQuarter, taxSummary, receivables, isCollected, leaks, forecast, addDays, r2 };

@@ -9,7 +9,7 @@
 const F = require('../../db/finance');
 const A = require('../../db/agents');
 const { getCompanyProfile } = require('../../db/database');
-const { taxSummary, receivables, leaks, forecast, quarterOf, addDays, r2 } = require('../../utils/finance');
+const { taxSummary, receivables, isCollected, leaks, forecast, quarterOf, addDays, r2 } = require('../../utils/finance');
 const { upcoming, iso } = require('../../utils/fiscalCalendar');
 
 const bad = (message) => ({ status: 400, body: { error: 'invalid_input', message } });
@@ -95,7 +95,7 @@ const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.pa
 /** Ficha de una parte (cliente) con reglas fijas. */
 function clientStats(d, key) {
   const list = d.entries.filter(e => e.type === 'income' && keyOf(e) === key);
-  const paid = list.filter(e => e.paid && e.paid_at && !e.is_rectification);
+  const paid = list.filter(isCollected);
   const late = (e) => daysBetween(e.due_date || addDays(e.invoice_date, 30), String(e.paid_at).slice(0, 10)) > 0;
   const rec = receivables(d.entries, d.ref);
   const pending = rec.pending.filter(p => keyOf(p) === key);
