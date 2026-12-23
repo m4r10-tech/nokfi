@@ -4,23 +4,28 @@
  *
  * Los ingresos futuros que aún no están facturados no salen en la previsión
  * (solo cuenta lo ya facturado), así que aquí se añade un ritmo normal: la
- * media de lo facturado en los 3 meses anteriores completos, sin IVA, cobrada
- * al mes siguiente. Va igual en los dos lados de la comparación.
+ * media de lo facturado en los 3 meses anteriores completos, sin IVA y menos la
+ * retención, cobrada al mes siguiente. Y lo que se suele gastar (la media de los
+ * gastos que no son fijos: los fijos ya van en la previsión), día a día.
+ * Va igual en los dos lados de la comparación.
  */
 
 'use strict';
 
-const { forecast, addDays, r2 } = require('./finance');
+const { forecast, leaks, addDays, r2 } = require('./finance');
 
 const KINDS = ['lose_client', 'one_off_expense', 'recurring_expense', 'price_change', 'no_work_month', 'hire', 'payment_delay', 'extra_income'];
 const monthStart = (ref, m) => { const d = new Date(`${ref}T00:00:00Z`); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + m, 1)).toISOString().slice(0, 10); };
 
-/** Media mensual facturada (base) en los 3 meses completos anteriores, por cliente. */
-function incomeRate(entries, ref, keyOf) {
-  const from = monthStart(ref, -3), to = monthStart(ref, 0);
-  const by = new Map();
-  for (const e of entries) if (e.type === 'income' && e.invoice_date >= from && e.invoice_date < to) by.set(keyOf(e), (by.get(keyOf(e)) || 0) + (Number(e.base) || 0) / 3);
-  return by;
+const partyKey = (e) => (e.party_nif || '').toUpperCase() || (e.party_name || '').trim().toLowerCase(); // como en utils/finance.js
+
+/** Media mensual de los 3 meses completos anteriores: lo facturado por cliente (base), lo que llega al banco (sin la retención) y lo gastado que no es fijo. */
+function monthly({ entries, dismissed }, ref, keyOf) {
+  const from = monthStart(ref, -3), to = monthStart(ref, 0), past = entries.filter(e => e.invoice_date >= from && e.invoice_date < to);
+  const rate = new Map(), net = new Map(), add = (m, k, n) => m.set(k, (m.get(k) || 0) + n / 3);
+  for (const e of past.filter(x => x.type === 'income')) { const k = keyOf(e), base = Number(e.base) || 0; add(rate, k, base); add(net, k, base - (Number(e.irpf_amount) || 0)); }
+  const fixed = new Set(leaks(entries, ref, { dismissed }).recurring.map(r => r.party_key));
+  return { rate, net, spend: past.filter(e => e.type === 'expense' && !fixed.has(partyKey(e))).reduce((s, e) => s + (Number(e.base) || 0) / 3, 0) };
 }
 
 /** Valida las decisiones. → { decisions } o { error } */
@@ -42,7 +47,7 @@ function parse(raw) {
 
 function run({ entries, balance, cushion, legalForm, dismissed, ref, keyOf, decisions }) {
   const opts = { entries, balance, days: 120, threshold: cushion, legalForm, refDate: ref, dismissed };
-  const rate = incomeRate(entries, ref, keyOf);
+  const { rate, net, spend } = monthly({ entries, dismissed }, ref, keyOf);
   const sum = (m) => [...m.values()].reduce((s, v) => s + v, 0);
   const notes = [];
 
@@ -72,7 +77,7 @@ function run({ entries, balance, cushion, legalForm, dismissed, ref, keyOf, deci
   /** Cobros del trabajo nuevo: se factura día a día y se cobra 30 días después (+ retraso). */
   function newWork(changed) {
     const out = [];
-    const perDay = [...rate].filter(([k]) => !(changed && lost.has(k))).reduce((s, [, v]) => s + v, 0) / 30 * (changed ? price : 1);
+    const perDay = [...net].filter(([k]) => !(changed && lost.has(k))).reduce((s, [, v]) => s + v, 0) / 30 * (changed ? price : 1);
     const delay = 30 + (changed ? scenario.payment_delay_days || 0 : 0);
     for (let i = 0; i <= 90 - Math.min(delay, 90); i++) {
       const work = addDays(ref, i);
@@ -84,7 +89,8 @@ function run({ entries, balance, cushion, legalForm, dismissed, ref, keyOf, deci
 
   function project(changed) {
     const f = forecast({ ...opts, scenario: changed ? scenario : {} });
-    const add = [...newWork(changed), ...(changed ? extra : [])];
+    const spent = spend > 0 ? Array.from({ length: 90 }, (_, i) => ({ date: addDays(ref, i + 1), amount: -spend / 30 })) : [];
+    const add = [...newWork(changed), ...spent, ...(changed ? extra : [])];
     const series = f.series.filter((_, i) => i <= 90).map(p => ({ date: p.date, balance: r2(p.balance + add.filter(a => a.date <= p.date).reduce((s, a) => s + a.amount, 0)) }));
     const low = series.reduce((m, p) => (p.balance < m.balance ? p : m), series[0]);
     return { at30: series[30].balance, at60: series[60].balance, at90: series[90].balance, lowest: low, below_cushion_on: series.find(p => p.balance < cushion)?.date || null, below_zero_on: series.find(p => p.balance < 0)?.date || null, series };
@@ -93,11 +99,11 @@ function run({ entries, balance, cushion, legalForm, dismissed, ref, keyOf, deci
   const before = project(false), after = project(true);
   if (!sum(rate)) notes.push('No hay facturas en los 3 meses anteriores: el trabajo futuro cuenta como 0.');
   if (scenario.payment_delay_days > 90) notes.push('Con un retraso tan largo, el trabajo nuevo no se cobra dentro de los 90 días.');
-  notes.push('El trabajo futuro es una estimación: media de los 3 meses anteriores, sin IVA, cobrada a 30 días. El IVA y el IRPF de ese trabajo futuro y de las decisiones no están incluidos.');
+  notes.push('El trabajo futuro es una estimación: media de los 3 meses anteriores, sin IVA y menos la retención, cobrada a 30 días. Las compras que no son fijas cuentan igual: su media, sin IVA. El IVA y el IRPF de ese trabajo futuro y de las decisiones no están incluidos.');
   return {
     baseline: before, simulated: after,
     difference: { at30: r2(after.at30 - before.at30), at60: r2(after.at60 - before.at60), at90: r2(after.at90 - before.at90), lowest: r2(after.lowest.balance - before.lowest.balance) },
-    assumed_monthly_income: r2(sum(rate)), notes
+    assumed_monthly_income: r2(sum(rate)), assumed_monthly_spending: r2(spend), notes
   };
 }
 

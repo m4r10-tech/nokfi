@@ -73,10 +73,20 @@ async function dispatchViaResend({ to, subject, html, fromName, replyTo, attachm
    PLANTILLA BASE — envoltorio HTML común, minimalista
 ════════════════════════════════════════════════════════════ */
 
-function baseTemplate({ title, bodyHtml }) {
+const FOOTER = {
+  es: 'Este es un email automático, por favor no respondas directamente.',
+  en: 'This is an automated email, please do not reply to it.',
+  fr: 'Ceci est un email automatique, merci de ne pas y répondre.',
+  de: 'Dies ist eine automatische E-Mail, bitte nicht darauf antworten.',
+  it: 'Questa è un’email automatica, per favore non rispondere.',
+  pl: 'To jest automatyczna wiadomość, prosimy na nią nie odpowiadać.'
+};
+
+function baseTemplate({ title, bodyHtml, lang = 'es' }) {
+  const l = Object.hasOwn(FOOTER, lang) ? lang : 'es';
   return `
   <!DOCTYPE html>
-  <html lang="es">
+  <html lang="${l}">
   <head><meta charset="UTF-8"><title>${escapeHtml(title)}</title></head>
   <body style="margin:0;padding:0;background:#0F0F0F;font-family:-apple-system,Segoe UI,Roboto,sans-serif;">
     <div style="max-width:480px;margin:0 auto;padding:40px 24px;">
@@ -85,7 +95,7 @@ function baseTemplate({ title, bodyHtml }) {
         ${bodyHtml}
       </div>
       <div style="text-align:center;color:#6b6b67;font-size:12px;margin-top:24px;">
-        Nokfi · Este es un email automático, por favor no respondas directamente.
+        Nokfi · ${FOOTER[l]}
       </div>
     </div>
   </body>
@@ -285,7 +295,7 @@ async function sendFiscalReminderEmail({ to, lang, deadline, daysLeft }) {
   const tx = FISCAL_TEXTS[lang] || FISCAL_TEXTS.es;
   const models = deadline.models.join(', ');
   const html = baseTemplate({
-    title: tx.title,
+    lang, title: tx.title,
     bodyHtml: `
       <h2 style="margin-top:0;color:#F5F5F5;">${escapeHtml(tx.title)}</h2>
       <p style="color:#c9c9c5;line-height:1.6;">${tx.lead(escapeHtml(models), escapeHtml(deadline.period), escapeHtml(deadline.date), daysLeft)}</p>
@@ -325,7 +335,7 @@ async function sendMonthlySummaryEmail({ to, data }) {
   ];
   if (data.forecast) rows.push(row(tx.cash, eur(data.forecast.at30), data.forecast.first_below ? tx.below(date(data.forecast.first_below.date)) : ''));
   const html = baseTemplate({
-    title: tx.subject(monthName),
+    lang, title: tx.subject(monthName),
     bodyHtml: `
       <p style="color:#c9c9c5;line-height:1.6;margin-top:0;">${escapeHtml(tx.hello(data.company))}</p>
       <table style="width:100%;border-collapse:collapse;font-size:14px;">${rows.join('')}</table>

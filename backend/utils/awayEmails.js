@@ -126,9 +126,9 @@ const MAX_ITEMS = 20;
 
 const p = (t, style = 'color:#c9c9c5;') => `<p style="${style}line-height:1.6;">${escapeHtml(t)}</p>`;
 const listHtml = (lang, title, lines) => (lines.length ? `<h3 style="color:#F5F5F5;font-size:15px;margin:20px 0 6px;">${escapeHtml(title)}</h3>${lines.slice(0, MAX_ITEMS).map(x => `<div style="color:#c9c9c5;font-size:14px;line-height:1.8;">${escapeHtml(x)}</div>`).join('')}${lines.length > MAX_ITEMS ? p(count(lang, 'more', lines.length - MAX_ITEMS)) : ''}` : '');
-function build(subject, title, body, cta, url, foot) {
+function build(lang, subject, title, body, cta, url, foot) {
   const s = subject.replace(/[\r\n]+/g, ' ').slice(0, 200);
-  return { subject: s, html: baseTemplate({ title: s, bodyHtml: `
+  return { subject: s, html: baseTemplate({ lang, title: s, bodyHtml: `
       <h2 style="margin-top:0;color:#F5F5F5;">${escapeHtml(title)}</h2>
       ${body}
       <p style="margin:24px 0;"><a href="${url}" style="background:#1456A2;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;">${escapeHtml(cta)}</a></p>
@@ -138,24 +138,24 @@ const HOME = `${APP_URL}/app/home`, PAGE = `${APP_URL}/app/automatizaciones/vaca
 
 function buildInvite({ lang: l, owner, name, from, until, cap, token }) {
   const lang = langOf(l), tx = T[lang].invite;
-  return build(tx.subject(owner), tx.subject(owner), p(tx.hi(name)) + p(tx.body(owner, rangeText(lang, from, until), money(lang)(cap)), 'color:#F5F5F5;') + p(tx.how), tx.cta, `${APP_URL}/app/ausencia#${token}`, tx.safe);
+  return build(lang, tx.subject(owner), tx.subject(owner), p(tx.hi(name)) + p(tx.body(owner, rangeText(lang, from, until), money(lang)(cap)), 'color:#F5F5F5;') + p(tx.how), tx.cta, `${APP_URL}/app/ausencia#${token}`, tx.safe);
 }
 function buildDeclined({ lang: l, name, planned, waiting }) {
   const lang = langOf(l), tx = T[lang].declinedMail;
-  return build(tx.subject(name), tx.subject(name), p(tx.body) + (planned ? p(tx.planned) : '') + (waiting ? p(count(lang, 'wait', waiting)) : ''), planned ? tx.cta : T[lang].home, planned ? PAGE : HOME);
+  return build(lang, tx.subject(name), tx.subject(name), p(tx.body) + (planned ? p(tx.planned) : '') + (waiting ? p(count(lang, 'wait', waiting)) : ''), planned ? tx.cta : T[lang].home, planned ? PAGE : HOME);
 }
 function buildDaily({ lang: l, day, days, name, state, stats, decisions, waiting, issues }) {
   const lang = langOf(l), tx = T[lang], wait = waiting.you.length ? count(lang, 'wait', waiting.you.length) : '';
   const line = (full) => `${tx.day(day, days, parts(lang, stats, decisions, name, full).join(', ') || tx.nothing)}${wait ? ` ${wait}` : ''}`;
   const notes = [waiting.them ? count(lang, 'them', waiting.them, name) : '', state === 'pending' ? tx.pending(name) : state === 'declined' ? tx.declined(name) : '', issues ? count(lang, 'issues', issues) : ''].filter(Boolean);
-  return build(line(false), line(true), notes.map(x => p(x)).join('') + listHtml(lang, tx.waitTitle, waiting.you.map(i => item(lang, i, tx.until(date(lang, i.expires_at)))))
+  return build(lang, line(false), line(true), notes.map(x => p(x)).join('') + listHtml(lang, tx.waitTitle, waiting.you.map(i => item(lang, i, tx.until(date(lang, i.expires_at)))))
     + listHtml(lang, tx.whoTitle(name), decisions.map(d => item(lang, d, tx.did[!d.approve ? 'no' : d.done ? 'ok' : 'failed']))), tx.home, HOME, tx.dailyOff);
 }
 function buildSummary({ lang: l, from, until, name, stats, decisions, waiting, changes }) {
   const lang = langOf(l), tx = T[lang], e = tx.end, done = parts(lang, stats, decisions, name, true);
   const names = (end) => changes.filter(c => c.end === end).map(c => tx.recipe[c.recipe]).join(', '), restored = names('restored'), kept = names('kept');
   const title = e.subject(rangeText(lang, from, until));
-  return build(title, title, p(e.body) + (done.length ? done.map(x => `<div style="color:#F5F5F5;font-size:15px;line-height:1.8;">${escapeHtml(x)}</div>`).join('') : p(e.nothing, 'color:#F5F5F5;'))
+  return build(lang, title, title, p(e.body) + (done.length ? done.map(x => `<div style="color:#F5F5F5;font-size:15px;line-height:1.8;">${escapeHtml(x)}</div>`).join('') : p(e.nothing, 'color:#F5F5F5;'))
     + p(waiting.length ? count(lang, 'wait', waiting.length) : e.wait0) + listHtml(lang, tx.waitTitle, waiting.map(i => item(lang, i, tx.until(date(lang, i.expires_at)))))
     + listHtml(lang, tx.whoTitle(name), decisions.map(d => item(lang, d, tx.did[!d.approve ? 'no' : d.done ? 'ok' : 'failed'])))
     + (restored ? p(e.restored(restored)) : '') + (kept ? p(e.kept(kept)) : ''), tx.home, HOME, name ? e.access(name) : '');

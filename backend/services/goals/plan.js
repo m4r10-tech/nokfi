@@ -10,7 +10,7 @@
  *
  * Lo que «sueles» se cuenta por meses naturales, y a cada mes se le resta lo ya apuntado en él: así quien hace una
  * factura al mes no la ve dos veces (como pendiente y como futura) el día que la emite, ni desaparecer la víspera.
- * No usa utils/simulate.js, que no cuenta los gastos que cambian de un mes a otro. El primer día del mes coincide con él.
+ * utils/simulate.js cuenta lo mismo, pero desde hoy y sin mirar lo ya apuntado del mes: el primer día coinciden.
  */
 'use strict';
 

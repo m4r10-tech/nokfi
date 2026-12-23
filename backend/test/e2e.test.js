@@ -17,6 +17,7 @@ process.env.DB_PATH = __dirname + `/test-e2e${process.env.E2E_PORT ? '-' + proce
 const ONLY = process.env.E2E_ONLY ? process.env.E2E_ONLY.split(',') : null;
 const wants = (name) => !ONLY || ONLY.includes(name);
 process.env.SOCIAL_MEDIA_DIR = require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'nokfi-redes-media-')); // sesión 13
+process.on('exit', () => require('fs').rmSync(process.env.SOCIAL_MEDIA_DIR, { recursive: true, force: true }));
 process.env.ADMIN_SECRET = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4';
 process.env.BASE_URL = `http://localhost:${process.env.PORT}`;
 // Determinismo: forzamos los precios del catálogo /plans a los defaults 5/20/50
@@ -1592,6 +1593,7 @@ async function main() {
   if (wants('session22-acerte')) await require('./session22-acerte.tests')({ call, check, getDB }); // S22: ¿Acerté?
   if (wants('session22-vacaciones')) await require('./session22-vacaciones.tests')({ call, check, getDB }); // S22: modo vacaciones
   if (wants('session22-meta')) await require('./session22-meta.tests')({ call, check, getDB }); // S22: ponle una meta
+  if (wants('session22-revision')) await require('./session22-revision.tests')({ call, check, getDB }); // S22: revisión final
   if (wants('session21')) await require('./session21.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b T4 lote 11 — cifras, libro y facturas (retenciones antiguas, cobro, 5 %, recordatorios).
   if (wants('session15b-t4-cifras')) await require('./session15b-t4-cifras.tests')({ post, put, get, call, check, checkAsync, getDB });

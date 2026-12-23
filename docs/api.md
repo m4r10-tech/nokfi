@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1699**.
+> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1716**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -890,7 +890,7 @@ comprobantes, marcados como de prueba. `complete_task` siempre da `404 task_not_
 | `get_approval` | `approval_id` | `status`: `pending`, `approved`, `done` (ya hecho; `result` trae la respuesta), `failed` (aprobado, pero no se pudo; `result` dice por qué), `rejected` o `expired`. `404 approval_not_found` si no lo pidió esta clave |
 | `list_agent_actions` | `limit?` (1-200; 50 por defecto), `before?` | Comprobantes de **esta** clave y de su modo |
 | `check_action` | `type` y `amount`, más `party_name` o `party_nif`. Opcionales: `invoice_number`, `invoice_date`, `due_date`, `base`, `vat_rate`, `vat_amount`, `irpf_amount`, `iban`, `ledger_entry_id` (obligatorio en `claim_payment`; rellena el resto) | `verdict`, `reasons`, `needs_owner_confirmation`, `agent_can_write`, `receipt_id`. `404 ledger_entry_not_found` |
-| `simulate` | `decisions` (1-10) | `baseline`, `simulated` (un punto por semana en `series`), `difference`, `assumed_monthly_income`, `notes`. Sin saldo: `needs_balance`. `404 client_not_found` |
+| `simulate` | `decisions` (1-10) | `baseline`, `simulated` (un punto por semana en `series`), `difference`, `assumed_monthly_income`, `assumed_monthly_spending` (sin los gastos fijos), `notes`. Sin saldo: `needs_balance`. `404 client_not_found` |
 | `add_ledger_entries` | `entries` (1-20, todos gastos o todos ingresos): `type`, `invoice_date`, `base`, `total` y `party_name` o `party_nif`; en gastos, `vat_period?` (S20, ver §8) | `added`, `ledger_entry_ids`, `duplicates`, `needs_review`, `late_vat` (gastos guardados de un trimestre ya vencido sin `vat_period`; no incluye los repetidos), `saved`. Los repetidos se saltan |
 | `undo_agent_entry` | `ledger_entry_id` | `undone`. `404 agent_entry_not_found` si no lo añadió esta clave o ya se deshizo |
 | `mark_entry_paid` | `ledger_entry_id`, `paid_at?` (hoy por defecto) | `paid`, `paid_at`, `saved`. `404 ledger_entry_not_found`, `409 already_paid` |
@@ -937,8 +937,9 @@ Un `block` manda; si no, cualquier aviso da `warn`:
 **Decisiones de `simulate`** (`kind`): `lose_client` (`client`), `one_off_expense` (`amount`,
 `in_days?`), `recurring_expense`, `hire` y `extra_income` (`amount` al mes), `price_change`
 (`pct`, −100 a 200), `no_work_month` (`in_days?`) y `payment_delay` (`days`, 1-180). Compara con
-no hacer nada durante 90 días. Supone que se sigue facturando la media de los 3 meses anteriores,
-sin IVA y cobrada a 30 días; no incluye los impuestos de ese trabajo futuro ni los de las decisiones.
+no hacer nada durante 90 días. Supone que se sigue facturando la media de los 3 meses anteriores
+(sin IVA, menos la retención y cobrada a 30 días) y gastando la media de las compras que no son fijas
+(sin IVA); no incluye los impuestos de ese trabajo futuro ni los de las decisiones.
 
 #### Niveles y permisos
 

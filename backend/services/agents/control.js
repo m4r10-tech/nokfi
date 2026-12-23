@@ -68,7 +68,7 @@ function record({ license, apiKey, livemode, tool, area, amount = null, verdict,
  * Ejecuta `run` si el agente puede. Sin apiKey (la web: es el dueño) no hay control.
  * @returns {Promise<{status, body}>}
  */
-async function guarded({ license, apiKey, livemode, tool, area, amount = null, payload = {}, summary = {}, legacy = false, alwaysAsk = false, body, replay = false }, run) {
+async function guarded({ license, apiKey, livemode, tool, area, amount = null, payload = {}, summary = {}, legacy = false, alwaysAsk = false, body, replay = false, delegate = false }, run) {
   const profile = apiKey ? A.getProfile(apiKey.id) : null;
   if (!apiKey || (legacy && !profile)) return run();
   Sec.secretId(); // sin secreto válido no habrá comprobante: se para ANTES de hacer nada
@@ -106,7 +106,7 @@ async function guarded({ license, apiKey, livemode, tool, area, amount = null, p
   let out;
   try { out = await run(); } catch (e) { if (approval) A.releaseApproval(approval.id); throw e; }
   if (out.status >= 300) { if (approval) A.releaseApproval(approval.id); return out; }
-  record({ ...base, verdict: 'done', reasons: approval ? ['approved_by_owner'] : ['within_limits'] });
+  record({ ...base, verdict: 'done', reasons: approval ? [delegate ? 'approved_by_delegate' : 'approved_by_owner'] : ['within_limits'] });
   return out;
 }
 

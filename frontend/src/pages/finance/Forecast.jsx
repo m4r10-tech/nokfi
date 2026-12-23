@@ -142,7 +142,7 @@ export default function Forecast() {
             </div>
           </form>
         </Section>
-        <Section title={t('finance.forecast.movements')}>
+        <Section title={t('finance.forecast.movements')} className="min-w-0">
           {data.flows.length === 0 ? (
             <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t('finance.forecast.noMovements')}</p>
           ) : (

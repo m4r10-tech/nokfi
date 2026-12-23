@@ -187,7 +187,7 @@ module.exports = async function session22VacacionesTests({ call, check, getDB })
       mails.length = 0;
       const i = await call('POST', '/api/v1/invoices', { auth: k.key, headers: { 'Idempotency-Key': 'v1' }, body: { customer_id: cid, lines: [{ description: 'Pintura', quantity: 1, unit_price: 247, vat_rate: 21 }] } }); await wait();
       const ap = i.data.approval_id && Appr.get(a.id, 'agent', i.data.approval_id);
-      check('S22 vacaciones: 298,87 € que con el recargo del cliente son 311,71 €: no puede (tope 300)', () => !!cid && i.data.error === 'owner_approval_required' && ap.amount <= 300 && !Away.mayDecide(W.get(a.id, a.pid), ap) && to(a.email).length === 0);
+      check('S22 vacaciones: 298,87 € que con el recargo del cliente son 311,71 €: no puede (tope 300)', () => !!cid && i.data.error === 'owner_approval_required' && ap.amount === 311.71 && !Away.mayDecide(W.get(a.id, a.pid), ap) && to(a.email).length === 0);
     }
     {
       // Con el carnet, lo que decide ella cuenta como lo del dueño.

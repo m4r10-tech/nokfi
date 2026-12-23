@@ -75,7 +75,7 @@ module.exports = async function session22MetaTests({ call, check, getDB }) {
       check('S22 meta: se dice qué líneas son una estimación', () => p.lines.filter(l => l.est).map(l => l.code).join() === 'usual_income,usual_spend');
       const sim = (entries, balance, day) => Sim.run({ entries, balance, cushion: 0, legalForm: 'sociedad', dismissed: new Set(), ref: day, keyOf: clientKeys(entries), decisions: [{ kind: 'one_off_expense', amount: 1 }] }).baseline;
       const only = [...bills(), raw('income', '2026-08-20', 700, { paid: false, due_date: '2026-09-25' }), ...['2026-06-05', '2026-07-05', '2026-08-05'].map(d => raw('expense', d, 400, { party_name: 'Nave', category: 'Alquiler' }))];
-      check('S22 meta: sin compras variables ni retenciones, el día 1 dice lo mismo que simulate', () => plan(only, { date: '2026-11-30' }).projection === sim(only, 1000, '2026-09-01').at90 && sim(ex, 1000, '2026-09-01').at90 === 13200);
+      check('S22 meta: el día 1 dice lo mismo que simulate, con compras y sin ellas', () => plan(only, { date: '2026-11-30' }).projection === sim(only, 1000, '2026-09-01').at90 && sim(ex, 1000, '2026-09-01').at90 === 4200);
       const mix = [...bills(5000, { irpf_amount: 750, total: 5300, vat_amount: 1050 }), ...buys(1000, 1300, 900), raw('income', '2026-08-25', 800, { paid: false }), raw('income', '2026-07-01', 600, { paid: false, due_date: '2026-08-01' }), raw('expense', '2026-08-28', 350, { paid: false, party_name: 'Suelto' }),
         ...['2026-06-05', '2026-07-05', '2026-08-05'].map(d => raw('expense', d, 400, { party_name: 'Nave', category: 'Alquiler' }))];
       const all = [];

@@ -27,9 +27,9 @@ function activeKey(license, a) {
 }
 
 /** Repite la petición del agente, igual que si la mandara él. */
-async function replay(license, a, args, ip) {
+async function replay(license, a, args, { ip, delegate = false }) {
   const apiKey = activeKey(license, a);
-  const ctx = { license, apiKey, livemode: a.livemode, ip, replay: true };
+  const ctx = { license, apiKey, livemode: a.livemode, ip, replay: true, delegate };
   const L = require('./agents/legacy'), S = require('./invoicing');
   const { handlers: H } = require('../routes/v1');
   const c = { license, livemode: a.livemode, ip };
@@ -54,7 +54,7 @@ const KINDS = {
   agent: {
     get: (license_id, id) => { const a = A.getApproval(license_id, id); return a && { ...a, kind: 'agent', agent: agentName(a) }; },
     pending: (license_id) => A.listApprovals(license_id, { pending: true }).map(a => ({ ...a, kind: 'agent', agent: agentName(a) })),
-    async decide(license, id, approve, { ip }) {
+    async decide(license, id, approve, { ip, delegate }) {
       const a = A.getApproval(license.id, id);
       if (!a) return notFound;
       // Desconectado: aprobar no serviría de nada. Rechazar sí se puede.
@@ -64,7 +64,7 @@ const KINDS = {
       let error = null, executed = false;
       if (approve && args !== undefined) {
         let out;
-        try { out = await replay(license, a, args, ip); } catch (e) { console.error('[APPROVALS]', a.tool, e.message); out = null; }
+        try { out = await replay(license, a, args, { ip, delegate }); } catch (e) { console.error('[APPROVALS]', a.tool, e.message); out = null; }
         executed = !!out && out.status < 300;
         if (executed) { A.saveExecuted(id, out); countForPermit(a, 'approved'); }
         else { error = { error: out?.body?.error || 'internal_error', field: out?.body?.field, message: out?.body?.message || 'No se ha podido hacer.' }; A.saveExecError(id, error); }

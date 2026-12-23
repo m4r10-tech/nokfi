@@ -140,7 +140,7 @@ function forLink(license, link, now = new Date()) {
   return a && mayDecide(p, a) ? { period: p, approval: a, view: viewOf(p, a) } : null;
 }
 async function decide(license, { period: p, approval: a }, approve) {
-  const out = await Appr().decide(license, a.kind, a.id, approve, { ip: null }); // sin IP: es de un tercero
+  const out = await Appr().decide(license, a.kind, a.id, approve, { ip: null, delegate: true }); // sin IP: es de un tercero
   if (out.status !== 200) return out;
   const b = out.body;
   DB.addDecision(p, a, approve, b.executed, new Date());

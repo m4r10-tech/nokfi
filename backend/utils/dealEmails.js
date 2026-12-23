@@ -159,7 +159,7 @@ function sendCustomerEmail({ to, replyTo, attachments, ...o }) {
 function buildOwnerEmail({ lang: l, kind, d, lines = [], quoteId }) {
   const lang = langOf(l), tx = OWNER[lang], k = tx[kind], v = vars(lang, d), subject = oneLine(fill(k.subject, v));
   const p = (t) => `<p style="color:#c9c9c5;line-height:1.6;">${escapeHtml(t)}</p>`;
-  return { subject, html: baseTemplate({ title: subject, bodyHtml: `
+  return { subject, html: baseTemplate({ lang, title: subject, bodyHtml: `
       <h2 style="margin-top:0;color:#F5F5F5;">${escapeHtml(subject)}</h2>
       ${['body', ...lines].map(x => p(fill(k[x], v))).join('')}
       <p style="margin:24px 0;"><a href="${APP_URL}/app/finanzas/facturas/presupuestos?open=${quoteId}" style="background:#1456A2;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;">${escapeHtml(tx.cta)}</a></p>` }) };

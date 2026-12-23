@@ -166,8 +166,8 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     await p.goto(HOME, { waitUntil: 'networkidle' }); check('y en Inicio también se pregunta', /¿Has llegado a tu meta\?/.test(await main())); await p.goto(PAGE, { waitUntil: 'networkidle' });
     await p.locator('#goal-end').fill('6.150'); await b('Ver si he llegado').click(); await p.getByText(/Lo has conseguido: 6\.150\s€/).waitFor(); check('conseguida, y el saldo queda guardado', db.getCompanyProfile(demo.licId).cash_balance === 6150); await everywhere('conseguida', PAGE);
     await end(6000); await p.locator('#goal-end').fill('5700'); await b('Ver si he llegado').click(); await p.getByText(/Te has quedado en 5\.700\s€/).waitFor(); check('no conseguida: dice en cuánto se ha quedado', true); await shot(p, 'no-conseguida');
-    // Un nombre muy largo ya ensanchaba «Movimientos previstos» antes de esta tanda: aquí se mira la tarjeta.
-    sql("DELETE FROM ledger_entries WHERE license_id = ? AND party_name LIKE 'Construcciones%'", demo.licId); await everywhere('prevision', FORECAST);
+    // Con un nombre muy largo en «Movimientos previstos», que ensanchaba la página a 360 px.
+    F.insertEntries(demo.licId, [late(5, 'Construcciones y Mantenimientos Integrales del Norte y Asociados SL', '', 300)]); await everywhere('prevision', FORECAST);
 
     /* ── Sin facturas ── */
     wipe(); await p.goto(PAGE, { waitUntil: 'networkidle' }); await p.locator('#goal-amount').fill('9000'); await p.getByText(/no se conoce tu ritmo/).waitFor(); check('sin facturas: lo dice y no inventa trabajos', !/trabajos? como/.test(await main())); await shot(p, 'sin-facturas');

@@ -78,7 +78,7 @@ function buildApprovalEmail({ lang: l, approval: a, token, others = 0 }) {
   const p = (t, style = 'color:#c9c9c5;') => `<p style="${style}line-height:1.6;">${escapeHtml(t)}</p>`;
   const subject = `${who}: ${what}${amount}`.replace(/[\r\n]+/g, ' ').slice(0, 180);
   const html = baseTemplate({
-    title: subject,
+    lang, title: subject,
     bodyHtml: `
       <h2 style="margin-top:0;color:#F5F5F5;">${escapeHtml((away || tx).asks(who))}</h2>
       <div style="background:#0F0F0F;border:1px solid #2A2A28;border-radius:8px;padding:16px;color:#F5F5F5;line-height:1.6;">
@@ -199,7 +199,7 @@ function buildNoticeEmail({ lang: l, kind, items = [], days = 0 }) {
   const subject = tx.subject(x);
   const list = kind === 'decision_result' ? (items.length > 1 ? items.map(i => `${i.party}: ${decisionLine(tx, i, eur)}`) : []) : kind === 'bills_due' ? items.slice(0, 20).map(i => [i.party, i.number, eur(i.total), date(i.date)].filter(Boolean).join(' · ')) : kind === 'quarter_missing' ? (one.list || []).map(i => [date(i.date), i.concept, eur(i.amount)].filter(Boolean).join(' · ')) : [];
   const html = baseTemplate({
-    title: subject,
+    lang, title: subject,
     bodyHtml: `
       <h2 style="margin-top:0;color:#F5F5F5;">${escapeHtml(subject)}</h2>
       <p style="color:#c9c9c5;line-height:1.6;">${escapeHtml(tx.body(x))}</p>
