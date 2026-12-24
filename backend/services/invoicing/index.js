@@ -50,8 +50,12 @@ const eventData = (inv, extra = {}) => ({
 });
 const emit = (license, type, inv, extra) => require('../webhooks').emit(license.id, type, eventData(inv, extra), { livemode: inv.livemode });
 
-/** Emite una factura (o una rectificativa si body.rectifies_id). */
-function issue({ license, body = {}, source = 'web', livemode = true, ip = null }) {
+/**
+ * Emite una factura (o una rectificativa si body.rectifies_id).
+ * S23: `ai`, la pide una IA: el email que traiga no lo ha visto el dueño (`unconfirmed`: el del presupuesto tampoco).
+ * `dry`: lo comprueba todo igual, no guarda nada y devuelve { status: 200, invoice, customer_id }.
+ */
+function issue({ license, body = {}, source = 'web', livemode = true, ip = null, ai = false, unconfirmed = false, dry = false }) {
   const profile = D.getBillingProfile(license.id);
   const issuer = D.issuerFromProfile(profile);
 
@@ -80,9 +84,17 @@ function issue({ license, body = {}, source = 'web', livemode = true, ip = null 
   }
 
   let customerId = c.customer_id || (original && !c.customer ? original.customer_id : null);
-  if (c.save && livemode) customerId = D.rememberCustomer(license.id, customer, body.equivalence_surcharge === undefined ? undefined : surcharge, { byOwner: source === 'web', country: c.country }) || customerId;
+  if (dry) {
+    const last_date = D.lastDateAfter(license.id, built.invoice, livemode);
+    if (last_date) return fail(400, 'invalid_input', { field: 'issue_date_before_last', last_date });
+    return { status: 200, invoice: built.invoice, customer_id: customerId || (c.save && livemode ? D.findCustomer(license.id, customer)?.id : null) || null };
+  }
+  if (c.save && livemode) customerId = D.rememberCustomer(license.id, customer, body.equivalence_surcharge === undefined ? undefined : surcharge, { byOwner: source === 'web', country: c.country, ai }) || customerId;
+  // Un email que ya es el de la ficha vale lo que valga la ficha; si no, lo que valga de donde viene.
+  const card = customerId && livemode ? D.getCustomer(license.id, customerId) : null, email = built.invoice.customer?.email;
+  const doubt = !!email && livemode && (card?.email === email ? D.emailUnconfirmed('customer', license.id, card.id) : original && !c.customer ? D.emailUnconfirmed('invoice', license.id, original.id) : ai || unconfirmed);
 
-  const out = D.issueInvoice(license.id, built.invoice, { customer_id: customerId, source, livemode, ip });
+  const out = D.issueInvoice(license.id, built.invoice, { customer_id: customerId, source, livemode, ip, unconfirmed: doubt });
   if (out.error) {
     const { error, ...extra } = out;
     return fail(400, error, extra);

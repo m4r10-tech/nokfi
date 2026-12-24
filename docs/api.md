@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.4.0**. e2e: **1925**.
+> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.4.0**. e2e: **2053**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -786,8 +786,8 @@ subes solo los ven claves de prueba. Se puede probar todo el camino: nada se gua
 **Idempotency-Key** (hasta 255 caracteres): la admiten los POST de `analyze`,
 `invoices/extract`, `webhooks`, `invoices` y `invoices/:id/rectify` (en estas dos es
 **obligatoria**, si no `400 idempotency_key_required`), `invoices/:id/cancel`,
-`invoices/:id/status`, `customers` y, desde la S23, `invoices/:id/send`, `ledger` y
-`ledger/:id/document`; `/tax/*` y `webhooks/:id/test` la ignoran.
+`invoices/:id/status`, `customers` y, desde la S23, `invoices/:id/send`, `ledger`,
+`ledger/:id/document`, `quotes` (y su `/send`, `/status` e `/invoice`), `receivables/:id/remind`, `quarter/ask-supplier` y `recurring`; `/tax/*` y `webhooks/:id/test` la ignoran.
 Misma clave y mismo cuerpo → la misma respuesta con `Idempotent-Replayed: true`, sin
 ejecutar ni cobrar otra vez; otro cuerpo → `422 idempotency_key_reused`; aún en curso
 → `409 idempotency_in_progress`. Dura **24 h**, y **30 días** al emitir facturas
@@ -803,7 +803,7 @@ llevan **`Retry-After`** en segundos (el límite por minuto, hasta que se libera
 hueco; la cuota diaria, hasta las 00:00 UTC).
 
 **Listas por páginas** (S23): `GET /invoices` (`limit` 1-500, 100 por defecto), `/customers` (1-500, 500), `/analyses`
-(1-100, 50) y `/ledger` (1-100, 25) devuelven `next_cursor`: pásalo como `?cursor=` con los mismos filtros para seguir; en la última página es
+(1-100, 50), `/ledger`, `/quotes`, `/receivables` y `/recurring` (1-100, 25) devuelven `next_cursor`: pásalo como `?cursor=` con los mismos filtros para seguir; en la última página es
 `null`. Un cursor inventado o de otra lista → `400 invalid_cursor`.
 
 **El cliente de una factura** (S23): con `customer` (escrito a mano) se guarda en la libreta, salvo `save_customer: false`.
@@ -811,7 +811,8 @@ Si ya hay uno con ese NIF, se actualiza lo que envíes y lo que no envíes se co
 emitir, ni por la API, ni por el MCP, ni desde n8n: para eso está `PATCH /customers/:id`, con el sí del dueño. La factura
 lleva siempre los datos que envías.
 
-**Rutas con permiso** (S23): las del libro, los clientes (`PATCH`), los documentos y enviar facturas hacen lo mismo que las
+**Rutas con permiso** (S23): las del libro, los clientes (`PATCH`), los documentos, enviar facturas, los presupuestos, los cobros, el
+trimestre y las facturas que se repiten hacen lo mismo que las
 herramientas de los agentes de §13 bis, con los mismos niveles y permisos. Si hace falta el sí del dueño →
 `403 owner_approval_required` con su `approval_id`; al aprobarlo, Nokfi lo hace solo. Las rutas de antes, `POST /customers`
 incluida, no cambian. Un dato mal escrito o desconocido da `400 invalid_input` con su `field`, en vez de ignorarse (en
@@ -857,6 +858,45 @@ incluida, no cambian. Un dato mal escrito o desconocido da `400 invalid_input` c
   Devuelve `{ sent: true, invoice_id, number, to }`. A la misma dirección, una vez cada 24 horas → `409 already_sent` con
   `sent_at`, salvo con `resend: true`. Otros errores: `409 customer_email_missing`, `409 invoice_cancelled`, `502 email_failed`,
   `503 email_unavailable` y `429 send_rate_limited` (30 envíos por hora y cuenta, los mismos que en la web).
+- `POST /invoices` y `/rectify` admiten `send: true`: emitir y enviar, con **un solo permiso** para las dos cosas. Va al email guardado
+  del cliente o, si no tiene, al que lleva `customer`. Se comprueba antes: sin email, `409 customer_email_missing` y **no se emite
+  nada**. La respuesta añade `to` y `sent`. Si el email falla, la factura ya existe: `201` con `sent: false` y `send_error`; se envía
+  después con `/invoices/:id/send`, no se emite otra vez. Con `send`, una clave sin configurar también pide permiso; sin él, todo
+  sigue igual.
+
+**Presupuestos** (S23). Las condiciones con las que el dueño negocia no salen nunca por la API ni por el MCP:
+
+- `GET /quotes` (`status`: `open`, `accepted`, `rejected` o `invoiced`; `q`, `from`, `to`) y `GET /quotes/:id`, con sus líneas e
+  impuestos. `online` dice qué ha hecho el cliente con el enlace (`null` si no hay): cuándo lo abrió, qué precio pidió, quién lo
+  aceptó, en qué punto está la señal y si se ha echado atrás. `GET /quotes/:id/pdf`, su PDF.
+- `POST /quotes` hace uno, sin enviarlo: `customer_id` o `customer`, `lines` y lo demás como en una factura, más `valid_until` (30 días).
+  La cuenta sale siempre de los datos del dueño (`iban` → `400`). Si el cliente ya está en la libreta, solo se rellena lo que le falta.
+- `POST /quotes/:id/send` lo envía con su PDF: `to`, `message`, `resend`, `accept_online` (añade un enlace para que el cliente lo
+  acepte) y `deposit: { pct, days }` (una señal). El enlace solo va en el email. Errores: `409 already_sent` (24 horas),
+  `quote_expired`, `quote_accepted`, `quote_answered`, `quote_invoiced`, `customer_email_missing` y `deal_open` (el dueño ya hizo un
+  enlace con sus condiciones: envíalo sin `deposit`).
+- `POST /quotes/:id/status` `{ status }`: `open`, `accepted` o `rejected`, si el cliente contestó por otro lado.
+- `POST /quotes/:id/invoice` lo convierte en factura, una sola vez (`409 quote_invoiced` con su `invoice_id`), restando la señal ya
+  facturada. `due_date?`, `send?`, o `deposit_paid_on` para emitir solo la factura de la señal, ya cobrada (`409 no_deposit`,
+  `deposit_done`).
+
+**Cobros** (S23):
+
+- `GET /receivables` (`overdue`, `can_remind`, `q`): quién debe dinero, lo más vencido primero, con las mismas cifras que
+  `business_briefing`. `can_remind_now` y, si no se puede, `why_not` (`no_email`, `not_due_yet`, `too_soon`, `all_sent`, `too_old`,
+  `blocked_by_owner`) y `next_reminder_on`.
+- `POST /receivables/:id/remind` (el `ledger_entry_id`) envía el recordatorio de Nokfi: el mismo de las automatizaciones, tres como
+  mucho y con 14 días entre ellos, lo mande quien lo mande. Ni el texto ni la dirección se eligen. `409 cannot_remind` con `reason`
+  (los de `why_not`, `paid`, `customer_rejected` o `nothing_owed`).
+
+**Cerrar el trimestre** (S23): `GET /quarter?quarter=2026-Q4` (por defecto, el que toca) da los pagos del banco sin factura, los gastos
+sin NIF o sin número y los que no tienen documento: 25 de cada como mucho y el total en `counts`. `POST /quarter/ask-supplier`
+`{ bank_movement_id, email?, party?, lang?, insist? }` pide una factura al proveedor: `409 already_asked` si no han pasado 7 días,
+`409 too_many_requests_sent` a la cuarta y `409 supplier_email_missing` si no se conoce su email.
+
+**Facturas que se repiten** (S23): `GET /recurring`; `POST /recurring` `{ invoice_id, every_months, next_date, end_date?, auto?, send?,
+descriptions? }` repite una emitida (`{mes}` en un concepto pone el mes de cada una) y `PATCH /recurring/:id` la cambia, la para o la reanuda
+(`active`). Las dos piden permiso siempre. `409 not_repeatable` con una anulada o rectificativa. Borrarla, solo en Nokfi.
 
 **Documentos** (S23). Se suben una vez y se usan por su `file_id`:
 
@@ -896,6 +936,10 @@ curl --data-binary @factura.pdf -H "Authorization: Bearer nk_live_…" "https://
 | Análisis | `POST /analyze`, `GET /analyses`, `GET /analyses/:id`, `PATCH /analyses/:id` (`{ title }`, renombrar), `DELETE /analyses/:id` (borrar con su plan de acción; no devuelve cuota) |
 | Facturas recibidas | `POST /invoices/extract` (PDF, imagen o texto con IA; XML UBL/Facturae/CII y Factur-X sin IA ni cuota). S23: cada archivo puede ir como `{ file_id }`; si no existe, `file_not_found` en `errors` |
 | Emisión | `POST/GET /invoices`, `GET /invoices/:id`, `POST /invoices/:id/rectify`, `/cancel`, `/status`, `POST /invoices/:id/send` (S23), `GET /invoices/:id/pdf`, `/xml?format=` · `GET/POST /customers`, `GET/PATCH /customers/:id` (S23) |
+| Presupuestos (S23) | `GET/POST /quotes`, `GET /quotes/:id`, `GET /quotes/:id/pdf`, `POST /quotes/:id/send`, `/status` e `/invoice` |
+| Cobros (S23) | `GET /receivables`, `POST /receivables/:id/remind` |
+| Trimestre (S23) | `GET /quarter`, `POST /quarter/ask-supplier` |
+| Se repiten (S23) | `GET/POST /recurring`, `PATCH /recurring/:id` |
 | Libro (S23) | `GET/POST /ledger`, `GET/PATCH /ledger/:id`, `GET/POST /ledger/:id/document` |
 | Documentos (S23) | `POST /files?name=` · `PUT /files/upload/:token` y `GET /files/download/:token` (públicas: el enlace es el permiso) |
 | Herramientas sin IA | `GET/POST /tax/nif`, `POST /tax/vat` (tipos 0, 4, 10 y 21 %; el 5 % ya no se aplica), `/tax/withholding`, `/tax/model-130`, `GET /tax/quarter`, `/tax/calendar` |
@@ -951,7 +995,7 @@ modo → `400 too_many_endpoints`.
 
 ## 13. Servidor MCP (`/api/mcp`, versión 2.0.0)
 
-MCP por HTTP (`POST /api/mcp`, JSON-RPC) con la misma clave de API. 44 herramientas: las 25 de
+MCP por HTTP (`POST /api/mcp`, JSON-RPC) con la misma clave de API. 56 herramientas: las 37 de
 agentes (§13 bis) y estas 19:
 `extract_invoices`, `analyze`, `validate_tax_id`, `calculate_vat`,
 `calculate_withholding`, `estimate_model_130`, `fiscal_calendar`, `get_usage`,
@@ -981,9 +1025,9 @@ remoto `streamable-http`); su `version` va siempre igual que la del servidor.
 ### 13 bis. Agentes de IA (S19)
 
 Nokfi ayuda al agente de IA de cada usuario: le da cifras comprobadas, revisa lo que va a
-hacer y le pide permiso al dueño cuando hace falta. Son **25 herramientas** (44 en total en el
-MCP), **sin IA y sin créditos**. Las 8 de la S23 (libro, clientes, enviar facturas y documentos) tienen además su propia
-ruta REST (§11).
+hacer y le pide permiso al dueño cuando hace falta. Son **37 herramientas** (56 en total en el
+MCP), **sin IA y sin créditos**. Las 20 de la S23 (libro, clientes, enviar facturas, documentos, presupuestos, cobros, trimestre y
+facturas que se repiten) tienen además su propia ruta REST (§11).
 
 - Por MCP (`tools/call`) o por REST: `POST /api/v1/agent/<herramienta>` con un cuerpo JSON.
 - Claves reales en Pro y Max; `nk_test_` en todos los planes.
@@ -995,7 +1039,8 @@ ruta REST (§11).
 ni saldo, ni movimientos, ni IBAN (`saved: false`). Sí se guardan los permisos pedidos y los
 comprobantes, marcados como de prueba. `complete_task` siempre da `404 task_not_found`. S23: `list_customers` sale
 vacía, un `customer_id` da `404 customer_not_found` y `send_invoice` con una factura `TEST-…` lo comprueba todo y responde
-`{ sent: false, to, test: true }`, sin enviar nada.
+`{ sent: false, to, test: true }`, sin enviar nada. `list_quotes` y `list_recurring_invoices` salen vacías, `create_quote` calcula sin
+guardar, y `list_receivables`, `send_reminder`, `quarter_status` y `ask_supplier_invoice` usan el negocio de ejemplo.
 
 #### Herramientas
 
@@ -1025,7 +1070,19 @@ vacía, un `customer_id` da `404 customer_not_found` y `send_invoice` con una fa
 | `send_invoice` (S23) | `invoice_id`; `to?`, `message?`, `format?` y `resend?` (§11) | `sent`, `invoice_id`, `number`, `to`. `404 not_found`, `409 already_sent`, `409 customer_email_missing`, `409 customer_email_changed`, `409 invoice_cancelled` |
 | `request_upload` (S23) | `name`: el nombre del archivo | `file_id`, `upload_url`, `method` (`PUT`), `max_bytes`, `expires_at` (15 minutos) y `how`: la orden `curl` ya escrita |
 | `attach_document` (S23) | `ledger_entry_id`, `file_id`, `replace?` | `ledger_entry_id`, `document` (`name`, `mime`, `bytes`), `saved`. `404 file_not_found`, `409 document_exists` (se cambia con `replace: true`), `409 document_changed`, `409 invoice_locked` |
-| `get_document_link` (S23) | `invoice_id` y `format?` (`pdf` por defecto, `ubl`, `facturae`, `facturx`, `cii`), **o** `ledger_entry_id` | `url` (10 minutos), `filename`, `mime`, `expires_at`. `404 not_found`, `404 ledger_entry_not_found`, `404 document_not_found` |
+| `get_document_link` (S23) | `invoice_id` y `format?` (`pdf` por defecto, `ubl`, `facturae`, `facturx`, `cii`), **o** `ledger_entry_id`, **o** `quote_id` | `url` (10 minutos), `filename`, `mime`, `expires_at`. `404 not_found`, `404 ledger_entry_not_found`, `404 document_not_found`, `404 quote_not_found` |
+| `list_quotes` (S23) | Todo opcional: `status`, `q`, `from`, `to`, `limit` (1-100; 25 por defecto), `cursor` | `quotes` (`quote_id`, `number`, `status`, `expired`, fechas, cliente, `base`, `total`, `sent_at`, `invoice_id`, `online`) y `next_cursor` |
+| `get_quote` (S23) | `quote_id` | Lo anterior más `customer`, `lines`, `taxes`, `notes` y `online` entero (§11). `404 quote_not_found` |
+| `create_quote` (S23) | `customer_id` o `customer`, y `lines`; el resto, opcional (§11) | `quote_id`, `number`, `base`, `total`, `valid_until`, `customer_id`, `saved` |
+| `send_quote` (S23) | `quote_id`; `to?`, `message?`, `accept_online?`, `deposit?` y `resend?` | `sent`, `quote_id`, `number`, `to`, `accept_online`. Errores en §11; además, `409 quote_changed` y `409 customer_email_changed` si algo cambió entre la petición y el sí |
+| `set_quote_status` (S23) | `quote_id`, `status` | `quote_id`, `number`, `status`, `changed`. Lo que el cliente respondió con su enlace no se cambia (`409 quote_accepted`) |
+| `invoice_quote` (S23) | `quote_id`; `due_date?`, `send?`, `deposit_paid_on?` | `quote_id`, `invoice_id`, `number`, fechas, `total`, `paid`; con `send`, `to` y `sent`. `409 quote_invoiced`, `409 no_deposit`, `409 deposit_done`, `409 customer_email_missing` |
+| `list_receivables` (S23) | Todo opcional: `overdue`, `can_remind`, `q`, `limit`, `cursor` | `receivables`, `totals` de todo lo que encaja, `auto_reminders` (si ya se mandan solos) y `next_cursor` |
+| `send_reminder` (S23) | `ledger_entry_id` **o** `invoice_id` | `sent`, `ledger_entry_id`, `invoice_number`, `to`, `stage` (1 a 3). `409 cannot_remind` con `reason` y `next_reminder_on`, `409 receivable_changed` |
+| `quarter_status` (S23) | `quarter?` (`2026-Q4`) | `quarter`, `deadline`, `days_left`, `bank`, `missing_invoices`, `incomplete_entries`, `missing_documents`, `counts` y `package` (si ya se envió a la gestoría) |
+| `ask_supplier_invoice` (S23) | `bank_movement_id`; `email?`, `party?`, `lang?`, `insist?` (dos recordatorios más; no por defecto) | `sent`, `to`, `times`, `insist`. `404 bank_movement_not_found`, `409 supplier_email_missing`, `409 already_asked` con `next_date`, `409 too_many_requests_sent`, `409 supplier_changed` |
+| `list_recurring_invoices` (S23) | `limit?`, `cursor?` | `recurring` (`recurring_id`, cliente, `concept`, `total`, `every_months`, `next_date`, `end_date`, `auto`, `send`, `active` y la última factura) y `next_cursor` |
+| `save_recurring_invoice` (S23) | Nueva: `invoice_id`, `every_months` (1, 2, 3, 6 o 12), `next_date`; `end_date?`, `auto?` (emitir sin preguntar; no por defecto), `send?` (sí por defecto), `descriptions?`. Cambiar: `recurring_id` y lo que cambia, también `active` | La fila de `list_recurring_invoices`, `saved` y, al cambiar, `changed`. `404 recurring_not_found`, `409 not_repeatable`, `409 recurring_changed` |
 
 Comunes: `400 invalid_input` (dato que falta o no vale), `404 unknown_tool` (REST; en MCP, error
 `-32602`) y los de permisos de abajo, que solo afectan a las que escriben.
@@ -1090,10 +1147,10 @@ impuestos):
 
 | Acción | Área |
 |---|---|
-| Emitir, rectificar, anular o enviar factura · `add_ledger_entries` y `update_ledger_entry` de ingresos | Facturas |
-| `add_ledger_entries` y `update_ledger_entry` de gastos · `mark_entry_paid` de un gasto | Gastos |
-| Estado de una factura · `mark_entry_paid` de un ingreso | Cobros |
-| `set_cash_balance`, `import_bank_movements`, `complete_task`, `undo_agent_entry`, `save_customer`, `request_upload`, `attach_document` · análisis, webhooks y clientes | Otras (`other`) |
+| Emitir, rectificar, anular o enviar factura · `send_quote`, `invoice_quote` y `save_recurring_invoice` · `add_ledger_entries` y `update_ledger_entry` de ingresos | Facturas |
+| `add_ledger_entries` y `update_ledger_entry` de gastos · `mark_entry_paid` de un gasto · `ask_supplier_invoice` | Gastos |
+| Estado de una factura · `mark_entry_paid` de un ingreso · `send_reminder` | Cobros |
+| `set_cash_balance`, `import_bank_movements`, `complete_task`, `undo_agent_entry`, `save_customer`, `request_upload`, `attach_document`, `create_quote`, `set_quote_status` · análisis, webhooks y clientes | Otras (`other`) |
 
 - **`set_cash_balance` pide permiso siempre**, aunque el agente esté en nivel 3 y el saldo quepa en su
   máximo: un saldo falso estropea todos los cálculos. Solo «solo leer» en las cuatro áreas lo impide.
@@ -1108,12 +1165,25 @@ impuestos):
     (allí irían sus facturas). Crear uno o rellenar lo demás, no;
   - `update_ledger_entry` de un apunte que no añadió esta misma clave, o si cambia `party_email` (ahí van los recordatorios de
     cobro). En los que añadió ella sigue su nivel, y el importe que cuenta es el mayor entre el total de antes y el de después;
-  - `attach_document` con `replace: true`, si el apunte ya tenía documento.
+  - `attach_document` con `replace: true`, si el apunte ya tenía documento;
+  - `send_quote` a otra dirección, con texto propio, o con enlace para aceptar si el cliente no tiene un CIF español (el enlace es para
+    empresas y autónomos; el de un particular lo hace el dueño);
+  - `set_quote_status`, si lo marca como aceptado (después se puede facturar sin preguntar) o si apaga un enlace que el cliente
+    tiene en marcha;
+  - `invoice_quote`, si el cliente no lo ha aceptado o si se dice que la señal ha llegado;
+  - `ask_supplier_invoice` a un email que Nokfi no conoce de ese proveedor, o con un nombre escrito por la IA;
+  - `save_recurring_invoice`, siempre: lo que se aprueba emitirá facturas dentro de meses.
+- **Los emails que escribe una IA** (S23): si el email de un cliente lo puso una IA (por el MCP o con una clave configurada como agente),
+  enviarle algo pide permiso, y el dueño ve «Este email lo ha puesto tu IA» (`summary.unconfirmed_email`). Vale para `send_invoice`,
+  `issue_invoice` con `send`, `send_quote`, `invoice_quote` con `send`, `send_reminder` y `save_recurring_invoice`. Queda confirmado al
+  aprobar un envío a esa dirección o al guardar él la ficha en la web; desde entonces no se pregunta por eso. Los que ya estaban y los
+  que pone una clave de la API sin configurar cuentan como del dueño.
 - **El resto del área `other` nunca pide permiso.** Solo se impiden si las **cuatro** áreas están en
   nivel 1. Como Impuestos no tiene aún ninguna acción propia, su nivel solo cuenta para esto.
 - **Lo que ve el dueño** antes de decir que sí (S23), en el email, en Inicio y en Agentes: el antes y el después de cada dato que
   cambia (`summary.changes`: `[{ field, from, to }]`, `null` = vacío), el documento, y al enviar una factura el destino, si no es
-  la dirección guardada y el texto entero.
+  la dirección guardada y el texto entero. En un presupuesto, un cobro o una factura que se repite: a quién se envía (`send_to`), si
+  lleva enlace y señal, si el cliente no lo ha aceptado y si se emitirá sin preguntar (`auto`).
 - **Normas del dueño**: máximo por acción, caja mínima, empresas bloqueadas y notas. Al escribir
   solo se impone el **máximo**. La caja mínima y las empresas bloqueadas cambian lo que responde
   `check_action`, pero no frenan una escritura. Las notas solo se enseñan al agente. A una empresa

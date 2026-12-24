@@ -57,9 +57,10 @@ function cleanDescriptions(d, n) {
   return Array.isArray(d) && d.length === n && d.every(x => typeof x === 'string' && x.trim() && x.length <= 480) ? d.map(x => x.trim()) : false;
 }
 
-function create({ license, body = {}, today = M.todayMadrid() }) {
+/** S23: comprueba sin guardar → { status: 201, rec, invoice } o el error. Lo usa también el permiso de las IA. */
+function prepareCreate({ license, body = {}, today = M.todayMadrid(), livemode = true }) {
   const inv = D.getInvoice(license.id, Number(body.from_invoice_id));
-  if (!inv || !inv.livemode) return notFound;
+  if (!inv || inv.livemode !== livemode) return notFound;
   if (inv.kind.startsWith('R') || inv.status !== 'issued') return { status: 409, body: { error: 'not_repeatable', message: 'Solo se repite una factura emitida que no sea rectificativa ni esté anulada.' } };
   const descriptions = cleanDescriptions(body.descriptions, inv.lines.length);
   if (descriptions === false) return bad('descriptions');
@@ -70,13 +71,19 @@ function create({ license, body = {}, today = M.todayMadrid() }) {
   if (issuedDay > s.day && addMonths(s.next_date, 0, 31) === s.next_date) s.day = issuedDay;
   if (DB.listRecurring(license.id).length >= 200) return { status: 409, body: { error: 'too_many' } };
   const terms = inv.due_date ? Math.round((Date.parse(inv.due_date) - Date.parse(inv.issue_date)) / 86400000) : null;
-  const rec = DB.createRecurring(license.id, { ...s, customer_id: inv.customer_id || null, customer: inv.customer, total: inv.total, body: {
+  return { status: 201, invoice: inv, rec: { ...s, active: true, customer_id: inv.customer_id || null, customer: inv.customer, total: inv.total, body: {
     lines: inv.lines.map((l, i) => ({ description: descriptions?.[i] || l.description, quantity: l.quantity, unit: l.unit, unit_price: l.unit_price, discount_pct: l.discount_pct, vat_rate: l.vat_rate })),
-    irpf_rate: inv.irpf_rate, exemption: inv.exemption || undefined, payment_method: inv.payment_method, iban: inv.iban && inv.iban !== D.getBillingProfile(license.id).iban ? inv.iban : undefined, notes: inv.notes, lang: inv.lang, equivalence_surcharge: inv.equivalence_surcharge, terms_days: terms } });
-  syncEngine(license.id);
+    irpf_rate: inv.irpf_rate, exemption: inv.exemption || undefined, payment_method: inv.payment_method, iban: inv.iban && inv.iban !== D.getBillingProfile(license.id).iban ? inv.iban : undefined, notes: inv.notes, lang: inv.lang, equivalence_surcharge: inv.equivalence_surcharge, terms_days: terms } } };
+}
+function create(o) {
+  const p = prepareCreate({ ...o, livemode: true });
+  if (!p.rec) return p;
+  const rec = DB.createRecurring(o.license.id, p.rec);
+  syncEngine(o.license.id);
   return { status: 201, body: rec };
 }
-function update({ license, id, body = {}, today = M.todayMadrid() }) {
+/** Igual para cambiarla → { status: 200, cur, rec } o el error. */
+function prepareUpdate({ license, id, body = {}, today = M.todayMadrid() }) {
   const cur = DB.getRecurring(license.id, id);
   if (!cur) return notFound;
   // Al reanudar no se emiten de golpe las de los meses en pausa.
@@ -86,8 +93,13 @@ function update({ license, id, body = {}, today = M.todayMadrid() }) {
   const d = cleanDescriptions(body.descriptions, cur.body.lines.length);
   if (d === false) return bad('descriptions');
   const lines = cur.body.lines.map((l, i) => ({ ...l, description: d?.[i] || l.description }));
-  const rec = DB.updateRecurring(license.id, id, { ...s, body: { ...cur.body, lines }, last_invoice_id: cur.last_invoice_id });
-  syncEngine(license.id);
+  return { status: 200, cur, rec: { ...s, body: { ...cur.body, lines }, last_invoice_id: cur.last_invoice_id } };
+}
+function update(o) {
+  const p = prepareUpdate(o);
+  if (!p.rec) return p;
+  const rec = DB.updateRecurring(o.license.id, o.id, p.rec);
+  syncEngine(o.license.id);
   return { status: 200, body: rec };
 }
 function remove({ license, id }) {
@@ -151,4 +163,4 @@ const recipe = {
 /** La lista, con la ficha actual del cliente: es la que se usará al emitir y enviar. */
 const list = (license) => DB.listRecurring(license.id).map(r => ({ ...r, customer: customerNow(license.id, r) }));
 
-module.exports = { create, update, remove, list, customerNow, addMonths, nextFrom, fillMonth, recipe };
+module.exports = { create, update, prepareCreate, prepareUpdate, remove, list, customerNow, addMonths, nextFrom, fillMonth, recipe };

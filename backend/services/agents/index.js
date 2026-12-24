@@ -15,6 +15,10 @@ const Exam = require('./exam');
 const Ledger = require('./ledger'); // S23
 const Customers = require('./customers');
 const Docs = require('./documents');
+const Quotes = require('./quotes');
+const Collect = require('./collect');
+const Quarter = require('./quarter');
+const Recurring = require('./recurring');
 const Sim = require('../../utils/simulate');
 
 const str = (description) => ({ type: 'string', description });
@@ -101,8 +105,48 @@ const TOOLS = [
     description: 'Save an uploaded file with an entry that is already in the books. If the entry has a document, replace: true changes it once the owner approves.',
     inputSchema: schema({ ledger_entry_id: int('Entry in the books'), file_id: str('file_id of request_upload'), replace: { type: 'boolean' } }, ['ledger_entry_id', 'file_id']) },
   { name: 'get_document_link', title: 'Download link', annotations: READ, run: Docs.link,
-    description: 'Link to download, for 10 minutes, an issued invoice (PDF or e-invoice) or the document saved with an entry. Pass invoice_id or ledger_entry_id. Anyone with the link can download it.',
-    inputSchema: schema({ invoice_id: int('Issued invoice'), format: { type: 'string', enum: ['pdf', 'ubl', 'facturae', 'facturx', 'cii'], description: 'Only with invoice_id. Default pdf' }, ledger_entry_id: int('Entry in the books') }) }
+    description: 'Link to download, for 10 minutes, an issued invoice (PDF or e-invoice), a quote (PDF) or the document saved with an entry. Pass one id. Anyone with the link can download it.',
+    inputSchema: schema({ invoice_id: int('Issued invoice'), format: { type: 'string', enum: ['pdf', 'ubl', 'facturae', 'facturx', 'cii'], description: 'Only with invoice_id. Default pdf' }, ledger_entry_id: int('Entry in the books'), quote_id: int('Quote') }) },
+  // S23: presupuestos, cobros, cierre del trimestre y facturas que se repiten.
+  { name: 'list_quotes', title: 'List quotes', annotations: READ, run: Quotes.list,
+    description: 'Quotes, newest first, with what the customer did with the online link (online) and the deposit. Search by number, customer or tax ID.',
+    inputSchema: schema({ status: { type: 'string', enum: ['open', 'accepted', 'rejected', 'invoiced'] }, q: str('Number, customer name or tax ID'), from: str('Issue date from, YYYY-MM-DD'), to: str('Issue date to, YYYY-MM-DD'), limit: int('1-100, default 25'), cursor: str('next_cursor of the previous page') }) },
+  { name: 'get_quote', title: 'Get a quote', annotations: READ, run: Quotes.get, inputSchema: schema({ quote_id: int('Quote') }, ['quote_id']),
+    description: 'A quote with its lines and taxes, and what the customer did online: viewed, asked for a price, accepted, paid the deposit or withdrew.' },
+  { name: 'create_quote', title: 'Create a quote', annotations: WRITE, run: Quotes.create,
+    description: 'Create a draft quote: nothing is sent. Pass customer_id or customer. The bank account comes from the owner\'s billing data. Send it with send_quote.',
+    inputSchema: schema({ customer_id: int('Customer from list_customers'), customer: { type: 'object', description: 'Customer data (saved to the address book)', properties: { name: str('Name'), tax_id: str('Tax ID'), email: str('Email'), address: str('Street and number'), postal_code: str('Postal code'), city: str('City'), province: str('Province'), country: str('ISO 3166-1 alpha-2, default ES') }, required: ['name'] },
+      lines: { type: 'array', minItems: 1, maxItems: 200, items: { type: 'object', properties: { description: str('Concept'), quantity: num('Default 1'), unit: str('Unit'), unit_price: num('Without VAT'), discount_pct: num('%'), vat_rate: { type: 'number', enum: [21, 10, 4, 0] } }, required: ['description', 'unit_price'] } },
+      irpf_rate: { type: 'number', enum: [0, 1, 2, 7, 15, 19], description: 'Withholding rate' }, exemption: { type: 'string', enum: ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'N1', 'N2', 'S2'], description: 'Reason for 0 % VAT' }, payment_method: { type: 'string', enum: ['transfer', 'direct_debit', 'card', 'cash', 'other'] },
+      notes: str('Printed on the quote'), lang: { type: 'string', enum: ['es', 'en', 'fr', 'de', 'it', 'pl'] }, equivalence_surcharge: { type: 'boolean' }, issue_date: str('YYYY-MM-DD, default today'), valid_until: str('YYYY-MM-DD, default 30 days') }, ['lines']) },
+  { name: 'send_quote', title: 'Send a quote', annotations: { ...WRITE, openWorldHint: true }, run: Quotes.send,
+    description: 'Email a quote (PDF) to the customer. accept_online adds a link to accept it, with a deposit if you want one. Another address or your own text always needs the owner\'s approval.',
+    inputSchema: schema({ quote_id: int('Quote'), to: str('Default: the email saved for the customer'), message: str('Text for the customer, up to 1000 characters'), accept_online: { type: 'boolean', description: 'Add a link where the customer can accept it' }, deposit: { type: 'object', description: 'Deposit to pay on accepting. Needs accept_online', properties: { pct: int('% of the total, 1-100'), days: int('Days to pay it, 0-60') }, required: ['pct', 'days'] }, resend: { type: 'boolean', description: 'Send it again within 24 hours' } }, ['quote_id']) },
+  { name: 'set_quote_status', title: 'Mark a quote', annotations: { ...WRITE, destructiveHint: true, idempotentHint: true }, run: Quotes.setStatus,
+    description: 'Mark a quote as open, accepted or rejected when the customer answers outside Nokfi. The owner always approves accepted, and any change that turns off the customer\'s online link.',
+    inputSchema: schema({ quote_id: int('Quote'), status: { type: 'string', enum: ['open', 'accepted', 'rejected'] } }, ['quote_id', 'status']) },
+  { name: 'invoice_quote', title: 'Invoice a quote', annotations: { ...WRITE, openWorldHint: true }, run: Quotes.invoice,
+    description: 'Turn a quote into an invoice, only once, minus the deposit already invoiced. deposit_paid_on invoices the deposit instead. send emails the invoice to the customer.',
+    inputSchema: schema({ quote_id: int('Quote'), due_date: str('YYYY-MM-DD'), send: { type: 'boolean', description: 'Also email the invoice to the customer' }, deposit_paid_on: str('YYYY-MM-DD the deposit arrived: issues only the deposit invoice, already paid') }, ['quote_id']) },
+  { name: 'list_receivables', title: 'Unpaid invoices', annotations: READ, run: Collect.list,
+    description: 'Who owes money, most overdue first, and whether a reminder can be sent now (why_not says why). totals adds up everything that matches, not just the page.',
+    inputSchema: schema({ overdue: { type: 'boolean', description: 'true: only overdue' }, can_remind: { type: 'boolean', description: 'true: only those that can be reminded now' }, q: str('Customer, tax ID or number'), limit: int('1-100, default 25'), cursor: str('next_cursor of the previous page') }) },
+  { name: 'send_reminder', title: 'Remind a payment', annotations: { ...WRITE, openWorldHint: true }, run: Collect.remind,
+    description: 'Email the customer Nokfi\'s fixed reminder of an overdue invoice: three at most, 14 days apart. Pass ledger_entry_id or invoice_id. The text and the address cannot be changed.',
+    inputSchema: schema({ ledger_entry_id: int('From list_receivables'), invoice_id: int('Issued invoice') }) },
+  { name: 'quarter_status', title: 'Quarter status', annotations: READ, run: Quarter.status,
+    description: 'What is missing to close a quarter: bank payments with no invoice, entries without tax ID or number, and documents. Lists show up to 25; counts has the totals.',
+    inputSchema: schema({ quarter: str('e.g. 2026-Q4. Default: the one to close now') }) },
+  { name: 'ask_supplier_invoice', title: 'Ask a supplier for an invoice', annotations: { ...WRITE, openWorldHint: true }, run: Quarter.ask,
+    description: 'Email a supplier asking for the invoice of a bank payment. An address Nokfi does not know always needs the owner\'s approval. Every 7 days, three times at most.',
+    inputSchema: schema({ bank_movement_id: int('From missing_invoices in quarter_status'), email: str('Default: the one Nokfi knows'), party: str('Supplier name'), lang: { type: 'string', enum: ['es', 'en', 'fr', 'de', 'it', 'pl'] }, insist: { type: 'boolean', description: 'true: Nokfi reminds them twice more. Default false' } }, ['bank_movement_id']) },
+  { name: 'list_recurring_invoices', title: 'Recurring invoices', annotations: READ, run: Recurring.list,
+    description: 'Invoices that repeat: customer, total, how often, next date, and whether Nokfi issues them on its own (auto) and emails them (send).',
+    inputSchema: schema({ limit: int('1-100, default 25'), cursor: str('next_cursor of the previous page') }) },
+  { name: 'save_recurring_invoice', title: 'Repeat an invoice', annotations: { ...WRITE, destructiveHint: true }, run: Recurring.save,
+    description: 'Repeat an issued invoice every few months or, with recurring_id, change, stop or resume one. The owner always approves it. Only the owner deletes them, in Nokfi.',
+    inputSchema: schema({ recurring_id: int('Only to change an existing one'), invoice_id: int('Invoice to repeat, only for a new one'), every_months: { type: 'integer', enum: [1, 2, 3, 6, 12] }, next_date: str('YYYY-MM-DD, tomorrow or later'), end_date: str('YYYY-MM-DD; empty to remove it'), auto: { type: 'boolean', description: 'true: Nokfi issues each one without asking. Default false' },
+      send: { type: 'boolean', description: 'Email it to the customer. Default true' }, active: { type: 'boolean', description: 'false stops it, true resumes it. Only with recurring_id' }, descriptions: { type: 'array', items: { type: 'string' }, description: 'One concept per line of the invoice. {month} becomes the month of each invoice' } }) }
 ];
 
 const BY_NAME = new Map(TOOLS.map(t => [t.name, t]));

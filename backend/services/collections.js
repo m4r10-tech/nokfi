@@ -71,6 +71,25 @@ function sentStages(licenseId) {
   return out;
 }
 
+/**
+ * S23: si se puede recordar hoy este cobro (un apunte de F.allEntries) → { can, stage, why_not, next_reminder_on }.
+ * Las mismas reglas que claimable() y nextStage(), diciendo el motivo.
+ */
+function reminderState(e, today, { sent = 0, last = null, rules }) {
+  const no = (why_not, next_reminder_on = null) => ({ can: false, stage: null, why_not, next_reminder_on }), due = dueOf(e), latest = addDays(due, MAX_OVERDUE);
+  if (e.paid) return no('paid');
+  if (e.invoice_rejected) return no('customer_rejected');
+  if (e.is_rectification || e.total + (e.rectified_total || 0) <= 0.005) return no('nothing_owed');
+  if (A.isBlocked(rules, e)) return no('blocked_by_owner');
+  if (!e.party_email) return no('no_email');
+  if (today > latest) return no('too_old');
+  if (sent >= STAGES.length) return no('all_sent');
+  const stage = nextStage(e, today, sent, last);
+  if (stage) return { can: true, stage, why_not: null, next_reminder_on: null };
+  const next = [addDays(due, STAGES.find(([, s]) => s === sent + 1)[0]), ...(sent && last ? [addDays(last, MIN_GAP_DAYS)] : [])].sort().pop();
+  return no(sent ? 'too_soon' : 'not_due_yet', next <= latest ? next : null);
+}
+
 /** Facturas que se pueden reclamar: sin cobrar, con email, no rechazadas ni de empresas bloqueadas por el dueño. */
 function claimable(licenseId) {
   const rules = A.getRules(licenseId);
@@ -98,6 +117,9 @@ async function sendStage(lic, e, stage, sentAt) {
     throw err;
   }
 }
+
+/** S23: el aviso no llegó a salir (no hay servicio de email): como si no se hubiera enviado. */
+const forgetStage = (license_id, entry_id, stage) => getDB().prepare('DELETE FROM reminders_sent WHERE license_id = ? AND deadline_key = ? AND lead_days = ?').run(license_id, `collect-${entry_id}`, stage);
 
 async function runAutoCollections(now = new Date()) {
   // Programador horario: no enviar emails de madrugada (07:00 UTC ≈ 09:00 en España).
@@ -128,4 +150,4 @@ async function runAutoCollections(now = new Date()) {
   return sent;
 }
 
-module.exports = { runAutoCollections, stageFor, nextStage, sentStages, lastSentDays, claimable, sendStage, dueOf, MAX_OVERDUE, MIN_GAP_DAYS };
+module.exports = { runAutoCollections, stageFor, nextStage, sentStages, lastSentDays, claimable, sendStage, forgetStage, reminderState, dueOf, MAX_OVERDUE, MIN_GAP_DAYS };

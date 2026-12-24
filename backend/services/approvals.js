@@ -34,8 +34,8 @@ async function replay(license, a, args, { ip, delegate = false }) {
   const { handlers: H } = require('../routes/v1');
   const c = { license, livemode: a.livemode, ip };
   switch (a.tool) {
-    case 'issue_invoice': return L.issue(ctx, args, () => H.issueInvoice({ ...c, body: args }));
-    case 'rectify_invoice': return L.issue(ctx, args, () => H.rectifyInvoice({ ...c, id: args.rectifies_id, body: args }));
+    case 'issue_invoice': return L.issue(ctx, args, (o) => H.issueInvoice({ ...c, body: args, ...o }));
+    case 'rectify_invoice': return L.issue(ctx, args, (o) => H.rectifyInvoice({ ...c, id: args.rectifies_id, body: args, ...o }));
     case 'cancel_invoice': return L.cancel(ctx, args.id, args.reason, () => S.cancel({ ...c, id: args.id, reason: args.reason }));
     case 'set_invoice_status': return L.status(ctx, args.id, args, () => H.setInvoiceStatus({ ...c, id: args.id, body: args }));
     default: return require('./agents').call(a.tool, { ...ctx, body: args });
@@ -61,19 +61,19 @@ const KINDS = {
       if (approve && !activeKey(license, a)) return { status: 409, body: { error: 'agent_disconnected', message: 'Este agente ya no está conectado.' } };
       const args = A.approvalArgs(license.id, id);
       if (!A.decideApproval(license.id, id, approve)) return notFound;
-      let error = null, executed = false;
+      let error = null, executed = false, unsent = null;
       if (approve && args !== undefined) {
         let out;
         try { out = await replay(license, a, args, { ip, delegate }); } catch (e) { console.error('[APPROVALS]', a.tool, e.message); out = null; }
         executed = !!out && out.status < 300;
-        if (executed) { A.saveExecuted(id, out); countForPermit(a, 'approved'); }
+        if (executed) { unsent = out.body?.send_error ? { result: { sent: false, number: out.body.number } } : null; A.saveExecuted(id, out); countForPermit(a, 'approved'); }
         else { error = { error: out?.body?.error || 'internal_error', field: out?.body?.field, message: out?.body?.message || 'No se ha podido hacer.' }; A.saveExecError(id, error); }
       }
       if (!approve) countForPermit(a, 'rejected');
       const status = approve ? 'approved' : 'rejected';
       audit('AGENT_APPROVAL_DECIDED', { license_id: license.id, ip, detail: `id=${id} ${status}${executed ? ' hecho' : error ? ` error=${error.error}` : ''}` });
       require('./webhooks').emit(license.id, 'agent.approval_decided', { approval_id: id, tool: a.tool, status, executed, ...(error ? { error: error.error } : {}) }, { livemode: a.livemode });
-      return { status: 200, body: { ...A.getApproval(license.id, id), status, executed, error } };
+      return { status: 200, body: { ...A.getApproval(license.id, id), status, executed, error, ...unsent } }; // S23: emitida, pero el email no ha salido
     }
   },
   get deal() { return require('./invoicing/deals').approvals; }, // S22: el precio que propone un cliente (solo decide el dueño)

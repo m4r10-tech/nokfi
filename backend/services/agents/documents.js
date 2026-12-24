@@ -16,6 +16,7 @@ const Files = require('../files');
 const Ctl = require('./control');
 const I = require('./input');
 const Ledger = require('./ledger');
+const Quotes = require('./quotes');
 const Sec = require('./secret');
 
 const DOWNLOAD_MINUTES = 10;
@@ -141,14 +142,15 @@ function unseal(token) {
 }
 
 async function link({ license, apiKey, livemode, body = {} }) {
-  const b = I.given(body), err = I.check(b, { invoice_id: I.any, ledger_entry_id: I.any, format: I.oneOf('pdf', 'ubl', 'facturae', 'facturx', 'cii') });
+  const b = I.given(body), err = I.check(b, { invoice_id: I.any, ledger_entry_id: I.any, quote_id: I.any, format: I.oneOf('pdf', 'ubl', 'facturae', 'facturx', 'cii') });
   if (err) return err;
-  const ofEntry = b.ledger_entry_id !== undefined;
-  if (ofEntry === (b.invoice_id !== undefined)) return I.bad('invoice_id', 'Envía "invoice_id" (una factura emitida) o "ledger_entry_id" (el documento de un apunte): uno de los dos.');
-  if (ofEntry && b.format) return I.bad('format', '"format" es para facturas emitidas: el documento de un apunte se baja como se guardó.');
+  const ofEntry = b.ledger_entry_id !== undefined, ofQuote = b.quote_id !== undefined;
+  if ([ofEntry, ofQuote, b.invoice_id !== undefined].filter(Boolean).length !== 1) return I.bad('invoice_id', 'Envía "invoice_id" (una factura emitida), "quote_id" (un presupuesto) o "ledger_entry_id" (el documento de un apunte): uno de los tres.');
+  if (!b.invoice_id && b.format) return I.bad('format', '"format" es para facturas emitidas: lo demás se baja como está.');
   const ctx = { license, livemode }, format = b.format || 'pdf';
   let out, what;
   if (ofEntry) { out = entryDocument(ctx, b.ledger_entry_id); what = { entry: I.idOf(b.ledger_entry_id), row: out.row_id }; }
+  else if (ofQuote) { out = await Quotes.pdf(ctx, b.quote_id); what = { quote: I.idOf(b.quote_id) }; }
   else {
     const inv = S.find(license, I.idOf(b.invoice_id), livemode);
     if (!inv) return { status: 404, body: { error: 'not_found', message: 'No existe esa factura.' } };
@@ -164,7 +166,7 @@ async function link({ license, apiKey, livemode, body = {} }) {
 async function open(token) {
   const t = unseal(token), license = t && holder(t.license, t.key, t.live);
   if (!license) return GONE;
-  const ctx = { license, livemode: t.live }, out = t.invoice ? await invoiceDocument(ctx, t.invoice, t.format) : entryDocument(ctx, t.entry, t.row);
+  const ctx = { license, livemode: t.live }, out = t.invoice ? await invoiceDocument(ctx, t.invoice, t.format) : t.quote ? await Quotes.pdf(ctx, t.quote) : entryDocument(ctx, t.entry, t.row);
   return out.file ? out : GONE;
 }
 

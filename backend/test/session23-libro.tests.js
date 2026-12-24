@@ -60,7 +60,7 @@ module.exports = async function session23LibroTests({ call, check, getDB }) {
     /* ── 1. Lo de antes sigue igual ── */
     {
       const a = account(), { TOOLS } = require('../routes/mcp'), names = TOOLS.map(t => t.name);
-      check('S23L antes: las 36 herramientas de siempre siguen primero y en su orden; las 8 nuevas van detrás', () => names.length === 44 && names.indexOf('submit_exam') === 35 && same(names.slice(36), NEW));
+      check('S23L antes: las 36 herramientas de siempre siguen primero y en su orden; las 8 del libro van detrás', () => names.length === 56 && names.indexOf('submit_exam') === 35 && same(names.slice(36, 44), NEW));
       const r = await tool(a.key, 'add_ledger_entries', { entries: [{ ...EXPENSE, invoice_number: 'A-1' }] }), ask = pending(a)[0];
       check('S23L antes: apuntar sin documento pregunta y enseña lo mismo que antes', () => asks(r) && same(ask.summary, { type: 'expense', count: 1, total: 121, items: ['−121 € · Papelería Sol SL · 2026-09-20'] }));
       const ok = await decide(a, ask.id), again = await tool(a.key, 'add_ledger_entries', { entries: [{ ...EXPENSE, invoice_number: 'A-1' }] });

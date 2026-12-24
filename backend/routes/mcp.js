@@ -186,6 +186,7 @@ const TOOLS = [
         payment_method: { type: 'string', enum: ['transfer', 'direct_debit', 'card', 'cash', 'other'] },
         notes: { type: 'string', description: 'Printed on the invoice. A bank account other than the owner\'s, here or anywhere on it, always needs the owner\'s approval' },
         lang: { type: 'string', enum: LANGS, description: 'Language of the PDF' },
+        send: { type: 'boolean', description: 'true: also email it to the customer once issued. Nothing is issued if the customer has no email' },
         rectifies_id: { type: 'integer', description: 'Id of the invoice this one corrects' },
         rectification_kind: { type: 'string', enum: ['R1', 'R2', 'R3', 'R4', 'R5'] },
         rectification_reason: { type: 'string' }
@@ -319,7 +320,7 @@ async function callTool(req, name, args = {}) {
       if (!key) return { status: 400, body: { error: 'idempotency_key_required', message: 'issue_invoice needs idempotency_key so a retry never issues the invoice twice.' } };
       return runIdempotent({
         license_id: license.id, mode: livemode ? 'live' : 'test', key, scope: 'issue_invoice', payload: body, ttlHours: INVOICE_TTL_HOURS,
-        run: () => Legacy.issue(actx, body, async () => (body.rectifies_id ? H.rectifyInvoice({ license, id: body.rectifies_id, body, livemode, ip: req.ip, source: 'mcp' }) : H.issueInvoice({ license, body, livemode, ip: req.ip, source: 'mcp' })))
+        run: () => Legacy.issue(actx, body, (o) => (body.rectifies_id ? H.rectifyInvoice({ license, id: body.rectifies_id, body, livemode, ip: req.ip, source: 'mcp', ...o }) : H.issueInvoice({ license, body, livemode, ip: req.ip, source: 'mcp', ...o })))
       });
     }
     case 'list_invoices': return S.list({ license, query: args, livemode, slim: true });

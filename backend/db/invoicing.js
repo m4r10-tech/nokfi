@@ -144,6 +144,8 @@ function runInvoicingSchema(db) {
   ensureColumn(db, 'invoices', 'customer_status', "TEXT NOT NULL DEFAULT 'accepted'");
   ensureColumn(db, 'invoices', 'customer_status_reason', "TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, 'invoices', 'customer_status_at', 'TEXT DEFAULT NULL');
+  // S23: 1 = ese email lo escribió una IA y el dueño aún no lo ha dado por bueno (services/agents/delivery.js).
+  for (const table of ['customers', 'invoices']) ensureColumn(db, table, 'email_unconfirmed', 'INTEGER NOT NULL DEFAULT 0');
 }
 
 /* ── Datos del emisor ── */
@@ -208,17 +210,34 @@ function issuerFromProfile(p) {
 /* ── Clientes ── */
 const CUSTOMER_COLS = ['name', 'tax_id', 'email', 'address', 'postal_code', 'city', 'province', 'country', 'equivalence_surcharge'];
 
+const toCustomer = ({ email_unconfirmed: _u, ...c }) => ({ ...c, equivalence_surcharge: !!c.equivalence_surcharge });
+
 /** Libreta por nombre. `after`: [nombre, id] de la última fila de la página anterior. */
 function listCustomers(license_id, q = '', { limit = 500, after } = {}) {
   const like = `%${String(q).toLowerCase().slice(0, 60)}%`;
   return getDB().prepare(`SELECT * FROM customers WHERE license_id = ? AND (lower(name) LIKE ? OR lower(tax_id) LIKE ?)
     ${after ? 'AND (name COLLATE NOCASE > ? OR (name COLLATE NOCASE = ? AND id > ?))' : ''} ORDER BY name COLLATE NOCASE, id LIMIT ?`)
-    .all(license_id, like, like, ...(after ? [after[0], after[0], after[1]] : []), limit).map(c => ({ ...c, equivalence_surcharge: !!c.equivalence_surcharge }));
+    .all(license_id, like, like, ...(after ? [after[0], after[0], after[1]] : []), limit).map(toCustomer);
 }
 
 function getCustomer(license_id, id) {
   const c = getDB().prepare('SELECT * FROM customers WHERE id = ? AND license_id = ?').get(id, license_id);
-  return c ? { ...c, equivalence_surcharge: !!c.equivalence_surcharge } : null;
+  return c ? toCustomer(c) : null;
+}
+
+/* S23: emails que escribió una IA. No salen en ninguna respuesta: solo deciden si se pregunta antes de enviar. */
+const FLAGGED = { customer: 'customers', invoice: 'invoices', quote: 'quotes' };
+const emailUnconfirmed = (kind, license_id, id) => !!id && !!getDB().prepare(`SELECT email_unconfirmed AS v FROM ${FLAGGED[kind]} WHERE id = ? AND license_id = ?`).get(id, license_id)?.v;
+/** El dueño ha dado por buena esa dirección para ese cliente: en su ficha, en sus facturas y presupuestos y en el documento `kind` `id`. */
+function confirmEmail(license_id, { customer_id = null, kind, id, email }) {
+  const db = getDB(), to = String(email).toLowerCase();
+  db.transaction(() => {
+    if (customer_id) db.prepare('UPDATE customers SET email_unconfirmed = 0 WHERE license_id = ? AND id = ? AND lower(email) = ?').run(license_id, customer_id, to);
+    for (const k of ['invoice', 'quote']) {
+      db.prepare(`UPDATE ${FLAGGED[k]} SET email_unconfirmed = 0 WHERE license_id = ? AND email_unconfirmed = 1 AND (id = ? OR customer_id = ?) AND lower(json_extract(customer_json, '$.email')) = ?`)
+        .run(license_id, k === kind ? id : null, customer_id, to);
+    }
+  })();
 }
 
 /** S23: quién tiene ya ese NIF (normalizado) en la libreta, o null. */
@@ -238,21 +257,24 @@ function validateCustomer(raw) {
   return error ? { error } : { customer: { id: null, ...data, equivalence_surcharge: !!data.equivalence_surcharge } };
 }
 
-function createCustomer(license_id, raw) {
+/** `unconfirmed` (S23): el email lo ha escrito una IA. */
+function createCustomer(license_id, raw, { unconfirmed = false } = {}) {
   const { data, error } = customerData(raw || {});
   if (error) return { error };
-  const info = getDB().prepare(`INSERT INTO customers (license_id, ${CUSTOMER_COLS.join(', ')}) VALUES (?, ${CUSTOMER_COLS.map(() => '?').join(', ')})`)
-    .run(license_id, ...CUSTOMER_COLS.map(c => data[c]));
+  const info = getDB().prepare(`INSERT INTO customers (license_id, ${CUSTOMER_COLS.join(', ')}, email_unconfirmed) VALUES (?, ${CUSTOMER_COLS.map(() => '?').join(', ')}, ?)`)
+    .run(license_id, ...CUSTOMER_COLS.map(c => data[c]), unconfirmed && data.email ? 1 : 0);
   return { customer: getCustomer(license_id, Number(info.lastInsertRowid)) };
 }
 
-function updateCustomer(license_id, id, raw) {
+function updateCustomer(license_id, id, raw, { unconfirmed = false } = {}) {
   const cur = getCustomer(license_id, id);
   if (!cur) return null;
   const { data, error } = customerData({ ...cur, ...raw });
   if (error) return { error };
-  getDB().prepare(`UPDATE customers SET ${CUSTOMER_COLS.map(c => `${c} = ?`).join(', ')}, updated_at = datetime('now') WHERE id = ? AND license_id = ?`)
-    .run(...CUSTOMER_COLS.map(c => data[c]), id, license_id);
+  // S23: si no se dice nada del email, se queda como estaba; si se dice, lo ha escrito quien llama.
+  const flag = raw?.email === undefined ? emailUnconfirmed('customer', license_id, id) : unconfirmed && !!data.email;
+  getDB().prepare(`UPDATE customers SET ${CUSTOMER_COLS.map(c => `${c} = ?`).join(', ')}, email_unconfirmed = ?, updated_at = datetime('now') WHERE id = ? AND license_id = ?`)
+    .run(...CUSTOMER_COLS.map(c => data[c]), flag ? 1 : 0, id, license_id);
   return { customer: getCustomer(license_id, id) };
 }
 
@@ -360,7 +382,7 @@ function ledgerFields(inv) {
  * número correlativo sin huecos, líneas, apunte en el libro y evento.
  * Devuelve { invoice } o { error }.
  */
-function issueInvoice(license_id, inv, { customer_id = null, source = 'web', livemode = true, ip = null } = {}) {
+function issueInvoice(license_id, inv, { customer_id = null, source = 'web', livemode = true, ip = null, unconfirmed = false } = {}) {
   const db = getDB();
   const year = Number(inv.issue_date.slice(0, 4));
   // Las facturas de prueba (claves nk_test_) llevan su propia numeración
@@ -379,12 +401,12 @@ function issueInvoice(license_id, inv, { customer_id = null, source = 'web', liv
       inv.number = (livemode ? '' : 'TEST-') + M.formatNumber(inv.series, year, seq);
       const info = db.prepare(`INSERT INTO invoices (license_id, series, year, seq, number, kind, issue_date, operation_date, due_date, currency, lang,
           issuer_json, customer_id, customer_json, base, vat_amount, re_amount, irpf_rate, irpf_amount, total, taxes_json, equivalence_surcharge,
-          exemption, payment_method, iban, notes, rectifies_id, rectification_reason, livemode, source)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+          exemption, payment_method, iban, notes, rectifies_id, rectification_reason, livemode, source, email_unconfirmed)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
         .run(license_id, inv.series, year, seq, inv.number, inv.kind, inv.issue_date, inv.operation_date, inv.due_date, inv.currency, inv.lang,
           JSON.stringify(inv.issuer), customer_id, inv.customer ? JSON.stringify(inv.customer) : null, inv.base, inv.vat_amount, inv.re_amount,
           inv.irpf_rate, inv.irpf_amount, inv.total, JSON.stringify(inv.taxes), inv.equivalence_surcharge ? 1 : 0,
-          inv.exemption, inv.payment_method, inv.iban, inv.notes, inv.rectifies_id, inv.rectification_reason, livemode ? 1 : 0, source);
+          inv.exemption, inv.payment_method, inv.iban, inv.notes, inv.rectifies_id, inv.rectification_reason, livemode ? 1 : 0, source, unconfirmed ? 1 : 0);
       id = Number(info.lastInsertRowid);
       const line = db.prepare('INSERT INTO invoice_lines (invoice_id, position, description, quantity, unit, unit_price, discount_pct, vat_rate, re_rate, amount) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
       for (const l of inv.lines) line.run(id, l.position, l.description, l.quantity, l.unit, l.unit_price, l.discount_pct, l.vat_rate, l.re_rate, l.amount);
@@ -406,6 +428,12 @@ function issueInvoice(license_id, inv, { customer_id = null, source = 'web', liv
   }
   audit('INVOICE_ISSUED', { license_id, ip, detail: `id=${id} ${inv.number}` });
   return { invoice: getInvoice(license_id, id) };
+}
+
+/** S23: fecha de la última factura de su serie si es posterior a la de esta (issueInvoice no la dejaría emitir), o null. */
+function lastDateAfter(license_id, inv, livemode = true) {
+  const s = getDB().prepare('SELECT last_date FROM invoice_series WHERE license_id = ? AND code = ? AND year = ?').get(license_id, livemode ? inv.series : `test:${inv.series}`, Number(inv.issue_date.slice(0, 4)));
+  return s?.last_date && inv.issue_date < s.last_date ? s.last_date : null;
 }
 
 /** Anula una factura emitida (no se borra: queda anulada y sale del libro). */
@@ -482,26 +510,31 @@ function resolveCustomer(license_id, body) {
   return { customer: p, customer_id: null, save: body.save_customer !== false, country: !!body.customer.country };
 }
 
+/** S23: el cliente de la libreta que es ese (por NIF o, sin NIF, por nombre) → { id, email }, o undefined. */
+const findCustomer = (license_id, customer) => (customer.tax_id
+  ? getDB().prepare('SELECT id, email FROM customers WHERE license_id = ? AND tax_id = ?').get(license_id, customer.tax_id)
+  : getDB().prepare('SELECT id, email FROM customers WHERE license_id = ? AND lower(name) = lower(?) AND tax_id = \'\'').get(license_id, customer.name));
+
 /**
  * Guarda en la libreta el cliente escrito a mano (o actualiza el que tenga ese NIF).
  * S23: al actualizar, lo que no se ha dicho no borra lo guardado (`surcharge` undefined, `country` false: no venían),
- * y desde fuera (API, MCP, n8n: `byOwner` false) no se cambia el email que ya tenía: a él se le envían sus facturas.
+ * y desde fuera (API, MCP, n8n: `byOwner` false) no se cambia el email que ya tenía: a él se le envían sus facturas. `ai`: lo ha escrito una IA.
+ * `gaps`: solo rellena lo que falta (un borrador no pregunta, así que no puede cambiar lo que puso el dueño).
  */
-function rememberCustomer(license_id, customer, surcharge, { byOwner = true, country = true } = {}) {
+function rememberCustomer(license_id, customer, surcharge, { byOwner = true, country = true, ai = false, gaps = false } = {}) {
   if (!customer?.name) return null;
-  const db = getDB();
-  const existing = customer.tax_id
-    ? db.prepare('SELECT id, email FROM customers WHERE license_id = ? AND tax_id = ?').get(license_id, customer.tax_id)
-    : db.prepare('SELECT id, email FROM customers WHERE license_id = ? AND lower(name) = lower(?) AND tax_id = \'\'').get(license_id, customer.name);
-  if (!existing) return createCustomer(license_id, { ...customer, equivalence_surcharge: surcharge })?.customer?.id || null;
+  const existing = findCustomer(license_id, customer);
+  if (!existing) return createCustomer(license_id, { ...customer, equivalence_surcharge: surcharge }, { unconfirmed: ai })?.customer?.id || null;
   const said = Object.fromEntries(Object.entries(customer).filter(([k, v]) => v !== '' && (k !== 'country' || country) && (k !== 'email' || byOwner || !existing.email)));
   if (surcharge !== undefined) said.equivalence_surcharge = surcharge;
-  return updateCustomer(license_id, existing.id, said)?.customer?.id || null;
+  if (gaps) { const cur = getCustomer(license_id, existing.id); for (const k of Object.keys(said)) if (k === 'country' || k === 'equivalence_surcharge' || cur[k]) delete said[k]; }
+  return updateCustomer(license_id, existing.id, said, { unconfirmed: ai })?.customer?.id || null;
 }
 
 module.exports = {
   runInvoicingSchema,
   getBillingProfile, saveBillingProfile, issuerFromProfile,
   listCustomers, getCustomer, customerByTaxId, createCustomer, validateCustomer, updateCustomer, deleteCustomer, resolveCustomer, rememberCustomer,
+  findCustomer, emailUnconfirmed, confirmEmail, lastDateAfter,
   listInvoices, getInvoice, listEvents, addEvent, issueInvoice, cancelInvoice, setCustomerStatus
 };
