@@ -28,7 +28,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const morgan = require('morgan');
 
-const { initDB, cleanExpiredSessions, getDB } = require('./db/database');
+const { initDB, cleanExpiredSessions, getDB, sessionLicenseId } = require('./db/database');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -224,15 +224,27 @@ app.use(express.json({ limit: '2mb' }));
 /* ════════════════════════════════════════════════════════════
    4. Rate limiting
 ════════════════════════════════════════════════════════════ */
+/* S22: con sesión, el límite es de cada cuenta; sin ella, o con una que no vale, de cada IP. Contándolo todo
+   por IP, una oficina, o una persona con su agente en la misma red, agotaba las 200 y la app decía
+   «Demasiados intentos» durante un cuarto de hora. */
+function accountOf(req) {
+  if (req.limitAccount === undefined) {
+    const h = req.headers.authorization || '';
+    req.limitAccount = (h.startsWith('Bearer ') && sessionLicenseId(h.slice(7).trim())) || null;
+  }
+  return req.limitAccount;
+}
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: isProduction ? 200 : 2000,
+  max: (req) => (accountOf(req) ? (isProduction ? 600 : 4000) : (isProduction ? 200 : 2000)),
+  keyGenerator: (req) => (accountOf(req) ? `cuenta:${accountOf(req)}` : req.ip),
   // Consultas de respuestas aplazadas (services/deferred.js): baratas, con sesión,
   // y un análisis lento hace decenas mientras espera.
   // S15b V4: /auth/verify y /auth/logout van aparte (sessionLimiter): con 200/15 min
   // compartidos, un 429 en verify dejaba la app en un spinner sin fin.
   // Subir los documentos de un trimestre son muchas peticiones seguidas: tienen su propio límite (routes/quarter.js).
-  skip: (req) => (req.method === 'PUT' && req.path.startsWith('/quarter/files/')) || req.path.startsWith('/pending/') || req.path === '/auth/verify' || req.path === '/auth/logout',
+  // S22: la API y el MCP también van aparte (apiLimiter).
+  skip: (req) => (req.method === 'PUT' && req.path.startsWith('/quarter/files/')) || req.path.startsWith('/pending/') || req.path === '/auth/verify' || req.path === '/auth/logout' || /^\/(v1|mcp)(\/|$)/.test(req.path),
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'rate_limited', message: 'Demasiadas peticiones. Inténtalo en unos minutos.' }
@@ -309,6 +321,16 @@ const oauthLimiter = rateLimit({
   message: { error: 'rate_limited', message: 'Demasiadas peticiones. Inténtalo en unos minutos.' }
 });
 app.use(['/oauth', '/api/oauth', '/.well-known'], oauthLimiter);
+/* S22: API y MCP. El límite que manda es el de cada clave (30/min, requireApiKey.js); por IP va tan holgado como
+   OAuth y por lo mismo: Claude, n8n Cloud y demás llaman desde unas pocas IP que comparten todos sus usuarios. */
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: isProduction ? require('./routes/oauth').LIMITS.oauthPer15min : 5000,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'rate_limited', message: 'Demasiadas peticiones. Inténtalo en unos minutos.' }
+});
+app.use(['/api/v1', '/api/mcp'], apiLimiter);
 /* Sesión 13 (redes): imágenes y vídeos de las publicaciones programadas en
    Buffer, que solo acepta URLs públicas (no tiene subida de archivos). Carpeta
    fuera del repo (SOCIAL_MEDIA_DIR, por defecto ../media-redes), que se llena

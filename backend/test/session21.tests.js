@@ -45,7 +45,7 @@ module.exports = async function session21Tests({ post, put, get, call, check, ch
       global.fetch = saved.fetch;
       if (saved.key === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = saved.key;
     }
-    const mine = to.filter(m => /@cliente\.es$/.test(m.to[0]));
+    const mine = to.filter(m => ['uno@cliente.es', 'dos@cliente.es', 'tres@cliente.es'].includes(m.to[0])); // solo los de esta cuenta: otros bloques también dejan facturas sin cobrar
     check('S21 reclamación automática: las empresas bloqueadas (nombre o NIF) no reciben nada; las demás sí', () => mine.length === 1 && mine[0].to[0] === 'uno@cliente.es' && !mine[0].html.includes('Invalid'));
   }
 

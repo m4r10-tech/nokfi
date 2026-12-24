@@ -865,6 +865,11 @@ function getSession(token) {
   return session;
 }
 
+/** S22: de qué cuenta es una sesión viva, o null. Solo lee: lo usa el límite de peticiones (server.js), que va antes que las rutas. */
+function sessionLicenseId(token) {
+  return getDB().prepare(`SELECT license_id FROM sessions WHERE token = ? AND expires_at > ${NOW_ISO}`).get(hashToken(token))?.license_id || null;
+}
+
 function deleteSession(token) {
   return getDB().prepare('DELETE FROM sessions WHERE token = ?').run(hashToken(token));
 }
@@ -1593,6 +1598,7 @@ module.exports = {
   markPasswordReset,
   createSession,
   getSession,
+  sessionLicenseId,
   deleteSession,
   deleteSessionsForLicense,
   deleteOtherSessions,

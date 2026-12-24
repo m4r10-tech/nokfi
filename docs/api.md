@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1729**.
+> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1742**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -43,6 +43,10 @@
   Inspector; el MCP sigue exigiendo la clave de API en `Authorization`.
 - Cabeceras que la web puede mandar (CORS `allowedHeaders`): `Content-Type`,
   `Authorization`, `Idempotency-Key` y `Prefer`.
+- **Límite general de `/api`** (S22), cada 15 min en producción: con una sesión que vale, **600 por cuenta**,
+  entre desde la IP que entre; sin sesión, o con una inventada o caducada, **200 por IP**. Al pasarse, `429 rate_limited`
+  con `Retry-After`. `/api/v1` y `/api/mcp` no cuentan aquí: tienen el suyo (§11). Algunas rutas tienen otro propio,
+  además o en vez de este; se dice en cada una.
 
 ---
 
@@ -751,7 +755,9 @@ Cuánto quiere tener el dueño en el banco el último día de un mes. Una en mar
 ## 11. API pública v1 (`/api/v1`)  *(auth: `Bearer nk_live_…` o `nk_test_…`)*
 
 Para n8n, Make, Zapier o código propio. Límite `API_RATE_PER_MINUTE` (30/min por
-defecto, por clave) y la cuota diaria de IA de la licencia. `?async=true` o
+defecto, por clave) y la cuota diaria de IA de la licencia. Por IP caben 3000 peticiones cada 15 min entre
+`/api/v1` y `/api/mcp` (S22: Claude, n8n Cloud y otros llaman desde unas pocas IP que comparten sus usuarios), y no
+gastan el límite de la web. `?async=true` o
 `Prefer: respond-async` en `analyze` e `invoices/extract` → `202` + job
 (`GET /api/v1/jobs/:id`, 24 h), con `Location` y, si se pidió con `Prefer`,
 `Preference-Applied: respond-async`.
@@ -1046,7 +1052,7 @@ haber parado algo que estaba bien. No toca nada de la cuenta. Aprobar no garanti
 
 Cada revisión, permiso pedido, acción hecha o denegada deja un comprobante firmado con Ed25519.
 Las acciones de una clave sin configurar que ya existían antes de la S19 no dejan comprobante. Dos rutas públicas,
-sin clave (con el límite general por IP):
+sin clave (con el límite por IP de la API, §11):
 
 - `GET /api/v1/agent/public-key` → `{ key, algorithm, public_key_pem }`.
 - `POST /api/v1/agent/verify-receipt` con `{ receipt, signature }` → `{ valid }`.
