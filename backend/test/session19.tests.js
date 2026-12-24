@@ -18,7 +18,7 @@ module.exports = async function session19Tests({ post, put, get, call, check, ch
   const crypto = require('crypto');
   const rate = process.env.API_RATE_PER_MINUTE;
   process.env.API_RATE_PER_MINUTE = '100000';
-  const today = new Date().toISOString().slice(0, 10);
+  const today = require('../db/finance').todayIso();
   const ago = (n) => addDays(today, -n);
 
   let n = 0;

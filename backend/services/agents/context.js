@@ -10,10 +10,11 @@ const F = require('../../db/finance');
 const A = require('../../db/agents');
 const { getCompanyProfile } = require('../../db/database');
 const { taxSummary, receivables, isCollected, leaks, forecast, quarterOf, addDays, r2 } = require('../../utils/finance');
-const { upcoming, iso } = require('../../utils/fiscalCalendar');
+const { upcoming } = require('../../utils/fiscalCalendar');
+const { todayMadrid } = require('../invoicing/model');
 
 const bad = (message) => ({ status: 400, body: { error: 'invalid_input', message } });
-const today = () => iso(new Date());
+const today = () => todayMadrid(); // S23: el día de España: con el de UTC, de madrugada una factura de hoy parecía de mañana
 const keyOf = (e) => (e.party_nif || '').toUpperCase() || (e.party_name || '').trim().toLowerCase();
 const fig = (value, source, as_of, method) => ({ value, source, as_of, method });
 const TAX_NOTE = 'Impuestos: solo España (IVA 303 e IRPF 130), estimación con lo registrado en el libro.';

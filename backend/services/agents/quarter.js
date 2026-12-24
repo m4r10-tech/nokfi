@@ -68,7 +68,7 @@ async function ask(ctx) {
   const tooMany = (r) => {
     if (!r?.sent_count) return null;
     if (r.sent_count >= Quarter.MAX_SENDS) return { status: 409, body: { error: 'too_many_requests_sent', message: `Esa factura ya se ha pedido ${Quarter.MAX_SENDS} veces. Lo siguiente lo decide el dueño.` } };
-    const next_date = addDays(String(r.last_sent_at).slice(0, 10), Quarter.GAP_DAYS);
+    const next_date = addDays(F.todayIso(new Date(`${String(r.last_sent_at).replace(' ', 'T')}Z`)), Quarter.GAP_DAYS);
     return next_date > today ? { status: 409, body: { error: 'already_asked', next_date, message: `Esa factura se pidió hace menos de ${Quarter.GAP_DAYS} días. Se puede pedir otra vez desde el ${next_date}.` } } : null;
   };
   const payload = { id: m.id, to, party, lang, insist };

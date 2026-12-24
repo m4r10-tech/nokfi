@@ -126,7 +126,7 @@ async function setBalance(ctx) {
   if (typeof b !== 'number' || !Number.isFinite(b) || Math.abs(b) > 1e9) return C.bad('"balance" debe ser un número (euros).');
   const balance = r2(b);
   return Ctl.guarded({ ...ctx, tool: 'set_cash_balance', area: 'other', alwaysAsk: true, amount: balance, payload: { balance }, summary: { balance } }, () => {
-    const date = new Date().toISOString().slice(0, 10);
+    const date = F.todayIso();
     if (livemode) upsertCompanyProfile(license.id, { cash_balance: balance, cash_balance_date: date });
     return { status: 200, body: { balance, date, saved: !!livemode } };
   });
