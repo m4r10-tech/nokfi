@@ -25,10 +25,13 @@ function ibansIn(text) {
   return out;
 }
 
+// Lo del cliente que sale en la factura. Sus fechas no: «ES» + created_at + updated_at puede parecer un IBAN válido.
+const PARTY = ['name', 'tax_id', 'email', 'address', 'postal_code', 'city', 'province', 'country'];
+
 /** Cuentas ajenas de una factura que pide un agente, en grupos de 4 → ['ES76 2077 …'], o []. */
 function otherIbans(license_id, b, customer) {
   const field = ['card', 'cash', 'other'].includes(b?.payment_method) ? '' : String(b?.iban ?? '').toUpperCase().replace(/\s+/g, ''); // solo sale en la factura si se paga por banco
-  const party = customer && typeof customer === 'object' ? Object.values(customer) : [], lines = Array.isArray(b?.lines) ? b.lines : [];
+  const party = customer && typeof customer === 'object' ? PARTY.map(k => customer[k]) : [], lines = Array.isArray(b?.lines) ? b.lines : [];
   // Todo junto: así también se ve una cuenta partida en dos conceptos. Más allá de 2000 letras no se imprime nada.
   const texts = [b?.notes, b?.message, b?.rectification_reason, ...party, ...lines.flatMap(l => [l?.description, l?.unit])].filter(x => typeof x === 'string').map(x => x.slice(0, 2000));
   const own = DI.getBillingProfile(license_id).iban, found = [...(M.validIban(field) ? [field] : []), ...ibansIn(texts.join(' '))];

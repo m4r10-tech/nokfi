@@ -47,6 +47,7 @@ async function sendInvoice({ license, id, body = {}, ip = null }) {
     const r = await sendInvoiceEmail({ to, replyTo, invoice: inv, message: body.message, attachments });
     if (r?.skipped) return { status: 503, body: { error: 'email_unavailable', message: 'El envío de emails no está disponible ahora mismo.' } };
     D.addEvent(license.id, inv.id, 'emailed', format ? `${to} (${format})` : to);
+    require('../webhooks').emit(license.id, 'invoice.sent', { invoice_id: inv.id, number: inv.number, customer: inv.customer?.name || '', total: inv.total, to, format });
     audit('INVOICE_EMAILED', { license_id: license.id, ip, detail: `id=${inv.id}` });
     return { status: 200, body: { sent: true, to } };
   } catch (e) {

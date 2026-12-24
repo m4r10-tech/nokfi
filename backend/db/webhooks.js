@@ -17,7 +17,12 @@ const EVENT_TYPES = ['analysis.completed', 'job.completed', 'job.failed', 'quota
   'invoice.issued', 'invoice.cancelled', 'invoice.rejected', 'invoice.accepted', 'invoice.paid', 'invoice.unpaid',
   'verifactu.accepted', 'verifactu.rejected',
   // S19: agentes de IA.
-  'cash.low', 'invoice.overdue', 'leak.detected', 'agent.entry_added', 'agent.approval_requested', 'agent.approval_decided'];
+  'cash.low', 'invoice.overdue', 'leak.detected', 'agent.entry_added', 'agent.approval_requested', 'agent.approval_decided',
+  // S23: presupuestos, envíos, libro y clientes. Los únicos que llevan `source`.
+  'invoice.sent', 'invoice.reminder_sent',
+  'quote.created', 'quote.sent', 'quote.viewed', 'quote.proposal', 'quote.accepted', 'quote.declined', 'quote.withdrawn', 'quote.deposit_paid', 'quote.invoiced',
+  'ledger.entries_created', 'ledger.entry_updated', 'ledger.entry_deleted', 'customer.created', 'customer.updated', 'customer.deleted'];
+const NEW_TYPES = EVENT_TYPES.slice(EVENT_TYPES.indexOf('invoice.sent'));
 const MAX_ENDPOINTS = 10;
 
 const newSecret = () => 'whsec_' + crypto.randomBytes(24).toString('base64url');
@@ -153,6 +158,7 @@ function purgeWebhookData() {
   db.prepare("DELETE FROM api_jobs WHERE created_at < datetime('now', '-30 days')").run();
   db.prepare("DELETE FROM idempotency_keys WHERE created_at < datetime('now', '-' || ttl_hours || ' hours')").run();
   db.prepare("DELETE FROM event_marks WHERE created_at < datetime('now', '-400 days')").run();
+  require('./events').purgeEvents(); // S23: 30 días y un máximo por cuenta
 }
 
 /** Marca de "evento ya emitido". true si es nueva (hay que emitir). */
@@ -161,7 +167,7 @@ function markOnce(license_id, mark) {
 }
 
 module.exports = {
-  EVENT_TYPES, MAX_ENDPOINTS, normalizeEvents, createEndpoint, getEndpoint, getEndpointRow, listEndpoints, updateEndpoint,
+  EVENT_TYPES, NEW_TYPES, MAX_ENDPOINTS, normalizeEvents, createEndpoint, getEndpoint, getEndpointRow, listEndpoints, updateEndpoint,
   rotateSecret, deleteEndpoint, endpointsFor, licensesSubscribedTo, insertDelivery, listDeliveries, getDeliveryRow,
   purgeWebhookData, markOnce
 };

@@ -10,7 +10,7 @@ Connect the MCP server `https://nokfi.app/api/mcp` in one of two ways:
 - **API key:** send the header `Authorization: Bearer <Nokfi API key>`. The owner creates the key in Nokfi, under Developers > Keys: live keys need the Pro or Max plan; test keys (`nk_test_`) work on every plan with sample data. Never print the key.
 Without MCP, send the same arguments as JSON to `POST https://nokfi.app/api/v1/agent/<tool>` (this needs an API key: one-click connections only work on the MCP server).
 
-1. Start with `business_briefing` and `get_owner_rules`.
+1. Start with `business_briefing` and `get_owner_rules`. To know what has happened since you last looked, call `whats_new`: it remembers where you left off, and `by_you` marks what you did yourself.
 2. Before paying, issuing, recording or claiming, call `check_action`. On `block`, stop and tell the user why.
 3. On `owner_approval_required`, ask the user to approve it: they get an email and see it on Nokfi's Home. Once approved, Nokfi does it by itself; check it with `get_approval`. Repeating exactly the same call is safe: it returns the result and never does it twice. A request lasts 7 days. Never look for a way around it. On `owner_rejected` or `agent_read_only`, stop and tell the user.
 4. Before advising on spending, use `spendable_now`. For bigger decisions, use `simulate` and explain its notes.

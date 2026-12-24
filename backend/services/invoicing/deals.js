@@ -20,6 +20,15 @@ const Sec = require('../agents/secret');
 const { getDB, getLicenseById, getCompanyProfile, audit } = require('../../db/database');
 const { sanitizeFreeText } = require('../../utils/sanitize');
 const Mail = require('../../utils/dealEmails');
+const Ev = require('../events'); // S23
+
+/** S23: aviso de lo que hace el cliente con su enlace. `more` elige qué se cuenta, con el presupuesto como ha quedado. */
+function notice(license_id, type, quote_id, more) {
+  try {
+    const q = P.getQuote(license_id, quote_id);
+    if (q) require('./quotes').emit(license_id, type, q, more(q));
+  } catch (e) { console.error('[QUOTE_DEAL] aviso:', e.message); } // no tumba lo que ha hecho el cliente
+}
 
 const { r2, addDays, todayMadrid } = M;
 const VALID_DAYS = 30, KEEP_MONTHS = 12, WITHDRAW_DAYS = 14, REFUND_DAYS = 14, MAX_PROPOSALS = 2, PROPOSAL_DAYS = 7, MAIL_RETRY_DAYS = 30;
@@ -225,7 +234,7 @@ function deposit({ license, id, body = {}, ip = null, now = new Date(), dry = fa
   if (!q0) return notFound;
   if (!real(body.date) || body.date > today) return bad('date');
   try {
-    return getDB().transaction(() => {
+    return Ev.together(() => getDB().transaction(() => {
       const q = P.getQuote(license.id, id), deal = DB.latest(license.id, id);
       if (q.status === 'invoiced') return fail(409, deal?.deposit?.invoice_id ? 'deposit_done' : 'quote_invoiced');
       if (deal?.status !== 'accepted' || !deal.deposit) return guard(deal?.status === 'accepted' ? null : deal) || fail(409, 'no_deposit');
@@ -245,9 +254,10 @@ function deposit({ license, id, body = {}, ip = null, now = new Date(), dry = fa
       DB.saveDeposit(license.id, deal.id, { ...dep, invoice_id: out.body.id, invoice_number: out.body.number, paid_on: body.date }, now);
       DB.addEvent(license.id, deal.id, 'deposit', { amount: out.body.total, date: body.date, number: out.body.number }, now);
       syncEngine(license.id);
+      notice(license.id, 'quote.deposit_paid', id, () => ({ amount: out.body.total, invoice_id: out.body.id, invoice_number: out.body.number }));
       audit('QUOTE_DEPOSIT', { license_id: license.id, ip, detail: `presupuesto=${id} factura=${out.body.id}` });
       return ok({ ...ownerView({ license, id, now }).body, invoice: { id: out.body.id, number: out.body.number, total: out.body.total } }, 201);
-    })();
+    })());
   } catch (e) { console.error('[QUOTE_DEAL]', e.message); return { status: 500, body: { error: 'internal_error' } }; }
 }
 
@@ -371,7 +381,10 @@ const again = (x) => ({ ...x, deal: DB.get(x.license.id, x.deal.id) });
 function view({ body = {}, now = new Date() }) {
   const x = byToken(body.token, now);
   if (!x) return badLink;
-  if (DB.markViewed(x.license.id, x.deal.id, now)) DB.addEvent(x.license.id, x.deal.id, 'viewed', {}, now);
+  if (DB.markViewed(x.license.id, x.deal.id, now)) {
+    DB.addEvent(x.license.id, x.deal.id, 'viewed', {}, now);
+    notice(x.license.id, 'quote.viewed', x.deal.quote_id, (q) => require('./quotes').facts(q));
+  }
   return ok(publicView(x, body.lang));
 }
 
@@ -413,7 +426,7 @@ async function propose({ body = {}, now = new Date() }) {
   if (typeof body.total !== 'number' || !Number.isFinite(body.total)) return bad('total');
   if (who.out) return who.out;
   if (body.message !== undefined && (typeof body.message !== 'string' || body.message.length > 1000)) return bad('message');
-  let id = null, license = null;
+  let id = null, license = null, said = null;
   const out = getDB().transaction(() => {
     const x = byToken(body.token, now), { deal } = x;
     license = x.license;
@@ -426,8 +439,10 @@ async function propose({ body = {}, now = new Date() }) {
     const week = DB.sql(new Date(now.getTime() + PROPOSAL_DAYS * 86400000)), end = endOfDay(deal.valid_until);
     id = DB.addProposal(license.id, deal.id, { asked, off, total: o.total, message: sanitizeFreeText(body.message || '').slice(0, 1000), ...who, expires_at: week < end ? week : end }, now).id;
     DB.addEvent(license.id, deal.id, 'proposal', { total: o.total, name: who.name }, now);
+    said = { quote_id: deal.quote_id, proposed_total: o.total };
     return ok({ view: publicView(again(x), body.lang) }, 201);
   })();
+  if (said) notice(license.id, 'quote.proposal', said.quote_id, (q) => ({ customer: q.customer?.name || '', total: q.total, proposed_total: said.proposed_total }));
   if (id) await require('../approvals').notify(license, 'deal', id);
   return out;
 }
@@ -451,7 +466,7 @@ async function accept({ body = {}, now = new Date() }) {
   if (who.out) return who.out;
   if (body.start_early !== undefined && typeof body.start_early !== 'boolean') return bad('start_early');
   let license = null, dealId = null;
-  const out = getDB().transaction(() => {
+  const out = Ev.together(() => getDB().transaction(() => {
     const x = byToken(body.token, now), { deal, today } = x, snap = deal.snapshot;
     license = x.license;
     if (deal.status !== 'open') return fail(409, 'deal_closed', { view: publicView(x, body.lang) });
@@ -483,8 +498,9 @@ async function accept({ body = {}, now = new Date() }) {
     DB.addMail(license.id, deal.id, 'accepted_owner', license.email, {}, now);
     syncEngine(license.id);
     audit('QUOTE_DEAL_ACCEPTED', { license_id: license.id, detail: `presupuesto=${q.id}` }); // sin IP: es de un tercero
+    notice(license.id, 'quote.accepted', q.id, (n) => ({ customer_id: n.customer_id, customer: n.customer?.name || '', base: n.base, total: n.total, online: true, deposit: dep ? { amount: dep.amount, due: dep.due } : null }));
     return null;
-  })();
+  })());
   if (out) return out;
   await sendMails(license, dealId, now);
   return ok({ view: publicView(byToken(body.token, now), body.lang) });
@@ -492,14 +508,15 @@ async function accept({ body = {}, now = new Date() }) {
 
 function decline({ body = {}, now = new Date() }) {
   if (!byToken(body.token, now)) return badLink;
-  return getDB().transaction(() => {
+  return Ev.together(() => getDB().transaction(() => {
     const x = byToken(body.token, now), { deal, license } = x;
     if (deal.status !== 'open') return fail(409, 'deal_closed', { view: publicView(x, body.lang) });
     DB.move(license.id, deal.id, 'open', 'declined', {}, now);
     P.setQuoteStatus(license.id, deal.quote_id, 'rejected');
     DB.addEvent(license.id, deal.id, 'declined', {}, now);
+    notice(license.id, 'quote.declined', deal.quote_id, (q) => ({ customer: q.customer?.name || '', total: q.total, online: true }));
     return ok({ view: publicView(again(x), body.lang) });
-  })();
+  })());
 }
 
 /** Desistir del contrato (art. 106 bis): sin motivos ni pasos de más, y con acuse al momento. */
@@ -508,7 +525,7 @@ async function withdraw({ body = {}, now = new Date() }) {
   const who = person(body);
   if (who.out) return who.out;
   let license = null, dealId = null;
-  const out = getDB().transaction(() => {
+  const out = Ev.together(() => getDB().transaction(() => {
     const x = byToken(body.token, now), { deal, today } = x;
     license = x.license;
     if (!withdrawalOf(deal, today)?.open) return fail(409, 'not_available', { view: publicView(x, body.lang) });
@@ -521,8 +538,9 @@ async function withdraw({ body = {}, now = new Date() }) {
     DB.addMail(license.id, deal.id, 'withdrawn_owner', license.email, {}, now);
     syncEngine(license.id);
     audit('QUOTE_DEAL_WITHDRAWN', { license_id: license.id, detail: `presupuesto=${deal.quote_id}` });
+    notice(license.id, 'quote.withdrawn', deal.quote_id, (q) => ({ customer: q.customer?.name || '', total: q.total, refund_by: w.refund_by }));
     return null;
-  })();
+  })());
   if (out) return out;
   await sendMails(license, dealId, now);
   return ok({ view: publicView(byToken(body.token, now), body.lang) });

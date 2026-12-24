@@ -124,6 +124,7 @@ me.get('/export', requireLicense, (req, res) => {
     quarter: require('../db/quarter').exportQuarter(l.id), // S21: gestoría, facturas pedidas y lista de documentos
     uploads: require('../db/uploads').exportUploads(l.id), // S23: documentos subidos y sin unir a un apunte
     automations: require('../db/automations').exportAutomations(l.id), // S21
+    events: require('../db/events').exportEvents(l.id), // S23: lista de lo que ha pasado (30 días, solo números internos)
     agent_permits: require('../db/agent-permits').exportPermits(l.id), // S22
     decisions: require('../db/decisions').exportDecisions(l.id), // S22: ¿Acerté?
     goals: require('../db/goals').exportGoals(l.id), // S22: ponle una meta

@@ -130,7 +130,7 @@ async function sendBatch(license_id) {
     require('../webhooks').emit(license_id, status === 'rejected' ? 'verifactu.rejected' : 'verifactu.accepted', {
       record_id: r.id, invoice_id: r.invoice_id, number: r.number, type: r.type, status, env,
       error_code: line.codigo || null, error_message: line.descripcion || null, csv: out.csv || null
-    });
+    }, { by: null }); // S23: responde la AEAT
   }
   return { sent: batch.length, estado: out.estadoEnvio, ...counts };
 }

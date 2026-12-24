@@ -263,8 +263,12 @@ function createCustomer(license_id, raw, { unconfirmed = false } = {}) {
   if (error) return { error };
   const info = getDB().prepare(`INSERT INTO customers (license_id, ${CUSTOMER_COLS.join(', ')}, email_unconfirmed) VALUES (?, ${CUSTOMER_COLS.map(() => '?').join(', ')}, ?)`)
     .run(license_id, ...CUSTOMER_COLS.map(c => data[c]), unconfirmed && data.email ? 1 : 0);
-  return { customer: getCustomer(license_id, Number(info.lastInsertRowid)) };
+  const customer = getCustomer(license_id, Number(info.lastInsertRowid));
+  notice(license_id, 'customer.created', { customer_id: customer.id, name: customer.name, tax_id: customer.tax_id, email: customer.email });
+  return { customer };
 }
+/** S23: aviso de un cambio en la libreta, lo haga quien lo haga. */
+const notice = (license_id, type, data) => require('../services/webhooks').emit(license_id, type, data);
 
 function updateCustomer(license_id, id, raw, { unconfirmed = false } = {}) {
   const cur = getCustomer(license_id, id);
@@ -275,12 +279,16 @@ function updateCustomer(license_id, id, raw, { unconfirmed = false } = {}) {
   const flag = raw?.email === undefined ? emailUnconfirmed('customer', license_id, id) : unconfirmed && !!data.email;
   getDB().prepare(`UPDATE customers SET ${CUSTOMER_COLS.map(c => `${c} = ?`).join(', ')}, email_unconfirmed = ?, updated_at = datetime('now') WHERE id = ? AND license_id = ?`)
     .run(...CUSTOMER_COLS.map(c => data[c]), flag ? 1 : 0, id, license_id);
-  return { customer: getCustomer(license_id, id) };
+  const customer = getCustomer(license_id, id), changed = CUSTOMER_COLS.filter(c => customer[c] !== cur[c]);
+  if (changed.length) notice(license_id, 'customer.updated', { customer_id: id, name: customer.name, changed });
+  return { customer };
 }
 
 function deleteCustomer(license_id, id) {
   // Las facturas guardan su propia copia del cliente: borrarlo no las toca.
-  return getDB().prepare('DELETE FROM customers WHERE id = ? AND license_id = ?').run(id, license_id).changes > 0;
+  const gone = getDB().prepare('DELETE FROM customers WHERE id = ? AND license_id = ?').run(id, license_id).changes > 0;
+  if (gone) notice(license_id, 'customer.deleted', { customer_id: id });
+  return gone;
 }
 
 /* ── Facturas ── */

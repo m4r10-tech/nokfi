@@ -122,7 +122,7 @@ function acceptKey(key, req, res, next) {
   req.livemode = livemode;
   if (!livemode) res.set('Nokfi-Mode', 'test');
   if (req.method !== 'GET') audit('API_REQUEST', { license_id: license.id, ip: req.ip, detail: `key=${key.id}${livemode ? '' : ' test'} ${req.method} ${req.path}` });
-  next();
+  require('../services/events').as({ source: 'agent', key_id: key.id }, () => next()); // S23: lo que haga esta petición lo ha hecho esta clave
 }
 
 module.exports = { requireApiKey, acceptKey, API_PLANS, secondsToNextDay };

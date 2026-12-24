@@ -47,7 +47,7 @@ async function execute(license, run, { now = new Date(), ip = null, backTo = nul
   try {
     const why = R.check(license, run.args);
     if (why) { DB.move(license.id, run.id, 'running', 'gone', { now, result: { error: why } }); return { error: why }; }
-    out = await R.run(license, run.args, { now, ip });
+    out = await require('../events').as({ source: 'automation' }, () => R.run(license, run.args, { now, ip }));
   } catch (e) { console.error('[AUTOMATIONS]', run.recipe, e.message); out = { error: 'internal_error' }; }
   if (out.ok) DB.move(license.id, run.id, 'running', 'done', { now, result: { ok: true, ...(out.result || {}) } });
   else if (backTo && (out.retry || R.fallbackAsk)) DB.move(license.id, run.id, 'running', backTo, { now, result: { error: out.error, field: out.field } }); // que el dueño pueda arreglarlo y volver a pulsar

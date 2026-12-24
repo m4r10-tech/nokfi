@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useId } from 'react';
 import { Loader2, Plus, Send, Eye, RefreshCw, Trash2, Power, ChevronDown, ChevronUp, RotateCw } from 'lucide-react';
 import { devApi } from '../../middleware/api';
 import { apiErrorMessage, isConnectivityError } from '../../middleware/errors';
@@ -11,6 +11,7 @@ import Skeleton from '../../components/Skeleton';
 import CodeBlock from '../../components/dev/CodeBlock';
 import ConfirmModal from '../../components/dev/ConfirmModal';
 import { Section, Badge, ErrorBox, Notice, Field, Segmented } from '../../components/ui';
+import { EVENT_GROUPS, eventText } from '../apiDocsData';
 
 const VERIFY = `// Node.js (Express): comprobar la firma de Nokfi
 import crypto from 'node:crypto';
@@ -55,7 +56,8 @@ export default function DevWebhooks() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  const toggle = (ev) => { setError(null); setEvents(list => (list.includes(ev) ? list.filter(x => x !== ev) : [...list, ev])); };
+  /** Marca o desmarca uno o todo un grupo. */
+  const pick = (types, on) => { setError(null); setEvents(list => [...list.filter(x => !types.includes(x)), ...(on ? types : [])]); };
 
   const create = async (e) => {
     e.preventDefault();
@@ -109,13 +111,8 @@ export default function DevWebhooks() {
                   <input type="checkbox" checked={all} onChange={(e) => { setAll(e.target.checked); setError(null); }} /> {t('dev.whAllEvents')}
                 </label>
                 {!all && (
-                  <div className="flex flex-col gap-1.5 pl-6">
-                    {data.event_types.map(ev => (
-                      <label key={ev} className="flex items-start gap-2 text-sm" style={{ color: 'var(--text-primary)' }}>
-                        <input type="checkbox" className="mt-1" checked={events.includes(ev)} onChange={() => toggle(ev)} />
-                        <span>{t(`dev.ev_${ev.replace('.', '_')}`)} <code className="text-xs" style={{ color: 'var(--text-muted)' }}>{ev}</code></span>
-                      </label>
-                    ))}
+                  <div className="grid gap-x-6 gap-y-4 pl-6 lg:grid-cols-2">
+                    {EVENT_GROUPS.map(g => <EventGroup key={g.id} group={g} types={g.events.filter(ev => data.event_types.includes(ev))} chosen={events} onPick={pick} t={t} />)}
                   </div>
                 )}
               </fieldset>
@@ -141,6 +138,24 @@ export default function DevWebhooks() {
           </Section>
         </>
       )}
+    </div>
+  );
+}
+
+/** S23: un grupo de avisos. Su casilla marca o quita todos; con solo algunos queda a medias (el lector de pantalla dice «mixta»). */
+function EventGroup({ group, types, chosen, onPick, t }) {
+  const id = useId(), n = types.filter(ev => chosen.includes(ev)).length, whole = n > 0 && n === types.length;
+  return (
+    <div role="group" aria-labelledby={id} className="flex flex-col gap-1.5 min-w-0">
+      <label className="flex items-center gap-2 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+        <input type="checkbox" checked={whole} ref={el => { if (el) el.indeterminate = n > 0 && !whole; }} onChange={() => onPick(types, !whole)} /> <span id={id}>{t(`dev.evg_${group.id}`)}</span>
+      </label>
+      {types.map(ev => (
+        <label key={ev} className="flex items-start gap-2 text-sm pl-6" style={{ color: 'var(--text-primary)' }}>
+          <input type="checkbox" className="mt-1" checked={chosen.includes(ev)} onChange={(e) => onPick([ev], e.target.checked)} />
+          <span className="min-w-0">{t(eventText(ev))} <code className="inline-block max-w-full text-xs break-words" style={{ color: 'var(--text-muted)' }}>{ev}</code></span>
+        </label>
+      ))}
     </div>
   );
 }
@@ -198,7 +213,7 @@ function Endpoint({ w, first, open, onToggle, onChange, t, lang, toast }) {
           <p className="text-sm font-mono truncate" style={{ color: 'var(--text-primary)' }} title={w.url}>{w.url}</p>
           <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
             {w.description ? `${w.description} · ` : ''}
-            {w.events[0] === '*' ? t('dev.whAllEvents') : w.events.map(ev => t(`dev.ev_${ev.replace('.', '_')}`)).join(', ')}
+            {w.events[0] === '*' ? t('dev.whAllEvents') : w.events.map(ev => t(eventText(ev))).join(', ')}
           </p>
         </div>
         <span title={w.livemode ? t('dev.whModeLiveHint') : t('dev.whModeTestHint')}>

@@ -134,11 +134,11 @@ const recipe = {
     const r = DB.getRecurring(license.id, recurring_id), issue_date = M.todayMadrid(now);
     const { terms_days, ...body } = r.body;
     const who = r.customer_id && D.getCustomer(license.id, r.customer_id) ? { customer_id: r.customer_id } : r.customer ? { customer: r.customer, save_customer: false } : {};
-    const out = getDB().transaction(() => {
+    const out = require('../events').together(() => getDB().transaction(() => {
       const x = S.issue({ license, source: 'recurring', ip, body: { ...body, ...who, issue_date, due_date: terms_days == null ? null : M.addDays(issue_date, terms_days), lines: body.lines.map(l => ({ ...l, description: fillMonth(l.description, date, body.lang) })) } });
       if (x.status === 201) advance(license.id, r, x.body.id);
       return x;
-    })();
+    })());
     if (out.status !== 201) return { error: out.body.error, field: out.body.fields?.[0] || out.body.field };
     if (!DB.getRecurring(license.id, r.id).active) syncEngine(license.id); // era la última
     audit('RECURRING_ISSUED', { license_id: license.id, ip, detail: `id=${r.id} factura=${out.body.id}` });

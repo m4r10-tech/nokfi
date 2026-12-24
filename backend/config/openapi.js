@@ -97,11 +97,18 @@ const EVENT_WHEN = {
   'invoice.paid': 'factura cobrada', 'invoice.unpaid': 'cobro deshecho', 'invoice.overdue': 'factura vencida sin cobrar',
   'verifactu.accepted': 'la AEAT acepta el registro', 'verifactu.rejected': 'la AEAT rechaza el registro',
   'cash.low': 'la caja prevista baja del colchón', 'leak.detected': 'cargo repetido o subida de precio',
-  'agent.entry_added': 'un agente añade apuntes', 'agent.approval_requested': 'un agente pide permiso', 'agent.approval_decided': 'el dueño decide'
+  'agent.entry_added': 'un agente añade apuntes', 'agent.approval_requested': 'un agente pide permiso', 'agent.approval_decided': 'el dueño decide',
+  // S23: los que llevan `source`.
+  'invoice.sent': 'factura enviada al cliente por email', 'invoice.reminder_sent': 'recordatorio de cobro enviado',
+  'quote.created': 'presupuesto creado', 'quote.sent': 'presupuesto enviado al cliente', 'quote.viewed': 'el cliente abre su enlace por primera vez', 'quote.proposal': 'el cliente propone otro precio', 'quote.accepted': 'presupuesto aceptado, con el enlace o a mano',
+  'quote.declined': 'presupuesto rechazado', 'quote.withdrawn': 'el cliente se echa atrás en plazo', 'quote.deposit_paid': 'señal cobrada y con su factura', 'quote.invoiced': 'presupuesto facturado',
+  'ledger.entries_created': 'apuntes nuevos en el libro, uno por tanda', 'ledger.entry_updated': 'apunte cambiado, con changed', 'ledger.entry_deleted': 'apunte borrado',
+  'customer.created': 'cliente nuevo', 'customer.updated': 'cliente cambiado, con changed', 'customer.deleted': 'cliente borrado'
 };
 const WEBHOOKS_DOC = [
   '**Webhooks.** Nokfi envía un POST JSON `{ id, type, created_at, livemode, data }` a tus endpoints.',
   `Eventos: ${require('../db/webhooks').EVENT_TYPES.map(t => `\`${t}\`${EVENT_WHEN[t] ? ` (${EVENT_WHEN[t]})` : ''}`).join(', ')}.`,
+  'Los de presupuestos (`quote.*`), libro (`ledger.*`) y clientes (`customer.*`), `invoice.sent` e `invoice.reminder_sent` llevan `source` en `data`: `owner` (el dueño en la web), `agent` (una clave: API, MCP o n8n; con `agent`, su nombre), `automation` o `customer`. Para no entrar en bucle, ignora los que haya hecho tu propia clave.',
   'Firma: cabecera `Nokfi-Signature: t=<unix>,v1=<hex>` con v1 = HMAC-SHA256(secreto, "<t>.<cuerpo tal cual>"); rechaza firmas de más de 5 min.',
   'Otras cabeceras: `Nokfi-Event`, `Nokfi-Event-Id` (úsalo para descartar duplicados) y `Nokfi-Delivery`.',
   'Responde 2xx en menos de 10 s; si no, se reintenta 6 veces en ~20 h (1 min, 5 min, 30 min, 2 h, 6 h, 12 h). Tras 20 avisos seguidos sin entregar, el webhook se desactiva y se avisa al dueño por email. Solo https y direcciones públicas.'
@@ -612,6 +619,18 @@ P['/recurring'] = {
 };
 P['/recurring/{id}'] = { patch: { summary: 'Cambiar, parar o reanudar una factura que se repite', description: 'Envía solo lo que cambia. Siempre pide permiso al dueño, que ve el antes y el después. Borrarla, solo en Nokfi.', parameters: [idPath], requestBody: bodyOf('save_recurring_invoice', 'recurring_id'),
   responses: { ...ok('La factura que se repite, con changed y saved', ref('RecurringInvoice')), 400: invalid, 404: { description: 'recurring_not_found' }, 409: { description: 'recurring_changed' } } } };
+
+Object.assign(spec.components.schemas, {
+  Event: { type: 'object', description: 'Algo que ha pasado en la cuenta. No trae el cuerpo del webhook: object son los datos de ahora', properties: {
+    id: { type: 'string', example: 'evt_3f9c0a1b2c3d4e5f60718293', description: 'El mismo que el del webhook: úsalo para no tratarlo dos veces' }, type: { type: 'string', example: 'quote.accepted' }, created_at: { type: 'string', format: 'date-time' }, livemode: flag,
+    source: { type: 'string', enum: ['owner', 'agent', 'automation', 'customer'], nullable: true, description: 'Quién lo ha hecho. null: nadie, es un aviso de Nokfi (un plazo, una factura que vence…)' }, agent: { type: 'string', description: 'Solo con source agent: su nombre' }, by_you: { type: 'boolean', description: 'Lo ha hecho la clave que pregunta' },
+    object: { type: 'object', nullable: true, description: 'Cómo está ahora: type (invoice, quote, ledger_entries, customer, approval, job o analysis), id y lo principal. null si el aviso no es de nada en concreto o si se ha borrado' }, deleted: { type: 'boolean', description: 'true: ya no existe' },
+    ref: { type: 'object', description: 'Los números del aviso: invoice_id, quote_id, ledger_entry_ids (los 100 primeros) y count, customer_id, approval_id, job_id, analysis_id, changed, key y date de un plazo, threshold' } } }
+});
+P['/events'] = { get: { summary: 'Lo que ha pasado en la cuenta (para sondear sin webhook)', description: 'Del más antiguo al más nuevo. Guarda cursor, que viene siempre, y mándalo la próxima vez: no se repite ni se salta nada. Sin cursor ni since, las últimas 24 horas. La lista guarda 30 días, y solo desde que la cuenta tiene una clave o un webhook. Una clave de prueba solo ve lo de prueba.',
+  parameters: [{ name: 'cursor', in: 'query', schema: { type: 'string' }, description: 'El cursor de la respuesta anterior. Con él, since no se usa' }, { name: 'since', in: 'query', schema: { type: 'string' }, description: 'Fecha (2026-12-24, desde que empieza ese día en España) o fecha y hora con su zona (2026-12-24T09:00:00Z)' },
+    { name: 'types', in: 'query', schema: { type: 'string' }, description: 'Separados por comas. Admite una familia entera: quote.*', example: 'quote.*,invoice.paid' }, { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 500, default: 100 } }],
+  responses: { ...ok('{ events, cursor, has_more }', { type: 'object', properties: { events: { type: 'array', items: ref('Event') }, cursor: { type: 'string', description: 'Siempre, también sin novedades' }, has_more: { type: 'boolean', description: 'true: pide ya la siguiente página' } } }), 400: badList } } };
 
 P['/files'] = { post: { summary: 'Subir un documento', description: 'El cuerpo es el archivo. Devuelve su file_id, que vale para /invoices/extract, /ledger y /ledger/{id}/document con cualquier clave de la misma cuenta y modo. Se guarda cifrado 15 meses, cuenta en los 200 MB de documentos de la cuenta y al unirlo a un apunte su file_id deja de existir.',
   parameters: [{ name: 'name', in: 'query', schema: { type: 'string', maxLength: 120 }, description: 'Nombre del archivo', example: 'factura.pdf' }], requestBody: rawFile, responses: { 201: { description: 'Subido', content: { 'application/json': { schema: Uploaded } } }, ...uploadErrors } } };

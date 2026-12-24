@@ -30,4 +30,4 @@ const clampLimit = (raw, dflt, max) => Math.min(Math.max(Math.trunc(Number(raw))
 
 const badCursor = () => ({ status: 400, body: { error: 'invalid_cursor', field: 'cursor', message: 'Ese cursor no vale: usa el next_cursor de la respuesta anterior de esta misma lista.' } });
 
-module.exports = { decode, page, clampLimit, badCursor };
+module.exports = { encode, decode, page, clampLimit, badCursor };

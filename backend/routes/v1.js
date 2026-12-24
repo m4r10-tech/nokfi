@@ -47,6 +47,7 @@
  *   GET  /api/v1/receivables               quién debe dinero · POST /receivables/:id/remind (id del apunte) se lo recuerda
  *   GET  /api/v1/quarter?quarter=          qué falta para cerrarlo · POST /quarter/ask-supplier pide una factura a un proveedor
  *   GET/POST  /api/v1/recurring            facturas que se repiten · PATCH /recurring/:id
+ *   GET  /api/v1/events                    lo que ha pasado: ?cursor&since&types&limit (para sondear sin webhook)
  *   POST /api/v1/files?name=               sube un documento (cuerpo = el archivo, máx. 4 MB) → file_id
  *   PUT  /api/v1/files/upload/:token       lo mismo con el enlace de request_upload (sin clave, un solo uso)
  *   GET  /api/v1/files/download/:token     baja lo de get_document_link (sin clave, 10 minutos)
@@ -514,6 +515,9 @@ router.post('/quarter/ask-supplier', requireApiKey, idempotency, runTool('ask_su
 router.get('/recurring', requireApiKey, runTool('list_recurring_invoices', query()));
 router.post('/recurring', requireApiKey, idempotency, runTool('save_recurring_invoice', body));
 router.patch('/recurring/:id', requireApiKey, runTool('save_recurring_invoice', withId('recurring_id')));
+
+/* Lo que ha pasado en la cuenta, del más antiguo al más nuevo (services/events.js). */
+router.get('/events', requireApiKey, safe((req, res) => send(res, require('../services/events').feed({ ...actx(req), query: req.query }))));
 
 /* Archivos. Los dos enlaces van sin clave (el enlace es el permiso): límite propio por IP y nunca en una caché. */
 const linkLimiter = require('express-rate-limit')({ windowMs: 15 * 60 * 1000, max: process.env.NODE_ENV === 'production' ? 600 : 2000, standardHeaders: true, legacyHeaders: false, message: { error: 'rate_limited', message: 'Demasiadas peticiones. Inténtalo en unos minutos.' } });

@@ -69,7 +69,7 @@ function createJob({ license, keyId = null, kind, livemode = true, run }) {
     .run(id, license.id, keyId, kind, livemode ? 1 : 0);
   let resolveDone;
   done.set(id, new Promise(r => { resolveDone = r; }));
-  queue.push({ id, license_id: license.id, livemode, kind, run, resolveDone });
+  queue.push({ id, license_id: license.id, key_id: keyId, livemode, kind, run, resolveDone });
   setImmediate(pump);
   return getJob(license.id, id);
 }
@@ -81,7 +81,8 @@ function pump() {
     if (i < 0) return;
     const job = queue.splice(i, 1)[0];
     running.set(job.id, job.license_id);
-    execute(job).finally(() => {
+    // S23: lo ha pedido su clave, aunque lo arranque el final de otro trabajo.
+    require('./events').as({ source: 'agent', key_id: job.key_id }, () => execute(job)).finally(() => {
       running.delete(job.id);
       job.resolveDone();
       setTimeout(() => done.delete(job.id), 60000).unref();
@@ -120,11 +121,11 @@ function waitFor(id) { return done.get(id) || Promise.resolve(); }
 /** Al arrancar: los trabajos que quedaron a medias ya no pueden terminar. */
 function failInterruptedJobs() {
   const db = getDB();
-  const rows = db.prepare("SELECT id, license_id, kind, livemode FROM api_jobs WHERE status IN ('queued', 'running')").all();
+  const rows = db.prepare("SELECT id, license_id, key_id, kind, livemode FROM api_jobs WHERE status IN ('queued', 'running')").all();
   const message = 'El servidor se reinició mientras se procesaba el trabajo. Vuelve a lanzarlo.';
   for (const r of rows) {
     db.prepare("UPDATE api_jobs SET status = 'failed', error_code = 'server_restarted', error_message = ?, finished_at = datetime('now') WHERE id = ?").run(message, r.id);
-    webhooks.emit(r.license_id, 'job.failed', { job_id: r.id, kind: r.kind, status: 'failed', error: { code: 'server_restarted', message, http_status: 503 } }, { livemode: !!r.livemode });
+    webhooks.emit(r.license_id, 'job.failed', { job_id: r.id, kind: r.kind, status: 'failed', error: { code: 'server_restarted', message, http_status: 503 } }, { livemode: !!r.livemode, by: { source: 'agent', key_id: r.key_id } });
   }
   return rows.length;
 }

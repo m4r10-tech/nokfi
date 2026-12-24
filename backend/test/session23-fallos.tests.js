@@ -215,6 +215,10 @@ module.exports = async function session23FallosTests({ call, check, getDB }) {
       level(2);
       const noted = await rest(agent.key, { notes: 'Pago por Bizum al 600 000 000\nGracias' }), p2 = pending().find(p => p.id === noted.data.approval_id);
       check('S23 IBAN: las notas de la factura también se ven al decidir', () => asks(noted) && p2.summary.notes === 'Pago por Bizum al 600 000 000\nGracias' && !p2.summary.other_iban && Own.buildApprovalEmail({ lang: 'es', approval: { ...p2, kind: 'agent', agent: 'IA' }, token: 'x' }).html.includes('Bizum'));
+      const { otherIbans } = require('../services/agents/otherIban'), stamp = (t) => new Date(t).toISOString().slice(0, 19).replace('T', ' ');
+      let when = Date.UTC(2026, 11, 24); while (!ibansIn(`ES${stamp(when)}${stamp(when)}`).length) when += 1000;
+      check('S23 IBAN: las fechas en que se guardó un cliente no son una cuenta', () => !otherIbans(c.id, {}, { name: 'Bar Sol', country: 'ES', created_at: stamp(when), updated_at: stamp(when) }).length
+        && otherIbans(c.id, {}, { name: 'Bar Sol', address: OTHER, country: 'ES', created_at: stamp(when) }).join() === SHOWN);
       check('S23 IBAN: se reconoce en cualquier formato y no se confunde con una referencia', () => ibansIn('IBAN:DE89 3704 0044 0532 0130 00.').join() === 'DE89370400440532013000' && ibansIn('ＥＳ９１ 2100 0418 4502 0005 1332').join() === MINE
         && !ibansIn('Pedido ES12 3456 7890 1234 5678 9012, albarán FR7630006000011234567890188').length && !ibansIn('').length);
     }

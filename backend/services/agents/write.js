@@ -67,11 +67,11 @@ async function addEntries(ctx) {
     if (livemode && fresh.length) {
       const docs = Docs.forEntries(license, from.map(i => files[i]?.up));
       try {
-        getDB().transaction(() => {
+        require('../events').together(() => getDB().transaction(() => {
           ids = F.insertEntries(license.id, fresh);
           A.markEntries(license.id, apiKey.id, agentName(apiKey), fresh.map((e, i) => ({ id: ids[i], summary: `${e.type === 'expense' ? '−' : '+'}${e.total} € · ${e.party_name || e.party_nif} · ${e.invoice_date}` })));
           attached = docs.save(ids);
-        })();
+        })());
       } catch (e) { docs.undo(); throw e; }
       require('../webhooks').emit(license.id, 'agent.entry_added', { agent: agentName(apiKey), ledger_entry_ids: ids, type, total: r2(fresh.reduce((s, e) => s + e.total, 0)) });
     }
