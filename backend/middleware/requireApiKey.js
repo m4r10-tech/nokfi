@@ -10,8 +10,13 @@
  *
  * S15: los 429 llevan Retry-After (segundos): el límite por minuto dice
  * cuándo se libera el hueco más viejo y la cuota diaria, cuándo empieza el
- * día siguiente (UTC, como ai_usage). takeRate() deja al MCP contar cada
- * mensaje de un lote JSON-RPC.
+ * día siguiente (UTC, como ai_usage).
+ *
+ * S23: 120 por minuto (antes 30). En el MCP gasta usar una herramienta o leer un
+ * recurso (cada una de un lote); conectar, listar y saludar van en un cupo aparte
+ * y holgado (req.apiCost, routes/mcp.js). Las cabeceras RateLimit-* dicen el de la
+ * clave (sin clave, las del límite por IP de server.js). El registro guarda una fila
+ * por herramienta del MCP, con su propio resultado (req.apiCalls).
  *
  * Sesión 9: las claves de prueba (nk_test_…) valen en TODOS los planes, Mini
  * incluido: devuelven respuestas de ejemplo y no gastan cuota. req.livemode
@@ -24,33 +29,35 @@ const { getLicenseById, audit } = require('../db/database');
 const { findApiKey, touchApiKey, logApiCall } = require('../db/apikeys');
 
 const API_PLANS = ['pro', 'max'];
-const perMinute = () => Number(process.env.API_RATE_PER_MINUTE) || 30;
+const perMinute = () => Number(process.env.API_RATE_PER_MINUTE) || 120;
+const MCP_PROTOCOL_PER_MINUTE = 300; // mensajes del MCP que no usan ninguna herramienta
 const hits = new Map();
 
 /**
- * Reserva `n` peticiones del minuto para la clave (todas o ninguna).
- * → { ok: true } o { ok: false, retryAfter } (segundos hasta que caben).
+ * Reserva `n` peticiones del minuto para la clave (todas o ninguna; con 0, solo mira).
+ * → { ok, limit, remaining, reset } y, si no caben, retryAfter (segundos hasta que caben).
+ * `reset`: segundos hasta que se libera el hueco más viejo.
  */
-function takeRate(keyId, n = 1) {
+function takeRate(id, n = 1, max = perMinute()) {
   const now = Date.now();
-  const list = (hits.get(keyId) || []).filter(ts => now - ts < 60000);
-  const max = perMinute();
-  if (list.length + n > max) {
-    hits.set(keyId, list);
+  const list = (hits.get(id) || []).filter(ts => now - ts < 60000);
+  const wait = (k) => Math.max(1, Math.ceil((list[k] + 60000 - now) / 1000));
+  const ok = list.length + n <= max;
+  let retryAfter;
+  if (ok) for (let i = 0; i < n; i++) list.push(now);
+  else {
     // Hay que esperar a que caduquen los (list.length + n − max) más viejos.
     const k = Math.min(list.length, list.length + n - max) - 1;
-    const retryAfter = n > max || k < 0 ? 60 : Math.max(1, Math.ceil((list[k] + 60000 - now) / 1000));
-    return { ok: false, retryAfter };
+    retryAfter = n > max || k < 0 ? 60 : wait(k);
   }
-  for (let i = 0; i < n; i++) list.push(now);
-  hits.set(keyId, list);
-  return { ok: true };
+  hits.set(id, list);
+  return { ok, limit: max, remaining: Math.max(0, max - list.length), reset: list.length ? wait(0) : 60, retryAfter };
 }
 
-/** Respuesta 429 del límite por clave (también la usa el MCP para los lotes). */
-function rateLimited(res, retryAfter, extra = '') {
+/** Respuesta 429 del límite por clave. */
+function rateLimited(res, { limit, retryAfter }, what = 'peticiones por minuto y clave') {
   return res.status(429).set('Retry-After', String(retryAfter))
-    .json({ error: 'rate_limited', message: `Máximo ${perMinute()} peticiones por minuto y clave${extra}.`, retry_after: retryAfter });
+    .json({ error: 'rate_limited', message: `Máximo ${limit} ${what}.`, retry_after: retryAfter });
 }
 
 /** Segundos hasta que se renueva la cuota diaria (medianoche UTC, como ai_usage.day). */
@@ -86,8 +93,14 @@ function acceptKey(key, req, res, next) {
   if (livemode && !API_PLANS.includes(license.plan)) {
     return res.status(403).json({ error: 'api_plan_required', message: 'La API está disponible en los planes Pro y Max. Mejora tu plan para volver a usar esta clave.' });
   }
-  const rate = takeRate(key.id);
-  if (!rate.ok) return rateLimited(res, rate.retryAfter);
+  const { calls, other } = req.apiCost || { calls: 1, other: 0 };
+  if (other) {
+    const free = takeRate(`mcp:${key.id}`, other, MCP_PROTOCOL_PER_MINUTE);
+    if (!free.ok) return rateLimited(res, free, 'mensajes del protocolo MCP por minuto y clave');
+  }
+  const rate = takeRate(key.id, calls);
+  res.set({ 'RateLimit-Policy': `${rate.limit};w=60`, 'RateLimit-Limit': String(rate.limit), 'RateLimit-Remaining': String(rate.remaining), 'RateLimit-Reset': String(rate.reset) });
+  if (!rate.ok) return rateLimited(res, rate, calls > 1 ? 'peticiones por minuto y clave (en un lote JSON-RPC cuenta cada herramienta)' : undefined);
   touchApiKey(key.id);
   // Sesión 7: registro de la llamada al terminar (estado y código de error, sin contenido).
   const started = Date.now();
@@ -99,7 +112,8 @@ function acceptKey(key, req, res, next) {
     return json(body);
   };
   res.on('finish', () => {
-    try { logApiCall({ license_id: license.id, key_id: key.id, method: req.method, path: req.baseUrl + req.path, status: res.statusCode, error_code: errorCode, ms: Date.now() - started, livemode }); }
+    const rows = req.apiCalls?.length ? req.apiCalls : [{ path: req.baseUrl + req.path, status: res.statusCode, error_code: errorCode, ms: Date.now() - started }];
+    try { for (const r of rows) logApiCall({ license_id: license.id, key_id: key.id, method: req.method, ...r, livemode }); }
     catch (e) { console.error('[API] no se pudo registrar la llamada:', e.message); }
   });
   req.license = license;
@@ -111,4 +125,4 @@ function acceptKey(key, req, res, next) {
   next();
 }
 
-module.exports = { requireApiKey, acceptKey, API_PLANS, takeRate, rateLimited, secondsToNextDay };
+module.exports = { requireApiKey, acceptKey, API_PLANS, secondsToNextDay };

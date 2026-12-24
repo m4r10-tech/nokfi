@@ -119,8 +119,9 @@ function listApiCalls(license_id, { key_id, client, result, mode, before, limit 
  */
 const STATS_DAYS = [7, 30, 90];
 const madridDay = (utc) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(`${utc.replace(' ', 'T')}Z`));
-// /invoices/123 y /invoices/inv_8f2a… cuentan como la misma llamada.
-const normPath = (p) => (String(p).replace(/^\/api\/v1/, '') || '/').split('/').map(seg => (/^\d+$/.test(seg) || /^[a-z]{2,5}_[A-Za-z0-9]{6,}$/.test(seg) || /^[0-9a-f-]{16,}$/i.test(seg) ? ':id' : seg)).join('/');
+// /invoices/123 y /jobs/job_8f2a… cuentan como la misma llamada. S23: con los prefijos de los ids, que antes
+// «check_action» o «issue_invoice» también parecían uno y las herramientas salían como /agent/:id.
+const normPath = (p) => (String(p).replace(/^\/api\/v1/, '') || '/').split('/').map(seg => (/^\d+$/.test(seg) || /^(job|evt|pp)_/.test(seg) || /^[0-9a-f-]{16,}$/i.test(seg) ? ':id' : seg)).join('/');
 function apiCallStats(license_id, { key_id, client, mode, days } = {}) {
   const d = STATS_DAYS.includes(Number(days)) ? Number(days) : 30;
   const where = ['c.license_id = ?', `c.created_at >= datetime('now', '-${d} days')`];

@@ -114,8 +114,8 @@ me.get('/export', requireLicense, (req, res) => {
     ledger_entries: listLedger(l.id),
     // Sesión 11: facturación.
     billing_profile: require('../db/invoicing').getBillingProfile(l.id),
-    customers: require('../db/invoicing').listCustomers(l.id),
-    invoices: [true, false].flatMap(livemode => require('../db/invoicing').listInvoices(l.id, { limit: 1000, livemode })).map(i => require('../db/invoicing').getInvoice(l.id, i.id)),
+    customers: require('../db/invoicing').listCustomers(l.id, '', { limit: 100000 }),
+    invoices: [true, false].flatMap(livemode => require('../db/invoicing').listInvoices(l.id, { limit: 100000, livemode })).map(i => require('../db/invoicing').getInvoice(l.id, i.id)),
     tax_reserves: db.prepare('SELECT year, quarter, amount, updated_at FROM tax_reserves WHERE license_id = ?').all(l.id),
     leak_dismissals: db.prepare('SELECT party_key, party_name, created_at FROM leak_dismissals WHERE license_id = ?').all(l.id),
     agents: require('../db/agents').exportAgents(l.id), // S19

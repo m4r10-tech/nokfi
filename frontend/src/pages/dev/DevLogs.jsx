@@ -10,6 +10,7 @@ import PageHeader from '../../components/PageHeader';
 import ErrorState from '../../components/ErrorState';
 import Skeleton from '../../components/Skeleton';
 import { Section, Segmented, Badge, Kpi } from '../../components/ui';
+import { callLabel } from '../../utils/callLabel';
 
 /**
  * Sesión 9 — Desarrolladores › Registro de llamadas: fecha, clave, llamada,
@@ -92,7 +93,7 @@ export default function DevLogs() {
                   <span className="order-2 sm:order-1 w-full sm:w-28 shrink-0 text-xs tabular" style={{ color: 'var(--text-secondary)' }}>{shortDateTime(c.created_at, lang)}</span>
                   <span className="order-1 sm:order-2 shrink-0"><Badge tone={c.status >= 400 ? 'negative' : 'positive'}>{c.status}</Badge></span>
                   <div className="order-1 sm:order-3 flex-1 min-w-0">
-                    <p className="truncate" style={{ color: 'var(--text-primary)' }}><code className="text-xs">{c.method} {c.path.replace('/api/v1', '') || '/'}</code>{c.error_code ? <span className="text-xs" style={{ color: 'var(--negative)' }}> · {c.error_code}</span> : null}</p>
+                    <p className="truncate" style={{ color: 'var(--text-primary)' }}><code className="text-xs">{callLabel(c)}</code>{c.error_code ? <span className="text-xs" style={{ color: 'var(--negative)' }}> · {c.error_code}</span> : null}</p>
                     <p className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>
                       {c.key_id ? `${c.key_name || t('config.api.unnamed')} (${c.key_prefix}…)` : 'Playground'}{c.client ? ` · ${c.client}` : ''}{!c.livemode ? ` · ${t('dev.testBadge')}` : ''}
                     </p>
@@ -209,7 +210,7 @@ function StatsPanel({ stats, days, setDays, onRetry }) {
               {paths.map(p => (
                 <li key={`${p.method} ${p.path}`}>
                   <div className="flex items-baseline justify-between gap-3">
-                    <code className="text-xs truncate" style={{ color: 'var(--text-primary)' }}>{p.method} {p.path}</code>
+                    <code className="text-xs truncate" style={{ color: 'var(--text-primary)' }}>{callLabel(p)}</code>
                     <span className="text-xs tabular shrink-0" style={{ color: 'var(--text-secondary)' }}>
                       {nf.format(p.calls)}{p.errors ? <span style={{ color: 'var(--negative)' }}> · {t('dev.statsErrorsN', { n: nf.format(p.errors) })}</span> : null} · {nf.format(p.avg_ms)} ms
                     </span>

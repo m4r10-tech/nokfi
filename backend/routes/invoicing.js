@@ -91,7 +91,10 @@ router.delete('/customers/:id', (req, res) => {
 });
 
 /* ── Facturas ── */
-router.get('/invoices', (req, res) => res.json({ invoices: D.listInvoices(req.license.id, { ...req.query, livemode: true }) }));
+router.get('/invoices', (req, res) => {
+  const { from, to, status, q, limit } = req.query;
+  res.json({ invoices: D.listInvoices(req.license.id, { from, to, status, q, limit: Math.min(Number(limit) || 500, 1000) }) });
+});
 
 // S15b T4 (sub7 A6): la web manda Idempotency-Key en cada intento de emitir o
 // rectificar; un doble envío (red, reintento) devuelve la misma factura.

@@ -117,7 +117,7 @@
   vez al decidir. El dueño puede decidir siempre; gana el primero. Desde las 18:00 de España le llega una línea al día y, al volver, un resumen;
   las automatizaciones vuelven a como estaban, salvo las que él haya tocado mientras. El email de la persona se borra al terminar o si dice que no
   (`services/away.js`, `db/away.js`, `utils/awayEmails.js`; lo mueve el motor de automatizaciones).
-- **Tests**: `cd backend && node test/e2e.test.js` → **1742** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **1774** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente, `s22-acerte`, los cambios apuntados y su resultado, `s22-vacaciones`, una ausencia vista por el dueño y por su persona de confianza, `s22-meta`, una meta con sus pasos, la línea de Inicio y el día final, y `s22-version`, que «Recargar» trae la versión nueva aunque haya algo a medias).
 
@@ -273,7 +273,7 @@ nokfi/
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents, passports (S20)
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20)
-│   └── test/           # e2e.test.js + session*.tests.js (1742)
+│   └── test/           # e2e.test.js + session*.tests.js (1774)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -393,7 +393,7 @@ Cloudflare aporta anti-DDoS + WAF (ver `deploy.md`).
   `maxmem` a scryptSync (Node v24/OpenSSL 3 usa >64MB; 256MB de tope). Los hashes
   viejos (N=2^14) siguen verificando — `verifyPassword` lee N/r/p del propio hash.
 - **Límites de peticiones** (`server.js`), cada 15 min en producción: con sesión, 600 por cuenta; sin ella o con una que no
-  vale, 200 por IP. La API y el MCP van aparte: 30 por minuto y clave, y 3000 por IP. Hasta la S22 todo contaba junto y por IP:
+  vale, 200 por IP. La API y el MCP van aparte: 120 por minuto y clave (S23; antes 30), y 3000 por IP. Hasta la S22 todo contaba junto y por IP:
   una oficina, o una persona con su agente en la misma red, podía quedarse un cuarto de hora sin app.
 - **Rate-limiter dedicado a `create-checkout`** (6/min por IP, compartido con `resume-checkout`; S18d, antes 10): defensa en
   profundidad sobre el limiter general, evita abusar creando Checkout Sessions de

@@ -14,13 +14,15 @@
  * (una fila de api_keys con perfil de agente).
  *
  * Métodos: initialize, notifications/*, ping, tools/list, tools/call.
+ *
+ * S23: del límite por minuto solo gastan tools/call y resources/read (cada una de
+ * un lote); en el registro de llamadas sale cada herramienta con su resultado.
  */
 
 'use strict';
 
 const express = require('express');
 const router = express.Router();
-const { takeRate, rateLimited } = require('../middleware/requireApiKey');
 const OAuth = require('./oauth'); // S20: clave nk_ o token OAuth
 const { handlers: H } = require('./v1');
 const T = require('../services/taxTools');
@@ -194,13 +196,13 @@ const TOOLS = [
   {
     name: 'list_invoices',
     title: 'List issued invoices',
-    description: 'List issued invoices (newest first) with totals, customer, status (issued/cancelled), customer status (accepted/rejected) and whether they are paid.',
+    description: 'List issued invoices, newest first: number, dates, customer, total, status (issued/cancelled), customer status (accepted/rejected) and whether they are paid. 25 per page: pass next_cursor as cursor for more. Use get_invoice for lines and taxes.',
     inputSchema: {
       type: 'object',
       properties: {
         from: { type: 'string', description: 'YYYY-MM-DD' }, to: { type: 'string', description: 'YYYY-MM-DD' },
         status: { type: 'string', enum: ['issued', 'cancelled'] }, q: { type: 'string', description: 'Search number, customer name or tax ID' },
-        limit: { type: 'integer', minimum: 1, maximum: 500 }
+        limit: { type: 'integer', minimum: 1, maximum: 100, description: 'Default 25' }, cursor: { type: 'string', description: 'next_cursor of the previous page' }
       }
     },
     annotations: { readOnlyHint: true }
@@ -233,8 +235,8 @@ const TOOLS = [
   {
     name: 'list_analyses',
     title: 'List analyses',
-    description: 'List the latest analyses (id, type, title, date, source web/api).',
-    inputSchema: { type: 'object', properties: { limit: { type: 'integer', minimum: 1, maximum: 100 } } },
+    description: 'List the latest analyses (id, type, title, date, source web/api). 50 per page: pass next_cursor as cursor for more.',
+    inputSchema: { type: 'object', properties: { limit: { type: 'integer', minimum: 1, maximum: 100 }, cursor: { type: 'string', description: 'next_cursor of the previous page' } } },
     annotations: { readOnlyHint: true }
   },
   {
@@ -290,45 +292,55 @@ function toolResult(out) {
 /** 404 de análisis con el mismo mensaje que get_analysis. */
 const withNotFoundMessage = (out) => (out.status === 404 ? { status: 404, body: { error: 'not_found', message: 'No existe un análisis con ese id.' } } : out);
 
+/** Herramienta → { status, body }, o null si no existe. */
 async function callTool(req, name, args = {}) {
   const license = req.license;
   const livemode = req.livemode;
   const actx = { license, livemode, ip: req.ip, apiKey: req.apiKey };
   switch (name) {
-    case 'extract_invoices': return toolResult(await H.extractInvoices({ license, body: args, ip: req.ip, source: 'mcp', livemode }));
-    case 'analyze': return toolResult(await H.analyze({ license, body: args, ip: req.ip, source: 'mcp', livemode }));
-    case 'validate_tax_id': return toolResult(T.taxId(args.value));
-    case 'calculate_vat': return toolResult(T.vat(args));
-    case 'calculate_withholding': return toolResult(T.withholding(args));
-    case 'estimate_model_130': return toolResult(T.model130(license, args, { livemode }));
-    case 'fiscal_calendar': return toolResult(T.calendar(license, args));
+    case 'extract_invoices': return await H.extractInvoices({ license, body: args, ip: req.ip, source: 'mcp', livemode });
+    case 'analyze': return await H.analyze({ license, body: args, ip: req.ip, source: 'mcp', livemode });
+    case 'validate_tax_id': return T.taxId(args.value);
+    case 'calculate_vat': return T.vat(args);
+    case 'calculate_withholding': return T.withholding(args);
+    case 'estimate_model_130': return T.model130(license, args, { livemode });
+    case 'fiscal_calendar': return T.calendar(license, args);
     case 'issue_invoice': {
       const { idempotency_key: key, ...body } = args;
-      if (!key) return toolResult({ status: 400, body: { error: 'idempotency_key_required', message: 'issue_invoice needs idempotency_key so a retry never issues the invoice twice.' } });
-      const out = await runIdempotent({
+      if (!key) return { status: 400, body: { error: 'idempotency_key_required', message: 'issue_invoice needs idempotency_key so a retry never issues the invoice twice.' } };
+      return runIdempotent({
         license_id: license.id, mode: livemode ? 'live' : 'test', key, scope: 'issue_invoice', payload: body, ttlHours: INVOICE_TTL_HOURS,
         run: () => Legacy.issue(actx, body, async () => (body.rectifies_id ? H.rectifyInvoice({ license, id: body.rectifies_id, body, livemode, ip: req.ip, source: 'mcp' }) : H.issueInvoice({ license, body, livemode, ip: req.ip, source: 'mcp' })))
       });
-      return toolResult(out);
     }
-    case 'list_invoices': return toolResult(S.list({ license, query: args, livemode }));
-    case 'get_invoice': return toolResult(S.get({ license, id: args.id, livemode }));
-    case 'cancel_invoice': return toolResult(await Legacy.cancel(actx, args.id, args.reason, () => S.cancel({ license, id: args.id, reason: args.reason, livemode, ip: req.ip })));
-    case 'set_invoice_status': return toolResult(await Legacy.status(actx, args.id, args, () => H.setInvoiceStatus({ license, id: args.id, body: args, livemode, ip: req.ip })));
-    case 'get_usage': return toolResult({ status: 200, body: H.usage(license, livemode) });
-    case 'list_analyses': return toolResult({ status: 200, body: H.listApiAnalyses(license, args.limit, livemode) });
+    case 'list_invoices': return S.list({ license, query: args, livemode, slim: true });
+    case 'get_invoice': return S.get({ license, id: args.id, livemode });
+    case 'cancel_invoice': return await Legacy.cancel(actx, args.id, args.reason, () => S.cancel({ license, id: args.id, reason: args.reason, livemode, ip: req.ip }));
+    case 'set_invoice_status': return await Legacy.status(actx, args.id, args, () => H.setInvoiceStatus({ license, id: args.id, body: args, livemode, ip: req.ip }));
+    case 'get_usage': return { status: 200, body: H.usage(license, livemode) };
+    case 'list_analyses': return H.listApiAnalyses(license, args, livemode);
     case 'get_analysis': {
       const a = H.getApiAnalysis(license, args.id, livemode);
-      return toolResult(a ? { status: 200, body: a } : { status: 404, body: { error: 'not_found', message: 'No existe un análisis con ese id.' } });
+      return a ? { status: 200, body: a } : { status: 404, body: { error: 'not_found', message: 'No existe un análisis con ese id.' } };
     }
-    case 'rename_analysis': return toolResult(withNotFoundMessage(await Legacy.other(actx, 'rename_analysis', args, () => H.renameApiAnalysis(license, args.id, args.title, livemode))));
-    case 'delete_analysis': return toolResult(withNotFoundMessage(await Legacy.other(actx, 'delete_analysis', args, () => H.deleteApiAnalysis(license, args.id, livemode))));
-    case 'verify_passport': return toolResult(Passports.verify(args));
-    case 'list_passports': return toolResult(H.listPassports(license, livemode));
-    default: {
-      const out = await Agents.call(name, { ...actx, body: args });
-      return out ? toolResult(out) : null;
-    }
+    case 'rename_analysis': return withNotFoundMessage(await Legacy.other(actx, 'rename_analysis', args, () => H.renameApiAnalysis(license, args.id, args.title, livemode)));
+    case 'delete_analysis': return withNotFoundMessage(await Legacy.other(actx, 'delete_analysis', args, () => H.deleteApiAnalysis(license, args.id, livemode)));
+    case 'verify_passport': return Passports.verify(args);
+    case 'list_passports': return H.listPassports(license, livemode);
+    default: return Agents.call(name, { ...actx, body: args });
+  }
+}
+
+/**
+ * S23: una fila del registro por herramienta, con su propio resultado: un fallo suyo viaja dentro de un
+ * HTTP 200, y antes todo lo del MCP salía como «POST /api/mcp 200». El nombre solo si existe (no es texto libre).
+ */
+async function logged(req, name, run, missing = 'unknown_tool') {
+  const started = Date.now();
+  let out = { status: 500, body: { error: 'internal_error' } };
+  try { out = await run(); return out; } finally {
+    const r = out || { status: 404, body: { error: missing } };
+    (req.apiCalls ||= []).push({ path: `/api/mcp/${name}`, status: r.status, error_code: typeof r.body?.error === 'string' ? r.body.error : '', ms: Date.now() - started });
   }
 }
 
@@ -345,15 +357,19 @@ async function handleMessage(req, msg) {
     case 'ping': return rpcResult(msg.id, {});
     case 'tools/list': return rpcResult(msg.id, { tools: TOOLS });
     case 'tools/call': {
-      const result = await callTool(req, p.name, p.arguments && typeof p.arguments === 'object' ? p.arguments : {});
-      return result ? rpcResult(msg.id, result) : rpcError(msg.id, -32602, `Unknown tool: ${p.name}`);
+      const args = p.arguments && typeof p.arguments === 'object' ? p.arguments : {};
+      const out = await logged(req, isTool(p.name) ? p.name : 'tools/call', () => callTool(req, p.name, args));
+      return out ? rpcResult(msg.id, toolResult(out)) : rpcError(msg.id, -32602, `Unknown tool: ${p.name}`);
     }
     case 'resources/list': return rpcResult(msg.id, { resources: Extras.RESOURCES });
     case 'resources/templates/list': return rpcResult(msg.id, { resourceTemplates: [] });
     case 'prompts/list': return rpcResult(msg.id, { prompts: Extras.PROMPTS });
     case 'resources/read': {
-      const r = await Extras.readResource(p.uri, { license: req.license, livemode: req.livemode, apiKey: req.apiKey, ip: req.ip });
-      return r ? rpcResult(msg.id, r) : rpcError(msg.id, -32002, 'Resource not found');
+      const out = await logged(req, 'resources/read', async () => {
+        const r = await Extras.readResource(p.uri, { license: req.license, livemode: req.livemode, apiKey: req.apiKey, ip: req.ip });
+        return r && { status: 200, body: r };
+      }, 'resource_not_found');
+      return out ? rpcResult(msg.id, out.body) : rpcError(msg.id, -32002, 'Resource not found');
     }
     case 'prompts/get': {
       const r = Extras.getPrompt(p.name);
@@ -363,21 +379,30 @@ async function handleMessage(req, msg) {
   }
 }
 
+const isTool = (name) => TOOLS.some(t => t.name === name);
+
 /** S20: un token OAuth de solo lectura no puede llamar a herramientas que escriben. */
 const READ_ONLY_TOOLS = new Set();
 for (const t of TOOLS) if (t.annotations?.readOnlyHint === true) READ_ONLY_TOOLS.add(t.name);
-const needsWrite = (m) => m && m.method === 'tools/call' && TOOLS.some(t => t.name === m.params?.name) && !READ_ONLY_TOOLS.has(m.params?.name);
+const needsWrite = (m) => m && m.method === 'tools/call' && isTool(m.params?.name) && !READ_ONLY_TOOLS.has(m.params?.name);
 
-router.post('/', OAuth.mcpAuth, safe(async (req, res) => {
+/**
+ * S23: del límite por minuto de la clave gasta usar una herramienta o leer un recurso (cada uno de un lote, S15: si no
+ * caben todos, 429 y no se ejecuta ninguno). Conectar, listar y saludar van en un cupo aparte (requireApiKey.js).
+ */
+const USES = ['tools/call', 'resources/read'];
+function cost(req, _res, next) {
+  const list = Array.isArray(req.body) ? req.body : [req.body];
+  const calls = list.filter(m => USES.includes(m?.method)).length;
+  req.apiCost = { calls, other: Math.max(list.length, 1) - calls };
+  next();
+}
+
+router.post('/', cost, OAuth.mcpAuth, safe(async (req, res) => {
   const body = req.body;
-  if (req.oauth && !req.oauth.scope.includes(OAuth.WRITE_SCOPE) && (Array.isArray(body) ? body : [body]).some(needsWrite)) return OAuth.insufficientScope(res);
+  const denied = req.oauth && !req.oauth.scope.includes(OAuth.WRITE_SCOPE) && (Array.isArray(body) ? body : [body]).find(needsWrite);
+  if (denied) return logged(req, denied.params.name, () => ({ status: 403, body: { error: 'insufficient_scope' } })).then(() => OAuth.insufficientScope(res));
   if (Array.isArray(body)) {
-    // S15: cada mensaje de un lote cuenta en el límite por minuto de la clave
-    // (requireApiKey ya contó uno). Si no caben todos, 429 y no se ejecuta ninguno.
-    if (body.length > 1) {
-      const rate = takeRate(req.apiKey.id, body.length - 1);
-      if (!rate.ok) return rateLimited(res, rate.retryAfter, ' (en un lote JSON-RPC cuenta cada mensaje)');
-    }
     // S15b T4: en orden, uno tras otro (antes Promise.all: varias IA a la vez y
     // un mensaje podía adelantarse al anterior del que depende).
     const replies = [];

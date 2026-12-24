@@ -65,7 +65,9 @@ module.exports = async function session22LimitesTests({ check, getDB }) {
     await req('POST', '/api/mcp', { ip: office, body: mcp })
   ];
   check('S22 límites: la API y el MCP responden como siempre (con clave 200, sin clave 401)', () => api.map(r => r.status).join() === '200,200,200,401');
-  check('S22 límites: la API y el MCP cuentan juntos, en un límite por IP que no es el de la web', () => api.every((r, i) => r.limit === api[0].limit && r.left === r.limit - 1 - i) && api[0].limit > a.limit);
+  // S23: con clave, las cabeceras dicen el límite de la clave; el de la IP se ve en las peticiones sin clave.
+  check('S22 límites: la API y el MCP cuentan juntos, en un límite por IP que no es el de la web', () => api[2].left === api[2].limit - 3 && api[3].left === api[3].limit - 4 && api[3].limit === api[2].limit && api[2].limit > a.limit
+    && api[0].limit === api[1].limit && api[0].limit !== api[2].limit);
   const a2 = await web({ ip: office, auth: sA }), anon2 = await web({ ip: office });
   check('S22 límites: usar la API o el MCP no gasta el cupo de la web, ni el de la cuenta ni el de la IP', () => a2.left === second.left - 1 && anon2.left === bad[3].left - 1);
   const like = await req('GET', '/api/mcpx', { ip: office }), like2 = await req('GET', '/api/v10/usage', { ip: office });

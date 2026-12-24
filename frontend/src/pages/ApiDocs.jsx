@@ -5,11 +5,13 @@ import { useToast } from '../context/ToastContext';
 import { useSeo } from '../seo/useSeo';
 import { PublicHeader, PublicFooter } from '../components/PublicChrome';
 import { N8N_TEMPLATES } from './dev/templates';
+import { GROUPS, EVENTS, toolText, eventText } from './apiDocsData';
 
 /**
  * F4 — Documentación pública de la API v1 (sesión 4): autenticación,
  * endpoints, ejemplo con curl y ejemplo de flujo n8n. La especificación
- * completa está en /api/v1/openapi.json.
+ * completa está en /api/v1/openapi.json. S23: rutas, herramientas y avisos
+ * salen de apiDocsData.js.
  */
 const CURL = `curl -X POST https://nokfi.app/api/v1/analyze \\
   -H "Authorization: Bearer nk_live_TU_CLAVE" \\
@@ -45,6 +47,11 @@ const INVOICE_RESPONSE = `{
   }],
   "errors": []
 }`;
+
+// S23 — lo primero, conectar con OAuth: la dirección y ninguna clave.
+const MCP_URL = 'https://nokfi.app/api/mcp';
+const MCP_CLAUDE_CODE = `claude mcp add --transport http nokfi ${MCP_URL}
+/mcp`;
 
 // Sesión 7 — servidor MCP: mismas herramientas y misma clave que la API.
 const MCP_SNIPPETS = [
@@ -132,30 +139,6 @@ Nokfi-Event-Id: evt_91c0…
   "livemode": true, "data": { "job_id": "job_3f9c…", "kind": "invoices.extract",
   "status": "succeeded", "result": { "invoices": [ … ] } } }`;
 
-const ENDPOINTS = [
-  ['GET', '/api/v1/usage', 'usage'],
-  ['POST', '/api/v1/invoices/extract', 'invoices'],
-  ['POST', '/api/v1/analyze', 'analyze'],
-  ['GET', '/api/v1/analyses', 'list'],
-  ['GET', '/api/v1/analyses/{id}', 'get'],
-  ['GET', '/api/v1/jobs/{id}', 'job'],
-  ['POST', '/api/v1/invoices', 'issue'],
-  ['GET', '/api/v1/invoices/{id}', 'invoice_get'],
-  ['POST', '/api/v1/invoices/{id}/rectify', 'rectify'],
-  ['POST', '/api/v1/invoices/{id}/cancel', 'cancel'],
-  ['POST', '/api/v1/invoices/{id}/status', 'status'],
-  ['GET', '/api/v1/invoices/{id}/pdf · /xml', 'files'],
-  ['GET · POST', '/api/v1/customers', 'customers'],
-  ['GET · POST', '/api/v1/webhooks', 'webhooks'],
-  ['GET', '/api/v1/tax/nif', 'tax_nif'],
-  ['POST', '/api/v1/tax/vat', 'tax_vat'],
-  ['POST', '/api/v1/tax/withholding', 'tax_withholding'],
-  ['POST', '/api/v1/tax/model-130', 'tax_130'],
-  ['GET', '/api/v1/tax/quarter', 'tax_quarter'],
-  ['GET', '/api/v1/tax/calendar', 'tax_calendar'],
-  ['GET', '/api/v1/openapi.json', 'openapi']
-];
-
 export default function ApiDocs() {
   const { t } = useLang();
   const toast = useToast();
@@ -182,15 +165,17 @@ export default function ApiDocs() {
         </Block>
 
         <Block icon={FileJson} title={t('apiDocs.endpoints')}>
-          <ul className="flex flex-col gap-2">
-            {ENDPOINTS.map(([m, path, k]) => (
-              <li key={path} className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
-                <code className="text-xs font-semibold rounded px-1.5 py-0.5 self-start" style={{ background: m.includes('POST') ? 'var(--accent-soft)' : 'var(--surface-2)', color: m.includes('POST') ? 'var(--accent-text)' : 'var(--text-secondary)' }}>{m}</code>
-                <code className="text-sm" style={{ color: 'var(--text-primary)' }}>{path}</code>
-                <span className="text-sm sm:ml-auto" style={{ color: 'var(--text-secondary)' }}>{t(`apiDocs.ep_${k}`)}</span>
-              </li>
-            ))}
-          </ul>
+          {GROUPS.map(g => (
+            <Group key={g.id} title={t(`apiDocs.g_${g.id}`)}>
+              {g.endpoints.map(([m, path, k]) => (
+                <li key={`${m} ${path}`} className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+                  <code className="text-xs font-semibold rounded px-1.5 py-0.5 self-start whitespace-nowrap" style={{ background: m.includes('POST') ? 'var(--accent-soft)' : 'var(--surface-2)', color: m.includes('POST') ? 'var(--accent-text)' : 'var(--text-secondary)' }}>{m.replaceAll(' ', ' · ')}</code>
+                  <code className="text-sm break-all" style={{ color: 'var(--text-primary)' }}>/api/v1{path}</code>
+                  <span className="text-sm sm:ml-auto sm:text-right" style={{ color: 'var(--text-secondary)' }}>{t(`apiDocs.${k}`)}</span>
+                </li>
+              ))}
+            </Group>
+          ))}
           <p className="text-sm">{t('apiDocs.types')}</p>
         </Block>
 
@@ -216,7 +201,8 @@ export default function ApiDocs() {
           <p>{t('apiDocs.asyncText')}</p>
           <Code text={CURL_ASYNC} onCopy={copy} />
           <p>{t('apiDocs.idemText')}</p>
-          <p>{t('apiDocs.webhooksText')} {t('apiDocs.webhooksInvoices')}</p>
+          <p>{t('apiDocs.webhooksText')}</p>
+          <Names items={EVENTS.map(ev => [ev, t(eventText(ev))])} />
           <Code text={EVENT} onCopy={copy} />
         </Block>
 
@@ -226,12 +212,22 @@ export default function ApiDocs() {
 
         <Block icon={Bot} title={t('apiDocs.mcpTitle')}>
           <p>{t('apiDocs.mcpText')}</p>
-          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{t('apiDocs.mcpTools')}</p>
+          <p>{t('apiDocs.mcpOauth')}</p>
+          <Code text={MCP_URL} onCopy={copy} />
+          <p>{t('apiDocs.mcpClaudeCode')}</p>
+          <Code text={MCP_CLAUDE_CODE} onCopy={copy} />
+          <p>{t('apiDocs.mcpKey')}</p>
           {MCP_SNIPPETS.map(([label, code]) => (
             <div key={label} className="flex flex-col gap-1.5">
               <p className="text-xs font-medium" style={{ color: 'var(--text-primary)' }}>{label}</p>
               <Code text={code} onCopy={copy} />
             </div>
+          ))}
+          <p>{t('apiDocs.mcpToolsText', { n: GROUPS.reduce((n, g) => n + g.tools.length, 0) })}</p>
+          {GROUPS.map(g => (
+            <Group key={g.id} title={t(`apiDocs.g_${g.id}`)} list={false}>
+              <Names items={g.tools.map(x => [x[0], t(toolText(x))])} />
+            </Group>
           ))}
         </Block>
 
@@ -271,11 +267,34 @@ function Block({ icon: Icon, title, children }) {
   );
 }
 
+function Group({ title, list = true, children }) {
+  return (
+    <div className="flex flex-col gap-2 mt-1">
+      <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{title}</h3>
+      {list ? <ul className="flex flex-col gap-2">{children}</ul> : children}
+    </div>
+  );
+}
+
+/** Nombre técnico y, al lado, qué es. */
+function Names({ items }) {
+  return (
+    <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+      {items.map(([name, text]) => (
+        <li key={name} className="min-w-0">
+          <code className="text-xs break-all" style={{ color: 'var(--text-primary)' }}>{name}</code>
+          <span className="block text-sm" style={{ color: 'var(--text-secondary)' }}>{text}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Code({ text, onCopy }) {
   return (
     <div className="relative rounded-xl overflow-hidden" style={{ background: 'var(--surface-1)', border: '1px solid var(--border)' }}>
       <button onClick={() => onCopy(text)} className="absolute top-2 right-2 btn btn-ghost btn-sm !px-2" aria-label="Copy"><Copy size={14} /></button>
-      <pre className="p-4 pr-12 text-xs overflow-x-auto" style={{ color: 'var(--text-primary)' }}><code>{text}</code></pre>
+      <pre tabIndex={0} className="p-4 pr-12 text-xs overflow-x-auto" style={{ color: 'var(--text-primary)' }}><code>{text}</code></pre>
     </div>
   );
 }

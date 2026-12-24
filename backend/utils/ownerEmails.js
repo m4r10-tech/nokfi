@@ -99,6 +99,8 @@ const sendApprovalEmail = ({ to, ...o }) => dispatch({ to, ...buildApprovalEmail
 /* ── Avisos de las automatizaciones (solo informan) ── */
 const NOTICE = {
   es: {
+    webhook_off: { subject: (x) => `Tu webhook se ha desactivado: ${x.host}`, body: (x) => `Nokfi ya no envía avisos a ${x.host}: los últimos ${x.n} no se han podido entregar. Motivo: ${x.reason}. Cuando esté arreglado, pulsa «Activar» y luego «Enviar prueba». Mientras tanto no le llega nada.`, cta: 'Ver mis webhooks', off: 'Te lo envía Nokfi porque tienes un webhook en tu cuenta.',
+      reason: { http: (c) => `tu servidor responde con un error (HTTP ${c})`, timeout: 'tu servidor tarda más de 10 segundos en responder', dns: 'ese dominio no existe', refused: 'tu servidor rechaza la conexión', tls: 'su certificado https no es válido', blocked: 'la dirección apunta a una red privada', other: 'no se ha podido conectar' } },
     goal_weekly: { off: 'Te lo envía Nokfi porque pusiste una meta en Previsión.', cta: 'Ver mi meta', ctaAsk: 'Poner mi saldo',
       week: (x) => [`Meta de ${x.month}: vas a ${x.projection} de ${x.amount}`, [`Por este camino tendrás ${x.projection} el ${x.date}.`, x.before && `La semana pasada, ${x.before}.`, x.waiting === 1 ? 'Esta semana: 1 cosa espera tu sí.' : x.waiting > 1 && `Esta semana: ${x.waiting} cosas esperan tu sí.`]],
       ask: (x) => ['Ha llegado el día de tu meta: ¿cuánto tienes en el banco?', [`Querías tener ${x.amount} el ${x.date}. Dime tu saldo y te digo si lo has conseguido.`]],
@@ -112,6 +114,8 @@ const NOTICE = {
     off: 'Te lo envía una automatización que encendiste tú. Puedes apagarla en Automatizaciones.'
   },
   en: {
+    webhook_off: { subject: (x) => `Your webhook has been disabled: ${x.host}`, body: (x) => `Nokfi no longer sends notifications to ${x.host}: the last ${x.n} could not be delivered. Reason: ${x.reason}. Once it is fixed, press “Enable” and then “Send test”. Until then it receives nothing.`, cta: 'See my webhooks', off: 'Nokfi sends you this because you have a webhook in your account.',
+      reason: { http: (c) => `your server answers with an error (HTTP ${c})`, timeout: 'your server takes more than 10 seconds to answer', dns: 'that domain does not exist', refused: 'your server refuses the connection', tls: 'its https certificate is not valid', blocked: 'the address points to a private network', other: 'the connection failed' } },
     goal_weekly: { off: 'Nokfi sends you this because you set a goal in Forecast.', cta: 'See my goal', ctaAsk: 'Enter my balance',
       week: (x) => [`${x.month} goal: heading for ${x.projection} of ${x.amount}`, [`At this rate you will have ${x.projection} on ${x.date}.`, x.before && `Last week, ${x.before}.`, x.waiting === 1 ? 'This week: 1 thing is waiting for your yes.' : x.waiting > 1 && `This week: ${x.waiting} things are waiting for your yes.`]],
       ask: (x) => ['Your goal date is here: how much do you have in the bank?', [`You wanted to have ${x.amount} on ${x.date}. Tell me your balance and I will tell you if you made it.`]],
@@ -125,6 +129,8 @@ const NOTICE = {
     off: 'Sent by an automation you turned on. You can turn it off in Automations.'
   },
   fr: {
+    webhook_off: { subject: (x) => `Votre webhook a été désactivé : ${x.host}`, body: (x) => `Nokfi n’envoie plus de notifications à ${x.host} : les ${x.n} dernières n’ont pas pu être remises. Motif : ${x.reason}. Une fois le problème réglé, cliquez sur « Activer » puis sur « Envoyer un test ». D’ici là, il ne reçoit rien.`, cta: 'Voir mes webhooks', off: 'Nokfi vous l’envoie car vous avez un webhook sur votre compte.',
+      reason: { http: (c) => `votre serveur répond par une erreur (HTTP ${c})`, timeout: 'votre serveur met plus de 10 secondes à répondre', dns: 'ce domaine n’existe pas', refused: 'votre serveur refuse la connexion', tls: 'son certificat https n’est pas valide', blocked: 'l’adresse pointe vers un réseau privé', other: 'la connexion a échoué' } },
     goal_weekly: { off: 'Nokfi vous l’envoie car vous avez fixé un objectif dans Prévision.', cta: 'Voir mon objectif', ctaAsk: 'Saisir mon solde',
       week: (x) => [`Objectif (${x.month}) : vous allez vers ${x.projection} sur ${x.amount}`, [`À ce rythme, vous aurez ${x.projection} le ${x.date}.`, x.before && `La semaine dernière : ${x.before}.`, x.waiting === 1 ? 'Cette semaine : 1 chose attend votre oui.' : x.waiting > 1 && `Cette semaine : ${x.waiting} choses attendent votre oui.`]],
       ask: (x) => ['Le jour de votre objectif est arrivé : combien avez-vous en banque ?', [`Vous vouliez avoir ${x.amount} le ${x.date}. Indiquez votre solde et je vous dirai si vous avez réussi.`]],
@@ -138,6 +144,8 @@ const NOTICE = {
     off: 'Envoyé par une automatisation que vous avez activée. Vous pouvez la désactiver dans Automatisations.'
   },
   de: {
+    webhook_off: { subject: (x) => `Dein Webhook wurde deaktiviert: ${x.host}`, body: (x) => `Nokfi sendet keine Benachrichtigungen mehr an ${x.host}: Die letzten ${x.n} konnten nicht zugestellt werden. Grund: ${x.reason}. Wenn das Problem behoben ist, klicke auf „Aktivieren“ und dann auf „Test senden“. Bis dahin kommt dort nichts an.`, cta: 'Meine Webhooks ansehen', off: 'Nokfi schickt dir das, weil du einen Webhook in deinem Konto hast.',
+      reason: { http: (c) => `dein Server antwortet mit einem Fehler (HTTP ${c})`, timeout: 'dein Server braucht länger als 10 Sekunden für eine Antwort', dns: 'diese Domain existiert nicht', refused: 'dein Server lehnt die Verbindung ab', tls: 'das https-Zertifikat ist ungültig', blocked: 'die Adresse zeigt auf ein privates Netz', other: 'die Verbindung ist fehlgeschlagen' } },
     goal_weekly: { off: 'Nokfi schickt dir das, weil du unter Prognose ein Ziel gesetzt hast.', cta: 'Mein Ziel ansehen', ctaAsk: 'Kontostand eintragen',
       week: (x) => [`Ziel für ${x.month}: voraussichtlich ${x.projection} von ${x.amount}`, [`Wenn es so weitergeht, hast du am ${x.date} ${x.projection}.`, x.before && `Letzte Woche: ${x.before}.`, x.waiting === 1 ? 'Diese Woche: 1 Sache wartet auf dein Ja.' : x.waiting > 1 && `Diese Woche: ${x.waiting} Sachen warten auf dein Ja.`]],
       ask: (x) => ['Der Tag deines Ziels ist da: Wie viel hast du auf dem Konto?', [`Du wolltest am ${x.date} ${x.amount} haben. Nenn mir deinen Kontostand, dann sage ich dir, ob du es geschafft hast.`]],
@@ -151,6 +159,8 @@ const NOTICE = {
     off: 'Gesendet von einer Automatisierung, die du eingeschaltet hast. Du kannst sie unter Automatisierungen ausschalten.'
   },
   it: {
+    webhook_off: { subject: (x) => `Il tuo webhook è stato disattivato: ${x.host}`, body: (x) => `Nokfi non invia più avvisi a ${x.host}: gli ultimi ${x.n} non sono stati consegnati. Motivo: ${x.reason}. Quando il problema è risolto, premi «Attiva» e poi «Invia prova». Fino ad allora non riceve nulla.`, cta: 'Vedi i miei webhook', off: 'Te lo invia Nokfi perché hai un webhook nel tuo account.',
+      reason: { http: (c) => `il tuo server risponde con un errore (HTTP ${c})`, timeout: 'il tuo server impiega più di 10 secondi a rispondere', dns: 'quel dominio non esiste', refused: 'il tuo server rifiuta la connessione', tls: 'il suo certificato https non è valido', blocked: 'l’indirizzo punta a una rete privata', other: 'la connessione non è riuscita' } },
     goal_weekly: { off: 'Te lo invia Nokfi perché hai fissato un obiettivo in Previsione.', cta: 'Vedi il mio obiettivo', ctaAsk: 'Inserisci il mio saldo',
       week: (x) => [`Obiettivo di ${x.month}: arriverai a ${x.projection} su ${x.amount}`, [`Di questo passo avrai ${x.projection} il ${x.date}.`, x.before && `La settimana scorsa: ${x.before}.`, x.waiting === 1 ? 'Questa settimana: 1 cosa aspetta il tuo sì.' : x.waiting > 1 && `Questa settimana: ${x.waiting} cose aspettano il tuo sì.`]],
       ask: (x) => ['È arrivato il giorno del tuo obiettivo: quanto hai in banca?', [`Volevi avere ${x.amount} il ${x.date}. Dimmi il tuo saldo e ti dico se ce l’hai fatta.`]],
@@ -164,6 +174,8 @@ const NOTICE = {
     off: 'Inviato da un’automazione che hai attivato tu. Puoi disattivarla in Automazioni.'
   },
   pl: {
+    webhook_off: { subject: (x) => `Twój webhook został wyłączony: ${x.host}`, body: (x) => `Nokfi nie wysyła już powiadomień na ${x.host}: ostatnich ${x.n} nie udało się dostarczyć. Powód: ${x.reason}. Po naprawieniu kliknij „Włącz”, a potem „Wyślij test”. Do tego czasu nic tam nie dociera.`, cta: 'Zobacz moje webhooki', off: 'Nokfi wysyła tę wiadomość, bo na Twoim koncie jest webhook.',
+      reason: { http: (c) => `Twój serwer odpowiada błędem (HTTP ${c})`, timeout: 'Twój serwer odpowiada dłużej niż 10 sekund', dns: 'taka domena nie istnieje', refused: 'Twój serwer odrzuca połączenie', tls: 'jego certyfikat https jest nieprawidłowy', blocked: 'adres wskazuje na sieć prywatną', other: 'nie udało się połączyć' } },
     goal_weekly: { off: 'Nokfi wysyła tę wiadomość, bo w Prognozie jest ustawiony cel.', cta: 'Zobacz mój cel', ctaAsk: 'Wpisz moje saldo',
       week: (x) => [`Cel na ${x.month}: prognoza ${x.projection} z ${x.amount}`, [`W tym tempie ${x.date} będziesz mieć ${x.projection}.`, x.before && `Tydzień temu: ${x.before}.`, x.waiting > 0 && `W tym tygodniu na Twoją zgodę czeka: ${x.waiting}.`]],
       ask: (x) => ['Nadszedł dzień Twojego celu: ile masz na koncie?', [`Celem było ${x.amount} na dzień ${x.date}. Podaj saldo, a powiem Ci, czy się udało.`]],
@@ -177,12 +189,19 @@ const NOTICE = {
     off: 'Wysłane przez włączoną przez Ciebie automatyzację. Możesz ją wyłączyć w sekcji Automatyzacje.'
   }
 };
-const NOTICE_URL = { cash_alert: '/app/finanzas/prevision', bills_due: '/app/finanzas/libro', balance_old: '/app/finanzas/banco', quarter_missing: '/app/finanzas/trimestre', decision_result: '/app/finanzas/prevision/decisiones', goal_weekly: '/app/finanzas/prevision/meta' };
+const NOTICE_URL = { cash_alert: '/app/finanzas/prevision', bills_due: '/app/finanzas/libro', balance_old: '/app/finanzas/banco', quarter_missing: '/app/finanzas/trimestre', decision_result: '/app/finanzas/prevision/decisiones', goal_weekly: '/app/finanzas/prevision/meta', webhook_off: '/app/dev/webhooks' };
 /** S22 (¿Acerté?): «Esperabas 900 € más. Han sido 640 € más.» */
 function decisionLine(tx, i, eur) {
   if (i.no_data) return i.metric === 'spent' ? tx.noExpenses : tx.noInvoices;
   const v = (n) => eur(Math.abs(n)).replace(/[.,]00(?=\D*$)/, '');
   return `${i.expected ? tx[i.expected > 0 ? 'moreExpected' : 'lessExpected'](v(i.expected)) : tx.noneExpected} ${i.change ? tx[i.change > 0 ? 'more' : 'less'](v(i.change)) : tx.same}`;
+}
+
+/** S23: motivo del último fallo de un webhook (last_error de db/webhooks), en palabras. Mismo reparto que deliveryError en DevWebhooks.jsx. */
+const DELIVERY = { timeout: 'timeout', blocked_address: 'blocked', enotfound: 'dns', eai_again: 'dns', econnrefused: 'refused', econnreset: 'refused' };
+function deliveryReason(tx, error) {
+  const http = /^http_(\d{3})$/.exec(error);
+  return http ? tx.http(http[1]) : tx[DELIVERY[error] || (/cert|tls|ssl/i.test(error) ? 'tls' : 'other')];
 }
 
 /** S22 (ponle una meta): el lunes, «Meta de junio: vas a 5.200 € de 6.000 €»; al llegar el día, la pregunta o el resultado. */
@@ -195,7 +214,7 @@ function goalNotice(lang, i) {
 
 function buildNoticeEmail({ lang: l, kind, items = [], days = 0 }) {
   const lang = langOf(l), tx = kind === 'goal_weekly' ? goalNotice(lang, items[0]) : NOTICE[lang][kind], eur = money(lang), date = day(lang), one = items[0] || {};
-  const x = { n: items.length, days, ...(kind === 'cash_alert' ? { threshold: eur(one.threshold), min: eur(one.min), date: date(one.date), min_date: date(one.min_date) } : {}), ...(kind === 'quarter_missing' ? { n: one.n, covers: one.covers, q: one.number, date: date(one.deadline) } : {}), ...(kind === 'decision_result' ? { label: one.party, result: decisionLine(tx, one, eur) } : {}) };
+  const x = { n: items.length, days, ...(kind === 'cash_alert' ? { threshold: eur(one.threshold), min: eur(one.min), date: date(one.date), min_date: date(one.min_date) } : {}), ...(kind === 'quarter_missing' ? { n: one.n, covers: one.covers, q: one.number, date: date(one.deadline) } : {}), ...(kind === 'decision_result' ? { label: one.party, result: decisionLine(tx, one, eur) } : {}), ...(kind === 'webhook_off' ? { host: one.host, n: one.n, reason: deliveryReason(tx.reason, one.error) } : {}) };
   const subject = tx.subject(x);
   const list = kind === 'decision_result' ? (items.length > 1 ? items.map(i => `${i.party}: ${decisionLine(tx, i, eur)}`) : []) : kind === 'bills_due' ? items.slice(0, 20).map(i => [i.party, i.number, eur(i.total), date(i.date)].filter(Boolean).join(' · ')) : kind === 'quarter_missing' ? (one.list || []).map(i => [date(i.date), i.concept, eur(i.amount)].filter(Boolean).join(' · ')) : [];
   const html = baseTemplate({

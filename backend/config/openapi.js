@@ -89,15 +89,22 @@ const WebhookEndpoint = {
   }
 };
 
+// S23: los tipos salen de EVENT_TYPES (el texto se había quedado en 13 de 19); aquí solo cuándo llega cada uno.
+const EVENT_WHEN = {
+  'analysis.completed': 'informe terminado, también los de la web', 'job.completed': 'trabajo asíncrono terminado', 'job.failed': 'trabajo asíncrono fallido',
+  'quota.threshold': '80 % y 100 % de la cuota del día', 'fiscal.deadline': '7 días y 1 día antes de cada plazo',
+  'invoice.issued': 'factura emitida, también desde la web', 'invoice.cancelled': 'factura anulada', 'invoice.rejected': 'el cliente la rechaza', 'invoice.accepted': 'rechazo deshecho',
+  'invoice.paid': 'factura cobrada', 'invoice.unpaid': 'cobro deshecho', 'invoice.overdue': 'factura vencida sin cobrar',
+  'verifactu.accepted': 'la AEAT acepta el registro', 'verifactu.rejected': 'la AEAT rechaza el registro',
+  'cash.low': 'la caja prevista baja del colchón', 'leak.detected': 'cargo repetido o subida de precio',
+  'agent.entry_added': 'un agente añade apuntes', 'agent.approval_requested': 'un agente pide permiso', 'agent.approval_decided': 'el dueño decide'
+};
 const WEBHOOKS_DOC = [
   '**Webhooks.** Nokfi envía un POST JSON `{ id, type, created_at, livemode, data }` a tus endpoints.',
-  'Eventos: `analysis.completed` (informe terminado, también los de la web), `job.completed`, `job.failed`,',
-  '`quota.threshold` (80 % y 100 % de la cuota del día), `fiscal.deadline` (7 días y 1 día antes de cada plazo),',
-  '`invoice.issued`, `invoice.cancelled`, `invoice.rejected`, `invoice.accepted` (rechazo deshecho), `invoice.paid`, `invoice.unpaid`',
-  '(facturas emitidas, también desde la web) y `verifactu.accepted` / `verifactu.rejected` (respuesta de la AEAT a cada registro).',
+  `Eventos: ${require('../db/webhooks').EVENT_TYPES.map(t => `\`${t}\`${EVENT_WHEN[t] ? ` (${EVENT_WHEN[t]})` : ''}`).join(', ')}.`,
   'Firma: cabecera `Nokfi-Signature: t=<unix>,v1=<hex>` con v1 = HMAC-SHA256(secreto, "<t>.<cuerpo tal cual>"); rechaza firmas de más de 5 min.',
   'Otras cabeceras: `Nokfi-Event`, `Nokfi-Event-Id` (úsalo para descartar duplicados) y `Nokfi-Delivery`.',
-  'Responde 2xx en menos de 10 s; si no, se reintenta 6 veces en ~20 h (1 min, 5 min, 30 min, 2 h, 6 h, 12 h). Solo https y direcciones públicas.'
+  'Responde 2xx en menos de 10 s; si no, se reintenta 6 veces en ~20 h (1 min, 5 min, 30 min, 2 h, 6 h, 12 h). Tras 20 avisos seguidos sin entregar, el webhook se desactiva y se avisa al dueño por email. Solo https y direcciones públicas.'
 ].join(' ');
 
 const num = { type: 'number' };
@@ -181,17 +188,18 @@ const ErrorSchema = {
 };
 const errorContent = { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } };
 const RetryAfter = { description: 'Segundos que hay que esperar antes de reintentar', schema: { type: 'integer' } };
+const Cursor = { name: 'cursor', in: 'query', schema: { type: 'string' }, description: 'next_cursor de la página anterior (null en la última)' };
 const COMMON_RESPONSES = {
   401: { description: 'invalid_api_key (clave inexistente o sin cabecera Bearer) o api_key_revoked', content: errorContent },
   403: { description: 'license_inactive (licencia no activa) o api_plan_required (clave real en un plan sin API: la clave es válida pero el plan no da acceso)', content: errorContent },
-  429: { description: 'rate_limited (30 peticiones por minuto y clave; en un lote JSON-RPC del MCP cuenta cada mensaje) o license_daily_limit_reached (cuota diaria agotada; Retry-After hasta las 00:00 UTC)', headers: { 'Retry-After': RetryAfter }, content: errorContent }
+  429: { description: 'rate_limited (120 peticiones por minuto y clave; las cabeceras RateLimit-Limit, RateLimit-Remaining y RateLimit-Reset de cada respuesta dicen cómo vas; en el MCP cuenta cada herramienta usada) o license_daily_limit_reached (cuota diaria agotada; Retry-After hasta las 00:00 UTC)', headers: { 'Retry-After': RetryAfter }, content: errorContent }
 };
 
 const spec = {
   openapi: '3.0.3',
   info: {
     title: 'Nokfi API',
-    version: '1.3.0',
+    version: '1.4.0',
     description: 'API de Nokfi para automatizaciones (n8n, Make, Zapier…). Claves reales (nk_live_) en los planes Pro y Max; cada análisis o extracción consume 1 de la cuota diaria del plan, igual que en la web. Claves de prueba (nk_test_) en todos los planes: devuelven datos de ejemplo con la misma forma, validan la entrada igual y no gastan cuota. El modo prueba está separado del real, como en Stripe: una clave nk_test_ no ve el historial de análisis, la libreta de clientes, el libro (los impuestos calculados desde el libro salen a cero), los trabajos ni los webhooks reales, y una clave real no ve los de prueba. Las herramientas fiscales (/tax/*) y la emisión de facturas (/invoices, /customers) no usan IA ni gastan cuota. Idempotency-Key: la admiten los POST de /analyze, /invoices/extract, /webhooks, /invoices (obligatoria), /invoices/{id}/rectify (obligatoria), /invoices/{id}/cancel, /invoices/{id}/status y /customers; las herramientas /tax/* y /webhooks/{id}/test la ignoran (no cambian nada). Un reintento con la misma clave y el mismo cuerpo devuelve la misma respuesta sin ejecutarse ni cobrarse dos veces; la clave dura 24 h, y 30 días al emitir facturas. Solo se guardan las respuestas correctas: tras un error (4xx o 5xx) el reintento con la misma clave se ejecuta de verdad. Los 429 llevan la cabecera Retry-After (segundos). ' + WEBHOOKS_DOC
   },
   servers: [{ url: 'https://nokfi.app/api/v1' }],
@@ -282,7 +290,7 @@ const spec = {
         }
       }
     },
-    '/analyses': { get: { summary: 'Listar análisis', parameters: [{ name: 'limit', in: 'query', schema: { type: 'integer', maximum: 100 } }], responses: { 200: { description: 'OK' } } } },
+    '/analyses': { get: { summary: 'Listar análisis', parameters: [{ name: 'limit', in: 'query', schema: { type: 'integer', maximum: 100, default: 50 } }, Cursor], responses: { 200: { description: '{ analyses: [...], next_cursor }' }, 400: { description: 'invalid_cursor' } } } },
     '/analyses/{id}': { get: { summary: 'Obtener un análisis', parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }], responses: { 200: { description: 'OK' }, 404: { description: 'No encontrado' } } } },
 
     '/jobs': { get: { summary: 'Últimos trabajos (sin el resultado)', parameters: [{ name: 'limit', in: 'query', schema: { type: 'integer', maximum: 100 } }], responses: { 200: { description: 'OK' } } } },
@@ -321,9 +329,9 @@ const spec = {
         parameters: [
           { name: 'from', in: 'query', schema: { type: 'string', format: 'date' } }, { name: 'to', in: 'query', schema: { type: 'string', format: 'date' } },
           { name: 'status', in: 'query', schema: { type: 'string', enum: ['issued', 'cancelled'] } }, { name: 'q', in: 'query', schema: { type: 'string' }, description: 'Número, cliente o NIF' },
-          { name: 'limit', in: 'query', schema: { type: 'integer', maximum: 500 } }
+          { name: 'limit', in: 'query', schema: { type: 'integer', maximum: 500, default: 100 } }, Cursor
         ],
-        responses: { 200: { description: '{ invoices: [...] } (sin líneas)' } }
+        responses: { 200: { description: '{ invoices: [...], next_cursor } (sin líneas)' }, 400: { description: 'invalid_cursor' } }
       },
       post: {
         summary: 'Emitir una factura', description: INVOICING_DOC,
@@ -367,7 +375,7 @@ const spec = {
       }
     },
     '/customers': {
-      get: { summary: 'Libreta de clientes', parameters: [{ name: 'q', in: 'query', schema: { type: 'string' } }], responses: { 200: { description: '{ customers: [...] }' } } },
+      get: { summary: 'Libreta de clientes', parameters: [{ name: 'q', in: 'query', schema: { type: 'string' }, description: 'Nombre o NIF' }, { name: 'limit', in: 'query', schema: { type: 'integer', maximum: 500, default: 500 } }, Cursor], responses: { 200: { description: '{ customers: [...], next_cursor }' }, 400: { description: 'invalid_cursor' } } },
       post: {
         summary: 'Añadir un cliente', description: 'Con clave nk_test_ valida y devuelve el cliente sin guardarlo (200, id null).',
         parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }],

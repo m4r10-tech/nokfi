@@ -321,7 +321,7 @@ const oauthLimiter = rateLimit({
   message: { error: 'rate_limited', message: 'Demasiadas peticiones. Inténtalo en unos minutos.' }
 });
 app.use(['/oauth', '/api/oauth', '/.well-known'], oauthLimiter);
-/* S22: API y MCP. El límite que manda es el de cada clave (30/min, requireApiKey.js); por IP va tan holgado como
+/* S22: API y MCP. El límite que manda es el de cada clave (120/min, requireApiKey.js); por IP va tan holgado como
    OAuth y por lo mismo: Claude, n8n Cloud y demás llaman desde unas pocas IP que comparten todos sus usuarios. */
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

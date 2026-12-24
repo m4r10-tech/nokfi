@@ -208,10 +208,12 @@ function issuerFromProfile(p) {
 /* ── Clientes ── */
 const CUSTOMER_COLS = ['name', 'tax_id', 'email', 'address', 'postal_code', 'city', 'province', 'country', 'equivalence_surcharge'];
 
-function listCustomers(license_id, q = '') {
+/** Libreta por nombre. `after`: [nombre, id] de la última fila de la página anterior. */
+function listCustomers(license_id, q = '', { limit = 500, after } = {}) {
   const like = `%${String(q).toLowerCase().slice(0, 60)}%`;
-  return getDB().prepare(`SELECT * FROM customers WHERE license_id = ? AND (lower(name) LIKE ? OR lower(tax_id) LIKE ?) ORDER BY name COLLATE NOCASE LIMIT 500`)
-    .all(license_id, like, like).map(c => ({ ...c, equivalence_surcharge: !!c.equivalence_surcharge }));
+  return getDB().prepare(`SELECT * FROM customers WHERE license_id = ? AND (lower(name) LIKE ? OR lower(tax_id) LIKE ?)
+    ${after ? 'AND (name COLLATE NOCASE > ? OR (name COLLATE NOCASE = ? AND id > ?))' : ''} ORDER BY name COLLATE NOCASE, id LIMIT ?`)
+    .all(license_id, like, like, ...(after ? [after[0], after[0], after[1]] : []), limit).map(c => ({ ...c, equivalence_surcharge: !!c.equivalence_surcharge }));
 }
 
 function getCustomer(license_id, id) {
@@ -292,7 +294,8 @@ function getInvoice(license_id, id) {
 }
 
 /** Listado. livemode: true (por defecto, facturas reales) o false (las de prueba de la API). */
-function listInvoices(license_id, { from, to, status, q, limit = 500, livemode = true } = {}) {
+/** Facturas, la más reciente primero. `after`: [fecha, id] de la última fila de la página anterior. */
+function listInvoices(license_id, { from, to, status, q, limit = 500, livemode = true, after } = {}) {
   const where = ['license_id = ?', 'livemode = ?'];
   const args = [license_id, livemode ? 1 : 0];
   const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -300,7 +303,8 @@ function listInvoices(license_id, { from, to, status, q, limit = 500, livemode =
   if (to && ISO.test(to)) { where.push('issue_date <= ?'); args.push(to); }
   if (status === 'issued' || status === 'cancelled') { where.push('status = ?'); args.push(status); }
   if (q) { where.push("(lower(number) LIKE ? OR lower(coalesce(json_extract(customer_json, '$.name'), '')) LIKE ? OR lower(coalesce(json_extract(customer_json, '$.tax_id'), '')) LIKE ?)"); const l = `%${String(q).toLowerCase().slice(0, 60)}%`; args.push(l, l, l); }
-  const n = Math.min(Math.max(Number(limit) || 500, 1), 1000);
+  if (after) { where.push('(issue_date < ? OR (issue_date = ? AND id < ?))'); args.push(after[0], after[0], after[1]); }
+  const n = Math.min(Math.max(Number(limit) || 500, 1), 100000);
   return getDB().prepare(`SELECT * FROM invoices WHERE ${where.join(' AND ')} ORDER BY issue_date DESC, id DESC LIMIT ${n}`)
     .all(...args).map(r => rowToInvoice(r, { lines: false }));
 }

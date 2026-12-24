@@ -15,6 +15,7 @@
 
 const D = require('../../db/invoicing');
 const M = require('./model');
+const Page = require('../../utils/page');
 
 const MESSAGES = {
   issuer_incomplete: 'Faltan datos del emisor para poder facturar (razón social, NIF, dirección, código postal y ciudad).',
@@ -140,10 +141,19 @@ function get({ license, id, livemode = true }) {
   return { status: 200, body: { ...inv, events: D.listEvents(license.id, inv.id), verifactu: vf } };
 }
 
-/** Listado (API): query { from, to, status, q, limit }. */
-function list({ license, query = {}, livemode = true }) {
-  const limit = Math.min(Math.max(Number(query.limit) || 100, 1), 500);
-  return { status: 200, body: { invoices: D.listInvoices(license.id, { from: query.from, to: query.to, status: query.status, q: query.q, limit, livemode }) } };
+// Lo justo para elegir una factura: sin tus datos de emisor en cada fila (get_invoice las trae enteras).
+const slimInvoice = (i) => ({
+  id: i.id, number: i.number, kind: i.kind, status: i.status, issue_date: i.issue_date, due_date: i.due_date,
+  customer_name: i.customer?.name || null, customer_tax_id: i.customer?.tax_id || null, total: i.total, paid: i.paid, paid_at: i.paid_at,
+  customer_status: i.customer_status, rectifies_id: i.rectifies_id
+});
+
+/** Listado por páginas: query { from, to, status, q, limit, cursor }. La API da 100 enteras; el MCP, 25 con lo justo (`slim`). */
+function list({ license, query = {}, livemode = true, slim = false }) {
+  const after = Page.decode('invoices', query.cursor), limit = slim ? Page.clampLimit(query.limit, 25, 100) : Page.clampLimit(query.limit, 100, 500);
+  if (after === null) return Page.badCursor();
+  const { rows, next_cursor } = Page.page('invoices', D.listInvoices(license.id, { from: query.from, to: query.to, status: query.status, q: query.q, limit: limit + 1, livemode, after }), limit, i => [i.issue_date, i.id]);
+  return { status: 200, body: { invoices: slim ? rows.map(slimInvoice) : rows, next_cursor } };
 }
 
 /** Opciones del PDF: pie del emisor y, si la factura se remite a la AEAT, el QR de VERI*FACTU. */

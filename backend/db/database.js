@@ -1401,7 +1401,7 @@ function parseJsonColumn(value) {
 }
 
 /** Lista LIGERA del historial de una licencia (sin result_html), más recientes primero. */
-function listAnalyses(license_id, limit = 50) {
+function listAnalyses(license_id, limit = 50, after) {
   return getDB().prepare(`
     SELECT id, kind, title, prompt_chars, created_at,
            CASE WHEN result_json IS NOT NULL THEN 'json' ELSE 'html' END AS format,
@@ -1413,10 +1413,10 @@ function listAnalyses(license_id, limit = 50) {
              'score', json_extract(meta_json, '$.health.score')) END AS summary_json,
            CASE WHEN json_valid(result_json) THEN json_extract(result_json, '$.key_figures[0]') END AS key_figure_json
     FROM analyses
-    WHERE license_id = ?
+    WHERE license_id = ?${after ? ' AND (created_at < ? OR (created_at = ? AND id < ?))' : ''}
     ORDER BY created_at DESC, id DESC
     LIMIT ?
-  `).all(license_id, limit);
+  `).all(license_id, ...(after ? [after[0], after[0], after[1]] : []), limit);
 }
 
 /** Devuelve un análisis completo, scopeado por license_id → null/undefined si no es tuyo. */

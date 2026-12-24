@@ -62,7 +62,7 @@ function call(method, path, opts = {}) {
       res.on('end', () => {
         let parsed;
         try { parsed = JSON.parse(data); } catch { parsed = data; }
-        resolve({ status: res.statusCode, data: parsed });
+        resolve({ status: res.statusCode, data: parsed, headers: res.headers });
       });
     });
     req.on('error', reject);
@@ -1595,6 +1595,7 @@ async function main() {
   if (wants('session22-meta')) await require('./session22-meta.tests')({ call, check, getDB }); // S22: ponle una meta
   if (wants('session22-revision')) await require('./session22-revision.tests')({ call, check, getDB }); // S22: revisión final
   if (wants('session22-limites')) await require('./session22-limites.tests')({ check, getDB }); // S22: a quién se le cuenta cada petición
+  if (wants('session23-fallos')) await require('./session23-fallos.tests')({ call, check, getDB }); // S23: API, MCP y webhooks
   if (wants('session21')) await require('./session21.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b T4 lote 11 — cifras, libro y facturas (retenciones antiguas, cobro, 5 %, recordatorios).
   if (wants('session15b-t4-cifras')) await require('./session15b-t4-cifras.tests')({ post, put, get, call, check, checkAsync, getDB });

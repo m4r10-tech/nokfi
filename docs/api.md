@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1742**.
+> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1774**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -754,10 +754,11 @@ Cuánto quiere tener el dueño en el banco el último día de un mes. Una en mar
 
 ## 11. API pública v1 (`/api/v1`)  *(auth: `Bearer nk_live_…` o `nk_test_…`)*
 
-Para n8n, Make, Zapier o código propio. Límite `API_RATE_PER_MINUTE` (30/min por
-defecto, por clave) y la cuota diaria de IA de la licencia. Por IP caben 3000 peticiones cada 15 min entre
-`/api/v1` y `/api/mcp` (S22: Claude, n8n Cloud y otros llaman desde unas pocas IP que comparten sus usuarios), y no
-gastan el límite de la web. `?async=true` o
+Para n8n, Make, Zapier o código propio. Límite `API_RATE_PER_MINUTE` (**120 por minuto y clave**; hasta la S23, 30) y
+la cuota diaria de IA de la licencia. Cada respuesta con clave dice cómo va ese límite: `RateLimit-Limit`,
+`RateLimit-Remaining`, `RateLimit-Reset` (segundos hasta que se libera un hueco) y `RateLimit-Policy` (`120;w=60`). Por IP
+caben 3000 peticiones cada 15 min entre `/api/v1` y `/api/mcp` (S22: Claude, n8n Cloud y otros llaman desde unas pocas IP
+que comparten sus usuarios), y no gastan el límite de la web. `?async=true` o
 `Prefer: respond-async` en `analyze` e `invoices/extract` → `202` + job
 (`GET /api/v1/jobs/:id`, 24 h), con `Location` y, si se pidió con `Prefer`,
 `Preference-Applied: respond-async`.
@@ -797,6 +798,10 @@ de la S15 era 401), `429 rate_limited` y `429 license_daily_limit_reached`. Los 
 llevan **`Retry-After`** en segundos (el límite por minuto, hasta que se libera un
 hueco; la cuota diaria, hasta las 00:00 UTC).
 
+**Listas por páginas** (S23): `GET /invoices` (`limit` 1-500, 100 por defecto), `/customers` (1-500, 500) y `/analyses`
+(1-100, 50) devuelven `next_cursor`: pásalo como `?cursor=` con los mismos filtros para seguir; en la última página es
+`null`. Un cursor inventado o de otra lista → `400 invalid_cursor`.
+
 | Grupo | Rutas |
 |---|---|
 | Especificación | `GET /openapi.json` (pública) |
@@ -818,6 +823,10 @@ creciente (1 min → 12 h) y reenvío manual desde el panel. Eventos:
 `fiscal.deadline` (7 y 1 días antes) · `invoice.issued` · `invoice.cancelled` ·
 `invoice.rejected` · `invoice.accepted` · `invoice.paid` · `invoice.unpaid` ·
 `verifactu.accepted` · `verifactu.rejected`.
+
+Tras **20 avisos seguidos** sin entregar (cada uno con sus 7 intentos) el webhook se desactiva
+(`disabled_reason: "too_many_failures"`) y, si es real, Nokfi se lo dice al dueño por email con el motivo (S23). Se vuelve
+a activar en el panel o con `PATCH /webhooks/:id`.
 
 `invoice.paid` e `invoice.unpaid` salen cada vez que cambia el cobro de una factura emitida en Nokfi,
 se marque desde la factura, desde Cobros, desde el Libro, por la API o con un agente.
@@ -861,9 +870,16 @@ agentes (§13 bis) y estas 19:
 `set_invoice_status`, `list_analyses`, `get_analysis`, `rename_analysis` (`{ id, title }`)
 y `delete_analysis` (`{ id }`, destructiva: borra el análisis y su plan de acción; no
 devuelve el crédito) — S15b T4, más `verify_passport` y `list_passports` (S20, de solo lectura, ver §15). Misma separación de modos que la API REST (con
-`nk_test_`, `rename_analysis`/`delete_analysis` dan `not_found` y no tocan nada real). En un lote JSON-RPC (array) **cada mensaje cuenta** en el límite por
-minuto de la clave: si no caben todos → `429 rate_limited` con `Retry-After` y no se
-ejecuta ninguno. Los mensajes de un lote se ejecutan **en orden, uno tras otro** (S15b T4).
+`nk_test_`, `rename_analysis`/`delete_analysis` dan `not_found` y no tocan nada real). Los mensajes de un lote JSON-RPC (array) se ejecutan **en orden, uno tras otro** (S15b T4).
+
+- **Límite por minuto** (S23): del de la clave gasta cada `tools/call` y cada `resources/read`, también dentro de un lote; si
+  no caben todos → `429 rate_limited` con `Retry-After` y no se ejecuta ninguno. Conectar, listar y saludar (`initialize`,
+  `tools/list`, `ping`…) no gastan: tienen su propio tope, 300 mensajes por minuto.
+- **`list_invoices`** (S23): 25 facturas por página (hasta 100 con `limit`), cada una con lo justo para elegir (`id`, `number`,
+  `kind`, `status`, fechas, `customer_name`, `customer_tax_id`, `total`, `paid`, `customer_status`, `rectifies_id`) y
+  `next_cursor`. Las líneas y los impuestos, con `get_invoice`. `list_analyses` también admite `cursor`.
+- **Registro** (S23): en Desarrolladores › Registro cada herramienta sale con su nombre (`/api/mcp/<herramienta>` en
+  `GET /api/dev/calls`) y su propio resultado: un error suyo viaja dentro de un HTTP 200.
 
 Ficha para el registro oficial de MCP: `integrations/mcp-registry/server.json` (`app.nokfi/nokfi`,
 remoto `streamable-http`); su `version` va siempre igual que la del servidor.

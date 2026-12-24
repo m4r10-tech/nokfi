@@ -11,7 +11,7 @@ const DI = require('../../db/invoicing');
 const M = require('../invoicing/model');
 
 function invoiceSummary(license, b) {
-  const c = b?.customer_id ? DI.listCustomers(license.id, '').find(x => x.id === Number(b.customer_id)) : b?.customer;
+  const c = b?.customer_id ? DI.getCustomer(license.id, Number(b.customer_id)) : b?.customer;
   // El recargo, como al emitir: si no se dice, el que tenga el cliente guardado.
   const L = M.normalizeLines(b?.lines, { surcharge: !!(b?.equivalence_surcharge !== undefined ? b.equivalence_surcharge : c?.equivalence_surcharge) });
   const amount = L.lines ? M.r2(M.computeTotals(L.lines, 0).total ?? NaN) : NaN;

@@ -26,7 +26,7 @@
  *
  * Sesión 11b (emisión de facturas, misma lógica que la app: services/invoicing):
  *   POST /api/v1/invoices                  emitir (Idempotency-Key OBLIGATORIA)
- *   GET  /api/v1/invoices[?from&to&status&q&limit]
+ *   GET  /api/v1/invoices[?from&to&status&q&limit&cursor]
  *   GET  /api/v1/invoices/:id              con eventos y registro VERI*FACTU
  *   POST /api/v1/invoices/:id/rectify      rectificativa (Idempotency-Key OBLIGATORIA)
  *   POST /api/v1/invoices/:id/cancel       { reason }
@@ -65,6 +65,7 @@ const webhooks = require('../services/webhooks');
 const W = require('../db/webhooks');
 const Legacy = require('../services/agents/legacy'); // S19
 const safe = require('../utils/safeRoute'); // S19
+const Page = require('../utils/page'); // S23
 const T = require('../services/taxTools');
 const { sampleAnalysis, sampleInvoices } = require('../services/testMode');
 
@@ -111,10 +112,12 @@ function usage(license, livemode = true) {
 }
 
 /* Los análisis de prueba no se guardan: con una clave de prueba el historial está vacío (S15). */
-function listApiAnalyses(license, limit, livemode = true) {
-  if (!livemode) return { analyses: [] };
-  const n = Math.min(Math.max(Number(limit) || 50, 1), 100);
-  return { analyses: listAnalyses(license.id, n).map(a => ({ id: a.id, type: a.kind, title: a.title, format: a.format, source: a.source || 'web', created_at: a.created_at })) };
+function listApiAnalyses(license, query = {}, livemode = true) {
+  const after = Page.decode('analyses', query.cursor), limit = Page.clampLimit(query.limit, 50, 100);
+  if (after === null) return Page.badCursor();
+  if (!livemode) return { status: 200, body: { analyses: [], next_cursor: null } };
+  const { rows, next_cursor } = Page.page('analyses', listAnalyses(license.id, limit + 1, after), limit, a => [a.created_at, a.id]);
+  return { status: 200, body: { analyses: rows.map(a => ({ id: a.id, type: a.kind, title: a.title, format: a.format, source: a.source || 'web', created_at: a.created_at })), next_cursor } };
 }
 
 function getApiAnalysis(license, rawId, livemode = true) {
@@ -130,7 +133,7 @@ function getApiAnalysis(license, rawId, livemode = true) {
   });
 }
 
-router.get('/analyses', requireApiKey, (req, res) => res.json(listApiAnalyses(req.license, req.query.limit, req.livemode)));
+router.get('/analyses', requireApiKey, (req, res) => send(res, listApiAnalyses(req.license, req.query, req.livemode)));
 
 router.get('/analyses/:id', requireApiKey, (req, res) => {
   const a = getApiAnalysis(req.license, req.params.id, req.livemode);
@@ -395,9 +398,12 @@ function setInvoiceStatus({ license, id, body: b = {}, livemode, ip }) {
   return S.setStatus({ license, id, body: b, livemode, ip });
 }
 
-function listCustomers(license, q, livemode = true) {
+function listCustomers(license, query = {}, livemode = true) {
+  const after = Page.decode('customers', query.cursor), limit = Page.clampLimit(query.limit, 500, 500);
+  if (after === null) return Page.badCursor();
   // Con una clave de prueba no se ve la libreta real (nombres, NIF, direcciones).
-  return { status: 200, body: { customers: livemode ? DI.listCustomers(license.id, q || '') : [] } };
+  const { rows, next_cursor } = Page.page('customers', livemode ? DI.listCustomers(license.id, query.q || '', { limit: limit + 1, after }) : [], limit, c => [c.name, c.id]);
+  return { status: 200, body: { customers: rows, next_cursor } };
 }
 function createCustomer(license, b, livemode) {
   // Con una clave de prueba no se escribe en la libreta real: se valida y se devuelve.
@@ -422,7 +428,7 @@ router.post('/invoices/:id/cancel', requireApiKey, idempotency, safe(async (req,
 router.post('/invoices/:id/status', requireApiKey, idempotency, safe(async (req, res) => send(res, await Legacy.status(actx(req), idParam(req), body(req), () => setInvoiceStatus({ ...ctx(req), id: idParam(req), body: body(req) })))));
 router.get('/invoices/:id/pdf', requireApiKey, async (req, res) => sendFile(res, await S.pdf({ license: req.license, id: idParam(req), livemode: req.livemode })));
 router.get('/invoices/:id/xml', requireApiKey, async (req, res) => sendFile(res, await S.einvoice({ license: req.license, id: idParam(req), format: req.query.format, livemode: req.livemode })));
-router.get('/customers', requireApiKey, (req, res) => send(res, listCustomers(req.license, req.query.q, req.livemode)));
+router.get('/customers', requireApiKey, (req, res) => send(res, listCustomers(req.license, req.query, req.livemode)));
 router.post('/customers', requireApiKey, idempotency, safe(async (req, res) => send(res, await Legacy.other(actx(req), 'create_customer', body(req), () => createCustomer(req.license, body(req), req.livemode)))));
 
 /* ── Sesión 9: herramientas fiscales sin IA (no gastan cuota) ── */

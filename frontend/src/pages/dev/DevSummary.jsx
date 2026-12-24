@@ -11,6 +11,7 @@ import ErrorState from '../../components/ErrorState';
 import Skeleton from '../../components/Skeleton';
 import { Kpi, Section } from '../../components/ui';
 import DevLocked from './DevLocked';
+import { callLabel } from '../../utils/callLabel';
 
 /**
  * Sesión 7 — Desarrolladores › Resumen: llamadas de hoy, cuota (compartida
@@ -53,7 +54,7 @@ export default function DevSummary() {
               <div className="flex items-start gap-3 text-sm">
                 <AlertTriangle size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--warning)' }} />
                 <div className="min-w-0">
-                  <p style={{ color: 'var(--text-primary)' }}><code>{e.method} {e.path}</code> → {e.status}{e.error_code ? ` · ${e.error_code}` : ''}</p>
+                  <p style={{ color: 'var(--text-primary)' }}><code>{callLabel(e)}</code> → {e.status}{e.error_code ? ` · ${e.error_code}` : ''}</p>
                   <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>{formatDateTime(e.created_at, lang)}{e.key_name ? ` · ${e.key_name}` : ''}</p>
                 </div>
               </div>

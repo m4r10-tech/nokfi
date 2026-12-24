@@ -584,10 +584,11 @@ module.exports = async function session4Tests({ post, put, get, call, check, che
   // ── Sesión 7: registro de llamadas y resumen de Desarrolladores ──
   await checkAsync('S7 Dev: GET /api/keys → calls_today por clave (>= 3 llamadas hoy)',
     get('/api/keys', tok), r => r.status === 200 && r.data.keys.find(k => k.id === apiKeyId)?.calls_today >= 3);
-  await checkAsync('S7 Dev: GET /api/keys/summary → llamadas, errores de hoy y último error (too_many_files)',
+  // S23: los fallos del MCP también cuentan (antes viajaban en un 200 y el último error era el de la API, too_many_files).
+  await checkAsync('S7 Dev: GET /api/keys/summary → llamadas, errores de hoy y último error (la herramienta que no existe)',
     get('/api/keys/summary', tok), r => r.status === 200 && r.data.available === true && r.data.keys_active >= 1
-      && r.data.calls_today >= 3 && r.data.errors_today >= 2 && r.data.last_error?.error_code === 'too_many_files'
-      && r.data.last_error.path === '/api/v1/invoices/extract' && r.data.quota.daily === 50);
+      && r.data.calls_today >= 3 && r.data.errors_today >= 4 && r.data.last_error?.error_code === 'unknown_tool'
+      && r.data.last_error.path === '/api/mcp/tools/call' && r.data.quota.daily === 50);
   check('S7 Dev: el registro no guarda contenido (solo ruta, estado, código y ms)', () => {
     const cols = getDB().prepare('PRAGMA table_info(api_calls)').all().map(c => c.name);
     return !cols.some(c => /body|data|input|content/.test(c));

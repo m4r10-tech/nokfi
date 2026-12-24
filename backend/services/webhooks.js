@@ -6,7 +6,8 @@
  *   Firma:  Nokfi-Signature: t=<unix>,v1=<HMAC-SHA256(secret, "<t>.<cuerpo>") en hex>
  *   Reintentos: 7 intentos en ~20 h (1 min, 5 min, 30 min, 2 h, 6 h, 12 h).
  *   Un envío cuenta como entregado con cualquier 2xx en menos de 10 s.
- *   Tras 20 envíos seguidos fallidos del todo, el endpoint se desactiva.
+ *   Tras 20 envíos seguidos fallidos del todo, el endpoint se desactiva y, si es
+ *   real, se avisa al dueño por email (S23: antes solo se veía entrando en el panel).
  *
  * Seguridad (SSRF): solo https, sin credenciales en la URL, y se rechazan las
  * direcciones privadas, de loopback o link-local tanto al registrar la URL
@@ -171,14 +172,24 @@ async function attempt(deliveryId) {
       next_attempt_at = NULL WHERE id = ?`).run(attempts, r.status ?? null, error, r.ms, deliveryId);
     if (d.event_type !== 'ping') {
       db.prepare('UPDATE webhook_endpoints SET failure_streak = failure_streak + 1 WHERE id = ?').run(d.endpoint_id);
-      db.prepare(`UPDATE webhook_endpoints SET enabled = 0, disabled_reason = 'too_many_failures'
-        WHERE id = ? AND enabled = 1 AND failure_streak >= ?`).run(d.endpoint_id, DISABLE_AFTER);
+      const off = db.prepare(`UPDATE webhook_endpoints SET enabled = 0, disabled_reason = 'too_many_failures'
+        WHERE id = ? AND enabled = 1 AND failure_streak >= ?`).run(d.endpoint_id, DISABLE_AFTER).changes;
+      if (off && d.livemode) warnOwner(d, error);
     }
   } else {
     db.prepare(`UPDATE webhook_deliveries SET attempts = ?, last_status = ?, last_error = ?, last_ms = ?,
       next_attempt_at = datetime('now', ?) WHERE id = ?`).run(attempts, r.status ?? null, error, r.ms, `+${BACKOFF_S[attempts - 1]} seconds`, deliveryId);
   }
   return { ok, status: r.status ?? null, error: error || null, ms: r.ms };
+}
+
+/** Email al dueño: su webhook se ha desactivado (uno por vez que pasa). Nunca frena los envíos. */
+function warnOwner(d, error) {
+  const lic = getDB().prepare("SELECT email FROM licenses WHERE id = ? AND status = 'active'").get(d.license_id);
+  if (!lic) return;
+  const { sendNoticeEmail } = require('../utils/ownerEmails');
+  track(sendNoticeEmail({ to: lic.email, lang: getCompanyProfile(d.license_id)?.lang || 'es', kind: 'webhook_off', items: [{ host: new URL(d.url).host, n: DISABLE_AFTER, error }] })
+    .catch(e => console.error('[WEBHOOKS] aviso al dueño:', e.message)));
 }
 
 function newEvent(type, data, livemode) {

@@ -1,0 +1,65 @@
+/**
+ * S23 — Lo que enseña /api-docs: rutas de la API, herramientas del MCP y avisos, cada cosa una vez.
+ * backend/test/session23-fallos.tests.js lo compara con lo que hay de verdad (openapi.json, catálogo del MCP y
+ * tipos de evento) y falla si aquí falta o sobra algo, o si no está en docs/api.md.
+ *
+ * Cada grupo: [métodos, ruta, texto] y [herramienta, texto]. El texto es la clave apiDocs.ep_* o apiDocs.tool_*
+ * (sin él, tool_<herramienta>). Los avisos usan los nombres de Desarrolladores › Webhooks (dev.ev_*).
+ */
+export const GROUPS = [
+  {
+    id: 'money',
+    endpoints: [['POST', '/agent/{tool}', 'ep_agent_tool']],
+    tools: [['business_briefing'], ['spendable_now'], ['simulate'], ['get_tasks'], ['complete_task'], ['set_cash_balance'], ['import_bank_movements']]
+  },
+  {
+    id: 'invoices',
+    endpoints: [
+      ['POST', '/invoices', 'ep_issue'], ['GET', '/invoices', 'tool_list_invoices'], ['GET', '/invoices/{id}', 'ep_invoice_get'],
+      ['POST', '/invoices/{id}/rectify', 'ep_rectify'], ['POST', '/invoices/{id}/cancel', 'ep_cancel'], ['POST', '/invoices/{id}/status', 'ep_status'],
+      ['GET', '/invoices/{id}/pdf', 'ep_pdf'], ['GET', '/invoices/{id}/xml', 'ep_xml'], ['GET POST', '/customers', 'ep_customers']
+    ],
+    tools: [['issue_invoice'], ['list_invoices'], ['get_invoice', 'ep_invoice_get'], ['set_invoice_status', 'ep_status'], ['cancel_invoice', 'ep_cancel'], ['get_client']]
+  },
+  {
+    id: 'books',
+    endpoints: [['POST', '/invoices/extract', 'ep_invoices']],
+    tools: [['extract_invoices', 'ep_invoices'], ['check_action'], ['add_ledger_entries'], ['mark_entry_paid'], ['undo_agent_entry']]
+  },
+  {
+    id: 'taxes',
+    endpoints: [
+      ['GET POST', '/tax/nif', 'ep_tax_nif'], ['POST', '/tax/vat', 'ep_tax_vat'], ['POST', '/tax/withholding', 'ep_tax_withholding'],
+      ['POST', '/tax/model-130', 'ep_tax_130'], ['GET', '/tax/quarter', 'ep_tax_quarter'], ['GET', '/tax/calendar', 'ep_tax_calendar']
+    ],
+    tools: [['validate_tax_id', 'ep_tax_nif'], ['calculate_vat', 'ep_tax_vat'], ['calculate_withholding', 'ep_tax_withholding'], ['estimate_model_130', 'ep_tax_130'], ['fiscal_calendar', 'ep_tax_calendar']]
+  },
+  {
+    id: 'analysis',
+    endpoints: [['POST', '/analyze', 'ep_analyze'], ['GET', '/analyses', 'ep_list'], ['GET', '/analyses/{id}', 'ep_get'], ['PATCH', '/analyses/{id}', 'ep_rename'], ['DELETE', '/analyses/{id}', 'ep_delete']],
+    tools: [['analyze', 'ep_analyze'], ['list_analyses', 'ep_list'], ['get_analysis', 'ep_get'], ['rename_analysis', 'ep_rename'], ['delete_analysis', 'ep_delete']]
+  },
+  {
+    id: 'trust',
+    endpoints: [['GET', '/passports', 'ep_passports'], ['POST', '/passports/verify', 'ep_passport_verify'], ['GET', '/agent/public-key', 'ep_public_key'], ['POST', '/agent/verify-receipt', 'ep_verify_receipt']],
+    tools: [['get_owner_rules'], ['get_approval'], ['list_agent_actions'], ['start_exam'], ['submit_exam'], ['list_passports', 'ep_passports'], ['verify_passport', 'ep_passport_verify']]
+  },
+  {
+    id: 'system',
+    endpoints: [
+      ['GET', '/usage', 'ep_usage'], ['GET', '/jobs', 'ep_jobs'], ['GET', '/jobs/{id}', 'ep_job'], ['GET POST', '/webhooks', 'ep_webhooks'],
+      ['GET PATCH DELETE', '/webhooks/{id}', 'ep_webhook'], ['POST', '/webhooks/{id}/test', 'ep_webhook_test'], ['GET', '/openapi.json', 'ep_openapi']
+    ],
+    tools: [['get_usage', 'ep_usage']]
+  }
+];
+
+export const EVENTS = [
+  'invoice.issued', 'invoice.paid', 'invoice.unpaid', 'invoice.overdue', 'invoice.rejected', 'invoice.accepted', 'invoice.cancelled',
+  'verifactu.accepted', 'verifactu.rejected', 'cash.low', 'leak.detected', 'fiscal.deadline',
+  'agent.approval_requested', 'agent.approval_decided', 'agent.entry_added',
+  'analysis.completed', 'job.completed', 'job.failed', 'quota.threshold'
+];
+
+export const toolText = ([name, key]) => `apiDocs.${key || `tool_${name}`}`;
+export const eventText = (type) => `dev.ev_${type.replace('.', '_')}`;
