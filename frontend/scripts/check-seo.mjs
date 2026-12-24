@@ -66,6 +66,8 @@ for (const page of SEO_PAGES) {
     if (!item.faq?.length) fail(`${page.id} (${lang}): sin preguntas frecuentes`);
     // Una guía que cita datos con fecha (precios de otros programas) lleva su propia fecha de actualización.
     if (item.priced && !/^\d{4}-\d{2}-\d{2}$/.test(item.updated || '')) fail(`${page.id} (${lang}): guía con precios sin fecha propia (updated)`);
+    // S23: las fechas de 2028 son de una norma de noviembre de 2026: la guía que las cita no puede decir que se actualizó antes.
+    if (page.guide && /2028/.test(JSON.stringify(item)) && (item.updated || '') < '2026-11') fail(`${page.id} (${lang}): cita fechas de 2028 y su fecha de actualización es anterior`);
   }
 }
 

@@ -413,6 +413,7 @@ export default {
       description: 'What a Spanish invoice must include to be valid, when a simplified invoice is enough, and how to correct an invoice with a corrective invoice.',
       h1: 'How to issue a valid invoice in Spain',
       intro: 'An invoice missing a detail can stop your client from deducting the VAT, and it can be fined. These are the mandatory details.',
+      updated: '2026-12-24',
       sections: [
         { h: 'Mandatory details on a full invoice',
           list: [
@@ -444,6 +445,7 @@ export default {
       description: 'What Spain’s VERI*FACTU is, when it becomes mandatory for companies and freelancers, and when mandatory B2B e-invoicing arrives.',
       h1: 'VERI*FACTU and e-invoicing in Spain',
       intro: 'Two different rules that are often confused: one affects the software you invoice with, the other the format of invoices between businesses.',
+      updated: '2026-12-24',
       sections: [
         { h: 'VERI*FACTU: invoicing software',
           ps: [

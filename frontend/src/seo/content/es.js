@@ -419,6 +419,7 @@ export default {
       description: 'Qué datos tiene que llevar una factura en España para ser válida, cuándo vale una factura simplificada y cómo corregir una factura con una rectificativa.',
       h1: 'Cómo hacer una factura correctamente',
       intro: 'Una factura con un dato que falta puede impedir que tu cliente deduzca el IVA, y es motivo de sanción. Estos son los datos obligatorios.',
+      updated: '2026-12-24',
       sections: [
         { h: 'Datos obligatorios de una factura completa',
           list: [
@@ -450,6 +451,7 @@ export default {
       description: 'Qué es VERI*FACTU, desde cuándo es obligatorio para sociedades y autónomos, y cuándo llega la factura electrónica obligatoria entre empresas.',
       h1: 'VERI*FACTU y factura electrónica',
       intro: 'Son dos normas distintas que suelen confundirse: una afecta a los programas con los que facturas y la otra al formato de las facturas entre empresas.',
+      updated: '2026-12-24',
       sections: [
         { h: 'VERI*FACTU: los programas de facturación',
           ps: [
