@@ -13,13 +13,33 @@ function item(s, { eur, date }) {
     .replace(/( · )(\d{4}-\d{2}-\d{2})$/, (_, dot, d) => dot + date(d));
 }
 
-/** Datos de una acción en líneas cortas. `fmt` = { eur, date }. */
+/* S23: el antes y el después de cada campo, con el nombre que tiene en el libro y en la libreta. */
+const FIELD = {
+  party_name: 'finance.party', party_nif: 'finance.nif', party_email: 'login.email', invoice_number: 'finance.invoiceNumber', invoice_date: 'finance.date', due_date: 'finance.dueDate', concept: 'finance.concept', category: 'finance.category',
+  base: 'finance.base', vat_rate: 'finance.vatRate', vat_amount: 'finance.vat', irpf_rate: 'finance.irpfRate', irpf_amount: 'finance.irpf', total: 'finance.total', vat_period: 'finance.vatQuarterCol', paid: 'finance.paidCol',
+  name: 'invoices.customerName', tax_id: 'finance.nif', email: 'login.email', address: 'invoices.address', postal_code: 'invoices.postalCode', city: 'invoices.city', province: 'invoices.province', country: 'invoices.country', equivalence_surcharge: 'invoices.surchargeShort'
+};
+function changeLine({ field, from, to }, { t, eur, date, num }) {
+  const show = (v) => {
+    if (v === null) return t('approvals.empty');
+    if (typeof v === 'boolean') return t(v ? 'common.yes' : 'common.no');
+    if (typeof v === 'number') return /_rate$/.test(field) ? num(v) : eur(v);
+    return /_date$/.test(field) ? date(v) : field === 'vat_period' ? `${t('finance.quarterShort', { n: v.slice(-1) })} ${v.slice(0, 4)}` : v;
+  };
+  return t('approvals.change', { field: FIELD[field] ? t(FIELD[field]) : field, from: show(from), to: show(to) });
+}
+const LABEL = { document: 'document', documents: 'documents', replaces: 'replaces', saved_email: 'savedEmail', no_saved_email: 'noSavedEmail' };
+
+/** Datos de una acción en líneas cortas. `fmt` = { t, eur, date, num }. Igual que en el email (backend/utils/ownerEmails.js). */
 export function summaryLines(s, fmt) {
   const hide = s?.items ? ['type', 'count', 'total'] : []; // con los conceptos ya se ve
   return Object.entries(s || {}).filter(([k, v]) => !hide.includes(k) && v !== null && v !== '' && v !== undefined).flatMap(([k, v]) => {
+    if (k === 'changes') return v.map(c => changeLine(c, fmt));
+    if (LABEL[k]) return [fmt.t(`approvals.${LABEL[k]}`, { x: Array.isArray(v) ? v.join(', ') : v })];
+    if (k === 'message') return [`«${v}»`];
     if (Array.isArray(v)) return v.map(x => item(String(x), fmt));
     if (MONEY.includes(k) && typeof v === 'number') return [fmt.eur(v)];
-    if (k === 'paid_at') return [fmt.date(v)];
+    if (k === 'paid_at' || k === 'invoice_date') return [fmt.date(v)];
     if (k === 'ledger_entry_id' || k === 'rectifies_id') return [`#${v}`];
     if (k === 'task_id') return [`#${String(v).replace(/^action:/, '')}`];
     return [String(v)];

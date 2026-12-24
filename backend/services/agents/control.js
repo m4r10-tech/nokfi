@@ -64,6 +64,13 @@ function record({ license, apiKey, livemode, tool, area, amount = null, verdict,
   return { id, at: receipt.at };
 }
 
+/** Huella de lo que se pide: la misma llamada da la misma. */
+const hashOf = (tool, livemode, payload) => crypto.createHash('sha256').update(Sec.canonical({ tool, livemode: !!livemode, payload })).digest('hex');
+/** S23: ¿esta clave ya pidió esto mismo y sigue abierto, o está hecho y aún no ha recogido el resultado? */
+const asked = ({ apiKey, livemode }, tool, payload) => A.hasRequest(apiKey.id, hashOf(tool, livemode, payload));
+/** S23: tira un resultado sin recoger que ya no dice la verdad (se deshizo después, o toca hacerlo otra vez). */
+const forget = ({ apiKey, livemode }, tool, payload) => { A.takeExecuted(apiKey.id, hashOf(tool, livemode, payload)); };
+
 /**
  * Ejecuta `run` si el agente puede. Sin apiKey (la web: es el dueño) no hay control.
  * @returns {Promise<{status, body}>}
@@ -82,11 +89,10 @@ async function guarded({ license, apiKey, livemode, tool, area, amount = null, p
     return forbid({ error: 'agent_read_only', message: 'El dueño ha puesto este agente en «solo leer» para esta área.', area });
   }
   let approval = null;
-  const hashOf = () => crypto.createHash('sha256').update(Sec.canonical({ tool, livemode: !!livemode, payload })).digest('hex');
   // S22: el margen sube solo. Si esto mismo ya se pidió, sigue por el permiso: así no se hace dos veces.
-  if (permit && verdict === 'allow' && area !== 'other' && A.hasRequest(apiKey.id, hashOf())) verdict = 'ask';
+  if (permit && verdict === 'allow' && area !== 'other' && asked({ apiKey, livemode }, tool, payload)) verdict = 'ask';
   if (verdict === 'ask') {
-    const hash = hashOf();
+    const hash = hashOf(tool, livemode, payload);
     const made = replay ? null : A.takeExecuted(apiKey.id, hash);
     if (made?.out) return made.out; // ya lo hizo Nokfi al aprobarlo el dueño
     approval = A.findOpenApproval(apiKey.id, hash);
@@ -110,4 +116,4 @@ async function guarded({ license, apiKey, livemode, tool, area, amount = null, p
   return out;
 }
 
-module.exports = { decide, levelOf, verdictFor, guarded, record };
+module.exports = { decide, levelOf, verdictFor, guarded, record, asked, forget };

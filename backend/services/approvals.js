@@ -100,4 +100,4 @@ async function notify(license, kind, id) {
   } catch (e) { console.error('[APPROVALS] email:', e.message); return false; }
 }
 
-module.exports = { KINDS, listPending, get, decide, notify, MAX_EMAILS_DAY };
+module.exports = { KINDS, listPending, get, decide, notify, activeKey, MAX_EMAILS_DAY };

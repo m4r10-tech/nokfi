@@ -193,11 +193,13 @@ app.use(cors((req, callback) => callback(null, isOpenCorsRequest(req) ? openCors
 /* S15b (sub7 A5): el token de un enlace de gestoría (/api/shared/<token>) es la
    credencial; en la BD solo está su hash, así que en el log no puede ir en claro.
    :safe-url sustituye a :url en los dos formatos (combined en prod, dev en local), y
-   :safe-referrer a :referrer: la página /compartido/<token> manda su URL como Referer. */
+   :safe-referrer a :referrer: la página /compartido/<token> manda su URL como Referer.
+   S23: igual los enlaces para subir y bajar un documento (/api/v1/files/upload|download/<token>). */
 function maskLogUrl(url) {
   return String(url || '')
     .replace(/^\/api\/shared\/[^/?#]+/, '/api/shared/***')
-    .replace(/\/compartido\/[^/?#]+/, '/compartido/***');
+    .replace(/\/compartido\/[^/?#]+/, '/compartido/***')
+    .replace(/(\/files\/(?:upload|download)\/)[^/?#]+/i, '$1***');
 }
 morgan.token('safe-url', (req) => maskLogUrl(req.originalUrl || req.url));
 morgan.token('safe-referrer', (req) => maskLogUrl(req.headers.referer || req.headers.referrer || '-'));
@@ -446,7 +448,7 @@ app.use((err, req, res, _next) => {
   if (err.code === 'cors_origin_not_allowed') return res.status(403).json({ error: 'origin_not_allowed' });
   console.error('[UNHANDLED ERROR]', err);
   // C8: queda registrado (sin cuerpo de la petición → sin datos del usuario).
-  accountRoutes.recordError({ source: 'server', message: err.message, stack: err.stack, path: req.path, version: 'backend' });
+  accountRoutes.recordError({ source: 'server', message: err.message, stack: err.stack, path: maskLogUrl(req.path), version: 'backend' });
   res.status(500).json({ error: 'internal_error' });
 });
 

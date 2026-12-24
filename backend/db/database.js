@@ -276,6 +276,7 @@ function initDB() {
       require('./billing-plans').runBillingPlansSchema(db); // S21: presupuestos y facturas que se repiten
       require('./quote-deals').runQuoteDealsSchema(db); // S22: presupuestos que se aceptan con un enlace
       require('./quarter').runQuarterSchema(db); // S21: cerrar el trimestre
+      require('./uploads').runUploadsSchema(db); // S23: archivos subidos y sin unir a un apunte
       require('./automations').runAutomationsSchema(db); // S21: automatizaciones
       require('./agent-permits').runAgentPermitsSchema(db); // S22: carnet de los agentes
       require('./decisions').runDecisionsSchema(db); // S22: ¿Acerté?

@@ -3,6 +3,7 @@
  * Cifrados (AES-256-GCM) en <BD>.files/, carpeta 700 y archivos 600. No van en la copia de la
  * BD: el original lo tiene el dueño. Se borran con el apunte, con la cuenta, a mano o a los
  * RETENTION_DAYS días; sweep() quita del disco lo que ya no está en la BD.
+ * S23: también los que manda una IA o un flujo y aún no tienen apunte (db/uploads.js): mismo plazo y mismo espacio.
  */
 'use strict';
 
@@ -10,6 +11,8 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const DB = require('../db/quarter');
+const U = require('../db/uploads');
+const { getDB } = require('../db/database');
 
 const MAX_BYTES = 4 * 1024 * 1024;
 const QUOTA_BYTES = 200 * 1024 * 1024;
@@ -31,26 +34,59 @@ const cleanName = (n) => String(n || '').normalize('NFC').replace(/[\u0000-\u001
 const key = () => require('./agents/secret').filesKey();
 const file = (disk_name) => path.join(DIR, disk_name);
 
-function save(license_id, entry_id, buf, name) {
+/** Comprueba, cifra y escribe en el disco → { disk_name, mime, bytes } o { error }. `freed`: lo que deja libre el que sustituye. */
+function store(license_id, buf, freed = 0, disk_name = crypto.randomBytes(16).toString('hex')) {
   if (!Buffer.isBuffer(buf) || !buf.length) return { error: 'invalid_input' };
   if (buf.length > MAX_BYTES) return { error: 'file_too_big' };
   const mime = sniff(buf);
   if (!mime) return { error: 'file_type' };
-  const old = DB.getFile(license_id, entry_id);
-  if (DB.usage(license_id).bytes - (old?.bytes || 0) + buf.length > QUOTA_BYTES) return { error: 'files_full' };
+  if (DB.usage(license_id).bytes - freed + buf.length > QUOTA_BYTES) return { error: 'files_full' };
   fs.mkdirSync(DIR, { recursive: true, mode: 0o700 });
   const free = fs.statfsSync(DIR);
   if (free.bavail * free.bsize < MIN_FREE_BYTES) { console.error('[FILES] poco espacio libre: no se guardan documentos'); return { error: 'files_unavailable' }; }
-  const disk_name = crypto.randomBytes(16).toString('hex'), iv = crypto.randomBytes(12);
+  const iv = crypto.randomBytes(12);
   const c = crypto.createCipheriv('aes-256-gcm', key(), iv);
   c.setAAD(Buffer.from(`${license_id}:${disk_name}`));
   const enc = Buffer.concat([c.update(buf), c.final()]);
   fs.writeFileSync(file(disk_name), Buffer.concat([iv, c.getAuthTag(), enc]), { mode: 0o600, flag: 'wx' });
+  return { disk_name, mime, bytes: buf.length };
+}
+const nameFor = (name, mime) => cleanName(name) || `documento.${EXT[mime]}`;
+
+function save(license_id, entry_id, buf, name) {
+  const old = DB.getFile(license_id, entry_id), f = store(license_id, buf, old?.bytes);
+  if (f.error) return f;
   let out;
-  try { out = DB.saveFile(license_id, entry_id, { disk_name, name: cleanName(name) || `documento.${EXT[mime]}`, mime, bytes: buf.length }); }
-  catch (e) { unlink(disk_name); throw e; }
+  try { out = DB.saveFile(license_id, entry_id, { ...f, name: nameFor(name, f.mime) }); }
+  catch (e) { unlink(f.disk_name); throw e; }
   if (old) unlink(old.disk_name);
   return { file: out };
+}
+
+/* ── S23: archivos sin apunte todavía ── */
+/** Su nombre en el disco sale del file_id: así, cuando ya está unido a un apunte, se sabe que es ese y repetir la llamada no falla. */
+const diskNameOf = (file_id) => crypto.createHash('sha256').update(String(file_id)).digest('hex').slice(0, 32);
+/** `claim`: gasta el enlace de subida en la misma transacción; si otro llegó antes, no se guarda nada. */
+function saveUpload(license_id, buf, { id = U.newId(), name, livemode, claim = () => true }) {
+  let f;
+  try { f = store(license_id, buf, 0, diskNameOf(id)); } catch (e) { if (e.code === 'EEXIST') return { error: 'link_used' }; throw e; } // dos subidas a la vez con el mismo enlace
+  if (f.error) return f;
+  let out = null;
+  try { out = getDB().transaction(() => (claim() ? U.add(license_id, { ...f, id, livemode, name: nameFor(name, f.mime), days: RETENTION_DAYS }) : null))(); }
+  finally { if (!out) unlink(f.disk_name); }
+  return out ? { file: out } : { error: 'link_used' };
+}
+/** Pasa a ser el documento del apunte: cambia de tabla (ya va cifrado) y su file_id deja de existir. null si ya no estaba. */
+function attach(license_id, entry_id, u) {
+  const old = DB.getFile(license_id, entry_id);
+  const out = getDB().transaction(() => (U.take(license_id, u.id) ? DB.saveFile(license_id, entry_id, u) : null))();
+  if (out && old) unlink(old.disk_name);
+  return out;
+}
+/** Otra copia del mismo archivo, para un segundo apunte → datos para DB.saveFile, o null si no se puede. */
+function copy(license_id, u) {
+  const data = read(license_id, u), f = data ? store(license_id, data) : { error: 'missing' };
+  return f.error ? null : { ...f, name: u.name, created_at: u.created_at };
 }
 /** Contenido, o null si no está en el disco (p. ej. tras restaurar una copia de la BD). */
 function read(license_id, f) {
@@ -69,18 +105,18 @@ function remove(license_id, entry_id) {
   return true;
 }
 function removeAll(license_id) {
-  const all = DB.listFiles(license_id);
-  DB.deleteAllFiles(license_id);
+  const all = [...DB.listFiles(license_id), ...U.list(license_id)];
+  DB.deleteAllFiles(license_id); U.removeAll(license_id);
   for (const f of all) unlink(f.disk_name);
   return all.length;
 }
 /** Caducados y restos en disco de apuntes o cuentas borrados. */
 function sweep() {
-  DB.deleteOldFiles(RETENTION_DAYS);
+  DB.deleteOldFiles(RETENTION_DAYS); U.purge();
   let names; try { names = fs.readdirSync(DIR); } catch { return 0; }
   const alive = DB.diskNames(); let n = 0;
   for (const x of names) if (/^[0-9a-f]{32}$/.test(x) && !alive.has(x)) { unlink(x); n++; }
   return n;
 }
 
-module.exports = { MAX_BYTES, QUOTA_BYTES, RETENTION_DAYS, DIR, EXT, sniff, cleanName, save, read, remove, removeAll, sweep };
+module.exports = { MAX_BYTES, QUOTA_BYTES, RETENTION_DAYS, DIR, EXT, sniff, cleanName, save, saveUpload, attach, copy, unlink, read, remove, removeAll, sweep, diskNameOf };

@@ -122,6 +122,7 @@ me.get('/export', requireLicense, (req, res) => {
     ...require('../db/billing-plans').exportPlans(l.id), // S21: quotes y recurring_invoices
     quote_deals: require('../db/quote-deals').exportDeals(l.id), // S22: acuerdos con su aceptación firmada (sin enlaces)
     quarter: require('../db/quarter').exportQuarter(l.id), // S21: gestoría, facturas pedidas y lista de documentos
+    uploads: require('../db/uploads').exportUploads(l.id), // S23: documentos subidos y sin unir a un apunte
     automations: require('../db/automations').exportAutomations(l.id), // S21
     agent_permits: require('../db/agent-permits').exportPermits(l.id), // S22
     decisions: require('../db/decisions').exportDecisions(l.id), // S22: ¿Acerté?

@@ -148,11 +148,15 @@ const slimInvoice = (i) => ({
   customer_status: i.customer_status, rectifies_id: i.rectifies_id
 });
 
-/** Listado por páginas: query { from, to, status, q, limit, cursor }. La API da 100 enteras; el MCP, 25 con lo justo (`slim`). */
+// S23: en la URL llega como texto; vacío es no filtrar. Otra cosa es un error: ignorarla daría una lista equivocada.
+const PAID = { true: true, false: false, '': undefined, undefined: undefined, null: undefined };
+
+/** Listado por páginas: query { from, to, status, q, paid, limit, cursor }. La API da 100 enteras; el MCP, 25 con lo justo (`slim`). */
 function list({ license, query = {}, livemode = true, slim = false }) {
   const after = Page.decode('invoices', query.cursor), limit = slim ? Page.clampLimit(query.limit, 25, 100) : Page.clampLimit(query.limit, 100, 500);
   if (after === null) return Page.badCursor();
-  const { rows, next_cursor } = Page.page('invoices', D.listInvoices(license.id, { from: query.from, to: query.to, status: query.status, q: query.q, limit: limit + 1, livemode, after }), limit, i => [i.issue_date, i.id]);
+  if (Array.isArray(query.paid) || !Object.hasOwn(PAID, String(query.paid))) return fail(400, 'invalid_input', { field: 'paid', message: '"paid" debe ser true (cobradas) o false (pendientes de cobro).' });
+  const { rows, next_cursor } = Page.page('invoices', D.listInvoices(license.id, { from: query.from, to: query.to, status: query.status, q: query.q, paid: PAID[query.paid], limit: limit + 1, livemode, after }), limit, i => [i.issue_date, i.id]);
   return { status: 200, body: { invoices: slim ? rows.map(slimInvoice) : rows, next_cursor } };
 }
 
@@ -172,18 +176,24 @@ async function pdf({ license, id, livemode = true }) {
   return { status: 200, file: { body, contentType: 'application/pdf', filename: pdfName(inv) }, invoice: inv };
 }
 
-/** Factura en formato electrónico → { status, body?, file? }. */
-async function einvoice({ license, id, format, livemode = true }) {
-  const inv = find(license, id, livemode);
-  if (!inv) return notFound();
+/** S23: la factura en ese formato, sin anotar que se ha exportado → { status, body?, file? }. */
+async function renderFormat(license, inv, format) {
   const { renderEInvoice } = require('./xml');
   const r = await renderEInvoice(inv, String(format || 'ubl').toLowerCase(), await pdfOptions(license, inv));
   if (r.error) {
     const { error, ...extra } = r;
     return fail(error === 'invalid_input' ? 400 : 422, error, extra);
   }
-  D.addEvent(license.id, inv.id, 'exported', String(format || 'ubl'));
   return { status: 200, file: r };
 }
 
-module.exports = { issue, cancel, setStatus, updateLedgerEntry, get, list, einvoice, pdf, pdfOptions, pdfName, MESSAGES };
+/** Factura en formato electrónico → { status, body?, file? }. */
+async function einvoice({ license, id, format, livemode = true }) {
+  const inv = find(license, id, livemode);
+  if (!inv) return notFound();
+  const out = await renderFormat(license, inv, format);
+  if (out.file) D.addEvent(license.id, inv.id, 'exported', String(format || 'ubl'));
+  return out;
+}
+
+module.exports = { issue, cancel, setStatus, updateLedgerEntry, get, list, find, einvoice, renderFormat, pdf, pdfOptions, pdfName, MESSAGES };

@@ -10,6 +10,7 @@ const F = require('../../db/finance');
 const A = require('../../db/agents');
 const C = require('./context');
 const Ctl = require('./control');
+const Docs = require('./documents'); // S23
 const { getDB, upsertCompanyProfile } = require('../../db/database');
 const { receivables, addDays, r2, leaks, lateVatPeriod } = require('../../utils/finance');
 const { upcoming } = require('../../utils/fiscalCalendar');
@@ -21,6 +22,8 @@ const ENTRY_FIELDS = ['type', 'party_name', 'party_nif', 'invoice_number', 'invo
 const NUMS = ['base', 'vat_rate', 'vat_amount', 'irpf_rate', 'irpf_amount', 'total'];
 const realDate = (s) => { const d = new Date(`${s}T00:00:00Z`); return /^\d{4}-\d{2}-\d{2}$/.test(String(s)) && !isNaN(d) && d.toISOString().slice(0, 10) === s; };
 const agentName = (apiKey) => A.getProfile(apiKey.id)?.name || apiKey.name || '';
+/** El apunte del libro que ya es este mismo (`all`: los de su tipo), o algo falso. */
+const twinOf = (license, e, all) => F.findDuplicate(license.id, e) || (!e.invoice_number && all().find(o => C.keyOf(o) === C.keyOf(e) && o.invoice_date === e.invoice_date && Math.abs(o.total - e.total) < 0.01));
 
 async function addEntries(ctx) {
   const { license, apiKey, livemode, body = {} } = ctx;
@@ -36,36 +39,49 @@ async function addEntries(ctx) {
     }
     if (clean.total === undefined || clean.base === undefined) return C.bad(`Apunte ${i + 1}: faltan "base" y "total".`);
     if (!clean.party_name && !clean.party_nif) return C.bad(`Apunte ${i + 1}: falta "party_name" o "party_nif".`);
+    if (x.file_id && typeof x.file_id !== 'string') return C.bad(`Apunte ${i + 1}: "file_id" no es válido.`);
     const { entry, error } = F.normalizeEntry(clean);
     if (error) return C.bad(`Apunte ${i + 1}: "${error}" no es válido.`);
     list.push(entry);
   }
   const type = list[0].type;
   if (list.some(e => e.type !== type)) return C.bad('Envía los gastos y los ingresos en llamadas separadas.');
+  const sameType = () => F.allEntries(license.id).filter(e => e.type === type);
+  // S23: el documento de cada apunte. Que falte se dice antes de preguntar al dueño, no después.
+  const files = Docs.requested(license, livemode, raw);
+  const lost = files.findIndex((f, i) => f && !f.up && !(livemode && Docs.holds(license, twinOf(license, list[i], sameType)?.id, f.id)));
+  if (lost >= 0 && !ctx.replay && !Ctl.asked(ctx, 'add_ledger_entries', raw)) return { status: 404, body: { ...Docs.fileNotFound.body, index: lost } };
+  const documents = files.flatMap((f, i) => (f?.up ? [list.length > 1 ? `${f.up.name} (${list[i].party_name || list[i].party_nif})` : f.up.name] : []));
   const amount = r2(list.reduce((s, e) => s + Math.abs(e.total), 0));
-  const summary = { type, count: list.length, total: amount, items: list.slice(0, 20).map(e => `${e.type === 'expense' ? '−' : '+'}${e.total} € · ${e.party_name || e.party_nif} · ${e.invoice_date}`) };
+  const summary = { type, count: list.length, total: amount, items: list.slice(0, 20).map(e => `${e.type === 'expense' ? '−' : '+'}${e.total} € · ${e.party_name || e.party_nif} · ${e.invoice_date}`), ...(documents.length ? { documents } : {}) };
   return Ctl.guarded({ ...ctx, tool: 'add_ledger_entries', area: type === 'expense' ? 'expenses' : 'invoices', amount, payload: raw, summary }, () => {
     const sig = (e) => `${e.party_nif || (e.party_name || '').toLowerCase()}|${e.invoice_number}|${e.invoice_number ? '' : `${e.invoice_date}|${e.total}`}`;
-    const all = livemode ? F.allEntries(license.id).filter(e => e.type === type) : [];
-    const seen = new Set(), fresh = [], duplicates = [];
+    const all = livemode ? sameType() : [];
+    const seen = new Set(), fresh = [], duplicates = [], from = []; // from: qué apunte de la petición es cada uno de los nuevos
     for (const [index, e] of list.entries()) {
-      const twin = livemode && (F.findDuplicate(license.id, e) || (!e.invoice_number && all.find(o => C.keyOf(o) === C.keyOf(e) && o.invoice_date === e.invoice_date && Math.abs(o.total - e.total) < 0.01)));
+      const twin = livemode && twinOf(license, e, () => all);
       if (twin || seen.has(sig(e))) { duplicates.push({ index, ledger_entry_id: twin?.id ?? null }); continue; }
-      seen.add(sig(e)); fresh.push(e);
+      seen.add(sig(e)); fresh.push(e); from.push(index);
     }
-    let ids = [];
+    let ids = [], attached = from.map(i => !!files[i]?.up);
     if (livemode && fresh.length) {
-      getDB().transaction(() => {
-        ids = F.insertEntries(license.id, fresh);
-        A.markEntries(license.id, apiKey.id, agentName(apiKey), fresh.map((e, i) => ({ id: ids[i], summary: `${e.type === 'expense' ? '−' : '+'}${e.total} € · ${e.party_name || e.party_nif} · ${e.invoice_date}` })));
-      })();
+      const docs = Docs.forEntries(license, from.map(i => files[i]?.up));
+      try {
+        getDB().transaction(() => {
+          ids = F.insertEntries(license.id, fresh);
+          A.markEntries(license.id, apiKey.id, agentName(apiKey), fresh.map((e, i) => ({ id: ids[i], summary: `${e.type === 'expense' ? '−' : '+'}${e.total} € · ${e.party_name || e.party_nif} · ${e.invoice_date}` })));
+          attached = docs.save(ids);
+        })();
+      } catch (e) { docs.undo(); throw e; }
       require('../webhooks').emit(license.id, 'agent.entry_added', { agent: agentName(apiKey), ledger_entry_ids: ids, type, total: r2(fresh.reduce((s, e) => s + e.total, 0)) });
     }
     // Gastos de un trimestre ya cerrado sin trimestre elegido: se avisa (se pueden desgravar en el actual).
     // Los duplicados no se guardan: no se avisa de ellos.
     const skipped = new Set(duplicates.map(d => d.index));
     const late_vat = list.map((e, index) => ({ index, suggested_vat_period: e.type === 'expense' && !e.vat_period && !skipped.has(index) ? lateVatPeriod(e.invoice_date) : null })).filter(x => x.suggested_vat_period);
-    return { status: 200, body: { added: fresh.length, ledger_entry_ids: ids, duplicates, needs_review: fresh.filter(e => e.needs_review).length, late_vat, saved: !!livemode } };
+    const withFile = (index) => (from.includes(index) ? attached[from.indexOf(index)] : Docs.holds(license, duplicates.find(d => d.index === index).ledger_entry_id, files[index].id));
+    return { status: 200, body: { added: fresh.length, ledger_entry_ids: ids, duplicates, needs_review: fresh.filter(e => e.needs_review).length, late_vat,
+      ...(files.some(Boolean) ? { documents: files.flatMap((f, index) => (f ? [{ index, attached: withFile(index) }] : [])) } : {}), saved: !!livemode } };
   });
 }
 

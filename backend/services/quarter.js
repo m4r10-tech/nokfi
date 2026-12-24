@@ -80,7 +80,7 @@ function overview(license, id) {
     documents: expenses.map(e => { const f = docs.get(e.id); return { ...pub(e), file: f ? { name: f.name, bytes: f.bytes } : null }; }),
     counts: { income: entries.length - expenses.length, expenses: expenses.length, issued: D.listInvoices(license.id, { from: q.from, to: q.to, status: 'issued', limit: 1000 }).length },
     advisor: DB.getAdvisor(license.id), sends: DB.listSends(license.id, q.id).map(({ share_link_id: _s, ...s }) => s),
-    storage: { files: u.files, bytes: u.bytes, max: Files.QUOTA_BYTES }
+    storage: { files: u.files, loose: require('../db/uploads').count(license.id), bytes: u.bytes, max: Files.QUOTA_BYTES } // S23: loose, los subidos por la API y aún sin apunte
   };
 }
 

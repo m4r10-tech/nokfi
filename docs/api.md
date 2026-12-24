@@ -4,13 +4,13 @@
 > que se usa para construir el frontend en concordancia exacta. Cualquier cambio
 > en las rutas del backend debe reflejarse aquí ANTES de tocar el frontend.
 >
-> Estado actual (**2026-12-23, sesión 21**): suscripción mensual con **Stripe**
+> Estado actual (**2026-12-24, sesión 23**): suscripción mensual con **Stripe**
 > (3 Products: Mini / Pro / Max; trial de 14 días en Mini; precios desde el
 > `.env`, catálogo en `GET /api/payments/plans`). Auth por **email + clave +
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1779**.
+> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.4.0**. e2e: **1925**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -743,10 +743,10 @@ Cuánto quiere tener el dueño en el banco el último día de un mes. Una en mar
 | Ruta | Auth | Qué hace |
 |---|---|---|
 | `GET/POST /api/keys`, `GET /api/keys/summary`, `PATCH/DELETE /api/keys/:id` | Bearer | Claves de API: `nk_live_` (Pro y Max) y `nk_test_` (todos los planes) |
-| `GET /api/me/export` · `DELETE /api/me` | Bearer | Descargar todos mis datos · borrar la cuenta (RGPD). S20: la exportación incluye `oauth_connections` y `passports`; al borrar la cuenta, los pasaportes dejan de verificarse |
+| `GET /api/me/export` · `DELETE /api/me` | Bearer | Descargar todos mis datos · borrar la cuenta (RGPD). S20: la exportación incluye `oauth_connections` y `passports`; al borrar la cuenta, los pasaportes dejan de verificarse. S23: también `uploads`, los documentos subidos por la API y aún sin apunte (nombre, tipo, tamaño y fechas) |
 | `/api/oauth/*` (request, connections) | Bearer | S20: pantalla de permiso y conexiones OAuth del MCP (§13 ter) |
 | `GET/POST /api/share`, `DELETE /api/share/:id` · `GET /api/shared/:token` | Bearer · público | Enlaces de solo lectura para la gestoría (la página `/compartido/:token` lleva `noindex`). Cada apunte lleva `vat_period` (S20; la página marca «IVA en 2T»). El token sale como `***` en el log de peticiones (URL y Referer) |
-| `/api/quarter/*` · `GET /api/shared/:token/package` | Bearer · público | S21, uso de la app: cierre del trimestre (qué falta, pedir facturas, paquete, documentos en `/files/:entryId`). El segundo descarga el ZIP del trimestre con un enlace enviado a la gestoría (404 en los demás enlaces) |
+| `/api/quarter/*` · `GET /api/shared/:token/package` | Bearer · público | S21, uso de la app: cierre del trimestre (qué falta, pedir facturas, paquete, documentos en `/files/:entryId`). El segundo descarga el ZIP del trimestre con un enlace enviado a la gestoría (404 en los demás enlaces). S23: `storage` cuenta también los documentos subidos por la API (`loose`: los que aún no tienen apunte) y `DELETE /files` los borra con los demás |
 | `/api/dev/*` (webhooks, deliveries, calls, clients, jobs, playground, agents) | Bearer | Panel de Desarrolladores de la app. S20: `GET /api/dev/calls/stats?days=7\|30\|90&key_id=&mode=&client=` → `{ days, totals: { calls, errors, error_rate, avg_ms, p95_ms, per_day }, daily: [{ date, ok, errors }], top_paths, top_errors }` (días de España; los ids de las rutas se agrupan como `:id`) |
 | `POST /api/client-errors` | público, 20/min | Errores técnicos del frontend (`client_errors`). La tabla guarda como mucho 60 errores por minuto entre todas las fuentes (frontend y servidor) y 5.000 filas (se borran las más antiguas) |
 | `POST /api/events` | público, 30/min | **Sesión 12**: `{ name: 'cta_trial'|'checkout_start'|'tool_use', path }` → recuento por día, evento y ruta en `web_events` (sin IP, sin user-agent, sin cookies). Sale en el informe diario. `checkout_start` (S18d) = **página de pago abierta**: `/pago/<plan>` lo manda una sola vez por visita, cuando el formulario de Stripe se monta (o se sale a la página de Stripe); no se repite al cambiar de idioma, con «Reintentar» ni al volver con «atrás». En el informe sale como «páginas de pago abiertas». 204 / 400 |
@@ -779,11 +779,14 @@ jurídica real del perfil** y la emisión de facturas de prueba usa los **datos 
 reales** de Ajustes › Facturación (razón social, NIF, dirección): son datos del propio
 titular, no de terceros, y la factura `TEST-…` sale como saldría la real (decisión T7 de
 la S15b). Lo que no se ve en prueba son los datos de terceros y el libro.
+S23: con clave de prueba, `GET /ledger` enseña un libro de ejemplo, `/customers/:id` da siempre 404 y los archivos que
+subes solo los ven claves de prueba. Se puede probar todo el camino: nada se guarda (`saved: false`) ni se envía.
 
 **Idempotency-Key** (hasta 255 caracteres): la admiten los POST de `analyze`,
 `invoices/extract`, `webhooks`, `invoices` y `invoices/:id/rectify` (en estas dos es
 **obligatoria**, si no `400 idempotency_key_required`), `invoices/:id/cancel`,
-`invoices/:id/status` y `customers`; `/tax/*` y `webhooks/:id/test` la ignoran.
+`invoices/:id/status`, `customers` y, desde la S23, `invoices/:id/send`, `ledger` y
+`ledger/:id/document`; `/tax/*` y `webhooks/:id/test` la ignoran.
 Misma clave y mismo cuerpo → la misma respuesta con `Idempotent-Replayed: true`, sin
 ejecutar ni cobrar otra vez; otro cuerpo → `422 idempotency_key_reused`; aún en curso
 → `409 idempotency_in_progress`. Dura **24 h**, y **30 días** al emitir facturas
@@ -798,21 +801,102 @@ de la S15 era 401), `429 rate_limited` y `429 license_daily_limit_reached`. Los 
 llevan **`Retry-After`** en segundos (el límite por minuto, hasta que se libera un
 hueco; la cuota diaria, hasta las 00:00 UTC).
 
-**Listas por páginas** (S23): `GET /invoices` (`limit` 1-500, 100 por defecto), `/customers` (1-500, 500) y `/analyses`
-(1-100, 50) devuelven `next_cursor`: pásalo como `?cursor=` con los mismos filtros para seguir; en la última página es
+**Listas por páginas** (S23): `GET /invoices` (`limit` 1-500, 100 por defecto), `/customers` (1-500, 500), `/analyses`
+(1-100, 50) y `/ledger` (1-100, 25) devuelven `next_cursor`: pásalo como `?cursor=` con los mismos filtros para seguir; en la última página es
 `null`. Un cursor inventado o de otra lista → `400 invalid_cursor`.
 
 **El cliente de una factura** (S23): con `customer` (escrito a mano) se guarda en la libreta, salvo `save_customer: false`.
-Si ya hay uno con ese NIF, se actualiza lo que envíes y lo que no envíes se conserva; su email guardado no se cambia desde
-la API, el MCP ni n8n. La factura lleva siempre los datos que envías.
+Si ya hay uno con ese NIF, se actualiza lo que envíes y lo que no envíes se conserva; su email guardado no se cambia al
+emitir, ni por la API, ni por el MCP, ni desde n8n: para eso está `PATCH /customers/:id`, con el sí del dueño. La factura
+lleva siempre los datos que envías.
+
+**Rutas con permiso** (S23): las del libro, los clientes (`PATCH`), los documentos y enviar facturas hacen lo mismo que las
+herramientas de los agentes de §13 bis, con los mismos niveles y permisos. Si hace falta el sí del dueño →
+`403 owner_approval_required` con su `approval_id`; al aprobarlo, Nokfi lo hace solo. Las rutas de antes, `POST /customers`
+incluida, no cambian. Un dato mal escrito o desconocido da `400 invalid_input` con su `field`, en vez de ignorarse (en
+`POST /ledger`, el `message` dice qué apunte falla).
+
+**El libro** (S23):
+
+- `GET /ledger` busca en los ingresos y gastos, del más reciente al más antiguo. Filtros, todos opcionales: `q` (nombre, NIF,
+  número o concepto, sin importar mayúsculas ni acentos), `type` (`income` o `expense`), `from` y `to` (fecha de la factura),
+  `paid` (`true` o `false`), `min_total` y `max_total` (sin signo) y `missing_document=true` (gastos sin documento guardado).
+  `totals` suma **todo** lo que encaja, no solo la página:
+
+```json
+{
+  "entries": [{
+    "ledger_entry_id": 812, "type": "expense", "invoice_date": "2026-11-14", "due_date": null,
+    "party_name": "Gasolinera Ávila", "party_nif": "B76543214", "party_email": "", "invoice_number": "T-5521",
+    "concept": "Gasóleo", "category": "Transporte", "base": 50, "vat_rate": 21, "vat_amount": 10.5,
+    "irpf_rate": 0, "irpf_amount": 0, "total": 60.5, "paid": true, "paid_at": "2026-11-14", "vat_period": null,
+    "needs_review": false, "has_document": true, "invoice_id": null, "added_by_agent": "Claude"
+  }],
+  "totals": {
+    "income": { "count": 0, "base": 0, "vat": 0, "total": 0 },
+    "expense": { "count": 28, "base": 1400, "vat": 294, "total": 1694 }
+  },
+  "next_cursor": "WyJsZWRnZXIi…"
+}
+```
+
+- `POST /ledger` añade apuntes (`add_ledger_entries`). Con `file_id`, cada uno queda guardado con su documento.
+- `GET /ledger/:id` da un apunte. `PATCH /ledger/:id` lo corrige: envía solo lo que cambia. Con `{ "paid": true, "paid_at"? }` y nada
+  más, lo marca como cobrado o pagado (`mark_entry_paid`); `{ "paid": false }` lo deshace.
+- El apunte de una factura emitida en Nokfi solo admite cambios en `category`, `party_email` y el cobro: lo demás se rectifica
+  (`409 invoice_locked`, con su `invoice_id`).
+
+**Clientes y facturas** (S23):
+
+- `GET /customers/:id` y `PATCH /customers/:id` (`name`, `tax_id`, `email`, `address`, `postal_code`, `city`, `province`, `country`,
+  `equivalence_surcharge`). Poner el NIF de otro cliente → `409 customer_exists` con el `customer_id` que lo tiene.
+- `GET /invoices?paid=false` da las pendientes de cobro (sin anuladas ni rectificativas); `paid=true`, las cobradas.
+- `POST /invoices/:id/send` la envía por email con su PDF. Todo es opcional: `to` (por defecto, el email guardado del cliente),
+  `message` (hasta 1000 caracteres), `format` (`ubl`, `facturae` o `facturx`: adjunta también la factura electrónica) y `resend`.
+  Devuelve `{ sent: true, invoice_id, number, to }`. A la misma dirección, una vez cada 24 horas → `409 already_sent` con
+  `sent_at`, salvo con `resend: true`. Otros errores: `409 customer_email_missing`, `409 invoice_cancelled`, `502 email_failed`,
+  `503 email_unavailable` y `429 send_rate_limited` (30 envíos por hora y cuenta, los mismos que en la web).
+
+**Documentos** (S23). Se suben una vez y se usan por su `file_id`:
+
+```bash
+# 1. Subir la factura del proveedor: el cuerpo es el archivo (en n8n o Make, el cuerpo binario de la petición HTTP)
+curl --data-binary @factura.pdf -H "Authorization: Bearer nk_live_…" "https://nokfi.app/api/v1/files?name=factura.pdf"
+# → 201 { "file_id": "file_3f9c0a1b2c3d4e5f60718293", "name": "factura.pdf", "mime": "application/pdf",
+#         "bytes": 48213, "expires_at": "2028-03-23T10:15:00Z" }
+
+# 2. Leerla: POST /invoices/extract   { "files": [{ "file_id": "file_3f9c…" }] }   → la factura, con su file_id
+# 3. Apuntarla con su documento: POST /ledger   { "entries": [{ "type": "expense", …, "file_id": "file_3f9c…" }] }
+```
+
+- PDF, JPG, PNG, WebP o XML, hasta **4 MB**. El tipo lo decide el contenido, no el nombre ni la cabecera.
+- El `file_id` vale para cualquier clave de la misma cuenta y del mismo modo. Al unirlo a un apunte deja de existir: el documento
+  se pide entonces con `GET /ledger/:id/document`. Para un apunte que ya está en el libro, `POST /ledger/:id/document`
+  `{ file_id, replace? }`.
+- Se guardan **cifrados 15 meses** (455 días) desde que se suben, tengan apunte o no (`expires_at`), o hasta que el dueño los
+  quita en Finanzas › Trimestre. Cuentan en los **200 MB** de documentos de la cuenta, junto con los que se suben en la web.
+- **Sin clave**: `request_upload` da un enlace para subir (`PUT`, 15 minutos, un solo uso; si el archivo no vale, se puede repetir) y
+  `get_document_link`, uno para bajar (10 minutos). El enlace es el permiso: quien lo tenga puede usarlo. Los dos mueren al
+  revocar la clave que los pidió, y si no valen responden siempre lo mismo, `404 link_not_valid`. Tope propio de 600 peticiones
+  cada 15 min por IP.
+
+| Error al subir | Cuándo |
+|---|---|
+| `400 invalid_input` (`field: file`) | El cuerpo está vacío |
+| `413 file_too_big` | Pasa de 4 MB |
+| `415 file_type` | No es PDF, JPG, PNG, WebP ni XML |
+| `409 files_full` | Se han llenado los 200 MB de la cuenta |
+| `503 files_unavailable` | El servidor no puede guardar más ahora: prueba más tarde |
 
 | Grupo | Rutas |
 |---|---|
 | Especificación | `GET /openapi.json` (pública) |
 | Créditos | `GET /usage` → `{ plan, mode, daily_quota, used_today, daily_credits, daily_credits_used, daily_credits_left, pack_credits, credits_available }` (S15b: `daily_quota`/`used_today` se mantienen por compatibilidad e igualan a `daily_credits`/`daily_credits_used`; `pack_credits` es el saldo de paquetes, el mismo que en la web) |
 | Análisis | `POST /analyze`, `GET /analyses`, `GET /analyses/:id`, `PATCH /analyses/:id` (`{ title }`, renombrar), `DELETE /analyses/:id` (borrar con su plan de acción; no devuelve cuota) |
-| Facturas recibidas | `POST /invoices/extract` (PDF, imagen o texto con IA; XML UBL/Facturae/CII y Factur-X sin IA ni cuota) |
-| Emisión | `POST/GET /invoices`, `GET /invoices/:id`, `POST /invoices/:id/rectify`, `/cancel`, `/status`, `GET /invoices/:id/pdf`, `/xml?format=` · `GET/POST /customers` |
+| Facturas recibidas | `POST /invoices/extract` (PDF, imagen o texto con IA; XML UBL/Facturae/CII y Factur-X sin IA ni cuota). S23: cada archivo puede ir como `{ file_id }`; si no existe, `file_not_found` en `errors` |
+| Emisión | `POST/GET /invoices`, `GET /invoices/:id`, `POST /invoices/:id/rectify`, `/cancel`, `/status`, `POST /invoices/:id/send` (S23), `GET /invoices/:id/pdf`, `/xml?format=` · `GET/POST /customers`, `GET/PATCH /customers/:id` (S23) |
+| Libro (S23) | `GET/POST /ledger`, `GET/PATCH /ledger/:id`, `GET/POST /ledger/:id/document` |
+| Documentos (S23) | `POST /files?name=` · `PUT /files/upload/:token` y `GET /files/download/:token` (públicas: el enlace es el permiso) |
 | Herramientas sin IA | `GET/POST /tax/nif`, `POST /tax/vat` (tipos 0, 4, 10 y 21 %; el 5 % ya no se aplica), `/tax/withholding`, `/tax/model-130`, `GET /tax/quarter`, `/tax/calendar` |
 | Pasaporte (S20) | `GET /passports` (los del dueño; vacío con `nk_test_`) y `POST /passports/verify` (`{ id }` o `{ passport }`). Ver §15 |
 | Agentes de IA (S19) | `POST /agent/:tool`, `GET /agent/public-key` y `POST /agent/verify-receipt` (las dos últimas, públicas). Ver §13 bis |
@@ -864,9 +948,9 @@ modo → `400 too_many_endpoints`.
 
 (No confundir con `POST /api/webhooks/stripe`, el webhook **entrante** de Stripe de §4.)
 
-## 13. Servidor MCP (`/api/mcp`, versión 1.7.0)
+## 13. Servidor MCP (`/api/mcp`, versión 2.0.0)
 
-MCP por HTTP (`POST /api/mcp`, JSON-RPC) con la misma clave de API. 36 herramientas: las 17 de
+MCP por HTTP (`POST /api/mcp`, JSON-RPC) con la misma clave de API. 44 herramientas: las 25 de
 agentes (§13 bis) y estas 19:
 `extract_invoices`, `analyze`, `validate_tax_id`, `calculate_vat`,
 `calculate_withholding`, `estimate_model_130`, `fiscal_calendar`, `get_usage`,
@@ -881,7 +965,12 @@ devuelve el crédito) — S15b T4, más `verify_passport` y `list_passports` (S2
   `tools/list`, `ping`…) no gastan: tienen su propio tope, 300 mensajes por minuto.
 - **`list_invoices`** (S23): 25 facturas por página (hasta 100 con `limit`), cada una con lo justo para elegir (`id`, `number`,
   `kind`, `status`, fechas, `customer_name`, `customer_tax_id`, `total`, `paid`, `customer_status`, `rectifies_id`) y
-  `next_cursor`. Las líneas y los impuestos, con `get_invoice`. `list_analyses` también admite `cursor`.
+  `next_cursor`. Las líneas y los impuestos, con `get_invoice`. `list_analyses` también admite `cursor`. Con `paid: false`, solo las
+  pendientes de cobro (ni anuladas ni rectificativas).
+- **Una factura recibida, de principio a fin** (S23): `request_upload` → subir el archivo (`curl -T`) → `extract_invoices` con su
+  `file_id` → `check_action` → `add_ledger_entries` con el mismo `file_id`. El dueño dice que sí una vez y el apunte queda con su
+  documento. `extract_invoices` admite `file_id` en vez de `data` o `text`.
+- **`get_document_link`** (S23) añade al JSON un `resource_link` si la petición lleva `MCP-Protocol-Version: 2025-06-18` o posterior.
 - **Registro** (S23): en Desarrolladores › Registro cada herramienta sale con su nombre (`/api/mcp/<herramienta>` en
   `GET /api/dev/calls`) y su propio resultado: un error suyo viaja dentro de un HTTP 200.
 
@@ -891,18 +980,21 @@ remoto `streamable-http`); su `version` va siempre igual que la del servidor.
 ### 13 bis. Agentes de IA (S19)
 
 Nokfi ayuda al agente de IA de cada usuario: le da cifras comprobadas, revisa lo que va a
-hacer y le pide permiso al dueño cuando hace falta. Son **17 herramientas** (36 en total en el
-MCP), **sin IA y sin créditos**.
+hacer y le pide permiso al dueño cuando hace falta. Son **25 herramientas** (44 en total en el
+MCP), **sin IA y sin créditos**. Las 8 de la S23 (libro, clientes, enviar facturas y documentos) tienen además su propia
+ruta REST (§11).
 
 - Por MCP (`tools/call`) o por REST: `POST /api/v1/agent/<herramienta>` con un cuerpo JSON.
 - Claves reales en Pro y Max; `nk_test_` en todos los planes.
-- Cuentan en el límite por minuto de la clave. No usan `Idempotency-Key`.
+- Cuentan en el límite por minuto de la clave. Por esta ruta no usan `Idempotency-Key`; por las suyas, sí (§11).
 - Esquema de cada una en `GET /api/v1/openapi.json` (`/agent/{tool}`) y en `tools/list`.
 - En el MCP, un error llega como resultado con `isError: true` y el mismo JSON que en REST.
 
 **Con clave de prueba** se responde con un negocio de ejemplo y no se toca nada real: ni libro,
 ni saldo, ni movimientos, ni IBAN (`saved: false`). Sí se guardan los permisos pedidos y los
-comprobantes, marcados como de prueba. `complete_task` siempre da `404 task_not_found`.
+comprobantes, marcados como de prueba. `complete_task` siempre da `404 task_not_found`. S23: `list_customers` sale
+vacía, un `customer_id` da `404 customer_not_found` y `send_invoice` con una factura `TEST-…` lo comprueba todo y responde
+`{ sent: false, to, test: true }`, sin enviar nada.
 
 #### Herramientas
 
@@ -917,7 +1009,7 @@ comprobantes, marcados como de prueba. `complete_task` siempre da `404 task_not_
 | `list_agent_actions` | `limit?` (1-200; 50 por defecto), `before?` | Comprobantes de **esta** clave y de su modo |
 | `check_action` | `type` y `amount`, más `party_name` o `party_nif`. Opcionales: `invoice_number`, `invoice_date`, `due_date`, `base`, `vat_rate`, `vat_amount`, `irpf_amount`, `iban`, `ledger_entry_id` (obligatorio en `claim_payment`; rellena el resto) | `verdict`, `reasons`, `needs_owner_confirmation`, `agent_can_write`, `receipt_id`. `404 ledger_entry_not_found` |
 | `simulate` | `decisions` (1-10) | `baseline`, `simulated` (un punto por semana en `series`), `difference`, `assumed_monthly_income`, `assumed_monthly_spending` (sin los gastos fijos), `notes`. Sin saldo: `needs_balance`. `404 client_not_found` |
-| `add_ledger_entries` | `entries` (1-20, todos gastos o todos ingresos): `type`, `invoice_date`, `base`, `total` y `party_name` o `party_nif`; en gastos, `vat_period?` (S20, ver §8) | `added`, `ledger_entry_ids`, `duplicates`, `needs_review`, `late_vat` (gastos guardados de un trimestre ya vencido sin `vat_period`; no incluye los repetidos), `saved`. Los repetidos se saltan |
+| `add_ledger_entries` | `entries` (1-20, todos gastos o todos ingresos): `type`, `invoice_date`, `base`, `total` y `party_name` o `party_nif`; en gastos, `vat_period?` (S20, ver §8); `file_id?` (S23): su documento | `added`, `ledger_entry_ids`, `duplicates`, `needs_review`, `late_vat` (gastos guardados de un trimestre ya vencido sin `vat_period`; no incluye los repetidos), `saved`. Los repetidos se saltan. Con algún `file_id`, además `documents: [{ index, attached }]`; si uno no existe, `404 file_not_found` con su `index`, antes de preguntar al dueño. El mismo archivo en dos apuntes: cada uno lleva su copia |
 | `undo_agent_entry` | `ledger_entry_id` | `undone`. `404 agent_entry_not_found` si no lo añadió esta clave o ya se deshizo |
 | `mark_entry_paid` | `ledger_entry_id`, `paid_at?` (hoy por defecto) | `paid`, `paid_at`, `saved`. `404 ledger_entry_not_found`, `409 already_paid` |
 | `set_cash_balance` | `balance` | `balance`, `date`, `saved` |
@@ -925,6 +1017,14 @@ comprobantes, marcados como de prueba. `complete_task` siempre da `404 task_not_
 | `complete_task` | `task_id` (`action:…`) | `done`. Solo tareas del plan de acción; si no, `404 task_not_found` |
 | `start_exam` | — | Empieza el examen del carnet: `exam_id`, `expires_at`, `instructions`, `business`, `cases` (20) y `answer_format`. `409 permit_off`, `409 exam_not_needed`, `429 exam_limit` |
 | `submit_exam` | `exam_id`, `answers` (`case_id`, `decision`: `do` o `stop`, y `reason` si es `stop`) | `passed`, `score`, `total`, `critical_failures`, `failed_topics`, `next`, `attempts_left`. `404 exam_not_found`, `409 exam_expired`, `409 exam_already_submitted` |
+| `search_ledger` (S23) | Todo opcional: `q`, `type`, `from`, `to`, `paid`, `min_total`, `max_total`, `missing_document`, `limit` (1-100; 25 por defecto), `cursor` | `entries`, `totals` de todo lo que encaja y `next_cursor` (§11) |
+| `update_ledger_entry` (S23) | `ledger_entry_id` y lo que cambia: `party_name`, `party_nif`, `party_email`, `invoice_number`, `invoice_date`, `due_date`, `concept`, `category`, `base`, `vat_rate`, `vat_amount`, `irpf_rate`, `irpf_amount`, `total`, `vat_period`, o `paid: false` para deshacer un cobro o pago. `due_date` y `vat_period` se quitan con `null` | `changed` (los campos que cambian; vacío si ya estaba así), `entry`, `saved`. `404 ledger_entry_not_found`, `409 invoice_locked`, `409 entry_changed` (alguien lo cambió entre la petición y el sí: no se toca) |
+| `list_customers` (S23) | `q?` (nombre o NIF), `limit?` (1-100; 25 por defecto), `cursor?` | `customers`, `next_cursor` |
+| `save_customer` (S23) | Sin `customer_id`, crea (`name` obligatorio); con él, cambia solo lo que envías: `name`, `tax_id`, `email`, `address`, `postal_code`, `city`, `province`, `country`, `equivalence_surcharge` | `customer_id`, `customer`, `created`, `changed` (al cambiar), `saved`. `404 customer_not_found`, `409 customer_exists` (con el `customer_id` que ya tiene ese NIF), `409 customer_changed` |
+| `send_invoice` (S23) | `invoice_id`; `to?`, `message?`, `format?` y `resend?` (§11) | `sent`, `invoice_id`, `number`, `to`. `404 not_found`, `409 already_sent`, `409 customer_email_missing`, `409 customer_email_changed`, `409 invoice_cancelled` |
+| `request_upload` (S23) | `name`: el nombre del archivo | `file_id`, `upload_url`, `method` (`PUT`), `max_bytes`, `expires_at` (15 minutos) y `how`: la orden `curl` ya escrita |
+| `attach_document` (S23) | `ledger_entry_id`, `file_id`, `replace?` | `ledger_entry_id`, `document` (`name`, `mime`, `bytes`), `saved`. `404 file_not_found`, `409 document_exists` (se cambia con `replace: true`), `409 document_changed`, `409 invoice_locked` |
+| `get_document_link` (S23) | `invoice_id` y `format?` (`pdf` por defecto, `ubl`, `facturae`, `facturx`, `cii`), **o** `ledger_entry_id` | `url` (10 minutos), `filename`, `mime`, `expires_at`. `404 not_found`, `404 ledger_entry_not_found`, `404 document_not_found` |
 
 Comunes: `400 invalid_input` (dato que falta o no vale), `404 unknown_tool` (REST; en MCP, error
 `-32602`) y los de permisos de abajo, que solo afectan a las que escriben.
@@ -989,15 +1089,25 @@ impuestos):
 
 | Acción | Área |
 |---|---|
-| Emitir, rectificar o anular factura · `add_ledger_entries` de ingresos | Facturas |
-| `add_ledger_entries` de gastos · `mark_entry_paid` de un gasto | Gastos |
+| Emitir, rectificar, anular o enviar factura · `add_ledger_entries` y `update_ledger_entry` de ingresos | Facturas |
+| `add_ledger_entries` y `update_ledger_entry` de gastos · `mark_entry_paid` de un gasto | Gastos |
 | Estado de una factura · `mark_entry_paid` de un ingreso | Cobros |
-| `set_cash_balance`, `import_bank_movements`, `complete_task`, `undo_agent_entry` · análisis, webhooks y clientes | Otras (`other`) |
+| `set_cash_balance`, `import_bank_movements`, `complete_task`, `undo_agent_entry`, `save_customer`, `request_upload`, `attach_document` · análisis, webhooks y clientes | Otras (`other`) |
 
 - **`set_cash_balance` pide permiso siempre**, aunque el agente esté en nivel 3 y el saldo quepa en su
   máximo: un saldo falso estropea todos los cálculos. Solo «solo leer» en las cuatro áreas lo impide.
+- **También piden permiso siempre** (S23), porque deciden a quién se escribe o cambian algo del dueño:
+  - `send_invoice` a una dirección que no es la guardada del cliente, o con un `message` propio;
+  - `save_customer`, si cambia el nombre o el NIF que el cliente ya tenía, o si pone o cambia el email de uno que ya existe
+    (allí irían sus facturas). Crear uno o rellenar lo demás, no;
+  - `update_ledger_entry` de un apunte que no añadió esta misma clave, o si cambia `party_email` (ahí van los recordatorios de
+    cobro). En los que añadió ella sigue su nivel, y el importe que cuenta es el mayor entre el total de antes y el de después;
+  - `attach_document` con `replace: true`, si el apunte ya tenía documento.
 - **El resto del área `other` nunca pide permiso.** Solo se impiden si las **cuatro** áreas están en
   nivel 1. Como Impuestos no tiene aún ninguna acción propia, su nivel solo cuenta para esto.
+- **Lo que ve el dueño** antes de decir que sí (S23), en el email, en Inicio y en Agentes: el antes y el después de cada dato que
+  cambia (`summary.changes`: `[{ field, from, to }]`, `null` = vacío), el documento, y al enviar una factura el destino, si no es
+  la dirección guardada y el texto entero.
 - **Normas del dueño**: máximo por acción, caja mínima, empresas bloqueadas y notas. Al escribir
   solo se impone el **máximo**. La caja mínima y las empresas bloqueadas cambian lo que responde
   `check_action`, pero no frenan una escritura. Las notas solo se enseñan al agente. A una empresa
@@ -1018,7 +1128,8 @@ Cuando hace falta permiso:
 1. El dueño lo aprueba o lo rechaza en Inicio, en Desarrolladores → Agentes o desde el email que le llega.
 2. **Al aprobarlo, Nokfi lo hace en el momento (S21)**, con los mismos controles que si lo pidiera el agente.
 3. El agente se entera con `get_approval` o con el webhook `agent.approval_decided`. Si repite **la misma
-   llamada con la misma clave**, recibe el resultado y no se hace dos veces. Si cambia un dato, es otro permiso.
+   llamada con la misma clave**, recibe el resultado y no se hace dos veces. Si cambia un dato, es otro permiso. En
+   `update_ledger_entry` y `save_customer`, repetirla da `changed: []` (ya está así); lo que cambió está en `get_approval`.
 4. Vale **una vez** y hasta **7 días desde que se pidió** (hora UTC). Si al aprobarlo ya no se puede hacer,
    `get_approval` da `failed` con el motivo y el permiso no se gasta.
 
@@ -1115,6 +1226,11 @@ Dato no válido → `400 invalid_input` con `field`; no existe, no es tuyo o ya 
 - Impuestos: solo España (303 y 130), estimados con lo que hay en el libro.
 - Los mensajes de revisión, permisos, tareas y supuestos salen solo en español; los códigos son estables.
 - Está cubierto por los e2e, pero aún no se ha probado en clientes reales de Claude o ChatGPT.
+- `search_ledger` no busca en la categoría, solo en el nombre, el NIF, el número y el concepto.
+- Un archivo subido y sin apunte no se puede listar ni borrar por la API: el dueño ve cuántos hay en Finanzas › Trimestre y los
+  quita con «Borrar los documentos», que los borra todos.
+- Una vista previa de un enlace de descarga (la de un chat, por ejemplo) también baja el archivo: el enlace vale para cualquiera
+  que lo tenga durante sus 10 minutos.
 
 ### 13 ter. Conectar por OAuth (S20, fase 9)
 

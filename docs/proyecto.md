@@ -1,13 +1,13 @@
 # Nokfi — Documento maestro del producto
 
-> Última actualización: **2026-12-23 (sesión 21)**. Estado: **producción en vivo
+> Última actualización: **2026-12-24 (sesión 23)**. Estado: **producción en vivo
 > bajo HTTPS con Cloudflare (Full strict) y cobros reales Stripe**.
 >
 > Este es el documento de referencia del producto Nokfi. Para el contrato técnico
 > Backend↔Frontend ver [`api.md`](api.md); para el despliegue y operación del VPS
 > ver [`deploy.md`](deploy.md). Las secciones 20-23 son históricas (handoffs).
 
-## 0. Estado actual (2026-12-23)
+## 0. Estado actual (2026-12-24)
 
 - **Producto**: diagnóstico y finanzas para autónomos y pymes de España. Libro de
   facturas (lectura con IA de PDF, fotos y facturas electrónicas), impuestos del
@@ -23,7 +23,7 @@
   último respaldo desde 2026-10; ver `docs/deploy.md` «IA local»). Cerebras
   salió el 2026-10-22. Topes de gasto opcionales en `utils/aiBudget.js`. Gemini
   ya no se usa por defecto (queda como proveedor opcional en el código).
-- **Integraciones**: API pública v1, servidor MCP 1.7.0, nodo n8n 0.4.0
+- **Integraciones**: API pública v1, servidor MCP 2.0.0, nodo n8n 0.4.0
   (publicado en npm; sin las herramientas de agentes). Ficha del registro oficial de MCP
   (`app.nokfi/nokfi`) en `integrations/mcp-registry/server.json`.
 - **Automatizaciones (S21)**: recetas ya hechas con interruptor (reclamar cobros, enviar cada factura al emitirla, aviso
@@ -73,11 +73,19 @@
   enlace de 90 días con un ZIP: libro, facturas emitidas en PDF, documentos guardados y lista de lo que falta. Dos
   recetas más en Automatizaciones: avisar de lo que falta y mandarlo solo (`services/quarter.js`).
 - **Documentos guardados (S21)**: solo si el dueño los adjunta o lo marca al leer facturas (apagado por defecto). Cifrados
-  con AES-256-GCM en `<DB_PATH>.files/`, 4 MB por archivo, 200 MB por cuenta, 15 meses (`services/files.js`).
-- **Agentes de IA (S19)**: 17 herramientas sin IA ni créditos para el agente del
+  con AES-256-GCM en `<DB_PATH>.files/`, 4 MB por archivo, 200 MB por cuenta, 15 meses (`services/files.js`). S23: también los
+  que sube una IA o un flujo del dueño, con el mismo cifrado, plazo y espacio; Finanzas → Trimestre dice cuántos hay y cuántos
+  siguen sin apunte (`db/uploads.js`).
+- **De principio a fin desde una IA o un flujo (S23)**: por el MCP y la API se puede leer la factura de un proveedor, ver que no está
+  repetida y apuntarla **con su documento** (el dueño dice que sí una vez); buscar en el libro con sus totales y corregir un apunte
+  (el dueño ve el antes y el después); llevar la libreta de clientes; y enviar una factura emitida. Cambiar a quién se envía algo
+  (otra dirección, un texto propio, el email guardado de un cliente) pide permiso siempre: una IA puede estar engañada por un
+  texto que ha leído. Los archivos se suben y se bajan con enlaces que caducan en minutos. Servicios: `services/agents/ledger.js`,
+  `customers.js`, `documents.js` e `input.js`. Ver `docs/api.md` §11 y §13 bis.
+- **Agentes de IA (S19)**: 25 herramientas sin IA ni créditos (17 hasta la S23) para el agente del
   usuario (ver, revisar, simular y escribir), con permisos del dueño y comprobantes
   firmados. Lo que pide permiso llega al dueño por email y a Inicio; al aprobarlo, Nokfi lo hace
-  en el momento (S21). 36 herramientas en total en el MCP (con `verify_passport` y `list_passports`, S20). Ver `docs/api.md` §13 bis y, sobre
+  en el momento (S21). 44 herramientas en total en el MCP (con `verify_passport` y `list_passports`, S20). Ver `docs/api.md` §13 bis y, sobre
   lo que aún no hace, sus «Límites conocidos».
 - **Carnet para tus IAs (S22)**: interruptor por agente en Desarrolladores → Agentes, apagado por defecto. Encendido, el agente
   no escribe nada hasta aprobar un examen de 20 casos con trampas (factura repetida, IBAN cambiado, órdenes escondidas…) sobre
@@ -117,9 +125,9 @@
   vez al decidir. El dueño puede decidir siempre; gana el primero. Desde las 18:00 de España le llega una línea al día y, al volver, un resumen;
   las automatizaciones vuelven a como estaban, salvo las que él haya tocado mientras. El email de la persona se borra al terminar o si dice que no
   (`services/away.js`, `db/away.js`, `utils/awayEmails.js`; lo mueve el motor de automatizaciones).
-- **Tests**: `cd backend && node test/e2e.test.js` → **1779** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **1925** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
-  y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente, `s22-acerte`, los cambios apuntados y su resultado, `s22-vacaciones`, una ausencia vista por el dueño y por su persona de confianza, `s22-meta`, una meta con sus pasos, la línea de Inicio y el día final, y `s22-version`, que «Recargar» trae la versión nueva aunque haya algo a medias).
+  y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente, `s22-acerte`, los cambios apuntados y su resultado, `s22-vacaciones`, una ausencia vista por el dueño y por su persona de confianza, `s22-meta`, una meta con sus pasos, la línea de Inicio y el día final, y `s22-version`, que «Recargar» trae la versión nueva aunque haya algo a medias; S23: `s23-fallos`, `/api-docs` completo y el registro de llamadas, y `s23-libro`, los permisos de corregir un apunte, cambiar un cliente, enviar una factura y apuntar una con su documento, vistos y aprobados por el dueño).
 
 ---
 
@@ -273,7 +281,7 @@ nokfi/
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents, passports (S20)
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20)
-│   └── test/           # e2e.test.js + session*.tests.js (1779)
+│   └── test/           # e2e.test.js + session*.tests.js (1925)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -351,7 +359,7 @@ onboarding.
 (normas del dueño), `agent_approvals` (permisos, con la huella del contenido y
 7 días de caducidad), `agent_actions` (comprobantes firmados), `agent_entries`
 (apuntes añadidos por agentes), `party_ibans` (huella y 4 últimos del IBAN de un proveedor,
-nunca entero) y `ledger_files`, `invoice_requests` y `quarter_sends` (S21: documentos guardados, facturas pedidas y trimestres enviados, `db/quarter.js`), `quotes`, `quote_counters` y `recurring_invoices` (S21: presupuestos y facturas que se repiten, `db/billing-plans.js`), `quote_deals`, `quote_deal_links` (solo la huella de cada enlace), `quote_deal_events`, `quote_deal_proposals` y `quote_deal_mails` (S22: presupuestos con enlace, `db/quote-deals.js`), `decisions` (S22: ¿Acerté?, `db/decisions.js`), `away_periods` y `away_decisions` (S22: modo vacaciones y lo que decidió la persona de confianza, `db/away.js`), `goals`, `goal_steps` y `goal_weeks` (S22: la meta, sus pasos y a cuánto iba cada semana, `db/goals.js`), `automations` y `automation_runs` (S21: automatizaciones y sus casos), `bank_movements` (movimientos del extracto que sube el dueño, `key_id` 0, o que pasa el agente, con la factura con la que casan). Son tablas nuevas: las
+nunca entero) y `ledger_files`, `invoice_requests` y `quarter_sends` (S21: documentos guardados, facturas pedidas y trimestres enviados, `db/quarter.js`), `quotes`, `quote_counters` y `recurring_invoices` (S21: presupuestos y facturas que se repiten, `db/billing-plans.js`), `quote_deals`, `quote_deal_links` (solo la huella de cada enlace), `quote_deal_events`, `quote_deal_proposals` y `quote_deal_mails` (S22: presupuestos con enlace, `db/quote-deals.js`), `decisions` (S22: ¿Acerté?, `db/decisions.js`), `away_periods` y `away_decisions` (S22: modo vacaciones y lo que decidió la persona de confianza, `db/away.js`), `goals`, `goal_steps` y `goal_weeks` (S22: la meta, sus pasos y a cuánto iba cada semana, `db/goals.js`), `automations` y `automation_runs` (S21: automatizaciones y sus casos), `uploads` y `upload_links` (S23: archivos subidos y aún sin apunte, y sus enlaces de un solo uso, de los que solo se guarda la huella, `db/uploads.js`), `bank_movements` (movimientos del extracto que sube el dueño, `key_id` 0, o que pasa el agente, con la factura con la que casan). Son tablas nuevas: las
 anteriores no cambian. Se borran con la licencia y salen en «descargar mis datos» (de las listas largas,
 5.000 filas como mucho; del IBAN, los 4 últimos caracteres, no la huella). El secreto que firma los
 comprobantes y hace la huella **no está en la base de datos**: ver [`deploy.md`](deploy.md) §1.
@@ -410,7 +418,7 @@ Detalle de cada endpoint y sus códigos de error: ver [`api.md`](api.md).
 | Finanzas | `/api/ledger`, `/api/finance/*`, `/api/dashboard`, `/api/invoicing/*`, `/api/bank/*`, `/api/quarter/*`, `/api/automations/*`, `/api/decisions/*`, `/api/goals/*` | Bearer |
 | Cuenta | `/api/keys`, `/api/me`, `/api/share`, `/api/dev/*` | Bearer |
 | Público | `/api/shared/:token` (y `/package`), `/api/client-errors`, `/api/events`, `/api/geo` | sin auth (con límite) |
-| API v1 / MCP | `/api/v1/*`, `/api/mcp` | clave `nk_live_` / `nk_test_` (sin clave: `openapi.json`, `agent/public-key` y `agent/verify-receipt`); en `/api/mcp`, también token OAuth (S20) |
+| API v1 / MCP | `/api/v1/*`, `/api/mcp` | clave `nk_live_` / `nk_test_` (sin clave: `openapi.json`, `agent/public-key`, `agent/verify-receipt` y, con su enlace, `files/upload/:token` y `files/download/:token`); en `/api/mcp`, también token OAuth (S20) |
 | OAuth (S20) | `/.well-known/oauth-*`, `/oauth/{authorize,token,register,revoke}` · `/api/oauth/*` | público (con límite) · Bearer |
 | Historial | `/api/analyses`, `/api/analyses/:id` | Bearer (scoped por licencia) |
 | Perfil | `GET/PUT /api/profile` | Bearer (scoped por licencia) |

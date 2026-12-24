@@ -134,7 +134,7 @@ const InvoiceInput = {
   description: 'Tipo automático: F1 con NIF del cliente; F2 (simplificada, máx. 400 € IVA incluido) sin él. El IVA se calcula por tipo sobre la suma de bases (EN 16931).',
   properties: {
     customer_id: { type: 'integer', description: 'Cliente de la libreta (GET /customers)' },
-    customer: { ...Party, description: 'Cliente escrito a mano. Se guarda en la libreta salvo save_customer=false; si ya está (mismo NIF), se actualiza lo que envíes, lo que no envíes se conserva y su email guardado no se cambia desde la API' },
+    customer: { ...Party, description: 'Cliente escrito a mano. Se guarda en la libreta salvo save_customer=false; si ya está (mismo NIF), se actualiza lo que envíes, lo que no envíes se conserva y su email guardado no se cambia al emitir (para eso, PATCH /customers/{id})' },
     save_customer: { type: 'boolean', default: true },
     lines: { type: 'array', minItems: 1, maxItems: 200, items: { $ref: '#/components/schemas/InvoiceLine' } },
     irpf_rate: { type: 'number', enum: [0, 1, 2, 7, 15, 19], default: 0 },
@@ -200,7 +200,7 @@ const spec = {
   info: {
     title: 'Nokfi API',
     version: '1.4.0',
-    description: 'API de Nokfi para automatizaciones (n8n, Make, Zapier…). Claves reales (nk_live_) en los planes Pro y Max; cada análisis o extracción consume 1 de la cuota diaria del plan, igual que en la web. Claves de prueba (nk_test_) en todos los planes: devuelven datos de ejemplo con la misma forma, validan la entrada igual y no gastan cuota. El modo prueba está separado del real, como en Stripe: una clave nk_test_ no ve el historial de análisis, la libreta de clientes, el libro (los impuestos calculados desde el libro salen a cero), los trabajos ni los webhooks reales, y una clave real no ve los de prueba. Las herramientas fiscales (/tax/*) y la emisión de facturas (/invoices, /customers) no usan IA ni gastan cuota. Idempotency-Key: la admiten los POST de /analyze, /invoices/extract, /webhooks, /invoices (obligatoria), /invoices/{id}/rectify (obligatoria), /invoices/{id}/cancel, /invoices/{id}/status y /customers; las herramientas /tax/* y /webhooks/{id}/test la ignoran (no cambian nada). Un reintento con la misma clave y el mismo cuerpo devuelve la misma respuesta sin ejecutarse ni cobrarse dos veces; la clave dura 24 h, y 30 días al emitir facturas. Solo se guardan las respuestas correctas: tras un error (4xx o 5xx) el reintento con la misma clave se ejecuta de verdad. Los 429 llevan la cabecera Retry-After (segundos). ' + WEBHOOKS_DOC
+    description: 'API de Nokfi para automatizaciones (n8n, Make, Zapier…). Claves reales (nk_live_) en los planes Pro y Max; cada análisis o extracción consume 1 de la cuota diaria del plan, igual que en la web. Claves de prueba (nk_test_) en todos los planes: devuelven datos de ejemplo con la misma forma, validan la entrada igual y no gastan cuota. El modo prueba está separado del real, como en Stripe: una clave nk_test_ no ve el historial de análisis, la libreta de clientes, el libro (los impuestos calculados desde el libro salen a cero), los trabajos ni los webhooks reales, y una clave real no ve los de prueba. Las herramientas fiscales (/tax/*), la emisión de facturas (/invoices, /customers), el libro (/ledger) y los documentos (/files) no usan IA ni gastan cuota. Idempotency-Key: la admiten los POST de /analyze, /invoices/extract, /webhooks, /invoices (obligatoria), /invoices/{id}/rectify (obligatoria), /invoices/{id}/cancel, /invoices/{id}/status, /invoices/{id}/send, /customers, /ledger y /ledger/{id}/document; las herramientas /tax/* y /webhooks/{id}/test la ignoran (no cambian nada). Un reintento con la misma clave y el mismo cuerpo devuelve la misma respuesta sin ejecutarse ni cobrarse dos veces; la clave dura 24 h, y 30 días al emitir facturas. Solo se guardan las respuestas correctas: tras un error (4xx o 5xx) el reintento con la misma clave se ejecuta de verdad. Los 429 llevan la cabecera Retry-After (segundos). ' + WEBHOOKS_DOC
   },
   servers: [{ url: 'https://nokfi.app/api/v1' }],
   components: {
@@ -267,7 +267,8 @@ const spec = {
                       name: { type: 'string' },
                       mime: { type: 'string', enum: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/xml', 'text/xml'] },
                       data: { type: 'string', description: 'Archivo en base64 (máx. 5 MB)' },
-                      text: { type: 'string', description: 'Alternativa a data: texto ya extraído o el XML de la factura electrónica' }
+                      text: { type: 'string', description: 'Alternativa a data: texto ya extraído o el XML de la factura electrónica' },
+                      file_id: { type: 'string', description: 'Alternativa a data: un archivo ya subido (POST /files). La factura leída lo devuelve, para apuntarla con su documento' }
                     } }
                   },
                   lang: { type: 'string', enum: ['es', 'en', 'fr', 'it', 'de', 'pl'] }
@@ -279,8 +280,8 @@ const spec = {
         },
         responses: {
           200: { description: 'Facturas y documentos no leídos', content: { 'application/json': { schema: { type: 'object', properties: {
-            invoices: { type: 'array', items: { allOf: [{ $ref: '#/components/schemas/Invoice' }, { type: 'object', properties: { source_format: { type: 'string', enum: ['Facturae', 'UBL', 'Factur-X'], description: 'Solo en facturas electrónicas leídas sin IA' } } }] } },
-            errors: { type: 'array', items: { type: 'object', properties: { file_name: { type: 'string' }, error: { type: 'string', enum: ['pdf_scanned', 'unsupported_type', 'unsupported_xml', 'file_too_large', 'empty_file', 'unreadable_file'] }, message: { type: 'string' } } } },
+            invoices: { type: 'array', items: { allOf: [{ $ref: '#/components/schemas/Invoice' }, { type: 'object', properties: { source_format: { type: 'string', enum: ['Facturae', 'UBL', 'Factur-X'], description: 'Solo en facturas electrónicas leídas sin IA' }, file_id: { type: 'string', description: 'Solo si se envió con file_id' } } }] } },
+            errors: { type: 'array', items: { type: 'object', properties: { file_name: { type: 'string' }, error: { type: 'string', enum: ['pdf_scanned', 'unsupported_type', 'unsupported_xml', 'file_too_large', 'empty_file', 'unreadable_file', 'file_not_found'] }, message: { type: 'string' } } } },
             ai_used: { type: 'boolean', description: 'false si todo eran facturas electrónicas: no se ha gastado cuota' }
           } } } } },
           202: { description: 'Trabajo en cola (?async=true)', content: { 'application/json': { schema: { $ref: '#/components/schemas/Job' } } } },
@@ -329,9 +330,10 @@ const spec = {
         parameters: [
           { name: 'from', in: 'query', schema: { type: 'string', format: 'date' } }, { name: 'to', in: 'query', schema: { type: 'string', format: 'date' } },
           { name: 'status', in: 'query', schema: { type: 'string', enum: ['issued', 'cancelled'] } }, { name: 'q', in: 'query', schema: { type: 'string' }, description: 'Número, cliente o NIF' },
+          { name: 'paid', in: 'query', schema: { type: 'boolean' }, description: 'true: cobradas. false: pendientes de cobro (ni anuladas ni rectificativas)' },
           { name: 'limit', in: 'query', schema: { type: 'integer', maximum: 500, default: 100 } }, Cursor
         ],
-        responses: { 200: { description: '{ invoices: [...], next_cursor } (sin líneas)' }, 400: { description: 'invalid_cursor' } }
+        responses: { 200: { description: '{ invoices: [...], next_cursor } (sin líneas)' }, 400: { description: 'invalid_cursor o invalid_input (field: paid)' } }
       },
       post: {
         summary: 'Emitir una factura', description: INVOICING_DOC,
@@ -506,6 +508,65 @@ P['/passports/verify'] = { post: { summary: 'Comprobar un pasaporte: por id o co
   requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', properties: { id: { type: 'string', description: 'pp_…' }, passport: { type: 'object' } } } } } },
   responses: { 200: { description: '{ valid, status: valid|expired|revoked|inactive|invalid_signature|not_found, id, issued_at, expires_at, revoked_at? }' }, 400: { description: 'invalid_input' }, 404: { description: 'passport_not_found (por id)' } } } };
 
+/* ── S23: el libro, los clientes, enviar facturas y los documentos. Son las herramientas de los agentes: el cuerpo sale de su catálogo. ── */
+const bodyOf = (tool, idField, more = {}) => {
+  const s = require('../services/agents').MCP_TOOLS.find(t => t.name === tool).inputSchema, { [idField]: _id, ...properties } = s.properties, required = (s.required || []).filter(k => k !== idField);
+  return { required: true, content: { 'application/json': { schema: { type: 'object', properties: { ...properties, ...more }, ...(required.length ? { required } : {}), additionalProperties: false } } } };
+};
+const ok = (description, schema) => ({ 200: { description, ...(schema ? { content: { 'application/json': { schema } } } : {}) } });
+const file = { schema: { type: 'string', format: 'binary' } };
+const rawFile = { required: true, description: 'El archivo tal cual (PDF, JPG, PNG, WebP o XML), hasta 4 MB. El tipo lo decide su contenido', content: { 'application/octet-stream': file } };
+const Idem = { $ref: '#/components/parameters/IdempotencyKey' };
+const uploadErrors = { 400: { description: 'invalid_input (field: file): falta el archivo' }, 409: { description: 'files_full: se han llenado los 200 MB de documentos de la cuenta. Se quitan en Finanzas › Trimestre' }, 413: { description: 'file_too_big (más de 4 MB)' }, 415: { description: 'file_type: no es PDF, JPG, PNG, WebP ni XML' }, 503: { description: 'files_unavailable: prueba más tarde' } };
+const linkPath = [{ name: 'token', in: 'path', required: true, schema: { type: 'string' } }];
+const linkGone = { description: 'link_not_valid: caducado, ya usado o de una clave revocada. La respuesta es siempre la misma', content: errorContent };
+const linkLimited = { description: 'rate_limited (límite por IP)', content: errorContent };
+Object.assign(spec.components.schemas, {
+  LedgerEntry: { type: 'object', description: 'Apunte del libro de ingresos y gastos', properties: {
+    ledger_entry_id: { type: 'integer' }, type: { type: 'string', enum: ['income', 'expense'] }, invoice_date: { type: 'string', format: 'date' }, due_date: { type: 'string', format: 'date', nullable: true },
+    party_name: { type: 'string', description: 'Cliente o proveedor' }, party_nif: { type: 'string' }, party_email: { type: 'string' }, invoice_number: { type: 'string' }, concept: { type: 'string' }, category: { type: 'string' },
+    base: num, vat_rate: num, vat_amount: num, irpf_rate: num, irpf_amount: num, total: num, paid: { type: 'boolean' }, paid_at: { type: 'string', format: 'date', nullable: true },
+    vat_period: { type: 'string', nullable: true, description: 'Trimestre en el que se desgrava el IVA, si no es el suyo (2026-Q2)' }, needs_review: { type: 'boolean', description: 'base + IVA − retención no cuadra con el total' },
+    has_document: { type: 'boolean' }, invoice_id: { type: 'integer', nullable: true, description: 'Factura emitida en Nokfi de la que sale' }, added_by_agent: { type: 'string', nullable: true, description: 'Agente que lo añadió' } } },
+  UploadedFile: { type: 'object', properties: { file_id: { type: 'string', example: 'file_3f9c0a1b2c3d4e5f60718293' }, name: { type: 'string' }, mime: { type: 'string' }, bytes: { type: 'integer' }, expires_at: { type: 'string', format: 'date-time', description: 'Hasta cuándo se guarda si no se une a un apunte (15 meses)' } } }
+});
+const Entry = { $ref: '#/components/schemas/LedgerEntry' }, Uploaded = { $ref: '#/components/schemas/UploadedFile' };
+const day = (name, description) => ({ name, in: 'query', schema: { type: 'string', format: 'date' }, description });
+P['/ledger'] = {
+  get: { summary: 'Buscar en el libro de ingresos y gastos, con sus totales', description: 'Del más reciente al más antiguo. totals suma todo lo que encaja, no solo la página: { income: { count, base, vat, total }, expense: { … } }. Un filtro que no vale da 400: nunca se ignora.',
+    parameters: [{ name: 'q', in: 'query', schema: { type: 'string', maxLength: 100 }, description: 'Nombre, NIF, número o concepto, sin importar mayúsculas ni acentos' }, { name: 'type', in: 'query', schema: { type: 'string', enum: ['income', 'expense'] } }, day('from', 'Fecha de la factura, desde'), day('to', 'Fecha de la factura, hasta'),
+      { name: 'paid', in: 'query', schema: { type: 'boolean' } }, { name: 'min_total', in: 'query', schema: { type: 'number', minimum: 0 }, description: 'Total mínimo, sin signo' }, { name: 'max_total', in: 'query', schema: { type: 'number', minimum: 0 }, description: 'Total máximo, sin signo' },
+      { name: 'missing_document', in: 'query', schema: { type: 'boolean' }, description: 'true: solo gastos sin documento guardado' }, { name: 'limit', in: 'query', schema: { type: 'integer', maximum: 100, default: 25 } }, Cursor],
+    responses: { ...ok('{ entries, totals, next_cursor }', { type: 'object', properties: { entries: { type: 'array', items: Entry }, totals: { type: 'object' }, next_cursor: { type: 'string', nullable: true } } }), 400: { description: 'invalid_input (con field) o invalid_cursor' } } },
+  post: { summary: 'Añadir apuntes al libro, con su documento si se quiere', description: 'Igual que la herramienta add_ledger_entries: mismos permisos. Con file_id, el documento queda guardado con su apunte.', parameters: [Idem], requestBody: bodyOf('add_ledger_entries'),
+    responses: { ...ok('{ added, ledger_entry_ids, duplicates, needs_review, late_vat, documents?, saved }. documents: [{ index, attached }], solo si algún apunte llevaba file_id'), 400: { description: 'invalid_input' }, 404: { description: 'file_not_found (con index)' } } }
+};
+P['/ledger/{id}'] = {
+  get: { summary: 'Un apunte del libro', parameters: [idPath], responses: { ...ok('OK', Entry), 404: { description: 'ledger_entry_not_found' } } },
+  patch: { summary: 'Corregir un apunte, o marcarlo como cobrado o pagado', description: 'Envía solo lo que cambia. Con { paid: true, paid_at? } y nada más, lo marca como cobrado o pagado; paid: false lo deshace. Si el apunte no lo añadió esta misma clave, siempre pide permiso al dueño, que ve el antes y el después.', parameters: [idPath],
+    requestBody: bodyOf('update_ledger_entry', 'ledger_entry_id', { paid: { type: 'boolean' }, paid_at: { type: 'string', format: 'date', description: 'Solo con paid: true. Hoy por defecto' } }),
+    responses: { ...ok('{ ledger_entry_id, changed, entry, saved }, o { ledger_entry_id, paid, paid_at, saved } al marcarlo como pagado'), 400: { description: 'invalid_input (con field)' }, 404: { description: 'ledger_entry_not_found' }, 409: { description: 'invoice_locked (es de una factura emitida en Nokfi: se rectifica), entry_changed (cambió desde que se pidió el permiso) o already_paid' } } }
+};
+P['/ledger/{id}/document'] = {
+  get: { summary: 'Descargar el documento guardado con un apunte', parameters: [idPath], responses: { 200: { description: 'El archivo', content: { 'application/pdf': file, 'image/*': file, 'application/xml': file } }, 404: { description: 'ledger_entry_not_found o document_not_found' } } },
+  post: { summary: 'Guardar un archivo ya subido con un apunte', description: 'Con replace: true sustituye al que tenía, cuando el dueño lo aprueba.', parameters: [idPath, Idem], requestBody: bodyOf('attach_document', 'ledger_entry_id'),
+    responses: { ...ok('{ ledger_entry_id, document: { name, mime, bytes }, saved }'), 400: { description: 'invalid_input (con field)' }, 404: { description: 'ledger_entry_not_found o file_not_found' }, 409: { description: 'document_exists, invoice_locked o document_changed' } } }
+};
+P['/customers/{id}'] = {
+  get: { summary: 'Un cliente de la libreta', parameters: [idPath], responses: { ...ok('OK', { $ref: '#/components/schemas/Customer' }), 404: { description: 'customer_not_found (siempre, con una clave de prueba)' } } },
+  patch: { summary: 'Cambiar los datos de un cliente', description: 'Envía solo lo que cambia. Cambiar el nombre o el NIF que ya tenía, o poner o cambiar su email, siempre pide permiso al dueño: a ese email se le envían sus facturas.', parameters: [idPath], requestBody: bodyOf('save_customer', 'customer_id'),
+    responses: { ...ok('{ customer_id, customer, created, changed, saved }'), 400: { description: 'invalid_input (field: name, tax_id, email, postal_code…)' }, 404: { description: 'customer_not_found' }, 409: { description: 'customer_exists (ese NIF ya es de otro, con su customer_id) o customer_changed' } } }
+};
+P['/invoices/{id}/send'] = { post: { summary: 'Enviar una factura al cliente por email', description: 'Va el PDF y, con format, también la factura electrónica. Por defecto, al email guardado del cliente. A otra dirección, o con un texto tuyo, siempre pide permiso al dueño. A la misma dirección, una vez cada 24 horas salvo resend: true. Máximo 30 envíos por hora.', parameters: [idPath, Idem],
+  requestBody: { ...bodyOf('send_invoice', 'invoice_id'), required: false }, responses: { ...ok('{ sent: true, invoice_id, number, to }. Con una clave de prueba no se envía: { sent: false, to, test: true }'), 400: { description: 'invalid_input (con field)' }, 404: invoiceErrors[404],
+    409: { description: 'already_sent (con sent_at), customer_email_missing, customer_email_changed o invoice_cancelled' }, 422: { description: 'customer_incomplete, format_unsupported' }, 502: { description: 'email_failed' }, 503: { description: 'email_unavailable' } } } };
+P['/files'] = { post: { summary: 'Subir un documento', description: 'El cuerpo es el archivo. Devuelve su file_id, que vale para /invoices/extract, /ledger y /ledger/{id}/document con cualquier clave de la misma cuenta y modo. Se guarda cifrado 15 meses, cuenta en los 200 MB de documentos de la cuenta y al unirlo a un apunte su file_id deja de existir.',
+  parameters: [{ name: 'name', in: 'query', schema: { type: 'string', maxLength: 120 }, description: 'Nombre del archivo', example: 'factura.pdf' }], requestBody: rawFile, responses: { 201: { description: 'Subido', content: { 'application/json': { schema: Uploaded } } }, ...uploadErrors } } };
+P['/files/upload/{token}'] = { put: { summary: 'Subir un documento con el enlace de request_upload (sin clave)', security: [], description: 'El enlace dura 15 minutos y vale para un solo archivo. Si el archivo no vale, se puede repetir con el mismo enlace.', parameters: linkPath, requestBody: rawFile,
+  responses: { 201: { description: 'Subido', content: { 'application/json': { schema: Uploaded } } }, ...Object.fromEntries(Object.entries(uploadErrors).map(([code, r]) => [code, { ...r, content: errorContent }])), 404: linkGone, 429: linkLimited } } };
+P['/files/download/{token}'] = { get: { summary: 'Descargar un documento con el enlace de get_document_link (sin clave)', security: [], description: 'El enlace dura 10 minutos y vale para un solo documento.', parameters: linkPath,
+  responses: { 200: { description: 'El archivo, siempre para descargar', content: { 'application/pdf': file, 'image/*': file, 'application/xml': file } }, 404: linkGone, 429: linkLimited } } };
+
 // Errores comunes en todas las operaciones con clave; 4xx sin esquema → Error.
 for (const item of Object.values(P)) {
   for (const op of Object.values(item)) {
@@ -515,7 +576,9 @@ for (const item of Object.values(P)) {
   }
 }
 
-// S19: el 403 común más los de agentes.
-P['/agent/{tool}'].post.responses[403] = { ...COMMON_RESPONSES[403], description: `${COMMON_RESPONSES[403].description}; owner_approval_required (el dueño tiene que aprobarlo y después se repite la misma llamada), owner_rejected o agent_read_only` };
+// S19: el 403 común más los de agentes (S23: también en las rutas que son esas mismas herramientas).
+for (const op of [P['/agent/{tool}'].post, P['/ledger'].post, P['/ledger/{id}'].patch, P['/ledger/{id}/document'].post, P['/customers/{id}'].patch, P['/invoices/{id}/send'].post, P['/files'].post]) {
+  op.responses[403] = { ...COMMON_RESPONSES[403], description: `${COMMON_RESPONSES[403].description}; owner_approval_required (el dueño tiene que aprobarlo y después se repite la misma llamada), owner_rejected o agent_read_only` };
+}
 
 module.exports = spec;

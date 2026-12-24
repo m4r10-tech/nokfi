@@ -4,13 +4,13 @@ import { approvalsApi } from '../middleware/api';
 import { apiErrorMessage } from '../middleware/errors';
 import { useLang } from '../context/LangContext';
 import { useToast } from '../context/ToastContext';
-import { eur, isoDate } from '../utils/money';
+import { eur, isoDate, num } from '../utils/money';
 import { shortDateTime } from '../utils/dates';
 import { summaryLines, toolLabel } from '../utils/agentSummary';
 import { Badge, ErrorBox } from './ui';
 
 /** S21 — lo que espera el sí del dueño. Lo usan Inicio, Agentes y la página del enlace del email. */
-const REASON = { already_paid: 'rAlreadyPaid', issuer_incomplete: 'rIssuer', ledger_entry_not_found: 'rGone', not_found: 'rGone', original_not_found: 'rGone', email_failed: 'rEmail', email_unavailable: 'rEmail', send_rate_limited: 'rEmail', already_done: 'rDone', customer_tax_id_required: 'rCustomer' };
+const REASON = { already_paid: 'rAlreadyPaid', issuer_incomplete: 'rIssuer', ledger_entry_not_found: 'rGone', not_found: 'rGone', original_not_found: 'rGone', email_failed: 'rEmail', email_unavailable: 'rEmail', send_rate_limited: 'rEmail', already_done: 'rDone', customer_tax_id_required: 'rCustomer', already_sent: 'rDone', customer_not_found: 'rGone', file_not_found: 'rGone' };
 const reasonOf = (t, e) => t(`approvals.${e?.field === 'issue_date_before_last' ? 'rDate' : REASON[e?.error] || 'rOther'}`);
 
 /** Frase con lo que ha pasado al decidir → { ok, text }. */
@@ -19,7 +19,8 @@ export function outcome(t, a) {
   if (a.status === 'rejected') return { ok: true, text: t('approvals.rejected') };
   if (a.result?.sent === false) return { ok: false, text: t('approvals.issuedNotSent', { n: a.result.number }) };
   if (a.executed || a.executed_at) return { ok: true, text: t('approvals.done') };
-  if (a.error) return { ok: false, text: t('approvals.failed', { reason: reasonOf(t, a.error) }) };
+  // S23: la petición de un agente ya no está pendiente: se envía cuando él la repite.
+  if (a.error) return { ok: false, text: t('approvals.failed', { reason: a.tool === 'send_invoice' && REASON[a.error.error] === 'rEmail' ? t('approvals.rEmailAgent') : reasonOf(t, a.error) }) };
   return { ok: true, text: t('approvals.approvedOnly') };
 }
 export const decideError = (t, r) => (r.data?.error === 'agent_disconnected' ? t('approvals.disconnected') : r.status === 404 ? t('approvals.gone') : apiErrorMessage(t, r));
@@ -28,8 +29,10 @@ export function ApprovalSummary({ a }) {
   const { t, lang } = useLang();
   const s = a.summary;
   // S22: el precio que propone un cliente.
-  const lines = a.kind === 'deal' ? [t('deal.offers', { v: eur(s.offered, lang) }), t('deal.yours', { v: eur(s.price, lang), n: s.number }), s.below_min && t('deal.belowMin'), s.message && `«${s.message}»`].filter(Boolean) : summaryLines(a.summary, { eur: (n) => eur(n, lang), date: (d) => isoDate(d, lang) });
-  return <ul className="text-sm flex flex-col gap-0.5" style={{ color: 'var(--text-secondary)' }}>{lines.map((x, i) => <li key={i} className="break-words">{x}</li>)}{!lines.length && <li>{toolLabel(a.tool, t)}</li>}</ul>;
+  const lines = a.kind === 'deal' ? [t('deal.offers', { v: eur(s.offered, lang) }), t('deal.yours', { v: eur(s.price, lang), n: s.number }), s.below_min && t('deal.belowMin'), s.message && `«${s.message}»`].filter(Boolean) : summaryLines(a.summary, { t, eur: (n) => eur(n, lang), date: (d) => isoDate(d, lang), num: (n) => num(n, lang) });
+  // S23: el destino no es el guardado: que no pase desapercibido.
+  const warn = [t('approvals.savedEmail', { x: s?.saved_email }), t('approvals.noSavedEmail')];
+  return <ul className="text-sm flex flex-col gap-0.5" style={{ color: 'var(--text-secondary)' }}>{lines.map((x, i) => <li key={i} className="break-words whitespace-pre-line" style={warn.includes(x) ? { color: 'var(--warning)', fontWeight: 600 } : undefined}>{x}</li>)}{!lines.length && <li>{toolLabel(a.tool, t)}</li>}</ul>;
 }
 
 export function ApprovalList({ items, onChange }) {
