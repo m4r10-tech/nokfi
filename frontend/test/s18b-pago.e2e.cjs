@@ -548,7 +548,7 @@ async function main() {
     for (const lang of ['es', 'de', 'pl']) {
       for (const theme of ['light', 'dark']) {
         const page = await newPage(browser, { width: 390, lang, theme });
-        await setup(page, { pk: 'pk_test_fake', stripe: 'ok', session: OK_SESSION });
+        await setup(page, { pk: 'pk_test_fake', stripe: 'ok', session: () => [...OK_SESSION(), 400] }); // sin espera, el esqueleto dura 23 ms y a veces no se llega a ver
         await page.goto(url('/pago/mini'), { waitUntil: 'domcontentloaded' });
         await page.locator('[data-testid="checkout-skeleton"]').first().waitFor({ timeout: 5000 });
         const before = await noHScroll(page);

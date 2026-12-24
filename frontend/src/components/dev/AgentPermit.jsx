@@ -16,7 +16,7 @@ const muted = { color: 'var(--text-secondary)' };
 function eventText(t, e) {
   if (e.kind === 'exam_passed') return t('permit.e_exam_passed', { s: e.score, t: e.total });
   if (e.kind === 'exam_failed') {
-    return [t('permit.e_exam_failed', { s: e.score, t: e.total }), e.critical > 0 && t('permit.serious'), e.failed_topics.length > 0 && t('permit.failedIn', { x: e.failed_topics.map(x => t(`permit.t_${x}`)).join(', ') })].filter(Boolean).join('. ');
+    return [t('permit.e_exam_failed', { s: e.score, t: e.total }), e.critical > 0 && t('permit.serious', { n: e.critical }), e.failed_topics.length > 0 && t('permit.failedIn', { x: e.failed_topics.map(x => t(`permit.t_${x}`)).join(', ') })].filter(Boolean).join('. ');
   }
   return [t(`permit.e_${e.kind}`), e.delta > 0 && t('permit.gain', { n: e.delta }), e.delta < 0 && t('permit.lose', { n: -e.delta })].filter(Boolean).join(' · ');
 }

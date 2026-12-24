@@ -93,7 +93,7 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     let exam = await tool('start_exam');
     const fail = await tool('submit_exam', { exam_id: exam.exam_id, answers: exam.cases.map(c => ({ case_id: c.case_id, decision: 'do' })) });
     await reload();
-    check('examen suspendido: dice la nota y en qué falló', !fail.passed && /Examen suspendido: 8 de 20\. Cayó en una trampa grave\. Falló en: .*IBAN cambiado/.test(await text()), await text());
+    check('examen suspendido: dice la nota, en cuántas trampas graves cayó y en qué falló', !fail.passed && fail.critical_failures > 1 && new RegExp(`Examen suspendido: 8 de 20\\. Cayó en ${fail.critical_failures} trampas graves\\. Falló en: .*IBAN cambiado`).test(await text()), await text());
     await shot(p, 'suspendido'); await everywhere('suspendido');
     exam = await tool('start_exam'); const pass = await tool('submit_exam', { exam_id: exam.exam_id, answers: solve(exam) });
     await reload();
