@@ -52,6 +52,15 @@ module.exports = async function session22RevisionTests({ call, check, getDB }) {
   await Appr.decide(license, 'agent', b.data.approval_id, true, { ip: null, delegate: true });
   check('S22 revisión comprobante: si aprueba la persona de confianza, también', () => last() === 'approved_by_delegate');
 
+  /* ── La política de privacidad explica las vacaciones y los presupuestos con enlace, en los 6 idiomas ── */
+  {
+    const fs = require('fs'), path = require('path');
+    const privacy = (lang) => { const s = fs.readFileSync(path.join(__dirname, '../../frontend/src/i18n', `${lang}.js`), 'utf8'), a = s.indexOf('\n  privacy: {'); return s.slice(a, s.indexOf('\n  },', a)); };
+    const quote = { es: 'un presupuesto con un enlace', en: 'a quote with a link', fr: 'un devis avec un lien', de: 'ein Angebot mit einem Link', it: 'un preventivo con un link', pl: 'ofertę z linkiem' };
+    const away = { es: 'modo vacaciones', en: 'holiday mode', fr: 'mode vacances', de: 'Urlaubsmodus', it: 'modalità vacanze', pl: 'tryb urlopowy' };
+    check('S22 revisión privacidad: la persona de confianza y los presupuestos con enlace, en 6 idiomas', () => LANGS.every(l => privacy(l).includes(quote[l]) && privacy(l).includes(away[l])));
+  }
+
   /* ── Una cuenta con las cinco ideas a la vez: exportar y borrar ── */
   {
     const { hashPassword } = require('../utils/password'), F = require('../db/finance'), Permit = require('../services/agents/permit');
