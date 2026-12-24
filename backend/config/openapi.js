@@ -145,7 +145,7 @@ const InvoiceInput = {
     operation_date: { type: 'string', format: 'date', description: 'Si es distinta (no posterior a la de expedición)' },
     due_date: { type: 'string', format: 'date' },
     payment_method: { type: 'string', enum: ['transfer', 'direct_debit', 'card', 'cash', 'other'] },
-    iban: { type: 'string' }, notes: { type: 'string' }, lang: { type: 'string', enum: ['es', 'en', 'fr', 'it', 'de', 'pl'] }
+    iban: { type: 'string', description: 'Por defecto, el de tus datos de facturación. Con otro, un agente necesita siempre el permiso del dueño' }, notes: { type: 'string' }, lang: { type: 'string', enum: ['es', 'en', 'fr', 'it', 'de', 'pl'] }
   }
 };
 

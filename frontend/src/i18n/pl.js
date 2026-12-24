@@ -1,5 +1,6 @@
 export default {
   approvals: {
+    otherIban: "Uwaga: na fakturze jest inne konto, {iban}, a nie to, które masz zapisane. Klient mógłby tam zapłacić.",
     rCustomer: "klient nie ma numeru NIP. Dodaj go w Finanse › Faktury › Klienci i zatwierdź ponownie.",
     issuedNotSent: "Faktura {n} została wystawiona, ale e-mail nie wyszedł. Wyślij ją z sekcji Faktury.",
     issueAll: "Wystaw wszystkie: {n} ({v})",

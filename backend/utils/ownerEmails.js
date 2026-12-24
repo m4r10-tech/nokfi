@@ -24,6 +24,15 @@ const APPROVAL = {
   pl: { asks: (n) => `${n} prosi o Twoją zgodę`, agent: 'Twój agent', cta: 'Zobacz i zdecyduj', how: 'Przycisk otwiera prośbę. Nic się nie stanie, dopóki nie klikniesz „Zatwierdź”; po zatwierdzeniu Nokfi zrobi to od razu.', until: (d) => `Możesz zdecydować do ${d}.`, others: (n) => `Kolejne oczekujące na ekranie głównym: ${n}.`, safe: 'Każdy, kto ma ten link, może zdecydować za Ciebie: nie przesyłaj dalej tej wiadomości.', off: 'Możesz wyłączyć te wiadomości w sekcji Deweloperzy › Agenci.', offAuto: 'Możesz wyłączyć te wiadomości w sekcji Automatyzacje.' }
 };
 
+/** S23: la factura que pide un agente lleva una cuenta que no es la del dueño (services/agents/otherIban.js). Lo mismo que approvals.otherIban en la web. */
+const OTHER_IBAN = {
+  es: (x) => `Ojo: la factura lleva otra cuenta, ${x}, que no es la que tienes guardada. El cliente podría pagar ahí.`,
+  en: (x) => `Careful: the invoice shows another account, ${x}, not the one you have saved. The customer could pay into it.`,
+  fr: (x) => `Attention : la facture indique un autre compte, ${x}, qui n’est pas celui que vous avez enregistré. Le client pourrait y payer.`,
+  de: (x) => `Achtung: Auf der Rechnung steht ein anderes Konto, ${x}, nicht das, das du gespeichert hast. Der Kunde könnte dorthin zahlen.`,
+  it: (x) => `Attenzione: la fattura riporta un altro conto, ${x}, che non è quello che hai salvato. Il cliente potrebbe pagare lì.`,
+  pl: (x) => `Uwaga: na fakturze jest inne konto, ${x}, a nie to, które masz zapisane. Klient mógłby tam zapłacić.`
+};
 const langOf = (l) => (APPROVAL[l] ? l : 'es');
 const money = (lang) => (n) => Number(n || 0).toLocaleString(LOCALES[lang], { style: 'currency', currency: 'EUR' });
 const day = (lang) => (s) => new Date(`${String(s).slice(0, 10)}T00:00:00Z`).toLocaleDateString(LOCALES[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -41,6 +50,8 @@ function summaryLines(s, lang) {
     if (['total', 'total_with_vat', 'balance'].includes(k) && typeof v === 'number') return [eur(v)];
     if (k === 'paid_at') return [date(v)];
     if (/_id$/.test(k)) return [`#${v}`];
+    if (k === 'other_iban') return []; // va aparte, en rojo
+    if (k === 'notes') return [`«${v}»`];
     return [String(v)];
   });
 }
@@ -83,6 +94,7 @@ function buildApprovalEmail({ lang: l, approval: a, token, others = 0 }) {
       <h2 style="margin-top:0;color:#F5F5F5;">${escapeHtml((away || tx).asks(who))}</h2>
       <div style="background:#0F0F0F;border:1px solid #2A2A28;border-radius:8px;padding:16px;color:#F5F5F5;line-height:1.6;">
         <strong>${escapeHtml(`${what}${amount}`)}</strong>
+        ${a.summary?.other_iban ? `<div style="color:#F25F5F;font-weight:600;font-size:14px;">${escapeHtml(OTHER_IBAN[lang](a.summary.other_iban))}</div>` : ''}
         ${(deal ? dealLines(a.summary, lang) : summaryLines(a.summary, lang)).slice(0, 20).map(x => `<div style="color:#c9c9c5;font-size:14px;">${escapeHtml(x)}</div>`).join('')}
       </div>
       <p style="margin:24px 0;"><a href="${url}" style="background:#1456A2;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;">${escapeHtml(tx.cta)}</a></p>

@@ -77,7 +77,7 @@
 - **Agentes de IA (S19)**: 17 herramientas sin IA ni créditos para el agente del
   usuario (ver, revisar, simular y escribir), con permisos del dueño y comprobantes
   firmados. Lo que pide permiso llega al dueño por email y a Inicio; al aprobarlo, Nokfi lo hace
-  en el momento (S21). 36 herramientas en total en el MCP (con `verify_passport` y `list_passports`, S20). Ver `docs/api.md` §13 bis y, sobre
+  en el momento (S21). Una factura con una cuenta que no es la suya la decide siempre él, viéndola entera (S23, `services/agents/otherIban.js`). 36 herramientas en total en el MCP (con `verify_passport` y `list_passports`, S20). Ver `docs/api.md` §13 bis y, sobre
   lo que aún no hace, sus «Límites conocidos».
 - **Carnet para tus IAs (S22)**: interruptor por agente en Desarrolladores → Agentes, apagado por defecto. Encendido, el agente
   no escribe nada hasta aprobar un examen de 20 casos con trampas (factura repetida, IBAN cambiado, órdenes escondidas…) sobre
@@ -117,7 +117,7 @@
   vez al decidir. El dueño puede decidir siempre; gana el primero. Desde las 18:00 de España le llega una línea al día y, al volver, un resumen;
   las automatizaciones vuelven a como estaban, salvo las que él haya tocado mientras. El email de la persona se borra al terminar o si dice que no
   (`services/away.js`, `db/away.js`, `utils/awayEmails.js`; lo mueve el motor de automatizaciones).
-- **Tests**: `cd backend && node test/e2e.test.js` → **1779** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **1792** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente, `s22-acerte`, los cambios apuntados y su resultado, `s22-vacaciones`, una ausencia vista por el dueño y por su persona de confianza, `s22-meta`, una meta con sus pasos, la línea de Inicio y el día final, y `s22-version`, que «Recargar» trae la versión nueva aunque haya algo a medias).
 
@@ -273,7 +273,7 @@ nokfi/
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents, passports (S20)
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20)
-│   └── test/           # e2e.test.js + session*.tests.js (1779)
+│   └── test/           # e2e.test.js + session*.tests.js (1792)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, X } from 'lucide-react';
+import { Check, X, AlertTriangle } from 'lucide-react';
 import { approvalsApi } from '../middleware/api';
 import { apiErrorMessage } from '../middleware/errors';
 import { useLang } from '../context/LangContext';
@@ -24,12 +24,18 @@ export function outcome(t, a) {
 }
 export const decideError = (t, r) => (r.data?.error === 'agent_disconnected' ? t('approvals.disconnected') : r.status === 404 ? t('approvals.gone') : apiErrorMessage(t, r));
 
+/** S23: la factura lleva una cuenta que no es la del dueño. */
+export function OtherIban({ iban, className = '' }) {
+  const { t } = useLang();
+  return iban ? <p className={`flex items-start gap-1.5 text-sm font-medium break-words ${className}`} style={{ color: 'var(--negative)' }}><AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden="true" /> <span className="min-w-0">{t('approvals.otherIban', { iban })}</span></p> : null;
+}
+
 export function ApprovalSummary({ a }) {
   const { t, lang } = useLang();
   const s = a.summary;
   // S22: el precio que propone un cliente.
   const lines = a.kind === 'deal' ? [t('deal.offers', { v: eur(s.offered, lang) }), t('deal.yours', { v: eur(s.price, lang), n: s.number }), s.below_min && t('deal.belowMin'), s.message && `«${s.message}»`].filter(Boolean) : summaryLines(a.summary, { eur: (n) => eur(n, lang), date: (d) => isoDate(d, lang) });
-  return <ul className="text-sm flex flex-col gap-0.5" style={{ color: 'var(--text-secondary)' }}>{lines.map((x, i) => <li key={i} className="break-words">{x}</li>)}{!lines.length && <li>{toolLabel(a.tool, t)}</li>}</ul>;
+  return <><OtherIban iban={s?.other_iban} className="my-1" /><ul className="text-sm flex flex-col gap-0.5" style={{ color: 'var(--text-secondary)' }}>{lines.map((x, i) => <li key={i} className="break-words">{x}</li>)}{!lines.length && <li>{toolLabel(a.tool, t)}</li>}</ul></>;
 }
 
 export function ApprovalList({ items, onChange }) {

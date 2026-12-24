@@ -1,5 +1,6 @@
 export default {
   approvals: {
+    otherIban: "Attention : la facture indique un autre compte, {iban}, qui n’est pas celui que vous avez enregistré. Le client pourrait y payer.",
     rCustomer: "il manque le numéro fiscal du client. Ajoutez-le dans Finances › Factures › Clients et approuvez à nouveau.",
     issuedNotSent: "Facture {n} émise, mais l’email n’est pas parti. Envoyez-la depuis Factures.",
     issueAll: "Émettre les {n} ({v})",

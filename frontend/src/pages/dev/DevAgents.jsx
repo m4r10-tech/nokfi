@@ -169,7 +169,7 @@ export default function DevAgents() {
             {data.actions.map((a, i) => (
               <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2" style={row(i)}>
                 <Badge tone={TONE[a.receipt.verdict] || 'muted'}>{t(`dev.ag_v_${a.receipt.verdict}`)}</Badge>
-                <span className="flex-1 min-w-0 break-words" style={{ flexBasis: '12rem' }}><strong>{a.receipt.agent}</strong> · {toolLabel(a.receipt.tool, t)} <span className="text-xs" style={muted}>{summaryLines(a.receipt.summary, fmt).slice(0, 4).join(' · ')}</span></span>
+                <span className="flex-1 min-w-0 break-words" style={{ flexBasis: '12rem' }}><strong>{a.receipt.agent}</strong> · {toolLabel(a.receipt.tool, t)} <span className="text-xs" style={muted}>{[...(a.receipt.summary?.other_iban ? [`IBAN ${a.receipt.summary.other_iban}`] : []), ...summaryLines(a.receipt.summary, fmt).slice(0, 4)].join(' · ')}</span></span>
                 <span className="text-xs tabular" style={{ color: 'var(--text-muted)' }}>{shortDateTime(a.created_at, lang)}</span>
               </li>
             ))}

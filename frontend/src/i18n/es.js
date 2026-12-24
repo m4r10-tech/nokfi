@@ -1,5 +1,6 @@
 export default {
   approvals: {
+    otherIban: "Ojo: la factura lleva otra cuenta, {iban}, que no es la que tienes guardada. El cliente podría pagar ahí.",
     rCustomer: "al cliente le falta el NIF. Ponlo en Finanzas › Facturas › Clientes y vuelve a aprobar.",
     issuedNotSent: "Factura {n} emitida, pero el email no ha salido. Envíala desde Facturas.",
     issueAll: "Emitir las {n} ({v})",

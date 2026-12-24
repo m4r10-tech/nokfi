@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1779**.
+> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1792**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -710,7 +710,8 @@ Una ausencia del dueño: fechas, automatizaciones de esos días y persona que de
 - `checks[].code`: `email_down`, `delegate_pending`, `delegate_declined`, `tax_due`, `bills_due`, `cash_low`, `no_balance`, `balance_old`,
   `approvals_waiting`, `recurring_due`, `quotes_expiring` y `collect_off`.
 - La persona solo decide `auto_collect`, `auto_send_invoice`, `auto_issue` y `auto_issue_send` (automatizaciones) e `issue_invoice`,
-  `add_ledger_entries` y `mark_entry_paid` (agentes), con importe y hasta `cap`. Sus emails cuentan en el tope de 10 al día.
+  `add_ledger_entries` y `mark_entry_paid` (agentes), con importe y hasta `cap`; nunca una factura con otra cuenta (`summary.other_iban`).
+  Sus emails cuentan en el tope de 10 al día.
 - Errores: `400 invalid_input` con `field` (`delegate.email`, `automations.collect.max_amount`…); `404 not_found` y, en los enlaces,
   `away_link_invalid`; `409 away_exists`, `away_started`, `away_not_active`, `away_closed`, `away_no_invite` y `already_declined`;
   al reenviar, `429 send_rate_limited`, `502 email_failed` y `503 email_unavailable`.
@@ -996,6 +997,11 @@ impuestos):
 
 - **`set_cash_balance` pide permiso siempre**, aunque el agente esté en nivel 3 y el saldo quepa en su
   máximo: un saldo falso estropea todos los cálculos. Solo «solo leer» en las cuatro áreas lo impide.
+- **Una factura con otra cuenta pide permiso siempre** (S23), también en nivel 3: si lleva un IBAN que no es el
+  de tus datos de facturación, en `iban` o escrito en las notas, un concepto, el motivo o los datos del cliente.
+  Así un texto falso («hemos cambiado de banco») no desvía un cobro. La petición enseña la cuenta entera
+  (`summary.other_iban`) y solo decide el dueño, ni siquiera la persona de confianza del modo vacaciones. Por el
+  MCP también con una clave o conexión sin configurar; por la API REST, esas claves emiten como siempre.
 - **El resto del área `other` nunca pide permiso.** Solo se impiden si las **cuatro** áreas están en
   nivel 1. Como Impuestos no tiene aún ninguna acción propia, su nivel solo cuenta para esto.
 - **Normas del dueño**: máximo por acción, caja mínima, empresas bloqueadas y notas. Al escribir

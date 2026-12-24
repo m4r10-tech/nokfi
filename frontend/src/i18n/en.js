@@ -1,5 +1,6 @@
 export default {
   approvals: {
+    otherIban: "Careful: the invoice shows another account, {iban}, not the one you have saved. The customer could pay into it.",
     rCustomer: "the customer has no tax ID. Add it in Finance › Invoices › Customers and approve again.",
     issuedNotSent: "Invoice {n} was issued, but the email didn’t go out. Send it from Invoices.",
     issueAll: "Issue all {n} ({v})",

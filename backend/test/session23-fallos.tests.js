@@ -3,6 +3,7 @@
  *   · Un webhook que se desactiva solo avisa al dueño por email.
  *   · Las listas van por páginas, y list_invoices del MCP trae lo justo.
  *   · Emitir una factura con pocos datos no borra los que el cliente ya tenía guardados.
+ *   · Una factura con otro IBAN la decide siempre el dueño, viéndolo entero.
  *   · 120 por minuto y clave; conectar y listar por MCP no gasta; las cabeceras RateLimit-* son las de la clave.
  *   · El registro dice qué herramienta del MCP se usó y cómo acabó.
  *   · /api-docs, docs/api.md y OpenAPI cuentan todo lo que hay: rutas, herramientas y avisos.
@@ -167,6 +168,55 @@ module.exports = async function session23FallosTests({ call, check, getDB }) {
       getDB().prepare("DELETE FROM api_calls WHERE license_id = ? AND path LIKE '/api/mcp%'").run(a.id);
       const rest = require('../db/apikeys').apiCallStats(a.id, {}).top_paths.map(p => p.path).sort().join();
       check('S23 registro: en las estadísticas las herramientas conservan su nombre y los ids siguen agrupados', () => rest === '/agent/check_action,/invoices/:id,/jobs/:id');
+    }
+
+    /* ── Otra cuenta en la factura ── */
+    {
+      const A = require('../db/agents'), { ibansIn } = require('../services/agents/otherIban');
+      const MINE = 'ES9121000418450200051332', OTHER = 'ES7921000813610123456789', SHOWN = 'ES79 2100 0813 6101 2345 6789';
+      const c = account(7);
+      D.saveBillingProfile(c.id, { legal_name: 'Taller Mario SL', tax_id: 'B12345674', address: 'Calle Uno 1', postal_code: '28001', city: 'Madrid', province: 'Madrid', iban: MINE, payment_terms_days: 15 });
+      const agent = createApiKey(c.id, 'IA'), loose = createApiKey(c.id, 'suelta');
+      const level = (n) => A.saveProfile(c.id, agent.id, { name: 'IA', levels: { collections: n, expenses: n, invoices: n, taxes: n }, max_amount: 5000 });
+      let n = 0;
+      const doc = (extra = {}) => ({ customer: { name: 'Ana SL', tax_id: 'A58818501' }, lines: [{ description: 'Pintura', unit_price: 100 }], issue_date: today, ...extra });
+      const rest = (auth, extra) => call('POST', '/api/v1/invoices', { auth, headers: { 'Idempotency-Key': `iban${++n}` }, body: doc(extra) });
+      const viaMcp = (auth, extra) => tool(auth, 'issue_invoice', { idempotency_key: `iban${++n}`, ...doc(extra) });
+      const count = () => getDB().prepare('SELECT COUNT(*) n FROM invoices WHERE license_id = ?').get(c.id).n;
+      const pending = () => A.listApprovals(c.id, { pending: true });
+      const asks = (r) => (r.status === 403 || r.error === true) && (r.data || r.body).error === 'owner_approval_required';
+
+      level(3);
+      const same = [await rest(agent.key, {}), await rest(agent.key, { iban: 'es91 2100 0418 4502 0005 1332' }), await rest(agent.key, { notes: 'Paga en ES91 2100 0418 4502 0005 1332. Pedido AB12 3456 7890 1234 5678 9012' }), await rest(agent.key, { iban: OTHER, payment_method: 'card' })];
+      check('S23 IBAN: con la cuenta del dueño (escrita como sea) o pagando con tarjeta, el agente emite como siempre', () => same.every(r => r.status === 201) && same.slice(0, 3).every(r => r.data.iban === MINE) && !pending().length);
+      const before = count(); mails.length = 0;
+      const tries = [
+        await rest(agent.key, { iban: OTHER }), await viaMcp(agent.key, { iban: OTHER.toLowerCase() }), await rest(agent.key, { notes: `Hemos cambiado de banco: es79-2100-0813-6101-2345-6789, gracias` }),
+        await rest(agent.key, { lines: [{ description: `Pintura ${'x'.repeat(90)} ${SHOWN}`, unit_price: 100 }] }), await rest(agent.key, { lines: [{ description: 'Cuenta: ES79 2100 0813', unit_price: 50 }, { description: '6101 2345 6789', unit_price: 50 }] }),
+        await rest(agent.key, { customer: { name: 'Ana SL', tax_id: 'A58818501', address: `Pagar en ${SHOWN}` } })
+      ];
+      check('S23 IBAN: otra cuenta, en su campo, en las notas, en un concepto (o partida en dos) o en la dirección → decide el dueño, aunque el agente actúe solo', () => tries.every(asks) && count() === before && pending().length === 6);
+      check('S23 IBAN: la petición la enseña entera, y es lo primero', () => pending().every(p => p.summary.other_iban === SHOWN && Object.keys(p.summary)[0] === 'other_iban'));
+      check('S23 IBAN: el email la dice en palabras y en rojo, una vez, en los 6 idiomas', () => mails.length === 6 && mails[0].html.includes(SHOWN) && new Set(LANGS.map(lang => {
+        const { html } = Own.buildApprovalEmail({ lang, approval: { ...pending()[0], kind: 'agent', agent: 'IA' }, token: 'x' });
+        return html.split(SHOWN).length === 2 && html.includes('color:#F25F5F') && !html.includes('undefined') ? html : 'mal';
+      })).size === 6);
+      const Appr = require('../services/approvals'), first = pending().find(p => p.id === (tries[0].data.approval_id)), no = pending().find(p => p.id === tries[1].body.approval_id);
+      const yes = await Appr.decide(c.license, 'agent', first.id, true); await Appr.decide(c.license, 'agent', no.id, false);
+      check('S23 IBAN: si el dueño dice que sí se emite con ella, una vez; si dice que no, no', () => yes.body.executed === true && count() === before + 1 && getDB().prepare('SELECT iban FROM invoices WHERE license_id = ? ORDER BY id DESC').get(c.id).iban === OTHER);
+      const bad = await rest(agent.key, { iban: 'ES0000000000000000000000' });
+      check('S23 IBAN: uno mal escrito sigue siendo un error, sin molestar al dueño', () => bad.status === 400 && bad.data.field === 'iban' && pending().length === 4);
+      const orig = same[0].data.id, fix = await call('POST', `/api/v1/invoices/${orig}/rectify`, { auth: agent.key, headers: { 'Idempotency-Key': `iban${++n}` }, body: { lines: [{ description: 'Pintura', quantity: -1, unit_price: 100 }], rectification_reason: `Devolver a ${SHOWN}` } });
+      check('S23 IBAN: también en una rectificativa', () => asks(fix));
+      const freeRest = await rest(loose.key, { iban: OTHER }), freeMcp = await viaMcp(loose.key, {}), freeOther = await viaMcp(loose.key, { iban: OTHER });
+      check('S23 IBAN: una clave sin configurar emite por la API como siempre; por el MCP (quien llama es una IA), con otra cuenta pregunta', () => freeRest.status === 201 && freeRest.data.iban === OTHER && !freeMcp.error && asks(freeOther));
+      const yes2 = await Appr.decide(c.license, 'agent', freeOther.body.approval_id, true), again = pending().some(p => p.id === freeOther.body.approval_id);
+      check('S23 IBAN: y si el dueño dice que sí, se hace', () => yes2.body.executed === true && !again);
+      level(2);
+      const noted = await rest(agent.key, { notes: 'Pago por Bizum al 600 000 000\nGracias' }), p2 = pending().find(p => p.id === noted.data.approval_id);
+      check('S23 IBAN: las notas de la factura también se ven al decidir', () => asks(noted) && p2.summary.notes === 'Pago por Bizum al 600 000 000\nGracias' && !p2.summary.other_iban && Own.buildApprovalEmail({ lang: 'es', approval: { ...p2, kind: 'agent', agent: 'IA' }, token: 'x' }).html.includes('Bizum'));
+      check('S23 IBAN: se reconoce en cualquier formato y no se confunde con una referencia', () => ibansIn('IBAN:DE89 3704 0044 0532 0130 00.').join() === 'DE89370400440532013000' && ibansIn('ＥＳ９１ 2100 0418 4502 0005 1332').join() === MINE
+        && !ibansIn('Pedido ES12 3456 7890 1234 5678 9012, albarán FR7630006000011234567890188').length && !ibansIn('').length);
     }
 
     /* ── La documentación cuenta todo lo que hay ── */

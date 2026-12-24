@@ -13,7 +13,7 @@ function item(s, { eur, date }) {
     .replace(/( · )(\d{4}-\d{2}-\d{2})$/, (_, dot, d) => dot + date(d));
 }
 
-/** Datos de una acción en líneas cortas. `fmt` = { eur, date }. */
+/** Datos de una acción en líneas cortas. `fmt` = { eur, date }. El aviso de otra cuenta (`other_iban`) va aparte, en rojo: lo dibuja quien llama. */
 export function summaryLines(s, fmt) {
   const hide = s?.items ? ['type', 'count', 'total'] : []; // con los conceptos ya se ve
   return Object.entries(s || {}).filter(([k, v]) => !hide.includes(k) && v !== null && v !== '' && v !== undefined).flatMap(([k, v]) => {
@@ -22,6 +22,8 @@ export function summaryLines(s, fmt) {
     if (k === 'paid_at') return [fmt.date(v)];
     if (k === 'ledger_entry_id' || k === 'rectifies_id') return [`#${v}`];
     if (k === 'task_id') return [`#${String(v).replace(/^action:/, '')}`];
+    if (k === 'other_iban') return [];
+    if (k === 'notes') return [`«${v}»`];
     return [String(v)];
   });
 }

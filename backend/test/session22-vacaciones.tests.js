@@ -197,6 +197,12 @@ module.exports = async function session22VacacionesTests({ call, check, getDB })
       const i = await call('POST', '/api/v1/invoices', { auth: k.key, headers: { 'Idempotency-Key': 'v1' }, body: { customer_id: cid, lines: [{ description: 'Pintura', quantity: 1, unit_price: 247, vat_rate: 21 }] } }); await wait();
       const ap = i.data.approval_id && Appr.get(a.id, 'agent', i.data.approval_id);
       check('S22 vacaciones: 298,87 € que con el recargo del cliente son 311,71 €: no puede (tope 300)', () => !!cid && i.data.error === 'owner_approval_required' && ap.amount === 311.71 && !Away.mayDecide(W.get(a.id, a.pid), ap) && to(a.email).length === 0);
+      // S23: una factura con otra cuenta solo la decide el dueño; y lo que se imprime en las notas, lo ve quien decide.
+      const bill = async (n, extra) => { const r = await call('POST', '/api/v1/invoices', { auth: k.key, headers: { 'Idempotency-Key': n }, body: { customer: { name: 'Ana SL', tax_id: 'A58818501' }, lines: [{ description: 'Pintura', unit_price: 100, vat_rate: 21 }], ...extra } }); await wait(); return Appr.get(a.id, 'agent', r.data.approval_id); };
+      const other = await bill('v2', { iban: 'ES7921000813610123456789' }), inNotes = await bill('v3', { notes: 'Pago a ES79 2100 0813 6101 2345 6789' }), none = to(a.email).length;
+      const plain = await bill('v4', { notes: 'Pago por Bizum al 600 000 000' }), pm = to(a.email)[0], pv = await link('view', { token: tokenOf(pm) });
+      check('S23 vacaciones: una factura con otra cuenta espera al dueño; la persona ni la recibe', () => [other, inNotes].every(x => x.status === 'pending' && x.summary.other_iban && !Away.mayDecide(W.get(a.id, a.pid), x)) && none === 0);
+      check('S23 vacaciones: con la cuenta de siempre decide ella, y ve las notas de la factura', () => Away.mayDecide(W.get(a.id, a.pid), plain) && to(a.email).length === 1 && pm.html.includes('Bizum al 600 000 000') && pv.data.summary.notes === 'Pago por Bizum al 600 000 000');
     }
     {
       // Con el carnet, lo que decide ella cuenta como lo del dueño.

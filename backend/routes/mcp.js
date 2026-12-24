@@ -183,7 +183,7 @@ const TOOLS = [
         operation_date: { type: 'string', description: 'YYYY-MM-DD if different from the issue date (not later)' },
         due_date: { type: 'string', description: 'YYYY-MM-DD' },
         payment_method: { type: 'string', enum: ['transfer', 'direct_debit', 'card', 'cash', 'other'] },
-        notes: { type: 'string' },
+        notes: { type: 'string', description: 'Printed on the invoice. A bank account other than the owner\'s, here or anywhere on it, always needs the owner\'s approval' },
         lang: { type: 'string', enum: LANGS, description: 'Language of the PDF' },
         rectifies_id: { type: 'integer', description: 'Id of the invoice this one corrects' },
         rectification_kind: { type: 'string', enum: ['R1', 'R2', 'R3', 'R4', 'R5'] },
@@ -296,7 +296,7 @@ const withNotFoundMessage = (out) => (out.status === 404 ? { status: 404, body: 
 async function callTool(req, name, args = {}) {
   const license = req.license;
   const livemode = req.livemode;
-  const actx = { license, livemode, ip: req.ip, apiKey: req.apiKey };
+  const actx = { license, livemode, ip: req.ip, apiKey: req.apiKey, mcp: true };
   switch (name) {
     case 'extract_invoices': return await H.extractInvoices({ license, body: args, ip: req.ip, source: 'mcp', livemode });
     case 'analyze': return await H.analyze({ license, body: args, ip: req.ip, source: 'mcp', livemode });

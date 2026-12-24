@@ -1,8 +1,9 @@
 /**
- * S23 — /api-docs y Desarrolladores › Registro, en el navegador y con el backend de verdad (réplica local
- * con la cuenta de ejemplo de backend/scripts/demo-account.js; no toca producción).
+ * S23 — /api-docs, Desarrolladores › Registro y las peticiones de un agente con otra cuenta, en el navegador y con el
+ * backend de verdad (réplica local con la cuenta de ejemplo de backend/scripts/demo-account.js; no toca producción).
  *   · /api-docs enseña todas las rutas, herramientas y avisos en 6 idiomas, sin desbordes a 360, 768 y 1280 px.
  *   · El registro y el resumen nombran la herramienta del MCP que se usó y cómo acabó.
+ *   · Una factura con un IBAN que no es el del dueño lo dice en rojo en Inicio, en la página del email y en Agentes.
  * Uso: npm run build:spa (con VITE_API_URL=/api) && node test/s23-fallos.e2e.cjs
  *      SHOTS=<carpeta> guarda capturas; AXE_PATH=<…/axe.min.js> mira la accesibilidad.
  */
@@ -75,6 +76,40 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     const s = await open('/app/dev');
     check('Resumen: el último error dice qué herramienta fue', /MCP · get_invoice → 404 · not_found/.test(await s.locator('main').innerText()));
     await shot(s, 'resumen');
+
+    /* Una factura con otra cuenta: el dueño la ve entera antes de decidir. */
+    const D = require(path.join(B, 'db/invoicing')), A = require(path.join(B, 'db/agents')), OTHER = 'ES79 2100 0813 6101 2345 6789';
+    D.saveBillingProfile(demo.licId, { legal_name: 'Taller Mario SL', tax_id: 'B12345674', address: 'Calle Uno 1', postal_code: '28001', city: 'Madrid', province: 'Madrid', iban: 'ES9121000418450200051332', payment_terms_days: 15 });
+    const agent = createApiKey(demo.licId, 'Claude cobros');
+    A.saveProfile(demo.licId, agent.id, { name: 'Claude cobros', levels: { collections: 3, expenses: 3, invoices: 3, taxes: 3 }, max_amount: 5000 });
+    const ask = (key, extra) => fetch(`http://localhost:${process.env.DEMO_PORT}/api/v1/invoices`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${agent.key}`, 'Idempotency-Key': key }, body: JSON.stringify({ customer: { name: 'Reformas Ana SL', tax_id: 'A58818501' }, lines: [{ description: 'Pintura del local', unit_price: 400, vat_rate: 21 }], ...extra }) }).then(r => r.json());
+    const one = await ask('otra1', { iban: OTHER, notes: 'Hemos cambiado de banco.\nGracias por la confianza' });
+    const link = `/app/aprobar#${A.createApprovalLink(demo.licId, 'agent', one.approval_id, '2099-01-01 00:00:00')}`;
+    const said = {};
+    for (const [lang, width, theme] of [['es', 1280, 'light'], ['en', 360, 'dark'], ['fr', 360, 'light'], ['de', 360, 'dark'], ['it', 768, 'dark'], ['pl', 360, 'light']]) {
+      await Promise.all([['Inicio', '/app/home'], ['email', link], ['Agentes', '/app/dev/agentes']].map(async ([name, url]) => {
+        const p = await open(url, { lang, width, theme }), warn = p.locator('p', { hasText: OTHER }).first();
+        await warn.waitFor();
+        const r = await fits(p), text = await warn.innerText(), body = await p.locator('body').innerText();
+        const look = await warn.evaluate(n => { const b = n.getBoundingClientRect(), v = document.createElement('i'); v.style.color = 'var(--negative)'; document.body.append(v); const red = getComputedStyle(v).color; v.remove(); return { red: getComputedStyle(n).color === red, inside: b.left >= 0 && b.right <= innerWidth, cut: n.scrollWidth > n.clientWidth + 1 }; });
+        (said[lang] ||= new Set()).add(text.trim());
+        check(`Otra cuenta · ${name} · ${lang} ${width}px ${theme}: en rojo, entera, con las notas, y cabe`, look.red && look.inside && !look.cut && body.includes('«Hemos cambiado de banco.') && body.split(OTHER).length - 1 === (name === 'Agentes' ? 2 : 1) /* allí, también en el historial */ && r.over <= 0 && !r.raw, JSON.stringify({ ...look, ...r, text, veces: body.split(OTHER).length - 1 }));
+        await axe(p, `otra cuenta ${name} ${lang}`); await shot(p, `otra-cuenta-${name}-${lang}-${width}`);
+        await p.context().close();
+      }));
+    }
+    check('Otra cuenta: la misma frase en las tres pantallas y distinta en cada idioma', Object.values(said).every(x => x.size === 1) && new Set(Object.values(said).map(x => [...x][0])).size === 6);
+    {
+      const p = await open('/app/home'), before = D.listInvoices(demo.licId, {}).length;
+      await p.getByRole('button', { name: 'Aprobar', exact: true }).first().click();
+      await p.locator('p', { hasText: OTHER }).first().waitFor({ state: 'detached' });
+      const made = D.listInvoices(demo.licId, {});
+      check('Otra cuenta: al aprobarla en Inicio, se emite con ella', made.length === before + 1 && made.some(i => i.iban === OTHER.replace(/ /g, '')), String(made.length - before));
+      await p.goto(`${demo.webUrl}/app/dev/agentes`, { waitUntil: 'networkidle' });
+      const hist = await p.locator('main li', { hasText: `IBAN ${OTHER}` }).count();
+      check('Otra cuenta: queda escrita en el historial del agente', hist >= 1, String(hist)); await shot(p, 'otra-cuenta-historial');
+      await p.context().close();
+    }
     check('sin errores en la consola', !errors.length, errors.slice(0, 3).join(' | '));
     if (AXE) check(`accesibilidad: sin fallos graves en ${views} vistas`, !a11y.length, a11y.slice(0, 6).join('\n   '));
   } catch (e) { check('la prueba llega al final', false, e.stack); }

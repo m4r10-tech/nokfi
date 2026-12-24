@@ -1,5 +1,6 @@
 export default {
   approvals: {
+    otherIban: "Achtung: Auf der Rechnung steht ein anderes Konto, {iban}, nicht das, das du gespeichert hast. Der Kunde könnte dorthin zahlen.",
     rCustomer: "dem Kunden fehlt die Steuernummer. Trage sie unter Finanzen › Rechnungen › Kunden ein und genehmige erneut.",
     issuedNotSent: "Rechnung {n} wurde ausgestellt, aber die E-Mail ging nicht raus. Sende sie unter Rechnungen.",
     issueAll: "Alle {n} ausstellen ({v})",
