@@ -27,7 +27,8 @@ function activeKey(license, a) {
 }
 
 /** Repite la petición del agente, igual que si la mandara él. */
-async function replay(license, a, args, { ip, delegate = false }) {
+const replay = (license, a, args, o) => require('./events').as({ source: 'agent', key_id: a.key_id }, () => repeat(license, a, args, o)); // S23: lo pidió esa clave, aunque diga que sí el dueño
+async function repeat(license, a, args, { ip, delegate = false }) {
   const apiKey = activeKey(license, a);
   const ctx = { license, apiKey, livemode: a.livemode, ip, replay: true, delegate };
   const L = require('./agents/legacy'), S = require('./invoicing');

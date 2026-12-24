@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.4.0**. e2e: **2053**.
+> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.4.0**. e2e: **2182**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -744,7 +744,7 @@ Cuánto quiere tener el dueño en el banco el último día de un mes. Una en mar
 | Ruta | Auth | Qué hace |
 |---|---|---|
 | `GET/POST /api/keys`, `GET /api/keys/summary`, `PATCH/DELETE /api/keys/:id` | Bearer | Claves de API: `nk_live_` (Pro y Max) y `nk_test_` (todos los planes) |
-| `GET /api/me/export` · `DELETE /api/me` | Bearer | Descargar todos mis datos · borrar la cuenta (RGPD). S20: la exportación incluye `oauth_connections` y `passports`; al borrar la cuenta, los pasaportes dejan de verificarse. S23: también `uploads`, los documentos subidos por la API y aún sin apunte (nombre, tipo, tamaño y fechas) |
+| `GET /api/me/export` · `DELETE /api/me` | Bearer | Descargar todos mis datos · borrar la cuenta (RGPD). S20: la exportación incluye `oauth_connections` y `passports`; al borrar la cuenta, los pasaportes dejan de verificarse. S23: también `uploads`, los documentos subidos por la API y aún sin apunte (nombre, tipo, tamaño y fechas), y `events`, la lista de lo que ha pasado (§11) |
 | `/api/oauth/*` (request, connections) | Bearer | S20: pantalla de permiso y conexiones OAuth del MCP (§13 ter) |
 | `GET/POST /api/share`, `DELETE /api/share/:id` · `GET /api/shared/:token` | Bearer · público | Enlaces de solo lectura para la gestoría (la página `/compartido/:token` lleva `noindex`). Cada apunte lleva `vat_period` (S20; la página marca «IVA en 2T»). El token sale como `***` en el log de peticiones (URL y Referer) |
 | `/api/quarter/*` · `GET /api/shared/:token/package` | Bearer · público | S21, uso de la app: cierre del trimestre (qué falta, pedir facturas, paquete, documentos en `/files/:entryId`). El segundo descarga el ZIP del trimestre con un enlace enviado a la gestoría (404 en los demás enlaces). S23: `storage` cuenta también los documentos subidos por la API (`loose`: los que aún no tienen apunte) y `DELETE /files` los borra con los demás |
@@ -929,6 +929,29 @@ curl --data-binary @factura.pdf -H "Authorization: Bearer nk_live_…" "https://
 | `409 files_full` | Se han llenado los 200 MB de la cuenta |
 | `503 files_unavailable` | El servidor no puede guardar más ahora: prueba más tarde |
 
+**Lo que ha pasado** (S23): `GET /events`, para quien no puede recibir webhooks. Se pregunta cada cierto tiempo y se guarda el `cursor`:
+
+```bash
+curl -H "Authorization: Bearer nk_live_…" "https://nokfi.app/api/v1/events?types=quote.*,invoice.paid&cursor=WyJldmVudHMiLDQxXQ"
+# → { "events": [{ "id": "evt_…", "type": "quote.accepted", "created_at": "2026-12-24T10:15:00.000Z", "livemode": true,
+#       "source": "customer", "by_you": false, "ref": { "quote_id": 12 },
+#       "object": { "type": "quote", "id": 12, "number": "P2026-0012", "customer": "Garaje Sur SL", "total": 1210, "status": "accepted" } }],
+#     "cursor": "WyJldmVudHMiLDQyXQ", "has_more": false }
+```
+
+- Del más antiguo al más nuevo. `cursor` viene **siempre**, también sin novedades: mándalo la próxima vez y no se repite ni se salta
+  nada. Con `has_more: true`, pide ya la siguiente página.
+- `types`, separados por comas; admite una familia entera (`quote.*`). `limit`, 1-500 (100 por defecto). `since`, una fecha (desde que
+  empieza ese día en España) o una fecha y hora con su zona; con `cursor` no se usa. Sin ninguno de los dos, las últimas 24 horas.
+- `id` es el mismo que el del webhook. `source` y `agent`, como en §12 (`source` es `null` en lo que calcula Nokfi solo y en los
+  avisos de VERI*FACTU). `by_you: true`, si lo ha hecho esta misma clave.
+- `object` son los datos **de ahora**, no los de entonces. Si ya no existe: `object: null` y `deleted: true`. En `ledger_entries`,
+  `count` y los 5 primeros; los demás números, en `ref.ledger_entry_ids` (100 como mucho).
+- Se guardan **30 días** y 20.000 avisos por cuenta: solo el tipo, la fecha, quién lo hizo y números internos; ni nombres, ni importes,
+  ni textos. Empieza cuando la cuenta tiene una clave o un webhook activos de ese modo (reales, en Pro y Max), y no antes.
+- Una clave de prueba solo ve lo de prueba. Errores: `400 invalid_input` con `field` (`types` o `since`) y `400 invalid_cursor`.
+- Por MCP, `whats_new` (§13 bis) hace lo mismo y recuerda por ti hasta dónde has leído.
+
 | Grupo | Rutas |
 |---|---|
 | Especificación | `GET /openapi.json` (pública) |
@@ -945,7 +968,7 @@ curl --data-binary @factura.pdf -H "Authorization: Bearer nk_live_…" "https://
 | Herramientas sin IA | `GET/POST /tax/nif`, `POST /tax/vat` (tipos 0, 4, 10 y 21 %; el 5 % ya no se aplica), `/tax/withholding`, `/tax/model-130`, `GET /tax/quarter`, `/tax/calendar` |
 | Pasaporte (S20) | `GET /passports` (los del dueño; vacío con `nk_test_`) y `POST /passports/verify` (`{ id }` o `{ passport }`). Ver §15 |
 | Agentes de IA (S19) | `POST /agent/:tool`, `GET /agent/public-key` y `POST /agent/verify-receipt` (las dos últimas, públicas). Ver §13 bis |
-| Jobs y webhooks | `GET /jobs[/:id]` · `GET/POST /webhooks`, `GET/PATCH/DELETE /webhooks/:id`, `POST /webhooks/:id/test` |
+| Jobs y webhooks | `GET /jobs[/:id]` · `GET/POST /webhooks`, `GET/PATCH/DELETE /webhooks/:id`, `POST /webhooks/:id/test` · `GET /events` (S23) |
 
 ## 12. Webhooks salientes
 
@@ -978,6 +1001,48 @@ Agentes de IA (S19). Los webhooks suscritos a `*` los reciben también, sin camb
 Los tres primeros se calculan cada hora, solo con datos reales, en Pro y Max y como mucho 20 por
 pasada y cuenta. `agent.entry_added` solo sale con clave real; los de permisos, en el modo de la clave.
 
+**Lo que pasa en el negocio** (S23, 17 avisos). Salen una vez y con lo hecho ya guardado; si algo falla o se deshace, no salen. Solo con
+datos reales.
+
+| Evento | Cuándo | `data` (además de `source`) |
+|---|---|---|
+| `invoice.sent` | Una factura se ha enviado por email | `invoice_id`, `number`, `customer`, `total`, `to`, `format` (la factura electrónica adjunta o `null`) |
+| `invoice.reminder_sent` | Un recordatorio de cobro ha salido | `ledger_entry_id`, `invoice_id` (`null` si no se emitió en Nokfi), `number`, `customer`, `total`, `to`, `stage` (1-3), `days_overdue` |
+| `quote.created` | Presupuesto nuevo | `quote_id`, `number`, `customer_id`, `customer`, `base`, `total`, `valid_until` |
+| `quote.sent` | Enviado por email | Lo mismo más `to` y `accept_online` |
+| `quote.viewed` | El cliente abre su enlace por primera vez | Lo mismo que `quote.created` |
+| `quote.proposal` | El cliente propone otro precio | `quote_id`, `number`, `customer`, `total`, `proposed_total` |
+| `quote.accepted` | Aceptado, por el cliente (`online: true`) o marcado a mano | `quote_id`, `number`, `customer_id`, `customer`, `base`, `total`, `online`, `deposit` (`amount`, `due`) o `null` |
+| `quote.declined` | Rechazado | `quote_id`, `number`, `customer`, `total`, `online` |
+| `quote.withdrawn` | Un particular se echa atrás en plazo | `quote_id`, `number`, `customer`, `total`, `refund_by` |
+| `quote.deposit_paid` | Se cobra la señal | `quote_id`, `number`, `amount`, `invoice_id`, `invoice_number` |
+| `quote.invoiced` | Se factura (con señal, el resto) | `quote_id`, `number`, `invoice_id`, `invoice_number`, `total` |
+| `ledger.entries_created` | Apuntes nuevos en el libro: un aviso por tanda | `ledger_entry_ids`, `count`, `type` (`income`, `expense` o `mixed`), `total` (en `mixed`, ingresos menos gastos) |
+| `ledger.entry_updated` | Un apunte cambia | `ledger_entry_id`, `type`, `party_name`, `total`, `paid`, `changed` (los campos) |
+| `ledger.entry_deleted` | Un apunte se borra | `ledger_entry_id`, `type`, `party_name`, `invoice_number`, `total` |
+| `customer.created` | Cliente nuevo | `customer_id`, `name`, `tax_id`, `email` |
+| `customer.updated` | Un cliente cambia | `customer_id`, `name`, `changed` (los campos) |
+| `customer.deleted` | Un cliente se borra | `customer_id` |
+
+- **Los webhooks suscritos a `*` los reciben también.** Los de tipos concretos no reciben ninguno nuevo, y los 19 avisos de antes no
+  cambian: mismo nombre, mismo cuerpo y mismo momento.
+- `source` dice quién lo ha hecho: `owner` (el dueño, en la web), `agent` (una clave de API o un agente, con su nombre en `agent`;
+  también si el dueño lo aprobó después), `automation` (una automatización) o `customer` (el cliente, con su enlace).
+- **Para no entrar en bucle**, no respondas a lo que haces tú. Un flujo que escucha `customer.updated` y cambia el cliente recibe un
+  aviso de su propio cambio, y otra vez, sin fin. Se corta mirando `source`:
+
+  ```js
+  if (event.data.source === 'agent') return; // lo ha hecho una clave, quizá la mía
+  ```
+
+  Guardar sin cambiar nada no avisa.
+- Emitir una factura crea su apunte, pero solo avisa `invoice.issued`; cobrarla, solo `invoice.paid`. Lo que apunta un agente sale en
+  `ledger.entries_created` y también en `agent.entry_added`, como antes.
+- Nunca llevan el mínimo ni las rebajas que prepara el dueño, el enlace del cliente, el IBAN ni lo que escribe el cliente.
+- En el panel se eligen por grupos: facturas, presupuestos, libro, clientes, caja e impuestos, agentes y trabajos.
+
+Sin webhook: `GET /events` (§11) y `whats_new` (§13 bis) cuentan los mismos 36.
+
 Cada endpoint tiene modo (`livemode`): el que se crea con una clave `nk_test_` solo
 recibe eventos de prueba y el que se crea con una real, solo eventos reales. Desde el
 panel (`POST /api/dev/webhooks`) se elige con `mode: live|test`; sin él, real en Pro y
@@ -995,7 +1060,7 @@ modo → `400 too_many_endpoints`.
 
 ## 13. Servidor MCP (`/api/mcp`, versión 2.0.0)
 
-MCP por HTTP (`POST /api/mcp`, JSON-RPC) con la misma clave de API. 56 herramientas: las 37 de
+MCP por HTTP (`POST /api/mcp`, JSON-RPC) con la misma clave de API. 57 herramientas: las 38 de
 agentes (§13 bis) y estas 19:
 `extract_invoices`, `analyze`, `validate_tax_id`, `calculate_vat`,
 `calculate_withholding`, `estimate_model_130`, `fiscal_calendar`, `get_usage`,
@@ -1025,9 +1090,9 @@ remoto `streamable-http`); su `version` va siempre igual que la del servidor.
 ### 13 bis. Agentes de IA (S19)
 
 Nokfi ayuda al agente de IA de cada usuario: le da cifras comprobadas, revisa lo que va a
-hacer y le pide permiso al dueño cuando hace falta. Son **37 herramientas** (56 en total en el
-MCP), **sin IA y sin créditos**. Las 20 de la S23 (libro, clientes, enviar facturas, documentos, presupuestos, cobros, trimestre y
-facturas que se repiten) tienen además su propia ruta REST (§11).
+hacer y le pide permiso al dueño cuando hace falta. Son **38 herramientas** (57 en total en el
+MCP), **sin IA y sin créditos**. Las 21 de la S23 (libro, clientes, enviar facturas, documentos, presupuestos, cobros, trimestre,
+facturas que se repiten y novedades) tienen además su propia ruta REST (§11).
 
 - Por MCP (`tools/call`) o por REST: `POST /api/v1/agent/<herramienta>` con un cuerpo JSON.
 - Claves reales en Pro y Max; `nk_test_` en todos los planes.
@@ -1040,7 +1105,8 @@ ni saldo, ni movimientos, ni IBAN (`saved: false`). Sí se guardan los permisos 
 comprobantes, marcados como de prueba. `complete_task` siempre da `404 task_not_found`. S23: `list_customers` sale
 vacía, un `customer_id` da `404 customer_not_found` y `send_invoice` con una factura `TEST-…` lo comprueba todo y responde
 `{ sent: false, to, test: true }`, sin enviar nada. `list_quotes` y `list_recurring_invoices` salen vacías, `create_quote` calcula sin
-guardar, y `list_receivables`, `send_reminder`, `quarter_status` y `ask_supplier_invoice` usan el negocio de ejemplo.
+guardar, y `list_receivables`, `send_reminder`, `quarter_status` y `ask_supplier_invoice` usan el negocio de ejemplo. `whats_new` sí lee la lista de verdad, solo lo
+hecho en modo prueba.
 
 #### Herramientas
 
@@ -1083,6 +1149,7 @@ guardar, y `list_receivables`, `send_reminder`, `quarter_status` y `ask_supplier
 | `ask_supplier_invoice` (S23) | `bank_movement_id`; `email?`, `party?`, `lang?`, `insist?` (dos recordatorios más; no por defecto) | `sent`, `to`, `times`, `insist`. `404 bank_movement_not_found`, `409 supplier_email_missing`, `409 already_asked` con `next_date`, `409 too_many_requests_sent`, `409 supplier_changed` |
 | `list_recurring_invoices` (S23) | `limit?`, `cursor?` | `recurring` (`recurring_id`, cliente, `concept`, `total`, `every_months`, `next_date`, `end_date`, `auto`, `send`, `active` y la última factura) y `next_cursor` |
 | `save_recurring_invoice` (S23) | Nueva: `invoice_id`, `every_months` (1, 2, 3, 6 o 12), `next_date`; `end_date?`, `auto?` (emitir sin preguntar; no por defecto), `send?` (sí por defecto), `descriptions?`. Cambiar: `recurring_id` y lo que cambia, también `active` | La fila de `list_recurring_invoices`, `saved` y, al cambiar, `changed`. `404 recurring_not_found`, `409 not_repeatable`, `409 recurring_changed` |
+| `whats_new` (S23) | Todo opcional: `since`, `types` (lista o texto; admite `quote.*`), `limit` (1-100; 25 por defecto), `cursor` | `since`, `events` (como en `GET /events`, §11), `counts` por tipo y `has_more`. Sin nada: lo que esa clave no ha leído aún (la primera vez, los últimos 7 días). Con `since`, `types` o `cursor` se relee sin mover la marca y trae `next_cursor` |
 
 Comunes: `400 invalid_input` (dato que falta o no vale), `404 unknown_tool` (REST; en MCP, error
 `-32602`) y los de permisos de abajo, que solo afectan a las que escriben.

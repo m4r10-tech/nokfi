@@ -16,6 +16,9 @@ const notFound = { status: 404, body: { error: 'not_found', message: 'No existe 
 const locked = { status: 409, body: { error: 'quote_invoiced', message: 'Este presupuesto ya es una factura.' } };
 const FIELDS = ['lines', 'irpf_rate', 'exemption', 'payment_method', 'iban', 'notes', 'lang', 'equivalence_surcharge'];
 const VALID_DAYS = 30;
+/** S23: avisos de un presupuesto. Nunca llevan las normas del dueño (su mínimo) ni lo que escribe el cliente. */
+const emit = (license_id, type, q, extra = {}) => require('../webhooks').emit(license_id, type, { quote_id: q.id, number: q.number, ...extra });
+const facts = (q) => ({ customer_id: q.customer_id, customer: q.customer?.name || '', base: q.base, total: q.total, valid_until: q.valid_until });
 
 /**
  * Valida igual que al emitir y devuelve lo que se guarda, o { out } con el error.
@@ -45,7 +48,10 @@ function save({ license, id = null, body = {}, from = {} }) {
   const r = build(license, body, cur?.issue_date, from);
   if (r.out) return r.out;
   if (cur) Deals().release(license.id, id); // el enlace enseñaba el presupuesto de antes
-  return { status: id ? 200 : 201, body: id ? DB.updateQuote(license.id, id, r.quote) : DB.createQuote(license.id, r.quote) };
+  if (id) return { status: 200, body: DB.updateQuote(license.id, id, r.quote) };
+  const q = DB.createQuote(license.id, r.quote);
+  emit(license.id, 'quote.created', q, facts(q));
+  return { status: 201, body: q };
 }
 
 function setStatus({ license, id, status }) {
@@ -55,13 +61,21 @@ function setStatus({ license, id, status }) {
   if (q.status === 'invoiced') return locked;
   const deal = Deals().onStatus(license.id, id, status);
   if (deal) return deal === 'same' ? { status: 200, body: q } : deal;
-  return DB.setQuoteStatus(license.id, id, status) ? { status: 200, body: DB.getQuote(license.id, id) } : locked;
+  if (!DB.setQuoteStatus(license.id, id, status)) return locked;
+  if (q.status !== status) answered(license.id, DB.getQuote(license.id, id));
+  return { status: 200, body: DB.getQuote(license.id, id) };
+}
+/** S23: la respuesta que apunta el dueño a mano (la del cliente, en deals.js). Volver a dejarlo abierto no avisa. */
+function answered(license_id, q) {
+  const { valid_until: _v, ...f } = facts(q);
+  if (q.status === 'accepted') emit(license_id, 'quote.accepted', q, { ...f, online: false, deposit: null });
+  if (q.status === 'rejected') emit(license_id, 'quote.declined', q, { customer: f.customer, total: q.total, online: false });
 }
 
 /** Presupuesto → factura con fecha de hoy. Una sola vez: emitir y apuntarlo van en la misma transacción. S23: `dry`, solo comprobar (como issue). */
 function toInvoice({ license, id, ip, extra = {}, dry = false }) {
   const { getDB } = require('../../db/database');
-  return getDB().transaction(() => {
+  return require('../events').together(() => getDB().transaction(() => {
     const q = DB.getQuote(license.id, id);
     if (!q) return notFound;
     if (q.status === 'invoiced') return { ...locked, body: { ...locked.body, invoice_id: q.invoice_id } };
@@ -72,9 +86,9 @@ function toInvoice({ license, id, ip, extra = {}, dry = false }) {
     // Los datos del cliente son los de ahora (puede haberse completado el NIF), si sigue en la lista.
     const who = q.customer_id && D.getCustomer(license.id, q.customer_id) ? { customer_id: q.customer_id } : { customer: q.customer, save_customer: false };
     const out = S.issue({ license, body: { ...q.body, ...lines, ...who, ...extra }, source: 'quote', ip, dry, unconfirmed: D.emailUnconfirmed('quote', license.id, id) });
-    if (out.status === 201) { Deals().release(license.id, id); DB.markInvoiced(license.id, id, out.body.id); Deals().syncEngine(license.id); audit('QUOTE_INVOICED', { license_id: license.id, ip, detail: `id=${id} factura=${out.body.id}` }); }
+    if (out.status === 201) { Deals().release(license.id, id); DB.markInvoiced(license.id, id, out.body.id); Deals().syncEngine(license.id); audit('QUOTE_INVOICED', { license_id: license.id, ip, detail: `id=${id} factura=${out.body.id}` }); emit(license.id, 'quote.invoiced', q, { invoice_id: out.body.id, invoice_number: out.body.number, total: out.body.total }); }
     return out;
-  })();
+  })());
 }
 
 /** Forma de factura para el PDF y el email. */
@@ -108,6 +122,8 @@ async function send({ license, id, body = {}, ip = null }) {
     return { status: 502, body: { error: 'email_failed', message: 'No se ha podido enviar el email. Inténtalo de nuevo.' } };
   }
   DB.markSent(license.id, id);
+  const q = DB.getQuote(license.id, id);
+  emit(license.id, 'quote.sent', q, { ...facts(q), to, accept_online: !!url });
   audit('QUOTE_EMAILED', { license_id: license.id, ip, detail: `id=${id}` });
   return { status: 200, body: { sent: true, to } };
 }
@@ -120,4 +136,4 @@ function remove({ license, id }) {
   return DB.deleteQuote(license.id, id) ? { status: 200, body: { success: true } } : locked;
 }
 
-module.exports = { build, save, setStatus, toInvoice, asDocument, pdf, send, remove };
+module.exports = { emit, facts, build, save, setStatus, toInvoice, asDocument, pdf, send, remove };

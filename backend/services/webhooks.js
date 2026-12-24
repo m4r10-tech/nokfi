@@ -21,6 +21,10 @@
  * Sesión 11: invoice.issued, invoice.cancelled, invoice.rejected,
  * invoice.accepted, invoice.paid, invoice.unpaid (services/invoicing) y
  * verifactu.accepted / verifactu.rejected (services/verifactu).
+ * S23: lo que pasa con los presupuestos, los envíos, el libro y los clientes
+ * (NEW_TYPES de db/webhooks.js). Llevan `source`: quién lo ha hecho, para que
+ * un flujo no se conteste a sí mismo. Todos se apuntan además en la lista que
+ * leen GET /api/v1/events y whats_new (services/events.js).
  */
 
 'use strict';
@@ -32,6 +36,8 @@ const http = require('http');
 const https = require('https');
 const { getDB, getCompanyProfile } = require('../db/database');
 const W = require('../db/webhooks');
+const E = require('../db/events'); // S23
+const Ev = require('./events');
 const { upcoming } = require('../utils/fiscalCalendar');
 const { API_PLANS } = require('../middleware/requireApiKey');
 
@@ -199,8 +205,35 @@ function newEvent(type, data, livemode) {
 /**
  * Emite un evento a los endpoints suscritos (y lo envía ya, en segundo plano).
  * Nunca lanza: un fallo aquí no puede tumbar un análisis.
+ *
+ * S23: dentro de Ev.together() espera a que lo guardado sea firme. `by`: quién lo ha hecho, si no es
+ * quien está pidiendo ahora (null, nadie: un aviso programado). `hooks` y `log`: a los webhooks, a la lista
+ * o a los dos; los programados llevan sus cuentas por separado.
  */
-function emit(license_id, type, data, { livemode = true } = {}) {
+function emit(license_id, type, data, { livemode = true, hooks = true, log = true, by = Ev.current() } = {}) {
+  try {
+    const own = W.NEW_TYPES.includes(type), agent = own && by?.source === 'agent' ? { agent: Ev.agentName(by.key_id) } : {};
+    const event = newEvent(type, own ? { ...data, source: by?.source || null, ...agent } : data, livemode);
+    let sent = null;
+    const waits = Ev.afterSave(() => {
+      if (log) note(license_id, event, by);
+      sent = hooks ? deliver(license_id, event) : null;
+    });
+    return waits ? event : sent;
+  } catch (e) {
+    console.error('[WEBHOOKS] emit:', e.message);
+    return null;
+  }
+}
+
+/** S23: a la lista de la cuenta. Si falla, el aviso sale igual. */
+function note(license_id, event, by) {
+  try { if (E.canLog(license_id, event.livemode)) Ev.record(license_id, event, by); } catch (e) { console.error('[EVENTS] lista:', e.message); }
+}
+
+/** A los webhooks. → el evento, o null si no hay a quién. Nunca lanza. */
+function deliver(license_id, event) {
+  const { type, livemode } = event;
   try {
     // S15: un evento real solo va a webhooks reales y uno de prueba solo a los de prueba.
     const eps = W.endpointsFor(license_id, type, livemode);
@@ -211,10 +244,10 @@ function emit(license_id, type, data, { livemode = true } = {}) {
       const lic = getDB().prepare('SELECT plan, status FROM licenses WHERE id = ?').get(license_id);
       if (!lic || lic.status !== 'active' || !API_PLANS.includes(lic.plan)) return null;
     }
-    const event = newEvent(type, data, livemode);
     for (const e of eps) {
       const id = W.insertDelivery({ endpoint_id: e.id, license_id, event });
-      track(attempt(id).catch(err => console.error('[WEBHOOKS] envío:', err.message)));
+      // S23: si quien avisa está en una transacción sin together(), no se envía hasta que acabe (si se deshace, el envío no existe).
+      track((getDB().inTransaction ? new Promise(r => setImmediate(r)).then(() => attempt(id)) : attempt(id)).catch(err => console.error('[WEBHOOKS] envío:', err.message)));
     }
     return event;
   } catch (e) {
@@ -261,12 +294,15 @@ async function processDue(limit = 50) {
 /** quota.threshold: una vez al día por umbral (80 % y 100 %). Lo llama la cuota tras reservar. */
 function quotaThreshold(license, used, limit) {
   try {
-    if (!limit || !W.endpointsFor(license.id, 'quota.threshold').length) return;
+    if (!limit) return;
+    // S23: la lista lleva su propia marca: quien cree después un webhook recibe lo mismo que si no la hubiera.
+    const wants = W.endpointsFor(license.id, 'quota.threshold').length > 0, logs = E.canLog(license.id);
+    if (!wants && !logs) return;
     const day = new Date().toISOString().slice(0, 10);
     for (const threshold of [80, 100]) {
       if (used * 100 < threshold * limit) continue;
-      if (!W.markOnce(license.id, `quota:${day}:${threshold}`)) continue;
-      emit(license.id, 'quota.threshold', { threshold, used_today: used, daily_quota: limit, plan: license.plan, day });
+      const mark = `quota:${day}:${threshold}`, hooks = wants && W.markOnce(license.id, mark), log = logs && W.markOnce(license.id, `log:${mark}`);
+      if (hooks || log) emit(license.id, 'quota.threshold', { threshold, used_today: used, daily_quota: limit, plan: license.plan, day }, { hooks, log, by: null });
     }
   } catch (e) { console.error('[WEBHOOKS] quota.threshold:', e.message); }
 }
@@ -275,20 +311,22 @@ function quotaThreshold(license, used, limit) {
 function runFiscalEvents(now = new Date()) {
   const today = now.toISOString().slice(0, 10);
   let n = 0;
-  for (const license_id of W.licensesSubscribedTo('fiscal.deadline')) {
+  const subs = new Set(W.licensesSubscribedTo('fiscal.deadline')), logs = new Set(E.licensesThatLog()); // S23
+  for (const license_id of new Set([...subs, ...logs])) {
     const lic = getDB().prepare("SELECT status FROM licenses WHERE id = ?").get(license_id);
     if (!lic || lic.status !== 'active') continue;
     const legalForm = getCompanyProfile(license_id)?.legal_form || undefined;
     for (const d of upcoming(legalForm, today, 6)) {
       const lead = d.days_left <= 1 ? 1 : d.days_left <= 7 ? 7 : null;
       if (!lead || !FISCAL_LEADS.includes(lead)) continue;
-      if (!W.markOnce(license_id, `fiscal:${d.key}:${lead}`)) continue;
+      const mark = `fiscal:${d.key}:${lead}`, hooks = subs.has(license_id) && W.markOnce(license_id, mark), log = logs.has(license_id) && W.markOnce(license_id, `log:${mark}`);
+      if (!hooks && !log) continue;
       emit(license_id, 'fiscal.deadline', {
         key: d.key, date: d.date, days_left: d.days_left, models: d.models, period: d.period,
         kind: d.kind, conditional: d.conditional, legal_form: legalForm || null,
         note: 'Plazo orientativo (fin de semana corrido, sin festivos). Confírmalo en la sede de la AEAT.'
-      });
-      n++;
+      }, { hooks, log, by: null });
+      if (hooks) n++;
     }
   }
   return n;

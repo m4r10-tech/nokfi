@@ -9,6 +9,7 @@
  *
  * Webhooks: invoice.issued, invoice.cancelled, invoice.rejected,
  * invoice.accepted (rechazo deshecho), invoice.paid e invoice.unpaid.
+ * S23: ledger.entry_updated, al corregir un apunte del libro.
  */
 
 'use strict';
@@ -130,17 +131,22 @@ function setStatus({ license, id, body = {}, ip = null, livemode = true }) {
 /**
  * Edita un apunte del libro. Si es de una factura emitida en Nokfi y cambia el
  * cobro, lo anota en la factura y avisa por webhook, igual que setStatus.
+ * S23: lo demás que cambie, con ledger.entry_updated (el cobro de una factura ya tiene su aviso).
  */
+const ENTRY_FIELDS = ['type', 'party_name', 'party_nif', 'party_email', 'invoice_number', 'invoice_date', 'due_date', 'concept', 'category', 'base', 'vat_rate', 'vat_amount', 'irpf_rate', 'irpf_amount', 'total', 'paid', 'paid_at', 'vat_period'];
 function updateLedgerEntry({ license, id, patch }) {
   const F = require('../../db/finance');
   const before = F.getEntry(license.id, id);
   const out = F.updateEntry(license.id, id, patch);
-  if (out && !out.error && before.invoice_id && before.paid !== out.paid) {
+  const settled = out && !out.error && before.invoice_id && before.paid !== out.paid;
+  if (settled) {
     const status = out.paid ? 'paid' : 'unpaid';
     D.addEvent(license.id, before.invoice_id, status, out.paid_at || '');
     const inv = D.getInvoice(license.id, before.invoice_id);
     if (inv) emit(license, STATUS_EVENT[status], inv);
   }
+  const changed = out && !out.error ? ENTRY_FIELDS.filter(k => before[k] !== out[k] && !(settled && ['paid', 'paid_at'].includes(k))) : [];
+  if (changed.length) require('../webhooks').emit(license.id, 'ledger.entry_updated', { ledger_entry_id: id, type: out.type, party_name: out.party_name, total: out.total, paid: out.paid, changed });
   return out;
 }
 

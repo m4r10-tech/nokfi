@@ -88,10 +88,17 @@
   negociar no salen nunca, y el enlace del cliente tampoco. Un email que escribió una IA pide permiso hasta que el dueño lo confirma
   (columna `email_unconfirmed`). Servicios: `services/agents/quotes.js`, `collect.js`, `quarter.js`, `recurring.js` y `delivery.js` (a quién
   llega cada envío). La web hace lo mismo que antes.
-- **Agentes de IA (S19)**: 37 herramientas sin IA ni créditos (17 hasta la S23) para el agente del
+- **Avisos y «¿qué hay de nuevo?» (S23)**: 17 avisos nuevos (facturas enviadas, recordatorios, presupuestos, libro y clientes) que dicen
+  quién lo ha hecho: el dueño, un agente, una automatización o el cliente. Salen por webhook, y también se pueden preguntar con
+  `GET /api/v1/events` o la herramienta `whats_new`, que recuerda hasta dónde leyó cada clave. La lista (`event_log`) guarda 30 días y
+  20.000 avisos por cuenta, solo si tiene una clave o un webhook: el tipo, la fecha, quién y números internos, con una **lista blanca**
+  (`REF` en `services/events.js`); los nombres y los importes se leen al responder. Un aviso sale cuando lo hecho ya está guardado
+  (`together`) y, si falla, no estropea nada. Un aviso nuevo se añade en `db/webhooks.js`, en `REF`, en la pantalla y en los 6 idiomas.
+  Ver `docs/api.md` §11 y §12.
+- **Agentes de IA (S19)**: 38 herramientas sin IA ni créditos (17 hasta la S23) para el agente del
   usuario (ver, revisar, simular y escribir), con permisos del dueño y comprobantes
   firmados. Lo que pide permiso llega al dueño por email y a Inicio; al aprobarlo, Nokfi lo hace
-  en el momento (S21). Una factura con una cuenta que no es la suya la decide siempre él, viéndola entera (S23, `services/agents/otherIban.js`). 56 herramientas en total en el MCP (con `verify_passport` y `list_passports`, S20). Ver `docs/api.md` §13 bis y, sobre
+  en el momento (S21). Una factura con una cuenta que no es la suya la decide siempre él, viéndola entera (S23, `services/agents/otherIban.js`). 57 herramientas en total en el MCP (con `verify_passport` y `list_passports`, S20). Ver `docs/api.md` §13 bis y, sobre
   lo que aún no hace, sus «Límites conocidos».
 - **Carnet para tus IAs (S22)**: interruptor por agente en Desarrolladores → Agentes, apagado por defecto. Encendido, el agente
   no escribe nada hasta aprobar un examen de 20 casos con trampas (factura repetida, IBAN cambiado, órdenes escondidas…) sobre
@@ -131,9 +138,9 @@
   vez al decidir. El dueño puede decidir siempre; gana el primero. Desde las 18:00 de España le llega una línea al día y, al volver, un resumen;
   las automatizaciones vuelven a como estaban, salvo las que él haya tocado mientras. El email de la persona se borra al terminar o si dice que no
   (`services/away.js`, `db/away.js`, `utils/awayEmails.js`; lo mueve el motor de automatizaciones).
-- **Tests**: `cd backend && node test/e2e.test.js` → **2053** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **2182** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
-  y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente, `s22-acerte`, los cambios apuntados y su resultado, `s22-vacaciones`, una ausencia vista por el dueño y por su persona de confianza, `s22-meta`, una meta con sus pasos, la línea de Inicio y el día final, y `s22-version`, que «Recargar» trae la versión nueva aunque haya algo a medias; S23: `s23-fallos`, `/api-docs` completo y el registro de llamadas, y `s23-libro`, los permisos de corregir un apunte, cambiar un cliente, enviar una factura y apuntar una con su documento, vistos y aprobados por el dueño, y `s23-presupuestos`, los de enviar y facturar un presupuesto, emitir y enviar, repetir una factura y pedirla a un proveedor).
+  y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente, `s22-acerte`, los cambios apuntados y su resultado, `s22-vacaciones`, una ausencia vista por el dueño y por su persona de confianza, `s22-meta`, una meta con sus pasos, la línea de Inicio y el día final, y `s22-version`, que «Recargar» trae la versión nueva aunque haya algo a medias; S23: `s23-fallos`, `/api-docs` completo y el registro de llamadas, y `s23-libro`, los permisos de corregir un apunte, cambiar un cliente, enviar una factura y apuntar una con su documento, vistos y aprobados por el dueño, y `s23-presupuestos`, los de enviar y facturar un presupuesto, emitir y enviar, repetir una factura y pedirla a un proveedor, y `s23-avisos`, los webhooks por grupos y la historia de un presupuesto hecha con clics y recibida en un receptor de verdad).
 
 ---
 
@@ -287,7 +294,7 @@ nokfi/
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents, passports (S20)
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20)
-│   └── test/           # e2e.test.js + session*.tests.js (2053)
+│   └── test/           # e2e.test.js + session*.tests.js (2182)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -314,7 +321,7 @@ nokfi/
 `webhook_endpoints`, `webhook_deliveries`, `event_marks`, `billing_profiles`,
 `customers`, `invoice_series`, `invoices`, `invoice_lines`, `invoice_events`,
 `verifactu_records`, `verifactu_flow` y `web_events` (sesión 12: día, evento,
-ruta y recuento; sin datos personales). Las de agentes (S19) están más abajo. Las de la sesión 4 en adelante se crean
+ruta y recuento; sin datos personales). De la S23, `event_log` (lo que ha pasado, 30 días) y `event_cursors` (hasta dónde ha leído cada clave). Las de agentes (S19) están más abajo. Las de la sesión 4 en adelante se crean
 con `CREATE TABLE IF NOT EXISTS` al arrancar (`db/schema4.js` y módulos).
 
 Variables de entorno: ver `backend/.env.example` (IA, Stripe, Resend, R2,

@@ -284,6 +284,7 @@ function initDB() {
       require('./away').runAwaySchema(db); // S22: modo vacaciones
       require('./oauth').runOAuthSchema(db); // S20: OAuth del servidor MCP
       require('./passports').runPassportsSchema(db); // S20: pasaporte financiero firmado
+      require('./events').runEventsSchema(db); // S23: lista de lo que ha pasado (GET /api/v1/events y whats_new)
       require('./schema4').fixNegativeWithholdings(db); // S15b T5: retenciones negativas antiguas → positivas
 
       console.log('✅  Base de datos inicializada en', DB_PATH);

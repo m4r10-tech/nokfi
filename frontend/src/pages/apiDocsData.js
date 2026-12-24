@@ -10,7 +10,7 @@ export const GROUPS = [
   {
     id: 'money',
     endpoints: [['POST', '/agent/{tool}', 'ep_agent_tool'], ['GET', '/receivables', 'tool_list_receivables'], ['POST', '/receivables/{id}/remind', 'tool_send_reminder']],
-    tools: [['business_briefing'], ['spendable_now'], ['simulate'], ['get_tasks'], ['complete_task'], ['set_cash_balance'], ['import_bank_movements'], ['list_receivables'], ['send_reminder']]
+    tools: [['business_briefing'], ['spendable_now'], ['simulate'], ['get_tasks'], ['complete_task'], ['set_cash_balance'], ['import_bank_movements'], ['list_receivables'], ['send_reminder'], ['whats_new']]
   },
   {
     id: 'invoices',
@@ -60,19 +60,24 @@ export const GROUPS = [
   {
     id: 'system',
     endpoints: [
-      ['GET', '/usage', 'ep_usage'], ['GET', '/jobs', 'ep_jobs'], ['GET', '/jobs/{id}', 'ep_job'], ['GET POST', '/webhooks', 'ep_webhooks'],
+      ['GET', '/usage', 'ep_usage'], ['GET', '/events', 'ep_events'], ['GET', '/jobs', 'ep_jobs'], ['GET', '/jobs/{id}', 'ep_job'], ['GET POST', '/webhooks', 'ep_webhooks'],
       ['GET PATCH DELETE', '/webhooks/{id}', 'ep_webhook'], ['POST', '/webhooks/{id}/test', 'ep_webhook_test'], ['GET', '/openapi.json', 'ep_openapi']
     ],
     tools: [['get_usage', 'ep_usage']]
   }
 ];
 
-export const EVENTS = [
-  'invoice.issued', 'invoice.paid', 'invoice.unpaid', 'invoice.overdue', 'invoice.rejected', 'invoice.accepted', 'invoice.cancelled',
-  'verifactu.accepted', 'verifactu.rejected', 'cash.low', 'leak.detected', 'fiscal.deadline',
-  'agent.approval_requested', 'agent.approval_decided', 'agent.entry_added',
-  'analysis.completed', 'job.completed', 'job.failed', 'quota.threshold'
+/** Los avisos por grupos: aquí y en Desarrolladores › Webhooks. El título de cada grupo es dev.evg_<id>. */
+export const EVENT_GROUPS = [
+  { id: 'invoices', events: ['invoice.issued', 'invoice.sent', 'invoice.paid', 'invoice.unpaid', 'invoice.overdue', 'invoice.reminder_sent', 'invoice.rejected', 'invoice.accepted', 'invoice.cancelled', 'verifactu.accepted', 'verifactu.rejected'] },
+  { id: 'quotes', events: ['quote.created', 'quote.sent', 'quote.viewed', 'quote.proposal', 'quote.accepted', 'quote.declined', 'quote.deposit_paid', 'quote.invoiced', 'quote.withdrawn'] },
+  { id: 'ledger', events: ['ledger.entries_created', 'ledger.entry_updated', 'ledger.entry_deleted'] },
+  { id: 'customers', events: ['customer.created', 'customer.updated', 'customer.deleted'] },
+  { id: 'money', events: ['cash.low', 'fiscal.deadline', 'leak.detected'] },
+  { id: 'agents', events: ['agent.approval_requested', 'agent.approval_decided', 'agent.entry_added'] },
+  { id: 'jobs', events: ['analysis.completed', 'job.completed', 'job.failed', 'quota.threshold'] }
 ];
+export const EVENTS = EVENT_GROUPS.flatMap(g => g.events);
 
 export const toolText = ([name, key]) => `apiDocs.${key || `tool_${name}`}`;
 export const eventText = (type) => `dev.ev_${type.replace('.', '_')}`;

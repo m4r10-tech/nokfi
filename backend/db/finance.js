@@ -125,8 +125,14 @@ function insertEntries(license_id, entries) {
       ids.push(Number(info.lastInsertRowid));
     }
   })();
+  if (ids.length) {
+    const types = new Set(entries.map(e => e.type)), type = types.size > 1 ? 'mixed' : entries[0].type;
+    notice(license_id, 'ledger.entries_created', { ledger_entry_ids: ids, count: ids.length, type, total: num(entries.reduce((s, e) => s + (type === 'mixed' && e.type === 'expense' ? -e.total : e.total), 0)) });
+  }
   return ids;
 }
+/** S23: aviso de un cambio en el libro. Los de una factura emitida en Nokfi son los de la factura (services/invoicing). */
+const notice = (license_id, type, data) => require('../services/webhooks').emit(license_id, type, data);
 
 function listLedger(license_id, { from, to, type } = {}) {
   const where = ['license_id = ?'];
@@ -214,10 +220,12 @@ function updateEntry(license_id, id, partial) {
 }
 
 function deleteEntry(license_id, id) {
-  const e = getDB().prepare('SELECT invoice_id FROM ledger_entries WHERE id = ? AND license_id = ?').get(id, license_id);
+  const e = getEntry(license_id, id);
   if (!e) return false;
   if (e.invoice_id) return { error: 'invoice_locked' };
-  return getDB().prepare('DELETE FROM ledger_entries WHERE id = ? AND license_id = ?').run(id, license_id).changes > 0;
+  const gone = getDB().prepare('DELETE FROM ledger_entries WHERE id = ? AND license_id = ?').run(id, license_id).changes > 0;
+  if (gone) notice(license_id, 'ledger.entry_deleted', { ledger_entry_id: e.id, type: e.type, party_name: e.party_name, invoice_number: e.invoice_number, total: e.total });
+  return gone;
 }
 
 function getReserve(license_id, year, quarter) {

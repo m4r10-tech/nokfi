@@ -27,7 +27,7 @@ router.use(limiter, (_req, res, next) => { res.set({ 'Cache-Control': 'no-store'
 const handle = (fn) => async (req, res) => {
   try {
     const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
-    const out = await fn({ body });
+    const out = await require('../services/events').as({ source: 'customer' }, () => fn({ body })); // S23: en los avisos, lo ha hecho el cliente
     if (!out.file) return res.status(out.status).json(out.body);
     res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${out.file.filename}"` });
     return res.send(out.file.body);

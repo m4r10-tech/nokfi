@@ -111,7 +111,9 @@ async function sendStage(lic, e, stage, sentAt) {
       to: e.party_email, replyTo: lic.email, lang: profile.lang || 'es', stage,
       company: profile.company_name || lic.email, entry: { ...e, due_date: dueOf(e) }
     });
-    return r?.skipped ? 'skipped' : true;
+    if (r?.skipped) return 'skipped';
+    require('./webhooks').emit(lic.id, 'invoice.reminder_sent', { ledger_entry_id: e.id, invoice_id: e.invoice_id || null, number: e.invoice_number || '', customer: e.party_name || '', total: e.total, to: e.party_email, stage, days_overdue: daysBetween(dueOf(e), sentAt.slice(0, 10)) });
+    return true;
   } catch (err) {
     db.prepare('DELETE FROM reminders_sent WHERE license_id = ? AND deadline_key = ? AND lead_days = ?').run(lic.id, key, stage);
     throw err;
@@ -142,7 +144,7 @@ async function runAutoCollections(now = new Date()) {
       const stage = nextStage(e, today, done[e.id] || 0, lastDay[e.id]);
       if (!stage) continue;
       try {
-        if (await sendStage(lic, e, stage, sentAt)) { sent++; n++; }
+        if (await require('./events').as({ source: 'automation' }, () => sendStage(lic, e, stage, sentAt))) { sent++; n++; }
       } catch (err) { console.error('[COLLECTIONS] Fallo enviando recordatorio de cobro:', err.message); }
     }
   }

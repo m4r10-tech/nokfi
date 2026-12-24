@@ -5,7 +5,7 @@ import { useToast } from '../context/ToastContext';
 import { useSeo } from '../seo/useSeo';
 import { PublicHeader, PublicFooter } from '../components/PublicChrome';
 import { N8N_TEMPLATES } from './dev/templates';
-import { GROUPS, EVENTS, toolText, eventText } from './apiDocsData';
+import { GROUPS, EVENT_GROUPS, toolText, eventText } from './apiDocsData';
 
 /**
  * F4 — Documentación pública de la API v1 (sesión 4): autenticación,
@@ -46,6 +46,14 @@ const INVOICE_RESPONSE = `{
     "warnings": []
   }],
   "errors": []
+}`;
+
+// S23 — preguntar qué hay de nuevo, sin webhook.
+const POLL = `let cursor = await load(), more = true;   // el que guardaste la última vez; vacío, la primera
+while (more) {
+  const r = await fetch(\`https://nokfi.app/api/v1/events?cursor=\${cursor}\`, { headers: { Authorization: \`Bearer \${KEY}\` } }).then(x => x.json());
+  for (const e of r.events) if (!e.by_you) await handle(e);   // by_you: lo ha hecho esta misma clave
+  await save(cursor = r.cursor); more = r.has_more;            // r.cursor viene siempre
 }`;
 
 // S23 — la factura de un proveedor, apuntada con su documento.
@@ -222,8 +230,15 @@ export default function ApiDocs() {
           <Code text={CURL_ASYNC} onCopy={copy} />
           <p>{t('apiDocs.idemText')}</p>
           <p>{t('apiDocs.webhooksText')}</p>
-          <Names items={EVENTS.map(ev => [ev, t(eventText(ev))])} />
+          {EVENT_GROUPS.map(g => (
+            <Group key={g.id} title={t(`dev.evg_${g.id}`)} list={false}>
+              <Names items={g.events.map(ev => [ev, t(eventText(ev))])} />
+            </Group>
+          ))}
           <Code text={EVENT} onCopy={copy} />
+          <p>{t('apiDocs.eventsSource')}</p>
+          <p>{t('apiDocs.eventsPoll')}</p>
+          <Code text={POLL} onCopy={copy} />
         </Block>
 
         <Block icon={FlaskConical} title={t('apiDocs.testTitle')}>
