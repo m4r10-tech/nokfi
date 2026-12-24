@@ -12,7 +12,8 @@ const I = require('./input');
 const Sec = require('./secret');
 const Page = require('../../utils/page');
 const { sendInvoice: sendEmail, EMAIL } = require('../invoicing/send');
-const { customerNow } = require('../invoicing/recurring');
+const To = require('./delivery');
+const { otherIbans } = require('./otherIban');
 
 const slim = ({ license_id: _l, ...c }) => c;
 const customerNotFound = { status: 404, body: { error: 'customer_not_found', message: 'No existe ese cliente en la libreta. Búscalo con list_customers.' } };
@@ -55,7 +56,7 @@ async function save(ctx) {
 
   if (isNew) {
     return Ctl.guarded({ ...ctx, tool: 'save_customer', area: 'other', payload: fields, summary: { customer: next.name, tax_id: next.tax_id, email: next.email } }, () => {
-      const customer = livemode ? slim(D.createCustomer(license.id, fields).customer) : next;
+      const customer = livemode ? slim(D.createCustomer(license.id, fields, { unconfirmed: To.byAi(ctx) }).customer) : next;
       return { status: 200, body: { customer_id: customer.id, customer, created: true, saved: !!livemode } };
     });
   }
@@ -71,20 +72,18 @@ async function save(ctx) {
     ...ctx, tool: 'save_customer', area: 'other', alwaysAsk: changes.some(c => c.field === 'email' || (ASKS.includes(c.field) && c.from !== null)), payload,
     body: { customer_id: cur.id, ...fields, _seen: changes }, summary: { customer: cur.name, tax_id: cur.tax_id, changes }
   }, () => {
-    const out = D.updateCustomer(license.id, cur.id, fields);
+    // Solo lo que cambia: repetir el email que ya tenía no lo da por bueno. Uno nuevo sí: lo acaba de aprobar el dueño.
+    const out = D.updateCustomer(license.id, cur.id, Object.fromEntries(Object.entries(fields).filter(([k]) => changed.includes(k))));
     return out ? { status: 200, body: { customer_id: cur.id, customer: slim(out.customer), created: false, changed, saved: true } } : customerNotFound;
   });
 }
 
 /* ── Enviar una factura ── */
-const AGAIN_MS = 24 * 3600 * 1000;
-const sending = new Map(); // envío en curso por factura y destino: dos peticiones a la vez no mandan dos emails
 
 /** Cuándo se envió a esa dirección, si fue en las últimas 24 horas (desde la web, una automatización o un agente), o null. */
 function sentAt(license_id, invoice_id, to) {
   const last = D.listEvents(license_id, invoice_id).filter(e => e.type === 'emailed' && e.detail.split(' (')[0] === to).pop();
-  const at = last ? `${last.created_at.replace(' ', 'T')}Z` : null;
-  return at && Date.now() - Date.parse(at) < AGAIN_MS ? at : null;
+  return To.recent(last?.created_at);
 }
 const alreadySent = (sent_at, to) => ({ status: 409, body: { error: 'already_sent', sent_at, to, message: `Esa factura ya se envió a ${to} en las últimas 24 horas. Si el dueño quiere enviarla otra vez, repítelo con resend: true.` } });
 
@@ -102,11 +101,10 @@ async function sendInvoice(ctx) {
   if (err) return err;
   if (inv.status !== 'issued') return { status: 409, body: { error: 'invoice_cancelled', message: 'La factura está anulada: no se envía.' } };
   // El email de la ficha de hoy; si no tiene, el que llevaba la factura. Una de prueba nunca mira la libreta.
-  const saved = ((livemode && customerNow(license.id, inv)?.email) || inv.customer?.email || '').toLowerCase();
-  const to = String(b.to || saved).trim().toLowerCase(), other = to !== saved;
+  const dest = To.destination(license, livemode, 'invoice', inv, b.to), { to, saved, other } = dest;
   if (!to) return { status: 409, body: { error: 'customer_email_missing', customer_id: inv.customer_id || null, message: 'Este cliente no tiene email. Guárdalo con save_customer, o di a quién se envía con «to».' } };
   if (replay && _saved && other) return { status: 409, body: { error: 'customer_email_changed', message: `El email del cliente ha cambiado desde que se pidió el permiso (ahora es ${saved || 'ninguno'}), así que no se ha enviado. Vuelve a pedirlo.` } };
-  const message = String(b.message || '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim() || null, format = b.format || null, resend = b.resend === true;
+  const message = To.messageOf(b.message), iban = otherIbans(license.id, { message }), format = b.format || null, resend = b.resend === true;
   if (format) { const f = await S.renderFormat(license, inv, format); if (!f.file) return f; } // que no falle después de molestar al dueño
   const to_saved = replay ? _saved === true : !other; // lo que se le dijo al dueño del destino forma parte de lo que aprueba
   const payload = { invoice_id: inv.id, to, message, format, resend, to_saved };
@@ -116,20 +114,17 @@ async function sendInvoice(ctx) {
     else if (!resend && !Ctl.asked(ctx, 'send_invoice', payload)) return alreadySent(at, to);
   }
   return Ctl.guarded({
-    ...ctx, tool: 'send_invoice', area: 'invoices', amount: inv.total, alwaysAsk: other || !!message, payload, body: { invoice_id: inv.id, to, message, format, resend, _saved: to_saved },
-    summary: { invoice: inv.number, customer: inv.customer?.name || '', total: inv.total, to, ...(!other ? {} : saved ? { saved_email: saved } : { no_saved_email: true }), message }
+    ...ctx, tool: 'send_invoice', area: 'invoices', amount: inv.total, alwaysAsk: dest.ask || !!message, follow: true, payload, body: { invoice_id: inv.id, to, message, format, resend, _saved: to_saved },
+    summary: { ...(iban.length ? { other_iban: iban.join(', ') } : {}), invoice: inv.number, customer: inv.customer?.name || '', total: inv.total, to, ...To.toSummary(dest), message }
   }, async () => {
     if (!livemode) return { status: 200, body: { sent: false, to, test: true } };
-    const key = `${license.id}:${inv.id}:${to}`;
-    let twin = null;
-    while (sending.has(key)) twin = await sending.get(key);
-    const at = resend && twin?.status !== 200 ? null : sentAt(license.id, inv.id, to);
-    if (at) return alreadySent(at, to);
-    const job = sendEmail({ license, id: inv.id, body: { to, message, format }, ip });
-    sending.set(key, job.catch(() => null));
-    let out;
-    try { out = await job; } finally { sending.delete(key); }
-    return out.status === 200 ? { status: 200, body: { sent: true, invoice_id: inv.id, number: inv.number, to } } : out;
+    if (dest.unconfirmed) To.confirm(license, 'invoice', inv, to);
+    return To.oneAtATime(`invoice:${license.id}:${inv.id}:${to}`, async (twin) => {
+      const at = resend && twin?.status !== 200 ? null : sentAt(license.id, inv.id, to);
+      if (at) return alreadySent(at, to);
+      const out = await sendEmail({ license, id: inv.id, body: { to, message, format }, ip });
+      return out.status === 200 ? { status: 200, body: { sent: true, invoice_id: inv.id, number: inv.number, to } } : out;
+    });
   });
 }
 

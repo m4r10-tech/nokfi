@@ -120,7 +120,7 @@ function amountOf(license_id, a) {
 }
 function mayDecide(p, a) {
   if (!ready(p) || !a.livemode || !Object.hasOwn(ALLOWED, a.kind) || !ALLOWED[a.kind].includes(a.tool)) return false;
-  if (a.summary?.other_iban) return false; // S23: una factura con otra cuenta solo la decide el dueño
+  if (a.summary?.other_iban || a.summary?.send_to) return false; // S23: una factura con otra cuenta, o que además se envía, solo la decide el dueño
   const amount = amountOf(p.license_id, a);
   return amount !== null && r2(Math.abs(amount)) <= p.cap;
 }

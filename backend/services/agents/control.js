@@ -75,7 +75,7 @@ const forget = ({ apiKey, livemode }, tool, payload) => { A.takeExecuted(apiKey.
  * Ejecuta `run` si el agente puede. Sin apiKey (la web: es el dueño) no hay control.
  * @returns {Promise<{status, body}>}
  */
-async function guarded({ license, apiKey, livemode, tool, area, amount = null, payload = {}, summary = {}, legacy = false, alwaysAsk = false, body, replay = false, delegate = false }, run) {
+async function guarded({ license, apiKey, livemode, tool, area, amount = null, payload = {}, summary = {}, legacy = false, alwaysAsk = false, body, replay = false, delegate = false, follow = false }, run) {
   const profile = apiKey ? A.getProfile(apiKey.id) : null;
   if (!apiKey || (legacy && !profile)) return run();
   Sec.secretId(); // sin secreto válido no habrá comprobante: se para ANTES de hacer nada
@@ -90,7 +90,8 @@ async function guarded({ license, apiKey, livemode, tool, area, amount = null, p
   }
   let approval = null;
   // S22: el margen sube solo. Si esto mismo ya se pidió, sigue por el permiso: así no se hace dos veces.
-  if (permit && verdict === 'allow' && area !== 'other' && asked({ apiKey, livemode }, tool, payload)) verdict = 'ask';
+  // S23: `follow`, lo mismo en lo que envía o emite: al repetirlo ya no haría falta preguntar (el email quedó confirmado), pero está hecho.
+  if (((permit && area !== 'other') || (follow && !replay)) && verdict === 'allow' && asked({ apiKey, livemode }, tool, payload)) verdict = 'ask';
   if (verdict === 'ask') {
     const hash = hashOf(tool, livemode, payload);
     const made = replay ? null : A.takeExecuted(apiKey.id, hash);

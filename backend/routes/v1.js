@@ -43,6 +43,10 @@
  *   GET/POST  /api/v1/ledger/:id/document  su documento · { file_id, replace? } se lo pone
  *   GET/PATCH /api/v1/customers/:id
  *   POST /api/v1/invoices/:id/send         { to?, message?, format?, resend? }
+ *   GET/POST  /api/v1/quotes               presupuestos · GET /quotes/:id[/pdf] · POST /quotes/:id/send, /status y /invoice
+ *   GET  /api/v1/receivables               quién debe dinero · POST /receivables/:id/remind (id del apunte) se lo recuerda
+ *   GET  /api/v1/quarter?quarter=          qué falta para cerrarlo · POST /quarter/ask-supplier pide una factura a un proveedor
+ *   GET/POST  /api/v1/recurring            facturas que se repiten · PATCH /recurring/:id
  *   POST /api/v1/files?name=               sube un documento (cuerpo = el archivo, máx. 4 MB) → file_id
  *   PUT  /api/v1/files/upload/:token       lo mismo con el enlace de request_upload (sin clave, un solo uso)
  *   GET  /api/v1/files/download/:token     baja lo de get_document_link (sin clave, 10 minutos)
@@ -373,6 +377,7 @@ router.post('/webhooks/:id/test', requireApiKey, async (req, res) => {
 /* ── Sesión 11b: emisión de facturas ── */
 const S = require('../services/invoicing');
 const DI = require('../db/invoicing');
+const { byAi } = require('../services/agents/delivery');
 
 /** Emitir sin Idempotency-Key puede duplicar una factura si se reintenta: es obligatoria. */
 function requireIdempotencyKey(req, res, next) {
@@ -392,12 +397,13 @@ const testCustomerId = (b, livemode) => (!livemode && b && b.customer_id !== und
   ? { status: 404, body: { error: 'customer_not_found', message: 'Con una clave de prueba no se usa la libreta de clientes real: envía los datos del cliente en "customer".' } }
   : null);
 
-function issueInvoice({ license, body: b, livemode, ip, source = 'api' }) {
+// S23: `ai`, lo pide una IA; `dry`, solo comprobar (services/invoicing issue).
+function issueInvoice({ license, body: b, livemode, ip, source = 'api', ai = false, dry = false }) {
   const { rectifies_id: _r, ...rest } = b || {};
-  return testCustomerId(rest, livemode) || S.issue({ license, body: rest, source, livemode, ip });
+  return testCustomerId(rest, livemode) || S.issue({ license, body: rest, source, livemode, ip, ai, dry });
 }
-function rectifyInvoice({ license, id, body: b, livemode, ip, source = 'api' }) {
-  return testCustomerId(b, livemode) || S.issue({ license, body: { ...(b || {}), rectifies_id: id }, source, livemode, ip });
+function rectifyInvoice({ license, id, body: b, livemode, ip, source = 'api', ai = false, dry = false }) {
+  return testCustomerId(b, livemode) || S.issue({ license, body: { ...(b || {}), rectifies_id: id }, source, livemode, ip, ai, dry });
 }
 
 /**
@@ -421,9 +427,9 @@ function listCustomers(license, query = {}, livemode = true) {
   const { rows, next_cursor } = Page.page('customers', livemode ? DI.listCustomers(license.id, query.q || '', { limit: limit + 1, after }) : [], limit, c => [c.name, c.id]);
   return { status: 200, body: { customers: rows, next_cursor } };
 }
-function createCustomer(license, b, livemode) {
+function createCustomer(license, b, livemode, ai = false) {
   // Con una clave de prueba no se escribe en la libreta real: se valida y se devuelve.
-  const out = livemode ? DI.createCustomer(license.id, b || {}) : DI.validateCustomer(b || {});
+  const out = livemode ? DI.createCustomer(license.id, b || {}, { unconfirmed: ai }) : DI.validateCustomer(b || {});
   if (out.error) return { status: 400, body: { error: 'invalid_input', field: out.error, message: 'Dato del cliente no válido.' } };
   return { status: livemode ? 201 : 200, body: out.customer };
 }
@@ -436,16 +442,16 @@ async function sendFile(res, out) {
 
 // S15 (Q6): la Idempotency-Key de una emisión dura 30 días, no 24 h.
 const invoiceIdempotency = idempotencyFor({ hours: INVOICE_TTL_HOURS });
-router.post('/invoices', requireApiKey, requireIdempotencyKey, invoiceIdempotency, safe(async (req, res) => send(res, await Legacy.issue(actx(req), body(req), () => issueInvoice({ ...ctx(req), body: body(req) })))));
+router.post('/invoices', requireApiKey, requireIdempotencyKey, invoiceIdempotency, safe(async (req, res) => send(res, await Legacy.issue(actx(req), body(req), (o) => issueInvoice({ ...ctx(req), body: body(req), ...o })))));
 router.get('/invoices', requireApiKey, (req, res) => send(res, S.list({ license: req.license, query: req.query, livemode: req.livemode })));
 router.get('/invoices/:id', requireApiKey, (req, res) => send(res, S.get({ license: req.license, id: idParam(req), livemode: req.livemode })));
-router.post('/invoices/:id/rectify', requireApiKey, requireIdempotencyKey, invoiceIdempotency, safe(async (req, res) => send(res, await Legacy.issue(actx(req), { ...body(req), rectifies_id: idParam(req) }, () => rectifyInvoice({ ...ctx(req), id: idParam(req), body: body(req) })))));
+router.post('/invoices/:id/rectify', requireApiKey, requireIdempotencyKey, invoiceIdempotency, safe(async (req, res) => send(res, await Legacy.issue(actx(req), { ...body(req), rectifies_id: idParam(req) }, (o) => rectifyInvoice({ ...ctx(req), id: idParam(req), body: body(req), ...o })))));
 router.post('/invoices/:id/cancel', requireApiKey, idempotency, safe(async (req, res) => send(res, await Legacy.cancel(actx(req), idParam(req), body(req).reason, () => S.cancel({ ...ctx(req), id: idParam(req), reason: body(req).reason })))));
 router.post('/invoices/:id/status', requireApiKey, idempotency, safe(async (req, res) => send(res, await Legacy.status(actx(req), idParam(req), body(req), () => setInvoiceStatus({ ...ctx(req), id: idParam(req), body: body(req) })))));
 router.get('/invoices/:id/pdf', requireApiKey, async (req, res) => sendFile(res, await S.pdf({ license: req.license, id: idParam(req), livemode: req.livemode })));
 router.get('/invoices/:id/xml', requireApiKey, async (req, res) => sendFile(res, await S.einvoice({ license: req.license, id: idParam(req), format: req.query.format, livemode: req.livemode })));
 router.get('/customers', requireApiKey, (req, res) => send(res, listCustomers(req.license, req.query, req.livemode)));
-router.post('/customers', requireApiKey, idempotency, safe(async (req, res) => send(res, await Legacy.other(actx(req), 'create_customer', body(req), () => createCustomer(req.license, body(req), req.livemode)))));
+router.post('/customers', requireApiKey, idempotency, safe(async (req, res) => send(res, await Legacy.other(actx(req), 'create_customer', body(req), () => createCustomer(req.license, body(req), req.livemode, byAi(actx(req)))))));
 
 /* ── Sesión 9: herramientas fiscales sin IA (no gastan cuota) ── */
 const input = (req) => (req.method === 'GET' ? req.query : req.body) || {};
@@ -490,6 +496,24 @@ router.post('/ledger/:id/document', requireApiKey, idempotency, runTool('attach_
 router.get('/customers/:id', requireApiKey, (req, res) => send(res, Customers.getCustomer(actx(req), req.params.id)));
 router.patch('/customers/:id', requireApiKey, runTool('save_customer', (req) => ({ ...body(req), customer_id: idOf(req.params.id) })));
 router.post('/invoices/:id/send', requireApiKey, idempotency, runTool('send_invoice', (req) => ({ ...body(req), invoice_id: idOf(req.params.id) })));
+
+/* S23: presupuestos, cobros, trimestre y facturas que se repiten. */
+const Quotes = require('../services/agents/quotes');
+const query = (...names) => (req) => typed(req.query, names), withId = (field) => (req) => ({ ...body(req), [field]: idOf(req.params.id) });
+router.get('/quotes', requireApiKey, runTool('list_quotes', query()));
+router.post('/quotes', requireApiKey, idempotency, runTool('create_quote', body));
+router.get('/quotes/:id', requireApiKey, runTool('get_quote', (req) => ({ quote_id: idOf(req.params.id) })));
+router.get('/quotes/:id/pdf', requireApiKey, safe(async (req, res) => sendFile(res, await Quotes.pdf(actx(req), req.params.id))));
+router.post('/quotes/:id/send', requireApiKey, idempotency, runTool('send_quote', withId('quote_id')));
+router.post('/quotes/:id/status', requireApiKey, idempotency, runTool('set_quote_status', withId('quote_id')));
+router.post('/quotes/:id/invoice', requireApiKey, idempotency, runTool('invoice_quote', withId('quote_id')));
+router.get('/receivables', requireApiKey, runTool('list_receivables', query('overdue', 'can_remind')));
+router.post('/receivables/:id/remind', requireApiKey, idempotency, runTool('send_reminder', withId('ledger_entry_id')));
+router.get('/quarter', requireApiKey, runTool('quarter_status', query()));
+router.post('/quarter/ask-supplier', requireApiKey, idempotency, runTool('ask_supplier_invoice', body));
+router.get('/recurring', requireApiKey, runTool('list_recurring_invoices', query()));
+router.post('/recurring', requireApiKey, idempotency, runTool('save_recurring_invoice', body));
+router.patch('/recurring/:id', requireApiKey, runTool('save_recurring_invoice', withId('recurring_id')));
 
 /* Archivos. Los dos enlaces van sin clave (el enlace es el permiso): límite propio por IP y nunca en una caché. */
 const linkLimiter = require('express-rate-limit')({ windowMs: 15 * 60 * 1000, max: process.env.NODE_ENV === 'production' ? 600 : 2000, standardHeaders: true, legacyHeaders: false, message: { error: 'rate_limited', message: 'Demasiadas peticiones. Inténtalo en unos minutos.' } });

@@ -48,20 +48,23 @@ Stripe).
   CSV, ODS, ODT, PowerPoint y JSON.
 
 **Para desarrolladores** (`/app/dev`, planes Pro y Max)
-- **API REST** `/api/v1` (análisis, lectura y emisión de facturas, libro, clientes, documentos y herramientas
+- **API REST** `/api/v1` (análisis, lectura y emisión de facturas, presupuestos, cobros, libro, clientes, documentos y herramientas
   fiscales sin IA: NIF, IVA, retención, 130, trimestre, calendario), con modo asíncrono,
   `Idempotency-Key` y claves de prueba `nk_test_`.
 - **Webhooks firmados** (HMAC, reintentos) y servidor **MCP** (`/api/mcp`), con clave `nk_` o
   **conectar con un clic** (OAuth 2.1, S20): la app abre `/conectar`, el dueño elige qué puede hacer
   el agente y aprueba; las conexiones se ven y se cortan en Agentes › Conexiones. Ver
   [`docs/api.md`](docs/api.md) §13 ter.
-- **Ayudante de agentes de IA** (pestaña Agentes): 25 herramientas sin IA ni créditos, por
-  MCP (44 en total) o REST. Resumen del negocio, revisión antes de actuar, gemelo financiero,
+- **Ayudante de agentes de IA** (pestaña Agentes): 37 herramientas sin IA ni créditos, por
+  MCP (56 en total) o REST. Resumen del negocio, revisión antes de actuar, gemelo financiero,
   permisos del dueño (los aprueba en Inicio o desde el email) y comprobantes firmados. Detalle y
   límites en [`docs/api.md`](docs/api.md) §13 bis.
 - **De principio a fin desde una IA o un flujo** (S23): apuntar la factura de un proveedor con su documento, buscar y sumar en el
   libro, corregir un apunte, guardar un cliente y enviar una factura. El dueño aprueba viendo el antes y el después, el destino y el
   texto; enviar a una dirección que no es la guardada pide permiso siempre. Ver [`docs/api.md`](docs/api.md) §11.
+- **De presupuesto a cobro** (S23): la IA o el flujo hace un presupuesto, lo envía con un enlace para aceptarlo y una señal, lo
+  factura y recuerda el cobro; también cierra el trimestre y repite facturas. Un email que ha escrito una IA pide permiso hasta que el
+  dueño lo confirma.
 - **Carnet para tus IAs** (S22, pestaña Agentes, apagado por defecto): la IA hace un examen con trampas sobre una empresa
   inventada; si aprueba, pregunta siempre, y con cada acierto con el dueño puede hacer más sola, sin pasar de su máximo.
   Si le rechazan o le deshacen algo, pierde puntos. Ver [`docs/api.md`](docs/api.md) §13 bis.
@@ -114,7 +117,7 @@ formulario de Stripe incrustado (Embedded Checkout), que empieza a cargar nada m
 
 ```
 nokfi/
-├── backend/            # API — Express + SQLite; test/ (e2e 1925/1925)
+├── backend/            # API — Express + SQLite; test/ (e2e 2053/2053)
 ├── frontend/           # PWA — React + Vite + Tailwind (build same-origin /api)
 ├── integrations/n8n/   # nodo de n8n (publicado en npm)
 ├── integrations/mcp-registry/ # server.json del registro oficial de MCP
@@ -141,7 +144,7 @@ cp .env.example .env   # ADMIN_SECRET (≥32), claves de IA, Stripe, Resend, PLA
 npm install --omit=optional
 npm run dev            # → http://localhost:3001
 ```
-Tests: `cd backend && node test/e2e.test.js` (**1925/1925**, sin red: la IA se simula). `node test/paralelo.js`
+Tests: `cd backend && node test/e2e.test.js` (**2053/2053**, sin red: la IA se simula). `node test/paralelo.js`
 pasa los mismos en varios procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese.
 
 ### Frontend
@@ -167,7 +170,7 @@ npm run dev            # → http://localhost:5173
 - ✅ Modo vacaciones: el negocio sigue unos días sin el dueño, con una persona de confianza que decide hasta un importe
 - ✅ Ponle una meta: cuánto tener en el banco un mes, a cuánto vas y los pasos para llegar
 - ✅ Desde una IA o un flujo: apuntar una factura con su documento, buscar y corregir en el libro, y enviar facturas
-- ✅ e2e **1925/1925**
+- ✅ e2e **2053/2053**
 - 🔜 Encender el envío de VERI\*FACTU a la AEAT (hoy los registros se generan y quedan pendientes)
 - 🔜 Probar las herramientas de agentes en clientes reales de Claude y ChatGPT
 - 🔜 Posicionamiento y apps para Play Store y App Store

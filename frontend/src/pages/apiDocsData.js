@@ -9,8 +9,8 @@
 export const GROUPS = [
   {
     id: 'money',
-    endpoints: [['POST', '/agent/{tool}', 'ep_agent_tool']],
-    tools: [['business_briefing'], ['spendable_now'], ['simulate'], ['get_tasks'], ['complete_task'], ['set_cash_balance'], ['import_bank_movements']]
+    endpoints: [['POST', '/agent/{tool}', 'ep_agent_tool'], ['GET', '/receivables', 'tool_list_receivables'], ['POST', '/receivables/{id}/remind', 'tool_send_reminder']],
+    tools: [['business_briefing'], ['spendable_now'], ['simulate'], ['get_tasks'], ['complete_task'], ['set_cash_balance'], ['import_bank_movements'], ['list_receivables'], ['send_reminder']]
   },
   {
     id: 'invoices',
@@ -18,19 +18,25 @@ export const GROUPS = [
       ['POST', '/invoices', 'ep_issue'], ['GET', '/invoices', 'tool_list_invoices'], ['GET', '/invoices/{id}', 'ep_invoice_get'],
       ['POST', '/invoices/{id}/rectify', 'ep_rectify'], ['POST', '/invoices/{id}/cancel', 'ep_cancel'], ['POST', '/invoices/{id}/status', 'ep_status'],
       ['GET', '/invoices/{id}/pdf', 'ep_pdf'], ['GET', '/invoices/{id}/xml', 'ep_xml'], ['POST', '/invoices/{id}/send', 'tool_send_invoice'],
-      ['GET POST', '/customers', 'ep_customers'], ['GET PATCH', '/customers/{id}', 'ep_customer']
+      ['GET POST', '/customers', 'ep_customers'], ['GET PATCH', '/customers/{id}', 'ep_customer'],
+      ['GET POST', '/quotes', 'ep_quotes'], ['GET', '/quotes/{id}', 'tool_get_quote'], ['GET', '/quotes/{id}/pdf', 'ep_quote_pdf'], ['POST', '/quotes/{id}/send', 'tool_send_quote'],
+      ['POST', '/quotes/{id}/status', 'tool_set_quote_status'], ['POST', '/quotes/{id}/invoice', 'tool_invoice_quote'], ['GET POST', '/recurring', 'ep_recurring'], ['PATCH', '/recurring/{id}', 'ep_recurring_change']
     ],
-    tools: [['issue_invoice'], ['list_invoices'], ['get_invoice', 'ep_invoice_get'], ['set_invoice_status', 'ep_status'], ['cancel_invoice', 'ep_cancel'], ['send_invoice'], ['list_customers'], ['save_customer'], ['get_client']]
+    tools: [
+      ['issue_invoice'], ['list_invoices'], ['get_invoice', 'ep_invoice_get'], ['set_invoice_status', 'ep_status'], ['cancel_invoice', 'ep_cancel'], ['send_invoice'], ['list_customers'], ['save_customer'], ['get_client'],
+      ['list_quotes'], ['get_quote'], ['create_quote'], ['send_quote'], ['set_quote_status'], ['invoice_quote'], ['list_recurring_invoices'], ['save_recurring_invoice']
+    ]
   },
   {
     id: 'books',
     endpoints: [
       ['POST', '/invoices/extract', 'ep_invoices'], ['GET POST', '/ledger', 'ep_ledger'], ['GET PATCH', '/ledger/{id}', 'ep_ledger_entry'], ['GET POST', '/ledger/{id}/document', 'ep_ledger_document'],
-      ['POST', '/files', 'ep_files'], ['PUT', '/files/upload/{token}', 'ep_upload_link'], ['GET', '/files/download/{token}', 'ep_download_link']
+      ['POST', '/files', 'ep_files'], ['PUT', '/files/upload/{token}', 'ep_upload_link'], ['GET', '/files/download/{token}', 'ep_download_link'],
+      ['GET', '/quarter', 'tool_quarter_status'], ['POST', '/quarter/ask-supplier', 'tool_ask_supplier_invoice']
     ],
     tools: [
       ['extract_invoices', 'ep_invoices'], ['check_action'], ['add_ledger_entries'], ['search_ledger'], ['update_ledger_entry'], ['mark_entry_paid'], ['undo_agent_entry'],
-      ['request_upload'], ['attach_document'], ['get_document_link']
+      ['request_upload'], ['attach_document'], ['get_document_link'], ['quarter_status'], ['ask_supplier_invoice']
     ]
   },
   {

@@ -127,7 +127,8 @@ function blocked(q, deal, today) {
   return q.valid_until && q.valid_until < today ? fail(409, 'quote_expired') : null;
 }
 
-function save({ license, id, body = {}, ip = null, now = new Date() }) {
+/** S23: `dry`, solo comprobar → { status: 200, deposit } con lo que se pediría de señal. */
+function save({ license, id, body = {}, ip = null, now = new Date(), dry = false }) {
   const today = todayMadrid(now);
   return getDB().transaction(() => {
     const q = P.getQuote(license.id, id);
@@ -140,6 +141,7 @@ function save({ license, id, body = {}, ip = null, now = new Date() }) {
     if (M.issuerMissing(snap.issuer).length) return { status: 422, body: { error: 'issuer_incomplete', message: S.MESSAGES.issuer_incomplete, fields: M.issuerMissing(snap.issuer) } };
     const c = cleanSettings(body, snap, today);
     if (c.out) return c.out;
+    if (dry) return { status: 200, deposit: priced(snap, normalOf(c.settings)).deposit?.amount ?? null };
     if (cur?.status === 'open') DB.move(license.id, cur.id, 'open', 'void', {}, now); // caducado: deja sitio al nuevo
     const deal = DB.create(license.id, id, { valid_until: q.valid_until || addDays(today, VALID_DAYS), settings: c.settings, snapshot: snap }, now);
     audit('QUOTE_DEAL_CREATED', { license_id: license.id, ip, detail: `presupuesto=${id} id=${deal.id}` });
@@ -216,8 +218,8 @@ function depositTaken(license_id, quote_id) {
   return groups.length ? { number: inv.number, groups, lines: N.deductLines(groups, X.deductLabel(deal.snapshot.lang, inv.number)) } : null;
 }
 
-/** «Ha llegado»: aquí nace el IVA, así que aquí se emite su factura y queda cobrada. Todo o nada. */
-function deposit({ license, id, body = {}, ip = null, now = new Date() }) {
+/** «Ha llegado»: aquí nace el IVA, así que aquí se emite su factura y queda cobrada. Todo o nada. S23: `dry`, solo comprobar (como issue). */
+function deposit({ license, id, body = {}, ip = null, now = new Date(), dry = false }) {
   const today = todayMadrid(now);
   const q0 = P.getQuote(license.id, id);
   if (!q0) return notFound;
@@ -231,10 +233,10 @@ function deposit({ license, id, body = {}, ip = null, now = new Date() }) {
       if (body.date < madridDay(deal.accepted_at)) return bad('date');
       const dep = deal.deposit, dates = { due_date: today, ...(body.date !== today ? { operation_date: body.date } : {}) };
       let out;
-      if (dep.pct === 100) out = require('./quotes').toInvoice({ license, id, ip, extra: dates, now });
+      if (dep.pct === 100) out = require('./quotes').toInvoice({ license, id, ip, extra: dates, now, dry });
       else {
         const who = q.customer_id && D.getCustomer(license.id, q.customer_id) ? { customer_id: q.customer_id } : { customer: q.customer, save_customer: false };
-        out = S.issue({ license, source: 'quote', ip, body: { ...who, ...dates, lines: dep.lines, irpf_rate: q.body.irpf_rate, exemption: q.body.exemption, equivalence_surcharge: q.body.equivalence_surcharge, payment_method: 'transfer', iban: dep.iban || undefined, lang: deal.snapshot.lang } });
+        out = S.issue({ license, source: 'quote', ip, dry, unconfirmed: D.emailUnconfirmed('quote', license.id, id), body: { ...who, ...dates, lines: dep.lines, irpf_rate: q.body.irpf_rate, exemption: q.body.exemption, equivalence_surcharge: q.body.equivalence_surcharge, payment_method: 'transfer', iban: dep.iban || undefined, lang: deal.snapshot.lang } });
       }
       if (out.status !== 201) return out;
       // El libro no admite un cobro anterior a la factura: el día real va en la factura (fecha de la operación).
@@ -291,6 +293,25 @@ function ownerView({ license, id, now = new Date() }) {
     delivered_on: deal.delivered_on, withdrawn: deal.withdrawn && { at: deal.withdrawn.at, name: deal.withdrawn.name, email: deal.withdrawn.email, refund_by: deal.withdrawn.refund_by, can_charge: !!a.start_early },
     unsent: unsent.map(m => ({ kind: m.kind, to: m.to_email, at: m.created_at }))
   } });
+}
+
+/**
+ * S23: lo que puede saber una IA del enlace. Una IA cuenta lo que lee, así que aquí se elige campo a campo: nunca las normas
+ * del dueño (su mínimo, los descuentos preparados) ni que las hay. null si no hay enlace o el dueño lo anuló.
+ */
+function agentView({ license, id, now = new Date() }) {
+  const d = ownerView({ license, id, now }).body.deal;
+  if (!d || d.status === 'void') return null;
+  const deal = DB.latest(license.id, id), dep = d.deposit, w = d.withdrawal, asks = d.events.filter(e => e.kind === 'ask').map(e => ({ type: 'price_request', total: e.data.ask, at: e.at }));
+  const waiting = d.options[0]?.deposit;
+  return {
+    status: d.status, valid_until: d.valid_until, viewed_at: d.first_viewed_at,
+    customer_requests: [...asks, ...DB.listProposals(license.id, deal.id).map(p => ({ type: 'proposal', total: p.total, name: p.name, message: p.message || null, status: p.status === 'pending' && gone(p, now) ? 'gone' : p.status, at: p.created_at }))].sort((a, b) => a.at.localeCompare(b.at)),
+    accepted: d.accepted ? { at: d.accepted.at, name: d.accepted.name, email: d.accepted.email, total: d.accepted.total } : null,
+    deposit: dep ? { amount: dep.amount, due: dep.due, state: dep.state, paid_on: dep.paid_on, left: dep.left, invoice_id: dep.invoice_id, invoice_number: dep.invoice_number }
+      : waiting && ['open', 'expired'].includes(d.status) ? { amount: waiting.amount, due: null, state: 'requested', paid_on: null, left: null, invoice_id: null, invoice_number: null } : null,
+    withdrawal: d.withdrawn ? { withdrawn_at: d.withdrawn.at, name: d.withdrawn.name, refund_by: d.withdrawn.refund_by, until: null, open: false } : w ? { withdrawn_at: null, name: null, refund_by: null, until: w.until, open: w.open } : null
+  };
 }
 
 /* ── El cliente, con el enlace ── */
@@ -641,4 +662,4 @@ const approvals = {
   }
 };
 
-module.exports = { save, preview, link, cancel, ownerView, deposit, delivered, view, ask, propose, accept, decline, withdraw, pdf, guardQuote, release, onStatus, depositTaken, syncEngine, sendMail, recipe, approvals, openDeal, nextWorkday, endOfDay, withdrawalOf };
+module.exports = { save, preview, link, cancel, ownerView, agentView, deposit, delivered, view, ask, propose, accept, decline, withdraw, pdf, guardQuote, release, onStatus, depositTaken, syncEngine, sendMail, recipe, approvals, openDeal, nextWorkday, endOfDay, withdrawalOf };
