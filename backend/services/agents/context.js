@@ -42,7 +42,7 @@ function load(license, livemode, ref = today()) {
   const profile = getCompanyProfile(license.id) || {};
   const by = profile.cash_balance == null ? null : A.lastBalanceReceipt(license.id);
   // ¿El saldo guardado es el que puso un agente? (mismo importe y mismo día)
-  if (by && by.summary?.balance === profile.cash_balance && String(by.at).slice(0, 10) === profile.cash_balance_date) profile.balance_agent = by.agent || 'agent';
+  if (by && by.summary?.balance === profile.cash_balance && [String(by.at).slice(0, 10), todayMadrid(new Date(`${String(by.at).slice(0, 19).replace(' ', 'T')}Z`))].includes(profile.cash_balance_date)) profile.balance_agent = by.agent || 'agent';
   return {
     profile, entries: F.allEntries(license.id), dismissed: F.dismissedSet(license.id), rules: A.getRules(license.id),
     reserve: (y, q) => F.getReserve(license.id, y, q), ref, livemode: true

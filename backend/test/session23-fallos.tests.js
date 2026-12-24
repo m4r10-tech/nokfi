@@ -217,9 +217,13 @@ module.exports = async function session23FallosTests({ call, check, getDB }) {
       check('S23 IBAN: las notas de la factura también se ven al decidir', () => asks(noted) && p2.summary.notes === 'Pago por Bizum al 600 000 000\nGracias' && !p2.summary.other_iban && Own.buildApprovalEmail({ lang: 'es', approval: { ...p2, kind: 'agent', agent: 'IA' }, token: 'x' }).html.includes('Bizum'));
       // 00:30 del 25 en España, 23:30 del 24 en UTC.
       const RealDate = Date; let night = null;
+      db.upsertCompanyProfile(c.id, { cash_balance: 4321, cash_balance_date: '2026-12-25' });
+      const paper = A.insertAction({ license_id: c.id, key_id: null, livemode: true, signature: 'x', receipt: JSON.stringify({ tool: 'set_cash_balance', verdict: 'done', agent: 'Claude', at: '2026-12-24T23:30:00.000Z', summary: { balance: 4321 } }) });
       global.Date = class extends RealDate { constructor(...x) { super(...(x.length ? x : ['2026-12-24T23:30:00Z'])); } static now() { return RealDate.parse('2026-12-24T23:30:00Z'); } };
-      try { night = require('../services/agents/context').load({ id: c.id }, true).ref; } finally { global.Date = RealDate; }
-      check('S23 hora: de madrugada, el hoy de los agentes es el de España', () => night === '2026-12-25');
+      try { night = require('../services/agents/context').load({ id: c.id }, true); } finally { global.Date = RealDate; }
+      check('S23 hora: de madrugada, el hoy de los agentes es el de España', () => night.ref === '2026-12-25');
+      check('S23 hora: y el saldo que puso una IA a esa hora sigue diciendo que lo puso ella', () => night.profile.balance_agent === 'Claude');
+      getDB().prepare('DELETE FROM agent_actions WHERE id = ?').run(paper); db.upsertCompanyProfile(c.id, { cash_balance: null, cash_balance_date: null });
       const { otherIbans } = require('../services/agents/otherIban'), stamp = (t) => new Date(t).toISOString().slice(0, 19).replace('T', ' ');
       let when = Date.UTC(2026, 11, 24); while (!ibansIn(`ES${stamp(when)}${stamp(when)}`).length) when += 1000;
       check('S23 IBAN: las fechas en que se guardó un cliente no son una cuenta', () => !otherIbans(c.id, {}, { name: 'Bar Sol', country: 'ES', created_at: stamp(when), updated_at: stamp(when) }).length
