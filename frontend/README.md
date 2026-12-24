@@ -33,6 +33,7 @@ VITE_API_URL=/api npm run build:spa && node test/s22-negociar.e2e.cjs   # S22: p
 VITE_API_URL=/api npm run build:spa && node test/s22-acerte.e2e.cjs     # S22: ¿Acerté?, apuntar un cambio y ver su resultado (Playwright, puertos 4431/4432)
 VITE_API_URL=/api npm run build:spa && node test/s22-vacaciones.e2e.cjs # S22: modo vacaciones, el dueño y su persona de confianza (Playwright, puertos 4441/4442)
 VITE_API_URL=/api npm run build:spa && node test/s22-meta.e2e.cjs       # S22: ponle una meta, los pasos, Inicio y el día final (Playwright, puertos 4451/4452)
+VITE_API_URL=/api npm run build:spa && node test/s22-version.e2e.cjs    # S22: «Recargar» trae la versión nueva aunque haya algo a medias (Playwright, SW activo; DIST=<carpeta> prueba otra compilación)
 node test/s15b-cifras.test.mjs   # CSV del libro, trimestres traducidos, errores de XML (sin navegador)
 VITE_API_URL=/api npx vite build && node test/s15b-cifras.e2e.cjs   # Impuestos, Cobros, Libro e Inicio en Chromium (Playwright)
 node test/s15b-t4-cifras.test.mjs   # xlsx/ods del libro (fecha y 0,00), signo −, trimestres de lo importado, IRPF de sociedades, textos (sin navegador)
@@ -143,7 +144,9 @@ landing ni en el HTML prerenderizado (`npm run check:stripe`). La clave publicab
 se pide a `GET /api/payments/config`. Sin clave, o si Stripe.js no carga, se usa la redirección de
 siempre a la página de Stripe.
 
-Incluye el manifest de PWA y el service worker. En producción el frontend y el
+Incluye el manifest de PWA y el service worker, que no toca `/api/` ni Stripe: con una respuesta suya en
+camino, la versión vieja no se va. «Recargar» (`components/UpdatePrompt.jsx`) activa la nueva y, si a los 4 s
+la vieja sigue con algo a medias, la quita. En producción el frontend y el
 backend comparten origen (Nginx proxyea `/api` → `localhost:3001`), así el bundle
 se construye con `VITE_API_URL=/api` y no lleva IP/dominio hardcodeado.
 

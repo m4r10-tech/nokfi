@@ -99,7 +99,8 @@ export default defineConfig({
           // fetch() de js.stripe.com y ese fetch se rige por la CSP de sw.js (connect-src sin Stripe)
           // → net::ERR_FAILED → respaldo a checkout.stripe.com. Sin ruta, Workbox no responde y el
           // navegador lo pide con la CSP de la página (que sí lo permite). Tampoco se cachea nada.
-          { urlPattern: ({ url }) => url.pathname.startsWith('/api/'), handler: 'NetworkOnly' },
+          // S22: tampoco para /api/, por otro motivo: mientras una respuesta está en camino, el SW viejo no
+          // suelta el control (hasta 5 minutos) y «Recargar» volvía a la versión vieja (test s22-version).
           // Chunks cargados bajo demanda: se cachean al usarse (nombres con hash → inmutables).
           // S18: solo los de Nokfi (mismo origen); antes casaba cualquier dominio con /assets/.
           { urlPattern: ({ url, sameOrigin }) => sameOrigin && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/')), handler: 'CacheFirst',

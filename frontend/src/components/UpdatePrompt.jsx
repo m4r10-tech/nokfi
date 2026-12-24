@@ -26,7 +26,9 @@ async function activateWaitingAndReload() {
     if (reg?.waiting) {
       navigator.serviceWorker.addEventListener('controllerchange', reload, { once: true });
       reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-      setTimeout(reload, 4000); // por si el cambio de control no llega a avisar
+      // S22: si el viejo sigue con algo a medias, no suelta el control. Se quita del medio y la recarga trae
+      // la versión nueva del servidor. Antes volvía la vieja, y la nueva recargaba sola minutos después.
+      setTimeout(async () => { if (!reloaded) await reg.unregister().catch(() => {}); reload(); }, 4000);
       return;
     }
   } catch { /* sin SW: recarga normal */ }
