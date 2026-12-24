@@ -27,7 +27,7 @@ function build(license, raw, issueDate) {
   const built = M.buildInvoice({ ...body, issue_date, due_date: raw.valid_until === undefined ? M.addDays(issue_date, VALID_DAYS) : raw.valid_until }, { issuer: D.issuerFromProfile(profile), customer: c.customer, issuerIban: profile.iban, defaultLang: profile.invoice_lang, quote: true });
   if (built.error) { const { error, ...extra } = built; return { out: bad(error, extra.field === 'due_date' ? { ...extra, field: 'valid_until' } : extra) }; }
   const v = built.invoice;
-  const customer_id = c.customer_id || (c.save ? D.rememberCustomer(license.id, c.customer, body.equivalence_surcharge) : null);
+  const customer_id = c.customer_id || (c.save ? D.rememberCustomer(license.id, c.customer, raw.equivalence_surcharge === undefined ? undefined : body.equivalence_surcharge, { country: c.country }) : null);
   return { quote: { issue_date: v.issue_date, valid_until: v.due_date, customer_id, customer: v.customer, base: v.base, total: v.total,
     body: { lines: v.lines.map(({ position: _p, re_rate: _r, amount: _a, ...l }) => l), irpf_rate: v.irpf_rate, exemption: v.exemption || undefined, payment_method: v.payment_method, iban: v.iban && v.iban !== profile.iban ? v.iban : undefined, notes: v.notes, lang: v.lang, equivalence_surcharge: v.equivalence_surcharge } } };
 }

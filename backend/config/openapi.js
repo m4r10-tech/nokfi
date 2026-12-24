@@ -134,7 +134,7 @@ const InvoiceInput = {
   description: 'Tipo automático: F1 con NIF del cliente; F2 (simplificada, máx. 400 € IVA incluido) sin él. El IVA se calcula por tipo sobre la suma de bases (EN 16931).',
   properties: {
     customer_id: { type: 'integer', description: 'Cliente de la libreta (GET /customers)' },
-    customer: { ...Party, description: 'Cliente escrito a mano (se guarda en la libreta salvo save_customer=false)' },
+    customer: { ...Party, description: 'Cliente escrito a mano. Se guarda en la libreta salvo save_customer=false; si ya está (mismo NIF), se actualiza lo que envíes, lo que no envíes se conserva y su email guardado no se cambia desde la API' },
     save_customer: { type: 'boolean', default: true },
     lines: { type: 'array', minItems: 1, maxItems: 200, items: { $ref: '#/components/schemas/InvoiceLine' } },
     irpf_rate: { type: 'number', enum: [0, 1, 2, 7, 15, 19], default: 0 },

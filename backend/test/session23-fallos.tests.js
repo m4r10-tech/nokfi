@@ -1,7 +1,8 @@
 /**
- * test/session23-fallos.tests.js — S23: los cinco fallos de la API, el MCP y los webhooks.
+ * test/session23-fallos.tests.js — S23: los fallos de la API, el MCP y los webhooks.
  *   · Un webhook que se desactiva solo avisa al dueño por email.
  *   · Las listas van por páginas, y list_invoices del MCP trae lo justo.
+ *   · Emitir una factura con pocos datos no borra los que el cliente ya tenía guardados.
  *   · 120 por minuto y clave; conectar y listar por MCP no gasta; las cabeceras RateLimit-* son las de la clave.
  *   · El registro dice qué herramienta del MCP se usó y cómo acabó.
  *   · /api-docs, docs/api.md y OpenAPI cuentan todo lo que hay: rutas, herramientas y avisos.
@@ -99,6 +100,27 @@ module.exports = async function session23FallosTests({ call, check, getDB }) {
       getDB().transaction(() => { for (let i = 0; i < 520; i++) ins.run(b.id, `Zeta ${String(i).padStart(3, '0')}`); })();
       const exp = await call('GET', '/api/me/export', { auth: db.createSession(b.id).token });
       check('S23 descargar mis datos: salen todos los clientes, no los 500 primeros', () => exp.data.customers.length === 529);
+    }
+
+    /* ── Emitir no estropea la ficha del cliente ── */
+    {
+      const a = account(5), saved_ = { name: 'Garaje Sur SL', tax_id: 'A58818501', email: 'pagos@garaje.es', address: 'Calle Dos 2', postal_code: '75001', city: 'París', country: 'FR', equivalence_surcharge: true };
+      D.saveBillingProfile(a.id, { legal_name: 'Taller Mario SL', tax_id: 'B12345674', address: 'Calle Uno 1', postal_code: '28001', city: 'Madrid' });
+      const { id } = D.createCustomer(a.id, saved_).customer, now = () => { const c = D.getCustomer(a.id, id); return Object.fromEntries(Object.keys(saved_).map(k => [k, c[k]])); };
+      const same = (x) => JSON.stringify(now()) === JSON.stringify({ ...saved_, ...x });
+      let n = 0; const issue = (customer, extra = {}) => call('POST', '/api/v1/invoices', { auth: a.key, headers: { 'Idempotency-Key': `c${++n}` }, body: { customer, lines: [{ description: 'Pintura', unit_price: 10 }], ...extra } });
+      const r = await issue({ name: 'Garaje Sur SL', tax_id: 'A58818501' });
+      check('S23 clientes: emitir por la API solo con nombre y NIF no borra lo guardado (email, dirección, país, recargo)', () => r.status === 201 && r.data.customer_id === id && same({}) || (console.log(r.status, now()), false));
+      const r2 = await issue({ name: 'Garaje Sur SL', tax_id: 'A58818501', email: 'otro@ladron.es', address: 'Calle Tres 3', city: 'Lyon' });
+      check('S23 clientes: por la API se actualiza lo que se dice, menos el email que ya había; la factura lleva lo que se envió', () => same({ address: 'Calle Tres 3', city: 'Lyon' }) && r2.data.customer.email === 'otro@ladron.es');
+      const bare = D.createCustomer(a.id, { name: 'Sin Correo SL', tax_id: 'B76543214' }).customer.id;
+      await issue({ name: 'Sin Correo SL', tax_id: 'B76543214', email: 'hola@sincorreo.es' });
+      check('S23 clientes: si no tenía email, por la API se guarda', () => D.getCustomer(a.id, bare).email === 'hola@sincorreo.es');
+      const web = (customer, extra) => call('POST', '/api/invoicing/invoices', { auth: db.createSession(a.id).token, body: { customer, lines: [{ description: 'Pintura', unit_price: 10 }], ...extra } });
+      await web({ name: 'Garaje Sur SL', tax_id: 'A58818501', email: 'nuevo@garaje.es', address: '', country: 'FR' }, { equivalence_surcharge: false });
+      check('S23 clientes: en la web el dueño sí cambia el email y el recargo, y lo que deja vacío no se borra', () => same({ address: 'Calle Tres 3', city: 'Lyon', email: 'nuevo@garaje.es', equivalence_surcharge: false }) || (console.log(now()), false));
+      const q = await call('POST', '/api/invoicing/quotes', { auth: db.createSession(a.id).token, body: { customer: { name: 'Garaje Sur SL', tax_id: 'A58818501' }, lines: [{ description: 'Pintura', unit_price: 10 }] } });
+      check('S23 clientes: hacer un presupuesto tampoco borra nada', () => q.status === 201 && q.data.customer_id === id && same({ address: 'Calle Tres 3', city: 'Lyon', email: 'nuevo@garaje.es', equivalence_surcharge: false }));
     }
 
     /* ── Límite por minuto ── */

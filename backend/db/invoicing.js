@@ -471,20 +471,24 @@ function resolveCustomer(license_id, body) {
   if (!body.customer || typeof body.customer !== 'object') return { customer: null, customer_id: null };
   const p = M.normalizeParty(body.customer);
   if (!p.name && !p.tax_id) return { customer: null, customer_id: null };
-  return { customer: p, customer_id: null, save: body.save_customer !== false };
+  return { customer: p, customer_id: null, save: body.save_customer !== false, country: !!body.customer.country };
 }
 
-/** Guarda en la libreta el cliente escrito a mano (o actualiza el que tenga ese NIF). */
-function rememberCustomer(license_id, customer, surcharge) {
+/**
+ * Guarda en la libreta el cliente escrito a mano (o actualiza el que tenga ese NIF).
+ * S23: al actualizar, lo que no se ha dicho no borra lo guardado (`surcharge` undefined, `country` false: no venían),
+ * y desde fuera (API, MCP, n8n: `byOwner` false) no se cambia el email que ya tenía: a él se le envían sus facturas.
+ */
+function rememberCustomer(license_id, customer, surcharge, { byOwner = true, country = true } = {}) {
   if (!customer?.name) return null;
   const db = getDB();
   const existing = customer.tax_id
-    ? db.prepare('SELECT id FROM customers WHERE license_id = ? AND tax_id = ?').get(license_id, customer.tax_id)
-    : db.prepare('SELECT id FROM customers WHERE license_id = ? AND lower(name) = lower(?) AND tax_id = \'\'').get(license_id, customer.name);
-  const out = existing
-    ? updateCustomer(license_id, existing.id, { ...customer, equivalence_surcharge: surcharge })
-    : createCustomer(license_id, { ...customer, equivalence_surcharge: surcharge });
-  return out?.customer?.id || null;
+    ? db.prepare('SELECT id, email FROM customers WHERE license_id = ? AND tax_id = ?').get(license_id, customer.tax_id)
+    : db.prepare('SELECT id, email FROM customers WHERE license_id = ? AND lower(name) = lower(?) AND tax_id = \'\'').get(license_id, customer.name);
+  if (!existing) return createCustomer(license_id, { ...customer, equivalence_surcharge: surcharge })?.customer?.id || null;
+  const said = Object.fromEntries(Object.entries(customer).filter(([k, v]) => v !== '' && (k !== 'country' || country) && (k !== 'email' || byOwner || !existing.email)));
+  if (surcharge !== undefined) said.equivalence_surcharge = surcharge;
+  return updateCustomer(license_id, existing.id, said)?.customer?.id || null;
 }
 
 module.exports = {

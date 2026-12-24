@@ -80,7 +80,7 @@ function issue({ license, body = {}, source = 'web', livemode = true, ip = null 
   }
 
   let customerId = c.customer_id || (original && !c.customer ? original.customer_id : null);
-  if (c.save && livemode) customerId = D.rememberCustomer(license.id, customer, surcharge) || customerId;
+  if (c.save && livemode) customerId = D.rememberCustomer(license.id, customer, body.equivalence_surcharge === undefined ? undefined : surcharge, { byOwner: source === 'web', country: c.country }) || customerId;
 
   const out = D.issueInvoice(license.id, built.invoice, { customer_id: customerId, source, livemode, ip });
   if (out.error) {

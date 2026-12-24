@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1774**.
+> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1779**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -801,6 +801,10 @@ hueco; la cuota diaria, hasta las 00:00 UTC).
 **Listas por páginas** (S23): `GET /invoices` (`limit` 1-500, 100 por defecto), `/customers` (1-500, 500) y `/analyses`
 (1-100, 50) devuelven `next_cursor`: pásalo como `?cursor=` con los mismos filtros para seguir; en la última página es
 `null`. Un cursor inventado o de otra lista → `400 invalid_cursor`.
+
+**El cliente de una factura** (S23): con `customer` (escrito a mano) se guarda en la libreta, salvo `save_customer: false`.
+Si ya hay uno con ese NIF, se actualiza lo que envíes y lo que no envíes se conserva; su email guardado no se cambia desde
+la API, el MCP ni n8n. La factura lleva siempre los datos que envías.
 
 | Grupo | Rutas |
 |---|---|
