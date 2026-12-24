@@ -15,8 +15,8 @@ import { formatLicenseKey, KEY_REGEX, EMAIL_REGEX } from '../utils/license';
 import { usePageMeta } from '../hooks/usePageMeta';
 import AccountBlocked from './AccountBlocked';
 
-/** S20: vuelta tras entrar (solo la pantalla de permiso de OAuth; nunca otra web). */
-const NEXT_RE = /^\/conectar\?req=[A-Za-z0-9_-]{8,200}$/;
+/** S20: vuelta tras entrar (solo la pantalla de permiso de OAuth y, S23, la del permiso que pide una IA; nunca otra web). */
+const NEXT_RE = /^\/(?:conectar\?req=[A-Za-z0-9_-]{8,200}|app\/permiso\?id=\d{1,15})$/;
 const nextPath = (next) => (next && NEXT_RE.test(next) ? next : '/app/home');
 
 /**

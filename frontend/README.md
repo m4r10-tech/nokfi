@@ -35,6 +35,7 @@ VITE_API_URL=/api npm run build:spa && node test/s22-vacaciones.e2e.cjs # S22: m
 VITE_API_URL=/api npm run build:spa && node test/s22-meta.e2e.cjs       # S22: ponle una meta, los pasos, Inicio y el día final (Playwright, puertos 4451/4452)
 VITE_API_URL=/api npm run build:spa && node test/s23-fallos.e2e.cjs     # S23: /api-docs con todo lo que hay y el registro con la herramienta del MCP (Playwright, puertos 4501/4502)
 VITE_API_URL=/api npm run build:spa && node test/s23-libro.e2e.cjs      # S23: lo que pide una IA (corregir un apunte, un cliente, enviar una factura, apuntar con documento), aprobado por el dueño (Playwright, puertos 4511/4512)
+VITE_API_URL=/api npm run build:spa && node test/s23-chat.e2e.cjs       # S23: el permiso que pide una IA desde el chat, en /app/permiso (Playwright, puertos 4541/4542)
 VITE_API_URL=/api npm run build:spa && node test/s22-version.e2e.cjs    # S22: «Recargar» trae la versión nueva aunque haya algo a medias (Playwright, SW activo; DIST=<carpeta> prueba otra compilación)
 node test/s15b-cifras.test.mjs   # CSV del libro, trimestres traducidos, errores de XML (sin navegador)
 VITE_API_URL=/api npx vite build && node test/s15b-cifras.e2e.cjs   # Impuestos, Cobros, Libro e Inicio en Chromium (Playwright)
@@ -121,11 +122,15 @@ también en el HTML (`<script id="nokfi-packs">`), así que `/pricing` sale con 
 
 **Conectar con un clic (S20).** `/conectar?req=<id>` (`pages/Conectar.jsx`, no prerenderizada, `noindex`
 y en `robots.txt`) es la pantalla de permiso del OAuth del MCP: la abre `GET /oauth/authorize`. Sin sesión
-pide entrar (`/login?next=/conectar?req=…`; Login solo acepta ese destino) y vuelve. Dentro de un marco
+pide entrar (`/login?next=/conectar?req=…`; Login solo acepta ese destino y `/app/permiso?id=…`) y vuelve. Dentro de un marco
 intenta salir y, si no puede, no enseña los botones (además de `frame-ancestors 'none'` en Nginx). Como
 toda ruta fuera de `/app`, está en el regex de la SPA de `deploy/nginx-nokfi.conf` y en
 `navigateFallbackAllowlist` (`vite.config.js`). Las conexiones se gestionan en Agentes
 (`components/dev/OAuthConnections.jsx`).
+
+**El permiso desde el chat (S23).** `/app/permiso?id=<n>` (`pages/Permiso.jsx`, `noindex`) enseña lo mismo que `/app/aprobar`
+(`ApprovalRequest`, en `components/Approvals.jsx`), pero con la sesión del dueño: la recibe de otra pestaña (`SHARE_PATHS`, en
+`AuthContext.jsx`) o pide entrar y vuelve. Dentro de un marco no enseña ni la petición ni los botones.
 
 **Pago integrado (sesión 18).** Los tres pagos (alta, packs de créditos en Configuración y
 reanudar una cuenta bloqueada) se hacen dentro de Nokfi con el Embedded Checkout de Stripe. El alta

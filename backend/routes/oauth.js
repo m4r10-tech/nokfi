@@ -151,7 +151,8 @@ function grantScope(raw) {
   const asked = String(raw || '').split(/\s+/).filter(s => SCOPES.includes(s));
   return (asked.length ? SCOPES.filter(s => asked.includes(s)) : SCOPES).join(' ');
 }
-const sameResource = (r) => r === resource() || r === `${resource()}/`;
+/** S23: sin la consulta, porque la app se conecta a /api/mcp?tools=… y es el mismo recurso. */
+const sameResource = (r) => typeof r === 'string' && [resource(), `${resource()}/`].includes(r.split('?')[0]);
 const B64URL43 = /^[A-Za-z0-9_-]{43}$/;
 const VERIFIER = /^[A-Za-z0-9._~-]{43,128}$/;
 const s256 = (v) => crypto.createHash('sha256').update(v).digest('base64url');

@@ -110,6 +110,7 @@ function runAgentsSchema(db) {
   ensureColumn(db, 'agent_approvals', 'result_json', 'TEXT DEFAULT NULL');
   ensureColumn(db, 'agent_approvals', 'executed_at', 'TEXT DEFAULT NULL');
   ensureColumn(db, 'agent_approvals', 'delivered_at', 'TEXT DEFAULT NULL');
+  ensureColumn(db, 'agent_approvals', 'notify_at', 'TEXT DEFAULT NULL'); // S23: se preguntó en el chat; el email sale a esta hora si sigue pendiente
   ensureColumn(db, 'owner_rules', 'approval_emails', 'INTEGER NOT NULL DEFAULT 1');
   ensureColumn(db, 'approval_links', 'away_id', 'INTEGER DEFAULT NULL'); // S22: enlace de la persona de confianza (vacío = del dueño)
 }
@@ -171,8 +172,8 @@ function findOpenApproval(key_id, hash) {
 const hasRequest = (key_id, hash) => !!findOpenApproval(key_id, hash) || !!getDB().prepare(`SELECT 1 FROM agent_approvals WHERE key_id = ? AND payload_hash = ? AND executed_at IS NOT NULL AND delivered_at IS NULL AND ${LIVE}`).get(key_id, hash);
 const countPending = (license_id) => getDB().prepare(`SELECT COUNT(*) c FROM agent_approvals WHERE license_id = ? AND status = 'pending' AND ${LIVE}`).get(license_id).c;
 function createApproval(a) {
-  const info = getDB().prepare('INSERT INTO agent_approvals (license_id, key_id, tool, area, amount, payload_hash, summary_json, livemode, args_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .run(a.license_id, a.key_id, a.tool, a.area, a.amount, a.hash, JSON.stringify(a.summary), a.livemode ? 1 : 0, a.args === undefined ? null : JSON.stringify(a.args));
+  const info = getDB().prepare('INSERT INTO agent_approvals (license_id, key_id, tool, area, amount, payload_hash, summary_json, livemode, args_json, notify_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime(?))')
+    .run(a.license_id, a.key_id, a.tool, a.area, a.amount, a.hash, JSON.stringify(a.summary), a.livemode ? 1 : 0, a.args === undefined ? null : JSON.stringify(a.args), a.notify_at || null);
   return getApproval(a.license_id, Number(info.lastInsertRowid));
 }
 function getApproval(license_id, id) {
@@ -202,6 +203,17 @@ function takeExecuted(key_id, hash) {
   if (!r || !getDB().prepare("UPDATE agent_approvals SET delivered_at = datetime('now') WHERE id = ? AND delivered_at IS NULL").run(r.id).changes) return null;
   return { id: r.id, out: json(r.result_json, null) };
 }
+/** S23: el resultado de un permiso concreto, para la misma llamada que lo pidió en el chat (si se corta la red, puede volver a pedirlo). */
+function resultOf(key_id, id) {
+  const r = getDB().prepare('SELECT result_json FROM agent_approvals WHERE id = ? AND key_id = ? AND executed_at IS NOT NULL').get(id, key_id);
+  if (!r?.result_json) return null;
+  getDB().prepare("UPDATE agent_approvals SET delivered_at = datetime('now') WHERE id = ? AND delivered_at IS NULL").run(id);
+  return json(r.result_json, null);
+}
+/** S23: emails de permiso que esperaban por haberse preguntado en el chat y a los que ya les toca. */
+const dueNotices = (now) => getDB().prepare(`SELECT id, license_id, key_id, livemode FROM agent_approvals WHERE notify_at IS NOT NULL AND notify_at <= datetime(?) AND status = 'pending' AND ${LIVE} ORDER BY id LIMIT 100`).all(now);
+/** Se queda con el email que esperaba: true una sola vez. */
+const takeNotice = (id) => getDB().prepare("UPDATE agent_approvals SET notify_at = NULL WHERE id = ? AND notify_at IS NOT NULL AND status = 'pending'").run(id).changes > 0;
 /** Estado de un permiso para el agente que lo pidió. */
 function approvalStatus(license_id, key_id, id) {
   const r = getDB().prepare(`SELECT *, (${LIVE}) AS live FROM agent_approvals WHERE id = ? AND license_id = ? AND key_id = ?`).get(id, license_id, key_id);
@@ -299,7 +311,7 @@ function exportAgents(license_id) {
 module.exports = {
   AREAS, DEFAULT_LEVEL, runAgentsSchema, cleanLevels, getProfile, listProfiles, saveProfile, removeProfile, getRules, saveRules, isBlocked,
   findOpenApproval, hasRequest, countPending, createApproval, getApproval, useApproval, releaseApproval, decideApproval, listApprovals,
-  approvalArgs, saveExecuted, saveExecError, takeExecuted, approvalStatus, purgeApprovals,
+  approvalArgs, saveExecuted, saveExecError, takeExecuted, resultOf, dueNotices, takeNotice, approvalStatus, purgeApprovals,
   createApprovalLink, resolveApprovalLink, approvalLinksToday, purgeApprovalLinks, getApprovalEmails, setApprovalEmails,
   insertAction, listActions, lastBalanceReceipt, getPartyIban, savePartyIban, listPartyIbans, removePartyIban,
   markEntries, getAgentEntry, markUndone, listAgentEntries, insertMovement, exportAgents

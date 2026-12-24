@@ -390,7 +390,7 @@ function requireIdempotencyKey(req, res, next) {
 
 const ctx = (req) => ({ license: req.license, livemode: req.livemode, ip: req.ip });
 // S19: igual, con la clave (los límites del dueño solo se aplican a claves de agente).
-const actx = (req) => ({ ...ctx(req), apiKey: req.apiKey });
+const actx = (req) => ({ ...ctx(req), apiKey: req.apiKey, res: req.res }); // `res`: si cuelga mientras espera, se suelta
 const body = (req) => (req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {});
 
 /** S15: la libreta de clientes es real; con una clave de prueba no se puede usar (customer_id). */

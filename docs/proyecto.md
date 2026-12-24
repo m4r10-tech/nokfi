@@ -100,6 +100,13 @@
   firmados. Lo que pide permiso llega al dueño por email y a Inicio; al aprobarlo, Nokfi lo hace
   en el momento (S21). Una factura con una cuenta que no es la suya la decide siempre él, viéndola entera (S23, `services/agents/otherIban.js`). 57 herramientas en total en el MCP (con `verify_passport` y `list_passports`, S20). Ver `docs/api.md` §13 bis y, sobre
   lo que aún no hace, sus «Límites conocidos».
+- **El sí del dueño, sin salir del chat (S23)**: con el protocolo MCP 2026-07-28 y una app que sepa abrir direcciones, el permiso se abre
+  en `/app/permiso` y la misma petición de la IA espera la respuesta y sigue. En las demás, la IA enseña `approve_url` y espera con
+  `get_approval` y `wait_seconds`. La página pide la sesión del dueño: ni la dirección ni lo que conteste la app aprueban nada. Si a los
+  3 minutos no se ha decidido, sale el email (`agent_approvals.notify_at`, repaso cada 30 s en `services/webhooks.js`). Las esperas
+  (`waitFor` en `services/approvals.js`) son de 45 s como mucho y viven en memoria: vale porque el backend es un solo proceso.
+  `routes/mcp.js` atiende las versiones con `initialize`; `services/mcp/modern.js`, la 2026-07-28; `services/mcp/groups.js`, los grupos de
+  `?tools=`. Ver `docs/api.md` §13.
 - **Carnet para tus IAs (S22)**: interruptor por agente en Desarrolladores → Agentes, apagado por defecto. Encendido, el agente
   no escribe nada hasta aprobar un examen de 20 casos con trampas (factura repetida, IBAN cambiado, órdenes escondidas…) sobre
   una empresa inventada; después pregunta siempre (prácticas) y, con 9 aciertos en 10 decisiones del dueño, actúa solo hasta una
@@ -138,9 +145,9 @@
   vez al decidir. El dueño puede decidir siempre; gana el primero. Desde las 18:00 de España le llega una línea al día y, al volver, un resumen;
   las automatizaciones vuelven a como estaban, salvo las que él haya tocado mientras. El email de la persona se borra al terminar o si dice que no
   (`services/away.js`, `db/away.js`, `utils/awayEmails.js`; lo mueve el motor de automatizaciones).
-- **Tests**: `cd backend && node test/e2e.test.js` → **2182** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **2269** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
-  y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente, `s22-acerte`, los cambios apuntados y su resultado, `s22-vacaciones`, una ausencia vista por el dueño y por su persona de confianza, `s22-meta`, una meta con sus pasos, la línea de Inicio y el día final, y `s22-version`, que «Recargar» trae la versión nueva aunque haya algo a medias; S23: `s23-fallos`, `/api-docs` completo y el registro de llamadas, y `s23-libro`, los permisos de corregir un apunte, cambiar un cliente, enviar una factura y apuntar una con su documento, vistos y aprobados por el dueño, y `s23-presupuestos`, los de enviar y facturar un presupuesto, emitir y enviar, repetir una factura y pedirla a un proveedor, y `s23-avisos`, los webhooks por grupos y la historia de un presupuesto hecha con clics y recibida en un receptor de verdad).
+  y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente, `s22-acerte`, los cambios apuntados y su resultado, `s22-vacaciones`, una ausencia vista por el dueño y por su persona de confianza, `s22-meta`, una meta con sus pasos, la línea de Inicio y el día final, y `s22-version`, que «Recargar» trae la versión nueva aunque haya algo a medias; S23: `s23-fallos`, `/api-docs` completo y el registro de llamadas, y `s23-libro`, los permisos de corregir un apunte, cambiar un cliente, enviar una factura y apuntar una con su documento, vistos y aprobados por el dueño, y `s23-presupuestos`, los de enviar y facturar un presupuesto, emitir y enviar, repetir una factura y pedirla a un proveedor, y `s23-avisos`, los webhooks por grupos y la historia de un presupuesto hecha con clics y recibida en un receptor de verdad, y `s23-chat`, el permiso que pide una IA desde el chat, aprobado en `/app/permiso` mientras su petición espera).
 
 ---
 
@@ -294,7 +301,7 @@ nokfi/
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents, passports (S20)
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20)
-│   └── test/           # e2e.test.js + session*.tests.js (2182)
+│   └── test/           # e2e.test.js + session*.tests.js (2269)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -448,8 +455,9 @@ Configuración. En Desarrolladores, la pestaña **Agentes** (`/app/dev/agentes`,
 permisos pendientes, nivel de cada agente, normas, apuntes que se pueden deshacer, IBAN
 conocidos e historial, y la sección **Conexiones** (S20: apps conectadas por OAuth, con «Desconectar»).
 Fuera de sesión, `/conectar` (S20) es la pantalla de permiso de «Conectar con un clic» (OAuth del MCP).
-Como la app que conecta la abre en una pestaña nueva, `/conectar` pide la sesión a las demás pestañas de
-Nokfi abiertas (BroadcastChannel, mismo origen; solo contestan a `/conectar`); si no hay ninguna, pide entrar.
+`/app/permiso?id=…` (S23) es la del permiso que pide una IA, abierta desde el chat: también con la sesión del dueño.
+Como se abren en una pestaña nueva, las dos piden la sesión a las demás pestañas de
+Nokfi abiertas (BroadcastChannel, mismo origen; solo contestan a esas dos páginas); si no hay ninguna, piden entrar.
 Sidebar + onboarding modal + welcome-card. i18n ES/EN, tema
 claro/oscuro.
 

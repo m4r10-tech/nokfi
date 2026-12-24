@@ -367,6 +367,7 @@ export const oauthApi = {
 // S21 — lo que espera el sí del dueño: con sesión (Inicio, Agentes) o con el enlace del email.
 export const approvalsApi = {
   decide: (kind, id, approve) => request(`/approvals/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`, { method: 'POST', auth: true, body: { approve } }),
+  view: (id) => request(`/approvals/agent/${encodeURIComponent(id)}`, { auth: true }),
   viewLink: (token) => request('/approvals/link/view', { method: 'POST', body: { token } }),
   decideLink: (token, approve) => request('/approvals/link/decide', { method: 'POST', body: { token, approve } })
 };

@@ -160,7 +160,7 @@ const openCorsOptions = {
   origin: '*',
   credentials: false,
   methods: ['GET', 'POST', 'DELETE'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'Mcp-Session-Id', 'Mcp-Protocol-Version'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'Mcp-Session-Id', 'Mcp-Protocol-Version', 'Mcp-Method', 'Mcp-Name'],
   exposedHeaders: ['Retry-After', 'Mcp-Session-Id', 'WWW-Authenticate'],
   maxAge: 600,
 };

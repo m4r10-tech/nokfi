@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, X, AlertTriangle } from 'lucide-react';
+import { Check, X, AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
 import { approvalsApi } from '../middleware/api';
 import { apiErrorMessage } from '../middleware/errors';
 import { useLang } from '../context/LangContext';
@@ -7,7 +7,7 @@ import { useToast } from '../context/ToastContext';
 import { eur, isoDate, num } from '../utils/money';
 import { shortDateTime } from '../utils/dates';
 import { summaryLines, loudLines, toolLabel } from '../utils/agentSummary';
-import { Badge, ErrorBox } from './ui';
+import { Badge, ErrorBox, Notice } from './ui';
 
 /** S21 — lo que espera el sí del dueño. Lo usan Inicio, Agentes y la página del enlace del email. */
 const REASON = { already_paid: 'rAlreadyPaid', issuer_incomplete: 'rIssuer', ledger_entry_not_found: 'rGone', not_found: 'rGone', original_not_found: 'rGone', email_failed: 'rEmail', email_unavailable: 'rEmail', send_rate_limited: 'rEmail', already_done: 'rDone', customer_tax_id_required: 'rCustomer', already_sent: 'rDone', customer_not_found: 'rGone', file_not_found: 'rGone', quote_not_found: 'rGone', recurring_not_found: 'rGone', bank_movement_not_found: 'rGone', quote_invoiced: 'rDone', already_asked: 'rDone' };
@@ -40,6 +40,38 @@ export function ApprovalSummary({ a }) {
   const lines = a.kind === 'deal' ? [t('deal.offers', { v: eur(s.offered, lang) }), t('deal.yours', { v: eur(s.price, lang), n: s.number }), s.below_min && t('deal.belowMin'), s.message && `«${s.message}»`].filter(Boolean) : summaryLines(a.summary, { t, eur: (n) => eur(n, lang), date: (d) => isoDate(d, lang), num: (n) => num(n, lang) });
   const warn = loudLines(s, t); // S23: que no pase desapercibido
   return <><OtherIban iban={s?.other_iban} className="my-1" /><ul className="text-sm flex flex-col gap-0.5" style={{ color: 'var(--text-secondary)' }}>{lines.map((x, i) => <li key={i} className="break-words whitespace-pre-line" style={warn.includes(x) ? { color: 'var(--warning)', fontWeight: 600 } : undefined}>{x}</li>)}{!lines.length && <li>{toolLabel(a.tool, t)}</li>}</ul></>;
+}
+
+/**
+ * S23 — la petición entera, con sus dos botones o lo que pasó. La usan el enlace del email (/app/aprobar) y la página del chat (/app/permiso).
+ * `result` { ok, text }: ya está decidida (o ya no se puede) y no hay botones. `intro`, `extra` y `after`: lo propio de cada página.
+ */
+export function ApprovalRequest({ a, title, intro, extra, result, after, busy, error, onDecide }) {
+  const { t, lang } = useLang();
+  return (
+    <>
+      <h1 className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>{title || t(a.kind === 'deal' ? 'deal.asks' : 'approvals.asks', { name: a.agent || t('approvals.yourAgent') })}</h1>
+      {intro}
+      <div className="rounded-xl p-4 my-4 flex flex-col gap-1.5" style={{ background: 'var(--surface-2)' }}>
+        <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{toolLabel(a.tool, t)}</p>
+        {typeof a.amount === 'number' && <p className="text-2xl font-semibold tabular" style={{ color: 'var(--text-primary)' }}>{eur(a.amount, lang)}</p>}
+        <ApprovalSummary a={a} />
+        {extra}
+      </div>
+      <div className="flex flex-col gap-3" aria-live="polite">
+        {error && <ErrorBox>{error}</ErrorBox>}
+        {result ? <><Notice tone={result.ok ? 'positive' : 'warning'} icon={result.ok ? CheckCircle2 : AlertTriangle}>{result.text}</Notice>{after}</> : (
+          <>
+            <div className="grid grid-cols-2 gap-2">
+              <button disabled={busy} onClick={() => onDecide(false)} className="btn btn-secondary"><X size={15} className="shrink-0" /> {t('dev.ag_reject')}</button>
+              <button disabled={busy} onClick={() => onDecide(true)} className="btn btn-primary">{busy ? <Loader2 size={15} className="animate-spin shrink-0" /> : <Check size={15} className="shrink-0" />} {t('dev.ag_approve')}</button>
+            </div>
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{t(a.kind === 'deal' ? 'deal.yesHint' : 'approvals.homeHint')} {t('approvals.until', { date: isoDate(a.expires_at.slice(0, 10), lang) })}</p>
+          </>
+        )}
+      </div>
+    </>
+  );
 }
 
 export function ApprovalList({ items, onChange }) {

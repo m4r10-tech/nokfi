@@ -1599,6 +1599,7 @@ async function main() {
   if (wants('session23-libro')) await require('./session23-libro.tests')({ call, check, getDB }); // S23: libro, clientes, enviar y documentos
   if (wants('session23-presupuestos')) await require('./session23-presupuestos.tests')({ call, check, getDB }); // S23: presupuestos, cobros, trimestre y facturas que se repiten
   if (wants('session23-avisos')) await require('./session23-avisos.tests')({ call, check, getDB }); // S23: avisos, GET /events y whats_new
+  if (wants('session23-chat')) await require('./session23-chat.tests')({ call, check, getDB }); // S23: el permiso en el chat y el MCP 2026-07-28
   if (wants('session21')) await require('./session21.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b T4 lote 11 — cifras, libro y facturas (retenciones antiguas, cobro, 5 %, recordatorios).
   if (wants('session15b-t4-cifras')) await require('./session15b-t4-cifras.tests')({ post, put, get, call, check, checkAsync, getDB });

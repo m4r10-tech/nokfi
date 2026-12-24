@@ -76,6 +76,7 @@ export default function DevAgents() {
       {error && <ErrorBox>{error}</ErrorBox>}
 
       <Section title={t('dev.ag_pending')}>
+        <p className="text-sm mb-2" style={muted}>{t('approvals.inChat')}</p>
         {!data.approvals.length ? <p className="text-sm" style={muted}>{t('dev.ag_pendingEmpty')}</p> : (
           <ApprovalList items={data.approvals.map(a => ({ ...a, kind: 'agent', agent: keyName(a.key_id) }))} onChange={load} />
         )}

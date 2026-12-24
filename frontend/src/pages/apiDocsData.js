@@ -19,13 +19,20 @@ export const GROUPS = [
       ['POST', '/invoices/{id}/rectify', 'ep_rectify'], ['POST', '/invoices/{id}/cancel', 'ep_cancel'], ['POST', '/invoices/{id}/status', 'ep_status'],
       ['GET', '/invoices/{id}/pdf', 'ep_pdf'], ['GET', '/invoices/{id}/xml', 'ep_xml'], ['POST', '/invoices/{id}/send', 'tool_send_invoice'],
       ['GET POST', '/customers', 'ep_customers'], ['GET PATCH', '/customers/{id}', 'ep_customer'],
-      ['GET POST', '/quotes', 'ep_quotes'], ['GET', '/quotes/{id}', 'tool_get_quote'], ['GET', '/quotes/{id}/pdf', 'ep_quote_pdf'], ['POST', '/quotes/{id}/send', 'tool_send_quote'],
-      ['POST', '/quotes/{id}/status', 'tool_set_quote_status'], ['POST', '/quotes/{id}/invoice', 'tool_invoice_quote'], ['GET POST', '/recurring', 'ep_recurring'], ['PATCH', '/recurring/{id}', 'ep_recurring_change']
+      ['GET POST', '/recurring', 'ep_recurring'], ['PATCH', '/recurring/{id}', 'ep_recurring_change']
     ],
     tools: [
       ['issue_invoice'], ['list_invoices'], ['get_invoice', 'ep_invoice_get'], ['set_invoice_status', 'ep_status'], ['cancel_invoice', 'ep_cancel'], ['send_invoice'], ['list_customers'], ['save_customer'], ['get_client'],
-      ['list_quotes'], ['get_quote'], ['create_quote'], ['send_quote'], ['set_quote_status'], ['invoice_quote'], ['list_recurring_invoices'], ['save_recurring_invoice']
+      ['list_recurring_invoices'], ['save_recurring_invoice']
     ]
+  },
+  {
+    id: 'quotes',
+    endpoints: [
+      ['GET POST', '/quotes', 'ep_quotes'], ['GET', '/quotes/{id}', 'tool_get_quote'], ['GET', '/quotes/{id}/pdf', 'ep_quote_pdf'], ['POST', '/quotes/{id}/send', 'tool_send_quote'],
+      ['POST', '/quotes/{id}/status', 'tool_set_quote_status'], ['POST', '/quotes/{id}/invoice', 'tool_invoice_quote']
+    ],
+    tools: [['list_quotes'], ['get_quote'], ['create_quote'], ['send_quote'], ['set_quote_status'], ['invoice_quote']]
   },
   {
     id: 'books',

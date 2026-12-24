@@ -103,7 +103,7 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     await p.locator('#ie-c-name').fill('Panadería Ana'); await p.locator('#ie-c-tax_id').fill('B12345674'); await p.locator('#ie-c-email').fill('ana@pan.example'); await p.locator('#ie-c-address').fill('Calle Pan 3'); await p.locator('#ie-c-postal_code').fill('28002'); await p.locator('#ie-c-city').fill('Madrid');
     await p.locator('#ie-d0').fill('Pintar la furgoneta'); await p.locator('#ie-p0').fill('1000'); await main.locator('button[type=submit]').last().click();
     let dlg = p.getByRole('dialog').first(); const btn = (n) => dlg.getByRole('button', { name: n, exact: true });
-    await p.waitForURL(/presupuestos/); if (!await dlg.count()) await p.getByText('Panadería Ana').first().click();
+    await p.waitForURL(/presupuestos/); await dlg.waitFor({ timeout: 5000 }).catch(() => {}); if (!await dlg.count()) await p.getByText('Panadería Ana').first().click();
     await btn('Preparar el enlace').click(); await dlg.getByRole('radio', { name: 'Empresa o autónomo' }).click(); await dlg.locator('#qd-dep').check(); await dlg.getByLabel('Dejar que pida rebaja').check(); await dlg.getByLabel('Tu mínimo, sin impuestos (€)').fill('777,77');
     await btn('Crear el enlace').click(); await btn('Copiar el enlace').waitFor();
     await btn('Enviarlo por email').click(); await p.getByLabel(/Incluir el enlace/).waitFor(); await p.getByRole('dialog').getByRole('button', { name: 'Enviar' }).click(); await p.getByText(/Enviado a|enviado a/).first().waitFor();

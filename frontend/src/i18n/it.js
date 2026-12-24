@@ -60,7 +60,17 @@ export default {
     invalidDesc: "È scaduto, è stato annullato o è incompleto. Se l’account è tuo, entra in Nokfi: nella Home vedi cosa attende il tuo permesso.",
     openApp: "Apri Nokfi",
     emails: "Avvisami via email quando qualcosa attende il mio permesso",
-    emailsHint: "Potrai decidere direttamente dall’email. Al massimo 10 al giorno."
+    emailsHint: "Potrai decidere direttamente dall’email. Al massimo 10 al giorno.",
+    chatDone: "Fatto. Torna alla chat: la tua IA lo sa già.",
+    chatNo: "Non verrà fatto. La tua IA lo sa già.",
+    expired: "La richiesta è scaduta e non si può più decidere. Se serve ancora, chiedilo di nuovo alla tua IA.",
+    nothing: "Non c’è nulla da decidere in questo account",
+    nothingDesc: "Hai effettuato l’accesso come {email}. Se la tua IA lavora con un altro account, accedi con quello.",
+    otherAccount: "Accedi con un altro account",
+    loginTitle: "Accedi per decidere",
+    loginDesc: "Un’IA ti chiede il permesso di fare qualcosa nel tuo account. Accedi e vedrai di cosa si tratta prima di decidere.",
+    framedDesc: "Per sicurezza, il permesso non si può dare dall’interno di un altro sito.",
+    inChat: "Se la tua app lo consente, la richiesta si apre nella chat."
   },
   bank: {
     tab: "Banca",
@@ -2576,6 +2586,7 @@ export default {
     // S23: lo que enseña apiDocsData.js.
     g_money: 'I tuoi soldi',
     g_invoices: 'Fatture e clienti',
+    g_quotes: 'Preventivi',
     g_books: 'Spese e registro',
     g_taxes: 'Tasse (Spagna)',
     g_analysis: 'Analisi',
@@ -2650,7 +2661,9 @@ export default {
     mcpOauth: 'Il modo più semplice, senza chiavi: aggiungi nella tua app un connettore con questo indirizzo. Nokfi ti chiede di accedere, scegli cosa può fare in ogni area e lo scolleghi quando vuoi.',
     mcpClaudeCode: 'In Claude Code, così (con /mcp accedi al tuo account):',
     mcpKey: 'Se la tua app non può collegarsi così, usa una chiave API:',
-    mcpToolsText: 'Gli strumenti sono {n}. Quelli che scrivono rispettano i permessi impostati in Sviluppatori → Agenti.'
+    mcpToolsText: 'Gli strumenti sono {n}. Quelli che scrivono rispettano i permessi impostati in Sviluppatori → Agenti.',
+    mcpGroups: 'La tua app limita il numero di strumenti? Aggiungi ?tools= all’indirizzo. Per esempio, /api/mcp?tools=invoices,quotes mostra solo fatture e preventivi, e read solo gli strumenti che non scrivono. Gruppi: {groups}.',
+    mcpChat: 'Se la tua app lo consente, la richiesta di permesso si apre nella chat. Altrimenti la risposta contiene approve_url: mostrala al titolare e aspetta con get_approval e wait_seconds.'
   },
   // S20 (fase 10): passaporto finanziario firmato (Finanze → Passaporto e /verificar/:id).
   passport: {

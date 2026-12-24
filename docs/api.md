@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.4.0**. e2e: **2182**.
+> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.4.0**. e2e: **2269**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -814,7 +814,7 @@ lleva siempre los datos que envías.
 **Rutas con permiso** (S23): las del libro, los clientes (`PATCH`), los documentos, enviar facturas, los presupuestos, los cobros, el
 trimestre y las facturas que se repiten hacen lo mismo que las
 herramientas de los agentes de §13 bis, con los mismos niveles y permisos. Si hace falta el sí del dueño →
-`403 owner_approval_required` con su `approval_id`; al aprobarlo, Nokfi lo hace solo. Las rutas de antes, `POST /customers`
+`403 owner_approval_required` con su `approval_id` y su `approve_url`; al aprobarlo, Nokfi lo hace solo. Las rutas de antes, `POST /customers`
 incluida, no cambian. Un dato mal escrito o desconocido da `400 invalid_input` con su `field`, en vez de ignorarse (en
 `POST /ledger`, el `message` dice qué apunte falla).
 
@@ -1070,6 +1070,9 @@ y `delete_analysis` (`{ id }`, destructiva: borra el análisis y su plan de acci
 devuelve el crédito) — S15b T4, más `verify_passport` y `list_passports` (S20, de solo lectura, ver §15). Misma separación de modos que la API REST (con
 `nk_test_`, `rename_analysis`/`delete_analysis` dan `not_found` y no tocan nada real). Los mensajes de un lote JSON-RPC (array) se ejecutan **en orden, uno tras otro** (S15b T4).
 
+Habla cuatro versiones del protocolo en la misma dirección: **2026-07-28** (S23, más abajo) y, con `initialize`,
+`2025-11-25`, `2025-06-18` y `2025-03-26`, que responden como siempre.
+
 - **Límite por minuto** (S23): del de la clave gasta cada `tools/call` y cada `resources/read`, también dentro de un lote; si
   no caben todos → `429 rate_limited` con `Retry-After` y no se ejecuta ninguno. Conectar, listar y saludar (`initialize`,
   `tools/list`, `ping`…) no gastan: tienen su propio tope, 300 mensajes por minuto.
@@ -1081,11 +1084,81 @@ devuelve el crédito) — S15b T4, más `verify_passport` y `list_passports` (S2
   `file_id` → `check_action` → `add_ledger_entries` con el mismo `file_id`. El dueño dice que sí una vez y el apunte queda con su
   documento. `extract_invoices` admite `file_id` en vez de `data` o `text`.
 - **`get_document_link`** (S23) añade al JSON un `resource_link` si la petición lleva `MCP-Protocol-Version: 2025-06-18` o posterior.
+- **Menos herramientas: `?tools=`** (S23). Para las apps que ponen un tope: `/api/mcp?tools=invoices,quotes` enseña solo esos grupos,
+  y `read`, solo las que no escriben (`?tools=read,books`: las de lectura de `books`). Grupos: `money`, `invoices`, `quotes`, `books`,
+  `taxes`, `analysis`, `trust` y `system` (los de `/api-docs`). Siempre están `business_briefing`, `check_action`, `get_owner_rules`,
+  `get_approval` y `get_usage`. Un grupo que no existe → `400`, `-32602`, con la lista en `error.data.groups`. Lo que no se enseña tampoco
+  se puede llamar. No es seguridad: los permisos los pone el dueño. Vale en todas las versiones, y con OAuth la consulta puede ir en
+  `resource`: es el mismo recurso.
 - **Registro** (S23): en Desarrolladores › Registro cada herramienta sale con su nombre (`/api/mcp/<herramienta>` en
   `GET /api/dev/calls`) y su propio resultado: un error suyo viaja dentro de un HTTP 200.
 
 Ficha para el registro oficial de MCP: `integrations/mcp-registry/server.json` (`app.nokfi/nokfi`,
 remoto `streamable-http`); su `version` va siempre igual que la del servidor.
+
+#### Versión 2026-07-28 (S23)
+
+Sin `initialize` ni sesión: cada petición dice su versión y lo que sabe hacer el cliente. Se usa si `params._meta` trae
+`io.modelcontextprotocol/protocolVersion` o si la cabecera `MCP-Protocol-Version` es de esa fecha o posterior.
+
+```http
+POST /api/mcp
+Authorization: Bearer nk_live_…
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: calculate_vat
+
+{ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+  "name": "calculate_vat", "arguments": { "amount": 100 },
+  "_meta": { "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+             "io.modelcontextprotocol/clientCapabilities": { "elicitation": { "url": {} } } } } }
+```
+
+`Mcp-Name` va en `tools/call` y `prompts/get` (el `name`) y en `resources/read` (la `uri`); admite `=?base64?…?=`.
+
+Métodos: `server/discover` (versiones, capacidades e instrucciones), `tools/list`, `tools/call`, `resources/list`,
+`resources/templates/list`, `resources/read`, `prompts/list` y `prompts/get`. Todo resultado lleva `resultType` y
+`_meta["io.modelcontextprotocol/serverInfo"]`. `server/discover` y las listas valen una hora (`ttlMs: 3600000`), `resources/read` nada
+(`ttlMs: 0`), y `cacheScope` es siempre `private`. `Mcp-Session-Id` y `Last-Event-ID` se ignoran.
+
+| Caso | Respuesta |
+|---|---|
+| Falta `protocolVersion` o `clientCapabilities` en `_meta` | `400`, `-32602` |
+| Falta una cabecera o no dice lo mismo que el cuerpo | `400`, `-32020` |
+| Versión que no hablamos | `400`, `-32022`, con `data: { supported, requested }` |
+| Método que no existe (también `initialize` y `ping`) | `404`, `-32601` |
+| Lote, `id` nulo o mensaje mal formado | `400`, `-32600` |
+| Notificación | `202` |
+| Herramienta, recurso o atajo que no existe; `requestState` que no vale | `200`, `-32602` |
+
+Sin clave, `401` como siempre, antes de mirar nada de lo anterior.
+
+#### El permiso, dentro del chat (S23)
+
+Con la versión 2026-07-28, si el cliente dice que sabe abrir direcciones (`clientCapabilities.elicitation.url` es un objeto), una
+herramienta que necesita el sí del dueño no da el error `owner_approval_required`, sino esto:
+
+```json
+{ "resultType": "input_required",
+  "inputRequests": { "owner_approval": { "method": "elicitation/create", "params": {
+    "mode": "url", "url": "https://nokfi.app/app/permiso?id=123",
+    "message": "Nokfi necesita tu permiso: Enviar una factura al cliente · 121,00 €. Se abrirá Nokfi para que lo revises." } } },
+  "requestState": "…" }
+```
+
+1. Enseña el mensaje y abre la dirección. Es la página del permiso, **con la sesión del dueño**: por sí sola no abre nada.
+2. Repite la **misma** llamada (mismo `name` y `arguments`, otro `id`) con dos campos más en `params`:
+   `"inputResponses": { "owner_approval": { "action": "accept" } }` y el `requestState` tal cual.
+3. Nokfi espera hasta 45 segundos. Si el dueño decide, esa misma respuesta trae el resultado (o `owner_rejected`).
+4. Si no, llega otro `input_required` **solo con `requestState`**: repite enseguida, sin preguntar otra vez, con el nuevo `requestState`.
+   A los 3 minutos desde el primer `accept`, el error `owner_approval_required` de siempre, con su `approve_url`.
+
+- `accept` significa «he abierto la página», **no** que esté aprobado: solo cuenta lo que el dueño pulse en Nokfi.
+- Con `decline` o `cancel`, el error de siempre. El permiso sigue pendiente: aún puede decidirlo en Nokfi o en el email.
+- `requestState` va firmado, vale 10 minutos y solo para esa clave y esa llamada; si no, `-32602`.
+- Nunca se pide con un formulario (`elicitation.form`): no probaría que ha contestado el dueño.
+- Cada repetición cuenta como una llamada. Repetir no hace nada dos veces.
+- Preguntado así, el email al dueño sale a los 3 minutos y solo si sigue sin decidir. El aviso `agent.approval_requested`, al momento.
 
 ### 13 bis. Agentes de IA (S19)
 
@@ -1117,7 +1190,7 @@ hecho en modo prueba.
 | `get_client` | `query` (NIF o nombre) | Facturado, pendiente, vencido, puntualidad, `tone` (`friendly`, `firm`, `formal`) y hasta 10 facturas pendientes. `404 client_not_found`, `409 several_clients` (con la lista) |
 | `get_owner_rules` | — | `rules`, `agent` (nombre, niveles y máximo; `null` si la clave no está configurada; con el carnet encendido, también `permit`) y `default_level` |
 | `get_tasks` | — | `tasks`, ordenadas por `priority` (1 = más urgente) |
-| `get_approval` | `approval_id` | `status`: `pending`, `approved`, `done` (ya hecho; `result` trae la respuesta), `failed` (aprobado, pero no se pudo; `result` dice por qué), `rejected` o `expired`. `404 approval_not_found` si no lo pidió esta clave |
+| `get_approval` | `approval_id`, `wait_seconds?` (0-45; 0 por defecto) | `status`: `pending`, `approved`, `done` (ya hecho; `result` trae la respuesta), `failed` (aprobado, pero no se pudo; `result` dice por qué), `rejected` o `expired`. Mientras esté pendiente, también `approve_url`. Con `wait_seconds: 45` espera y contesta en cuanto el dueño decide (S23). `404 approval_not_found` si no lo pidió esta clave |
 | `list_agent_actions` | `limit?` (1-200; 50 por defecto), `before?` | Comprobantes de **esta** clave y de su modo |
 | `check_action` | `type` y `amount`, más `party_name` o `party_nif`. Opcionales: `invoice_number`, `invoice_date`, `due_date`, `base`, `vat_rate`, `vat_amount`, `irpf_amount`, `iban`, `ledger_entry_id` (obligatorio en `claim_payment`; rellena el resto) | `verdict`, `reasons`, `needs_owner_confirmation`, `agent_can_write`, `receipt_id`. `404 ledger_entry_not_found` |
 | `simulate` | `decisions` (1-10) | `baseline`, `simulated` (un punto por semana en `series`), `difference`, `assumed_monthly_income`, `assumed_monthly_spending` (sin los gastos fijos), `notes`. Sin saldo: `needs_balance`. `404 client_not_found` |
@@ -1264,13 +1337,16 @@ Cuando hace falta permiso:
   "approval_id": 1,
   "status": "pending",
   "expires_at": "2026-12-10 19:48:04",
-  "message": "El dueño tiene que aprobarlo (le llega un email y lo ve en Inicio). Cuando lo apruebe, Nokfi lo hará solo: consulta get_approval. Repetir la misma llamada no lo hace dos veces."
+  "message": "El dueño tiene que aprobarlo (le llega un email y lo ve en Inicio). Enséñale este enlace al dueño (approve_url). Cuando lo apruebe, Nokfi lo hará solo: consulta get_approval. Repetir la misma llamada no lo hace dos veces.",
+  "approve_url": "https://nokfi.app/app/permiso?id=1"
 }
 ```
 
-1. El dueño lo aprueba o lo rechaza en Inicio, en Desarrolladores → Agentes o desde el email que le llega.
+1. El dueño lo aprueba o lo rechaza en Inicio, en Desarrolladores → Agentes, desde el email que le llega o en `approve_url` (S23): la
+   página del permiso, que pide su sesión. Enséñasela; por sí sola no aprueba nada.
 2. **Al aprobarlo, Nokfi lo hace en el momento (S21)**, con los mismos controles que si lo pidiera el agente.
-3. El agente se entera con `get_approval` o con el webhook `agent.approval_decided`. Si repite **la misma
+3. El agente se entera con `get_approval` (con `wait_seconds: 45` espera la respuesta en una sola llamada, por MCP, REST o n8n; tres
+   esperas a la vez por clave como mucho: si no caben, contesta al momento), en el mismo chat si la app lo permite (§13) o con el webhook `agent.approval_decided`. Si repite **la misma
    llamada con la misma clave**, recibe el resultado y no se hace dos veces. Si cambia un dato, es otro permiso. En
    `update_ledger_entry` y `save_customer`, repetirla da `changed: []` (ya está así); lo que cambió está en `get_approval`.
 4. Vale **una vez** y hasta **7 días desde que se pidió** (hora UTC). Si al aprobarlo ya no se puede hacer,
@@ -1280,6 +1356,7 @@ Cuando hace falta permiso:
 Desarrolladores → Agentes. El enlace (`/app/aprobar#<token>`) enseña la petición sin iniciar sesión y no decide
 nada hasta pulsar un botón. El token va en el `#`, así que no llega a los registros del servidor; en la base de
 datos solo está su huella, y caduca con el permiso. Rutas de la web: `GET /api/approvals`,
+`GET /api/approvals/agent/:id` (S23, con sesión: lo mismo que `link/view` más `expired`; `404` si no es de esa cuenta),
 `POST /api/approvals/:kind/:id { approve }` (con sesión), `POST /api/approvals/link/view { token }` y
 `POST /api/approvals/link/decide { token, approve }` (`404 approval_link_invalid`). Aprobar algo de un agente ya
 desconectado da `409 agent_disconnected`. El `kind` `deal` (S22) es el precio que propone un cliente (§16): solo lo decide el dueño. Si el enlace es el de la persona de confianza del modo vacaciones (S22, §9 quater), la petición lleva `away: { owner, until }`, un `expires_at` que no pasa del último día de la ausencia y sin ids, y el enlace da `404` en cuanto deja de poder decidirla. El contenido pedido se borra al hacerlo, al rechazarlo o al caducar; el
@@ -1412,7 +1489,7 @@ MCP **2026-07-28**: Claude, el MCP Inspector u otro cliente se conecta sin copia
 
 | Ruta | Qué hace |
 |---|---|
-| `GET /oauth/authorize` | `response_type=code`, `client_id`, `redirect_uri`, `code_challenge` + `code_challenge_method=S256` (obligatorio), `state`, `resource` (= `<base>/api/mcp`), `scope`. Bien → `302` a `<base>/conectar?req=<id>`. Cliente o `redirect_uri` no válidos → `302` a `/conectar?error=<código>` (nunca al cliente). Otros errores → vuelta al cliente con `error`, `state` e `iss` (`invalid_request`, `unsupported_response_type`, `invalid_target`) |
+| `GET /oauth/authorize` | `response_type=code`, `client_id`, `redirect_uri`, `code_challenge` + `code_challenge_method=S256` (obligatorio), `state`, `resource` (= `<base>/api/mcp`, con o sin `?tools=`), `scope`. Bien → `302` a `<base>/conectar?req=<id>`. Cliente o `redirect_uri` no válidos → `302` a `/conectar?error=<código>` (nunca al cliente). Otros errores → vuelta al cliente con `error`, `state` e `iss` (`invalid_request`, `unsupported_response_type`, `invalid_target`) |
 | `GET /api/oauth/request/:id` *(sesión web)* | `client` (`name`, `client_id`, `kind`: `cimd`/`dcr`, `logo_uri`), `redirect_domain`, `scope`, `read_only`, `areas`, `levels` propuestos (nivel 2; 1 si es de solo lectura), `agent_name`, `plan`, `test_mode` (Mini), `expires_at`. `404 request_not_found` si no existe o pasaron 10 min |
 | `GET /api/oauth/request/:id/logo` *(sesión web)* | `{ logo }`: el logo de la app (`logo_uri`) descargado por el servidor (mismo anti-SSRF que el CIMD, máx. 64 KB, solo PNG/JPEG/GIF/WebP/SVG comprobados por sus primeros bytes, caché 1 h) como `data:` URL, o `null`. Así el navegador no contacta con la web de la app y la CSP no cambia |
 | `POST /api/oauth/request/:id/approve` *(sesión web)* | `{ levels?, max_amount?, name? }` → crea la conexión y devuelve `{ connection_id, mode, redirect_to }` (con `code`, `state` e `iss`). Una sola vez. `400 invalid_input` (`field`), `409 too_many_connections` (máximo 20) |
