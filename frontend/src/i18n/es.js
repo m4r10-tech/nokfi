@@ -1980,7 +1980,7 @@ export default {
     title: "VERI*FACTU",
     intro: "Cada factura que emites genera su registro de facturación con una huella encadenada a la anterior, como pide el reglamento VERI*FACTU (RD 1007/2023). Nunca se modifican ni se borran.",
     env: {
-      off: "El envío a la AEAT está desactivado: los registros se guardan y se enviarán cuando se active (VERI*FACTU es obligatorio desde 2027).",
+      off: "El envío a la AEAT está desactivado: los registros se guardan y se enviarán cuando se active (VERI*FACTU será obligatorio en octubre de 2028).",
       test: "Los registros se envían al entorno de pruebas de la AEAT, no al real.",
       prod: "Los registros se envían a la AEAT."
     },

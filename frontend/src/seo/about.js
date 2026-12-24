@@ -14,7 +14,7 @@ export const ABOUT = {
     features: [
       'Lee facturas con IA (PDF, fotos y facturas electrónicas) y las apunta en el libro de facturas.',
       'Calcula el IVA del trimestre (modelo 303) y el pago fraccionado del IRPF (modelo 130), y dice cuánto apartar. Da las cifras; la presentación ante Hacienda la hace el usuario.',
-      'Emite facturas preparadas para VERI*FACTU (registros encadenados y código QR) y factura electrónica (UBL, Facturae, Factur-X). El envío a la AEAT se activará antes de que la obligación empiece en 2027.',
+      'Emite facturas preparadas para VERI*FACTU (registros encadenados y código QR) y factura electrónica (UBL, Facturae, Factur-X). El envío a la AEAT se activará antes de que sea obligatorio, en octubre de 2028.',
       'Controla los cobros pendientes y ayuda a reclamar las facturas impagadas.',
       'Calendario fiscal con avisos por email antes de cada plazo.',
       'Analiza hojas de Excel con IA y genera informes en PDF y Excel.',
@@ -29,7 +29,7 @@ export const ABOUT = {
     features: [
       'Reads invoices with AI (PDFs, photos and e-invoices) and records them in the invoice book.',
       'Works out quarterly VAT (form 303) and the income tax instalment (form 130), and how much to set aside. It gives the figures; filing with the tax office is done by the user.',
-      'Issues VERI*FACTU-ready invoices (chained records and QR code) and e-invoices (UBL, Facturae, Factur-X). Sending to the tax agency (AEAT) will be switched on before the obligation starts in 2027.',
+      'Issues VERI*FACTU-ready invoices (chained records and QR code) and e-invoices (UBL, Facturae, Factur-X). Sending to the tax agency (AEAT) will be switched on before it becomes mandatory, in October 2028.',
       'Tracks unpaid invoices and helps to chase them.',
       'Tax calendar with email reminders before each deadline.',
       'Analyses Excel sheets with AI and produces PDF and Excel reports.',

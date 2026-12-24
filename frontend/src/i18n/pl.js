@@ -1986,7 +1986,7 @@ export default {
     title: "VERI*FACTU",
     intro: "Każda wystawiona faktura tworzy rekord fakturowania z odciskiem powiązanym z poprzednim, jak wymaga hiszpańskie rozporządzenie VERI*FACTU (RD 1007/2023). Nigdy nie jest zmieniany ani usuwany.",
     env: {
-      off: "Wysyłka do AEAT jest wyłączona: rekordy są przechowywane i zostaną wysłane po jej włączeniu (VERI*FACTU jest obowiązkowe od 2027 r.).",
+      off: "Wysyłka do AEAT jest wyłączona: rekordy są przechowywane i zostaną wysłane po jej włączeniu (VERI*FACTU będzie obowiązkowe od października 2028 r.).",
       test: "Rekordy trafiają do środowiska testowego AEAT, nie do rzeczywistego.",
       prod: "Rekordy są wysyłane do AEAT."
     },

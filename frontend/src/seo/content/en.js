@@ -429,10 +429,10 @@ export default {
         { h: 'How to correct an invoice',
           ps: ['An issued invoice is never deleted or edited: you issue a corrective invoice (factura rectificativa), with its own series, stating which invoice it corrects and why.'] },
         { h: 'What is coming: VERI*FACTU and e-invoicing',
-          ps: ['From 2027, invoicing software will have to create a record of each invoice and print a QR code the tax office can verify. Later, invoices between businesses will have to be electronic.'] }
+          ps: ['Before 6 October 2028, invoicing software will have to create a record of each invoice and print a QR code the tax office can verify. Invoices between businesses and freelancers will have to be electronic from 6 October 2027 if you turn over more than €8 million a year, and from 6 October 2028 otherwise.'] }
       ],
       faq: [
-        { q: 'Can I make invoices in Word or Excel?', a: 'Today, yes. From 2027 (companies) and July 2027 (everyone else), any invoicing software you use must comply with VERI*FACTU.' },
+        { q: 'Can I make invoices in Word or Excel?', a: 'Today, yes. If you use invoicing software, it must comply with VERI*FACTU before 6 October 2028.' },
         { q: 'Which numbering should I use?', a: 'Consecutive, with no gaps. You can use different series (for example, one per year or one for corrective invoices).' },
         { q: 'How soon must I issue an invoice?', a: 'If the client is a business or freelancer, before the 16th of the month after the transaction. For private individuals, at the time of the sale.' }
       ],
@@ -448,17 +448,17 @@ export default {
         { h: 'VERI*FACTU: invoicing software',
           ps: [
             'Royal Decree 1007/2023 requires invoicing software to create a record of each invoice, chained to the previous one so it cannot be altered, and to print a QR code on the invoice that the client can check on the AEAT website.',
-            'It is mandatory from 1 January 2027 for companies and from 1 July 2027 for everyone else, including freelancers (dates set by Royal Decree-law 15/2025). If you invoice by hand or with Word and Excel, it does not apply.'
+            'Your software has to be ready before 6 October 2028, whether you are a freelancer or a company. The 2027 dates no longer apply: Royal Decree-law 43/2026, of November 2026, postponed them. If you invoice by hand or with Word and Excel, it does not apply.'
           ] },
         { h: 'The two modes',
           ps: ['In VERI*FACTU mode, the software sends each record to the tax office as it is created. In the other mode, records are signed and stored, and handed over if the tax office asks.'] },
         { h: 'B2B e-invoicing',
-          ps: ['The “Crea y Crece” Act and Royal Decree 238/2026 will require structured electronic invoices between businesses and freelancers, reporting whether each invoice is accepted and when it is paid. The expected dates are 1 October 2027 for companies with over €8 million in turnover and 1 October 2028 for everyone else (one and two years after the ministerial order, which is still a draft).'] },
+          ps: ['The “Crea y Crece” Act and Royal Decree 238/2026 require structured electronic invoices between businesses and freelancers, reporting whether each invoice is accepted and when it is paid. It starts on 6 October 2027 for anyone with over €8 million in annual turnover and on 6 October 2028 for everyone else (one and two years after Order HAC/1028/2026). Freelancers below that figure do not have to report whether they accept and pay invoices until 6 October 2029.'] },
         { h: 'How Nokfi handles it',
           ps: ['Nokfi issues invoices with their chained record and QR code, and exports e-invoices in UBL, Facturae and Factur-X. Automatic submission to the AEAT will be switched on before it becomes mandatory.'] }
       ],
       faq: [
-        { q: 'When does VERI*FACTU become mandatory?', a: 'For companies, from 1 January 2027; for freelancers and everyone else, from 1 July 2027.' },
+        { q: 'When does VERI*FACTU become mandatory?', a: 'Your invoicing software has to be ready before 6 October 2028, whether you are a freelancer or a company. The dates used to be January and July 2027, but they were postponed in November 2026.' },
         { q: 'Do I have to send my invoices to the tax office?', a: 'Only if your software works in VERI*FACTU mode, and it does it automatically. In the other mode, records are kept signed.' },
         { q: 'Is a PDF invoice an e-invoice?', a: 'Not for the new B2B obligation: it will have to be a structured format (UBL, Facturae, CII…) that software can read.' }
       ],
@@ -505,7 +505,7 @@ export default {
       sections: [
         { h: 'What to look at before choosing',
           list: [
-            'That it is VERI*FACTU-ready: in 2027 it becomes mandatory for anyone invoicing with software (January for companies, July for freelancers).',
+            'That it is VERI*FACTU-ready: anyone invoicing with software must have it ready before 6 October 2028.',
             'That it saves typing: automatic reading of expense invoices and receipts.',
             'That it tells you how much VAT (form 303) and income tax (form 130) you will pay before the quarter ends.',
             'That it reminds you of tax deadlines and of invoices you have not been paid.',
@@ -517,7 +517,7 @@ export default {
           list: [
             'Reads invoices with AI (PDFs, photos and e-invoices) and records them in the invoice book.',
             'Works out forms 303 and 130 for the quarter and how much to set aside. It gives the figures; you do the filing.',
-            'Issues VERI*FACTU-ready invoices (chained records and QR code) and e-invoices (UBL, Facturae, Factur-X). Sending to the tax agency (AEAT) will be switched on before the obligation starts in 2027.',
+            'Issues VERI*FACTU-ready invoices (chained records and QR code) and e-invoices (UBL, Facturae, Factur-X). Sending to the tax agency (AEAT) will be switched on before it becomes mandatory, in October 2028.',
             'Payment tracking, chasing unpaid invoices and a tax calendar with email reminders.',
             'Mini plan: €{mini} a month, with a 14-day free trial (card required). Pro plan: €{pro} a month. Max plan: €{max} a month. No lock-in.',
             'It has no bank connection, no statutory accounting (journal, annual accounts) and no inventory or payroll management.'
@@ -552,7 +552,7 @@ export default {
         { q: 'What is the best invoicing software for freelancers in Spain?', a: 'It depends on what you need. For invoices, quarterly taxes and payment tracking on a small budget, a simple app such as Nokfi. If you need full accounting, inventory or team management, a business suite such as Holded. If you want bank reconciliation, Quipu or Holded.' },
         { q: 'Is there free invoicing software for freelancers in Spain?', a: 'A spreadsheet is free, but everything is manual. Nokfi and Holded offer a 14-day free trial, and Quipu a 15-day one.' },
         { q: 'What is the difference between Nokfi and Holded?', a: 'Nokfi focuses on invoices, quarterly taxes (forms 303 and 130) and getting paid, for freelancers and small businesses. Holded is a full business suite with accounting, banks, CRM, inventory and HR.' },
-        { q: 'Do I need VERI*FACTU-ready software?', a: 'If you invoice with software, it will have to be VERI*FACTU-ready from 1 January 2027 (companies) or 1 July 2027 (freelancers). If you invoice by hand or with Word and Excel, it does not apply to you.' }
+        { q: 'Do I need VERI*FACTU-ready software?', a: 'If you invoice with software, it will have to be VERI*FACTU-ready before 6 October 2028, whether you are a freelancer or a company. If you invoice by hand or with Word and Excel, it does not apply to you.' }
       ],
       guides: ['verifactu', 'factura', 'apartar']
     }

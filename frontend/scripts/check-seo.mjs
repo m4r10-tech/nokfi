@@ -133,6 +133,8 @@ walk(path.join(ROOT, 'dist'));
     /emit\w* facturas con VERI\*FACTU/i, /issues? VERI\*FACTU invoices/i, /(?<!comply )with VERI\*FACTU/i,
     /émett\w* des factures VERI\*FACTU/i, /emett\w* fatture VERI\*FACTU/i, /VERI\*FACTU-Rechnungen ausstell/i, /wystawiaj faktury VERI\*FACTU/i
   ];
+  // S23: fechas aplazadas por el RDL 43/2026 (ahora, antes del 6-10-2028) y las previstas para la factura electrónica (ya son el 6, no el 1).
+  const OLD = [/1 de (?:enero|julio) de 2027/i, /1 (?:January|July) 2027/i, /1 de octubre de 202[78]/i, /1 October 202[78]/i, /VERI\*FACTU[^.]{0,40}(?:desde|from|partir de|ab|dal|od) 2027/i, /(?:empiece en|starts in) 2027/i];
   const files = ['index.html', 'src/seo/about.js', 'src/seo/content/es.js', 'src/seo/content/en.js',
     ...['es', 'en', 'fr', 'de', 'it', 'pl'].map(l => `src/i18n/${l}.js`)];
   const distFiles = [];
@@ -148,6 +150,7 @@ walk(path.join(ROOT, 'dist'));
   for (const f of [...files, ...distFiles]) {
     const txt = fs.readFileSync(path.join(ROOT, f), 'utf8');
     for (const re of BAD) { const m = txt.match(re); if (m) fail(`${f}: «${m[0]}» (VERI*FACTU sin matizar: el envío a la AEAT está apagado)`); }
+    for (const re of OLD) { const m = txt.match(re); if (m) fail(`${f}: «${m[0]}» (fecha antigua: VERI*FACTU es antes del 6-10-2028 y la factura electrónica, el 6-10-2027 o el 6-10-2028)`); }
   }
 }
 

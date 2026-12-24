@@ -203,9 +203,9 @@ Páginas útiles para enlazar: `/calculadora-cuota-autonomos`, `/calculadora-iva
 3. Nada de promesas de resultado («evita multas», «paga menos impuestos»).
    Sí: «llega al plazo sabiendo cuánto te toca».
 4. No hablar mal de gestorías, de otros programas ni de Hacienda.
-5. No dar por hecho datos sin fecha: VERI*FACTU (obligatorio 1-1-2027 para
-   sociedades y 1-7-2027 para el resto) y factura electrónica B2B (pendiente de
-   la Orden) se citan con la fecha y «según la normativa actual».
+5. No dar por hecho datos sin fecha: VERI*FACTU (obligatorio antes del
+   6-10-2028 para todos, RDL 43/2026) y factura electrónica B2B (6-10-2027 si se
+   facturan más de 8 M€, 6-10-2028 el resto) se citan con la fecha y «según la normativa actual».
 6. No pedir datos personales ni facturas por mensaje privado.
 7. No usar capturas con datos de clientes reales; solo la cuenta de ejemplo.
 8. Nada de política, humor sobre impagos de clientes concretos ni memes que

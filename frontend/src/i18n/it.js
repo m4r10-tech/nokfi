@@ -1977,7 +1977,7 @@ export default {
     title: "VERI*FACTU",
     intro: "Ogni fattura emessa crea il suo registro di fatturazione con un'impronta concatenata alla precedente, come richiede il regolamento spagnolo VERI*FACTU (RD 1007/2023). Non viene mai modificato né cancellato.",
     env: {
-      off: "L'invio all'AEAT è disattivato: i registri vengono conservati e saranno inviati quando verrà attivato (VERI*FACTU è obbligatorio dal 2027).",
+      off: "L'invio all'AEAT è disattivato: i registri vengono conservati e saranno inviati quando verrà attivato (VERI*FACTU diventerà obbligatorio a ottobre 2028).",
       test: "I registri vengono inviati all'ambiente di prova dell'AEAT, non a quello reale.",
       prod: "I registri vengono inviati all'AEAT."
     },

@@ -1977,7 +1977,7 @@ export default {
     title: "VERI*FACTU",
     intro: "Jede ausgestellte Rechnung erzeugt ihren Rechnungsdatensatz mit einem an den vorherigen verketteten Fingerabdruck, wie es die spanische VERI*FACTU-Verordnung verlangt (RD 1007/2023). Er wird nie geändert oder gelöscht.",
     env: {
-      off: "Die Übermittlung an die AEAT ist ausgeschaltet: Die Datensätze werden gespeichert und nach dem Einschalten gesendet (VERI*FACTU ist ab 2027 Pflicht).",
+      off: "Die Übermittlung an die AEAT ist ausgeschaltet: Die Datensätze werden gespeichert und nach dem Einschalten gesendet (VERI*FACTU wird im Oktober 2028 Pflicht).",
       test: "Die Datensätze gehen an die Testumgebung der AEAT, nicht an die echte.",
       prod: "Die Datensätze werden an die AEAT gesendet."
     },

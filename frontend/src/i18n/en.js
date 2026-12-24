@@ -1977,7 +1977,7 @@ export default {
     title: "VERI*FACTU",
     intro: "Every invoice you issue creates its billing record with a fingerprint chained to the previous one, as the Spanish VERI*FACTU regulation requires (RD 1007/2023). Records are never changed or deleted.",
     env: {
-      off: "Sending to the AEAT is turned off: records are stored and will be sent once it is turned on (VERI*FACTU is mandatory from 2027).",
+      off: "Sending to the AEAT is turned off: records are stored and will be sent once it is turned on (VERI*FACTU becomes mandatory in October 2028).",
       test: "Records are sent to the AEAT's test environment, not the real one.",
       prod: "Records are sent to the AEAT."
     },

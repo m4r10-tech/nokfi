@@ -1977,7 +1977,7 @@ export default {
     title: "VERI*FACTU",
     intro: "Chaque facture émise crée son enregistrement de facturation avec une empreinte chaînée à la précédente, comme l'exige le règlement espagnol VERI*FACTU (RD 1007/2023). Il n'est jamais modifié ni supprimé.",
     env: {
-      off: "L'envoi à l'AEAT est désactivé : les enregistrements sont conservés et seront envoyés dès son activation (VERI*FACTU est obligatoire à partir de 2027).",
+      off: "L'envoi à l'AEAT est désactivé : les enregistrements sont conservés et seront envoyés dès son activation (VERI*FACTU deviendra obligatoire en octobre 2028).",
       test: "Les enregistrements sont envoyés à l'environnement de test de l'AEAT, pas au réel.",
       prod: "Les enregistrements sont envoyés à l'AEAT."
     },

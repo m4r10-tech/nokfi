@@ -435,10 +435,10 @@ export default {
         { h: 'Cómo corregir una factura',
           ps: ['Una factura emitida no se borra ni se modifica: se hace una factura rectificativa, con su propia serie, que indica qué factura corrige y por qué.'] },
         { h: 'Lo que llega: VERI*FACTU y factura electrónica',
-          ps: ['Desde 2027, los programas de facturación tendrán que generar un registro de cada factura y poner un código QR que Hacienda puede comprobar. Más adelante, las facturas entre empresas tendrán que ser electrónicas.'] }
+          ps: ['Antes del 6 de octubre de 2028, los programas de facturación tendrán que generar un registro de cada factura y poner un código QR que Hacienda puede comprobar. Las facturas entre empresas y autónomos tendrán que ser electrónicas desde el 6 de octubre de 2027 si facturas más de 8 millones de euros al año, y desde el 6 de octubre de 2028 en los demás casos.'] }
       ],
       faq: [
-        { q: '¿Puedo hacer facturas en Word o Excel?', a: 'Hoy sí. Desde 2027 (sociedades) y julio de 2027 (resto), si usas un programa de facturación, este tendrá que cumplir VERI*FACTU.' },
+        { q: '¿Puedo hacer facturas en Word o Excel?', a: 'Hoy sí. Si usas un programa de facturación, tendrá que cumplir VERI*FACTU antes del 6 de octubre de 2028.' },
         { q: '¿Qué numeración debo usar?', a: 'Una correlativa, sin saltos. Puedes usar series distintas (por ejemplo, una por año o una para las rectificativas).' },
         { q: '¿Cuánto tiempo tengo para emitir una factura?', a: 'Si el cliente es una empresa o un autónomo, antes del día 16 del mes siguiente a la operación. Si es un particular, en el momento.' }
       ],
@@ -454,17 +454,17 @@ export default {
         { h: 'VERI*FACTU: los programas de facturación',
           ps: [
             'El Real Decreto 1007/2023 obliga a los programas de facturación a generar un registro de cada factura, encadenado con el anterior para que no se pueda alterar, y a imprimir en la factura un código QR que el cliente puede cotejar en la web de la AEAT.',
-            'Es obligatorio desde el 1 de enero de 2027 para las sociedades y desde el 1 de julio de 2027 para el resto, incluidos los autónomos (fechas del Real Decreto-ley 15/2025). Si facturas a mano o con Word y Excel, no te afecta.'
+            'El programa tiene que estar adaptado antes del 6 de octubre de 2028, seas autónomo o sociedad. Las fechas de 2027 ya no valen: las aplazó el Real Decreto-ley 43/2026, de noviembre de 2026. Si facturas a mano o con Word y Excel, no te afecta.'
           ] },
         { h: 'Las dos modalidades',
           ps: ['En la modalidad VERI*FACTU, el programa envía cada registro a Hacienda en el momento. En la otra, los registros se firman y se guardan, y se entregan si Hacienda los pide.'] },
         { h: 'La factura electrónica entre empresas',
-          ps: ['La Ley Crea y Crece y el Real Decreto 238/2026 obligarán a facturar en formato electrónico estructurado a otras empresas y autónomos, informando de si la factura se acepta y de cuándo se paga. Las fechas previstas son el 1 de octubre de 2027 para las empresas que facturan más de 8 millones de euros y el 1 de octubre de 2028 para el resto (un año y dos años después de la orden ministerial, que aún está en proyecto).'] },
+          ps: ['La Ley Crea y Crece y el Real Decreto 238/2026 obligan a facturar en formato electrónico estructurado a otras empresas y autónomos, informando de si la factura se acepta y de cuándo se paga. Empieza el 6 de octubre de 2027 para quien factura más de 8 millones de euros al año y el 6 de octubre de 2028 para el resto (uno y dos años después de la Orden HAC/1028/2026). Los autónomos que no llegan a esa cifra no tienen que informar de si aceptan y pagan las facturas hasta el 6 de octubre de 2029.'] },
         { h: 'Cómo lo hace Nokfi',
           ps: ['Nokfi emite facturas con su registro encadenado y su código QR, y exporta facturas electrónicas en UBL, Facturae y Factur-X. El envío automático a la AEAT se activará antes de que sea obligatorio.'] }
       ],
       faq: [
-        { q: '¿Desde cuándo es obligatorio VERI*FACTU?', a: 'Para las sociedades, desde el 1 de enero de 2027; para los autónomos y el resto, desde el 1 de julio de 2027.' },
+        { q: '¿Desde cuándo es obligatorio VERI*FACTU?', a: 'Tu programa de facturación tiene que estar adaptado antes del 6 de octubre de 2028, seas autónomo o sociedad. Antes las fechas eran enero y julio de 2027, pero se aplazaron en noviembre de 2026.' },
         { q: '¿Tengo que enviar mis facturas a Hacienda?', a: 'Solo si tu programa trabaja en la modalidad VERI*FACTU, y lo hace él solo. En la otra modalidad, los registros se guardan firmados.' },
         { q: '¿La factura en PDF es una factura electrónica?', a: 'Para la nueva obligación entre empresas, no: tendrá que ser un formato estructurado (UBL, Facturae, CII…) que un programa pueda leer.' }
       ],
@@ -511,7 +511,7 @@ export default {
       sections: [
         { h: 'Qué mirar antes de elegir',
           list: [
-            'Que esté adaptado a VERI*FACTU: en 2027 será obligatorio para quien factura con un programa (enero para las sociedades, julio para los autónomos).',
+            'Que esté adaptado a VERI*FACTU: quien factura con un programa tiene que tenerlo adaptado antes del 6 de octubre de 2028.',
             'Que te ahorre teclear: lectura automática de las facturas y tickets de gastos.',
             'Que te diga cuánto vas a pagar de IVA (modelo 303) y de IRPF (modelo 130) antes de que acabe el trimestre.',
             'Que te avise de los plazos fiscales y de las facturas que no te han pagado.',
@@ -523,7 +523,7 @@ export default {
           list: [
             'Lee facturas con IA (PDF, fotos y facturas electrónicas) y las apunta en el libro de facturas.',
             'Calcula el 303 y el 130 del trimestre y cuánto apartar. Da las cifras; la presentación la haces tú.',
-            'Emite facturas preparadas para VERI*FACTU (registros encadenados y código QR) y factura electrónica (UBL, Facturae, Factur-X). El envío a la AEAT se activará antes de que la obligación empiece en 2027.',
+            'Emite facturas preparadas para VERI*FACTU (registros encadenados y código QR) y factura electrónica (UBL, Facturae, Factur-X). El envío a la AEAT se activará antes de que sea obligatorio, en octubre de 2028.',
             'Control de cobros, reclamación de impagos y calendario fiscal con avisos por email.',
             'Plan Mini: {mini} € al mes, con 14 días de prueba gratis (pide tarjeta). Plan Pro: {pro} € al mes. Plan Max: {max} € al mes. Sin permanencia.',
             'No tiene conexión con el banco, ni contabilidad oficial (libro diario, cuentas anuales), ni gestión de inventario o nóminas.'
@@ -558,7 +558,7 @@ export default {
         { q: '¿Cuál es el mejor programa de facturación para autónomos?', a: 'Depende de lo que necesites. Para llevar facturas, impuestos del trimestre y cobros con poco gasto, una app sencilla como Nokfi. Si necesitas contabilidad completa, inventario o gestión de equipo, un programa de gestión como Holded. Si quieres conciliación bancaria, Quipu u Holded.' },
         { q: '¿Hay programas de facturación gratis para autónomos?', a: 'La hoja de cálculo es gratis, pero todo es manual. Nokfi y Holded ofrecen 14 días de prueba gratis, y Quipu, 15.' },
         { q: '¿Qué diferencia hay entre Nokfi y Holded?', a: 'Nokfi se centra en facturas, impuestos del trimestre (303 y 130) y cobros para autónomos y negocios pequeños. Holded es un programa de gestión completo, con contabilidad, bancos, CRM, inventario y recursos humanos.' },
-        { q: '¿Necesito un programa con VERI*FACTU?', a: 'Si facturas con un programa, tendrá que estar adaptado a VERI*FACTU desde el 1 de enero de 2027 (sociedades) o el 1 de julio de 2027 (autónomos). Si facturas a mano o con Word y Excel, no te afecta.' }
+        { q: '¿Necesito un programa con VERI*FACTU?', a: 'Si facturas con un programa, tendrá que estar adaptado a VERI*FACTU antes del 6 de octubre de 2028, seas autónomo o sociedad. Si facturas a mano o con Word y Excel, no te afecta.' }
       ],
       guides: ['verifactu', 'factura', 'apartar']
     }
