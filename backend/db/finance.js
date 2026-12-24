@@ -174,9 +174,11 @@ function getEntry(license_id, id) {
 // cobro y la categoría; lo demás se cambia rectificando la factura.
 const INVOICE_EDITABLE = ['paid', 'paid_at', 'category', 'party_email'];
 
-function updateEntry(license_id, id, partial) {
-  const current = getEntry(license_id, id);
-  if (!current) return null;
+/**
+ * Comprueba un cambio sin guardarlo → { error } o { entry (lo que se escribe), merged (cómo queda) }.
+ * S23: aparte de updateEntry para que la herramienta de los agentes valide igual antes de pedir permiso.
+ */
+function checkUpdate(current, partial) {
   if (current.invoice_id && Object.keys(partial).some(k => !INVOICE_EDITABLE.includes(k) && partial[k] !== current[k])) return { error: 'invoice_locked' };
   const { entry, error } = normalizeEntry({ ...partial }, { partial: true });
   if (error) return { error };
@@ -195,7 +197,15 @@ function updateEntry(license_id, id, partial) {
   // Solo se comprueba si cambia el trimestre o la fecha: un apunte viejo no falla al marcarlo pagado.
   if ((entry.vat_period !== undefined || entry.invoice_date !== undefined) && !vatPeriodOk(merged.type, merged.invoice_date, merged.vat_period)) return { error: 'vat_period' };
   if (entry.irpf_amount !== undefined || entry.base !== undefined) entry.irpf_amount = merged.irpf_amount = signedIrpf(merged.irpf_amount, merged.base);
-  entry.needs_review = Math.abs(merged.base + merged.vat_amount - merged.irpf_amount - merged.total) > 0.05 ? 1 : 0;
+  entry.needs_review = merged.needs_review = Math.abs(merged.base + merged.vat_amount - merged.irpf_amount - merged.total) > 0.05 ? 1 : 0;
+  return { entry, merged };
+}
+
+function updateEntry(license_id, id, partial) {
+  const current = getEntry(license_id, id);
+  if (!current) return null;
+  const { entry, error } = checkUpdate(current, partial);
+  if (error) return { error };
   const keys = Object.keys(entry);
   if (!keys.length) return current;
   getDB().prepare(`UPDATE ledger_entries SET ${keys.map(k => `${k} = ?`).join(', ')}, updated_at = datetime('now') WHERE id = ? AND license_id = ?`)
@@ -240,4 +250,4 @@ function removeDismissal(license_id, party_key) {
 
 const dismissedSet = (license_id) => new Set(listDismissals(license_id).map(d => d.party_key));
 
-module.exports = { todayIso, listDismissals, addDismissal, removeDismissal, dismissedSet, normalizeEntry, findDuplicate, insertEntries, listLedger, vatMovedIn, hasEntries, allEntries, getEntry, updateEntry, deleteEntry, getReserve, setReserve };
+module.exports = { todayIso, isRealDate, listDismissals, addDismissal, removeDismissal, dismissedSet, normalizeEntry, findDuplicate, insertEntries, listLedger, vatMovedIn, hasEntries, allEntries, getEntry, checkUpdate, updateEntry, deleteEntry, getReserve, setReserve };

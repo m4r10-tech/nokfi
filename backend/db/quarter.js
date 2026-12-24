@@ -56,19 +56,21 @@ function runQuarterSchema(db) {
 const FILE = 'SELECT f.id, f.ledger_entry_id, f.disk_name, f.name, f.mime, f.bytes, f.created_at FROM ledger_files f WHERE f.license_id = ?';
 const getFile = (license_id, entry_id) => getDB().prepare(`${FILE} AND f.ledger_entry_id = ?`).get(license_id, entry_id) || null;
 const listFiles = (license_id) => getDB().prepare(`${FILE} ORDER BY f.id DESC`).all(license_id);
-const usage = (license_id) => getDB().prepare('SELECT COUNT(*) files, COALESCE(SUM(bytes), 0) bytes FROM ledger_files WHERE license_id = ?').get(license_id);
+/** Lo que ocupa la cuenta. S23: también lo subido y sin unir (db/uploads.js). */
+const usage = (license_id) => getDB().prepare('SELECT COUNT(*) files, COALESCE(SUM(bytes), 0) bytes FROM (SELECT bytes FROM ledger_files WHERE license_id = ? UNION ALL SELECT bytes FROM uploads WHERE license_id = ?)').get(license_id, license_id);
+/** S23: `f.created_at`, solo si ya estaba subido (db/uploads.js): unirlo a un apunte no alarga su plazo. */
 function saveFile(license_id, entry_id, f) {
   const db = getDB();
   db.transaction(() => {
     db.prepare('DELETE FROM ledger_files WHERE license_id = ? AND ledger_entry_id = ?').run(license_id, entry_id);
-    db.prepare('INSERT INTO ledger_files (license_id, ledger_entry_id, disk_name, name, mime, bytes) VALUES (?, ?, ?, ?, ?, ?)').run(license_id, entry_id, f.disk_name, f.name, f.mime, f.bytes);
+    db.prepare("INSERT INTO ledger_files (license_id, ledger_entry_id, disk_name, name, mime, bytes, created_at) VALUES (?, ?, ?, ?, ?, ?, COALESCE(?, datetime('now')))").run(license_id, entry_id, f.disk_name, f.name, f.mime, f.bytes, f.created_at || null);
   })();
   return getFile(license_id, entry_id);
 }
 const deleteFile = (license_id, entry_id) => getDB().prepare('DELETE FROM ledger_files WHERE license_id = ? AND ledger_entry_id = ?').run(license_id, entry_id).changes > 0;
 const deleteAllFiles = (license_id) => getDB().prepare('DELETE FROM ledger_files WHERE license_id = ?').run(license_id).changes;
 const deleteOldFiles = (days) => getDB().prepare("DELETE FROM ledger_files WHERE created_at < datetime('now', ?)").run(`-${days} days`).changes;
-const diskNames = () => new Set(getDB().prepare('SELECT disk_name FROM ledger_files').all().map(r => r.disk_name));
+const diskNames = () => new Set(getDB().prepare('SELECT disk_name FROM ledger_files UNION ALL SELECT disk_name FROM uploads').all().map(r => r.disk_name));
 
 /* Facturas pedidas */
 const toReq = (r) => r && { ...r, insist: !!r.insist };

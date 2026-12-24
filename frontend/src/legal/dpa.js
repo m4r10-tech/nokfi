@@ -10,7 +10,7 @@
 export const DPA = {
   es: {
     title: 'Contrato de encargo de tratamiento',
-    updated: 'Última actualización: 23 de diciembre de 2026',
+    updated: 'Última actualización: 24 de diciembre de 2026',
     intro: 'Cuando usas Nokfi tratas datos personales de terceros (por ejemplo, el nombre, NIF y email de tus clientes y proveedores). Para esos datos tú eres el responsable del tratamiento y Nokfi actúa como encargado, conforme al artículo 28 del Reglamento General de Protección de Datos (RGPD) y a la Ley Orgánica 3/2018. Este contrato forma parte de los términos de uso y se acepta al activar la licencia.',
     sections: [
       { h: '1. Partes', list: [
@@ -40,7 +40,7 @@ export const DPA = {
         'Contraseñas guardadas con scrypt; tokens de sesión, de recuperación, claves de API y enlaces compartidos guardados solo como hash.',
         'Separación de datos por licencia en todas las consultas; límites de peticiones frente a abusos.',
         'Los archivos que analizas se leen en tu navegador y no se guardan en nuestros servidores, salvo los documentos que elijas guardar: se cifran (AES-256-GCM), no entran en las copias de seguridad y se borran a los 15 meses o cuando tú los borres.',
-        'API: el registro de llamadas no guarda el contenido (90 días); los resultados de los trabajos asíncronos y el contenido de los webhooks se borran a las 24 h. Los webhooks solo envían datos a las URL que tú configuras, firmados con HMAC y solo a direcciones públicas por https.',
+        'API: el registro de llamadas no guarda el contenido (90 días); los resultados de los trabajos asíncronos y el contenido de los webhooks se borran a las 24 h. Los webhooks solo envían datos a las URL que tú configuras, firmados con HMAC y solo a direcciones públicas por https. Los documentos subidos por la API se guardan cifrados como los demás documentos guardados (hasta 15 meses o hasta que los borres).',
         'Las facturas emitidas, sus líneas y sus registros de facturación no se pueden modificar ni borrar (bloqueo en la base de datos y huella encadenada, Real Decreto 1007/2023).',
         'Copias de seguridad diarias de la base de datos, verificadas; la copia que sale del servidor va comprimida y cifrada (AES-256-GCM) con una clave que solo tiene Nokfi, y se borra a los 30 días. Registro de eventos de seguridad.',
         'Si los proveedores de IA externos no están disponibles, los análisis los hace un modelo de IA propio en el servidor de Nokfi (UE), sin intervención de terceros.'
@@ -70,7 +70,7 @@ export const DPA = {
   },
   en: {
     title: 'Data processing agreement',
-    updated: 'Last updated: 23 December 2026',
+    updated: 'Last updated: 24 December 2026',
     intro: 'When you use Nokfi you process personal data of third parties (for example, the name, tax ID and email of your clients and suppliers). For that data you are the controller and Nokfi acts as processor, under Article 28 of the General Data Protection Regulation (GDPR). This agreement is part of the terms of use and is accepted when you activate your licence. The Spanish version prevails in case of discrepancy.',
     sections: [
       { h: '1. Parties', list: [
@@ -100,7 +100,7 @@ export const DPA = {
         'Passwords stored with scrypt; session, recovery, API and share-link tokens stored only as hashes.',
         'Data separated per licence in every query; rate limits against abuse.',
         'Files you analyse are read in your browser and not stored on our servers, except the documents you choose to save: they are encrypted (AES-256-GCM), not included in backups and deleted after 15 months or whenever you delete them.',
-        'API: the call log never stores content (90 days); async job results and webhook contents are deleted after 24 h. Webhooks only send data to the URLs you configure, HMAC-signed and only to public https addresses.',
+        'API: the call log never stores content (90 days); async job results and webhook contents are deleted after 24 h. Webhooks only send data to the URLs you configure, HMAC-signed and only to public https addresses. Documents uploaded through the API are stored encrypted like the other saved documents (for up to 15 months or until you delete them).',
         'Issued invoices, their lines and their billing records cannot be changed or deleted (database lock and chained fingerprint, Royal Decree 1007/2023).',
         'Daily, verified database backups; the copy that leaves the server is compressed and encrypted (AES-256-GCM) with a key held only by Nokfi, and is deleted after 30 days. Security event logging.',
         'If the external AI providers are unavailable, analyses are produced by Nokfi’s own AI model on Nokfi’s server (EU), with no third party involved.'

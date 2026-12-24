@@ -2,6 +2,7 @@
 
 ## Unreleased (API, no node change)
 
+- MCP server 2.0.0 and new REST routes: search the books with totals and correct an entry (`/ledger`), record a received invoice with its document (`POST /files`, then `file_id` in `/invoices/extract` and `/ledger`), read and change customers (`/customers/{id}`), and email an issued invoice (`/invoices/{id}/send`). `GET /invoices` accepts `paid`. Writes ask the owner like the agent tools; everything that existed before answers the same. 44 tools.
 - MCP server 1.7.0: agent permit. When the owner turns it on for a key, the agent takes an exam (`start_exam`, `submit_exam`), then asks for everything, and earns room to act alone as the owner agrees with it. Until it passes, tools that write answer `403 agent_exam_required`. Off by default: nothing changes for other keys. 36 tools.
 - MCP server 1.6.0: when the owner approves an agent request, Nokfi now does it right away (repeating the call returns the result, never a duplicate). New `get_approval` tool; the `agent.approval_decided` webhook adds `executed` and `error`. 34 tools.
 - MCP server 1.5.0: OAuth 2.1 sign-in for MCP clients (no API key needed), and two new tools, `verify_passport` and `list_passports` (signed financial passport; also `POST /api/v1/passports/verify` and `GET /api/v1/passports`). 33 tools.

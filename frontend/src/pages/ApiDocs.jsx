@@ -48,6 +48,24 @@ const INVOICE_RESPONSE = `{
   "errors": []
 }`;
 
+// S23 — la factura de un proveedor, apuntada con su documento.
+const CURL_KEEP = `curl "https://nokfi.app/api/v1/files?name=factura.pdf" \\
+  -H "Authorization: Bearer nk_live_TU_CLAVE" --data-binary @factura.pdf
+# → 201 { "file_id": "file_4b1c…", "name": "factura.pdf", … }
+
+curl https://nokfi.app/api/v1/invoices/extract \\
+  -H "Authorization: Bearer nk_live_TU_CLAVE" \\
+  -H "Content-Type: application/json" \\
+  -d '{ "files": [{ "file_id": "file_4b1c…" }] }'
+
+curl https://nokfi.app/api/v1/ledger \\
+  -H "Authorization: Bearer nk_live_TU_CLAVE" \\
+  -H "Content-Type: application/json" \\
+  -d '{ "entries": [{ "type": "expense", "party_name": "Talleres Ruiz SL", "party_nif": "B12345674",
+        "invoice_number": "F-2026-017", "invoice_date": "2026-09-14",
+        "base": 1000, "vat_rate": 21, "vat_amount": 210, "total": 1210, "file_id": "file_4b1c…" }] }'
+# → 403 { "error": "owner_approval_required", … }`;
+
 // S23 — lo primero, conectar con OAuth: la dirección y ninguna clave.
 const MCP_URL = 'https://nokfi.app/api/mcp';
 const MCP_CLAUDE_CODE = `claude mcp add --transport http nokfi ${MCP_URL}
@@ -184,6 +202,8 @@ export default function ApiDocs() {
           <Code text={CURL_INVOICES} onCopy={copy} />
           <p>{t('apiDocs.invoicesChecks')}</p>
           <Code text={INVOICE_RESPONSE} onCopy={copy} />
+          <p>{t('apiDocs.invoicesKeep')}</p>
+          <Code text={CURL_KEEP} onCopy={copy} />
         </Block>
 
         <Block icon={Receipt} title={t('apiDocs.issueTitle')}>

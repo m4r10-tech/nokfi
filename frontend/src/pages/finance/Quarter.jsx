@@ -154,7 +154,7 @@ export default function Quarter() {
 
       <Link to="/app/automatizaciones" className="text-sm inline-flex items-start gap-1.5 underline self-start" style={{ color: 'var(--accent-text)' }}><Zap size={14} className="shrink-0 mt-0.5" /> {t('quarterClose.autoLink')}</Link>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs flex items-start gap-1.5 flex-1 min-w-0" style={{ color: 'var(--text-muted)', flexBasis: '16rem' }}><Info size={13} className="shrink-0 mt-0.5" /> <span>{t('quarterClose.privacy')}{storage.files > 0 && ` ${t('quarterClose.storage', { n: storage.files, used: mb(storage.bytes, lang), max: mb(storage.max, lang) })}`}</span></p>
+        <p className="text-xs flex items-start gap-1.5 flex-1 min-w-0" style={{ color: 'var(--text-muted)', flexBasis: '16rem' }}><Info size={13} className="shrink-0 mt-0.5" /> <span>{t('quarterClose.privacy')}{storage.files > 0 && ` ${t('quarterClose.storage', { n: storage.files, used: mb(storage.bytes, lang), max: mb(storage.max, lang) })}`}{storage.loose > 0 && ` ${t('quarterClose.loose', { n: storage.loose })}`}</span></p>
         {storage.files > 0 && <button type="button" onClick={() => setDeleting(true)} className="btn btn-ghost btn-sm"><Trash2 size={14} /> {t('quarterClose.deleteAll')}</button>}
       </div>
 

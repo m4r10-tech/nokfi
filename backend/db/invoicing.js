@@ -221,6 +221,9 @@ function getCustomer(license_id, id) {
   return c ? { ...c, equivalence_surcharge: !!c.equivalence_surcharge } : null;
 }
 
+/** S23: quién tiene ya ese NIF (normalizado) en la libreta, o null. */
+const customerByTaxId = (license_id, tax_id) => getDB().prepare('SELECT id, name FROM customers WHERE license_id = ? AND tax_id = ? ORDER BY id').get(license_id, tax_id) || null;
+
 function customerData(raw) {
   const p = M.normalizeParty(raw);
   if (!p.name) return { error: 'customer_name' };
@@ -295,7 +298,8 @@ function getInvoice(license_id, id) {
 
 /** Listado. livemode: true (por defecto, facturas reales) o false (las de prueba de la API). */
 /** Facturas, la más reciente primero. `after`: [fecha, id] de la última fila de la página anterior. */
-function listInvoices(license_id, { from, to, status, q, limit = 500, livemode = true, after } = {}) {
+/** S23: `paid` true = cobradas; false = pendientes de cobro (ni anuladas ni rectificativas). */
+function listInvoices(license_id, { from, to, status, q, paid, limit = 500, livemode = true, after } = {}) {
   const where = ['license_id = ?', 'livemode = ?'];
   const args = [license_id, livemode ? 1 : 0];
   const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -303,6 +307,10 @@ function listInvoices(license_id, { from, to, status, q, limit = 500, livemode =
   if (to && ISO.test(to)) { where.push('issue_date <= ?'); args.push(to); }
   if (status === 'issued' || status === 'cancelled') { where.push('status = ?'); args.push(status); }
   if (q) { where.push("(lower(number) LIKE ? OR lower(coalesce(json_extract(customer_json, '$.name'), '')) LIKE ? OR lower(coalesce(json_extract(customer_json, '$.tax_id'), '')) LIKE ?)"); const l = `%${String(q).toLowerCase().slice(0, 60)}%`; args.push(l, l, l); }
+  if (typeof paid === 'boolean') {
+    const collected = 'EXISTS (SELECT 1 FROM ledger_entries l WHERE l.id = invoices.ledger_entry_id AND l.paid = 1)';
+    where.push(paid ? collected : `status = 'issued' AND rectifies_id IS NULL AND NOT ${collected}`);
+  }
   if (after) { where.push('(issue_date < ? OR (issue_date = ? AND id < ?))'); args.push(after[0], after[0], after[1]); }
   const n = Math.min(Math.max(Number(limit) || 500, 1), 100000);
   return getDB().prepare(`SELECT * FROM invoices WHERE ${where.join(' AND ')} ORDER BY issue_date DESC, id DESC LIMIT ${n}`)
@@ -494,6 +502,6 @@ function rememberCustomer(license_id, customer, surcharge, { byOwner = true, cou
 module.exports = {
   runInvoicingSchema,
   getBillingProfile, saveBillingProfile, issuerFromProfile,
-  listCustomers, getCustomer, createCustomer, validateCustomer, updateCustomer, deleteCustomer, resolveCustomer, rememberCustomer,
+  listCustomers, getCustomer, customerByTaxId, createCustomer, validateCustomer, updateCustomer, deleteCustomer, resolveCustomer, rememberCustomer,
   listInvoices, getInvoice, listEvents, addEvent, issueInvoice, cancelInvoice, setCustomerStatus
 };

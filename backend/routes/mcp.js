@@ -35,7 +35,7 @@ const Legacy = require('../services/agents/legacy');
 const Extras = require('../services/agents/mcpExtras');
 const Passports = require('../services/passports'); // S20
 
-const SERVER_INFO = { name: 'nokfi', title: 'Nokfi', version: '1.7.0' };
+const SERVER_INFO = { name: 'nokfi', title: 'Nokfi', version: '2.0.0' };
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const LANGS = ['es', 'en', 'fr', 'it', 'de', 'pl'];
 
@@ -57,7 +57,8 @@ const TOOLS = [
               name: { type: 'string', description: 'File name' },
               mime: { type: 'string', enum: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/xml', 'text/xml'] },
               data: { type: 'string', description: 'File content in base64 (max 5 MB)' },
-              text: { type: 'string', description: 'Alternative to data: invoice text or e-invoice XML' }
+              text: { type: 'string', description: 'Alternative to data: invoice text or e-invoice XML' },
+              file_id: { type: 'string', description: 'Alternative to data: a file sent with request_upload' }
             }
           }
         },
@@ -162,7 +163,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         idempotency_key: { type: 'string', description: 'Unique key for this invoice (e.g. an order id). Retrying with the same key within 30 days returns the same invoice.' },
-        customer_id: { type: 'integer', description: 'Customer from the address book (list via the API /customers)' },
+        customer_id: { type: 'integer', description: 'Customer from the address book (see list_customers)' },
         customer: {
           type: 'object', description: 'Customer data (saved to the address book). Tax ID required for a full invoice.',
           properties: { name: { type: 'string' }, tax_id: { type: 'string' }, email: { type: 'string' }, address: { type: 'string' }, postal_code: { type: 'string' }, city: { type: 'string' }, province: { type: 'string' }, country: { type: 'string', description: 'ISO 3166-1 alpha-2, default ES' } }
@@ -202,6 +203,7 @@ const TOOLS = [
       properties: {
         from: { type: 'string', description: 'YYYY-MM-DD' }, to: { type: 'string', description: 'YYYY-MM-DD' },
         status: { type: 'string', enum: ['issued', 'cancelled'] }, q: { type: 'string', description: 'Search number, customer name or tax ID' },
+        paid: { type: 'boolean', description: 'false: only those still to be collected' },
         limit: { type: 'integer', minimum: 1, maximum: 100, description: 'Default 25' }, cursor: { type: 'string', description: 'next_cursor of the previous page' }
       }
     },
@@ -289,6 +291,13 @@ function toolResult(out) {
   return { content: [{ type: 'text', text }], structuredContent: out.body };
 }
 
+/** S23: el enlace de un documento va además como resource_link, si el cliente habla una versión que lo conoce. */
+function withLink(req, name, out) {
+  const r = toolResult(out), v = req.get('MCP-Protocol-Version') || '';
+  if (name === 'get_document_link' && !r.isError && /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= '2025-06-18') r.content.push({ type: 'resource_link', uri: out.body.url, name: out.body.filename, mimeType: out.body.mime });
+  return r;
+}
+
 /** 404 de análisis con el mismo mensaje que get_analysis. */
 const withNotFoundMessage = (out) => (out.status === 404 ? { status: 404, body: { error: 'not_found', message: 'No existe un análisis con ese id.' } } : out);
 
@@ -359,7 +368,7 @@ async function handleMessage(req, msg) {
     case 'tools/call': {
       const args = p.arguments && typeof p.arguments === 'object' ? p.arguments : {};
       const out = await logged(req, isTool(p.name) ? p.name : 'tools/call', () => callTool(req, p.name, args));
-      return out ? rpcResult(msg.id, toolResult(out)) : rpcError(msg.id, -32602, `Unknown tool: ${p.name}`);
+      return out ? rpcResult(msg.id, withLink(req, p.name, out)) : rpcError(msg.id, -32602, `Unknown tool: ${p.name}`);
     }
     case 'resources/list': return rpcResult(msg.id, { resources: Extras.RESOURCES });
     case 'resources/templates/list': return rpcResult(msg.id, { resourceTemplates: [] });

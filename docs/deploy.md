@@ -214,7 +214,8 @@ records MX/TXT SPF/DKIM/DMARC en Namecheap). SendGrid retirado (rama + switch
 - Edge: Cloudflare anti-DDoS + WAF (skip se limita al webhook de Stripe).
 - Log de peticiones (morgan, en el log de PM2 `nokfi-backend`): formato `combined`
   propio en el que el token de los enlaces de gestoría sale como `***`
-  (`/api/shared/***` y `/compartido/***` en la URL y en el Referer). Un `Origin`
+  (`/api/shared/***` y `/compartido/***` en la URL y en el Referer), y también el de los
+  enlaces para subir y bajar documentos (`/api/v1/files/upload/***` y `/download/***`, S23). Un `Origin`
   ajeno da `403 origin_not_allowed` sin traza en el log, salvo en
   `/api/v1/openapi.json` y `/api/mcp`, abiertos a cualquier origen sin credenciales
   (Swagger/Postman web, MCP Inspector).
@@ -243,8 +244,9 @@ Copias de cada archivo tocado en `/home/deploy/backups/s15b-2026-11-08/` (700/60
     web**. Las `Access-Control-*` de Express no se tocan (CORS abierto en
     `/api/v1/openapi.json` y `/api/mcp`). Sin `proxy_ignore_client_abort` (la cancelación
     de la IA necesita que el corte del navegador llegue al backend).
-  - Log de acceso con formato `nokfi_safe`: el token de `/compartido/<token>` y
-    `/api/shared/<token>` sale como `***` en la petición y en el Referer.
+  - Log de acceso con formato `nokfi_safe`: el token de `/compartido/<token>`,
+    `/api/shared/<token>` y, desde la S23, `/api/v1/files/upload|download/<token>` sale como
+    `***` en la petición y en el Referer. Al cambiarlo: copiar el archivo, `nginx -t` y recargar.
   - `/screens/` y `/fonts/` con caché de 30 días (`Cache-Control: max-age=2592000`);
     `/assets/` sigue en 1 año.
   - **404 de verdad** (S17): `location /` hace `try_files $uri $uri/index.html =404` y

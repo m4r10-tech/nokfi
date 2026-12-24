@@ -6,7 +6,7 @@ import { apiErrorMessage, isConnectivityError } from '../../middleware/errors';
 import { useLang } from '../../context/LangContext';
 import { useToast } from '../../context/ToastContext';
 import { shortDateTime } from '../../utils/dates';
-import { eur, isoDate } from '../../utils/money';
+import { eur, isoDate, num as decimal } from '../../utils/money';
 import { summaryLines, entryLine, toolLabel, effectiveLimit } from '../../utils/agentSummary';
 import PageHeader from '../../components/PageHeader';
 import ErrorState from '../../components/ErrorState';
@@ -36,7 +36,7 @@ const lines = (s) => s.split('\n').map(x => x.trim()).filter(Boolean);
 export default function DevAgents() {
   const { t, lang } = useLang();
   const toast = useToast();
-  const fmt = { eur: (n) => eur(n, lang), date: (d) => isoDate(d, lang) };
+  const fmt = { t, eur: (n) => eur(n, lang), date: (d) => isoDate(d, lang), num: (n) => decimal(n, lang) };
   const [data, setData] = useState(null);
   const [failure, setFailure] = useState(null);
   const [error, setError] = useState(null);

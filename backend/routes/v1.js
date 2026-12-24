@@ -10,7 +10,7 @@
  *   GET  /api/v1/analyses/:id       informe completo (JSON estructurado)
  *   PATCH  /api/v1/analyses/:id     { title } renombrar (S15b D8)
  *   DELETE /api/v1/analyses/:id     borrar con su plan de acción (S15b D8)
- *   POST /api/v1/invoices/extract   { files: [{ name, mime, data } | { name, text }] }
+ *   POST /api/v1/invoices/extract   { files: [{ name, mime, data } | { name, text } | { file_id }] }
  *                                   → facturas con checks y warnings (sesión 7)
  *                                   XML/Factur-X: lectura exacta sin IA ni cuota (sesión 11)
  *
@@ -18,15 +18,16 @@
  *   ?async=true | Prefer: respond-async   en analyze e invoices/extract → 202 + job
  *   GET  /api/v1/jobs, /api/v1/jobs/:id   estado y resultado (24 h)
  *   Idempotency-Key                        opcional en los POST que crean o cambian algo (analyze,
- *                                          invoices/extract, webhooks, customers, invoices/:id/cancel
- *                                          y /status); OBLIGATORIA en emitir y rectificar (30 días).
+ *                                          invoices/extract, webhooks, customers, invoices/:id/cancel,
+ *                                          /status y /send, ledger y ledger/:id/document); OBLIGATORIA
+ *                                          en emitir y rectificar (30 días).
  *                                          /tax/* y webhooks/:id/test la ignoran (no cambian nada).
  *   /api/v1/webhooks[/:id][/test]          endpoints de webhook (los usa el Trigger de n8n)
  *   /api/v1/tax/*                          herramientas sin IA (no gastan cuota)
  *
  * Sesión 11b (emisión de facturas, misma lógica que la app: services/invoicing):
  *   POST /api/v1/invoices                  emitir (Idempotency-Key OBLIGATORIA)
- *   GET  /api/v1/invoices[?from&to&status&q&limit&cursor]
+ *   GET  /api/v1/invoices[?from&to&status&q&paid&limit&cursor]
  *   GET  /api/v1/invoices/:id              con eventos y registro VERI*FACTU
  *   POST /api/v1/invoices/:id/rectify      rectificativa (Idempotency-Key OBLIGATORIA)
  *   POST /api/v1/invoices/:id/cancel       { reason }
@@ -35,6 +36,16 @@
  *   GET  /api/v1/invoices/:id/xml?format=ubl|facturae|facturx|cii
  *   GET/POST /api/v1/customers
  *   Claves nk_test_: facturas de prueba (TEST-…) que no entran al libro ni van a la AEAT.
+ *
+ * S23 (las mismas herramientas que las IA y los mismos permisos: services/agents):
+ *   GET/POST  /api/v1/ledger               buscar en el libro (con totales) y añadir apuntes
+ *   GET/PATCH /api/v1/ledger/:id           un apunte · { campos } lo corrige · { paid: true, paid_at? } lo marca pagado
+ *   GET/POST  /api/v1/ledger/:id/document  su documento · { file_id, replace? } se lo pone
+ *   GET/PATCH /api/v1/customers/:id
+ *   POST /api/v1/invoices/:id/send         { to?, message?, format?, resend? }
+ *   POST /api/v1/files?name=               sube un documento (cuerpo = el archivo, máx. 4 MB) → file_id
+ *   PUT  /api/v1/files/upload/:token       lo mismo con el enlace de request_upload (sin clave, un solo uso)
+ *   GET  /api/v1/files/download/:token     baja lo de get_document_link (sin clave, 10 minutos)
  *
  * S15 (lote 8): modo prueba separado de verdad, como en Stripe. Una clave
  * nk_test_ solo ve datos de prueba: ni el historial de análisis, ni la libreta
@@ -66,6 +77,7 @@ const W = require('../db/webhooks');
 const Legacy = require('../services/agents/legacy'); // S19
 const safe = require('../utils/safeRoute'); // S19
 const Page = require('../utils/page'); // S23
+const Docs = require('../services/agents/documents'); // S23
 const T = require('../services/taxTools');
 const { sampleAnalysis, sampleInvoices } = require('../services/testMode');
 
@@ -188,16 +200,20 @@ const MAX_FILE_B64 = 7 * 1024 * 1024;
  * { files (para la IA), structured (facturas ya leídas), errors }.
  * Cada entrada lleva su posición (_i) para devolver el resultado en orden.
  */
-async function readInvoiceFiles(body) {
+async function readInvoiceFiles(body, { license, livemode }) {
   const raw = Array.isArray(body?.files) ? body.files : [];
   if (!raw.length) return { error: { status: 400, body: { error: 'invalid_input', message: 'Envía al menos un documento en "files".' } } };
   if (raw.length > INVOICE_MAX_FILES) return { error: { status: 400, body: { error: 'too_many_files', message: `Máximo ${INVOICE_MAX_FILES} documentos por petición.` } } };
   const files = [];
   const structured = [];
   const errors = [];
-  for (const [i, f] of raw.entries()) {
+  const fileIds = {}; // S23: posición → file_id de lo que ya está subido
+  for (const [i, sent] of raw.entries()) {
+    const up = sent?.file_id ? Docs.readUpload(license, livemode, sent.file_id) : null, f = up ? { ...up, name: sent.name || up.name } : sent;
     const name = String(f?.name || `documento-${i + 1}`).slice(0, 120);
     const mime = String(f?.mime || '').toLowerCase();
+    if (up) fileIds[i] = sent.file_id;
+    else if (sent?.file_id) { errors.push({ file_name: name, error: 'file_not_found', message: Docs.fileNotFound.body.message }); continue; }
     try {
       if ((typeof f?.data === 'string' && f.data.length > MAX_FILE_B64) || (typeof f?.text === 'string' && f.text.length > MAX_FILE_B64)) {
         errors.push({ file_name: name, error: 'file_too_large', message: 'El archivo supera 5 MB.' }); continue;
@@ -221,7 +237,7 @@ async function readInvoiceFiles(body) {
     }
   }
   if (!files.length && !structured.length) return { error: { status: 400, body: { error: 'no_readable_files', message: 'Ningún documento se ha podido leer.', errors } } };
-  return { files, structured, errors };
+  return { files, structured, errors, fileIds };
 }
 
 /** ¿Hace falta la IA (y por tanto cuota) para estos documentos? */
@@ -230,7 +246,7 @@ const needsAi = (parsed) => parsed.files.length > 0;
 const withChecks = ({ check_ok, _i, ...inv }) => ({ ...inv, ...checkInvoice(inv) });
 
 async function extractInvoices({ license, body, ip, source = 'api', livemode = true, parsed = null }) {
-  const p = parsed || await readInvoiceFiles(body);
+  const p = parsed || await readInvoiceFiles(body, { license, livemode });
   if (p.error) return p.error;
   let fromAi = [];
   if (needsAi(p)) {
@@ -241,7 +257,7 @@ async function extractInvoices({ license, body, ip, source = 'api', livemode = t
       fromAi = out.body.invoices.map((inv, k) => ({ ...inv, _i: p.files[k]?._i ?? 99 }));
     }
   }
-  const invoices = [...p.structured, ...fromAi].sort((a, b) => a._i - b._i).map(withChecks);
+  const invoices = [...p.structured, ...fromAi].sort((a, b) => a._i - b._i).map(inv => ({ ...withChecks(inv), ...(p.fileIds[inv._i] ? { file_id: p.fileIds[inv._i] } : {}) }));
   return { status: 200, body: { invoices, errors: p.errors, ai_used: needsAi(p), ...(livemode ? {} : { test: true }) } };
 }
 
@@ -282,7 +298,7 @@ router.post('/analyze', requireApiKey, idempotency, (req, res) => respond(req, r
 
 router.post('/invoices/extract', requireApiKey, idempotency, (req, res) => respond(req, res, {
   kind: 'invoices.extract',
-  validate: () => readInvoiceFiles(req.body),
+  validate: () => readInvoiceFiles(req.body, ctx(req)),
   run: (parsed) => extractInvoices({ license: req.license, body: req.body, ip: req.ip, livemode: req.livemode, parsed })
 }));
 
@@ -451,6 +467,39 @@ router.post('/agent/:tool', requireApiKey, safe(async (req, res) => {
   const out = await Agents.call(req.params.tool, { ...actx(req), body: body(req) });
   return out ? send(res, out) : res.status(404).json({ error: 'unknown_tool', message: `Herramientas: ${Agents.TOOLS.map(t => t.name).join(', ')}.` });
 }));
+
+/* ── S23: el libro, los clientes, enviar facturas y los documentos: las herramientas de arriba, por su ruta ── */
+const Ledger = require('../services/agents/ledger');
+const Customers = require('../services/agents/customers');
+const { idOf } = require('../services/agents/input');
+const runTool = (name, input) => safe(async (req, res) => send(res, await Agents.call(name, { ...actx(req), body: input(req) })));
+/** En una dirección todo es texto. Lo que no sea un número o true/false se deja igual: la herramienta dirá que no vale. */
+const fromText = (v) => (v === 'true' ? true : v === 'false' ? false : typeof v === 'string' && /^\d+(\.\d+)?$/.test(v) ? Number(v) : v);
+const typed = (query, names) => Object.fromEntries(Object.entries(query).map(([k, v]) => [k, names.includes(k) ? fromText(v) : v]));
+
+router.get('/ledger', requireApiKey, runTool('search_ledger', (req) => typed(req.query, ['paid', 'missing_document', 'min_total', 'max_total'])));
+router.post('/ledger', requireApiKey, idempotency, runTool('add_ledger_entries', body));
+router.get('/ledger/:id', requireApiKey, (req, res) => send(res, Ledger.getEntry(actx(req), req.params.id)));
+router.patch('/ledger/:id', requireApiKey, safe(async (req, res) => {
+  const { ledger_entry_id: _id, ...patch } = body(req), { paid, ...rest } = patch;
+  const pay = paid === true && Object.keys(rest).every(k => k === 'paid_at');
+  send(res, await Agents.call(pay ? 'mark_entry_paid' : 'update_ledger_entry', { ...actx(req), body: { ...(pay ? rest : patch), ledger_entry_id: idOf(req.params.id) } }));
+}));
+router.get('/ledger/:id/document', requireApiKey, (req, res) => Docs.sendFile(res, Docs.entryDocument(actx(req), req.params.id)));
+router.post('/ledger/:id/document', requireApiKey, idempotency, runTool('attach_document', (req) => ({ ...body(req), ledger_entry_id: idOf(req.params.id) })));
+router.get('/customers/:id', requireApiKey, (req, res) => send(res, Customers.getCustomer(actx(req), req.params.id)));
+router.patch('/customers/:id', requireApiKey, runTool('save_customer', (req) => ({ ...body(req), customer_id: idOf(req.params.id) })));
+router.post('/invoices/:id/send', requireApiKey, idempotency, runTool('send_invoice', (req) => ({ ...body(req), invoice_id: idOf(req.params.id) })));
+
+/* Archivos. Los dos enlaces van sin clave (el enlace es el permiso): límite propio por IP y nunca en una caché. */
+const linkLimiter = require('express-rate-limit')({ windowMs: 15 * 60 * 1000, max: process.env.NODE_ENV === 'production' ? 600 : 2000, standardHeaders: true, legacyHeaders: false, message: { error: 'rate_limited', message: 'Demasiadas peticiones. Inténtalo en unos minutos.' } });
+const rawFile = express.raw({ type: () => true, limit: require('../services/files').MAX_BYTES + 1024 });
+router.use('/files', (_req, res, next) => { res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }); next(); });
+router.post('/files', requireApiKey, rawFile, safe(async (req, res) => send(res, await Docs.upload(actx(req), req.body, req.query.name))));
+// El enlace se mira antes de recibir nada: con uno que no vale no se leen los 4 MB.
+router.put('/files/upload/:token', linkLimiter, (req, res, next) => (Docs.uploadLink(req.params.token) ? next() : send(res, Docs.GONE)), rawFile, (req, res) => send(res, Docs.receive(req.params.token, req.body)));
+router.get('/files/download/:token', linkLimiter, safe(async (req, res) => Docs.sendFile(res, await Docs.open(req.params.token))));
+router.use('/files', Docs.onError);
 
 /* ── S20: pasaporte financiero (solo listar y comprobar; se crea en la web) ── */
 const Passports = require('../services/passports');

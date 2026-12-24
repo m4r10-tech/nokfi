@@ -133,7 +133,7 @@ module.exports = async function session20OAuthTests({ check, checkAsync, getDB }
   const pro = account('pro');
   const nkKey = createApiKey(pro.lic, 'clave de siempre').key;
   const nkList = await rpc(nkKey, 'tools/list');
-  check('S20 OAuth: una clave nk_live_ sigue funcionando igual en /api/mcp (36 herramientas)', () => nkList.status === 200 && nkList.data.result.tools.length === 36 && !nkList.headers['www-authenticate']);
+  check('S20 OAuth: una clave nk_live_ sigue funcionando igual en /api/mcp (44 herramientas)', () => nkList.status === 200 && nkList.data.result.tools.length === 44 && !nkList.headers['www-authenticate']);
 
   /* ── Anotaciones ── */
   const byName = Object.fromEntries(TOOLS.map(t => [t.name, t]));
@@ -236,7 +236,7 @@ module.exports = async function session20OAuthTests({ check, checkAsync, getDB }
     !getDB().prepare('SELECT 1 FROM oauth_tokens WHERE token_hash IN (?, ?)').get(c2.access_token, c2.refresh_token) && !!getDB().prepare('SELECT 1 FROM oauth_tokens WHERE token_hash = ?').get(crypto.createHash('sha256').update(c2.access_token).digest('hex')));
   const mcpOk = await rpc(c2.access_token, 'tools/list');
   const rules = await callTool(c2.access_token, 'get_owner_rules');
-  check('S20 MCP con token OAuth: funciona y el agente es el perfil de la conexión', () => mcpOk.status === 200 && mcpOk.data.result.tools.length === 36 && rules.data.result.structuredContent.agent.name === 'Claude 2');
+  check('S20 MCP con token OAuth: funciona y el agente es el perfil de la conexión', () => mcpOk.status === 200 && mcpOk.data.result.tools.length === 44 && rules.data.result.structuredContent.agent.name === 'Claude 2');
   const v1 = await raw('GET', '/api/v1/usage', { headers: bearer(c2.access_token) });
   check('S20 audiencia: el token OAuth no vale en /api/v1', () => v1.status === 401);
   const reuse = await raw('POST', '/oauth/token', { form: { grant_type: 'authorization_code', code: c2.back.searchParams.get('code'), redirect_uri: REDIRECT, client_id: CIMD, code_verifier: c2.pkce.verifier } });

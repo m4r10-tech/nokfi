@@ -17,14 +17,21 @@ export const GROUPS = [
     endpoints: [
       ['POST', '/invoices', 'ep_issue'], ['GET', '/invoices', 'tool_list_invoices'], ['GET', '/invoices/{id}', 'ep_invoice_get'],
       ['POST', '/invoices/{id}/rectify', 'ep_rectify'], ['POST', '/invoices/{id}/cancel', 'ep_cancel'], ['POST', '/invoices/{id}/status', 'ep_status'],
-      ['GET', '/invoices/{id}/pdf', 'ep_pdf'], ['GET', '/invoices/{id}/xml', 'ep_xml'], ['GET POST', '/customers', 'ep_customers']
+      ['GET', '/invoices/{id}/pdf', 'ep_pdf'], ['GET', '/invoices/{id}/xml', 'ep_xml'], ['POST', '/invoices/{id}/send', 'tool_send_invoice'],
+      ['GET POST', '/customers', 'ep_customers'], ['GET PATCH', '/customers/{id}', 'ep_customer']
     ],
-    tools: [['issue_invoice'], ['list_invoices'], ['get_invoice', 'ep_invoice_get'], ['set_invoice_status', 'ep_status'], ['cancel_invoice', 'ep_cancel'], ['get_client']]
+    tools: [['issue_invoice'], ['list_invoices'], ['get_invoice', 'ep_invoice_get'], ['set_invoice_status', 'ep_status'], ['cancel_invoice', 'ep_cancel'], ['send_invoice'], ['list_customers'], ['save_customer'], ['get_client']]
   },
   {
     id: 'books',
-    endpoints: [['POST', '/invoices/extract', 'ep_invoices']],
-    tools: [['extract_invoices', 'ep_invoices'], ['check_action'], ['add_ledger_entries'], ['mark_entry_paid'], ['undo_agent_entry']]
+    endpoints: [
+      ['POST', '/invoices/extract', 'ep_invoices'], ['GET POST', '/ledger', 'ep_ledger'], ['GET PATCH', '/ledger/{id}', 'ep_ledger_entry'], ['GET POST', '/ledger/{id}/document', 'ep_ledger_document'],
+      ['POST', '/files', 'ep_files'], ['PUT', '/files/upload/{token}', 'ep_upload_link'], ['GET', '/files/download/{token}', 'ep_download_link']
+    ],
+    tools: [
+      ['extract_invoices', 'ep_invoices'], ['check_action'], ['add_ledger_entries'], ['search_ledger'], ['update_ledger_entry'], ['mark_entry_paid'], ['undo_agent_entry'],
+      ['request_upload'], ['attach_document'], ['get_document_link']
+    ]
   },
   {
     id: 'taxes',
