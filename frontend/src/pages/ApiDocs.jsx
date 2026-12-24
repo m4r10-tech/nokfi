@@ -259,6 +259,8 @@ export default function ApiDocs() {
             </div>
           ))}
           <p>{t('apiDocs.mcpToolsText', { n: GROUPS.reduce((n, g) => n + g.tools.length, 0) })}</p>
+          <p>{t('apiDocs.mcpChat')}</p>
+          <p>{t('apiDocs.mcpGroups', { groups: [...GROUPS.map(g => g.id), 'read'].join(', ') })}</p>
           {GROUPS.map(g => (
             <Group key={g.id} title={t(`apiDocs.g_${g.id}`)} list={false}>
               <Names items={g.tools.map(x => [x[0], t(toolText(x))])} />

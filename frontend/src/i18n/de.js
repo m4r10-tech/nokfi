@@ -60,7 +60,17 @@ export default {
     invalidDesc: "Er ist abgelaufen, wurde aufgehoben oder ist unvollständig. Wenn es dein Konto ist, melde dich bei Nokfi an: Auf der Startseite siehst du, was auf dich wartet.",
     openApp: "Nokfi öffnen",
     emails: "E-Mail an mich, wenn etwas auf meine Erlaubnis wartet",
-    emailsHint: "Du kannst direkt aus der E-Mail entscheiden. Höchstens 10 pro Tag."
+    emailsHint: "Du kannst direkt aus der E-Mail entscheiden. Höchstens 10 pro Tag.",
+    chatDone: "Erledigt. Geh zurück zum Chat: Deine KI weiß es schon.",
+    chatNo: "Es wird nicht gemacht. Deine KI weiß es schon.",
+    expired: "Die Anfrage ist abgelaufen und kann nicht mehr entschieden werden. Wenn du es noch brauchst, bitte deine KI erneut darum.",
+    nothing: "In diesem Konto gibt es nichts zu entscheiden",
+    nothingDesc: "Du bist als {email} angemeldet. Wenn deine KI mit einem anderen Konto arbeitet, melde dich damit an.",
+    otherAccount: "Mit anderem Konto anmelden",
+    loginTitle: "Melde dich an, um zu entscheiden",
+    loginDesc: "Eine KI bittet dich um Erlaubnis, etwas in deinem Konto zu tun. Melde dich an und sieh dir an, was es ist, bevor du entscheidest.",
+    framedDesc: "Aus Sicherheitsgründen kann die Erlaubnis nicht innerhalb einer anderen Website erteilt werden.",
+    inChat: "Wenn deine App es unterstützt, öffnet sich die Anfrage im Chat."
   },
   bank: {
     tab: "Bank",
@@ -2576,6 +2586,7 @@ export default {
     // S23: lo que enseña apiDocsData.js.
     g_money: 'Dein Geld',
     g_invoices: 'Rechnungen und Kunden',
+    g_quotes: 'Angebote',
     g_books: 'Ausgaben und Journal',
     g_taxes: 'Steuern (Spanien)',
     g_analysis: 'Analysen',
@@ -2650,7 +2661,9 @@ export default {
     mcpOauth: 'Am einfachsten, ganz ohne Schlüssel: Füge in deiner App einen Connector mit dieser Adresse hinzu. Nokfi bittet dich, dich anzumelden, du wählst, was sie in jedem Bereich darf, und du kannst sie jederzeit trennen.',
     mcpClaudeCode: 'In Claude Code so (mit /mcp meldest du dich an):',
     mcpKey: 'Wenn deine App sich nicht so verbinden kann, nutze einen API-Schlüssel:',
-    mcpToolsText: 'Es gibt {n} Tools. Die schreibenden halten sich an die Berechtigungen unter Entwickler → Agenten.'
+    mcpToolsText: 'Es gibt {n} Tools. Die schreibenden halten sich an die Berechtigungen unter Entwickler → Agenten.',
+    mcpGroups: 'Begrenzt deine App die Zahl der Tools? Hänge ?tools= an die Adresse an. Zum Beispiel zeigt /api/mcp?tools=invoices,quotes nur Rechnungen und Angebote und read nur die Tools, die nichts schreiben. Gruppen: {groups}.',
+    mcpChat: 'Wenn deine App es unterstützt, öffnet sich die Bitte um Erlaubnis im Chat. Wenn nicht, enthält die Antwort approve_url: Zeig sie dem Inhaber und warte mit get_approval und wait_seconds.'
   },
   // S20 (Phase 10): signierter Finanzpass (Finanzen → Pass und /verificar/:id).
   passport: {

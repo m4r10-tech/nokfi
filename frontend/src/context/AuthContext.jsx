@@ -9,12 +9,12 @@ const AuthContext = createContext(null);
 // (se borra al cerrar la pestaña) para no forzar re-login en cada refresco.
 const SESSION_STORAGE_KEY = 'nokfi_session_token';
 
-// S20: la app que conecta por OAuth (Claude…) abre /conectar en una pestaña NUEVA, que no ve la
+// S20: la app que conecta por OAuth (Claude…) abre /conectar (y S23: /app/permiso, desde el chat) en una pestaña NUEVA, que no ve la
 // sesión de las demás (sessionStorage es por pestaña). Esa pestaña, y solo esa, pregunta por un
 // BroadcastChannel (mismo origen) a las pestañas de Nokfi abiertas; si alguna tiene sesión, se la
-// pasa. Las pestañas solo contestan a peticiones de /conectar. Sin ninguna abierta, pide entrar.
+// pasa. Las pestañas solo contestan a peticiones de esas dos páginas. Sin ninguna abierta, pide entrar.
 const SHARE_CHANNEL = 'nokfi_session_share';
-const SHARE_PATH = '/conectar';
+const SHARE_PATHS = ['/conectar', '/app/permiso'];
 const canShare = () => typeof window !== 'undefined' && typeof window.BroadcastChannel === 'function';
 function askOtherTabs(ms = 700) {
   return new Promise((resolve) => {
@@ -56,12 +56,12 @@ export function AuthProvider({ children }) {
     });
   }, [handleLogout, toast, t]);
 
-  // S20: contestar a /conectar de otra pestaña con la sesión de esta (si la hay).
+  // S20: contestar a /conectar o /app/permiso de otra pestaña con la sesión de esta (si la hay).
   useEffect(() => {
     if (!canShare()) return undefined;
     const ch = new window.BroadcastChannel(SHARE_CHANNEL);
     ch.onmessage = (e) => {
-      if (e.data?.type !== 'request' || e.data.path !== SHARE_PATH) return;
+      if (e.data?.type !== 'request' || !SHARE_PATHS.includes(e.data.path)) return;
       const token = sessionStorage.getItem(SESSION_STORAGE_KEY);
       if (token) ch.postMessage({ type: 'share', token });
     };
@@ -120,7 +120,7 @@ export function AuthProvider({ children }) {
     };
 
     const own = sessionStorage.getItem(SESSION_STORAGE_KEY);
-    if (own || window.location.pathname !== SHARE_PATH) start(own);
+    if (own || !SHARE_PATHS.includes(window.location.pathname)) start(own);
     else askOtherTabs().then((token) => {
       if (cancelled) return;
       if (token) sessionStorage.setItem(SESSION_STORAGE_KEY, token);

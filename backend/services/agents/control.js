@@ -71,11 +71,18 @@ const asked = ({ apiKey, livemode }, tool, payload) => A.hasRequest(apiKey.id, h
 /** S23: tira un resultado sin recoger que ya no dice la verdad (se deshizo después, o toca hacerlo otra vez). */
 const forget = ({ apiKey, livemode }, tool, payload) => { A.takeExecuted(apiKey.id, hashOf(tool, livemode, payload)); };
 
+/** S23: lo que se contesta mientras el dueño no decide, y cuando dice que no. */
+const pendingAnswer = (a) => forbid({ error: 'owner_approval_required', approval_id: a.id, status: 'pending', expires_at: a.expires_at,
+  message: 'El dueño tiene que aprobarlo (le llega un email y lo ve en Inicio). Enséñale este enlace al dueño (approve_url). Cuando lo apruebe, Nokfi lo hará solo: consulta get_approval. Repetir la misma llamada no lo hace dos veces.',
+  approve_url: require('../approvals').approveUrl(a.id) });
+const rejectedAnswer = (id) => forbid({ error: 'owner_rejected', approval_id: id, message: 'El dueño ha rechazado esta acción. No la repitas.' });
+
 /**
  * Ejecuta `run` si el agente puede. Sin apiKey (la web: es el dueño) no hay control.
+ * `chat` (S23): el cliente puede abrirle la página del permiso al dueño; el email espera 3 minutos por si lo decide ahí.
  * @returns {Promise<{status, body}>}
  */
-async function guarded({ license, apiKey, livemode, tool, area, amount = null, payload = {}, summary = {}, legacy = false, alwaysAsk = false, body, replay = false, delegate = false, follow = false }, run) {
+async function guarded({ license, apiKey, livemode, tool, area, amount = null, payload = {}, summary = {}, legacy = false, alwaysAsk = false, body, replay = false, delegate = false, follow = false, chat = false }, run) {
   const profile = apiKey ? A.getProfile(apiKey.id) : null;
   if (!apiKey || (legacy && !profile)) return run();
   Sec.secretId(); // sin secreto válido no habrá comprobante: se para ANTES de hacer nada
@@ -97,18 +104,18 @@ async function guarded({ license, apiKey, livemode, tool, area, amount = null, p
     const made = replay ? null : A.takeExecuted(apiKey.id, hash);
     if (made?.out) return made.out; // ya lo hizo Nokfi al aprobarlo el dueño
     approval = A.findOpenApproval(apiKey.id, hash);
+    const Appr = require('../approvals');
+    if (approval && livemode && !chat && !replay && A.takeNotice(approval.id)) Appr.notify(license, 'agent', approval.id); // antes en el chat y ahora no: el email ya no espera
     if (!approval) {
       if (A.countPending(license.id) >= MAX_PENDING) return { status: 429, body: { error: 'too_many_pending_approvals', message: 'Hay demasiadas acciones esperando al dueño. Pídele que las revise en Desarrolladores → Agentes.' } };
-      approval = A.createApproval({ license_id: license.id, key_id: apiKey.id, tool, area, amount, hash, summary, livemode, args: body ?? payload });
+      const later = livemode && chat ? Appr.emailLater(license) : null;
+      approval = A.createApproval({ license_id: license.id, key_id: apiKey.id, tool, area, amount, hash, summary, livemode, args: body ?? payload, notify_at: later });
       record({ ...base, verdict: 'approval_requested' });
       require('../webhooks').emit(license.id, 'agent.approval_requested', { approval_id: approval.id, tool, area, amount, summary, agent: profile?.name || apiKey.name || '' }, { livemode: !!livemode });
-      if (livemode) require('../approvals').notify(license, 'agent', approval.id);
+      if (livemode && !later) Appr.notify(license, 'agent', approval.id);
     }
-    if (approval.status === 'rejected') return forbid({ error: 'owner_rejected', approval_id: approval.id, message: 'El dueño ha rechazado esta acción. No la repitas.' });
-    if (approval.status !== 'approved' || !A.useApproval(approval.id)) {
-      return forbid({ error: 'owner_approval_required', approval_id: approval.id, status: 'pending', expires_at: approval.expires_at,
-        message: 'El dueño tiene que aprobarlo (le llega un email y lo ve en Inicio). Cuando lo apruebe, Nokfi lo hará solo: consulta get_approval. Repetir la misma llamada no lo hace dos veces.' });
-    }
+    if (approval.status === 'rejected') return rejectedAnswer(approval.id);
+    if (approval.status !== 'approved' || !A.useApproval(approval.id)) return pendingAnswer(approval);
   }
   let out;
   try { out = await run(); } catch (e) { if (approval) A.releaseApproval(approval.id); throw e; }
@@ -117,4 +124,4 @@ async function guarded({ license, apiKey, livemode, tool, area, amount = null, p
   return out;
 }
 
-module.exports = { decide, levelOf, verdictFor, guarded, record, asked, forget };
+module.exports = { decide, levelOf, verdictFor, guarded, record, asked, forget, pendingAnswer, rejectedAnswer };

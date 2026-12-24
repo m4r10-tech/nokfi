@@ -60,7 +60,17 @@ export default {
     invalidDesc: "Wygasł, został anulowany lub jest niekompletny. Jeśli to Twoje konto, zaloguj się do Nokfi: na ekranie głównym zobaczysz, co czeka na Twoją zgodę.",
     openApp: "Otwórz Nokfi",
     emails: "Wyślij mi e-mail, gdy coś czeka na moją zgodę",
-    emailsHint: "Zdecydujesz prosto z e-maila. Najwyżej 10 dziennie."
+    emailsHint: "Zdecydujesz prosto z e-maila. Najwyżej 10 dziennie.",
+    chatDone: "Gotowe. Wróć do czatu: Twoja AI już o tym wie.",
+    chatNo: "To nie zostanie zrobione. Twoja AI już o tym wie.",
+    expired: "Prośba wygasła i nie można już zdecydować. Jeśli nadal tego potrzebujesz, poproś swoją AI jeszcze raz.",
+    nothing: "Na tym koncie nie ma nic do zdecydowania",
+    nothingDesc: "Zalogowano jako {email}. Jeśli Twoja AI pracuje na innym koncie, zaloguj się na nie.",
+    otherAccount: "Zaloguj się na inne konto",
+    loginTitle: "Zaloguj się, aby zdecydować",
+    loginDesc: "AI prosi Cię o zgodę na wykonanie czegoś na Twoim koncie. Zaloguj się i sprawdź, co to jest, zanim zdecydujesz.",
+    framedDesc: "Ze względów bezpieczeństwa zgody nie można udzielić z wnętrza innej strony.",
+    inChat: "Jeśli Twoja aplikacja na to pozwala, prośba otwiera się na czacie."
   },
   bank: {
     tab: "Bank",
@@ -2589,6 +2599,7 @@ export default {
     // S23: lo que enseña apiDocsData.js.
     g_money: 'Twoje pieniądze',
     g_invoices: 'Faktury i klienci',
+    g_quotes: 'Oferty',
     g_books: 'Wydatki i rejestr',
     g_taxes: 'Podatki (Hiszpania)',
     g_analysis: 'Analizy',
@@ -2663,7 +2674,9 @@ export default {
     mcpOauth: 'Najprościej, bez kluczy: dodaj w swojej aplikacji konektor z tym adresem. Nokfi poprosi o zalogowanie, wybierzesz, co wolno jej robić w każdym obszarze, i odłączysz ją, kiedy zechcesz.',
     mcpClaudeCode: 'W Claude Code tak (przez /mcp zalogujesz się na konto):',
     mcpKey: 'Jeśli Twoja aplikacja nie może się tak połączyć, użyj klucza API:',
-    mcpToolsText: 'Narzędzi jest {n}. Te, które zapisują dane, trzymają się uprawnień ustawionych w Deweloperzy → Agenci.'
+    mcpToolsText: 'Narzędzi jest {n}. Te, które zapisują dane, trzymają się uprawnień ustawionych w Deweloperzy → Agenci.',
+    mcpGroups: 'Twoja aplikacja ogranicza liczbę narzędzi? Dodaj ?tools= do adresu. Na przykład /api/mcp?tools=invoices,quotes pokazuje tylko faktury i oferty, a read tylko narzędzia, które niczego nie zapisują. Grupy: {groups}.',
+    mcpChat: 'Jeśli Twoja aplikacja na to pozwala, prośba o zgodę otwiera się na czacie. Jeśli nie, odpowiedź zawiera approve_url: pokaż go właścicielowi i czekaj za pomocą get_approval i wait_seconds.'
   },
   // S20 (faza 10): podpisany paszport finansowy (Finanse → Paszport i /verificar/:id).
   passport: {

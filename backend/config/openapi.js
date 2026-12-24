@@ -506,7 +506,7 @@ P['/agent/{tool}'] = { post: {
   parameters: [{ name: 'tool', in: 'path', required: true, schema: { type: 'string', enum: require('../services/agents').MCP_TOOLS.map(t => t.name) } }],
   requestBody: { content: { 'application/json': { schema: { oneOf: require('../services/agents').MCP_TOOLS.map(t => ({ title: t.name, ...t.inputSchema })) } } } },
   responses: { 200: { description: 'Resultado' }, 400: { description: 'invalid_input', content: errorContent },
-    403: { description: 'owner_approval_required (el dueño tiene que aprobarlo; después se repite la misma llamada), owner_rejected o agent_read_only', content: errorContent },
+    403: { description: 'owner_approval_required (el dueño tiene que aprobarlo: enséñale approve_url y espera con get_approval; después se repite la misma llamada), owner_rejected o agent_read_only', content: errorContent },
     404: { description: 'unknown_tool o no encontrado', content: errorContent } } } };
 
 /* ── S20: pasaporte financiero (se crea en la web; aquí solo listar y comprobar) ── */
@@ -651,7 +651,7 @@ for (const item of Object.values(P)) {
 // S19: el 403 común más los de agentes (S23: también en las rutas que son esas mismas herramientas).
 for (const op of [P['/agent/{tool}'].post, P['/ledger'].post, P['/ledger/{id}'].patch, P['/ledger/{id}/document'].post, P['/customers/{id}'].patch, P['/invoices/{id}/send'].post, P['/files'].post, P['/quotes'].post, P['/quotes/{id}/send'].post, P['/quotes/{id}/status'].post, P['/quotes/{id}/invoice'].post,
   P['/receivables/{id}/remind'].post, P['/quarter/ask-supplier'].post, P['/recurring'].post, P['/recurring/{id}'].patch]) {
-  op.responses[403] = { ...COMMON_RESPONSES[403], description: `${COMMON_RESPONSES[403].description}; owner_approval_required (el dueño tiene que aprobarlo y después se repite la misma llamada), owner_rejected o agent_read_only` };
+  op.responses[403] = { ...COMMON_RESPONSES[403], description: `${COMMON_RESPONSES[403].description}; owner_approval_required (el dueño tiene que aprobarlo: enséñale approve_url y espera con get_approval; después se repite la misma llamada), owner_rejected o agent_read_only` };
 }
 
 module.exports = spec;

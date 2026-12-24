@@ -3,6 +3,7 @@
  *
  *   Con sesión:
  *     GET  /api/approvals               pendientes (agentes y automatizaciones)
+ *     GET  /api/approvals/agent/:id     S23: uno de un agente, para /app/permiso
  *     POST /api/approvals/:kind/:id     { approve }
  *   Con el enlace del email (el token es la credencial y va en el cuerpo):
  *     POST /api/approvals/link/view     { token }           qué se pide; no cambia nada
@@ -56,6 +57,14 @@ router.post('/link/decide', linkLimiter, async (req, res) => {
 });
 
 router.get('/', requireLicense, (req, res) => res.json({ approvals: S.listPending(req.license.id) }));
+// S23: de otra cuenta o inexistente, la misma respuesta.
+router.get('/agent/:id', requireLicense, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const a = /^\d{1,15}$/.test(req.params.id) ? S.get(req.license.id, 'agent', Number(req.params.id)) : null;
+  if (!a) return res.status(404).json({ error: 'not_found', message: 'No hay nada que decidir en esta cuenta.' });
+  const { id: _i, key_id: _k, ...view } = a;
+  res.json({ ...view, expired: S.expired(a) });
+});
 router.post('/:kind/:id', requireLicense, async (req, res) => {
   if (typeof req.body?.approve !== 'boolean') return bad(res);
   send(res, await S.decide(req.license, req.params.kind, Number(req.params.id) || 0, req.body.approve, { ip: req.ip }));

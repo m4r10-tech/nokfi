@@ -29,6 +29,7 @@ const Compartido = lazy(() => import('./pages/Compartido'));
 // S20 (fase 9): pantalla de permiso de «Conectar con un clic» (OAuth del MCP).
 const Conectar = lazy(() => import('./pages/Conectar'));
 const Aprobar = lazy(() => import('./pages/Aprobar'));
+const Permiso = lazy(() => import('./pages/Permiso'));
 const Presupuesto = lazy(() => import('./pages/Presupuesto'));
 const Ausencia = lazy(() => import('./pages/Ausencia'));
 const Verificar = lazy(() => import('./pages/Verificar'));
@@ -114,6 +115,8 @@ export default function App() {
             {/* S20: verificar un pasaporte financiero (público, noindex, sin prerender). */}
             {/* S21: decidir desde el email, sin sesión. Bajo /app para que Nginx y el service worker ya la sirvan. */}
             <Route path="/app/aprobar" element={<Aprobar />} />
+            {/* S23: lo que pide una IA desde el chat. Con sesión; la pide ella misma y vuelve aquí. */}
+            <Route path="/app/permiso" element={<Permiso />} />
             {/* S22: el cliente ve, negocia y acepta un presupuesto con su enlace, sin cuenta ni menús. */}
             <Route path="/app/presupuesto" element={<Presupuesto />} />
             {/* S22: la persona de confianza acepta (o no) decidir por el dueño mientras está fuera, sin cuenta. */}

@@ -332,10 +332,11 @@ function runFiscalEvents(now = new Date()) {
   return n;
 }
 
-/** Programador: reintentos cada 30 s; eventos fiscales y limpieza cada hora. */
+/** Programador: reintentos y emails de permiso en espera cada 30 s; eventos fiscales y limpieza cada hora. */
 function startApiScheduler() {
   if (process.env.NODE_ENV === 'test') return;
   setInterval(() => { processDue().catch(e => console.error('[WEBHOOKS] reintentos:', e.message)); }, 30 * 1000).unref();
+  setInterval(() => { require('./approvals').notifyDue().catch(e => console.error('[APPROVALS] emails en espera:', e.message)); }, 30 * 1000).unref(); // S23: preguntado en el chat y sin decidir
   const hourly = () => {
     try { runFiscalEvents(); } catch (e) { console.error('[WEBHOOKS] fiscal:', e.message); }
     try { require('./agents/events').runAgentEvents(); } catch (e) { console.error('[WEBHOOKS] agentes:', e.message); }

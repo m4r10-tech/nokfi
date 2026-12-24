@@ -60,7 +60,17 @@ export default {
     invalidDesc: "Ha caducado, se ha anulado o no está completo. Si la cuenta es tuya, entra en Nokfi: en Inicio verás lo que espera tu permiso.",
     openApp: "Abrir Nokfi",
     emails: "Avisarme por email cuando algo espere mi permiso",
-    emailsHint: "Podrás decidir desde el propio email. Como mucho 10 al día."
+    emailsHint: "Podrás decidir desde el propio email. Como mucho 10 al día.",
+    chatDone: "Hecho. Vuelve al chat: tu IA ya lo sabe.",
+    chatNo: "No se hará. Tu IA ya lo sabe.",
+    expired: "Ha caducado y ya no se puede decidir. Si aún hace falta, pídeselo otra vez a tu IA.",
+    nothing: "No hay nada que decidir en esta cuenta",
+    nothingDesc: "Has entrado como {email}. Si tu IA trabaja con otra cuenta, entra con ella.",
+    otherAccount: "Entrar con otra cuenta",
+    loginTitle: "Entra para decidir",
+    loginDesc: "Una IA te pide permiso para hacer algo en tu cuenta. Entra y verás qué es antes de decidir.",
+    framedDesc: "Por seguridad, el permiso no se puede dar desde dentro de otra web.",
+    inChat: "Si tu app lo permite, el permiso se abre en el chat."
   },
   bank: {
     tab: "Banco",
@@ -2579,6 +2589,7 @@ export default {
     // S23: lo que enseña apiDocsData.js.
     g_money: 'Tu dinero',
     g_invoices: 'Facturas y clientes',
+    g_quotes: 'Presupuestos',
     g_books: 'Gastos y libro',
     g_taxes: 'Impuestos (España)',
     g_analysis: 'Análisis',
@@ -2653,7 +2664,9 @@ export default {
     mcpOauth: 'Lo más fácil, sin claves: añade en tu app un conector con esta dirección. Nokfi te pide que entres, eliges qué puede hacer en cada área y lo cortas cuando quieras.',
     mcpClaudeCode: 'En Claude Code, así (con /mcp entras en tu cuenta):',
     mcpKey: 'Si tu app no puede conectarse así, usa una clave de API:',
-    mcpToolsText: 'Son {n} herramientas. Las que escriben respetan los permisos que pongas en Desarrolladores → Agentes.'
+    mcpToolsText: 'Son {n} herramientas. Las que escriben respetan los permisos que pongas en Desarrolladores → Agentes.',
+    mcpGroups: '¿Tu app pone un tope de herramientas? Añade ?tools= a la dirección. Por ejemplo, /api/mcp?tools=invoices,quotes enseña solo facturas y presupuestos, y read, solo las que no escriben. Grupos: {groups}.',
+    mcpChat: 'Si tu app lo permite, el permiso se abre en el chat. Si no, la respuesta trae approve_url: enséñasela al dueño y espera con get_approval y wait_seconds.'
   },
   // S20 (fase 10): pasaporte financiero firmado (Finanzas → Pasaporte y /verificar/:id).
   passport: {

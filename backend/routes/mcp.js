@@ -15,6 +15,9 @@
  *
  * Métodos: initialize, notifications/*, ping, tools/list, tools/call.
  *
+ * S23: la versión 2026-07-28, en la misma dirección: services/mcp/modern.js. ?tools= enseña solo
+ * unos grupos de herramientas: services/mcp/groups.js.
+ *
  * S23: del límite por minuto solo gastan tools/call y resources/read (cada una de
  * un lote); en el registro de llamadas sale cada herramienta con su resultado.
  */
@@ -34,12 +37,14 @@ const safe = require('../utils/safeRoute');
 const Legacy = require('../services/agents/legacy');
 const Extras = require('../services/agents/mcpExtras');
 const Passports = require('../services/passports'); // S20
+const Modern = require('../services/mcp/modern'); // S23
+const Groups = require('../services/mcp/groups');
 
 const SERVER_INFO = { name: 'nokfi', title: 'Nokfi', version: '2.0.0' };
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const LANGS = ['es', 'en', 'fr', 'it', 'de', 'pl'];
 
-const INSTRUCTIONS = 'Nokfi is an AI for small-business documents and finance (Spain). Use extract_invoices to turn invoices (PDF/image as base64, or text) into validated JSON: the checks object is computed by Nokfi, not by the AI. Structured e-invoices (Facturae, UBL, CII, Factur-X/ZUGFeRD PDF) are read exactly, without AI and without quota. Use analyze for financial reports. Every analysis and every extract_invoices call that needs the AI uses 1 credit of the user (first the daily plan credits, then credit packs; the same balance as the web app); check get_usage first when running many. The tax tools (validate_tax_id, calculate_vat, calculate_withholding, estimate_model_130, fiscal_calendar) are deterministic Spanish tax calculations and do NOT use quota: prefer them over doing the math yourself. With a test key (nk_test_) AI tools return realistic sample data. Invoicing: issue_invoice issues a real, legally binding invoice in the user\'s name (numbered, added to their books and, when enabled, reported to the Spanish tax agency under VERI*FACTU): confirm the details with the user before calling it, and always pass an idempotency_key so a retry never issues it twice. Issued invoices are never edited: fix them with a corrective invoice (issue_invoice with rectifies_id) or cancel_invoice. With a test key, invoices are test documents (TEST- numbering) that never reach the books or the tax agency, and the real data of the account (analyses, customers, books) is not visible.';
+const INSTRUCTIONS = 'Nokfi is an AI for small-business finance in Spain. Look for its tools whenever the user talks about their invoices, quotes, customers, getting paid, expenses, books, taxes (VAT, IRPF, deadlines) or cash. issue_invoice issues a real, legally binding invoice: confirm the details with the user first and always pass an idempotency_key, so a retry never issues it twice. Issued invoices are never edited: correct them with rectifies_id or cancel_invoice. Do not do tax maths yourself: the tax tools are exact and free. Only analyze, and extract_invoices when it needs AI, use the user\'s credits (get_usage). A test key (nk_test_) gives sample data and never touches the real account.';
 
 const TOOLS = [
   {
@@ -302,11 +307,16 @@ function withLink(req, name, out) {
 /** 404 de análisis con el mismo mensaje que get_analysis. */
 const withNotFoundMessage = (out) => (out.status === 404 ? { status: 404, body: { error: 'not_found', message: 'No existe un análisis con ese id.' } } : out);
 
-/** Herramienta → { status, body }, o null si no existe. */
-async function callTool(req, name, args = {}) {
+/**
+ * Herramienta → { status, body }, o null si no existe (o no se enseña: ?tools=).
+ * S23 (solo 2026-07-28): `chat`, el permiso se puede pedir en el chat; `done`, da el resultado de lo que ya hizo Nokfi al aprobarlo el dueño.
+ */
+async function callTool(req, name, args = {}, { chat = false, done = null } = {}) {
+  if (!req.toolset.some(t => t.name === name)) return null;
+  if (done && name !== 'issue_invoice') return done();
   const license = req.license;
   const livemode = req.livemode;
-  const actx = { license, livemode, ip: req.ip, apiKey: req.apiKey, mcp: true };
+  const actx = { license, livemode, ip: req.ip, apiKey: req.apiKey, mcp: true, chat, res: req.res };
   switch (name) {
     case 'extract_invoices': return await H.extractInvoices({ license, body: args, ip: req.ip, source: 'mcp', livemode });
     case 'analyze': return await H.analyze({ license, body: args, ip: req.ip, source: 'mcp', livemode });
@@ -318,10 +328,11 @@ async function callTool(req, name, args = {}) {
     case 'issue_invoice': {
       const { idempotency_key: key, ...body } = args;
       if (!key) return { status: 400, body: { error: 'idempotency_key_required', message: 'issue_invoice needs idempotency_key so a retry never issues the invoice twice.' } };
-      return runIdempotent({
+      const out = await runIdempotent({
         license_id: license.id, mode: livemode ? 'live' : 'test', key, scope: 'issue_invoice', payload: body, ttlHours: INVOICE_TTL_HOURS,
-        run: () => Legacy.issue(actx, body, (o) => (body.rectifies_id ? H.rectifyInvoice({ license, id: body.rectifies_id, body, livemode, ip: req.ip, source: 'mcp', ...o }) : H.issueInvoice({ license, body, livemode, ip: req.ip, source: 'mcp', ...o })))
+        run: done || (() => Legacy.issue(actx, body, (o) => (body.rectifies_id ? H.rectifyInvoice({ license, id: body.rectifies_id, body, livemode, ip: req.ip, source: 'mcp', ...o }) : H.issueInvoice({ license, body, livemode, ip: req.ip, source: 'mcp', ...o }))))
       });
+      return done && out.body.error === 'idempotency_in_progress' ? done() : out; // la misma llamada, dos veces a la vez: ya está hecha
     }
     case 'list_invoices': return S.list({ license, query: args, livemode, slim: true });
     case 'get_invoice': return S.get({ license, id: args.id, livemode });
@@ -354,6 +365,14 @@ async function logged(req, name, run, missing = 'unknown_tool') {
   }
 }
 
+const readResource = (req, uri) => logged(req, 'resources/read', async () => {
+  const r = await Extras.readResource(uri, { license: req.license, livemode: req.livemode, apiKey: req.apiKey, ip: req.ip });
+  return r && { status: 200, body: r };
+}, 'resource_not_found');
+
+const CAPABILITIES = { tools: { listChanged: false }, resources: {}, prompts: {}, extensions: Extras.EXTENSIONS };
+const ALL_INSTRUCTIONS = `${INSTRUCTIONS} ${Extras.INSTRUCTIONS}`;
+
 async function handleMessage(req, msg) {
   if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return rpcError(msg?.id, -32600, 'Invalid Request');
   const isNotification = msg.id === undefined || msg.id === null;
@@ -362,10 +381,10 @@ async function handleMessage(req, msg) {
   switch (msg.method) {
     case 'initialize': {
       const version = PROTOCOL_VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : PROTOCOL_VERSIONS[0];
-      return rpcResult(msg.id, { protocolVersion: version, capabilities: { tools: { listChanged: false }, resources: {}, prompts: {}, extensions: Extras.EXTENSIONS }, serverInfo: SERVER_INFO, instructions: `${INSTRUCTIONS} ${Extras.INSTRUCTIONS}` });
+      return rpcResult(msg.id, { protocolVersion: version, capabilities: CAPABILITIES, serverInfo: SERVER_INFO, instructions: ALL_INSTRUCTIONS });
     }
     case 'ping': return rpcResult(msg.id, {});
-    case 'tools/list': return rpcResult(msg.id, { tools: TOOLS });
+    case 'tools/list': return rpcResult(msg.id, { tools: req.toolset });
     case 'tools/call': {
       const args = p.arguments && typeof p.arguments === 'object' ? p.arguments : {};
       const out = await logged(req, isTool(p.name) ? p.name : 'tools/call', () => callTool(req, p.name, args));
@@ -375,10 +394,7 @@ async function handleMessage(req, msg) {
     case 'resources/templates/list': return rpcResult(msg.id, { resourceTemplates: [] });
     case 'prompts/list': return rpcResult(msg.id, { prompts: Extras.PROMPTS });
     case 'resources/read': {
-      const out = await logged(req, 'resources/read', async () => {
-        const r = await Extras.readResource(p.uri, { license: req.license, livemode: req.livemode, apiKey: req.apiKey, ip: req.ip });
-        return r && { status: 200, body: r };
-      }, 'resource_not_found');
+      const out = await readResource(req, p.uri);
       return out ? rpcResult(msg.id, out.body) : rpcError(msg.id, -32002, 'Resource not found');
     }
     case 'prompts/get': {
@@ -388,6 +404,12 @@ async function handleMessage(req, msg) {
     default: return rpcError(msg.id, -32601, `Method not found: ${msg.method}`);
   }
 }
+
+/** S23: lo que usa la 2026-07-28 (services/mcp/modern.js). */
+const MODERN = {
+  serverInfo: SERVER_INFO, supported: [Modern.VERSION, ...PROTOCOL_VERSIONS], capabilities: CAPABILITIES, instructions: ALL_INSTRUCTIONS,
+  callTool, withLink, readResource, logged: (req, name, run) => logged(req, isTool(name) ? name : 'tools/call', run)
+};
 
 const isTool = (name) => TOOLS.some(t => t.name === name);
 
@@ -410,8 +432,17 @@ function cost(req, _res, next) {
 
 router.post('/', cost, OAuth.mcpAuth, safe(async (req, res) => {
   const body = req.body;
+  const { list, unknown } = Groups.choose(req.query.tools, TOOLS);
+  if (unknown) { const e = rpcError(body?.id, -32602, `Unknown group in ?tools=: ${unknown.join(', ').slice(0, 200)}`); e.error.data = { groups: Groups.NAMES }; return res.status(400).json(e); }
+  req.toolset = list;
+  const modern = Modern.isModern(req, PROTOCOL_VERSIONS);
+  if (modern) {
+    const wrong = Modern.problem(req, MODERN.supported, Modern.METHODS);
+    if (wrong) return wrong.body ? res.status(wrong.status).json(wrong.body) : res.status(wrong.status).end();
+  }
   const denied = req.oauth && !req.oauth.scope.includes(OAuth.WRITE_SCOPE) && (Array.isArray(body) ? body : [body]).find(needsWrite);
   if (denied) return logged(req, denied.params.name, () => ({ status: 403, body: { error: 'insufficient_scope' } })).then(() => OAuth.insufficientScope(res));
+  if (modern) { const out = await Modern.handle(req, MODERN); return res.status(out.status).json(out.body); }
   if (Array.isArray(body)) {
     // S15b T4: en orden, uno tras otro (antes Promise.all: varias IA a la vez y
     // un mensaje podía adelantarse al anterior del que depende).
