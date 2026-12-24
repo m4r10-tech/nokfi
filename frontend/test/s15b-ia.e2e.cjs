@@ -194,7 +194,7 @@ async function main() {
     await browser.close();
     server.close();
     llama.close();
-    try { fs.unlinkSync(DB); } catch { /* nada */ }
+    for (const f of ['', '-wal', '-shm']) fs.rmSync(DB + f, { force: true });
   }
 }
 

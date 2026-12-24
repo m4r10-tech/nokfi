@@ -112,9 +112,9 @@ async function main() {
   } finally {
     await browser.close();
     server.close();
-    try { fs.unlinkSync(DB); } catch { /* nada */ }
+    for (const f of ['', '-wal', '-shm']) fs.rmSync(DB + f, { force: true });
   }
   process.exit(fail ? 1 : 0);
 }
 
-main().catch((e) => { console.error('FALLO:', e.message); try { fs.unlinkSync(DB); } catch { /* nada */ } process.exit(1); });
+main().catch((e) => { console.error('FALLO:', e.message); for (const f of ['', '-wal', '-shm']) fs.rmSync(DB + f, { force: true }); process.exit(1); });

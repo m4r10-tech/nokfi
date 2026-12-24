@@ -235,7 +235,7 @@ async function main() {
   } finally {
     await browser.close();
     server.close();
-    try { fs.unlinkSync(DB); } catch { /* nada */ }
+    for (const f of ['', '-wal', '-shm']) fs.rmSync(DB + f, { force: true });
   }
 }
 

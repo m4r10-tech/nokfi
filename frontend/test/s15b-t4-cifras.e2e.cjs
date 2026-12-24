@@ -193,10 +193,10 @@ async function main() {
   } finally {
     await browser.close();
     server.close();
-    try { fs.unlinkSync(DB); } catch { /* nada */ }
+    for (const f of ['', '-wal', '-shm']) fs.rmSync(DB + f, { force: true });
     fs.rmSync(DL, { recursive: true, force: true });
   }
   process.exit(fail ? 1 : 0);
 }
 
-main().catch((er) => { console.error('FALLO:', er.message); try { fs.unlinkSync(DB); } catch { /* nada */ } process.exit(1); });
+main().catch((er) => { console.error('FALLO:', er.message); for (const f of ['', '-wal', '-shm']) fs.rmSync(DB + f, { force: true }); process.exit(1); });
