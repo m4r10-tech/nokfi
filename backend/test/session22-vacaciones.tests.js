@@ -165,6 +165,15 @@ module.exports = async function session22VacacionesTests({ call, check, getDB })
       check('S22 vacaciones: si la factura sube por encima del tope mientras espera, ya no puede reclamarla', () => v.status === 404 && d.status === 404 && to('sol@cliente.es').length === 0);
     }
 
+    {
+      // Cada petición vale 7 días. Si la ausencia acaba antes, no puede leer dos fechas distintas: solo cuenta la primera.
+      const day = (iso) => at(`${iso}T00:00:00Z`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+      const seen = async (a) => { const r = claimAsk(a, 200); mails.length = 0; await notify(a, r); const m = to(a.email)[0], v = (await link('view', { token: tokenOf(m) })).data; return { html: m.html, until: v.expires_at.slice(0, 10), away: v.away.until, own: r.expires_at.slice(0, 10) }; };
+      const short = await seen(await gone({ ends_on: addDays(today, 2) })), long = await seen(await gone());
+      check('S22 vacaciones: si la ausencia acaba antes que la petición, ese es su plazo, en la página y en el email', () => short.until === addDays(today, 2) && short.away === short.until && short.html.includes(day(short.until)) && !short.html.includes(day(short.own)));
+      check('S22 vacaciones: si la petición caduca antes, su plazo es el de la petición', () => long.own < long.away && long.until === long.own && long.html.includes(day(long.own)));
+    }
+
     /* ── 5. Agentes de verdad ── */
     {
       const a = await gone(), k = createApiKey(a.id, 'Claude'), L = { collections: 3, expenses: 3, invoices: 3, taxes: 3 };

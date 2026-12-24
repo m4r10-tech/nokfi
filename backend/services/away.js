@@ -124,11 +124,11 @@ function mayDecide(p, a) {
   return amount !== null && r2(Math.abs(amount)) <= p.cap;
 }
 const SEES = ['type', 'party', 'customer', 'number', 'invoice_number', 'concept', 'to', 'items', 'count', 'total', 'total_with_vat', 'paid_at'];
-/** Lo justo: qué se pide, a quién y cuánto. Ni ids, ni NIF, ni mensajes internos. */
+/** Lo justo: qué se pide, a quién, cuánto y hasta cuándo (como tarde, el último día de la ausencia). Ni ids, ni NIF, ni mensajes internos. */
 function viewOf(p, a) {
   const amount = r2(amountOf(p.license_id, a)), summary = Object.fromEntries(SEES.filter(k => a.summary?.[k] !== undefined).map(k => [k, a.summary[k]]));
   for (const k of ['total', 'total_with_vat']) if (typeof summary[k] === 'number' && amount !== r2(a.amount)) summary[k] = amount;
-  return { kind: a.kind, agent: a.agent, tool: a.tool, amount, summary, livemode: true, status: a.status, created_at: a.created_at, decided_at: a.decided_at, expires_at: a.expires_at,
+  return { kind: a.kind, agent: a.agent, tool: a.tool, amount, summary, livemode: true, status: a.status, created_at: a.created_at, decided_at: a.decided_at, expires_at: [a.expires_at, endOfDay(p.ends_on)].sort()[0],
     executed_at: a.executed_at, error: a.error ? { error: a.error.error } : null, away: { owner: p.owner_name, until: p.ends_on } };
 }
 

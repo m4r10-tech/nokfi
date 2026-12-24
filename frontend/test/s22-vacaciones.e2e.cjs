@@ -134,6 +134,7 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     await everywhere('terminado', PAGE, async (q) => { await q.locator('[data-check]').first().waitFor(); });
     await phone.goto('about:blank'); await phone.goto(one, { waitUntil: 'networkidle' }); await ana.reload({ waitUntil: 'networkidle' });
     check('los enlaces de Ana ya no valen', !(await phone.getByRole('button', { name: 'Aprobar' }).count()) && /Este enlace ya no sirve/.test(await main(ana)));
+    check('y como no tiene cuenta, no se le manda a entrar en Nokfi', /se ha anulado[^.]*\. Si la cuenta es tuya, entra en Nokfi/.test(await main(phone)), await main(phone));
 
     /* ── Preparado para más adelante: cambiar, decir que no, cancelar ── */
     mails.length = 0; await p.reload({ waitUntil: 'networkidle' }); await p.locator('#aw-starts_on').fill(addDays(today, 5)); await p.locator('#aw-ends_on').fill(addDays(today, 9)); await p.locator('main input[type=checkbox]').check();

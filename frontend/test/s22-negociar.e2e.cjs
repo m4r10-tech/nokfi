@@ -130,6 +130,8 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     await everywhere('cliente-propuesta', url);
     await c.getByLabel('Tu precio, con impuestos (€)').fill('1000'); await c.locator('#of-pname').fill('Ana Pérez'); await c.getByLabel('Mensaje (opcional)').fill('Pago al contado <b>hoy</b>'); mails.length = 0;
     await cb('Enviar la propuesta').click(); await c.getByText(/tiene tu propuesta de/).waitFor();
+    check('enviada la propuesta, el foco y la pantalla van al aviso que lo confirma', await c.evaluate(() => { const e = document.activeElement, r = e.getBoundingClientRect(); return /tiene tu propuesta de/.test(e.innerText) && r.top >= 0 && r.bottom <= innerHeight; }), await c.evaluate(() => document.activeElement.outerHTML.slice(0, 200)));
+    const again = await open(url); check('al volver a abrirla, el foco no salta al aviso', /tiene tu propuesta de/.test(await again.locator('main').innerText()) && await again.evaluate(() => document.activeElement === document.body)); await again.context().close();
     const home = await open(`${demo.webUrl}/app/home`, { owner: true }); await home.getByText('Ana Pérez te propone otro precio').waitFor();
     const row = home.locator('li', { hasText: 'Ana Pérez te propone otro precio' });
     check('al dueño le sale en Inicio, con su precio, el mensaje y el aviso del mínimo', /Ofrece 1\.000/.test(await row.innerText()) && /por debajo de tu mínimo/.test(await row.innerText()) && /<b>hoy<\/b>/.test(await row.innerText()) && mails.length === 1, await row.innerText());
@@ -137,7 +139,10 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     await row.getByRole('button', { name: 'Aprobar' }).click(); await home.getByText('Hecho. Ya puede aceptar ese precio.').waitFor(); await home.context().close();
     check('el dueño dice que sí desde Inicio', Q.latest(demo.licId, q1.id).state.shown.length === 3);
     await c.reload({ waitUntil: 'networkidle' }); await c.getByText(/acepta tu propuesta de/).waitFor(); await everywhere('cliente-aprobada', url);
-    await c.getByRole('radio').nth(2).check(); const accept = 'Aceptar con obligación de pago';
+    const yes = () => c.evaluate(() => [...document.querySelectorAll('button')].find(x => /obligación de pago|obligation/i.test(x.innerText)).previousElementSibling.innerText);
+    check('el precio que ha conseguido llega ya elegido, y es el que va a aceptar', await c.getByRole('radio').count() === 4 && await c.getByRole('radio').nth(3).isChecked() && /Vas a aceptar[\s\S]*1\.000,\d\d\s€[\s\S]*Sin señal/.test(await yes()), await yes());
+    await c.getByRole('radio').nth(2).check(); await c.locator('select').first().selectOption('en'); await c.getByText('Quote from Taller García').waitFor(); const kept = await c.getByRole('radio').nth(2).isChecked(); await c.locator('select').first().selectOption('es'); await c.getByText('Presupuesto de Taller García').waitFor();
+    check('si elige otra, cambiar de idioma no se la cambia', kept && await c.getByRole('radio').nth(2).isChecked()); const accept = 'Aceptar con obligación de pago';
     check('justo encima del botón: qué acepta, el total y la señal con su fecha', await c.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => /obligación de pago/.test(x.innerText)); return /Vas a aceptar[\s\S]*1\.089,00[\s\S]*Señal de 871,20/.test(b.previousElementSibling.innerText); }));
     await c.locator('#of-name').fill('Ana Pérez'); await cb(accept).click(); await c.getByText('Ese NIF no es válido.').waitFor();
     check('como pasa de 400 € y falta el NIF, lo pide antes de aceptar', await c.locator('#of-tax_id').evaluate(e => e === document.activeElement));
@@ -162,9 +167,13 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     check('una fecha anterior a aceptar no vale', /ni anterior al día en que aceptó/.test(await dlg.getByRole('alert').innerText()));
     await dlg.getByLabel('Día que llegó').fill(today); await btn('Ha llegado').click(); await dlg.getByText(/Señal recibida el/).first().waitFor();
     check('«Ha llegado»: hace la factura de la señal, ya cobrada', D.listInvoices(demo.licId).filter(i => i.total === 871.2 && i.paid).length === 1); await shot(p, 'dueno-senal');
-    await btn('Convertir en factura').click(); await p.getByRole('dialog').getByRole('button', { name: 'Emitir factura' }).click(); await p.waitForURL(/facturas\?open=/);
+    check('el dueño ve el descuento de cada línea, y así cuadra con el total', (await dlg.innerText()).match(/10 % de descuento/g)?.length === 2);
+    await everywhere('dueno-convertir', at(q1), { owner: true, act: async (y) => { await y.getByRole('dialog').first().locator('button.btn-primary').last().click(); await y.getByRole('dialog').getByText(/217[,.]80/).first().waitFor(); } });
+    await btn('Convertir en factura').click(); const sure = (await p.getByRole('dialog').innerText()).replace(/\u00a0/g, ' ');
+    await p.getByRole('dialog').getByRole('button', { name: 'Emitir factura' }).click(); await p.waitForURL(/facturas\?open=/);
     const last = D.listInvoices(demo.licId).map(i => D.getInvoice(demo.licId, i.id)).find(i => i.lines.some(l => l.amount < 0));
     check('la factura final resta la señal: 1.089,00 en total', last && Math.abs(last.total + 871.2 - 1089) <= 0.02, String(last?.total));
+    check('antes de emitirla, le dijo ese mismo importe y que la señal ya va restada', last && sure.includes(`una factura de ${last.total.toFixed(2).replace('.', ',')} € para Panadería Ana`) && /Ya va restada la señal de 871,20 € \(factura F/.test(sure), sure);
     await c.reload({ waitUntil: 'networkidle' }); check('el cliente ve que ha llegado su pago', /ha recibido tu pago de 871,20/.test(await body())); await c.context().close();
 
     /* ── Un particular ── */
@@ -190,9 +199,13 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     /* ── Finales ── */
     const no = await deal({ customer_type: 'business' }); c = await open(no.url); await cb('No me interesa').click(); await cb('Sí, decir que no').click(); await c.getByRole('heading', { name: 'Has dicho que no' }).waitFor(); check('decir que no pide confirmar y lo cuenta', true); await everywhere('cliente-rechazado', no.url); await c.context().close();
     const gone = await deal({ customer_type: 'business' }); c = await open(gone.url); await http('DELETE', `/quotes/${gone.q.id}/deal`); await c.locator('#of-name').fill('Luis Gil'); await cb(accept).click(); await c.getByText(/ya no se puede aceptar aquí/).waitFor(); check('si lo anulan mientras lo mira, se lo explica', true); await shot(c, 'cliente-anulado'); await c.context().close();
+    const whole = await deal({ customer_type: 'business', deposit: { pct: 50, days: 3 } }); c = await open(whole.url); await c.locator('#of-name').fill('Luis Gil'); await cb(accept).click(); await c.getByText(/Haz una transferencia de 605,00/).waitFor(); await http('POST', `/quotes/${whole.q.id}/invoice`); await c.reload({ waitUntil: 'networkidle' });
+    check('si el dueño lo factura entero sin esperar a la señal, la página deja de pedir la transferencia', !/transferencia|IBAN/.test(await body()) && /ya lo sabe y se pondrá en contacto contigo/.test(await body()), await body()); await shot(c, 'cliente-facturado'); await c.context().close();
     await everywhere('enlace-malo', `${demo.webUrl}/app/presupuesto#malo`);
     c = await open(`${demo.webUrl}/app/presupuesto#malo`); check('enlace malo: lo dice sin dar pistas', /Este enlace no sirve/.test(await body())); await c.route('**/api/deals/view', r => r.abort('connectionclosed')); await c.reload({ waitUntil: 'networkidle' }); await cb('Reintentar').waitFor(); check('sin conexión: ofrece reintentar', true); await c.context().close();
     const ex = await deal({ customer_type: 'business' }); await p.goto(at(ex.q), { waitUntil: 'networkidle' }); dlg = p.getByRole('dialog').first(); await btn('Anular el enlace').click(); await btn('Anular el enlace').click(); await dlg.getByText('El último enlace está anulado.').waitFor(); check('el dueño lo anula y puede preparar otro', await btn('Preparar otro enlace').isVisible());
+    await p.goto(`${demo.webUrl}/app/finanzas/facturas`, { waitUntil: 'networkidle' }); await p.getByRole('button', { name: 'Clientes', exact: true }).click(); dlg = p.getByRole('dialog').first();
+    const who = dlg.locator('li', { hasText: 'Luis Gil' }).first(); await who.getByRole('button', { name: 'Borrar' }).click(); await who.getByRole('button', { name: 'Borrar' }).click(); await p.getByText('Cliente borrado').waitFor(); check('al borrar un cliente dice «Cliente borrado», no «Apunte borrado»', true);
     await p.context().close();
   } catch (e) { check('la prueba terminó', false, e.stack.slice(0, 900)); }
   check('sin errores de consola', errors.length === 0, errors.join('\n'));

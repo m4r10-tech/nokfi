@@ -9,6 +9,7 @@
  * 2. Nunca una rebaja sin más señal que el precio normal.
  * 3. Nunca más rebaja de la que piden.
  * 4. Si piden menos de lo que se alcanza, sale el cambio siguiente. La respuesta no depende de la cifra.
+ *    Si ya ha visto casi ese mismo (pidió un precio justo por encima), sale el de después.
  * 5. Tres respuestas como mucho; repetir la misma cifra no gasta.
  * 6. Lo enseñado no se retira: `shown` solo crece.
  */
@@ -16,7 +17,7 @@
 
 const M = require('./model');
 
-const MAX_ROUNDS = 3;
+const MAX_ROUNDS = 3, ALMOST = 0.1; // ALMOST: una rebaja que mejora menos de un 10 % la ya vista
 const { r2 } = M;
 /** Dos decimales hacia abajo (sin que 14.499999999 se quede en 14.49). */
 const floor2 = (n) => Math.floor(n * 100 + 1e-6) / 100;
@@ -110,8 +111,10 @@ function respond(doc, rules, state, ask) {
   }
   if (state.exhausted || state.rounds >= MAX_ROUNDS) return { error: 'closed' };
   // Demasiado baja: el siguiente cambio, sea cual sea la cifra. Nunca uno peor que otro ya visto.
-  const top = Math.max(0, ...shown.map(o => o.off));
-  const next = steps.find(s => s.off > top);
+  const top = Math.max(0, ...shown.map(o => o.off)), [first, second] = steps.filter(s => s.off > top);
+  // Unos céntimos menos no son una respuesta. Un cambio entero que ya se ha enseñado no cuenta: los pone el dueño.
+  const almost = !!second && top > 0 && !steps.some(s => s.off === top) && first.off - top < first.off * ALMOST;
+  const next = almost ? second : first;
   return next ? { offer: { off: next.off, deposit: next.deposit, days: next.days } } : { max: true };
 }
 

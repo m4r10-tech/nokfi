@@ -146,6 +146,11 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     await card('Clases del domingo').getByRole('button', { name: /^Borrar/ }).click(); await p.keyboard.press('Escape'); await dlg.waitFor({ state: 'detached' }); const n1 = count();
     await card('Clases del domingo').getByRole('button', { name: /^Borrar/ }).click(); await dlg.getByRole('button', { name: 'Borrar' }).click(); await card('Clases del domingo').waitFor({ state: 'detached' });
     check('borrar pide confirmar; Escape no borra', count() === n1 - 1);
+    // Un mes entero sin gastos, pero con uno de hoy: «aún no hay gastos desde entonces» sería mentira.
+    mk({ kind: 'recurring_expense', amount: 90, label: 'Alarma nueva', start_date: S2 }, S2);
+    getDB().prepare("DELETE FROM ledger_entries WHERE license_id = ? AND type = 'expense' AND invoice_date >= ?").run(demo.licId, S2); F.insertEntries(demo.licId, [entry(today, 90, 'Alarmas SA', { type: 'expense' })]);
+    await p.goto(PAGE, { waitUntil: 'networkidle' }); const none = await card('Alarma nueva').innerText();
+    check('un mes sin gastos se dice de ese mes, aunque después sí los haya', /Sin datos/.test(none) && /En ese tiempo no hay gastos\. Lo sabrás el/.test(none), none);
 
     /* ── La puntería y todas las pantallas ── */
     const old = (label, expected_monthly) => mk({ kind: 'extra_income', amount: 500, expected_monthly, label, start_date: S }, S);

@@ -11,7 +11,7 @@ import Skeleton from '../../components/Skeleton';
 import { Section, Badge, Modal, Field, ErrorBox, Notice } from '../../components/ui';
 import { quoteError } from '../../components/finance/invoiceUtils';
 import QuoteDeal, { useDeal, isFrozen } from '../../components/finance/QuoteDeal';
-import { eur, isoDate, todayIso } from '../../utils/money';
+import { eur, isoDate, num, todayIso } from '../../utils/money';
 
 const TONE = { open: 'warning', accepted: 'positive', rejected: 'muted', invoiced: 'accent', expired: 'muted' };
 const stateOf = (q) => (q.status === 'open' && q.valid_until && q.valid_until < todayIso() ? 'expired' : q.status);
@@ -72,6 +72,7 @@ function Detail({ q, onClose, onChanged }) {
   const [step, setStep] = useState(null); // 'send' | 'invoice' | 'remove' | 'change' | 'accepted' | 'rejected'
   const deal = useDeal(q.id), dealt = deal.data?.deal; // S22: el enlace del cliente
   const live = dealt?.status === 'open', frozen = isFrozen(dealt), over = ['cancelled', 'withdrawn'].includes(dealt?.status);
+  const left = dealt?.deposit?.left ?? null; // lo que queda por facturar cuando la señal ya tiene su factura
   const [withLink, setWithLink] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -104,7 +105,8 @@ function Detail({ q, onClose, onChanged }) {
     <Modal title={t('quotes.toInvoice')} onClose={() => go(null)} footer={<>{back}<button type="button" disabled={busy} autoFocus className="btn btn-primary"
       onClick={() => act(() => invoicingApi.quoteToInvoice(q.id), (r) => { toast.success(t('invoices.issuedOk', { n: r.data.number })); navigate(`/app/finanzas/facturas?open=${r.data.id}`); })}>{spin(FileCheck2)} {t('invoices.issue')}</button></>}>
       {voids}
-      <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t('quotes.toInvoiceText', { v: eur(q.total, lang), name: q.customer?.name })}</p>
+      <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t('quotes.toInvoiceText', { v: eur(left ?? q.total, lang), name: q.customer?.name })}</p>
+      {left !== null && <p className="text-sm mt-2" style={{ color: 'var(--text-secondary)' }}>{t('deal.depTaken', { v: eur(q.total - left, lang), n: dealt.deposit.invoice_number })}</p>}
       {error && <div className="mt-3"><ErrorBox>{error}</ErrorBox></div>}
     </Modal>
   );
@@ -156,7 +158,7 @@ function Detail({ q, onClose, onChanged }) {
         <ul className="flex flex-col">
           {q.body.lines.map((l, i) => (
             <li key={i} className="flex gap-3 py-2" style={{ borderTop: '1px solid var(--border)' }}>
-              <span className="flex-1 min-w-0 break-words" style={{ color: 'var(--text-primary)' }}>{l.description}</span>
+              <span className="flex-1 min-w-0 break-words" style={{ color: 'var(--text-primary)' }}>{l.description}{l.discount_pct > 0 && <span className="block text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>{t('offer.discount', { n: num(l.discount_pct, lang) })}</span>}</span>
               <span className="tabular whitespace-nowrap" style={{ color: 'var(--text-secondary)' }}>{l.quantity} × {eur(l.unit_price, lang)}</span>
             </li>
           ))}

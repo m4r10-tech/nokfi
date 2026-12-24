@@ -148,14 +148,20 @@ const depositText = (c, o) => (!o.deposit ? c.t('offer.noDeposit') : c.t(o.depos
 
 function Open({ c }) {
   const { t, v, money, company } = c, many = v.options.length > 1;
-  const [n, setN] = useState(0);
+  // Si la empresa ha dicho que sí a su propuesta, ese precio llega ya elegido: es el que viene a aceptar.
+  const agreed = Math.max(0, v.options.map(o => !!o.agreed).lastIndexOf(true));
+  const [n, setN] = useState(agreed);
+  useEffect(() => { if (agreed) setN(agreed); }, [agreed]);
   const [form, setForm] = useState({ name: '', email: v.customer_email || '', tax_id: '', address: '', postal_code: '', city: '' });
-  const p = v.proposal;
+  const p = v.proposal, sent = p?.status === 'pending';
+  // Al enviar la propuesta su formulario desaparece: el foco va al aviso que la confirma, que está más arriba.
+  const told = useRef(null), before = useRef(sent);
+  useEffect(() => { if (sent && !before.current) told.current?.focus(); before.current = sent; }, [sent]);
   const pick = (i) => { setN(i); c.setNote(null); };
   return (
     <>
       {c.note && <Notice tone="warning" icon={AlertTriangle}><span role="alert">{c.note}</span></Notice>}
-      {p && <Notice tone={p.status === 'approved' ? 'positive' : 'info'} icon={MessageCircle}>{t(`offer.prop_${p.status}`, { company, v: money(p.total) })}</Notice>}
+      {p && <div ref={told} tabIndex={-1} className="outline-none"><Notice tone={p.status === 'approved' ? 'positive' : 'info'} icon={MessageCircle}>{t(`offer.prop_${p.status}`, { company, v: money(p.total) })}</Notice></div>}
       <Section title={t(many ? 'offer.choose' : 'offer.price')}>
         <div role={many ? 'radiogroup' : undefined} aria-label={many ? t('offer.choose') : undefined} className="flex flex-col gap-2">
           {v.options.map((o, i) => {

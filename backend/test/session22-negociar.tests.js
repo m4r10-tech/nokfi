@@ -108,8 +108,11 @@ module.exports = async function session22NegociarTests({ call, check, getDB }) {
       check(`S22 negociar: ${cases} peticiones al azar cumplen las normas (${offers} ofertas, ${maxes} «no hay más»)`, () => cases >= 20000 && offers > 3000 && maxes > 100 && Object.keys(bad).length === 0);
       check('S22 negociar: la señal más el resto suman el total, con 2 céntimos de margen como mucho', () => sums <= 0.02);
       const doc = { body: { lines: [line(1000)], irpf_rate: 0, payment_method: 'transfer' }, ctx }, rules = { min_base: 850, steps: STEPS };
-      const run = (...asks) => { const st = { shown: [], answers: [], rounds: 0, exhausted: false }; return asks.map(x => { const r = N.respond(doc, rules, st, x); if (!r.error && !r.repeat) { st.rounds++; if (r.max) st.exhausted = true; st.answers.push({ ask: x, n: r.offer ? st.shown.push(r.offer) : null }); } return r.error || (r.repeat ? `=${r.n}` : r.max ? 'max' : `${r.offer.off}/${r.offer.deposit}`); }).join(' '); };
+      const runWith = (list, ...asks) => { const st = { shown: [], answers: [], rounds: 0, exhausted: false }; return asks.map(x => { const r = N.respond(doc, { ...rules, steps: list }, st, x); if (!r.error && !r.repeat) { st.rounds++; if (r.max) st.exhausted = true; st.answers.push({ ask: x, n: r.offer ? st.shown.push(r.offer) : null }); } return r.error || (r.repeat ? `=${r.n}` : r.max ? 'max' : `${r.offer.off}/${r.offer.deposit}`); }).join(' '); }, run = (...asks) => runWith(STEPS, ...asks);
       check('S22 negociar: pide lo justo y se le da lo justo; pide de más y sale el cambio siguiente', () => run(1180) === '2.47/30' && run(1000, 900, 800, 700) === '5/30 10/50 15/100 closed');
+      // Pide 1.150 € y le sale a 1.150,11 €. Si luego pide 1.000 €, contestar 1.149,50 € (61 céntimos menos) no es una respuesta.
+      check('S22 negociar: si ya ha visto casi el mismo precio, sale el cambio de después', () => run(1150, 1000, 900, 800) === '4.95/30 10/50 15/100 closed' && run(1155, 1000) === '4.54/30 10/50');
+      check('S22 negociar: si la mejora se nota, si no hay otro cambio o si los dos los puso el dueño, no se salta nada', () => run(1160, 1000) === '4.13/30 5/30' && runWith([STEPS[0]], 1150, 1000, 900) === '4.95/30 5/30 max' && runWith([{ off: 9.5, deposit: 30, days: 5 }, STEPS[1], STEPS[2]], 1000, 900) === '9.5/30 10/50');
       check('S22 negociar: la respuesta a una cifra demasiado baja no depende de la cifra (no se puede sondear el mínimo)', () => run(1) === run(500) && run(500) === run(1028));
       check('S22 negociar: repetir la misma cifra no gasta y nunca se quita lo ya enseñado', () => run(1000, 1000, 1000, 900) === '5/30 =1 =1 10/50');
       check('S22 negociar: con un mínimo más alto que los cambios, nunca se ofrece por debajo', () => { const st = { shown: [], answers: [], rounds: 0, exhausted: false }; return N.respond(doc, { min_base: 960, steps: STEPS }, st, 900).max === true; });
@@ -227,6 +230,7 @@ module.exports = async function session22NegociarTests({ call, check, getDB }) {
         const a = account(), { q, token } = await setup(a, { customer_type: 'business', deposit: { pct, days: 3 } }, o), v = (await pub('view', { token })).data.options[0];
         const ac = await accept(token, v.total), pend = await dealOf(a, q), r = await api(a, 'POST', `/quotes/${q.id}/deal/deposit`, { date: today }), dep = invoices(a)[0], fin = await api(a, 'POST', `/quotes/${q.id}/invoice`);
         check(`S22 negociar: señal con ${name}: lo que se pide es el total de su factura, y señal + final = total`, () => ac.status === 200 && ac.data.view.accepted.deposit.iban === IBAN && pend.deposit.state === 'pending' && r.status === 201 && dep.total === v.deposit.amount && dep.paid && fin.status === 201 && fin.data.total > 0 && Math.abs(r2(dep.total + fin.data.total - v.total)) <= 0.02 && fin.data.lines.some(l => l.amount < 0 && l.description.includes(dep.number)));
+        check(`S22 negociar: señal con ${name}: antes de facturar, el dueño lee lo que dirá la factura final`, () => pend.deposit.left === null && r.data.deal.deposit.left === fin.data.total && r.data.deal.deposit.left < v.total);
         if (name === 'IVA mezclado') check('S22 negociar: se resta una línea por cada tipo de IVA', () => fin.data.lines.filter(l => l.amount < 0).map(l => l.vat_rate).sort((x, y) => x - y).join() === '4,10,21');
         if (name === 'retención') check('S22 negociar: la señal lleva la misma retención que el presupuesto', () => dep.irpf_rate === 15 && dep.irpf_amount > 0);
       }
@@ -239,6 +243,13 @@ module.exports = async function session22NegociarTests({ call, check, getDB }) {
       const dep = invoices(a)[0]; await api(a, 'POST', `/invoices/${dep.id}/status`, { status: 'unpaid' });
       const can = await api(a, 'POST', `/invoices/${dep.id}/cancel`, { reason: 'Error en la señal' }), st = await dealOf(a, q), fin = await api(a, 'POST', `/quotes/${q.id}/invoice`);
       check('S22 negociar: si se anula la factura de la señal, la final no la resta', () => can.status === 200 && st.deposit.state === 'pending' && st.deposit.cancelled_number === dep.number && fin.data.total === 1210 && fin.data.lines.length === 1);
+      const left = (await dealOf(a, q)).deposit.left;
+      check('S22 negociar: con la factura de la señal anulada, tampoco se le dice que se resta', () => st.deposit.left === null && left === null);
+      // Si el dueño factura el total sin esperar a la señal, a su cliente no se le pide una transferencia que sobra.
+      const w = await setup(a, { customer_type: 'business', deposit: { pct: 50, days: 3 } }), asked = (await accept(w.token, 1210)).data.view.accepted.deposit; await api(a, 'POST', `/quotes/${w.q.id}/invoice`);
+      const whole = await pub('view', { token: w.token }), voided = await pub('view', { token });
+      check('S22 negociar: facturado entero sin esperar a la señal, la página del cliente deja de pedirla', () => asked.iban === IBAN && asked.amount === 605 && whole.data.status === 'accepted' && whole.data.accepted.deposit === null && whole.data.accepted.total === 1210);
+      check('S22 negociar: con la factura de la señal anulada y el total ya facturado, tampoco', () => voided.data.accepted.deposit === null);
       const f = await setup(a, { customer_type: 'business', deposit: { pct: 100, days: 0 } }); await accept(f.token, 1210);
       const all = await api(a, 'POST', `/quotes/${f.q.id}/deal/deposit`, { date: today }), qf = P.getQuote(a.id, f.q.id), more = await api(a, 'POST', `/quotes/${f.q.id}/deal/deposit`, { date: today });
       check('S22 negociar: con el 100 % por adelantado, el presupuesto entero pasa a factura cobrada', () => all.status === 201 && all.data.invoice.total === 1210 && qf.status === 'invoiced' && D.getInvoice(a.id, qf.invoice_id).paid && more.data.error === 'deposit_done');
@@ -300,6 +311,7 @@ module.exports = async function session22NegociarTests({ call, check, getDB }) {
       const link = /aprobar#([\w-]+)/.exec(mails[0].html)[1]; mails.length = 0;
       const lv = await call('POST', '/api/approvals/link/view', { body: { token: link } }), yes = await call('POST', '/api/approvals/link/decide', { body: { token: link, approve: true } }), twice = await call('POST', '/api/approvals/link/decide', { body: { token: link, approve: true } }), v = (await pub('view', { token: s.token })).data;
       check('S22 negociar: si dice que sí se añade como opción y se avisa al cliente, que aún tiene que aceptar', () => lv.data.kind === 'deal' && yes.status === 200 && twice.status === 404 && v.options.length === 3 && v.options[2].total === it.summary.offered && v.options[2].deposit === null && v.status === 'open' && mails.length === 1 && to(mails[0]) === 'ana@cliente.es');
+      check('S22 negociar: el precio que el dueño ha aceptado llega marcado, y solo ese', () => v.options.map(o => o.agreed === true).join() === 'false,false,true' && !('agreed' in v.options[0]) && !('agreed' in s.r.data.view.options[1]));
       mails.length = 0;
       const p2 = await prop(s.token, 700), id2 = Q.listProposals(a.id, s.deal.id)[1].id, no = await call('POST', `/api/approvals/deal/${id2}`, { headers: { Authorization: `Bearer ${a.tok}` }, body: { approve: false } }), p3 = await prop(s.token, 650), ok = await accept(s.token, it.summary.offered, { option: 2 });
       check('S22 negociar: si dice que no, se le dice y sigue el precio de antes; dos propuestas como mucho', () => p2.status === 201 && no.status === 200 && p3.status === 409 && mails.some(m => /sigue|precio/.test(m.html)) && ok.status === 200);

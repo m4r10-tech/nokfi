@@ -280,11 +280,13 @@ function ownerView({ license, id, now = new Date() }) {
   if (!deal) return ok({ deal: null, ready });
   const inv = liveInvoice(license.id, deal.deposit?.invoice_id), w = withdrawalOf(deal, today), a = deal.accepted, opts = optionsOf(deal);
   const unsent = DB.unsentMails(license.id).filter(m => m.deal_id === deal.id && !m.kind.endsWith('_owner'));
+  // Lo que dirá la factura final: las mismas líneas que pone quotes.toInvoice, con la señal ya restada.
+  const taken = inv && q.status === 'accepted' ? depositTaken(license.id, id) : null, left = taken ? N.build({ ...docOf(deal.snapshot), body: q.body }, 0, [...q.body.lines, ...taken.lines])?.total ?? null : null;
   return ok({ ready, deal: {
     status: deal.status === 'open' && deal.valid_until < today ? 'expired' : deal.status, valid_until: deal.valid_until, created_at: deal.created_at, first_viewed_at: deal.first_viewed_at,
     settings: deal.settings, options: opts.map((o, i) => optionView(o, deal.state.shown[i - 1])), rounds: deal.state.rounds, events: DB.listEvents(license.id, deal.id),
     accepted: a && { at: a.at, name: a.name, email: a.email, total: a.total, base: a.base, start_early: a.start_early, verified: Sec.verify(a, deal.signature) },
-    deposit: deal.deposit && { pct: deal.deposit.pct, amount: deal.deposit.amount, due: deal.deposit.due, state: inv ? 'paid' : depositPending(license.id, deal) ? 'pending' : 'closed', paid_on: inv ? deal.deposit.paid_on : null, invoice_id: inv?.id || null, invoice_number: inv?.number || null, cancelled_number: !inv && deal.deposit.invoice_number ? deal.deposit.invoice_number : null },
+    deposit: deal.deposit && { pct: deal.deposit.pct, amount: deal.deposit.amount, due: deal.deposit.due, state: inv ? 'paid' : depositPending(license.id, deal) ? 'pending' : 'closed', paid_on: inv ? deal.deposit.paid_on : null, left, invoice_id: inv?.id || null, invoice_number: inv?.number || null, cancelled_number: !inv && deal.deposit.invoice_number ? deal.deposit.invoice_number : null },
     withdrawal: w && { ...w, start_from: deal.settings.consumer.kind === 'service' && !a.start_early && deal.status === 'accepted' ? addDays(w.until, 1) : null },
     delivered_on: deal.delivered_on, withdrawn: deal.withdrawn && { at: deal.withdrawn.at, name: deal.withdrawn.name, email: deal.withdrawn.email, refund_by: deal.withdrawn.refund_by, can_charge: !!a.start_early },
     unsent: unsent.map(m => ({ kind: m.kind, to: m.to_email, at: m.created_at }))
@@ -324,7 +326,7 @@ function publicView({ deal, today, now }, lang) {
   if (consumer) { out.info = infoOf(deal, l); if (l !== 'es') out.info_es = infoOf(deal, 'es'); }
   if (deal.status === 'open') {
     const opts = optionsOf(deal), full = opts[0].total;
-    out.options = opts.map((o, n) => ({ n, ...taxesView(o), saves: r2(full - o.total), deposit: o.deposit ? { pct: o.deposit.pct, amount: o.deposit.amount, due: addDays(today, o.deposit.days), rest: o.rest } : null, needs_tax_id: needsTaxId(deal, o.total) }));
+    out.options = opts.map((o, n) => ({ n, ...taxesView(o), saves: r2(full - o.total), deposit: o.deposit ? { pct: o.deposit.pct, amount: o.deposit.amount, due: addDays(today, o.deposit.days), rest: o.rest } : null, needs_tax_id: needsTaxId(deal, o.total), ...(deal.state.shown[n - 1]?.by === 'owner' ? { agreed: true } : {}) })); // agreed: su propuesta, ya aceptada por el dueño
     out.customer_email = snap.customer?.email || '';
     out.can_ask = canAsk(deal); out.can_propose = canPropose(deal, now);
     out.start_early = consumer?.kind === 'service' && consumer.right === 'yes';
@@ -333,8 +335,10 @@ function publicView({ deal, today, now }, lang) {
   }
   if (a) {
     const paid = !!liveInvoice(deal.license_id, deal.deposit?.invoice_id), w = withdrawalOf(deal, today);
+    // Aceptado, sin cobrar la señal y ya facturado entero: no se le pide una transferencia que sobra.
+    const closed = deal.status === 'accepted' && !paid && !depositPending(deal.license_id, deal);
     out.accepted = { at: a.at, name: a.name, email: a.email, ...taxesView(a), start_early: a.start_early,
-      deposit: deal.deposit ? { pct: deal.deposit.pct, amount: deal.deposit.amount, due: deal.deposit.due, rest: deal.deposit.rest, paid, ...(paid || deal.status !== 'accepted' ? {} : { iban: deal.deposit.iban, concept: snap.number }) } : null,
+      deposit: deal.deposit && !closed ? { pct: deal.deposit.pct, amount: deal.deposit.amount, due: deal.deposit.due, rest: deal.deposit.rest, paid, ...(paid || deal.status !== 'accepted' ? {} : { iban: deal.deposit.iban, concept: snap.number }) } : null,
       sent: !DB.unsentMails(deal.license_id).some(m => m.deal_id === deal.id && m.kind === 'accepted') };
     out.withdraw = w && { until: w.until, open: w.open };
   }

@@ -41,7 +41,7 @@ export default function Customers({ onClose }) {
     setBusy(true);
     const res = await invoicingApi.removeCustomer(id);
     setBusy(false); setConfirmId(null);
-    if (res.ok) { setList(l => l.filter(c => c.id !== id)); toast.success(t('finance.deleted')); }
+    if (res.ok) { setList(l => l.filter(c => c.id !== id)); toast.success(t('invoices.customerDeleted')); }
     else toast.error(invoiceError(t, res));
   };
 

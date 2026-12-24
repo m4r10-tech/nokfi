@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1717**.
+> **v1**, servidor **MCP 1.7.0** y nodo **n8n 0.4.0**. e2e: **1729**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -1002,7 +1002,7 @@ nada hasta pulsar un botón. El token va en el `#`, así que no llega a los regi
 datos solo está su huella, y caduca con el permiso. Rutas de la web: `GET /api/approvals`,
 `POST /api/approvals/:kind/:id { approve }` (con sesión), `POST /api/approvals/link/view { token }` y
 `POST /api/approvals/link/decide { token, approve }` (`404 approval_link_invalid`). Aprobar algo de un agente ya
-desconectado da `409 agent_disconnected`. El `kind` `deal` (S22) es el precio que propone un cliente (§16): solo lo decide el dueño. Si el enlace es el de la persona de confianza del modo vacaciones (S22, §9 quater), la petición lleva `away: { owner, until }` y sin ids, y el enlace da `404` en cuanto deja de poder decidirla. El contenido pedido se borra al hacerlo, al rechazarlo o al caducar; el
+desconectado da `409 agent_disconnected`. El `kind` `deal` (S22) es el precio que propone un cliente (§16): solo lo decide el dueño. Si el enlace es el de la persona de confianza del modo vacaciones (S22, §9 quater), la petición lleva `away: { owner, until }`, un `expires_at` que no pasa del último día de la ausencia y sin ids, y el enlace da `404` en cuanto deja de poder decidirla. El contenido pedido se borra al hacerlo, al rechazarlo o al caducar; el
 resultado, al caducar.
 
 En `mark_entry_paid`, sin `paid_at` se usa la fecha del día en que se ejecuta (el permiso sigue
@@ -1246,7 +1246,7 @@ Sin enlace, un presupuesto funciona como en §9. No está en la API v1, el MCP n
 
 | Ruta | Qué hace |
 |---|---|
-| `GET /deal` | `{ deal, ready }`. `deal` es `null` si no hay; si no, `status`, normas, opciones enseñadas, `events`, `accepted`, `deposit`, `withdrawal` y emails sin salir (`unsent`) |
+| `GET /deal` | `{ deal, ready }`. `deal` es `null` si no hay; si no, `status`, normas, opciones enseñadas, `events`, `accepted`, `deposit` (`left`: el total de la factura final con la señal ya restada, o `null`), `withdrawal` y emails sin salir (`unsent`) |
 | `POST /deal` | Crea el acuerdo → 201. `customer_type: 'business' \| 'consumer'` (obligatorio), `deposit?: { pct: 1-100, days: 0-60 }`, `negotiate?`, `min_base` (sin impuestos) y `steps` (1 a 3: `{ off, deposit, days }`, cada una con más señal que el precio normal). Si es un particular, `consumer: { kind: 'service' \| 'product', by_date, right: 'yes' \| 'custom' \| 'urgent', return_cost? }` |
 | `POST /deal/preview` | Cuánto queda con cada rebaja, sin guardar nada |
 | `POST /deal/link` | `{ url, token }`. Cada llamada da un enlace nuevo; los de antes siguen valiendo |
@@ -1264,7 +1264,7 @@ reabrirlo da `409 quote_accepted`; si desistió, `409 quote_withdrawn`; si lo ca
 
 | Ruta | Cuerpo | Qué hace |
 |---|---|---|
-| `/view` | `{ token }` | El presupuesto, las opciones ya ofrecidas (`options[].n`) y qué puede hacer (`can_ask`, `can_propose`) |
+| `/view` | `{ token }` | El presupuesto, las opciones ya ofrecidas (`options[].n`; `agreed: true` en el precio que propuso él y el dueño ha aceptado) y qué puede hacer (`can_ask`, `can_propose`). Aceptado, `accepted.deposit` es `null` si no hay señal que pagar: no la había, o el dueño ya facturó el total |
 | `/ask` | `{ token, total }` | Pide otro precio → `{ result: 'offer' \| 'max', n, view }`. Tres respuestas como mucho; repetir la cifra no gasta |
 | `/propose` | `{ token, total, name, email, message? }` | Se lo pasa al dueño (2 como mucho, 7 días para decidir) → 201 |
 | `/accept` | `{ token, option, total, name, email, tax_id?, address?, postal_code?, city?, start_early? }` | Acepta una vez. `total` es el que estaba viendo: si no coincide, `409 deal_changed` |
