@@ -27,9 +27,10 @@ function invoiceSummary(license, b) {
   };
 }
 
-/** Datos de una factura ya emitida, para que el dueño sepa qué aprueba. */
-function existing(license, id) {
+/** Datos de una factura ya emitida, para que el dueño sepa qué aprueba. S23: null si no existe (se contesta 404, sin preguntarle). */
+function existing({ license, livemode }, id) {
   const i = DI.getInvoice(license.id, Number(id));
+  if (!i || i.livemode !== !!livemode) return null;
   return { amount: typeof i?.total === 'number' ? i.total : null, summary: { invoice: i?.number || String(id), customer: i?.customer?.name || '', total: i?.total ?? null } };
 }
 
@@ -74,7 +75,7 @@ function issue(ctx, b, run) {
 
 module.exports = {
   issue,
-  cancel: (ctx, id, reason, run) => guard(ctx, 'cancel_invoice', 'invoices', { id: Number(id), reason }, existing(ctx.license, id), run),
-  status: (ctx, id, b, run) => { const e = existing(ctx.license, id); return guard(ctx, 'set_invoice_status', 'collections', { id: Number(id), ...b }, { ...e, summary: { ...e.summary, status: String(b?.status || '') } }, run); },
+  cancel: (ctx, id, reason, run) => { const e = existing(ctx, id); return e ? guard(ctx, 'cancel_invoice', 'invoices', { id: Number(id), reason }, e, run) : run(); },
+  status: (ctx, id, b, run) => { const e = existing(ctx, id); return e ? guard(ctx, 'set_invoice_status', 'collections', { id: Number(id), ...b }, { ...e, summary: { ...e.summary, status: String(b?.status || '') } }, run) : run(); },
   other: (ctx, tool, payload, run) => guard(ctx, tool, 'other', payload, { summary: {} }, run)
 };

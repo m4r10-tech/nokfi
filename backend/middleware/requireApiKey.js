@@ -112,7 +112,7 @@ function acceptKey(key, req, res, next) {
     return json(body);
   };
   res.on('finish', () => {
-    const rows = req.apiCalls?.length ? req.apiCalls : [{ path: req.baseUrl + req.path, status: res.statusCode, error_code: errorCode, ms: Date.now() - started }];
+    const rows = req.apiCalls?.length ? req.apiCalls : [{ path: req.baseUrl + req.path, status: res.statusCode, error_code: errorCode, ms: Date.now() - started - (res.locals.waited || 0) }]; // S23: sin lo que se esperó al dueño
     try { for (const r of rows) logApiCall({ license_id: license.id, key_id: key.id, method: req.method, ...r, livemode }); }
     catch (e) { console.error('[API] no se pudo registrar la llamada:', e.message); }
   });

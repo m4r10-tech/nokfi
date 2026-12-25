@@ -118,7 +118,7 @@ formulario de Stripe incrustado (Embedded Checkout), que empieza a cargar nada m
 
 ```
 nokfi/
-├── backend/            # API — Express + SQLite; test/ (e2e 2381/2381)
+├── backend/            # API — Express + SQLite; test/ (e2e 2385/2385)
 ├── frontend/           # PWA — React + Vite + Tailwind (build same-origin /api)
 ├── integrations/n8n/   # nodo de n8n (publicado en npm)
 ├── integrations/mcp-registry/ # server.json del registro oficial de MCP
@@ -145,7 +145,7 @@ cp .env.example .env   # ADMIN_SECRET (≥32), claves de IA, Stripe, Resend, PLA
 npm install --omit=optional
 npm run dev            # → http://localhost:3001
 ```
-Tests: `cd backend && node test/e2e.test.js` (**2381/2381**, sin red: la IA se simula). `node test/paralelo.js`
+Tests: `cd backend && node test/e2e.test.js` (**2385/2385**, sin red: la IA se simula). `node test/paralelo.js`
 pasa los mismos en varios procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese.
 
 ### Frontend
@@ -172,7 +172,7 @@ npm run dev            # → http://localhost:5173
 - ✅ Ponle una meta: cuánto tener en el banco un mes, a cuánto vas y los pasos para llegar
 - ✅ Desde una IA o un flujo: apuntar una factura con su documento, buscar y corregir en el libro, y enviar facturas
 - ✅ Avisos de todo lo que pasa en el negocio, por webhook, por API o preguntando a la IA «¿qué hay de nuevo?»
-- ✅ e2e **2381/2381**
+- ✅ e2e **2385/2385**
 - 🔜 Encender el envío de VERI\*FACTU a la AEAT (hoy los registros se generan y quedan pendientes)
 - 🔜 Probar las herramientas de agentes en clientes reales de Claude y ChatGPT
 - 🔜 Posicionamiento y apps para Play Store y App Store

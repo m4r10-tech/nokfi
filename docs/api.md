@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2381**.
+> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2385**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -842,7 +842,8 @@ incluida, no cambian. Un dato mal escrito o desconocido da `400 invalid_input` c
 }
 ```
 
-- `POST /ledger` añade apuntes (`add_ledger_entries`). Con `file_id`, cada uno queda guardado con su documento.
+- `POST /ledger` añade apuntes (`add_ledger_entries`). Sin `paid`, un gasto queda pagado y un ingreso, sin cobrar: envía `"paid": false`
+  en una factura recibida que aún no has pagado. Con `file_id`, cada uno queda guardado con su documento.
 - `GET /ledger/:id` da un apunte. `PATCH /ledger/:id` lo corrige: envía solo lo que cambia. Con `{ "paid": true, "paid_at"? }` y nada
   más, lo marca como cobrado o pagado (`mark_entry_paid`); `{ "paid": false }` lo deshace.
 - El apunte de una factura emitida en Nokfi solo admite cambios en `category`, `party_email` y el cobro: lo demás se rectifica

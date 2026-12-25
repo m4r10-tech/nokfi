@@ -73,7 +73,7 @@ module.exports = async function session23ChatTests({ call, check, getDB }) {
         const text = name.startsWith('initialize') ? is.text.replace(/"instructions":"(\\.|[^"\\])*"/, '') === was.text.replace(/"instructions":"(\\.|[^"\\])*"/, '')
           : NEW_TEXT.includes(name) ? same(JSON.parse(is.text).result.prompts.map(p => [p.name, p.title]), JSON.parse(was.text).result.prompts.map(p => [p.name, p.title]))
             : is.text.replace(url, '').replace(link, '') === was.text;
-        const tools = !was.tools || (same(Object.keys(is.tools), Object.keys(was.tools)) && same(Object.keys(was.tools).filter(t => is.tools[t] !== was.tools[t]), ['get_approval']));
+        const tools = !was.tools || (same(Object.keys(is.tools), Object.keys(was.tools)) && same(Object.keys(was.tools).filter(t => is.tools[t] !== was.tools[t]), ['get_approval', 'add_ledger_entries']));
         if (!text || !tools || is.status !== was.status || is.type !== was.type || is.allow !== was.allow) { changed.push(name); console.log('   ', name, '\n   ', was.text.slice(0, 500), '\n   ', is.text.slice(0, 500)); }
       }
       ok('antes: 39 respuestas de las versiones con `initialize`, byte a byte', () => Object.keys(before).length === 39 && same(changed, []));
@@ -372,6 +372,24 @@ module.exports = async function session23ChatTests({ call, check, getDB }) {
       ok('atajos: los cuatro de siempre, con las herramientas nuevas', () => same(Extras.PROMPTS.map(x => x.name), ['daily_summary', 'close_quarter', 'claim_overdue', 'before_paying']) && /list_receivables[^]*send_reminder/.test(p('claim_overdue')) && p('claim_overdue').includes('check_action') && /quarter_status[^]*ask_supplier_invoice/.test(p('close_quarter')) && p('daily_summary').includes('whats_new'));
     }
     await hooks.idle();
+    /* ── Lo visto en la revisión final ── */
+    {
+      const a = account(), inv = await issued(a), before = asks(a);
+      const gone = await Promise.all([old(a, 'cancel_invoice', { id: 999999 }), old(a, 'cancel_invoice', { invoice_id: inv.id }), old(a, 'set_invoice_status', { id: 999999, status: 'paid' })]);
+      ok('anular o cambiar una factura que no existe: 404, sin preguntar al dueño', () => gone.every(r => r.error === 'not_found') && asks(a) === before);
+      const real = await old(a, 'cancel_invoice', { id: inv.id, reason: 'x' });
+      await decide(a, real.approval_id);
+      const done = await old(a, 'get_approval', { approval_id: real.approval_id });
+      ok('anular una que existe: pregunta, y al aprobarlo queda anulada', () => done.status === 'done' && D.getInvoice(a.id, inv.id).status === 'cancelled');
+      const ask = await old(a, 'set_cash_balance', { balance: 1 });
+      await old(a, 'get_approval', { approval_id: ask.approval_id, wait_seconds: 1 });
+      await call('POST', '/api/v1/agent/get_approval', { auth: a.key, body: { approval_id: ask.approval_id, wait_seconds: 1 } });
+      await pause(50);
+      const rows = getDB().prepare("SELECT path, ms FROM api_calls WHERE license_id = ? AND path LIKE '%get_approval' ORDER BY id DESC LIMIT 2").all(a.id);
+      ok('el registro no cuenta como tiempo de respuesta lo que se espera al dueño', () => rows.length === 2 && rows.every(r => r.ms < 700) || (console.log('   ', json(rows)), false));
+      const paid = TOOLS.find(t => t.name === 'add_ledger_entries').inputSchema.properties.entries.items.properties.paid;
+      ok('add_ledger_entries dice que un gasto sin «paid» queda pagado', () => /true for expenses/.test(paid.description));
+    }
   } finally {
     Modern.clock.now = now0; Object.assign(Appr.WAIT, WAIT0); global.fetch = saved.fetch;
     for (const [k, v] of Object.entries(saved.env)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }

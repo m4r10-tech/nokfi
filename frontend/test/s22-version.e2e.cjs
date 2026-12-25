@@ -11,6 +11,7 @@
  * En todas: versión B, sin aviso, con el SW nuevo activo y sin recargas de más. V1 y V2, antes de esos 4 s:
  * si /api/ vuelve a pasar por el service worker, V2 falla. Si el archivo a medias es de OTRA pestaña, Chrome
  * recupera el SW viejo hasta que esa descarga acaba: la página ya es la B (el aviso sigue, sin más daño).
+ *   V4 (S23) un enlace que esta versión no conoce: se actualiza sola, una vez, sin pulsar nada
  * Uso: npm run build:spa && node test/s22-version.e2e.cjs   (DIST=<carpeta> prueba otra compilación)
  */
 'use strict';
@@ -104,6 +105,28 @@ async function scenario(browser, name, { busy, other = false, max = 3.5, late = 
   } finally { s.close(); await ctx.close(); }
 }
 
+/** S23: el enlace a una página nueva, con la versión anterior guardada. */
+async function unknownPage(browser) {
+  const s = await site(), ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  try {
+    const p = await ctx.newPage(); p.setDefaultTimeout(12000);
+    const version = () => p.evaluate(() => document.querySelector('meta[name=version-de-prueba]')?.content).catch(() => null);
+    await p.goto(`${s.url}/login`);
+    await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+    await p.reload();
+    await p.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await p.goto(`${s.url}/app/pagina-nueva`); await p.waitForTimeout(2500);
+    check('V4 enlace desconocido, sin versión nueva: se queda como está', await version() === 'A', await version());
+    s.version = 'B';
+    let loads = 0;
+    p.on('load', () => loads++);
+    await p.goto(`${s.url}/app/pagina-nueva?id=1`);
+    await p.waitForFunction(() => document.querySelector('meta[name=version-de-prueba]')?.content === 'B', null, { timeout: 9000 }).catch(() => {});
+    await p.waitForTimeout(2500);
+    check('V4 enlace desconocido, con versión nueva: se pone sola y recarga una vez', await version() === 'B' && loads === 2 && p.url().endsWith('/app/pagina-nueva?id=1'), JSON.stringify({ v: await version(), loads, url: p.url() }));
+  } finally { s.close(); await ctx.close(); }
+}
+
 (async () => {
   if (!isFile(path.join(DIST, 'sw.js'))) throw new Error('No hay dist/ (con sw.js): ejecuta antes npm run build:spa');
   const browser = await chromium.launch({ executablePath: CHROME });
@@ -113,7 +136,8 @@ async function scenario(browser, name, { busy, other = false, max = 3.5, late = 
       scenario(browser, 'V2 con una llamada a /api/ en curso', { busy: '/api/sin-fin' }),
       scenario(browser, 'V2 con la llamada en otra pestaña', { busy: '/api/sin-fin', other: true }),
       scenario(browser, 'V3 con un archivo a medias', { busy: '/assets/sin-fin.js', max: 7 }),
-      scenario(browser, 'V3 con el archivo en otra pestaña', { busy: '/assets/sin-fin.js', other: true, max: 7, late: true })
+      scenario(browser, 'V3 con el archivo en otra pestaña', { busy: '/assets/sin-fin.js', other: true, max: 7, late: true }),
+      unknownPage(browser)
     ].map(x => x.catch(e => check('sin errores en la prueba', false, e.message.slice(0, 300)))));
   } finally { await browser.close(); }
   console.log(`\nS22 versión nueva: ${ok} OK, ${bad} fallos.`);

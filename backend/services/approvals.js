@@ -66,7 +66,7 @@ function waitFor(license_id, id, ms, { key_id, res = null } = {}) {
   if (res && (res.closed || res.req?.socket?.destroyed)) return Promise.resolve('closed');
   return new Promise((resolve, reject) => {
     let timer = null;
-    const end = (out, error) => { clearTimeout(timer); waits.delete(me); res?.off('close', gone); if (error) reject(error); else resolve(out); };
+    const end = (out, error) => { if (res) res.locals.waited = (res.locals.waited || 0) + Date.now() - now; clearTimeout(timer); waits.delete(me); res?.off('close', gone); if (error) reject(error); else resolve(out); };
     const gone = () => end('closed');
     const look = () => {
       if (!waits.has(me)) return;

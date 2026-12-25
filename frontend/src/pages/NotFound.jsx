@@ -1,9 +1,11 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Compass } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 import { useSeo } from '../seo/useSeo';
 import Logo from '../components/Logo';
 import { usePublicPath } from '../components/PublicChrome';
+import { updateIfStale } from '../utils/appUpdate';
 
 /**
  * Página 404 — antes cualquier ruta desconocida redirigía a /login (Navigate),
@@ -17,6 +19,7 @@ export default function NotFound() {
   const pub = usePublicPath();
   // Sesión 12: noindex para que Google no la tome por una página normal (soft 404).
   useSeo({ title: t('meta.notFoundTitle'), noindex: true });
+  useEffect(() => { let here = true; updateIfStale(() => here); return () => { here = false; }; }, []);
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4" style={{ background: 'var(--bg-base)' }}>

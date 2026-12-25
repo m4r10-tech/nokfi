@@ -1,6 +1,7 @@
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { RefreshCw, X } from 'lucide-react';
 import { useLang } from '../context/LangContext';
+import { activateWaitingAndReload } from '../utils/appUpdate';
 
 /**
  * §2.1 (sesión 4) — Aviso de "nueva versión disponible".
@@ -17,23 +18,6 @@ import { useLang } from '../context/LangContext';
  * detectado una carga anterior: el aviso volvía y seguía el bundle viejo.
  */
 const CHECK_EVERY_MS = 60 * 60 * 1000;
-
-async function activateWaitingAndReload() {
-  let reloaded = false;
-  const reload = () => { if (!reloaded) { reloaded = true; window.location.reload(); } };
-  try {
-    const reg = await navigator.serviceWorker?.getRegistration();
-    if (reg?.waiting) {
-      navigator.serviceWorker.addEventListener('controllerchange', reload, { once: true });
-      reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-      // S22: si el viejo sigue con algo a medias, no suelta el control. Se quita del medio y la recarga trae
-      // la versión nueva del servidor. Antes volvía la vieja, y la nueva recargaba sola minutos después.
-      setTimeout(async () => { if (!reloaded) await reg.unregister().catch(() => {}); reload(); }, 4000);
-      return;
-    }
-  } catch { /* sin SW: recarga normal */ }
-  reload();
-}
 
 export default function UpdatePrompt() {
   const { t } = useLang();

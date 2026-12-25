@@ -357,11 +357,11 @@ async function callTool(req, name, args = {}, { chat = false, done = null } = {}
  * HTTP 200, y antes todo lo del MCP salía como «POST /api/mcp 200». El nombre solo si existe (no es texto libre).
  */
 async function logged(req, name, run, missing = 'unknown_tool') {
-  const started = Date.now();
+  const started = Date.now(), waited = req.res?.locals.waited || 0; // S23: lo que se espera al dueño no es tiempo de respuesta
   let out = { status: 500, body: { error: 'internal_error' } };
   try { out = await run(); return out; } finally {
     const r = out || { status: 404, body: { error: missing } };
-    (req.apiCalls ||= []).push({ path: `/api/mcp/${name}`, status: r.status, error_code: typeof r.body?.error === 'string' ? r.body.error : '', ms: Date.now() - started });
+    (req.apiCalls ||= []).push({ path: `/api/mcp/${name}`, status: r.status, error_code: typeof r.body?.error === 'string' ? r.body.error : '', ms: Math.max(0, Date.now() - started - ((req.res?.locals.waited || 0) - waited)) });
   }
 }
 
