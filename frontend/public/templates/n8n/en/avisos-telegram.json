@@ -1,0 +1,164 @@
+{
+  "name": "Nokfi · What happens in your business, to Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "f50b885f-9a8a-5cdf-8189-105482b96e7b",
+      "name": "Every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The first time it starts from now: nothing old is sent. After that, from the last one sent.\n// To test it by hand with recent events, replace new Date().toISOString() with a date, like this: \"2026-12-24\".\nconst memory = $getWorkflowStaticData('global');\nreturn [{ json: { from: memory.cursor ? 'cursor=' + encodeURIComponent(memory.cursor) : 'since=' + new Date().toISOString() } }];"
+      },
+      "id": "0475dd36-8822-5299-8fc1-977be9174cd4",
+      "name": "Where to go on from",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "notes": "It only remembers while the workflow is active: run by hand, it sends nothing.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "url": "=https://nokfi.app/api/v1/events?limit=50&{{ $json.from }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "id": "e8a471be-f90b-5b63-898c-a12b35efe7b1",
+      "name": "Nokfi · News",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "notes": "Credential: Bearer Auth with your nk_live_… key. To choose events, add &types=invoice.paid,quote.* to the URL",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// One short message per event. Change any text here.\nconst TEXTS = {\n  'analysis.completed': 'Analysis finished',\n  'job.completed': 'Job finished',\n  'job.failed': 'Job failed',\n  'quota.threshold': 'Analyses used today',\n  'fiscal.deadline': 'A tax deadline is near',\n  'invoice.issued': 'Invoice issued',\n  'invoice.cancelled': 'Invoice cancelled',\n  'invoice.rejected': 'Invoice rejected by the customer',\n  'invoice.accepted': 'Rejection undone',\n  'invoice.paid': 'Invoice paid',\n  'invoice.unpaid': 'Payment undone',\n  'verifactu.accepted': 'VERI*FACTU record accepted by the AEAT',\n  'verifactu.rejected': 'VERI*FACTU record rejected by the AEAT',\n  'cash.low': 'Cash will drop below your cushion',\n  'invoice.overdue': 'Invoice overdue',\n  'leak.detected': 'Possible money leak',\n  'agent.entry_added': 'An agent added entries',\n  'agent.approval_requested': 'An agent asks for your OK',\n  'agent.approval_decided': 'You answered an approval',\n  'invoice.sent': 'Invoice sent to the customer',\n  'invoice.reminder_sent': 'Payment reminder sent',\n  'quote.created': 'Quote created',\n  'quote.sent': 'Quote sent to the customer',\n  'quote.viewed': 'The customer opened the quote',\n  'quote.proposal': 'The customer proposes another price',\n  'quote.accepted': 'Quote accepted',\n  'quote.declined': 'Quote declined',\n  'quote.withdrawn': 'The customer withdrew',\n  'quote.deposit_paid': 'Deposit paid',\n  'quote.invoiced': 'Quote invoiced',\n  'ledger.entries_created': 'New entries in the books',\n  'ledger.entry_updated': 'Entry changed',\n  'ledger.entry_deleted': 'Entry deleted',\n  'customer.created': 'New customer',\n  'customer.updated': 'Customer details changed',\n  'customer.deleted': 'Customer deleted'\n};\nconst SKIP = ['agent.entry_added']; // Events you do not want. This one already comes out as “New entries in the books”.\n\nconst euros = (n) => Number(n).toLocaleString('en-GB', { style: 'currency', currency: 'EUR' });\nconst day = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });\nconst html = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n/** What it is about: number, customer and amount. */\nfunction details({ object: o, ref = {} }) {\n  if (ref.threshold) return ref.threshold + ' %';\n  if (ref.date) return day(ref.date);\n  if (!o) return '';\n  if (o.type === 'invoice' || o.type === 'quote') return [o.number, o.customer, euros(o.total)].filter(Boolean).join(' · ');\n  if (o.type === 'customer') return o.name;\n  if (o.type === 'analysis') return o.title;\n  if (o.type === 'approval') return o.status === 'pending' ? 'https://nokfi.app/app/permiso?id=' + o.id : ({ done: 'Approved and done', approved: 'Approved', rejected: 'Rejected', failed: 'Approved, but it could not be done', expired: 'Expired' })[o.status] || '';\n  if (o.type === 'ledger_entries') return o.entries.map(e => [e.name, euros(e.total)].filter(Boolean).join(' ')).join(', ') + (o.count > o.entries.length ? ' and {n} more'.replace('{n}', o.count - o.entries.length) : '');\n  return '';\n}\nconst messages = $json.events.filter(e => !SKIP.includes(e.type)).map(e => {\n  const text = details(e);\n  return { json: { text: '<b>' + html(TEXTS[e.type] || e.type) + '</b>' + (text ? '\\n' + html(text) : '') + (e.agent ? '\\n' + html('Done by {name}'.replace('{name}', e.agent)) : '') } };\n});\n// With nothing to send, remember where we are now.\nif (!messages.length) $getWorkflowStaticData('global').cursor = $json.cursor;\nreturn messages;"
+      },
+      "id": "4d3f50f2-64d3-5dad-846b-f104dc8f127a",
+      "name": "One message per event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "f4a219f2-185e-5a65-8c58-857382e7bf8f",
+      "name": "Send to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        0
+      ],
+      "notes": "Enter the chat ID. For Slack, replace this node with Slack › Send Message.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Only when Telegram has received everything: if it fails, it is repeated in 15 minutes.\n$getWorkflowStaticData('global').cursor = $('Nokfi · News').first().json.cursor;\nreturn [];"
+      },
+      "id": "84582f22-cddf-5199-8110-081ef07e9213",
+      "name": "Remember where we are",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Where to go on from",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Where to go on from": {
+      "main": [
+        [
+          {
+            "node": "Nokfi · News",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nokfi · News": {
+      "main": [
+        [
+          {
+            "node": "One message per event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One message per event": {
+      "main": [
+        [
+          {
+            "node": "Send to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to Telegram": {
+      "main": [
+        [
+          {
+            "node": "Remember where we are",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

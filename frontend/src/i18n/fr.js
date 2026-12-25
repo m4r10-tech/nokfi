@@ -1306,6 +1306,7 @@ export default {
     templatesDesc: 'Flux prêts à importer : téléchargez le JSON, importez-le dans n8n et ajoutez vos identifiants.',
     downloadJson: 'Télécharger le JSON',
     flow: 'Étapes du flux',
+    flowOther: 'Sinon :',
     credentials: 'Identifiants',
     importTitle: 'Comment les importer',
     importSteps: ['Dans Nokfi, créez une clé dans Développeurs → Clés.', 'Dans n8n, créez un identifiant « Bearer Auth » et collez la clé nk_live_…', 'Dans n8n : menu ⋯ → Import from File, puis choisissez le JSON téléchargé.', 'Ouvrez les nœuds annotés, choisissez vos identifiants et indiquez la feuille, le dossier ou le chat.', 'Testez avec « Execute workflow » puis activez-le.'],
@@ -1314,7 +1315,13 @@ export default {
     tpl_drive_title: 'Dossier Drive vers résumé mensuel par e-mail',
     tpl_drive_desc: 'Le 1er de chaque mois, il lit les factures d’un dossier Google Drive et vous envoie (à vous ou à votre comptable) les totaux de base, TVA et retenues, ainsi que les factures à vérifier.',
     tpl_weekly_title: 'Rapport de trésorerie hebdomadaire sur Telegram',
-    tpl_weekly_desc: 'Chaque lundi, il analyse votre feuille de trésorerie et envoie sur Telegram le résumé et les trois priorités de la semaine. Pour Slack, remplacez le dernier nœud.'
+    tpl_weekly_desc: 'Chaque lundi, il analyse votre feuille de trésorerie et envoie sur Telegram le résumé et les trois priorités de la semaine. Pour Slack, remplacez le dernier nœud.',
+    tpl_suppliers_title: 'Factures fournisseurs : de l’e-mail à votre registre',
+    tpl_suppliers_desc: 'Toutes les heures, il cherche des factures dans vos e-mails (PDF, photo ou XML), conserve le document, le lit et inscrit la dépense dans votre registre. Si votre accord est nécessaire, il vous est demandé une seule fois et Nokfi termine tout seul. Ce qui n’est pas une facture ou n’est pas cohérent sort à part pour que vous le vérifiiez.',
+    tpl_sale_title: 'Vente en ligne : facture émise, encaissée et envoyée',
+    tpl_sale_desc: 'Quand une commande est payée dans WooCommerce, il émet la facture pour le total exact payé par le client, la lui envoie et la marque encaissée. S’il manque le NIF au-delà de 400 €, ou si le total ne peut pas tomber juste au centime, il s’arrête avant d’émettre et vous prévient. Pour qu’il ne demande pas votre accord à chaque vente, allez dans Développeurs → Agents et mettez cette clé sur « Agit seul » pour Factures et Encaissements, avec un maximum par action. Il vous le demande quand même avant le premier envoi à chaque client, et toujours s’il n’a pas donné son NIF.',
+    tpl_events_title: 'Ce qui se passe dans votre entreprise, sur Telegram',
+    tpl_events_desc: 'Toutes les 15 minutes, il regarde s’il y a du nouveau (factures encaissées, devis acceptés, accords à donner…) et vous envoie un message court pour chaque chose. Sans nouveauté, il n’envoie rien. Il n’a pas besoin d’adresse publique. Pour Slack, remplacez le nœud Telegram.'
   },
   // S20 (fase 9): «Conectar con un clic» (OAuth del MCP): pantalla /conectar y sección «Conexiones» de Agentes.
   connect: {
@@ -2575,6 +2582,7 @@ export default {
     example: 'Exemple', response: 'Réponse : { id, type, title, report: { summary, key_figures, strengths, priorities, action_plan, glossary }, actions }.',
     n8nTitle: 'Exemple avec n8n',
     n8nSteps: ['Créez un identifiant « Header Auth / Bearer » avec votre clé nk_live_…', 'Ajoutez un nœud HTTP Request : POST https://nokfi.app/api/v1/analyze avec un corps JSON', 'Utilisez $json.report.summary ou $json.report.priorities dans les nœuds suivants (e-mail, Slack, feuille…)'],
+    n8nNode: 'Ou installez le nœud Nokfi (« n8n-nodes-nokfi », dans Settings → Community nodes) : factures, devis, registre et 36 avis pour lancer des flux.',
     spec: 'Spécification complète :', createKey: 'Créer une clé',
     ep_invoices: 'Extraire des factures avec validations',
     invoicesTitle: 'Factures : du PDF au JSON validé',

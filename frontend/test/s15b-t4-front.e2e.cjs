@@ -133,10 +133,11 @@ async function main() {
       const sub = lang === 'es' ? dir : path.join(dir, lang);
       for (const f of fs.readdirSync(sub).filter(x => x.endsWith('.json'))) {
         const wf = JSON.parse(fs.readFileSync(path.join(sub, f), 'utf8'));
-        const bodies = wf.nodes.map(n => n.parameters?.jsonBody).filter(Boolean);
+        // Las peticiones que leen o analizan con IA: su respuesta sale en el idioma pedido. S23: hay plantillas que no usan la IA.
+        const bodies = wf.nodes.filter(n => /\/api\/v1\/(invoices\/extract|analy[sz]e)/.test(n.parameters?.url || '')).map(n => n.parameters.jsonBody), usesAi = !/^(venta-online|avisos-)/.test(f);
         const codes = wf.nodes.map(n => n.parameters?.jsCode).filter(Boolean);
         const sheets = wf.nodes.map(n => n.parameters?.sheetName?.value).filter(Boolean);
-        check(`F4 ${lang}/${f}: lang '${lang}' en la llamada a Nokfi`, bodies.length > 0 && bodies.every(b => b.includes(`lang: '${lang}'`)), bodies);
+        check(`F4 ${lang}/${f}: lang '${lang}' en la llamada a Nokfi`, (bodies.length > 0) === usesAi && bodies.every(b => b.includes(`lang: '${lang}'`)), bodies);
         let compiles = true;
         for (const c of codes) { try { new AsyncFn('$input', '$json', c); } catch (e) { compiles = false; } }
         check(`F4 ${lang}/${f}: el código de los nodos sigue siendo JS válido`, compiles);

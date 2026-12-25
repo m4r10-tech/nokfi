@@ -36,6 +36,7 @@ VITE_API_URL=/api npm run build:spa && node test/s22-meta.e2e.cjs       # S22: p
 VITE_API_URL=/api npm run build:spa && node test/s23-fallos.e2e.cjs     # S23: /api-docs con todo lo que hay y el registro con la herramienta del MCP (Playwright, puertos 4501/4502)
 VITE_API_URL=/api npm run build:spa && node test/s23-libro.e2e.cjs      # S23: lo que pide una IA (corregir un apunte, un cliente, enviar una factura, apuntar con documento), aprobado por el dueño (Playwright, puertos 4511/4512)
 VITE_API_URL=/api npm run build:spa && node test/s23-chat.e2e.cjs       # S23: el permiso que pide una IA desde el chat, en /app/permiso (Playwright, puertos 4541/4542)
+VITE_API_URL=/api npm run build:spa && node test/s23-n8n.e2e.cjs        # S23: las seis plantillas de n8n, su descarga en cada idioma y su sección en /api-docs (Playwright, puertos 4551/4552)
 VITE_API_URL=/api npm run build:spa && node test/s22-version.e2e.cjs    # S22: «Recargar» trae la versión nueva aunque haya algo a medias (Playwright, SW activo; DIST=<carpeta> prueba otra compilación)
 node test/s15b-cifras.test.mjs   # CSV del libro, trimestres traducidos, errores de XML (sin navegador)
 VITE_API_URL=/api npx vite build && node test/s15b-cifras.e2e.cjs   # Impuestos, Cobros, Libro e Inicio en Chromium (Playwright)

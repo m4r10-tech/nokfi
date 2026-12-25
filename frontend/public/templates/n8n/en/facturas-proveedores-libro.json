@@ -1,0 +1,306 @@
+{
+  "name": "Nokfi · Supplier invoices, from email to your books",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "has:attachment (filename:pdf OR filename:jpg OR filename:png OR filename:xml)"
+        },
+        "options": {
+          "downloadAttachments": true,
+          "dataPropertyAttachmentsPrefixName": "attachment_"
+        }
+      },
+      "id": "18483985-55e6-5683-86e8-721c54581625",
+      "name": "Email with invoices",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "notes": "Choose your Gmail account. Change the filter if you only want one label.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per attached invoice: PDF, photo or e-invoice (XML).\nconst TYPES = /\\.(pdf|jpe?g|png|webp|xml|xsig)$/i;\nconst files = [];\n$input.all().forEach((mail, i) => {\n  for (const [key, file] of Object.entries(mail.binary || {})) {\n    const name = file.fileName || key;\n    if (TYPES.test(name) || /^(application\\/pdf|image\\/(jpeg|png|webp)|(application|text)\\/xml)$/.test(file.mimeType)) {\n      files.push({ json: { file_name: name }, binary: { data: file }, pairedItem: i });\n    }\n  }\n});\nreturn files;"
+      },
+      "id": "bb1f819c-5c10-58c2-89ac-e00f122f7892",
+      "name": "One item per file",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://nokfi.app/api/v1/files?name={{ encodeURIComponent($json.file_name) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "id": "c6a0657e-4280-5002-8044-089ee8f877ad",
+      "name": "Nokfi · Upload the file",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "onError": "continueErrorOutput",
+      "notes": "Credential: Bearer Auth with your nk_live_… key. The file is kept encrypted in Nokfi.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://nokfi.app/api/v1/invoices/extract",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ files: [{ file_id: $json.file_id, name: $json.name }], lang: 'en' }) }}",
+        "options": {}
+      },
+      "id": "50325183-364b-5e98-8638-ff20801a53fa",
+      "name": "Nokfi · Read the invoice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "onError": "continueErrorOutput",
+      "notes": "The same credential. It uses 1 analysis per file.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Separates the invoices that can be saved from the ones to look at.\nconst isDate = (d) => /^\\d{4}-\\d{2}-\\d{2}$/.test(d || '');\nconst entries = [], review = [];\nfor (const answer of $input.all()) {\n  for (const inv of answer.json.invoices || []) {\n    const reason = inv.is_invoice === false ? 'It is not an invoice'\n      : !Number(inv.total) ? 'The amounts cannot be read'\n      : !inv.checks.totals_ok ? 'The total does not add up'\n      : !isDate(inv.invoice_date) ? 'The date cannot be read'\n      : !inv.issuer_name && !inv.issuer_nif ? 'The supplier cannot be read' : '';\n    if (reason) {\n      review.push({ json: { reason, file_name: inv.file_name, supplier: inv.issuer_name, number: inv.invoice_number, date: inv.invoice_date, total: inv.total, warnings: (inv.warnings || []).map(w => w.message).join(' · ') } });\n      continue;\n    }\n    entries.push({\n      type: 'expense', paid: false, file_id: inv.file_id, // still to be paid\n      party_name: inv.issuer_name, party_nif: inv.issuer_nif, invoice_number: inv.invoice_number, concept: inv.concept, category: inv.category,\n      invoice_date: inv.invoice_date, due_date: isDate(inv.due_date) ? inv.due_date : '',\n      base: inv.base, vat_rate: inv.vat_rate, vat_amount: inv.vat_amount, irpf_rate: inv.irpf_rate, irpf_amount: inv.irpf_amount, total: inv.total\n    });\n  }\n}\n// All in one request (20 at most): if your approval is needed, you are asked only once.\nconst batches = [];\nfor (let k = 0; k < entries.length; k += 20) batches.push({ json: { entries: entries.slice(k, k + 20) } });\nreturn [...batches, ...review];"
+      },
+      "id": "6e5663c1-f02c-5fec-8d0a-b011a4466086",
+      "name": "Check what was read",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "934c4000-b958-5bcb-8000-03baf18baf9d",
+              "leftValue": "={{ Array.isArray($json.entries) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "fd57ae21-273a-5eb4-817f-3d61d9c1dd18",
+      "name": "Can it be saved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://nokfi.app/api/v1/ledger",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'n8n-' + $json.entries[0].file_id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ entries: $json.entries }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "dfe0baa0-c5cd-5d68-849c-c9338bbdb814",
+      "name": "Nokfi · Save to the books",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        -100
+      ],
+      "notes": "The same credential. If your approval is needed, you get an email: when you say yes, Nokfi saves them by itself.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// One row per invoice. If Nokfi asks for your approval, it is not an error: it saves them when you say yes.\nconst out = [];\n$input.all().forEach((answer, i) => {\n  const r = answer.json, waiting = r.error === 'owner_approval_required';\n  if (!waiting && !Array.isArray(r.ledger_entry_ids)) throw new Error('Nokfi: ' + (r.message || r.error || 'no answer'));\n  const repeated = (r.duplicates || []).map(d => d.index);\n  $('Check what was read').itemMatching(i).json.entries.forEach((e, k) => out.push({ json: {\n    status: waiting ? 'Waiting for your approval' : repeated.includes(k) ? 'Already in the books' : 'Saved',\n    supplier: e.party_name, number: e.invoice_number, date: e.invoice_date, total: e.total, ...(waiting ? { approve_url: r.approve_url } : {})\n  }, pairedItem: i }));\n});\nreturn out;"
+      },
+      "id": "15e7269b-528b-5ae1-8cc7-8d3ceb9f6da7",
+      "name": "Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        -100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a05d3e35-72a7-5415-8a22-8bb89d1109bf",
+      "name": "To review",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        180
+      ],
+      "notes": "What is not saved. Connect an email, Telegram or a sheet here.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Email with invoices": {
+      "main": [
+        [
+          {
+            "node": "One item per file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per file": {
+      "main": [
+        [
+          {
+            "node": "Nokfi · Upload the file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nokfi · Upload the file": {
+      "main": [
+        [
+          {
+            "node": "Nokfi · Read the invoice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "To review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nokfi · Read the invoice": {
+      "main": [
+        [
+          {
+            "node": "Check what was read",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "To review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check what was read": {
+      "main": [
+        [
+          {
+            "node": "Can it be saved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Can it be saved?": {
+      "main": [
+        [
+          {
+            "node": "Nokfi · Save to the books",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "To review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nokfi · Save to the books": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

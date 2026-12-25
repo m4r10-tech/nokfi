@@ -1,0 +1,306 @@
+{
+  "name": "Nokfi · Factures fournisseurs, de l’e-mail à votre registre",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "has:attachment (filename:pdf OR filename:jpg OR filename:png OR filename:xml)"
+        },
+        "options": {
+          "downloadAttachments": true,
+          "dataPropertyAttachmentsPrefixName": "attachment_"
+        }
+      },
+      "id": "18483985-55e6-5683-86e8-721c54581625",
+      "name": "E-mail avec factures",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "notes": "Choisissez votre compte Gmail. Changez le filtre si vous ne voulez qu’un libellé.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Un élément par facture jointe : PDF, photo ou facture électronique (XML).\nconst TYPES = /\\.(pdf|jpe?g|png|webp|xml|xsig)$/i;\nconst files = [];\n$input.all().forEach((mail, i) => {\n  for (const [key, file] of Object.entries(mail.binary || {})) {\n    const name = file.fileName || key;\n    if (TYPES.test(name) || /^(application\\/pdf|image\\/(jpeg|png|webp)|(application|text)\\/xml)$/.test(file.mimeType)) {\n      files.push({ json: { file_name: name }, binary: { data: file }, pairedItem: i });\n    }\n  }\n});\nreturn files;"
+      },
+      "id": "bb1f819c-5c10-58c2-89ac-e00f122f7892",
+      "name": "Un élément par fichier",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://nokfi.app/api/v1/files?name={{ encodeURIComponent($json.file_name) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "id": "c6a0657e-4280-5002-8044-089ee8f877ad",
+      "name": "Nokfi · Envoyer le fichier",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "onError": "continueErrorOutput",
+      "notes": "Identifiant : Bearer Auth avec votre clé nk_live_… Le fichier est conservé chiffré dans Nokfi.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://nokfi.app/api/v1/invoices/extract",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ files: [{ file_id: $json.file_id, name: $json.name }], lang: 'fr' }) }}",
+        "options": {}
+      },
+      "id": "50325183-364b-5e98-8638-ff20801a53fa",
+      "name": "Nokfi · Lire la facture",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "onError": "continueErrorOutput",
+      "notes": "Le même identifiant. Utilise 1 analyse par fichier.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Sépare les factures à inscrire de celles à vérifier.\nconst isDate = (d) => /^\\d{4}-\\d{2}-\\d{2}$/.test(d || '');\nconst entries = [], review = [];\nfor (const answer of $input.all()) {\n  for (const inv of answer.json.invoices || []) {\n    const reason = inv.is_invoice === false ? 'Ce n’est pas une facture'\n      : !Number(inv.total) ? 'Montants illisibles'\n      : !inv.checks.totals_ok ? 'Le total n’est pas cohérent'\n      : !isDate(inv.invoice_date) ? 'Date illisible'\n      : !inv.issuer_name && !inv.issuer_nif ? 'Fournisseur illisible' : '';\n    if (reason) {\n      review.push({ json: { reason, file_name: inv.file_name, supplier: inv.issuer_name, number: inv.invoice_number, date: inv.invoice_date, total: inv.total, warnings: (inv.warnings || []).map(w => w.message).join(' · ') } });\n      continue;\n    }\n    entries.push({\n      type: 'expense', paid: false, file_id: inv.file_id, // encore à payer\n      party_name: inv.issuer_name, party_nif: inv.issuer_nif, invoice_number: inv.invoice_number, concept: inv.concept, category: inv.category,\n      invoice_date: inv.invoice_date, due_date: isDate(inv.due_date) ? inv.due_date : '',\n      base: inv.base, vat_rate: inv.vat_rate, vat_amount: inv.vat_amount, irpf_rate: inv.irpf_rate, irpf_amount: inv.irpf_amount, total: inv.total\n    });\n  }\n}\n// Toutes en une demande (20 au maximum) : si votre accord est nécessaire, il n’est demandé qu’une fois.\nconst batches = [];\nfor (let k = 0; k < entries.length; k += 20) batches.push({ json: { entries: entries.slice(k, k + 20) } });\nreturn [...batches, ...review];"
+      },
+      "id": "6e5663c1-f02c-5fec-8d0a-b011a4466086",
+      "name": "Vérifier la lecture",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "934c4000-b958-5bcb-8000-03baf18baf9d",
+              "leftValue": "={{ Array.isArray($json.entries) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "fd57ae21-273a-5eb4-817f-3d61d9c1dd18",
+      "name": "Peut-on l’enregistrer ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://nokfi.app/api/v1/ledger",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'n8n-' + $json.entries[0].file_id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ entries: $json.entries }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "dfe0baa0-c5cd-5d68-849c-c9338bbdb814",
+      "name": "Nokfi · Inscrire dans le registre",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        -100
+      ],
+      "notes": "Le même identifiant. Si votre accord est nécessaire, vous recevez un e-mail : dès votre oui, Nokfi les inscrit tout seul.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Une ligne par facture. Si Nokfi demande votre accord, ce n’est pas une erreur : il les inscrit dès votre oui.\nconst out = [];\n$input.all().forEach((answer, i) => {\n  const r = answer.json, waiting = r.error === 'owner_approval_required';\n  if (!waiting && !Array.isArray(r.ledger_entry_ids)) throw new Error('Nokfi: ' + (r.message || r.error || 'pas de réponse'));\n  const repeated = (r.duplicates || []).map(d => d.index);\n  $('Vérifier la lecture').itemMatching(i).json.entries.forEach((e, k) => out.push({ json: {\n    status: waiting ? 'En attente de votre accord' : repeated.includes(k) ? 'Déjà dans le registre' : 'Inscrite',\n    supplier: e.party_name, number: e.invoice_number, date: e.invoice_date, total: e.total, ...(waiting ? { approve_url: r.approve_url } : {})\n  }, pairedItem: i }));\n});\nreturn out;"
+      },
+      "id": "15e7269b-528b-5ae1-8cc7-8d3ceb9f6da7",
+      "name": "Résultat",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        -100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a05d3e35-72a7-5415-8a22-8bb89d1109bf",
+      "name": "À vérifier",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        180
+      ],
+      "notes": "Ce qui n’est pas inscrit. Reliez ici un e-mail, Telegram ou une feuille.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "E-mail avec factures": {
+      "main": [
+        [
+          {
+            "node": "Un élément par fichier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un élément par fichier": {
+      "main": [
+        [
+          {
+            "node": "Nokfi · Envoyer le fichier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nokfi · Envoyer le fichier": {
+      "main": [
+        [
+          {
+            "node": "Nokfi · Lire la facture",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "À vérifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nokfi · Lire la facture": {
+      "main": [
+        [
+          {
+            "node": "Vérifier la lecture",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "À vérifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vérifier la lecture": {
+      "main": [
+        [
+          {
+            "node": "Peut-on l’enregistrer ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Peut-on l’enregistrer ?": {
+      "main": [
+        [
+          {
+            "node": "Nokfi · Inscrire dans le registre",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "À vérifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nokfi · Inscrire dans le registre": {
+      "main": [
+        [
+          {
+            "node": "Résultat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

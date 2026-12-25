@@ -3,7 +3,7 @@ import { Download, ArrowRight, KeyRound } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
 import PageHeader from '../../components/PageHeader';
 import { Section, Badge } from '../../components/ui';
-import { N8N_TEMPLATES, templateFile } from './templates';
+import { N8N_TEMPLATES, templateFile, flowOf } from './templates';
 
 /**
  * Sesión 7 — Desarrolladores › Plantillas: flujos de n8n para importar. Cada
@@ -30,16 +30,12 @@ function TemplateCard({ tpl }) {
   const [steps, setSteps] = useState(null);
   const file = templateFile(tpl, lang);
 
-  // Pasos en el orden de las conexiones, empezando por el nodo que nadie alimenta.
+  // Los pasos salen de las conexiones del propio JSON.
   useEffect(() => {
     let alive = true;
     fetch(file).then(r => r.json()).then(wf => {
-      const targets = new Set(Object.values(wf.connections).flatMap(c => c.main.flat().map(x => x.node)));
-      let name = wf.nodes.find(n => !targets.has(n.name))?.name;
-      const order = [];
-      while (name && !order.includes(name)) { order.push(name); name = wf.connections[name]?.main?.[0]?.[0]?.node; }
-      if (alive) setSteps(order);
-    }).catch(() => alive && setSteps([]));
+      if (alive) setSteps(flowOf(wf));
+    }).catch(() => alive && setSteps(null));
     return () => { alive = false; };
   }, [file]);
 
@@ -52,16 +48,22 @@ function TemplateCard({ tpl }) {
         </div>
         <a href={file} download className="btn btn-primary btn-sm shrink-0 self-start"><Download size={14} /> {t('dev.downloadJson')}</a>
       </div>
-      {steps?.length > 0 && (
+      {steps?.main.length > 0 && (
         <ol className="flex flex-wrap items-center gap-1.5" aria-label={t('dev.flow')}>
-          {steps.map((s, i) => (
+          {steps.main.map((s, i) => (
             <li key={s} className="flex items-center gap-1.5">
-              <span className="text-xs rounded-md px-2 py-1" style={{ background: s.startsWith('Nokfi') ? 'var(--accent-soft)' : 'var(--surface-2)', color: s.startsWith('Nokfi') ? 'var(--accent-text)' : 'var(--text-secondary)' }}>{s}</span>
-              {i < steps.length - 1 && <ArrowRight size={12} style={{ color: 'var(--text-muted)' }} aria-hidden="true" />}
+              <Step name={s} />
+              {i < steps.main.length - 1 && <Arrow />}
             </li>
           ))}
         </ol>
       )}
+      {steps?.other.map(({ from, to }) => (
+        <div key={from} className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{t('dev.flowOther')}</span>
+          <Step name={from} /> <Arrow /> {to.map(s => <Step key={s} name={s} />)}
+        </div>
+      ))}
       <div className="flex flex-wrap items-center gap-1.5 text-xs" style={{ color: 'var(--text-muted)' }}>
         <KeyRound size={12} /> {t('dev.credentials')}:
         {tpl.credentials.map(c => <Badge key={c}>{c}</Badge>)}
@@ -69,3 +71,9 @@ function TemplateCard({ tpl }) {
     </section>
   );
 }
+
+function Step({ name }) {
+  const own = name.startsWith('Nokfi');
+  return <span className="text-xs rounded-md px-2 py-1" style={{ background: own ? 'var(--accent-soft)' : 'var(--surface-2)', color: own ? 'var(--accent-text)' : 'var(--text-secondary)' }}>{name}</span>;
+}
+const Arrow = () => <ArrowRight size={12} className="shrink-0" style={{ color: 'var(--text-muted)' }} aria-hidden="true" />;

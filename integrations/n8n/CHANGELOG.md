@@ -1,6 +1,21 @@
 # Changelog
 
-## Unreleased (API, no node change)
+## 0.5.0
+
+Workflows saved with 0.4.0 make the same requests and return the same data.
+
+- New **Ledger Entry** resource, with **Save Supplier Invoices**: the attachments of an email are uploaded, read, checked and saved in your books with their document, one item out per invoice. Also Create, Get, Get Many (or totals), Update, Mark as Paid, Attach File and Download File.
+- New **Quote** resource: Create, Get, Get Many, Send (with a link to accept online and a deposit), Set Status, Convert to Invoice and Download.
+- New **Recurring Invoice**, **Business** (briefing, spendable money, check before acting, quarter status, ask a supplier for an invoice), **Approval** and **Event** resources.
+- Invoice: **Send**, **Get Receivables** and **Send Payment Reminder**; *Send to the Customer* in Issue; *Paid* filter in Get Many. Customer: **Get** and **Update**.
+- **If the Owner Must Approve** in every operation that asks for it: return the item as pending, wait for the answer (up to 60 minutes) or stop with an error. The operations that already existed still stop with an error by default, now with the link to approve.
+- Nokfi Trigger: all **36 events** (13 before), grouped by name, and **Only Changes Made By** so that a workflow that writes to Nokfi does not start itself.
+- **Return All** in every list. It is on by default in Customer › Get Many, which already returned all of them.
+- A rate-limited request (429) waits up to 60 s, as Nokfi says, and is repeated once.
+- Errors show Nokfi's message, code and field.
+- Fixed: Analysis › Create failed with "Could not get parameter" for every type other than Spreadsheet, and *Data (JSON)* was not shown.
+
+API changes since 0.4.0 (they need no new node version):
 
 - Also in MCP server 2.0.0: protocol 2026-07-28, next to the previous versions, which do not change. In apps that can open links, the owner's approval opens from the chat and the same call returns the result. For everyone else (REST and n8n included), `owner_approval_required` adds `approve_url`, a page where the signed-in owner decides, and `get_approval` accepts `wait_seconds` (up to 45) to wait for the answer in one call. `/api/mcp?tools=invoices,quotes` shows only some groups of tools; `read`, only those that do not write.
 - Also in MCP server 2.0.0: 17 new webhook events (invoices sent, payment reminders, every step of a quote, books and customers), each with `source`: `owner`, `agent`, `automation` or `customer`. Webhooks subscribed to `*` get them too; the existing 19 do not change. If a workflow writes to Nokfi and also listens to it, skip events with `source: agent` to avoid loops. New `GET /events` to poll without a webhook, and the `whats_new` tool. 57 tools.
