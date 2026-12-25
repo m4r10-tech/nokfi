@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2385**.
+> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2396**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -859,6 +859,11 @@ incluida, no cambian. Un dato mal escrito o desconocido da `400 invalid_input` c
   Devuelve `{ sent: true, invoice_id, number, to }`. A la misma dirección, una vez cada 24 horas → `409 already_sent` con
   `sent_at`, salvo con `resend: true`. Otros errores: `409 customer_email_missing`, `409 invoice_cancelled`, `502 email_failed`,
   `503 email_unavailable` y `429 send_rate_limited` (30 envíos por hora y cuenta, los mismos que en la web).
+- `POST /invoices` y `/rectify` admiten `taxes: [{ vat_rate, vat_amount }]`, para quien ya cobró un precio con el IVA incluido. Al 21 %,
+  uno de cada seis totales no sale con ninguna base y su IVA redondeado (10,00 €: 8,26 + 1,73 = 9,99 y 8,27 + 1,74 = 10,01). Se manda la
+  cuota de cada tipo, a **0,01 €** como mucho de base × tipo (si no, `400 invalid_input`, `field: taxes`); el tipo que falte se calcula.
+  Con el total cobrado: base = total ÷ (1 + tipo) redondeada, y cuota = total − base (8,26 + 1,74). Al rectificar un tipo entero se devuelve su misma cuota.
+- Una factura que no se puede emitir (un dato mal) contesta su error antes de pedir permiso al dueño.
 - `POST /invoices` y `/rectify` admiten `send: true`: emitir y enviar, con **un solo permiso** para las dos cosas. Va al email guardado
   del cliente o, si no tiene, al que lleva `customer`. Se comprueba antes: sin email, `409 customer_email_missing` y **no se emite
   nada**. La respuesta añade `to` y `sent`. Si el email falla, la factura ya existe: `201` con `sent: false` y `send_error`; se envía

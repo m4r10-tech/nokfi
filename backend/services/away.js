@@ -114,7 +114,7 @@ function amountOf(license_id, a) {
   if (args && a.tool === 'mark_entry_paid') return F.getEntry(license_id, Number(args.ledger_entry_id))?.total ?? a.amount;
   if (args?.customer_id && a.tool === 'issue_invoice' && args.equivalence_surcharge === undefined && D.getCustomer(license_id, Number(args.customer_id))?.equivalence_surcharge) {
     const l = M.normalizeLines(args.lines, { surcharge: true });
-    return l.lines ? M.computeTotals(l.lines, 0).total : a.amount;
+    return (l.lines && M.computeTotals(l.lines, 0, { asked: args.taxes }).total) ?? a.amount;
   }
   return a.amount;
 }

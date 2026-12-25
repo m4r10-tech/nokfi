@@ -80,9 +80,10 @@ const rejectedAnswer = (id) => forbid({ error: 'owner_rejected', approval_id: id
 /**
  * Ejecuta `run` si el agente puede. Sin apiKey (la web: es el dueño) no hay control.
  * `chat` (S23): el cliente puede abrirle la página del permiso al dueño; el email espera 3 minutos por si lo decide ahí.
+ * `check` (S23): justo antes de preguntar algo nuevo, el error que daría hacerlo, o null.
  * @returns {Promise<{status, body}>}
  */
-async function guarded({ license, apiKey, livemode, tool, area, amount = null, payload = {}, summary = {}, legacy = false, alwaysAsk = false, body, replay = false, delegate = false, follow = false, chat = false }, run) {
+async function guarded({ license, apiKey, livemode, tool, area, amount = null, payload = {}, summary = {}, legacy = false, alwaysAsk = false, body, replay = false, delegate = false, follow = false, chat = false, check = null }, run) {
   const profile = apiKey ? A.getProfile(apiKey.id) : null;
   if (!apiKey || (legacy && !profile)) return run();
   Sec.secretId(); // sin secreto válido no habrá comprobante: se para ANTES de hacer nada
@@ -107,6 +108,8 @@ async function guarded({ license, apiKey, livemode, tool, area, amount = null, p
     const Appr = require('../approvals');
     if (approval && livemode && !chat && !replay && A.takeNotice(approval.id)) Appr.notify(license, 'agent', approval.id); // antes en el chat y ahora no: el email ya no espera
     if (!approval) {
+      const no = check?.();
+      if (no) return no;
       if (A.countPending(license.id) >= MAX_PENDING) return { status: 429, body: { error: 'too_many_pending_approvals', message: 'Hay demasiadas acciones esperando al dueño. Pídele que las revise en Desarrolladores → Agentes.' } };
       const later = livemode && chat ? Appr.emailLater(license) : null;
       approval = A.createApproval({ license_id: license.id, key_id: apiKey.id, tool, area, amount, hash, summary, livemode, args: body ?? payload, notify_at: later });

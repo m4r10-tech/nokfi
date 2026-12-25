@@ -26,7 +26,8 @@ export function lineAmount(l) {
   return r2(q * p * (1 - (Number(l.discount_pct) || 0) / 100));
 }
 
-export function computeTotals(lines, irpfRate, surcharge) {
+/** `original` (S23): al rectificar un tipo entero, su misma cuota al céntimo, como el servidor. */
+export function computeTotals(lines, irpfRate, surcharge, original = null) {
   const groups = new Map();
   for (const l of lines) {
     const vat = Number(l.vat_rate);
@@ -36,8 +37,9 @@ export function computeTotals(lines, irpfRate, surcharge) {
     g.base = r2(g.base + lineAmount(l));
     groups.set(key, g);
   }
+  const back = (g) => { const o = original?.taxes?.find(x => x.vat_rate === g.vat_rate && x.base && x.base === -g.base); return o && r2(-o.vat_amount); };
   const taxes = [...groups.values()].sort((a, b) => b.vat_rate - a.vat_rate)
-    .map(g => ({ ...g, vat_amount: r2(g.base * g.vat_rate / 100), re_amount: r2(g.base * g.re_rate / 100) }));
+    .map(g => ({ ...g, vat_amount: back(g) ?? r2(g.base * g.vat_rate / 100), re_amount: r2(g.base * g.re_rate / 100) }));
   const base = r2(taxes.reduce((s, g) => s + g.base, 0));
   const vat = r2(taxes.reduce((s, g) => s + g.vat_amount, 0));
   const re = r2(taxes.reduce((s, g) => s + g.re_amount, 0));

@@ -18,7 +18,7 @@ const entry = `
 export { sheetBytes, toCsv } from './src/middleware/exports/office.js';
 export { signedEur, periodsOutside } from './src/pages/finance/Ledger.jsx';
 export { showIrpf } from './src/components/finance/EntryForm.jsx';
-export { IRPF_RATES, irpfHintKey } from './src/components/finance/invoiceUtils.js';
+export { IRPF_RATES, irpfHintKey, computeTotals } from './src/components/finance/invoiceUtils.js';
 export { translate, loadLanguage } from './src/i18n/index.js';
 `;
 await build({
@@ -108,5 +108,12 @@ check('el 130 explica el 5 % de difícil justificación', LANGS.every(l => /5 %/
 check('lectura de facturas electrónicas: «no gasta créditos» (no «análisis»)', ['xmlFree', 'willReadFree', 'xmlInBatch'].every(k => /crédito/.test(mod.translate('es', `finance.import.${k}`, { n: 2 })))
   && !/análisis/.test(mod.translate('es', 'finance.import.willReadFree', { n: 1 })) && /credit/.test(mod.translate('en', 'finance.import.xmlInBatch', { n: 2 })));
 check('pl: «Zużyje to 1 kredyt» también con 2-4 y 5+ facturas', /kredyt/.test(mod.translate('pl', 'finance.import.willRead', { n: 3 })) && /kredyt/.test(mod.translate('pl', 'finance.import.willRead', { n: 7 })));
+
+// S23: una factura con la cuota ajustada un céntimo (8,29 € + 1,75 €) se rectifica por el mismo total, como en el servidor.
+{
+  const line = (quantity) => ({ quantity, unit_price: 8.29, vat_rate: 21 }), paid = { taxes: [{ vat_rate: 21, base: 8.29, vat_amount: 1.75 }] };
+  check('rectificar entera devuelve la misma cuota al céntimo', mod.computeTotals([line(-1)], 0, false, paid).total === -10.04);
+  check('sin ajuste, o al rectificar otra cantidad, el IVA se calcula', mod.computeTotals([line(1)], 0, false).total === 10.03 && mod.computeTotals([line(-2)], 0, false, paid).vat_amount === -3.48);
+}
 
 process.exit(fail ? 1 : 0);

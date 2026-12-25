@@ -184,8 +184,7 @@ module.exports = async function session23N8nTests({ call, check, getDB }) {
       const none = Array.from({ length: 200 }, (_, k) => 1000 + k).find(g => !base21(g)) / 100;
       const stops = async (name, o, why) => { const r = await sell(order({ number: 1100 + ++n, ...o })); check(`S23N venta: ${name} → para antes de emitir y lo dice`, () => why.test(r.error?.message || '') && /No se ha emitido nada/.test(r.error.message) && r.requests.length === 0); };
       await stops('sin NIF y más de 400 €', { items: [{ gross: 484 }] }, /NIF/);
-      await stops('un total que no puede cuadrar', { items: [{ gross: none }] }, /exactamente/);
-      await stops('un cobro que no es la suma de las líneas', { items: [{ gross: 121 }], total: 100 }, /exactamente/);
+      await stops('un cobro que no es la suma de las líneas', { items: [{ gross: 121 }], total: 100 }, /no coincide/);
       await stops('otra moneda', { items: [{ gross: 121 }], currency: 'USD' }, /euros/);
       await stops('un IVA que no es de España', { items: [{ gross: 120, rate: 20 }] }, /4, 10 o 21/);
       await stops('un producto sin IVA', { items: [{ gross: 121 }, { gross: 10, rate: 0 }] }, /4, 10 o 21/);
@@ -194,23 +193,55 @@ module.exports = async function session23N8nTests({ call, check, getDB }) {
         check(`S23N venta: pedido ${name} → nada`, () => !r.error && r.requests.length === 0);
       }
       check('S23N venta: nada de lo anterior ha emitido una factura', () => invoices(shop).length === before);
+      const r = await sell(order({ number: 1300, nif: '12345678Z', items: [{ gross: none, name: 'Taza' }] })), i = last();
+      check('S23N venta: un total que no sale con el IVA redondeado → la factura de justo lo que se pagó, enviada y cobrada', () => !r.error && i.total === none && i.paid === true && i.vat_amount !== M.r2(i.base * 0.21));
     }
     {
       // Mil pedidos inventados, siempre los mismos: o el total de Nokfi es lo que se pagó, o no se emite.
       let seed = 7; const rnd = (k) => { seed = (seed * 48271) % 2147483647; return seed % k; };
-      let exact = 0, stopped = 0; const wrong = [], two = { exact: 0, stopped: 0 };
+      let exact = 0, cent = 0; const wrong = [];
       const code = wfSale.nodes[1], one = { nodes: [wfSale.nodes[0], code], connections: { [wfSale.nodes[0].name]: { main: [[{ node: code.name }]] } } };
       for (let k = 0; k < 1000; k++) {
         const items = Array.from({ length: 1 + rnd(4) }, () => ({ gross: (50 + rnd(9000)) / 100, quantity: 1 + rnd(9), rate: [21, 21, 10, 4][rnd(4)] }));
-        const o = order({ number: k, items, shipping: rnd(2) ? { gross: (300 + rnd(500)) / 100 } : undefined, nif: '12345678Z' }), rates = new Set([...items.map(x => x.rate), ...(o.json.shipping_lines.length ? [21] : [])]);
+        const o = order({ number: k, items, shipping: rnd(2) ? { gross: (300 + rnd(500)) / 100 } : undefined, nif: '12345678Z' });
         const r = await flow(one, shop, [o]), made = r.ran[code.name]?.[0]?.json.invoice;
-        if (!made) { stopped++; if (!/exactamente/.test(r.error?.message)) wrong.push([k, r.error?.message]); if (rates.size > 1) two.stopped++; continue; }
-        if (rates.size > 1) two.exact++;
-        const L = M.normalizeLines(made.lines, { surcharge: false }), total = L.lines && M.computeTotals(L.lines, 0).total;
-        if (total === Number(o.json.total)) exact++; else wrong.push([k, total, o.json.total]);
+        const L = made && M.normalizeLines(made.lines, { surcharge: false }), t = L?.lines && M.computeTotals(L.lines, 0, { asked: made.taxes });
+        if (t?.total !== Number(o.json.total)) { wrong.push([k, t, o.json.total, r.error?.message]); continue; }
+        exact++; if (M.adjustedTaxes(t)) cent++;
       }
-      check(`S23N venta: mil pedidos al azar → ${exact} con el total exacto y ${stopped} que no pueden cuadrar; ninguno mal`, () => (!wrong.length || (console.log('   ', wrong.slice(0, 5)), false)) && exact > 850 && exact + stopped === 1000);
-      check(`S23N venta: con dos tipos de IVA casi siempre cuadra (${two.exact} de ${two.exact + two.stopped})`, () => two.exact / (two.exact + two.stopped) > 0.98);
+      check(`S23N venta: mil pedidos al azar → los mil con el total exacto (${cent}, con un céntimo de ajuste en el IVA)`, () => (!wrong.length || (console.log('   ', wrong.slice(0, 5)), false)) && exact === 1000 && cent > 50);
+    }
+    /* ── 4 bis. La cuota de IVA que manda quien ya cobró ── */
+    {
+      const a = account(); level(a, 3); let k = 0; const C = { name: 'Garaje Sur SL', tax_id: 'A58818501', address: 'Calle Dos 2', postal_code: '28002', city: 'Madrid', province: 'Madrid' };
+      const post = (body, path = '/invoices') => call('POST', `/api/v1${path}`, { auth: a.key, headers: { 'Idempotency-Key': `cuota-${++k}` }, body });
+      const line = (unit_price, vat_rate = 21, quantity = 1) => ({ description: 'Taza', quantity, unit_price, vat_rate });
+      const base = 8.29, own = M.r2(base * 0.21), up = M.r2(own + 0.01);
+      const one = (await post({ customer: C, lines: [line(base)], taxes: [{ vat_rate: 21, vat_amount: up }] })).data;
+      check('S23N cuota: la que manda quien cobró, a un céntimo de la calculada, es la de la factura', () => one.vat_amount === up && one.total === M.r2(base + up) && one.taxes[0].vat_amount === up);
+      const entry = (await call('GET', '/api/v1/ledger?q=' + one.number, { auth: a.key })).data.entries[0];
+      check('S23N cuota: el libro lleva la misma', () => entry.vat_amount === up && entry.total === one.total);
+      const files = await Promise.all(['ubl', 'facturae', 'cii'].map(async f => (await call('GET', `/api/v1/invoices/${one.id}/xml?format=${f}`, { auth: a.key })))), text = (f) => (typeof f.data === 'string' ? f.data : JSON.stringify(f.data));
+      check('S23N cuota: los tres formatos electrónicos llevan esa cuota y ese total', () => files.every(f => f.status === 200 && text(f).includes(up.toFixed(2)) && text(f).includes(one.total.toFixed(2))) || (console.log('   ', files.map(f => [f.status, text(f).slice(0, 200)])), false));
+      const vf = getDB().prepare('SELECT * FROM verifactu_records WHERE invoice_id = ?').get(one.id);
+      check('S23N cuota: y el registro de VERI*FACTU', () => JSON.stringify(vf).includes(up.toFixed(2)) && JSON.stringify(vf).includes(one.total.toFixed(2)));
+      const bad = await Promise.all([[{ vat_rate: 21, vat_amount: M.r2(own + 0.02) }], [{ vat_rate: 10, vat_amount: 1 }], [{ vat_rate: 21, vat_amount: up }, { vat_rate: 21, vat_amount: up }], [{ vat_rate: 21, vat_amount: up + 0.001 }], [{ vat_rate: 21, vat_amount: String(up) }], [null], 'x', { vat_rate: 21 }].map(taxes => post({ customer: C, lines: [line(base)], taxes })));
+      check('S23N cuota: a más de un céntimo, de un tipo que no está, repetida, con milésimas o mal escrita → 400', () => bad.every(r => r.status === 400 && r.data.field === 'taxes' && /céntimo/.test(r.data.message)) || (console.log('   ', bad.map(r => [r.status, r.data])), false));
+      const zero = await post({ customer: C, exemption: 'E1', lines: [line(10, 0)], taxes: [{ vat_rate: 0, vat_amount: 0.01 }] });
+      check('S23N cuota: y sin preguntar antes al dueño', () => pending(a).length === 0);
+      check('S23N cuota: a una línea al 0 % no se le puede poner IVA', () => zero.status === 400 && zero.data.field === 'taxes');
+      const two = (await post({ customer: C, lines: [line(base), line(5, 10)], taxes: [{ vat_rate: 21, vat_amount: up }] })).data;
+      check('S23N cuota: el tipo que no se manda se calcula', () => two.taxes.find(t => t.vat_rate === 10).vat_amount === 0.5 && two.total === M.r2(base + up + 5.5));
+      const undo = (await post({ rectification_reason: 'Devolución', lines: [line(base, 21, -1)] }, `/invoices/${one.id}/rectify`)).data;
+      check('S23N cuota: al rectificarla entera se devuelve lo mismo, al céntimo', () => undo.total === -one.total && undo.vat_amount === -up || (console.log('   ', undo), false));
+      const partial = (await post({ rectification_reason: 'Parte', lines: [line(1, 21, -1)] }, `/invoices/${two.id}/rectify`)).data;
+      check('S23N cuota: y rectificar una parte se calcula como siempre', () => partial.vat_amount === -0.21);
+      const rec = await call('POST', '/api/invoicing/recurring', { auth: a.web, body: { from_invoice_id: two.id, every_months: 1, next_date: '2027-06-01' } });
+      const plan = require('../services/invoicing').issue({ license: { id: a.id }, dry: true, body: { ...rec.data.body, customer: C } });
+      check('S23N cuota: si se repite cada mes, sale por el mismo total', () => rec.status === 201 && plan.invoice?.total === two.total || (console.log('   ', rec.data, plan), false));
+      level(a, 2); const ask = await post({ customer: C, lines: [line(base)], taxes: [{ vat_rate: 21, vat_amount: up }] });
+      const ap = A.getApproval(a.id, ask.data.approval_id);
+      check('S23N cuota: el permiso enseña el total de verdad', () => ap.amount === one.total && ap.summary.total_with_vat === one.total);
     }
     {
       // Dos personas que se llaman igual, sin NIF: cada factura, a su email.

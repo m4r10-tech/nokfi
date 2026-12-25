@@ -73,7 +73,7 @@ function prepareCreate({ license, body = {}, today = M.todayMadrid(), livemode =
   const terms = inv.due_date ? Math.round((Date.parse(inv.due_date) - Date.parse(inv.issue_date)) / 86400000) : null;
   return { status: 201, invoice: inv, rec: { ...s, active: true, customer_id: inv.customer_id || null, customer: inv.customer, total: inv.total, body: {
     lines: inv.lines.map((l, i) => ({ description: descriptions?.[i] || l.description, quantity: l.quantity, unit: l.unit, unit_price: l.unit_price, discount_pct: l.discount_pct, vat_rate: l.vat_rate })),
-    irpf_rate: inv.irpf_rate, exemption: inv.exemption || undefined, payment_method: inv.payment_method, iban: inv.iban && inv.iban !== D.getBillingProfile(license.id).iban ? inv.iban : undefined, notes: inv.notes, lang: inv.lang, equivalence_surcharge: inv.equivalence_surcharge, terms_days: terms } } };
+    irpf_rate: inv.irpf_rate, exemption: inv.exemption || undefined, payment_method: inv.payment_method, iban: inv.iban && inv.iban !== D.getBillingProfile(license.id).iban ? inv.iban : undefined, notes: inv.notes, lang: inv.lang, equivalence_surcharge: inv.equivalence_surcharge, taxes: M.adjustedTaxes(inv), terms_days: terms } } };
 }
 function create(o) {
   const p = prepareCreate({ ...o, livemode: true });

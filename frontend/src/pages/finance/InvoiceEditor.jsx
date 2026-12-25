@@ -84,7 +84,7 @@ export default function InvoiceEditor() {
 
   const selected = customers.find(c => String(c.id) === customerId);
   const surcharge = mode === 'saved' ? !!selected?.equivalence_surcharge : mode === 'new' ? !!customer.equivalence_surcharge : false;
-  const totals = useMemo(() => (f ? computeTotals(f.lines.filter(l => l.description || l.unit_price !== ''), f.irpf_rate, original ? f.equivalence_surcharge : surcharge) : null), [f, surcharge, original]);
+  const totals = useMemo(() => (f ? computeTotals(f.lines.filter(l => l.description || l.unit_price !== ''), f.irpf_rate, original ? f.equivalence_surcharge : surcharge, original) : null), [f, surcharge, original]);
   const hasZero = f?.lines.some(l => Number(l.vat_rate) === 0);
   const noNif = original ? !original.customer?.tax_id : mode === 'none' || (mode === 'new' && !customer.tax_id.trim()) || (mode === 'saved' && !!selected && !selected.tax_id);
 

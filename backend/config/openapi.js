@@ -144,6 +144,7 @@ const InvoiceInput = {
     customer: { ...Party, description: 'Cliente escrito a mano. Se guarda en la libreta salvo save_customer=false; si ya está (mismo NIF), se actualiza lo que envíes, lo que no envíes se conserva y su email guardado no se cambia al emitir (para eso, PATCH /customers/{id})' },
     save_customer: { type: 'boolean', default: true },
     lines: { type: 'array', minItems: 1, maxItems: 200, items: { $ref: '#/components/schemas/InvoiceLine' } },
+    taxes: { type: 'array', maxItems: 4, description: 'La cuota de IVA de cada tipo, para que el total sea justo lo que ya pagó el cliente con el IVA incluido. A 0,01 € como mucho de base × tipo; si no, 400 invalid_input (field: taxes). Los tipos que falten se calculan', items: { type: 'object', required: ['vat_rate', 'vat_amount'], properties: { vat_rate: { type: 'number', enum: [21, 10, 4, 0] }, vat_amount: num } } },
     irpf_rate: { type: 'number', enum: [0, 1, 2, 7, 15, 19], default: 0 },
     equivalence_surcharge: { type: 'boolean', description: 'Recargo de equivalencia (cliente minorista)' },
     exemption: { type: 'string', enum: ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'N1', 'N2', 'S2'], description: 'Causa de las líneas al 0 % (exenta, no sujeta, inversión del sujeto pasivo)' },

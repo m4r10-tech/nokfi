@@ -142,8 +142,33 @@ function normalizeLines(raw, { surcharge }) {
   return { lines };
 }
 
-/** Desglose por tipo y totales (EN 16931: IVA por tipo sobre la suma de bases). */
-function computeTotals(lines, irpfRate) {
+/**
+ * S23: la cuota que manda quien cobró con el IVA incluido (`[{ vat_rate, vat_amount }]`), en céntimos por tipo. Algunos totales
+ * no salen con el IVA redondeado (al 21 %, uno de cada seis): se admite un céntimo de diferencia. null si algo no vale.
+ */
+function askedVat(raw, groups) {
+  const out = new Map();
+  if (raw === undefined || raw === null) return out;
+  if (!Array.isArray(raw)) return null;
+  for (const x of raw) {
+    const g = groups.find(y => y.vat_rate === x?.vat_rate), v = x?.vat_amount;
+    if (!g || out.has(g.vat_rate) || typeof v !== 'number' || !Number.isFinite(v) || Math.abs(v - r2(v)) > 1e-6) return null;
+    if (Math.abs(Math.round((v - r2(g.base * g.vat_rate / 100)) * 100)) > (g.vat_rate ? 1 : 0)) return null;
+    out.set(g.vat_rate, r2(v));
+  }
+  return out;
+}
+/** Las cuotas de una factura que no son las calculadas, para repetirla igual; undefined si no hay. */
+const adjustedTaxes = (inv) => {
+  const list = inv.taxes.filter(g => g.vat_amount !== r2(g.base * g.vat_rate / 100)).map(g => ({ vat_rate: g.vat_rate, vat_amount: g.vat_amount }));
+  return list.length ? list : undefined;
+};
+
+/**
+ * Desglose por tipo y totales (EN 16931: IVA por tipo sobre la suma de bases). `asked`: las cuotas pedidas (askedVat);
+ * → { error: 'taxes' } si no valen. `original`: al rectificar un tipo entero se devuelve su misma cuota, al céntimo.
+ */
+function computeTotals(lines, irpfRate, { asked, original } = {}) {
   const groups = new Map();
   for (const l of lines) {
     const key = `${l.vat_rate}|${l.re_rate}`;
@@ -151,9 +176,12 @@ function computeTotals(lines, irpfRate) {
     g.base = r2(g.base + l.amount);
     groups.set(key, g);
   }
+  const vatOf = askedVat(asked, [...groups.values()]);
+  if (!vatOf) return { error: 'taxes' };
+  const back = (g) => { const o = original?.taxes.find(x => x.vat_rate === g.vat_rate && x.base && x.base === -g.base); return o && r2(-o.vat_amount); };
   const taxes = [...groups.values()]
     .sort((a, b) => b.vat_rate - a.vat_rate)
-    .map(g => ({ ...g, vat_amount: r2(g.base * g.vat_rate / 100), re_amount: r2(g.base * g.re_rate / 100) }));
+    .map(g => ({ ...g, vat_amount: vatOf.get(g.vat_rate) ?? back(g) ?? r2(g.base * g.vat_rate / 100), re_amount: r2(g.base * g.re_rate / 100) }));
   const base = r2(taxes.reduce((s, g) => s + g.base, 0));
   const vat = r2(taxes.reduce((s, g) => s + g.vat_amount, 0));
   const re = r2(taxes.reduce((s, g) => s + g.re_amount, 0));
@@ -178,7 +206,8 @@ function buildInvoice(body, ctx) {
 
   const irpfRate = Number(body.irpf_rate ?? 0);
   if (!IRPF_RATES.includes(irpfRate)) return { error: 'invalid_input', field: 'irpf_rate' };
-  const totals = computeTotals(L.lines, irpfRate);
+  const totals = computeTotals(L.lines, irpfRate, { asked: ctx.quote ? undefined : body.taxes, original });
+  if (totals.error) return { error: 'invalid_input', field: 'taxes', message: '"taxes" es una lista de { vat_rate, vat_amount }: un tipo que esté en las líneas, una vez, y su cuota con dos decimales, a un céntimo como mucho de base × tipo.' };
 
   const customer = ctx.customer;
   if (customer) {
@@ -265,5 +294,5 @@ const formatNumber = (series, year, seq) => `${series}${year}-${String(seq).padS
 
 module.exports = {
   VAT_RATES, RE_RATES, IRPF_RATES, KINDS, RECTIFY_KINDS, EXEMPTIONS, PAYMENT_METHODS, SIMPLIFIED_MAX,
-  r2, todayMadrid, addDays, validIban, normalizeParty, issuerMissing, normalizeLines, computeTotals, buildInvoice, formatNumber
+  r2, todayMadrid, addDays, validIban, normalizeParty, issuerMissing, normalizeLines, computeTotals, adjustedTaxes, buildInvoice, formatNumber
 };

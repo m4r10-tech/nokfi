@@ -17,7 +17,7 @@ function invoiceSummary(license, b) {
   const c = b?.customer_id ? DI.getCustomer(license.id, Number(b.customer_id)) : b?.customer;
   // El recargo, como al emitir: si no se dice, el que tenga el cliente guardado.
   const L = M.normalizeLines(b?.lines, { surcharge: !!(b?.equivalence_surcharge !== undefined ? b.equivalence_surcharge : c?.equivalence_surcharge) });
-  const amount = L.lines ? M.r2(M.computeTotals(L.lines, 0).total ?? NaN) : NaN;
+  const amount = L.lines ? M.r2(M.computeTotals(L.lines, 0, { asked: b.taxes, original: b.rectifies_id ? DI.getInvoice(license.id, Number(b.rectifies_id)) : null }).total ?? NaN) : NaN;
   // S23: lo primero que ve el dueño, y con esto decide siempre él.
   const other = otherIbans(license.id, b, c), notes = typeof b?.notes === 'string' ? b.notes.trim().slice(0, 1000) : '';
   return {
@@ -70,7 +70,10 @@ function issue(ctx, b, run) {
   const { send, ...rest } = b || {}, tool = b?.rectifies_id ? 'rectify_invoice' : 'issue_invoice';
   if (send !== undefined && send !== null && send !== '' && typeof send !== 'boolean') return I.bad('send', '"send" debe ser true o false.');
   if (send === true) return issueAndSend(ctx, tool, b, run);
-  return guard(ctx, tool, 'invoices', rest, invoiceSummary(ctx.license, rest), () => run({ ai: To.byAi(ctx) }));
+  const ai = To.byAi(ctx);
+  // S23: lo que no se puede emitir se dice antes de preguntar al dueño.
+  const check = () => { const plan = run({ dry: true, ai }); return plan.status === 200 ? null : plan; };
+  return guard({ ...ctx, check }, tool, 'invoices', rest, invoiceSummary(ctx.license, rest), () => run({ ai }));
 }
 
 module.exports = {

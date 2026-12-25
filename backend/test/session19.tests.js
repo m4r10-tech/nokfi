@@ -249,6 +249,7 @@ module.exports = async function session19Tests({ post, put, get, call, check, ch
     const timed = (p) => Promise.race([p, new Promise(r => setTimeout(() => r({ status: 'colgado' }), 3000))]);
     let rs;
     const boom = Sec.sign; Sec.sign = () => { throw new Error('secreto roto'); };
+    require('../db/invoicing').saveBillingProfile(bl, { legal_name: 'B SL', tax_id: 'B12345674', address: 'Calle Uno 1', postal_code: '28001', city: 'Madrid' });
     A.saveProfile(bl, bk.id, { name: 'b', levels: L(2), max_amount: null });
     try {
       rs = [await timed(tool(bk.key, 'set_cash_balance', { balance: 5 })), await timed(tool(bk.key, 'check_action', pay)), await timed(rpc(bk.key, 'tools/call', { name: 'check_action', arguments: pay })), await timed(call('POST', '/api/v1/invoices', { body: inv, auth: bk.key, headers: { 'Idempotency-Key': 's19-boom' } }))];

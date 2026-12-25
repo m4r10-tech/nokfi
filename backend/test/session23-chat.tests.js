@@ -73,7 +73,7 @@ module.exports = async function session23ChatTests({ call, check, getDB }) {
         const text = name.startsWith('initialize') ? is.text.replace(/"instructions":"(\\.|[^"\\])*"/, '') === was.text.replace(/"instructions":"(\\.|[^"\\])*"/, '')
           : NEW_TEXT.includes(name) ? same(JSON.parse(is.text).result.prompts.map(p => [p.name, p.title]), JSON.parse(was.text).result.prompts.map(p => [p.name, p.title]))
             : is.text.replace(url, '').replace(link, '') === was.text;
-        const tools = !was.tools || (same(Object.keys(is.tools), Object.keys(was.tools)) && same(Object.keys(was.tools).filter(t => is.tools[t] !== was.tools[t]), ['get_approval', 'add_ledger_entries']));
+        const tools = !was.tools || (same(Object.keys(is.tools), Object.keys(was.tools)) && same(Object.keys(was.tools).filter(t => is.tools[t] !== was.tools[t]), ['issue_invoice', 'get_approval', 'add_ledger_entries']));
         if (!text || !tools || is.status !== was.status || is.type !== was.type || is.allow !== was.allow) { changed.push(name); console.log('   ', name, '\n   ', was.text.slice(0, 500), '\n   ', is.text.slice(0, 500)); }
       }
       ok('antes: 39 respuestas de las versiones con `initialize`, byte a byte', () => Object.keys(before).length === 39 && same(changed, []));

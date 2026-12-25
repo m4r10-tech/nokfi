@@ -181,6 +181,7 @@ const TOOLS = [
             required: ['description', 'unit_price']
           }
         },
+        taxes: { type: 'array', maxItems: 4, description: 'Only if the customer already paid a VAT-inclusive price that the rounded VAT misses by one cent: the VAT amount per rate. At most 0.01 away from base x rate', items: { type: 'object', properties: { vat_rate: { type: 'number', enum: [21, 10, 4, 0] }, vat_amount: { type: 'number' } }, required: ['vat_rate', 'vat_amount'] } },
         irpf_rate: { type: 'number', enum: [0, 1, 2, 7, 15, 19], description: 'Withholding rate (professionals)' },
         equivalence_surcharge: { type: 'boolean', description: 'Customer in the equivalence surcharge regime' },
         exemption: { type: 'string', enum: ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'N1', 'N2', 'S2'], description: 'Reason for 0 % VAT lines (exempt, not subject, reverse charge)' },
