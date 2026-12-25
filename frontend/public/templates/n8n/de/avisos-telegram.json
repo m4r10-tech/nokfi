@@ -1,0 +1,164 @@
+{
+  "name": "Nokfi · Was in deinem Geschäft passiert, an Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "f50b885f-9a8a-5cdf-8189-105482b96e7b",
+      "name": "Alle 15 Minuten",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Beim ersten Mal geht es ab jetzt los: Altes wird nicht gesendet. Danach ab der letzten gesendeten Meldung.\n// Um es von Hand mit Aktuellem zu testen, ersetze new Date().toISOString() durch ein Datum, so: \"2026-12-24\".\nconst memory = $getWorkflowStaticData('global');\nreturn [{ json: { from: memory.cursor ? 'cursor=' + encodeURIComponent(memory.cursor) : 'since=' + new Date().toISOString() } }];"
+      },
+      "id": "0475dd36-8822-5299-8fc1-977be9174cd4",
+      "name": "Wo es weitergeht",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "notes": "Merkt sich nur etwas, wenn der Workflow aktiv ist: Von Hand gestartet, sendet er nichts.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "url": "=https://nokfi.app/api/v1/events?limit=50&{{ $json.from }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "id": "e8a471be-f90b-5b63-898c-a12b35efe7b1",
+      "name": "Nokfi · Neuigkeiten",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "notes": "Zugangsdaten: Bearer Auth mit deinem Schlüssel nk_live_… Um Meldungen auszuwählen, hänge &types=invoice.paid,quote.* an die URL an",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Eine kurze Nachricht pro Neuigkeit. Ändere hier die Texte, wie du willst.\nconst TEXTS = {\n  'analysis.completed': 'Analyse fertig',\n  'job.completed': 'Auftrag fertig',\n  'job.failed': 'Job fehlgeschlagen',\n  'quota.threshold': 'Heute verbrauchte Analysen',\n  'fiscal.deadline': 'Eine Steuerfrist rückt näher',\n  'invoice.issued': 'Rechnung ausgestellt',\n  'invoice.cancelled': 'Rechnung storniert',\n  'invoice.rejected': 'Rechnung vom Kunden abgelehnt',\n  'invoice.accepted': 'Ablehnung rückgängig',\n  'invoice.paid': 'Rechnung bezahlt',\n  'invoice.unpaid': 'Zahlung rückgängig',\n  'verifactu.accepted': 'VERI*FACTU-Datensatz von der AEAT angenommen',\n  'verifactu.rejected': 'VERI*FACTU-Datensatz von der AEAT abgelehnt',\n  'cash.low': 'Kasse fällt unter deine Reserve',\n  'invoice.overdue': 'Rechnung überfällig',\n  'leak.detected': 'Mögliches Geldleck',\n  'agent.entry_added': 'Ein Agent hat Einträge hinzugefügt',\n  'agent.approval_requested': 'Ein Agent bittet um dein OK',\n  'agent.approval_decided': 'Du hast eine Anfrage beantwortet',\n  'invoice.sent': 'Rechnung an den Kunden gesendet',\n  'invoice.reminder_sent': 'Zahlungserinnerung gesendet',\n  'quote.created': 'Angebot erstellt',\n  'quote.sent': 'Angebot an den Kunden gesendet',\n  'quote.viewed': 'Der Kunde hat das Angebot geöffnet',\n  'quote.proposal': 'Der Kunde schlägt einen anderen Preis vor',\n  'quote.accepted': 'Angebot angenommen',\n  'quote.declined': 'Angebot abgelehnt',\n  'quote.withdrawn': 'Der Kunde hat widerrufen',\n  'quote.deposit_paid': 'Anzahlung eingegangen',\n  'quote.invoiced': 'Angebot abgerechnet',\n  'ledger.entries_created': 'Neue Einträge im Journal',\n  'ledger.entry_updated': 'Eintrag geändert',\n  'ledger.entry_deleted': 'Eintrag gelöscht',\n  'customer.created': 'Neuer Kunde',\n  'customer.updated': 'Kundendaten geändert',\n  'customer.deleted': 'Kunde gelöscht'\n};\nconst SKIP = ['agent.entry_added']; // Meldungen, die du nicht willst. Diese kommt schon als „Neue Einträge im Journal“.\n\nconst euros = (n) => Number(n).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });\nconst day = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });\nconst html = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n/** Worum es geht: Nummer, Kunde und Betrag. */\nfunction details({ object: o, ref = {} }) {\n  if (ref.threshold) return ref.threshold + ' %';\n  if (ref.date) return day(ref.date);\n  if (!o) return '';\n  if (o.type === 'invoice' || o.type === 'quote') return [o.number, o.customer, euros(o.total)].filter(Boolean).join(' · ');\n  if (o.type === 'customer') return o.name;\n  if (o.type === 'analysis') return o.title;\n  if (o.type === 'approval') return o.status === 'pending' ? 'https://nokfi.app/app/permiso?id=' + o.id : ({ done: 'Zugestimmt und erledigt', approved: 'Zugestimmt', rejected: 'Abgelehnt', failed: 'Zugestimmt, aber nicht möglich', expired: 'Abgelaufen' })[o.status] || '';\n  if (o.type === 'ledger_entries') return o.entries.map(e => [e.name, euros(e.total)].filter(Boolean).join(' ')).join(', ') + (o.count > o.entries.length ? ' und {n} weitere'.replace('{n}', o.count - o.entries.length) : '');\n  return '';\n}\nconst messages = $json.events.filter(e => !SKIP.includes(e.type)).map(e => {\n  const text = details(e);\n  return { json: { text: '<b>' + html(TEXTS[e.type] || e.type) + '</b>' + (text ? '\\n' + html(text) : '') + (e.agent ? '\\n' + html('Gemacht von {name}'.replace('{name}', e.agent)) : '') } };\n});\n// Gibt es nichts zu senden, merken wir uns gleich, wo wir sind.\nif (!messages.length) $getWorkflowStaticData('global').cursor = $json.cursor;\nreturn messages;"
+      },
+      "id": "4d3f50f2-64d3-5dad-846b-f104dc8f127a",
+      "name": "Eine Nachricht pro Neuigkeit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "f4a219f2-185e-5a65-8c58-857382e7bf8f",
+      "name": "An Telegram senden",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        0
+      ],
+      "notes": "Gib die Chat-ID ein. Für Slack ersetze diesen Knoten durch Slack › Send Message.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Erst wenn Telegram alles erhalten hat: Schlägt es fehl, wird es in 15 Minuten wiederholt.\n$getWorkflowStaticData('global').cursor = $('Nokfi · Neuigkeiten').first().json.cursor;\nreturn [];"
+      },
+      "id": "84582f22-cddf-5199-8110-081ef07e9213",
+      "name": "Merken, wo wir sind",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Alle 15 Minuten": {
+      "main": [
+        [
+          {
+            "node": "Wo es weitergeht",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wo es weitergeht": {
+      "main": [
+        [
+          {
+            "node": "Nokfi · Neuigkeiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nokfi · Neuigkeiten": {
+      "main": [
+        [
+          {
+            "node": "Eine Nachricht pro Neuigkeit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eine Nachricht pro Neuigkeit": {
+      "main": [
+        [
+          {
+            "node": "An Telegram senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "An Telegram senden": {
+      "main": [
+        [
+          {
+            "node": "Merken, wo wir sind",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

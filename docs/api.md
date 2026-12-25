@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.4.0**. e2e: **2271**.
+> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2381**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -1513,15 +1513,30 @@ de 10; en `GET /api/dev/agents` salen con `oauth: true`. Salen en `GET /api/me/e
 Anotaciones (S20): `analyze` lleva `readOnlyHint: false, destructiveHint: false` y `set_cash_balance`,
 `destructiveHint: true`.
 
-## 14. Nodo de n8n (`n8n-nodes-nokfi` 0.4.0)
+## 14. Nodo de n8n (`n8n-nodes-nokfi` 0.5.0)
 
 La copia buena es la del repositorio, `integrations/n8n/`; el repositorio hermano
 `../n8n-nodes-nokfi` es desde donde se publica en npm y se copia de aquí (qué se copia y
-cómo se publica: «Source and publishing» en `integrations/n8n/README.md`). Nodo de
-acciones (análisis, facturas recibidas, emisión, clientes, trabajos, herramientas
-fiscales) y Trigger por webhooks (crea y borra su endpoint con `/api/v1/webhooks`;
-«Only Live Events» activado por defecto). 0.4.0 publicada en npm el 2026-11-08 (cambios en
-`integrations/n8n/CHANGELOG.md`). No incluye las herramientas ni los eventos de agentes (S19).
+cómo se publica: «Source and publishing» en `integrations/n8n/README.md`). Cambios de cada
+versión, en `integrations/n8n/CHANGELOG.md`. Un flujo guardado con la 0.4.0 hace lo mismo con la 0.5.0.
+
+- **Nodo Nokfi**: análisis, facturas (emitir, enviar, leer, cobros y recordatorios), libro, presupuestos, facturas que se repiten,
+  clientes, el negocio (resumen, dinero disponible, revisar antes de actuar, trimestre), permisos, avisos, trabajos y herramientas
+  fiscales. *Ledger Entry › Save Supplier Invoices* sube, lee y apunta los adjuntos de un correo con su documento: 1 análisis
+  por cada 5 archivos y un solo permiso por cada 20 facturas (el máximo de `POST /ledger`).
+- **Si hace falta el sí del dueño** (`owner_approval_required`), *If the Owner Must Approve* decide: seguir con un ítem pendiente
+  (lo normal en las operaciones nuevas), esperar la respuesta con `get_approval` (hasta 60 minutos) o parar con un error (lo normal en las de antes).
+- **Nokfi Trigger**: los 36 avisos, por webhook (crea y borra su endpoint con `/api/v1/webhooks`; «Only Live Events» activado por defecto).
+  *Only Changes Made By* filtra por `source`, para que un flujo que escribe en Nokfi no se dispare a sí mismo. Sin dirección pública: *Event › Get Many*.
+- **Sin instalar nada**: las seis plantillas de Desarrolladores › Plantillas (nodo HTTP Request con Bearer) y el nodo «MCP Client» de n8n
+  con `https://nokfi.app/api/mcp`.
+- **Pruebas**: `cd integrations/n8n && npm run build` y luego `node backend/test/nodo-n8n.js` pasa el nodo compilado contra un Nokfi local (aparte de la
+  batería, que revisa los avisos, las rutas y las plantillas sin compilar nada).
+
+**Plantilla de venta en la tienda.** El total de la factura es el que pagó el cliente o no se emite: el IVA se redondea por tipo sobre la suma
+de bases, así que hay importes a los que ninguna base llega (con todo al 21 %, un 17 % de los totales posibles); el flujo para antes de emitir y lo dice.
+Con la clave en «Actúa solo», pide permiso antes del primer email a cada cliente, y siempre que no dé su NIF: ese cliente no se guarda
+(`save_customer: false`), porque sin NIF la libreta busca por nombre y dos personas que se llaman igual se mezclarían.
 
 ## 15. Pasaporte financiero firmado (`/api/passports`, S20)
 

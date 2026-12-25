@@ -1,17 +1,37 @@
 import type {
 	IDataObject,
 	IExecuteFunctions,
-	IHttpRequestMethods,
-	IHttpRequestOptions,
 	INodeExecutionData,
 	INodeType,
 	INodeTypeDescription,
 } from 'n8n-workflow';
 import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
+import type { Operation, Operations } from './client';
+import { NokfiClient, failureDetails } from './client';
+import { approvalOperations, approvalProperties } from './resources/approval';
+import { businessOperations, businessProperties } from './resources/business';
+import { customerOperations, customerProperties } from './resources/customer';
+import { eventOperations, eventProperties } from './resources/event';
+import { invoiceOperations, invoiceProperties } from './resources/invoice';
+import { ledgerEntryOperations, ledgerEntryProperties } from './resources/ledgerEntry';
+import { quoteOperations, quoteProperties } from './resources/quote';
+import { recurringInvoiceOperations, recurringInvoiceProperties } from './resources/recurringInvoice';
 
 const MAX_DOCS_PER_REQUEST = 5;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const XML_TYPES = ['application/xml', 'text/xml'];
+
+/** Operations with their own file (0.5.0). The rest are in execute(). */
+const OPERATIONS: Record<string, Operations> = {
+	approval: approvalOperations,
+	business: businessOperations,
+	customer: customerOperations,
+	event: eventOperations,
+	invoice: invoiceOperations,
+	ledgerEntry: ledgerEntryOperations,
+	quote: quoteOperations,
+	recurringInvoice: recurringInvoiceOperations,
+};
 
 export class Nokfi implements INodeType {
 	description: INodeTypeDescription = {
@@ -22,7 +42,7 @@ export class Nokfi implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Issue, extract and validate invoices, run financial analyses and Spanish tax calculations for small businesses with Nokfi',
+			'Issue, send and collect invoices, save supplier invoices to the books, handle quotes, read invoices with AI and run Spanish tax calculations for small businesses with Nokfi',
 		defaults: { name: 'Nokfi' },
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
@@ -36,9 +56,15 @@ export class Nokfi implements INodeType {
 				noDataExpression: true,
 				options: [
 					{ name: 'Analysis', value: 'analysis' },
+					{ name: 'Approval', value: 'approval' },
+					{ name: 'Business', value: 'business' },
 					{ name: 'Customer', value: 'customer' },
+					{ name: 'Event', value: 'event' },
 					{ name: 'Invoice', value: 'invoice' },
 					{ name: 'Job', value: 'job' },
+					{ name: 'Ledger Entry', value: 'ledgerEntry' },
+					{ name: 'Quote', value: 'quote' },
+					{ name: 'Recurring Invoice', value: 'recurringInvoice' },
 					{ name: 'Tax', value: 'tax' },
 					{ name: 'Usage', value: 'usage' },
 				],
@@ -64,8 +90,11 @@ export class Nokfi implements INodeType {
 					},
 					{ name: 'Get', value: 'get', action: 'Get an invoice', description: 'Get an issued invoice with its lines, events and VERI*FACTU record' },
 					{ name: 'Get Many', value: 'getAll', action: 'Get many invoices', description: 'List issued invoices' },
+					{ name: 'Get Receivables', value: 'getReceivables', action: 'Get unpaid invoices', description: 'Who owes money, most overdue first, and whether a reminder can be sent now' },
 					{ name: 'Issue', value: 'issue', action: 'Issue an invoice', description: 'Issue a numbered invoice in your name: added to your books, with PDF, e-invoice and VERI*FACTU record' },
 					{ name: 'Rectify', value: 'rectify', action: 'Rectify an invoice', description: 'Issue a corrective invoice for the difference' },
+					{ name: 'Send', value: 'send', action: 'Send an invoice', description: 'Email an issued invoice (PDF) to the customer' },
+					{ name: 'Send Payment Reminder', value: 'sendReminder', action: 'Send a payment reminder', description: 'Email the customer a reminder of an overdue invoice: three at most, 14 days apart' },
 					{ name: 'Set Status', value: 'setStatus', action: 'Set the status of an invoice', description: 'Rejected or accepted by the customer, paid or unpaid' },
 				],
 				default: 'extract',
@@ -317,6 +346,7 @@ export class Nokfi implements INodeType {
 				default: {},
 				options: [
 					{ displayName: 'From', name: 'from', type: 'string', default: '', placeholder: 'YYYY-MM-DD' },
+					{ displayName: 'Paid', name: 'paid', type: 'boolean', default: false, description: 'Whether they are paid. Off: only the ones still to be paid.' },
 					{ displayName: 'Search', name: 'q', type: 'string', default: '', description: 'Invoice number, customer name or tax ID' },
 					{
 						displayName: 'Status',
@@ -336,7 +366,7 @@ export class Nokfi implements INodeType {
 				name: 'invoiceLimit',
 				type: 'number',
 				typeOptions: { minValue: 1, maxValue: 500 },
-				displayOptions: { show: { resource: ['invoice'], operation: ['getAll'] } },
+				displayOptions: { show: { resource: ['invoice'], operation: ['getAll'], returnAll: [false] } },
 				default: 50,
 				description: 'Max number of results to return',
 			},
@@ -440,7 +470,15 @@ export class Nokfi implements INodeType {
 				displayName: 'Data (JSON)',
 				name: 'data',
 				type: 'json',
-				displayOptions: { show: { resource: ['analysis'], operation: ['create'] }, hide: { dataSource: ['items'] } },
+				displayOptions: { show: { resource: ['analysis'], operation: ['create'], analysisType: ['excel'], dataSource: ['json'] } },
+				default: '{}',
+				description: 'The "data" object of POST /api/v1/analyze. See https://nokfi.app/api-docs.',
+			},
+			{
+				displayName: 'Data (JSON)',
+				name: 'data',
+				type: 'json',
+				displayOptions: { show: { resource: ['analysis'], operation: ['create'], analysisType: ['compare', 'cuestionario', 'folder'] } },
 				default: '{}',
 				description: 'The "data" object of POST /api/v1/analyze. See https://nokfi.app/api-docs.',
 			},
@@ -472,11 +510,19 @@ export class Nokfi implements INodeType {
 				description: 'From 1 to 120 characters',
 			},
 			{
+				displayName: 'Return All',
+				name: 'returnAll',
+				type: 'boolean',
+				displayOptions: { show: { resource: ['analysis'], operation: ['getAll'] } },
+				default: false,
+				description: 'Whether to return all results or only up to a given limit',
+			},
+			{
 				displayName: 'Limit',
 				name: 'limit',
 				type: 'number',
 				typeOptions: { minValue: 1, maxValue: 100 },
-				displayOptions: { show: { resource: ['analysis'], operation: ['getAll'] } },
+				displayOptions: { show: { resource: ['analysis'], operation: ['getAll'], returnAll: [false] } },
 				default: 50,
 				description: 'Max number of results to return',
 			},
@@ -635,7 +681,9 @@ export class Nokfi implements INodeType {
 				displayOptions: { show: { resource: ['customer'] } },
 				options: [
 					{ name: 'Create', value: 'create', action: 'Create a customer', description: 'Add a customer to your Nokfi address book (with a test key it is only validated, not saved)' },
+					{ name: 'Get', value: 'get', action: 'Get a customer', description: 'Get a customer of your address book by ID' },
 					{ name: 'Get Many', value: 'getAll', action: 'Get many customers', description: 'List or search your address book (empty with a test key)' },
+					{ name: 'Update', value: 'update', action: 'Update a customer', description: 'Change the details of a customer of your address book' },
 				],
 				default: 'getAll',
 			},
@@ -705,6 +753,16 @@ export class Nokfi implements INodeType {
 				default: 'get',
 			},
 
+			// ── 0.5.0: each resource in its own file ──
+			...invoiceProperties,
+			...customerProperties,
+			...approvalProperties,
+			...businessProperties,
+			...eventProperties,
+			...ledgerEntryProperties,
+			...quoteProperties,
+			...recurringInvoiceProperties,
+
 			// ── Common ──
 			{
 				displayName: 'Run in Background',
@@ -739,25 +797,11 @@ export class Nokfi implements INodeType {
 		const credentials = await this.getCredentials('nokfiApi');
 		const baseUrl = String(credentials.baseUrl || 'https://nokfi.app').replace(/\/+$/, '');
 		const out: INodeExecutionData[] = [];
-		let idem = 0;
+		const nokfi = new NokfiClient(this, baseUrl);
+		const api = nokfi.api.bind(nokfi);
+		const write = nokfi.write.bind(nokfi);
+		const own: Operation | undefined = OPERATIONS[resource]?.[operation];
 		const asyncQs = (i: number) => (resource !== 'tax' && resource !== 'usage' && this.getNodeParameter('async', i, false) ? '?async=true' : '');
-
-		const api = async (method: IHttpRequestMethods, path: string, body?: IDataObject, itemIndex = 0, idemKey?: string) => {
-			const options: IHttpRequestOptions = { method, url: `${baseUrl}/api/v1${path}`, json: true };
-			if (body) options.body = body;
-			// Reintentos seguros: n8n puede repetir la petición (Retry On Fail) sin cobrarla ni emitirla dos veces.
-			if (method === 'POST') options.headers = { 'Idempotency-Key': idemKey || `n8n-${this.getExecutionId()}-${this.getNode().id}-${itemIndex}-${path}-${idem++}` };
-			try {
-				return (await this.helpers.httpRequestWithAuthentication.call(this, 'nokfiApi', options)) as IDataObject;
-			} catch (error) {
-				const data = (error as { response?: { body?: IDataObject } })?.response?.body;
-				const message = typeof data?.message === 'string' ? data.message : (error as Error).message;
-				throw new NodeOperationError(this.getNode(), message, {
-					itemIndex,
-					description: typeof data?.error === 'string' ? `Nokfi error code: ${data.error}` : undefined,
-				});
-			}
-		};
 
 		// Analysis › Create with all input items as rows: a single request for the whole input.
 		if (resource === 'analysis' && operation === 'create' && this.getNodeParameter('analysisType', 0) === 'excel'
@@ -775,16 +819,27 @@ export class Nokfi implements INodeType {
 
 		for (let i = 0; i < items.length; i++) {
 			try {
-				if (resource === 'usage') {
+				if (own) {
+					out.push(...(await own(nokfi, i)));
+				} else if (resource === 'usage') {
 					out.push({ json: await api('GET', '/usage', undefined, i), pairedItem: { item: i } });
 					if (i === 0) break; // la cuota no depende del ítem
 				} else if (resource === 'customer' && operation === 'getAll') {
 					const q = (this.getNodeParameter('customerSearch', i, '') as string).trim();
-					const res = await api('GET', `/customers${q ? `?q=${encodeURIComponent(q)}` : ''}`, undefined, i);
-					for (const c of (res.customers as IDataObject[]) || []) out.push({ json: c, pairedItem: { item: i } });
+					const limit = nokfi.limitOf(i, 'limit', true);
+					let rows: IDataObject[];
+					if (limit === null) {
+						// The same first request as always (500 rows); then, the following pages.
+						const res = await api('GET', `/customers${q ? `?q=${encodeURIComponent(q)}` : ''}`, undefined, i);
+						rows = (res.customers as IDataObject[]) || [];
+						if (res.next_cursor) rows.push(...(await nokfi.list('/customers', 'customers', { q }, null, 500, i, String(res.next_cursor))));
+					} else {
+						rows = await nokfi.list('/customers', 'customers', { q }, limit, 500, i);
+					}
+					for (const c of rows) out.push({ json: c, pairedItem: { item: i } });
 				} else if (resource === 'customer' && operation === 'create') {
 					const body: IDataObject = { ...(this.getNodeParameter('customerFields', i, {}) as IDataObject), name: this.getNodeParameter('customerName', i) };
-					out.push({ json: await api('POST', '/customers', body, i), pairedItem: { item: i } });
+					out.push({ json: await write('POST', '/customers', body, i), pairedItem: { item: i } });
 				} else if (resource === 'job') {
 					const id = (this.getNodeParameter('jobId', i) as string).trim();
 					out.push({ json: await api('GET', `/jobs/${encodeURIComponent(id)}`, undefined, i), pairedItem: { item: i } });
@@ -829,9 +884,7 @@ export class Nokfi implements INodeType {
 					const id = this.getNodeParameter('analysisId', i) as number;
 					out.push({ json: await api('DELETE', `/analyses/${encodeURIComponent(String(id))}`, undefined, i), pairedItem: { item: i } });
 				} else if (resource === 'analysis' && operation === 'getAll') {
-					const limit = this.getNodeParameter('limit', i) as number;
-					const res = await api('GET', `/analyses?limit=${limit}`, undefined, i);
-					for (const a of (res.analyses as IDataObject[]) || []) out.push({ json: a, pairedItem: { item: i } });
+					for (const a of await nokfi.list('/analyses', 'analyses', {}, nokfi.limitOf(i), 100, i)) out.push({ json: a, pairedItem: { item: i } });
 				} else if (resource === 'analysis' && operation === 'create') {
 					const raw = this.getNodeParameter('data', i);
 					const data = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw;
@@ -850,6 +903,7 @@ export class Nokfi implements INodeType {
 					const lines = ((this.getNodeParameter('lines', i, {}) as IDataObject).line as IDataObject[]) || [];
 					if (!lines.length) throw new NodeOperationError(this.getNode(), 'Add at least one line', { itemIndex: i });
 					const body: IDataObject = { ...fields, lines };
+					if (operation === 'issue' && this.getNodeParameter('sendToCustomer', i, false)) body.send = true;
 					let path = '/invoices';
 					if (operation === 'issue') {
 						const mode = this.getNodeParameter('customerMode', i) as string;
@@ -860,37 +914,28 @@ export class Nokfi implements INodeType {
 						path = `/invoices/${encodeURIComponent(String(this.getNodeParameter('invoiceId', i)))}/rectify`;
 						body.rectification_reason = this.getNodeParameter('rectificationReason', i);
 					}
-					out.push({ json: await api('POST', path, body, i, idemKey && `n8n-${idemKey}`), pairedItem: { item: i } });
+					out.push({ json: await write('POST', path, body, i, idemKey && `n8n-${idemKey}`), pairedItem: { item: i } });
 				} else if (resource === 'invoice' && operation === 'get') {
 					out.push({ json: await api('GET', `/invoices/${encodeURIComponent(String(this.getNodeParameter('invoiceId', i)))}`, undefined, i), pairedItem: { item: i } });
 				} else if (resource === 'invoice' && operation === 'getAll') {
-					const qs = new URLSearchParams({ limit: String(this.getNodeParameter('invoiceLimit', i)) });
-					for (const [k, v] of Object.entries(this.getNodeParameter('invoiceFilters', i, {}) as IDataObject)) if (v !== '' && v !== undefined) qs.set(k, String(v));
-					const res = await api('GET', `/invoices?${qs.toString()}`, undefined, i);
-					for (const inv of (res.invoices as IDataObject[]) || []) out.push({ json: inv, pairedItem: { item: i } });
+					const filters = this.getNodeParameter('invoiceFilters', i, {}) as IDataObject;
+					for (const inv of await nokfi.list('/invoices', 'invoices', filters, nokfi.limitOf(i, 'invoiceLimit'), 500, i)) out.push({ json: inv, pairedItem: { item: i } });
 				} else if (resource === 'invoice' && operation === 'cancel') {
 					const id = encodeURIComponent(String(this.getNodeParameter('invoiceId', i)));
-					out.push({ json: await api('POST', `/invoices/${id}/cancel`, { reason: this.getNodeParameter('cancelReason', i, '') }, i), pairedItem: { item: i } });
+					out.push({ json: await write('POST', `/invoices/${id}/cancel`, { reason: this.getNodeParameter('cancelReason', i, '') }, i), pairedItem: { item: i } });
 				} else if (resource === 'invoice' && operation === 'setStatus') {
 					const id = encodeURIComponent(String(this.getNodeParameter('invoiceId', i)));
 					const status = this.getNodeParameter('invoiceStatus', i) as string;
 					const body: IDataObject = { status };
 					if (status === 'rejected') body.reason = this.getNodeParameter('statusReason', i);
 					if (status === 'paid') { const d = this.getNodeParameter('statusDate', i, '') as string; if (d) body.date = d; }
-					out.push({ json: await api('POST', `/invoices/${id}/status`, body, i), pairedItem: { item: i } });
+					out.push({ json: await write('POST', `/invoices/${id}/status`, body, i), pairedItem: { item: i } });
 				} else if (resource === 'invoice' && operation === 'download') {
 					const id = encodeURIComponent(String(this.getNodeParameter('invoiceId', i)));
 					const format = this.getNodeParameter('format', i) as string;
 					const field = (this.getNodeParameter('outputBinaryField', i) as string) || 'data';
 					const path = format === 'pdf' ? `/invoices/${id}/pdf` : `/invoices/${id}/xml?format=${format}`;
-					let file: Buffer;
-					try {
-						file = Buffer.from((await this.helpers.httpRequestWithAuthentication.call(this, 'nokfiApi', {
-							method: 'GET', url: `${baseUrl}/api/v1${path}`, encoding: 'arraybuffer', json: false,
-						})) as ArrayBuffer);
-					} catch (error) {
-						throw new NodeOperationError(this.getNode(), (error as Error).message, { itemIndex: i });
-					}
+					const file = (await nokfi.download(path, i)).data;
 					const pdf = format === 'pdf' || format === 'facturx';
 					const name = `invoice_${id}${format === 'pdf' ? '' : `_${format}`}.${pdf ? 'pdf' : 'xml'}`;
 					out.push({
@@ -949,7 +994,7 @@ export class Nokfi implements INodeType {
 				}
 			} catch (error) {
 				if (this.continueOnFail()) {
-					out.push({ json: { error: (error as Error).message }, pairedItem: { item: i } });
+					out.push({ json: { error: (error as Error).message, ...(own ? failureDetails(error) : {}) }, pairedItem: { item: i } });
 					continue;
 				}
 				throw new NodeOperationError(this.getNode(), error as Error, { itemIndex: i });

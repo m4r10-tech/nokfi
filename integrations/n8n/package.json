@@ -1,7 +1,7 @@
 {
 	"name": "n8n-nodes-nokfi",
-	"version": "0.4.0",
-	"description": "n8n nodes for Nokfi: issue invoices (PDF, e-invoice, VERI*FACTU), extract and validate invoices, run financial analyses, Spanish tax tools (NIF, VAT, IRPF, Modelo 130, tax calendar) and a trigger for Nokfi events.",
+	"version": "0.5.0",
+	"description": "n8n nodes for Nokfi: issue, send and collect invoices (PDF, e-invoice, VERI*FACTU), save supplier invoices from email to the books, quotes, customers, owner approvals, financial analyses, Spanish tax tools and a trigger with 36 events.",
 	"license": "MIT",
 	"homepage": "https://nokfi.app/api-docs",
 	"keywords": [

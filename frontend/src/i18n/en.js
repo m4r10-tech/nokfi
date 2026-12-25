@@ -1306,6 +1306,7 @@ export default {
     templatesDesc: 'Ready-to-import workflows: download the JSON, import it into n8n and add your credentials.',
     downloadJson: 'Download JSON',
     flow: 'Workflow steps',
+    flowOther: 'Otherwise:',
     credentials: 'Credentials',
     importTitle: 'How to import them',
     importSteps: ['In Nokfi, create a key in Developers → Keys.', 'In n8n, create a “Bearer Auth” credential and paste the nk_live_… key.', 'In n8n: ⋯ menu → Import from File, and pick the downloaded JSON.', 'Open the nodes with a note, choose your credentials and fill in the sheet, folder or chat.', 'Test it with “Execute workflow” and activate it.'],
@@ -1314,7 +1315,13 @@ export default {
     tpl_drive_title: 'Drive folder to monthly email summary',
     tpl_drive_desc: 'On the 1st of every month it reads the invoices in a Google Drive folder and emails you (or your accountant) the base, VAT and withholding totals, plus the invoices to review.',
     tpl_weekly_title: 'Weekly cash report to Telegram',
-    tpl_weekly_desc: 'Every Monday it analyses your cash sheet and sends the summary and the week’s top three priorities to Telegram. For Slack, swap the last node.'
+    tpl_weekly_desc: 'Every Monday it analyses your cash sheet and sends the summary and the week’s top three priorities to Telegram. For Slack, swap the last node.',
+    tpl_suppliers_title: 'Supplier invoices: from email to your books',
+    tpl_suppliers_desc: 'Every hour it looks for invoices in your email (PDF, photo or XML), stores the document, reads it and adds the expense to your books. If your approval is needed, you are asked once and Nokfi finishes by itself. Anything that is not an invoice or does not add up comes out separately for you to check.',
+    tpl_sale_title: 'Online sale: invoice issued, paid and sent',
+    tpl_sale_desc: 'When an order is paid in WooCommerce, it issues the invoice for the exact total the customer paid, sends it and marks it as paid. If the tax ID is missing above €400, or the total cannot be matched to the cent, it stops before issuing and tells you. To avoid being asked on every sale, go to Developers → Agents and set that key to “Acts alone” for Invoices and Collections, with a maximum per action. You are still asked before the first email to each customer, and always when they give no tax ID.',
+    tpl_events_title: 'What happens in your business, to Telegram',
+    tpl_events_desc: 'Every 15 minutes it checks for anything new (invoices paid, quotes accepted, approvals waiting for you…) and sends you one short message for each. With no news, it sends nothing. It needs no public address. For Slack, swap the Telegram node.'
   },
   // S20 (fase 9): «Conectar con un clic» (OAuth del MCP): pantalla /conectar y sección «Conexiones» de Agentes.
   connect: {
@@ -2575,6 +2582,7 @@ export default {
     example: 'Example', response: 'Response: { id, type, title, report: { summary, key_figures, strengths, priorities, action_plan, glossary }, actions }.',
     n8nTitle: 'Example with n8n',
     n8nSteps: ['Create a “Header Auth / Bearer” credential with your nk_live_… key', 'Add an HTTP Request node: POST https://nokfi.app/api/v1/analyze with a JSON body', 'Use $json.report.summary or $json.report.priorities in the following nodes (email, Slack, sheet…)'],
+    n8nNode: 'Or install the Nokfi node (“n8n-nodes-nokfi”, in Settings → Community nodes): invoices, quotes, books and 36 events to start workflows.',
     spec: 'Full specification:', createKey: 'Create a key',
     ep_invoices: 'Extract invoices with validation',
     invoicesTitle: 'Invoices: from PDF to validated JSON',

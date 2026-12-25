@@ -1306,6 +1306,7 @@ export default {
     templatesDesc: 'Importfertige Workflows: JSON herunterladen, in n8n importieren und Zugangsdaten eintragen.',
     downloadJson: 'JSON herunterladen',
     flow: 'Schritte des Workflows',
+    flowOther: 'Sonst:',
     credentials: 'Zugangsdaten',
     importTitle: 'So importierst du sie',
     importSteps: ['Erstelle in Nokfi einen Schlüssel unter Entwickler → Schlüssel.', 'Lege in n8n eine „Bearer Auth“-Zugangsdatei an und füge den Schlüssel nk_live_… ein.', 'In n8n: Menü ⋯ → Import from File und die heruntergeladene JSON wählen.', 'Öffne die Nodes mit Notiz, wähle deine Zugangsdaten und trage Tabelle, Ordner oder Chat ein.', 'Mit „Execute workflow“ testen und aktivieren.'],
@@ -1314,7 +1315,13 @@ export default {
     tpl_drive_title: 'Drive-Ordner zur monatlichen E-Mail-Zusammenfassung',
     tpl_drive_desc: 'Liest am 1. jedes Monats die Rechnungen eines Google-Drive-Ordners und schickt dir (oder deinem Steuerbüro) die Summen von Netto, MwSt. und Einbehalten sowie die zu prüfenden Rechnungen.',
     tpl_weekly_title: 'Wöchentlicher Kassenbericht per Telegram',
-    tpl_weekly_desc: 'Analysiert jeden Montag deine Kassentabelle und schickt die Zusammenfassung und die drei Prioritäten der Woche an Telegram. Für Slack den letzten Node tauschen.'
+    tpl_weekly_desc: 'Analysiert jeden Montag deine Kassentabelle und schickt die Zusammenfassung und die drei Prioritäten der Woche an Telegram. Für Slack den letzten Node tauschen.',
+    tpl_suppliers_title: 'Lieferantenrechnungen: von der E-Mail in dein Journal',
+    tpl_suppliers_desc: 'Sucht stündlich Rechnungen in deinen E-Mails (PDF, Foto oder XML), bewahrt das Dokument auf, liest es und trägt die Ausgabe in dein Journal ein. Ist deine Zustimmung nötig, wirst du einmal gefragt und Nokfi erledigt den Rest selbst. Was keine Rechnung ist oder nicht aufgeht, kommt getrennt heraus, damit du es prüfst.',
+    tpl_sale_title: 'Verkauf im Shop: Rechnung ausgestellt, bezahlt und verschickt',
+    tpl_sale_desc: 'Wird eine Bestellung in WooCommerce bezahlt, stellt es die Rechnung über genau den bezahlten Betrag aus, schickt sie dem Kunden und markiert sie als bezahlt. Fehlt die NIF bei mehr als 400 € oder geht die Summe nicht auf den Cent auf, hält es vor dem Ausstellen an und sagt es dir. Damit es nicht bei jedem Verkauf fragt, stelle diesen Schlüssel unter Entwickler → Agenten für Rechnungen und Zahlungseingänge auf „Handelt allein“, mit einem Höchstbetrag pro Aktion. Vor der ersten E-Mail an jeden Kunden fragt es trotzdem, und ohne NIF immer.',
+    tpl_events_title: 'Was in deinem Geschäft passiert, an Telegram',
+    tpl_events_desc: 'Schaut alle 15 Minuten nach Neuigkeiten (bezahlte Rechnungen, angenommene Angebote, Anfragen an dich …) und schickt dir zu jeder eine kurze Nachricht. Gibt es nichts Neues, schickt es nichts. Es braucht keine öffentliche Adresse. Für Slack den Telegram-Node tauschen.'
   },
   // S20 (fase 9): «Conectar con un clic» (OAuth del MCP): pantalla /conectar y sección «Conexiones» de Agentes.
   connect: {
@@ -2575,6 +2582,7 @@ export default {
     example: 'Beispiel', response: 'Antwort: { id, type, title, report: { summary, key_figures, strengths, priorities, action_plan, glossary }, actions }.',
     n8nTitle: 'Beispiel mit n8n',
     n8nSteps: ['Lege eine Zugangsdaten-Art „Header Auth / Bearer“ mit deinem Schlüssel nk_live_… an', 'Füge einen HTTP-Request-Knoten hinzu: POST https://nokfi.app/api/v1/analyze mit JSON-Body', 'Nutze $json.report.summary oder $json.report.priorities in den folgenden Knoten (E-Mail, Slack, Tabelle…)'],
+    n8nNode: 'Oder installiere den Nokfi-Knoten („n8n-nodes-nokfi“, unter Settings → Community nodes): Rechnungen, Angebote, Journal und 36 Meldungen, die Workflows starten.',
     spec: 'Vollständige Spezifikation:', createKey: 'Schlüssel erstellen',
     ep_invoices: 'Rechnungen mit Prüfungen auslesen',
     invoicesTitle: 'Rechnungen: vom PDF zum geprüften JSON',

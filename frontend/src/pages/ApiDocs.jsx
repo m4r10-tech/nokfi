@@ -278,6 +278,7 @@ export default function ApiDocs() {
             {(Array.isArray(t('apiDocs.n8nSteps')) ? t('apiDocs.n8nSteps') : []).map((s, i) => <li key={i}>{s}</li>)}
           </ol>
           <Code text={N8N} onCopy={copy} />
+          <p className="text-sm">{t('apiDocs.n8nNode')}</p>
           <p className="text-sm font-medium mt-2" style={{ color: 'var(--text-primary)' }}>{t('dev.templatesTitle')}</p>
           <ul className="flex flex-col gap-1.5">
             {N8N_TEMPLATES.map(tpl => (

@@ -1,0 +1,164 @@
+{
+  "name": "Nokfi · Ce qui se passe dans votre entreprise, sur Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "f50b885f-9a8a-5cdf-8189-105482b96e7b",
+      "name": "Toutes les 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// La première fois, on part de maintenant : rien d’ancien n’est envoyé. Ensuite, du dernier envoyé.\n// Pour tester à la main avec du récent, remplacez new Date().toISOString() par une date, comme ceci : \"2026-12-24\".\nconst memory = $getWorkflowStaticData('global');\nreturn [{ json: { from: memory.cursor ? 'cursor=' + encodeURIComponent(memory.cursor) : 'since=' + new Date().toISOString() } }];"
+      },
+      "id": "0475dd36-8822-5299-8fc1-977be9174cd4",
+      "name": "Où reprendre",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "notes": "Il ne retient que si le flux est actif : lancé à la main, il n’envoie rien.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "url": "=https://nokfi.app/api/v1/events?limit=50&{{ $json.from }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "id": "e8a471be-f90b-5b63-898c-a12b35efe7b1",
+      "name": "Nokfi · Nouveautés",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "notes": "Identifiant : Bearer Auth avec votre clé nk_live_… Pour choisir les avis, ajoutez &types=invoice.paid,quote.* à l’URL",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Un message court par nouveauté. Changez ici les textes que vous voulez.\nconst TEXTS = {\n  'analysis.completed': 'Analyse terminée',\n  'job.completed': 'Tâche terminée',\n  'job.failed': 'Tâche échouée',\n  'quota.threshold': 'Analyses utilisées aujourd’hui',\n  'fiscal.deadline': 'Une échéance fiscale approche',\n  'invoice.issued': 'Facture émise',\n  'invoice.cancelled': 'Facture annulée',\n  'invoice.rejected': 'Facture rejetée par le client',\n  'invoice.accepted': 'Rejet annulé',\n  'invoice.paid': 'Facture encaissée',\n  'invoice.unpaid': 'Encaissement annulé',\n  'verifactu.accepted': 'Enregistrement VERI*FACTU accepté par l\\'AEAT',\n  'verifactu.rejected': 'Enregistrement VERI*FACTU rejeté par l\\'AEAT',\n  'cash.low': 'La trésorerie passera sous votre réserve',\n  'invoice.overdue': 'Facture échue',\n  'leak.detected': 'Fuite d’argent possible',\n  'agent.entry_added': 'Un agent a ajouté des écritures',\n  'agent.approval_requested': 'Un agent demande votre accord',\n  'agent.approval_decided': 'Vous avez répondu à une demande d’accord',\n  'invoice.sent': 'Facture envoyée au client',\n  'invoice.reminder_sent': 'Relance de paiement envoyée',\n  'quote.created': 'Devis créé',\n  'quote.sent': 'Devis envoyé au client',\n  'quote.viewed': 'Le client a ouvert le devis',\n  'quote.proposal': 'Le client propose un autre prix',\n  'quote.accepted': 'Devis accepté',\n  'quote.declined': 'Devis refusé',\n  'quote.withdrawn': 'Le client s’est rétracté',\n  'quote.deposit_paid': 'Acompte encaissé',\n  'quote.invoiced': 'Devis facturé',\n  'ledger.entries_created': 'Nouvelles écritures dans le registre',\n  'ledger.entry_updated': 'Écriture modifiée',\n  'ledger.entry_deleted': 'Écriture supprimée',\n  'customer.created': 'Nouveau client',\n  'customer.updated': 'Données d’un client modifiées',\n  'customer.deleted': 'Client supprimé'\n};\nconst SKIP = ['agent.entry_added']; // Les avis dont vous ne voulez pas. Celui-ci sort déjà comme « Nouvelles écritures dans le registre ».\n\nconst euros = (n) => Number(n).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });\nconst day = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });\nconst html = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n/** De quoi il s’agit : numéro, client et montant. */\nfunction details({ object: o, ref = {} }) {\n  if (ref.threshold) return ref.threshold + ' %';\n  if (ref.date) return day(ref.date);\n  if (!o) return '';\n  if (o.type === 'invoice' || o.type === 'quote') return [o.number, o.customer, euros(o.total)].filter(Boolean).join(' · ');\n  if (o.type === 'customer') return o.name;\n  if (o.type === 'analysis') return o.title;\n  if (o.type === 'approval') return o.status === 'pending' ? 'https://nokfi.app/app/permiso?id=' + o.id : ({ done: 'Accepté et fait', approved: 'Accepté', rejected: 'Refusé', failed: 'Accepté, mais impossible à faire', expired: 'Expiré' })[o.status] || '';\n  if (o.type === 'ledger_entries') return o.entries.map(e => [e.name, euros(e.total)].filter(Boolean).join(' ')).join(', ') + (o.count > o.entries.length ? ' et {n} de plus'.replace('{n}', o.count - o.entries.length) : '');\n  return '';\n}\nconst messages = $json.events.filter(e => !SKIP.includes(e.type)).map(e => {\n  const text = details(e);\n  return { json: { text: '<b>' + html(TEXTS[e.type] || e.type) + '</b>' + (text ? '\\n' + html(text) : '') + (e.agent ? '\\n' + html('Fait par {name}'.replace('{name}', e.agent)) : '') } };\n});\n// Rien à envoyer : on retient dès maintenant où on en est.\nif (!messages.length) $getWorkflowStaticData('global').cursor = $json.cursor;\nreturn messages;"
+      },
+      "id": "4d3f50f2-64d3-5dad-846b-f104dc8f127a",
+      "name": "Un message par nouveauté",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "f4a219f2-185e-5a65-8c58-857382e7bf8f",
+      "name": "Envoyer à Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        0
+      ],
+      "notes": "Indiquez le chat ID. Pour Slack, remplacez ce nœud par Slack › Send Message.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Seulement quand Telegram a tout reçu : en cas d’échec, on recommence dans 15 minutes.\n$getWorkflowStaticData('global').cursor = $('Nokfi · Nouveautés').first().json.cursor;\nreturn [];"
+      },
+      "id": "84582f22-cddf-5199-8110-081ef07e9213",
+      "name": "Retenir où on en est",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Toutes les 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Où reprendre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Où reprendre": {
+      "main": [
+        [
+          {
+            "node": "Nokfi · Nouveautés",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nokfi · Nouveautés": {
+      "main": [
+        [
+          {
+            "node": "Un message par nouveauté",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un message par nouveauté": {
+      "main": [
+        [
+          {
+            "node": "Envoyer à Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envoyer à Telegram": {
+      "main": [
+        [
+          {
+            "node": "Retenir où on en est",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

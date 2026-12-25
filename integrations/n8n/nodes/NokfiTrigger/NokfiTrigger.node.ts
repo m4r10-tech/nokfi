@@ -10,6 +10,7 @@ import type {
 	IWebhookResponseData,
 } from 'n8n-workflow';
 import { NodeConnectionTypes, NodeApiError } from 'n8n-workflow';
+import { EVENTS } from '../events';
 
 const TOLERANCE_S = 300;
 
@@ -35,7 +36,7 @@ export class NokfiTrigger implements INodeType {
 		group: ['trigger'],
 		version: 1,
 		subtitle: '={{$parameter["events"].join(", ")}}',
-		description: 'Starts the workflow when Nokfi finishes an analysis or a job, an invoice is issued, paid, rejected or cancelled, the tax agency answers a VERI*FACTU record, your quota reaches 80 % or 100 %, or a Spanish tax deadline is near',
+		description: 'Starts the workflow when something happens in Nokfi: a customer accepts a quote, an invoice is issued, sent, paid or overdue, the books or a customer change, an approval is decided, cash runs low, a Spanish tax deadline is near or a job finishes',
 		defaults: { name: 'Nokfi Trigger' },
 		inputs: [],
 		outputs: [NodeConnectionTypes.Main],
@@ -47,21 +48,7 @@ export class NokfiTrigger implements INodeType {
 				name: 'events',
 				type: 'multiOptions',
 				required: true,
-				options: [
-					{ name: 'Analysis Completed', value: 'analysis.completed', description: 'A report finished (from the API or the web app)' },
-					{ name: 'Fiscal Deadline', value: 'fiscal.deadline', description: 'A tax deadline (303, 130, 111…) is 7 days or 1 day away' },
-					{ name: 'Invoice Cancelled', value: 'invoice.cancelled', description: 'An issued invoice was cancelled' },
-					{ name: 'Invoice Issued', value: 'invoice.issued', description: 'An invoice was issued (from the API, the MCP or the web app)' },
-					{ name: 'Invoice Paid', value: 'invoice.paid', description: 'An invoice was marked as paid' },
-					{ name: 'Invoice Rejected', value: 'invoice.rejected', description: 'The customer rejected an invoice (with the reason)' },
-					{ name: 'Invoice Rejection Undone', value: 'invoice.accepted', description: 'A rejection was undone: the invoice is accepted again' },
-					{ name: 'Invoice Unpaid', value: 'invoice.unpaid', description: 'A payment was undone' },
-					{ name: 'Job Completed', value: 'job.completed', description: 'An async job (?async=true) finished; the result is included' },
-					{ name: 'Job Failed', value: 'job.failed', description: 'An async job failed' },
-					{ name: 'Quota Threshold', value: 'quota.threshold', description: 'You reached 80 % or 100 % of today’s quota' },
-					{ name: 'VERI*FACTU Record Accepted', value: 'verifactu.accepted', description: 'The Spanish tax agency accepted an invoice record (status may be accepted_errors)' },
-					{ name: 'VERI*FACTU Record Rejected', value: 'verifactu.rejected', description: 'The Spanish tax agency rejected an invoice record (with the error code)' },
-				],
+				options: EVENTS,
 				default: ['analysis.completed'],
 			},
 			{
@@ -70,6 +57,19 @@ export class NokfiTrigger implements INodeType {
 				type: 'boolean',
 				default: true,
 				description: 'Whether to ignore test events (livemode false). A webhook created with a test key (nk_test_) only receives test events, so turn this off while you build with a test key.',
+			},
+			{
+				displayName: 'Only Changes Made By',
+				name: 'madeBy',
+				type: 'multiOptions',
+				options: [
+					{ name: 'API Key or AI', value: 'agent', description: 'This node, the API or an AI connected to Nokfi' },
+					{ name: 'Automation', value: 'automation', description: 'An automation of Nokfi' },
+					{ name: 'Customer', value: 'customer', description: 'Your customer, with the link of a quote' },
+					{ name: 'Owner', value: 'owner', description: 'You, in the web app' },
+				],
+				default: [],
+				description: 'Leave empty for all of them. If this workflow changes something in Nokfi, leave API Key or AI out: otherwise it would start itself again and again. Events that do not say who did it (e.g. Fiscal: Deadline Near or Invoice: Paid) always pass.',
 			},
 		],
 	};
@@ -154,6 +154,9 @@ export class NokfiTrigger implements INodeType {
 		const onlyLive = this.getNodeParameter('onlyLive') as boolean;
 		// "ping" (Enviar prueba) y eventos no elegidos: se aceptan (200) pero no arrancan el flujo.
 		if (!events.includes(String(event.type)) || (onlyLive && event.livemode === false)) return {};
+		const madeBy = this.getNodeParameter('madeBy', []) as string[];
+		const source = (event.data as IDataObject | undefined)?.source;
+		if (madeBy.length && source && !madeBy.includes(String(source))) return {};
 		return { workflowData: [this.helpers.returnJsonArray(event)] };
 	}
 }

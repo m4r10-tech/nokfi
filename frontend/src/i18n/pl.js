@@ -1314,6 +1314,7 @@ export default {
     templatesDesc: 'Przepływy gotowe do importu: pobierz JSON, zaimportuj go do n8n i dodaj swoje dane uwierzytelniające.',
     downloadJson: 'Pobierz JSON',
     flow: 'Kroki przepływu',
+    flowOther: 'W przeciwnym razie:',
     credentials: 'Dane uwierzytelniające',
     importTitle: 'Jak je zaimportować',
     importSteps: ['W Nokfi utwórz klucz w Deweloperzy → Klucze.', 'W n8n utwórz poświadczenie „Bearer Auth” i wklej klucz nk_live_…', 'W n8n: menu ⋯ → Import from File i wybierz pobrany JSON.', 'Otwórz węzły z notatką, wybierz poświadczenia i uzupełnij arkusz, folder lub czat.', 'Przetestuj przez „Execute workflow” i aktywuj.'],
@@ -1322,7 +1323,13 @@ export default {
     tpl_drive_title: 'Folder Drive do miesięcznego podsumowania e-mailem',
     tpl_drive_desc: '1. dnia każdego miesiąca odczytuje faktury z folderu Google Drive i wysyła tobie (lub księgowej) sumy netto, VAT i potrąceń oraz faktury do sprawdzenia.',
     tpl_weekly_title: 'Tygodniowy raport kasy na Telegram',
-    tpl_weekly_desc: 'W każdy poniedziałek analizuje arkusz ruchów kasowych i wysyła na Telegram podsumowanie oraz trzy priorytety tygodnia. Dla Slacka zamień ostatni węzeł.'
+    tpl_weekly_desc: 'W każdy poniedziałek analizuje arkusz ruchów kasowych i wysyła na Telegram podsumowanie oraz trzy priorytety tygodnia. Dla Slacka zamień ostatni węzeł.',
+    tpl_suppliers_title: 'Faktury od dostawców: z e-maila do twojego rejestru',
+    tpl_suppliers_desc: 'Co godzinę szuka faktur w twojej poczcie (PDF, zdjęcie lub XML), zachowuje dokument, odczytuje go i zapisuje wydatek w rejestrze. Jeśli potrzebna jest twoja zgoda, pyta raz, a Nokfi samo dokończy. To, co nie jest fakturą albo się nie zgadza, wychodzi osobno do sprawdzenia.',
+    tpl_sale_title: 'Sprzedaż w sklepie: faktura wystawiona, opłacona i wysłana',
+    tpl_sale_desc: 'Gdy zamówienie w WooCommerce zostanie opłacone, wystawia fakturę na dokładną kwotę zapłaconą przez klienta, wysyła ją i oznacza jako opłaconą. Jeśli brakuje NIF powyżej 400 € albo suma nie może zgodzić się co do centa, zatrzymuje się przed wystawieniem i daje ci znać. Żeby nie pytał przy każdej sprzedaży, w Deweloperzy → Agenci ustaw ten klucz na „Działa sam” dla Faktur i Wpływów, z maksimum na działanie. I tak zapyta przed pierwszą wysyłką do każdego klienta, a bez NIF zawsze.',
+    tpl_events_title: 'Co się dzieje w twojej firmie, na Telegram',
+    tpl_events_desc: 'Co 15 minut sprawdza, czy jest coś nowego (opłacone faktury, przyjęte oferty, prośby o zgodę…), i wysyła krótką wiadomość o każdej rzeczy. Gdy nic nowego nie ma, nic nie wysyła. Nie potrzebuje publicznego adresu. Dla Slacka zamień węzeł Telegrama.'
   },
   // S20 (fase 9): «Conectar con un clic» (OAuth del MCP): pantalla /conectar y sección «Conexiones» de Agentes.
   connect: {
@@ -2588,6 +2595,7 @@ export default {
     example: 'Przykład', response: 'Odpowiedź: { id, type, title, report: { summary, key_figures, strengths, priorities, action_plan, glossary }, actions }.',
     n8nTitle: 'Przykład z n8n',
     n8nSteps: ['Utwórz poświadczenie „Header Auth / Bearer” z kluczem nk_live_…', 'Dodaj węzeł HTTP Request: POST https://nokfi.app/api/v1/analyze z treścią JSON', 'Użyj $json.report.summary lub $json.report.priorities w kolejnych węzłach (e-mail, Slack, arkusz…)'],
+    n8nNode: 'Albo zainstaluj węzeł Nokfi („n8n-nodes-nokfi”, w Settings → Community nodes): faktury, oferty, rejestr i 36 powiadomień, które uruchamiają przepływy.',
     spec: 'Pełna specyfikacja:', createKey: 'Utwórz klucz',
     ep_invoices: 'Odczyt faktur z walidacją',
     invoicesTitle: 'Faktury: z PDF do zweryfikowanego JSON',
