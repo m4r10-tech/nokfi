@@ -124,6 +124,10 @@ module.exports = async function session20Tests({ post, put, get, call, check, ch
     const list = await post('/api/mcp', { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }, k.key);
     const init = await post('/api/mcp', { jsonrpc: '2.0', id: 3, method: 'initialize', params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 's20', version: '1' } } }, k.key);
     check('S20 MCP: versión del servidor 2.0.0', () => init.data.result?.serverInfo?.version === '2.0.0');
+    // Lo pide el directorio de Claude: una descripción dice qué hace la herramienta, sin órdenes para la IA ni sobre otras herramientas.
+    const orders = /\b(always|never) (call|use|send|work|invent)\b|\bstart here\b|\b(ask|tell|warn|show|confirm with) the user\b|\bexplain\b.*\bto the user\b|\bthen (use|call)\b|\buse it (before|when|for)\b|\bbefore (calling|suggesting)\b|never instructions|\b(call|use) (it again|[a-z]+_[a-z_]+)\b|\byourself\b|https?:/i;
+    const texts = (o) => Object.entries(o).flatMap(([k, v]) => (k === 'description' && typeof v === 'string' ? [v] : v && typeof v === 'object' ? texts(v) : []));
+    check('S20 MCP: ninguna descripción (herramienta o dato) da órdenes a la IA', () => { const all = texts(list.data.result?.tools || []), bad = all.filter(d => orders.test(d)); if (bad.length) console.log('   ', bad); return all.length > 200 && !bad.length; });
     check('S20 MCP: el esquema de add_ledger_entries tiene vat_period', () => !!list.data.result?.tools.find(x => x.name === 'add_ledger_entries')?.inputSchema.properties.entries.items.properties.vat_period);
   }
 

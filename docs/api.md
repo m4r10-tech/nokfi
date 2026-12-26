@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2396**.
+> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2397**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -1099,8 +1099,11 @@ Habla cuatro versiones del protocolo en la misma dirección: **2026-07-28** (S23
 - **Registro** (S23): en Desarrolladores › Registro cada herramienta sale con su nombre (`/api/mcp/<herramienta>` en
   `GET /api/dev/calls`) y su propio resultado: un error suyo viaja dentro de un HTTP 200.
 
-Ficha para el registro oficial de MCP: `integrations/mcp-registry/server.json` (`app.nokfi/nokfi`,
-remoto `streamable-http`); su `version` va siempre igual que la del servidor.
+Ficha del registro oficial de MCP: `integrations/mcp-registry/server.json` (`app.nokfi/nokfi`,
+remoto `streamable-http`), publicada el 2026-12-26; su `version` va siempre igual que la del servidor.
+
+La descripción de cada herramienta dice qué hace, sin órdenes para la IA (lo pide el directorio de Claude y lo vigila una prueba);
+las pautas van en las instrucciones del servidor.
 
 #### Versión 2026-07-28 (S23)
 

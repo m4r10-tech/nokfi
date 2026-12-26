@@ -24,8 +24,8 @@
   salió el 2026-10-22. Topes de gasto opcionales en `utils/aiBudget.js`. Gemini
   ya no se usa por defecto (queda como proveedor opcional en el código).
 - **Integraciones**: API pública v1, servidor MCP 2.0.0, nodo n8n 0.5.0
-  (publicado en npm; sin las herramientas de agentes). Ficha del registro oficial de MCP
-  (`app.nokfi/nokfi`) en `integrations/mcp-registry/server.json`.
+  (publicado en npm; sin las herramientas de agentes). Está en el registro oficial de MCP
+  (`app.nokfi/nokfi`; ficha en `integrations/mcp-registry/server.json`).
 - **Automatizaciones (S21)**: recetas ya hechas con interruptor (reclamar cobros, enviar cada factura al emitirla, aviso
   de caja baja y de pagos que vencen). Antes de encenderlas se ve el ensayo con los datos del último mes; cada una
   pregunta siempre o lo hace sola hasta un importe. Se revisan cada 5 minutos, ningún caso se hace dos veces y, si algo
@@ -145,7 +145,7 @@
   vez al decidir. El dueño puede decidir siempre; gana el primero. Desde las 18:00 de España le llega una línea al día y, al volver, un resumen;
   las automatizaciones vuelven a como estaban, salvo las que él haya tocado mientras. El email de la persona se borra al terminar o si dice que no
   (`services/away.js`, `db/away.js`, `utils/awayEmails.js`; lo mueve el motor de automatizaciones).
-- **Tests**: `cd backend && node test/e2e.test.js` → **2396** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **2397** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en unos 10 s; con un nombre de bloque, solo ese). Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente, `s22-acerte`, los cambios apuntados y su resultado, `s22-vacaciones`, una ausencia vista por el dueño y por su persona de confianza, `s22-meta`, una meta con sus pasos, la línea de Inicio y el día final, y `s22-version`, que «Recargar» trae la versión nueva aunque haya algo a medias; S23: `s23-fallos`, `/api-docs` completo y el registro de llamadas, y `s23-libro`, los permisos de corregir un apunte, cambiar un cliente, enviar una factura y apuntar una con su documento, vistos y aprobados por el dueño, y `s23-presupuestos`, los de enviar y facturar un presupuesto, emitir y enviar, repetir una factura y pedirla a un proveedor, y `s23-avisos`, los webhooks por grupos y la historia de un presupuesto hecha con clics y recibida en un receptor de verdad, y `s23-chat`, el permiso que pide una IA desde el chat, aprobado en `/app/permiso` mientras su petición espera, y `s23-n8n`, las seis plantillas de n8n y su descarga en cada idioma).
 
@@ -301,7 +301,7 @@ nokfi/
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents, passports (S20)
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20)
-│   └── test/           # e2e.test.js + session*.tests.js (2396)
+│   └── test/           # e2e.test.js + session*.tests.js (2397)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -577,9 +577,8 @@ zonas 4 para identificar secciones de la hoja.
 - ✅ **Auditoría de seguridad (2026-09)** — 3 endurecimientos aplicados y
   verificados (107/107 PASS): tokens hasheados en reposo (sesión + reset),
   scrypt a N=2^16, y rate-limiter dedicado a `create-checkout`. Detalle en §7.
-- ⏳ **Opcional / no bloqueante (cosmético)**: forwarding de
-  `info@/help@/soporte@nokfi.app` vía Namecheap (gratis, CF no proxya MX/TXT).
-  Deuda H (cuota IA TOCTOU bajo concurrencia) documentada en `deploy.md` §Deudas.
+- ✅ **Correo de `info@`, `soporte@` y `admin@nokfi.app`**: se reenvía con Cloudflare Email
+  Routing (comprobado el 2026-12-26; `deploy.md` §0). Deuda H (cuota IA TOCTOU bajo concurrencia) documentada en `deploy.md` §Deudas.
 
 ---
 
@@ -691,8 +690,7 @@ cd frontend && npm run build          # build OK; dist incluye robots.txt y og-i
   jspdf-autotable 3→5. La DOMPurify vulnerable es la **nested de jspdf 2.5.2**
   (solo la usa `jspdf.html()`, que Nokfi no usa); la DOMPurify directa ya es
   3.4.15 (parcheada). xlsx sigue sin fix (riesgo aceptado, client-side only).
-- Forwarding `info@nokfi.app` (la página de privacidad lo cita como contacto
-  RGPD) — Namecheap gratis, ya en backlog.
+- ~~Forwarding `info@nokfi.app`~~ → ✅ hecho con Cloudflare Email Routing.
 - Monitor externo (UptimeRobot free) sobre `/health` — requiere cuenta del usuario.
 - Redirect `www → apex` 301 en Nginx (anotado en `deploy/nginx-nokfi.conf`).
 

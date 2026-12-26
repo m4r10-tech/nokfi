@@ -68,12 +68,14 @@ module.exports = async function session23ChatTests({ call, check, getDB }) {
       const before = require('./fixtures/mcp-legacy.json'), after = await battery({ port, key: k.key, invoice: inv.id });
       const url = /,\\?"approve_url\\?":\\?"[^"\\]+\\?"/g, link = / Enséñale este enlace al dueño \(approve_url\)\./;
       const NEW_TEXT = ['prompts/list'], changed = [];
+      // Con datos nuevos (issue_invoice, get_approval) o con la descripción reescrita, sin órdenes para la IA (directorio de Claude).
+      const REWRITTEN = ['issue_invoice', 'list_invoices', 'cancel_invoice', 'delete_analysis', 'business_briefing', 'spendable_now', 'check_action', 'get_approval', 'simulate', 'add_ledger_entries', 'mark_entry_paid', 'set_cash_balance', 'start_exam', 'search_ledger', 'update_ledger_entry', 'request_upload', 'create_quote', 'whats_new'];
       for (const [name, was] of Object.entries(before)) {
         const is = after[name];
         const text = name.startsWith('initialize') ? is.text.replace(/"instructions":"(\\.|[^"\\])*"/, '') === was.text.replace(/"instructions":"(\\.|[^"\\])*"/, '')
           : NEW_TEXT.includes(name) ? same(JSON.parse(is.text).result.prompts.map(p => [p.name, p.title]), JSON.parse(was.text).result.prompts.map(p => [p.name, p.title]))
             : is.text.replace(url, '').replace(link, '') === was.text;
-        const tools = !was.tools || (same(Object.keys(is.tools), Object.keys(was.tools)) && same(Object.keys(was.tools).filter(t => is.tools[t] !== was.tools[t]), ['issue_invoice', 'get_approval', 'add_ledger_entries']));
+        const tools = !was.tools || (same(Object.keys(is.tools), Object.keys(was.tools)) && same(Object.keys(was.tools).filter(t => is.tools[t] !== was.tools[t]), REWRITTEN));
         if (!text || !tools || is.status !== was.status || is.type !== was.type || is.allow !== was.allow) { changed.push(name); console.log('   ', name, '\n   ', was.text.slice(0, 500), '\n   ', is.text.slice(0, 500)); }
       }
       ok('antes: 39 respuestas de las versiones con `initialize`, byte a byte', () => Object.keys(before).length === 39 && same(changed, []));

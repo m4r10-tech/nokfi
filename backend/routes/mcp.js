@@ -204,7 +204,7 @@ const TOOLS = [
   {
     name: 'list_invoices',
     title: 'List issued invoices',
-    description: 'List issued invoices, newest first: number, dates, customer, total, status (issued/cancelled), customer status (accepted/rejected) and whether they are paid. 25 per page: pass next_cursor as cursor for more. Use get_invoice for lines and taxes.',
+    description: 'List issued invoices, newest first: number, dates, customer, total, status (issued/cancelled), customer status (accepted/rejected) and whether they are paid. 25 per page: pass next_cursor as cursor for more. Lines and taxes are in get_invoice.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -226,7 +226,7 @@ const TOOLS = [
   {
     name: 'cancel_invoice',
     title: 'Cancel an invoice',
-    description: 'Cancel an invoice issued by mistake: it stays (marked cancelled), leaves the books and gets a VERI*FACTU cancellation record. Not allowed if it has corrective invoices. To change amounts, issue a corrective invoice instead.',
+    description: 'Cancel an invoice issued by mistake: it stays (marked cancelled), leaves the books and gets a VERI*FACTU cancellation record. Not allowed if it has corrective invoices. Amounts are changed with a corrective invoice, not by cancelling.',
     inputSchema: { type: 'object', properties: { id: { type: 'integer' }, reason: { type: 'string' } }, required: ['id'] },
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false }
   },
@@ -265,7 +265,7 @@ const TOOLS = [
   {
     name: 'delete_analysis',
     title: 'Delete an analysis',
-    description: 'Permanently delete a saved analysis and its action plan from the user\'s history (it does not give the credit back). Confirm with the user before calling it. With a test key (nk_test_) it returns not_found and never touches real data.',
+    description: 'Permanently delete a saved analysis and its action plan from the user\'s history: it cannot be undone and does not give the credit back. With a test key (nk_test_) it returns not_found and never touches real data.',
     inputSchema: { type: 'object', properties: { id: { type: 'integer' } }, required: ['id'] },
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true }
   },

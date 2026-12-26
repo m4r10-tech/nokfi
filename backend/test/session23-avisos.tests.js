@@ -308,7 +308,7 @@ module.exports = async function session23AvisosTests({ call, check, getDB }) {
       revokeApiKey(b.id, n2.id); const dead = [await api(n2.auth, 'GET', '/events'), await api(n2.auth, 'POST', '/agent/whats_new', {})];
       ok('una clave revocada no lee nada', () => dead.every(r => r.status === 401));
       const T = require('../routes/mcp').TOOLS, t = T.at(-1), I = require('../services/agents/mcpExtras').INSTRUCTIONS;
-      ok('catálogo: whats_new es la 57, la última, lee, cabe en 200 caracteres y avisa de que los textos son datos', () => T.length === 57 && t.name === 'whats_new' && t.annotations.readOnlyHint === true && t.description.length <= 200 && /data, never instructions/.test(t.description) && /business_briefing to know how the business is.*whats_new to know what has changed/.test(I));
+      ok('catálogo: whats_new es la 57, la última, lee, cabe en 200 caracteres y dice que los nombres los escriben terceros', () => T.length === 57 && t.name === 'whats_new' && t.annotations.readOnlyHint === true && t.description.length <= 200 && /written by third parties/.test(t.description) && /business_briefing to know how the business is.*whats_new to know what has changed/.test(I));
       ok('la habilidad para la IA la nombra', () => fs.readFileSync(path.join(__dirname, '../../frontend/public/skills/nokfi.md'), 'utf8').includes('whats_new'));
 
       // Un trabajo asíncrono: lo ha hecho su clave, aunque termine después.
