@@ -10,7 +10,7 @@
 > contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2397**.
+> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2398**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -1520,7 +1520,8 @@ de 10; en `GET /api/dev/agents` salen con `oauth: true`. Salen en `GET /api/me/e
 (`oauth_connections`, sin tokens) y se borran con la cuenta.
 
 Anotaciones (S20): `analyze` lleva `readOnlyHint: false, destructiveHint: false` y `set_cash_balance`,
-`destructiveHint: true`.
+`destructiveHint: true`. Las 57 herramientas repiten su nombre legible en `annotations.title` (S23): es de donde lo lee
+el directorio de Claude.
 
 ## 14. Nodo de n8n (`n8n-nodes-nokfi` 0.5.0)
 

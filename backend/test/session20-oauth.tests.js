@@ -139,6 +139,7 @@ module.exports = async function session20OAuthTests({ check, checkAsync, getDB }
   const byName = Object.fromEntries(TOOLS.map(t => [t.name, t]));
   check('S20 anotaciones: analyze → readOnlyHint false, destructiveHint false', () => byName.analyze.annotations?.readOnlyHint === false && byName.analyze.annotations?.destructiveHint === false);
   check('S20 anotaciones: set_cash_balance → destructiveHint true', () => byName.set_cash_balance.annotations?.destructiveHint === true && byName.set_cash_balance.annotations?.readOnlyHint === false);
+  check('S23 anotaciones: las 57 llevan su nombre legible también en annotations.title, y las marcas de siempre', () => nkList.data.result.tools.every(t => t.title && t.annotations?.title === t.title && typeof t.annotations.readOnlyHint === 'boolean'));
 
   /* ── Anti-SSRF del CIMD ── */
   check('S20 CIMD anti-SSRF: IP privadas, loopback, link-local y mapeadas bloqueadas; públicas no', () =>

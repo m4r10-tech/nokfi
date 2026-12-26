@@ -45,7 +45,7 @@ async function battery({ port, key, invoice }) {
   await go('sin clave', m(1, 'ping'), { key: undefined }); await go('GET', undefined, { method: 'GET' }); await go('DELETE', undefined, { method: 'DELETE' });
   for (const k of ['tools/list', 'tools/list con _meta']) {
     const o = JSON.parse(out[k].text), { tools, ...rest } = o.result;
-    out[k].text = JSON.stringify({ ...o, result: rest }); out[k].tools = Object.fromEntries(tools.map(t => [t.name, sha(JSON.stringify(t))]));
+    out[k].text = JSON.stringify({ ...o, result: rest }); out[k].tools = Object.fromEntries(tools.map(t => { const { title: _t, ...annotations } = t.annotations; return [t.name, sha(JSON.stringify({ ...t, annotations }))]; })); // annotations.title es posterior a la grabación: fuera de la huella
   }
   return out;
 }

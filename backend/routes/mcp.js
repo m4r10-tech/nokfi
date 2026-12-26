@@ -287,6 +287,8 @@ const TOOLS = [
 ];
 
 TOOLS.push(...Agents.MCP_TOOLS.map(Extras.withUi)); // S19
+// S23: el directorio de Claude lee el nombre legible de las anotaciones, además de en `title`.
+TOOLS.forEach((t, i) => { TOOLS[i] = { ...t, annotations: { title: t.title, ...t.annotations } }; });
 
 const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 const rpcResult = (id, result) => ({ jsonrpc: '2.0', id, result });
