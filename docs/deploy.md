@@ -43,8 +43,8 @@
   `ai_usage` (ver `api.md` §2).
 - **Backend**: PM2 `nokfi-backend` `:3001`. Los e2e que pasan hoy están en `README.md` («Tests»).
 
-**Pendiente (no bloqueante, cosmético):** forwarding `info@/help@/soporte@nokfi.app`
-vía Namecheap (gratis; CF no proxya MX/TXT).
+**Correo del dominio**: `info@`, `soporte@` y `admin@nokfi.app` se reenvían con Cloudflare Email Routing
+(comprobado el 2026-12-26). Una dirección sin regla se pierde: la general (catch-all) está apagada.
 
 ---
 
@@ -198,7 +198,7 @@ all simulated renewals succeeded`).
 ## 5. Mailer (Resend, provider único)
 
 `EMAIL_FROM=noreply@nokfi.app` (dominio `nokfi.app` verificado en Resend: DNS
-records MX/TXT SPF/DKIM/DMARC en Namecheap). SendGrid retirado (rama + switch
+records MX/TXT SPF/DKIM/DMARC en Cloudflare). SendGrid retirado (rama + switch
 `EMAIL_PROVIDER` eliminados; 0 menciones en la repo). Probe real
 `sendLicenseKeyEmail → usuario` devolvió `{sent:true}`.
 
@@ -325,7 +325,7 @@ Todo lo crítico está resuelto. Restos **no bloqueantes / opcionales**:
 | H | Cuota diaria de IA vulnerable a overshoot por concurrencia (**TOCTOU**) | — | ✅ **RESUELTO (2026-08-17)** — cuota atómica vía tabla `ai_usage` (PK `license_id+day+slot`). `reserveAiSlot` inserta el slot ANTES del `await` a Gemini (INSERT atómico de mejor-sqlite3 → sin ventana TOCTOU); si la IA falla, `releaseAiSlot` lo libera y el fallo NO consume cuota. El `429` responde con mensaje específico. Detalle en `api.md` §2. |
 | I | `create-checkout` validaba plan tarde (coerción a mini) | — | ✅ **RESUELTO** (`400 invalid_plan` antes de tocar Stripe). |
 | K | 1er `invoice.paid` del trial huérfano (`processed:false`) | — | ✅ **RESUELTO** (no-op reconocido `INVOICE_PAID_TRIAL_OPEN_NOOP`). |
-| ⟶ | Forwarding `info@/help@/soporte@nokfi.app` | — | ⏳ Cosmético, Namecheap forwarding gratis; el backend no lo usa. |
+| ⟶ | Correo de `info@`, `soporte@` y `admin@nokfi.app` | — | ✅ **RESUELTO**: Cloudflare Email Routing (ver §0). |
 | ⟶ | ufw lock a IPs de CF | — | ✅ **RESUELTO (S15b, 2026-11-08)**: 80/443 solo desde Cloudflare (ver §6). |
 
 ## 8. Cómo operar
