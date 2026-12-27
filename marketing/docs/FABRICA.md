@@ -69,7 +69,7 @@ marketing/
 │   │   └── plantilla/        escena.html + guion.json de partida de un vídeo a medida
 │   ├── cine/                 cine.py (piezas 3D de Blender) · render.py (lo lanza sin-voz.mjs) · plantilla/
 │   │                         (escena3d.py + escena.html de partida de un vídeo cinematográfico)
-│   ├── grabar/               grabar-clips-hd.js
+│   ├── grabar/               grabar-clips-hd.js (clips de la app) · demo-navegador.mjs (demo real de una sola toma)
 │   ├── voz/                  decir.py · partir_audio.py · revisa_audio.py · requirements.txt · .venv/
 │   └── package.json          playwright-core
 ├── biblioteca/               todo lo recopilado, cada parte con su índice
@@ -250,6 +250,39 @@ Va a la parte «2 · Preparación» del `plan.md` y la carpeta pasa a `videos/2-
 - Un plano de «resultado» empieza con la cifra ya completa (lección I6). Sin avisos, sin pantallas vacías, sin nombres
   reales (lección I5), IBAN siempre enmascarado.
 - **Sale cuando:** existen `<clip>.mp4` y `<clip>.json` y se ha mirado un fotograma de cada uno.
+
+### Demo real en el navegador, de una sola toma (`demo-navegador.mjs`)
+
+Para enseñar un programa o una web de principio a fin (n8n, un formulario, la app) sin cortes y **sin usar el ratón ni el
+teclado del PC**: abre un Chromium propio y le manda los clics y las teclas por dentro. La flecha y el aro del clic los dibuja
+la página, y los fotogramas los da el navegador, así que no salen avisos ni otras ventanas. Va en tiempo real a 30 fps, en
+horizontal (1600×900) o en vertical nítido (1080×1920). Así se hizo el vídeo con el que n8n revisa el nodo de Nokfi (2 min 44 s,
+2026-12-27), que a Mario le encantó.
+
+```js
+import { abrir, grabar, manos, rotular } from '/ruta/a/nokfi/marketing/fabrica/grabar/demo-navegador.mjs';
+const { navegador, pagina } = await abrir();                          // vertical: abrir({ ancho: 360, alto: 640, escala: 3 })
+await pagina.goto('http://localhost:4106/login');                     // la réplica local
+const m = manos(pagina, 1), toma = await grabar(pagina, 'toma.mp4');  // para ensayar deprisa: manos(pagina, .35)
+toma.marca('1 · Escribir el email');
+await m.pulsar(pagina.locator('input').first()); await m.escribir('demo@example.com');
+toma.marca('2 · Ver los planes');
+await m.pulsarHasta(pagina.getByText('Ver planes y precios'), pagina.getByText('Paquetes de créditos'));
+await m.rueda(600); await m.pausa(2000);
+await toma.parar(); await navegador.close();
+await rotular('toma.mp4', 'final.mp4', 'Datos de ejemplo');           // opcional: banda debajo con el paso que se ve
+```
+
+- **El guion de cada demo es de un solo uso:** va en `~/.cache/nokfi-<tarea>/`, no en el repo.
+- **Ensayar antes:** sin ventana y deprisa hasta que salga entera; luego una vez a ritmo 1; después, la buena.
+- **Cada clic comprueba su efecto** (`pulsarHasta`). Si la página se repinta justo entonces, el clic se pierde, y en una toma
+  sin cortes no hay arreglo.
+- **Claves y contraseñas, nunca en el guion:** `abrir({ visible: true })` abre la ventana a pantalla completa, la toma espera en
+  el campo y Mario pega con Ctrl+V. Comprobar en los fotogramas que solo se ven puntos.
+- **Que se lea:** apartar la flecha del texto y dejar de 2 a 4 segundos en cada resultado.
+- **Si sale una IA contestando:** los modelos gratuitos de OpenRouter se saturan a ratos (error 429). Probar varios justo antes
+  y pedir la respuesta corta para que quepa en pantalla.
+- **Sale cuando:** se ha mirado a tamaño real un fotograma de cada paso.
 
 ## 7. Montadores
 
