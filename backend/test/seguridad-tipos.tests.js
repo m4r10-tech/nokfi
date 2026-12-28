@@ -30,9 +30,16 @@ module.exports = async function seguridadTiposTests({ get, check }) {
     });
   }
 
-  const values = [123, { a: 1 }, ['x@ejemplo.com'], true];
-  const fields = (v) => ({ email: v, license_key: v, password: v, token: v, recovery_token: v, code: v, new_password: v, plan: v });
+  const { getDB, createSession } = require('../db/database');
+  const id = Number(getDB().prepare("INSERT INTO licenses (key, email, plan, status, password_hash) VALUES ('T1P0-BBBB-CCCC-1000', 'tipos@example.com', 'mini', 'active', 'x')").run().lastInsertRowid);
+  const session = createSession(id).token;
+
+  const values = [123, { a: 1 }, ['x@ejemplo.com'], true, { toString: 1 }];
+  const fields = (v) => ({ email: v, license_key: v, password: v, token: v, recovery_token: v, code: v, new_password: v, plan: v, device_name: v, current_password: v });
   const routes = [
+    ['POST', '/api/auth/activate'],
+    ['POST', '/api/auth/reveal-key', session],
+    ['POST', '/api/auth/change-password', session],
     ['POST', '/api/auth/request-password-reset'],
     ['POST', '/api/auth/request-recovery'],
     ['POST', '/api/auth/resend-recovered-keys'],
