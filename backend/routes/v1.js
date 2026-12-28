@@ -73,8 +73,8 @@ const { listAnalyses, getAnalysis, renameAnalysis, deleteAnalysis, aiQuotaForPla
 const { creditBalance } = require('../db/credits');
 const { listActionsForAnalysis } = require('../db/actions');
 const openapi = require('../config/openapi');
-const { pdfText } = require('../utils/pdfText');
-const einvoice = require('../services/einvoice');
+const Reader = require('../services/documentReader'); // S24: en un proceso aparte
+const { MAX_INVOICES } = require('../services/einvoice');
 const { checkInvoice } = require('../services/invoiceChecks');
 const jobs = require('../services/jobs');
 const webhooks = require('../services/webhooks');
@@ -199,13 +199,15 @@ router.delete('/analyses/:id', requireApiKey, safe(async (req, res) => {
 const INVOICE_MAX_FILES = 5;
 const INVOICE_IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_FILE_B64 = 7 * 1024 * 1024;
+/** Lo que ocupa la petición entera: es lo que sigue en memoria mientras un documento suyo espera turno. */
+const bodyBytes = (req) => Number(req.get('content-length')) || 0;
 
 /**
  * Lee y valida los documentos. Devuelve { error } o
  * { files (para la IA), structured (facturas ya leídas), errors }.
  * Cada entrada lleva su posición (_i) para devolver el resultado en orden.
  */
-async function readInvoiceFiles(body, { license, livemode }) {
+async function readInvoiceFiles(body, { license, livemode, bytes }) {
   const raw = Array.isArray(body?.files) ? body.files : [];
   if (!raw.length) return { error: { status: 400, body: { error: 'invalid_input', message: 'Envía al menos un documento en "files".' } } };
   if (raw.length > INVOICE_MAX_FILES) return { error: { status: 400, body: { error: 'too_many_files', message: `Máximo ${INVOICE_MAX_FILES} documentos por petición.` } } };
@@ -223,13 +225,14 @@ async function readInvoiceFiles(body, { license, livemode }) {
       if ((typeof f?.data === 'string' && f.data.length > MAX_FILE_B64) || (typeof f?.text === 'string' && f.text.length > MAX_FILE_B64)) {
         errors.push({ file_name: name, error: 'file_too_large', message: 'El archivo supera 5 MB.' }); continue;
       }
-      const s = await einvoice.readStructured(f, name, mime);
+      const s = await Reader.read(f, name, mime, { owner: license.id, bytes });
+      if (s?.error === 'too_many_invoices') { errors.push({ file_name: name, error: 'unreadable_file', message: `Tiene más de ${MAX_INVOICES} facturas: divídelo en varios archivos.` }); continue; }
       if (s?.error) { errors.push({ file_name: name, error: s.error, message: 'XML no reconocido: se admiten Facturae 3.2.x, UBL 2.x (Invoice/CreditNote) y CII (Factur-X/ZUGFeRD).' }); continue; }
-      if (s) { structured.push(...s.invoices.map(inv => ({ ...inv, _i: i }))); continue; }
+      if (s?.invoices) { structured.push(...s.invoices.map(inv => ({ ...inv, _i: i }))); continue; }
       if (typeof f?.text === 'string' && f.text.trim()) { files.push({ name, text: f.text.slice(0, 12000), _i: i }); continue; }
       if (typeof f?.data !== 'string' || !f.data) { errors.push({ file_name: name, error: 'empty_file', message: 'Falta "data" (base64) o "text".' }); continue; }
       if (mime === 'application/pdf') {
-        const text = await pdfText(f.data);
+        const text = s.text;
         if (text.replace(/\s/g, '').length < 30) { errors.push({ file_name: name, error: 'pdf_scanned', message: 'El PDF no tiene texto (está escaneado): envíalo como imagen JPG o PNG.' }); continue; }
         files.push({ name, text, _i: i });
       } else if (INVOICE_IMAGE_MIMES.includes(mime)) {
@@ -237,8 +240,8 @@ async function readInvoiceFiles(body, { license, livemode }) {
       } else {
         errors.push({ file_name: name, error: 'unsupported_type', message: 'Formatos admitidos: application/pdf, image/jpeg, image/png, image/webp, application/xml (factura electrónica) o texto.' });
       }
-    } catch {
-      errors.push({ file_name: name, error: 'unreadable_file', message: 'No se ha podido leer el archivo.' });
+    } catch (e) {
+      errors.push({ file_name: name, error: 'unreadable_file', message: e.code === 'busy' ? 'Ahora hay muchos documentos a la vez. Envíalo otra vez en un momento.' : 'No se ha podido leer el archivo.' });
     }
   }
   if (!files.length && !structured.length) return { error: { status: 400, body: { error: 'no_readable_files', message: 'Ningún documento se ha podido leer.', errors } } };
@@ -250,8 +253,8 @@ const needsAi = (parsed) => parsed.files.length > 0;
 
 const withChecks = ({ check_ok, _i, ...inv }) => ({ ...inv, ...checkInvoice(inv) });
 
-async function extractInvoices({ license, body, ip, source = 'api', livemode = true, parsed = null }) {
-  const p = parsed || await readInvoiceFiles(body, { license, livemode });
+async function extractInvoices({ license, body, ip, source = 'api', livemode = true, parsed = null, bytes }) {
+  const p = parsed || await readInvoiceFiles(body, { license, livemode, bytes });
   if (p.error) return p.error;
   let fromAi = [];
   if (needsAi(p)) {
@@ -303,8 +306,8 @@ router.post('/analyze', requireApiKey, idempotency, safe((req, res) => respond(r
 
 router.post('/invoices/extract', requireApiKey, idempotency, safe((req, res) => respond(req, res, {
   kind: 'invoices.extract',
-  validate: () => readInvoiceFiles(req.body, ctx(req)),
-  run: (parsed) => extractInvoices({ license: req.license, body: req.body, ip: req.ip, livemode: req.livemode, parsed })
+  validate: () => readInvoiceFiles(req.body, { ...ctx(req), bytes: bodyBytes(req) }),
+  run: (parsed) => extractInvoices({ license: req.license, body: req.body, ip: req.ip, livemode: req.livemode, parsed, bytes: bodyBytes(req) })
 })));
 
 /* ── Sesión 9: trabajos ── */
@@ -541,7 +544,7 @@ router.post('/passports/verify', requireApiKey, (req, res) => send(res, Passport
 module.exports = router;
 module.exports.handlers = {
   listPassports,
-  analyze, extractInvoices, readInvoiceFiles, usage, listApiAnalyses, getApiAnalysis, renameApiAnalysis, deleteApiAnalysis, createWebhook, updateWebhook, deleteWebhook,
+  analyze, extractInvoices, readInvoiceFiles, bodyBytes, usage, listApiAnalyses, getApiAnalysis, renameApiAnalysis, deleteApiAnalysis, createWebhook, updateWebhook, deleteWebhook,
   issueInvoice, rectifyInvoice, setInvoiceStatus, listCustomers, createCustomer,
   TYPES, INVOICE_MAX_FILES
 };

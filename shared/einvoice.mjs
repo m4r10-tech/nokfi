@@ -62,7 +62,8 @@ function facturaeParty(party) {
 function parseFacturae(doc, fileName) {
   const seller = facturaeParty(path(doc, 'Parties', 'SellerParty'));
   const buyer = facturaeParty(path(doc, 'Parties', 'BuyerParty'));
-  return all(doc, 'Invoice').map((inv, i) => {
+  const invoices = all(doc, 'Invoice'); // una vez: contarlas en cada factura recorría el documento entero tantas veces como facturas
+  return invoices.map((inv, i) => {
     const header = first(inv, 'InvoiceHeader');
     const number = [text(header, 'InvoiceSeriesCode'), text(header, 'InvoiceNumber')].filter(Boolean).join('-');
     const totals = first(inv, 'InvoiceTotals');
@@ -72,7 +73,7 @@ function parseFacturae(doc, fileName) {
     const irpfRate = withheld.length ? num(text(withheld[0], 'TaxRate')) : 0;
     const lines = all(first(inv, 'Items'), 'InvoiceLine').map(l => text(l, 'ItemDescription')).filter(Boolean);
     return withCheck({
-      file_name: all(doc, 'Invoice').length > 1 ? `${fileName} (${i + 1})` : fileName,
+      file_name: invoices.length > 1 ? `${fileName} (${i + 1})` : fileName,
       source_format: 'Facturae',
       issuer_name: seller.name, issuer_nif: seller.nif, recipient_name: buyer.name, recipient_nif: buyer.nif,
       invoice_number: number,

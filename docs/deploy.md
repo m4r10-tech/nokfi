@@ -219,6 +219,9 @@ records MX/TXT SPF/DKIM/DMARC en Cloudflare). SendGrid retirado (rama + switch
   ajeno da `403 origin_not_allowed` sin traza en el log, salvo en
   `/api/v1/openapi.json` y `/api/mcp`, abiertos a cualquier origen sin credenciales
   (Swagger/Postman web, MCP Inspector).
+- Procesos (S24): además de `nokfi-backend` puede haber hasta dos `node …/documentReader.child.js`. Son los que abren los PDF y XML
+  recibidos: 400 MB como mucho cada uno, se cierran solos al minuto de no usarse y con la app. Si falta memoria, Linux los cierra
+  a ellos antes que a la app.
 - `xlsx` (SheetJS): vulnerabilidad upstream high, sin parche; corre solo en el
   **navegador del usuario** (el backend nunca procesa Excel) → riesgo aceptado.
   Detalle en `frontend/README.md`.

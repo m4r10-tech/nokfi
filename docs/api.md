@@ -968,7 +968,7 @@ curl -H "Authorization: Bearer nk_live_…" "https://nokfi.app/api/v1/events?typ
 | Especificación | `GET /openapi.json` (pública) |
 | Créditos | `GET /usage` → `{ plan, mode, daily_quota, used_today, daily_credits, daily_credits_used, daily_credits_left, pack_credits, credits_available }` (S15b: `daily_quota`/`used_today` se mantienen por compatibilidad e igualan a `daily_credits`/`daily_credits_used`; `pack_credits` es el saldo de paquetes, el mismo que en la web) |
 | Análisis | `POST /analyze`, `GET /analyses`, `GET /analyses/:id`, `PATCH /analyses/:id` (`{ title }`, renombrar), `DELETE /analyses/:id` (borrar con su plan de acción; no devuelve cuota) |
-| Facturas recibidas | `POST /invoices/extract` (PDF, imagen o texto con IA; XML UBL/Facturae/CII y Factur-X sin IA ni cuota). S23: cada archivo puede ir como `{ file_id }`; si no existe, `file_not_found` en `errors` |
+| Facturas recibidas | `POST /invoices/extract` (PDF, imagen o texto con IA; XML UBL/Facturae/CII y Factur-X sin IA ni cuota). S23: cada archivo puede ir como `{ file_id }`; si no existe, `file_not_found` en `errors`. S24: un archivo que no se puede abrir en 10 segundos, o con más de 500 facturas, sale en `errors` como `unreadable_file`, y los demás de la petición se leen igual |
 | Emisión | `POST/GET /invoices`, `GET /invoices/:id`, `POST /invoices/:id/rectify`, `/cancel`, `/status`, `POST /invoices/:id/send` (S23), `GET /invoices/:id/pdf`, `/xml?format=` · `GET/POST /customers`, `GET/PATCH /customers/:id` (S23) |
 | Presupuestos (S23) | `GET/POST /quotes`, `GET /quotes/:id`, `GET /quotes/:id/pdf`, `POST /quotes/:id/send`, `/status` e `/invoice` |
 | Cobros (S23) | `GET /receivables`, `POST /receivables/:id/remind` |

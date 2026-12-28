@@ -261,7 +261,7 @@ const spec = {
     '/invoices/extract': {
       post: {
         summary: 'Extraer facturas (PDF, imagen, texto o factura electrónica XML) con validaciones',
-        description: 'Hasta 5 documentos por petición. Las facturas electrónicas (Facturae 3.2.x/.xsig, UBL 2.x Invoice/CreditNote, CII y Factur-X/ZUGFeRD con el XML embebido en el PDF) se leen tal cual, sin IA: el resultado es exacto, lleva source_format y no gasta cuota (ai_used: false). Si hay algún documento que necesita la IA, la petición gasta 1 análisis de la cuota. PDF digital: el texto se extrae en el servidor; PDF escaneado: envíalo como imagen. No se guarda el archivo; en modo asíncrono el resultado se guarda 24 h para que puedas recogerlo.',
+        description: 'Hasta 5 documentos por petición. Las facturas electrónicas (Facturae 3.2.x/.xsig, UBL 2.x Invoice/CreditNote, CII y Factur-X/ZUGFeRD con el XML embebido en el PDF) se leen tal cual, sin IA: el resultado es exacto, lleva source_format y no gasta cuota (ai_used: false). Si hay algún documento que necesita la IA, la petición gasta 1 análisis de la cuota. PDF digital: el texto se extrae en el servidor; PDF escaneado: envíalo como imagen. Un archivo que no se puede abrir en 10 segundos, o con más de 500 facturas, sale en errors como unreadable_file. No se guarda el archivo; en modo asíncrono el resultado se guarda 24 h para que puedas recogerlo.',
         parameters: AsyncParams,
         requestBody: {
           required: true,
@@ -295,6 +295,7 @@ const spec = {
           } } } } },
           202: { description: 'Trabajo en cola (?async=true)', content: { 'application/json': { schema: { $ref: '#/components/schemas/Job' } } } },
           400: { description: 'invalid_input, too_many_files o no_readable_files (sin gastar cuota)' },
+          413: { description: 'payload_too_large: la petición entera pasa de 9 MB' },
           401: { description: 'Clave no válida/revocada o plan sin API' },
           429: { description: 'Cuota diaria agotada o límite por minuto' }
         }

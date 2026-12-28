@@ -298,9 +298,11 @@ nokfi/
 │   │                   # ai, chat, finance, invoicing, account (keys, me, client-errors,
 │   │                   # events), share, v1, mcp, dev, oauth y passports (S20)
 │   ├── services/       # agents/ (S19), oauth/ (S20), ai/, invoicing/ (PDF, XML), verifactu/, einvoice, taxTools,
-│   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents, passports (S20)
+│   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents, passports (S20),
+│   │                   # documentReader (PDF y XML recibidos, en un proceso aparte; S24)
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
-│   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20)
+│   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20), turns (turnos por
+│   │                   # cuenta para lo pesado) y keepAlive (S24)
 │   └── test/           # e2e.test.js + session*.tests.js (2398)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
@@ -425,6 +427,9 @@ Cloudflare aporta anti-DDoS + WAF (ver `deploy.md`).
   una oficina, o una persona con su agente en la misma red, podía quedarse un cuarto de hora sin app. S24: se cuentan antes de
   leer el cuerpo de la petición, y los cuerpos de hasta 9 MB solo se leen con una sesión, clave o conexión que exista.
 - **Una petición no puede parar la app** (S24). Node atiende a todos en un solo hilo, así que:
+  - Los PDF y los XML que llegan por la API, el MCP o n8n se abren en un proceso aparte (`services/documentReader.js`), con 10 segundos
+    y 400 MB por documento, dos procesos como mucho y uno por cuenta. Si uno se atasca o se infla, se cierra ese proceso y ese documento da
+    `unreadable_file`. No recibe ninguna variable de entorno.
   - Los textos se acotan antes de pasarlos por expresiones que tardan mucho más cuanto más largos son (`utils/email.js`).
   - Toda ruta asíncrona va dentro de `utils/safeRoute.js`: un error acaba en un 500 y no cierra el proceso. Si aun así se escapa una promesa
     rota, `utils/keepAlive.js` la apunta en `client_errors` (`path = 'unhandledRejection'`) y la app sigue.

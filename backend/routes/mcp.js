@@ -321,7 +321,7 @@ async function callTool(req, name, args = {}, { chat = false, done = null } = {}
   const livemode = req.livemode;
   const actx = { license, livemode, ip: req.ip, apiKey: req.apiKey, mcp: true, chat, res: req.res };
   switch (name) {
-    case 'extract_invoices': return await H.extractInvoices({ license, body: args, ip: req.ip, source: 'mcp', livemode });
+    case 'extract_invoices': return await H.extractInvoices({ license, body: args, ip: req.ip, source: 'mcp', livemode, bytes: H.bodyBytes(req) });
     case 'analyze': return await H.analyze({ license, body: args, ip: req.ip, source: 'mcp', livemode });
     case 'validate_tax_id': return T.taxId(args.value);
     case 'calculate_vat': return T.vat(args);

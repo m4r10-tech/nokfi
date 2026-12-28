@@ -6,6 +6,9 @@
  * da el DOMParser de @xmldom/xmldom, que no resuelve entidades externas (sin
  * XXE). Formatos: Facturae 3.2.x (.xml/.xsig), UBL 2.x, CII y Factur-X /
  * ZUGFeRD embebido en PDF.
+ *
+ * S24: lo que llega de fuera no se lee aquí en el proceso de la app, sino en
+ * otro con tope de tiempo y de memoria (services/documentReader.js).
  */
 
 'use strict';
@@ -52,6 +55,14 @@ async function parsePdf(base64, fileName) {
 }
 
 const XML_MIMES = ['application/xml', 'text/xml'];
+const XML_NAME = /\.(xml|xsig)$/i;
+const MAX_INVOICES = 500; // por archivo
+
+/** ¿Hay que abrirlo para saber qué es? Un PDF o un XML. Lo demás (una foto, un texto normal) va tal cual a la IA. */
+async function mustOpen(f, name, mime) {
+  if (typeof f?.text === 'string' && f.text.trim()) return (await loadShared()).looksLikeXml(f.text);
+  return typeof f?.data === 'string' && !!f.data && (mime === 'application/pdf' || XML_MIMES.includes(mime) || XML_NAME.test(name));
+}
 
 /**
  * Intenta leer un documento de la API como factura electrónica.
@@ -59,23 +70,17 @@ const XML_MIMES = ['application/xml', 'text/xml'];
  * o null para seguir por el camino de la IA.
  */
 async function readStructured(f, name, mime) {
-  const S = await loadShared();
-  const isXmlName = /\.(xml|xsig)$/i.test(name);
-  if (typeof f?.text === 'string' && f.text.trim()) {
-    if (!S.looksLikeXml(f.text)) return null;
+  if (!(await mustOpen(f, name, mime))) return null;
+  if (typeof f.text === 'string' && f.text.trim()) {
     const invoices = useful(await parseXml(f.text, name));
     return invoices ? { invoices } : { error: 'unsupported_xml' };
   }
-  if (typeof f?.data !== 'string' || !f.data) return null;
   if (mime === 'application/pdf') {
     const invoices = useful(await parsePdf(f.data, name).catch(() => null));
     return invoices ? { invoices } : null;
   }
-  if (XML_MIMES.includes(mime) || isXmlName) {
-    const invoices = useful(await parseXml(decode(f.data), name));
-    return invoices ? { invoices } : { error: 'unsupported_xml' };
-  }
-  return null;
+  const invoices = useful(await parseXml(decode(f.data), name));
+  return invoices ? { invoices } : { error: 'unsupported_xml' };
 }
 
-module.exports = { readStructured, parseXml, parsePdf, XML_MIMES };
+module.exports = { readStructured, mustOpen, parseXml, parsePdf, XML_MIMES, MAX_INVOICES };

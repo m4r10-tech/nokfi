@@ -201,7 +201,7 @@ router.post('/playground', playgroundLimiter, safe(async (req, res) => {
   const started = Date.now();
   let out;
   try {
-    out = await op.run({ license: req.license, body: input, ip: req.ip, source: 'api', livemode });
+    out = await op.run({ license: req.license, body: input, ip: req.ip, source: 'api', livemode, bytes: H.bodyBytes(req) });
   } catch (e) {
     console.error('[PLAYGROUND]', e.message);
     out = { status: 500, body: { error: 'internal_error' } };
