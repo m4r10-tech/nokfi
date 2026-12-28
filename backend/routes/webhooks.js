@@ -45,6 +45,7 @@
 const express = require('express');
 const crypto = require('crypto');
 const router = express.Router();
+const safe = require('../utils/safeRoute');
 
 const {
   createLicense,
@@ -146,7 +147,7 @@ function isoFromUnix(unixSeconds) {
    STRIPE — SUSCRIPCIONES (Fase 3)
 ════════════════════════════════════════════════════════════ */
 
-router.post('/stripe', async (req, res) => {
+router.post('/stripe', safe(async (req, res) => {
   const signature = req.headers['stripe-signature'];
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
 
@@ -221,7 +222,7 @@ router.post('/stripe', async (req, res) => {
     console.error('[WEBHOOK STRIPE] Error procesando evento:', e.message);
     res.status(500).json({ error: 'processing_failed' });
   }
-});
+}));
 
 /** checkout.session.completed — alta inicial de la suscripción → crea la licencia. */
 async function handleStripeCheckoutCompleted(event, ip) {

@@ -130,7 +130,13 @@ const REPORT_SCHEMA = {
   required: ['summary', 'priorities', 'action_plan']
 };
 
-const clean = (v, max = 600) => String(v ?? '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+/** Quita las etiquetas HTML. Solo se buscan hasta el último «>»: más allá no puede cerrarse ninguna, y buscarlas desde
+ *  cada «<» de un texto enorme dejaba el servidor sin contestar. */
+function stripTags(s) {
+  const end = s.lastIndexOf('>') + 1;
+  return s.slice(0, end).replace(/<[^>]*>/g, '') + s.slice(end);
+}
+const clean = (v, max = 600) => stripTags(String(v ?? '')).replace(/\s+/g, ' ').trim().slice(0, max);
 const arr = (v) => (Array.isArray(v) ? v : []);
 
 // "Número de filas", "Filas analizadas", "Rows"…: no es una cifra del negocio.

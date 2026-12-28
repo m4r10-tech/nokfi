@@ -422,7 +422,12 @@ Cloudflare aporta anti-DDoS + WAF (ver `deploy.md`).
   viejos (N=2^14) siguen verificando — `verifyPassword` lee N/r/p del propio hash.
 - **Límites de peticiones** (`server.js`), cada 15 min en producción: con sesión, 600 por cuenta; sin ella o con una que no
   vale, 200 por IP. La API y el MCP van aparte: 120 por minuto y clave (S23; antes 30), y 3000 por IP. Hasta la S22 todo contaba junto y por IP:
-  una oficina, o una persona con su agente en la misma red, podía quedarse un cuarto de hora sin app.
+  una oficina, o una persona con su agente en la misma red, podía quedarse un cuarto de hora sin app. S24: se cuentan antes de
+  leer el cuerpo de la petición, y los cuerpos de hasta 9 MB solo se leen con una sesión, clave o conexión que exista.
+- **Una petición no puede parar la app** (S24). Node atiende a todos en un solo hilo, así que:
+  - Los textos se acotan antes de pasarlos por expresiones que tardan mucho más cuanto más largos son (`utils/email.js`).
+  - Toda ruta asíncrona va dentro de `utils/safeRoute.js`: un error acaba en un 500 y no cierra el proceso. Si aun así se escapa una promesa
+    rota, `utils/keepAlive.js` la apunta en `client_errors` (`path = 'unhandledRejection'`) y la app sigue.
 - **Rate-limiter dedicado a `create-checkout`** (6/min por IP, compartido con `resume-checkout`; S18d, antes 10): defensa en
   profundidad sobre el limiter general, evita abusar creando Checkout Sessions de
   Stripe (coste/ruido) en un endpoint pre-pago sin `requireLicense`.

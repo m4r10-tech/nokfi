@@ -47,6 +47,11 @@
   entre desde la IP que entre; sin sesión, o con una inventada o caducada, **200 por IP**. Al pasarse, `429 rate_limited`
   con `Retry-After`. `/api/v1` y `/api/mcp` no cuentan aquí: tienen el suyo (§11). Algunas rutas tienen otro propio,
   además o en vez de este; se dice en cada una.
+- **Petición mal escrita** (S24), en cualquier ruta: `400 invalid_json` (el cuerpo no es JSON), `400 invalid_request` (una
+  dirección con un `%` suelto, un cuerpo comprimido que no se puede abrir), `413 payload_too_large` (el cuerpo pasa de 2 MB;
+  de 9 MB en `/api/ai`, `/api/v1/invoices`, `/api/mcp` y `/api/dev/playground`) y `415 unsupported_media_type` (una compresión
+  o un juego de caracteres que no se admiten). Los límites de peticiones se cuentan antes de leer el cuerpo, y en esas cuatro
+  rutas solo se lee con una sesión, una clave o una conexión que exista: si no, `401` sin leerlo.
 
 ---
 

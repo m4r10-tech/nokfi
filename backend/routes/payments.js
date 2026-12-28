@@ -76,8 +76,8 @@ const { creditBalance, listPurchases } = require('../db/credits');
 // Misma versión de API que routes/webhooks.js (un sólo declarador).
 const STRIPE_API_VERSION = require('../config/stripe-version');
 const { fetchWithTimeout } = require('../utils/http');
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const { isEmail } = require('../utils/email');
+const safe = require('../utils/safeRoute');
 
 /* ──────────────────────────────────────────────────────────
    S18 — modo incrustado (Stripe Embedded Checkout), común a los 3 checkouts.
@@ -190,7 +190,7 @@ const PACK_CHECKOUT_TEXT = {
 const packCheckoutMessage = (credits, locale) => (PACK_CHECKOUT_TEXT[locale] || PACK_CHECKOUT_TEXT.es)(credits);
 
 /* POST /api/payments/stripe/credit-checkout  { pack, locale, embedded? }   (auth: Bearer) → { checkout_url } | { client_secret } */
-router.post('/stripe/credit-checkout', packCheckoutLimiter, requireLicense, async (req, res) => {
+router.post('/stripe/credit-checkout', packCheckoutLimiter, requireLicense, safe(async (req, res) => {
   const license = req.license;
   const pack = String(req.body?.pack || '');
   if (!CREDIT_PACKS[pack]) return res.status(400).json({ error: 'invalid_pack' });
@@ -233,7 +233,7 @@ router.post('/stripe/credit-checkout', packCheckoutLimiter, requireLicense, asyn
     console.error('[STRIPE PACK] Excepción:', e.message);
     res.status(500).json({ error: 'internal_error' });
   }
-});
+}));
 
 /* ──────────────────────────────────────────────────────────
    GET /api/payments/stripe/reveal?session_id=...
@@ -298,14 +298,14 @@ router.get('/stripe/reveal', (req, res) => {
    customer_email ni metadatos de email, en los dos modos; el webhook lo lee
    de customer_details.email. Con email se valida y se manda como siempre.
 ────────────────────────────────────────────────────────── */
-router.post('/stripe/create-checkout', checkoutLimiter, async (req, res) => {
+router.post('/stripe/create-checkout', checkoutLimiter, safe(async (req, res) => {
   const rawEmail = req.body?.email;
   if (rawEmail != null && typeof rawEmail !== 'string') {
     return res.status(400).json({ error: 'invalid_email' });
   }
   const email = (rawEmail || '').trim().toLowerCase();
 
-  if (email && !EMAIL_REGEX.test(email)) {
+  if (email && !isEmail(email)) {
     return res.status(400).json({ error: 'invalid_email' });
   }
   // Deuda I: validar plan ANTES de tocar Stripe. coercePlan() cae a 'mini' para un
@@ -393,7 +393,7 @@ router.post('/stripe/create-checkout', checkoutLimiter, async (req, res) => {
     console.error('[STRIPE] Excepción:', e.message);
     res.status(500).json({ error: 'internal_error' });
   }
-});
+}));
 
 /* ──────────────────────────────────────────────────────────
    POST /api/payments/stripe/create-portal-session   (auth: Bearer)
@@ -410,7 +410,7 @@ router.post('/stripe/create-checkout', checkoutLimiter, async (req, res) => {
 
    Devuelve: { url } → el frontend redirige a esa URL.
 ────────────────────────────────────────────────────────── */
-router.post('/stripe/create-portal-session', requireLicense, async (req, res) => {
+router.post('/stripe/create-portal-session', requireLicense, safe(async (req, res) => {
   const license = req.license;
   if (!license.stripe_customer_id) {
     return res.status(400).json({
@@ -451,7 +451,7 @@ router.post('/stripe/create-portal-session', requireLicense, async (req, res) =>
     console.error('[STRIPE PORTAL] Excepción:', e.message);
     res.status(500).json({ error: 'internal_error' });
   }
-});
+}));
 
 /* ══════════════════════════════════════════════════════════
    S15b — Cambio de plan, cancelación y reanudar tras impago
@@ -516,7 +516,7 @@ router.get('/stripe/change-plan/preview', requireLicense, (req, res) => {
      trial_end=now (si está en trial) → acaba la prueba y cobra hoy
    Probado contra Stripe en modo test (2026-11-07): con tarjeta rechazada la
    suscripción queda intacta (mismo precio, mismo trial). */
-router.post('/stripe/change-plan', requireLicense, async (req, res) => {
+router.post('/stripe/change-plan', requireLicense, safe(async (req, res) => {
   const license = req.license;
   const c = checkPlanChange(license, req.body?.plan);
   if (c.error) return res.status(c.error[0]).json(c.error[1]);
@@ -570,12 +570,12 @@ router.post('/stripe/change-plan', requireLicense, async (req, res) => {
     console.error('[STRIPE CHANGE] Excepción:', e.message);
     res.status(500).json({ error: 'internal_error' });
   }
-});
+}));
 
 /* POST /api/payments/stripe/cancel   (auth: Bearer)
    Cancela al final del periodo pagado (o al final del trial, sin cobrar):
    sigue usándolo hasta esa fecha y no hay más cobros. */
-router.post('/stripe/cancel', requireLicense, async (req, res) => {
+router.post('/stripe/cancel', requireLicense, safe(async (req, res) => {
   const license = req.license;
   if (!license.stripe_subscription_id || license.billing_model !== 'subscription') {
     return res.status(400).json({ error: 'not_stripe_customer' });
@@ -595,7 +595,7 @@ router.post('/stripe/cancel', requireLicense, async (req, res) => {
     console.error('[STRIPE CANCEL] Excepción:', e.message);
     res.status(500).json({ error: 'internal_error' });
   }
-});
+}));
 
 /** Sesión de una cuenta bloqueada por impago (U4). requireLicense rechaza las
  *  licencias no activas; esta variante solo deja pasar las bloqueadas por una
@@ -617,7 +617,7 @@ function requireBlockedLicense(req, res, next) {
    Checkout de un plan nuevo (sin trial, se cobra hoy) para la MISMA cuenta: el
    webhook checkout.session.completed ve metadata.resume_license_id, enlaza la
    suscripción nueva a la licencia y la desbloquea (los datos se conservan). */
-router.post('/stripe/resume-checkout', checkoutLimiter, requireBlockedLicense, async (req, res) => {
+router.post('/stripe/resume-checkout', checkoutLimiter, requireBlockedLicense, safe(async (req, res) => {
   const license = req.license;
   const plan = req.body?.plan;
   if (!VALID_PLANS.includes(plan)) return res.status(400).json({ error: 'invalid_plan' });
@@ -653,6 +653,6 @@ router.post('/stripe/resume-checkout', checkoutLimiter, requireBlockedLicense, a
     console.error('[STRIPE RESUME] Excepción:', e.message);
     res.status(500).json({ error: 'internal_error' });
   }
-});
+}));
 
 module.exports = router;

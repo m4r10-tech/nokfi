@@ -13,8 +13,10 @@
  *                                        transformado a objeto JS y la firma
  *                                        no coincidiría nunca, rompiendo el
  *                                        webhook por completo.
- *   3. express.json() global          → para TODO lo demás.
- *   4. Rate limiters                  → después de poder leer el body si hiciera falta
+ *   3. Rate limiters                  → antes de leer ningún otro cuerpo (S24): quien se
+ *                                        pasa del límite no gasta memoria ni procesador
+ *   4. express.json()                 → para TODO lo demás. Los cuerpos de 9 MB, solo con
+ *                                        una sesión, clave o conexión que exista (S24)
  *   5. Rutas de la aplicación
  */
 
@@ -208,32 +210,21 @@ const LOG_DEV = ':method :safe-url :status :response-time ms - :res[content-leng
 app.use(morgan(process.env.NODE_ENV === 'production' ? LOG_COMBINED : LOG_DEV));
 
 /* ════════════════════════════════════════════════════════════
-   2. Body parsing — RAW primero para los webhooks que lo requieren
+   2. Cuerpo SIN parsear para los webhooks que lo requieren (el resto, en el punto 4)
 ════════════════════════════════════════════════════════════ */
 // Límite explícito (antes se confiaba en el default de Express de 100kb sin
 // documentarlo — un payload de webhook legítimo nunca supera unos pocos KB).
 app.use('/api/webhooks/stripe', express.raw({ type: 'application/json', limit: '512kb' }));
 
-/* 3. JSON — /api/ai/ admite lotes de facturas en imagen (V1, base64 ya
-   comprimido en el navegador; Nginx corta en 10 MB). El resto, 2 MB. */
-app.use('/api/ai/', express.json({ limit: '9mb' }));
-app.use('/api/v1/invoices', express.json({ limit: '9mb' })); // sesión 7: facturas en base64 (hasta 5)
-app.use('/api/mcp', express.json({ limit: '9mb' }));          // sesión 7: servidor MCP (mismas herramientas)
-app.use('/api/dev/playground', express.json({ limit: '9mb' })); // sesión 9: Playground (facturas en base64)
-app.use('/oauth', express.urlencoded({ extended: false, limit: '16kb' })); // S20: /oauth/token y /oauth/revoke (form-urlencoded)
-app.use(express.json({ limit: '2mb' }));
-
 /* ════════════════════════════════════════════════════════════
-   4. Rate limiting
+   3. Rate limiting
 ════════════════════════════════════════════════════════════ */
 /* S22: con sesión, el límite es de cada cuenta; sin ella, o con una que no vale, de cada IP. Contándolo todo
    por IP, una oficina, o una persona con su agente en la misma red, agotaba las 200 y la app decía
    «Demasiados intentos» durante un cuarto de hora. */
+const bearer = (req) => { const h = req.headers.authorization || ''; return h.startsWith('Bearer ') ? h.slice(7).trim() : ''; };
 function accountOf(req) {
-  if (req.limitAccount === undefined) {
-    const h = req.headers.authorization || '';
-    req.limitAccount = (h.startsWith('Bearer ') && sessionLicenseId(h.slice(7).trim())) || null;
-  }
+  if (req.limitAccount === undefined) req.limitAccount = (bearer(req) && sessionLicenseId(bearer(req))) || null;
   return req.limitAccount;
 }
 const generalLimiter = rateLimit({
@@ -347,6 +338,29 @@ app.use('/api/redes-media', (req, res, next) => {
 app.use('/api/', generalLimiter);
 
 /* ════════════════════════════════════════════════════════════
+   4. Lectura del cuerpo
+════════════════════════════════════════════════════════════ */
+/* Aquí caben 9 MB (facturas en base64, ya comprimidas en el navegador; Nginx corta en 10 MB). En el resto, 2 MB.
+   S24: solo se lee si la petición trae una sesión, una clave o una conexión que existe; si no, la ruta contesta su 401
+   de siempre sin haber leído nada. Lo demás (clave revocada, plan, límite por clave) lo sigue mirando la ruta. */
+const BIG_BODY = [
+  '/api/ai',             // lotes de facturas en imagen (V1)
+  '/api/v1/invoices',    // sesión 7: hasta 5 facturas
+  '/api/mcp',            // sesión 7: servidor MCP (mismas herramientas)
+  '/api/dev/playground'  // sesión 9
+];
+const json = express.json({ limit: '2mb' }), bigJson = express.json({ limit: '9mb' });
+const { findApiKey } = require('./db/apikeys'), { findAccessToken } = require('./db/oauth');
+const known = (req) => !!(accountOf(req) || findApiKey(bearer(req)) || findAccessToken(bearer(req)));
+app.use(BIG_BODY, (req, res, next) => {
+  if (known(req)) return bigJson(req, res, next);
+  req.unread = true;
+  next();
+});
+app.use('/oauth', express.urlencoded({ extended: false, limit: '16kb' })); // S20: /oauth/token y /oauth/revoke (form-urlencoded)
+app.use((req, res, next) => (req.unread ? next() : json(req, res, next)));
+
+/* ════════════════════════════════════════════════════════════
    5. Rutas
 ════════════════════════════════════════════════════════════ */
 const authRoutes = require('./routes/auth');
@@ -446,6 +460,11 @@ app.use((err, req, res, _next) => {
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'invalid_json' });
   // Origin ajeno (ver corsOriginValidator): 403 claro, sin traza ni fila en client_errors.
   if (err.code === 'cors_origin_not_allowed') return res.status(403).json({ error: 'origin_not_allowed' });
+  // S24: lo demás que venga mal en la petición (una dirección con un «%» suelto, una compresión que no se admite o rota, una conexión
+  // cortada a medias) tampoco es un fallo del servidor. Solo los errores de leerla: el 4xx de un servicio externo sigue siendo un 500.
+  if ((err.expose || err instanceof URIError) && err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({ error: err.status === 415 ? 'unsupported_media_type' : 'invalid_request' });
+  }
   console.error('[UNHANDLED ERROR]', err);
   // C8: queda registrado (sin cuerpo de la petición → sin datos del usuario).
   accountRoutes.recordError({ source: 'server', message: err.message, stack: err.stack, path: maskLogUrl(req.path), version: 'backend' });
@@ -455,6 +474,11 @@ app.use((err, req, res, _next) => {
 /* ════════════════════════════════════════════════════════════
    Arranque
 ════════════════════════════════════════════════════════════ */
+// No en tests: allí una promesa rota tiene que verse (la prueba arranca un servidor aparte).
+if (process.env.NODE_ENV !== 'test') {
+  require('./utils/keepAlive')((e) => accountRoutes.recordError({ source: 'server', message: e.message, stack: e.stack, path: 'unhandledRejection', version: 'backend' }));
+}
+
 initDB()
   .then(() => {
     // Limpieza periódica de sesiones expiradas — cada hora

@@ -19,6 +19,7 @@ const { getLicenseById } = require('../db/database');
 const A = require('../db/agents');
 const S = require('../services/approvals');
 const Away = require('../services/away'); // S22
+const safe = require('../utils/safeRoute');
 
 const router = express.Router();
 const send = (res, out) => res.status(out.status).json(out.body);
@@ -49,12 +50,12 @@ router.post('/link/view', linkLimiter, (req, res) => {
   res.json(view);
 });
 
-router.post('/link/decide', linkLimiter, async (req, res) => {
+router.post('/link/decide', linkLimiter, safe(async (req, res) => {
   if (typeof req.body?.approve !== 'boolean') return bad(res);
   const l = byLink(req, res);
   if (l?.away) return send(res, await Away.decide(l.license, l.away, req.body.approve));
   if (l) send(res, await S.decide(l.license, l.kind, l.ref_id, req.body.approve, { ip: req.ip }));
-});
+}));
 
 router.get('/', requireLicense, (req, res) => res.json({ approvals: S.listPending(req.license.id) }));
 // S23: de otra cuenta o inexistente, la misma respuesta.
@@ -65,9 +66,9 @@ router.get('/agent/:id', requireLicense, (req, res) => {
   const { id: _i, key_id: _k, ...view } = a;
   res.json({ ...view, expired: S.expired(a) });
 });
-router.post('/:kind/:id', requireLicense, async (req, res) => {
+router.post('/:kind/:id', requireLicense, safe(async (req, res) => {
   if (typeof req.body?.approve !== 'boolean') return bad(res);
   send(res, await S.decide(req.license, req.params.kind, Number(req.params.id) || 0, req.body.approve, { ip: req.ip }));
-});
+}));
 
 module.exports = router;

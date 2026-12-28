@@ -32,6 +32,7 @@ const { verifyPassword } = require('../utils/password');
 const { sanitizeFreeText } = require('../utils/sanitize');
 const { stripeApi, isGone } = require('../utils/stripe');
 const { creditBalance } = require('../db/credits');
+const safe = require('../utils/safeRoute');
 
 const keys = express.Router();
 const me = express.Router();
@@ -139,7 +140,7 @@ me.get('/export', requireLicense, (req, res) => {
   });
 });
 
-me.delete('/', requireLicense, async (req, res) => {
+me.delete('/', requireLicense, safe(async (req, res) => {
   const l = req.license;
   const password = typeof req.body?.password === 'string' ? req.body.password : '';
   if (!verifyPassword(password, l.password_hash)) {
@@ -180,7 +181,7 @@ me.delete('/', requireLicense, async (req, res) => {
   deleteLicense(l.id); // CASCADE: sesiones, perfil, historial, tareas, libro, claves…
   anonymizeLogs(l);
   res.json({ success: true });
-});
+}));
 
 /** P8 (Q5): en los registros que sobreviven a la cuenta (audit_log es el
  *  histórico forense, sin FK a propósito; auth_request_log cuenta peticiones de

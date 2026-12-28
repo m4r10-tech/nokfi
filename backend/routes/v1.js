@@ -290,7 +290,7 @@ async function respond(req, res, { kind, validate, run }) {
   res.status(202).set('Location', `/api/v1/jobs/${job.id}`).json(job);
 }
 
-router.post('/analyze', requireApiKey, idempotency, (req, res) => respond(req, res, {
+router.post('/analyze', requireApiKey, idempotency, safe((req, res) => respond(req, res, {
   kind: 'analyze',
   validate: () => {
     const type = String(req.body?.type || '');
@@ -299,13 +299,13 @@ router.post('/analyze', requireApiKey, idempotency, (req, res) => respond(req, r
     return err ? { error: err } : {};
   },
   run: () => analyze({ license: req.license, body: req.body, ip: req.ip, livemode: req.livemode })
-}));
+})));
 
-router.post('/invoices/extract', requireApiKey, idempotency, (req, res) => respond(req, res, {
+router.post('/invoices/extract', requireApiKey, idempotency, safe((req, res) => respond(req, res, {
   kind: 'invoices.extract',
   validate: () => readInvoiceFiles(req.body, ctx(req)),
   run: (parsed) => extractInvoices({ license: req.license, body: req.body, ip: req.ip, livemode: req.livemode, parsed })
-}));
+})));
 
 /* ── Sesión 9: trabajos ── */
 router.get('/jobs', requireApiKey, (req, res) => res.json({ jobs: jobs.listJobs(req.license.id, req.query.limit, req.livemode) }));
@@ -370,10 +370,10 @@ router.get('/webhooks/:id', requireApiKey, (req, res) => {
 });
 router.patch('/webhooks/:id', requireApiKey, safe(async (req, res) => send(res, await Legacy.other(actx(req), 'update_webhook', body(req), () => updateWebhook(req.license, idParam(req), req.body, req.livemode)))));
 router.delete('/webhooks/:id', requireApiKey, safe(async (req, res) => send(res, await Legacy.other(actx(req), 'delete_webhook', { id: idParam(req) }, () => deleteWebhook(req.license, idParam(req), req.ip, req.livemode)))));
-router.post('/webhooks/:id/test', requireApiKey, async (req, res) => {
+router.post('/webhooks/:id/test', requireApiKey, safe(async (req, res) => {
   const r = await webhooks.sendTest(req.license.id, idParam(req), req.livemode);
   return r ? res.json(r) : res.status(404).json({ error: 'not_found' });
-});
+}));
 
 /* ── Sesión 11b: emisión de facturas ── */
 const S = require('../services/invoicing');
@@ -449,8 +449,8 @@ router.get('/invoices/:id', requireApiKey, (req, res) => send(res, S.get({ licen
 router.post('/invoices/:id/rectify', requireApiKey, requireIdempotencyKey, invoiceIdempotency, safe(async (req, res) => send(res, await Legacy.issue(actx(req), { ...body(req), rectifies_id: idParam(req) }, (o) => rectifyInvoice({ ...ctx(req), id: idParam(req), body: body(req), ...o })))));
 router.post('/invoices/:id/cancel', requireApiKey, idempotency, safe(async (req, res) => send(res, await Legacy.cancel(actx(req), idParam(req), body(req).reason, () => S.cancel({ ...ctx(req), id: idParam(req), reason: body(req).reason })))));
 router.post('/invoices/:id/status', requireApiKey, idempotency, safe(async (req, res) => send(res, await Legacy.status(actx(req), idParam(req), body(req), () => setInvoiceStatus({ ...ctx(req), id: idParam(req), body: body(req) })))));
-router.get('/invoices/:id/pdf', requireApiKey, async (req, res) => sendFile(res, await S.pdf({ license: req.license, id: idParam(req), livemode: req.livemode })));
-router.get('/invoices/:id/xml', requireApiKey, async (req, res) => sendFile(res, await S.einvoice({ license: req.license, id: idParam(req), format: req.query.format, livemode: req.livemode })));
+router.get('/invoices/:id/pdf', requireApiKey, safe(async (req, res) => sendFile(res, await S.pdf({ license: req.license, id: idParam(req), livemode: req.livemode }))));
+router.get('/invoices/:id/xml', requireApiKey, safe(async (req, res) => sendFile(res, await S.einvoice({ license: req.license, id: idParam(req), format: req.query.format, livemode: req.livemode }))));
 router.get('/customers', requireApiKey, (req, res) => send(res, listCustomers(req.license, req.query, req.livemode)));
 router.post('/customers', requireApiKey, idempotency, safe(async (req, res) => send(res, await Legacy.other(actx(req), 'create_customer', body(req), () => createCustomer(req.license, body(req), req.livemode, byAi(actx(req)))))));
 

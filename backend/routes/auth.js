@@ -54,11 +54,12 @@ const {
 const { hashPassword, verifyPassword, isPasswordSet } = require('../utils/password');
 
 const { sanitizeFreeText, bodyStr } = require('../utils/sanitize'); // antes definido aquí abajo
+const { isEmail } = require('../utils/email');
+const safe = require('../utils/safeRoute');
 const { sendPasswordResetEmail, sendPasswordResetLimitEmail, sendRecoveryOtpEmail, sendRecoveredKeysEmail } = require('../utils/mailer');
 const { aiQuotaForPlan } = require('../db/database');
 
 const KEY_REGEX = /^[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}$/i;
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 256;
 
@@ -82,12 +83,12 @@ function validatePassword(plain) {
    Devuelve { email, license_key, password, device_name } o { error }.
 ────────────────────────────────────────────────────────── */
 function validateCredentials(body) {
-  const email = (body.email || '').trim().toLowerCase();
-  const license_key = (body.license_key || '').trim().toUpperCase();
+  const email = bodyStr(body.email).trim().toLowerCase();
+  const license_key = bodyStr(body.license_key).trim().toUpperCase();
   const password = body.password;
-  const device_name = sanitizeFreeText(body.device_name || '').slice(0, 120);
+  const device_name = sanitizeFreeText(bodyStr(body.device_name)).slice(0, 120);
 
-  if (!email || !EMAIL_REGEX.test(email)) {
+  if (!email || !isEmail(email)) {
     return { error: { status: 400, body: { error: 'invalid_email', message: 'Email no válido.' } } };
   }
   if (!license_key || !KEY_REGEX.test(license_key)) {
@@ -171,7 +172,7 @@ router.post('/login', (req, res) => {
   const license_key = bodyStr(req.body?.license_key).trim().toUpperCase();
   const password = req.body?.password;
 
-  if (!email || !EMAIL_REGEX.test(email) || !license_key || !KEY_REGEX.test(license_key) || typeof password !== 'string' || password.length === 0) {
+  if (!email || !isEmail(email) || !license_key || !KEY_REGEX.test(license_key) || typeof password !== 'string' || password.length === 0) {
     return res.status(400).json({ error: 'invalid_input', message: 'Email, clave o contraseña inválidos.' });
   }
 
@@ -345,11 +346,11 @@ router.post('/change-password', (req, res) => {
    Genera un reset_token y lo envía por email.
    Body: { email, license_key }
 ────────────────────────────────────────────────────────── */
-router.post('/request-password-reset', async (req, res) => {
+router.post('/request-password-reset', safe(async (req, res) => {
   const email = bodyStr(req.body?.email).trim().toLowerCase();
   const license_key = bodyStr(req.body?.license_key).trim().toUpperCase();
 
-  if (!email || !EMAIL_REGEX.test(email) || !license_key || !KEY_REGEX.test(license_key)) {
+  if (!email || !isEmail(email) || !license_key || !KEY_REGEX.test(license_key)) {
     return res.status(400).json({ error: 'invalid_input', message: 'Email o clave inválidos.' });
   }
 
@@ -402,7 +403,7 @@ router.post('/request-password-reset', async (req, res) => {
 
   audit('PASSWORD_RESET_REQUESTED', { license_id: license.id, ip: req.ip });
   res.json(genericResponse);
-});
+}));
 
 /* ──────────────────────────────────────────────────────────
    POST /api/auth/confirm-password-reset
@@ -413,7 +414,7 @@ router.post('/request-password-reset', async (req, res) => {
 router.post('/confirm-password-reset', (req, res) => {
   const token = bodyStr(req.body?.token).trim();
   const new_password = req.body?.new_password;
-  const device_name = sanitizeFreeText(req.body?.device_name || '').slice(0, 120);
+  const device_name = sanitizeFreeText(bodyStr(req.body?.device_name)).slice(0, 120);
 
   if (!token) {
     return res.status(400).json({ error: 'missing_token' });
@@ -514,7 +515,7 @@ function publicLicenseView(license) {
 ────────────────────────────────────────────────────────── */
 const RECOVERY_DUMMY_DELAY_MS = 400; // ~ latencia típica del envío vía Resend
 
-router.post('/request-recovery', async (req, res) => {
+router.post('/request-recovery', safe(async (req, res) => {
   const email = bodyStr(req.body?.email).trim().toLowerCase();
 
   const genericResponse = {
@@ -522,7 +523,7 @@ router.post('/request-recovery', async (req, res) => {
     message: 'Si el email corresponde a una cuenta, recibirás un código de verificación.'
   };
 
-  if (!email || !EMAIL_REGEX.test(email)) {
+  if (!email || !isEmail(email)) {
     return res.status(400).json({ error: 'invalid_input', message: 'Email inválido.' });
   }
 
@@ -556,7 +557,7 @@ router.post('/request-recovery', async (req, res) => {
 
   audit('RECOVERY_OTP_REQUESTED', { license_id: licenses[0].id, ip: req.ip });
   res.json(genericResponse);
-});
+}));
 
 /* ──────────────────────────────────────────────────────────
    POST /api/auth/verify-recovery-otp
@@ -566,9 +567,9 @@ router.post('/request-recovery', async (req, res) => {
 ────────────────────────────────────────────────────────── */
 router.post('/verify-recovery-otp', (req, res) => {
   const email = bodyStr(req.body?.email).trim().toLowerCase();
-  const code = String(req.body?.code || '').trim();
+  const sent = req.body?.code, code = bodyStr(typeof sent === 'number' ? String(sent) : sent).trim();
 
-  if (!email || !EMAIL_REGEX.test(email) || !/^\d{6}$/.test(code)) {
+  if (!email || !isEmail(email) || !/^\d{6}$/.test(code)) {
     return res.status(400).json({ error: 'invalid_input', message: 'Email o código inválidos.' });
   }
 
@@ -611,7 +612,7 @@ router.post('/verify-recovery-otp', (req, res) => {
    consumir el token (el usuario puede querer además cambiar la
    contraseña después). Solo funciona mientras el token vive.
 ────────────────────────────────────────────────────────── */
-router.post('/resend-recovered-keys', async (req, res) => {
+router.post('/resend-recovered-keys', safe(async (req, res) => {
   const token = bodyStr(req.body?.recovery_token).trim();
   if (!token) return res.status(400).json({ error: 'missing_token' });
 
@@ -637,7 +638,7 @@ router.post('/resend-recovered-keys', async (req, res) => {
 
   audit('RECOVERY_KEYS_RESENT', { license_id: license.id, ip: req.ip });
   res.json({ success: true, message: 'Te hemos enviado las claves por email.' });
-});
+}));
 
 /* ──────────────────────────────────────────────────────────
    POST /api/auth/confirm-recovery
@@ -650,7 +651,7 @@ router.post('/confirm-recovery', (req, res) => {
   const token = bodyStr(req.body?.recovery_token).trim();
   const license_key = bodyStr(req.body?.license_key).trim().toUpperCase();
   const new_password = req.body?.new_password;
-  const device_name = sanitizeFreeText(req.body?.device_name || '').slice(0, 120);
+  const device_name = sanitizeFreeText(bodyStr(req.body?.device_name)).slice(0, 120);
 
   if (!token) return res.status(400).json({ error: 'missing_token' });
   if (!license_key || !KEY_REGEX.test(license_key)) {

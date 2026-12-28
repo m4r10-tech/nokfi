@@ -108,19 +108,19 @@ router.get('/invoices/:id', (req, res) => {
 
 router.post('/invoices/:id/cancel', (req, res) => send(res, S.cancel({ license: req.license, id: idOf(req), reason: req.body?.reason, ip: req.ip })));
 
-router.get('/invoices/:id/pdf', async (req, res) => {
+router.get('/invoices/:id/pdf', safe(async (req, res) => {
   const out = await S.pdf({ license: req.license, id: idOf(req) });
   if (!out.file) return send(res, out);
   res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${out.file.filename}"`, 'Cache-Control': 'no-store' });
   res.send(out.file.body);
-});
+}));
 
-router.get('/invoices/:id/xml', async (req, res) => {
+router.get('/invoices/:id/xml', safe(async (req, res) => {
   const out = await S.einvoice({ license: req.license, id: idOf(req), format: req.query.format });
   if (!out.file) return send(res, out);
   res.set({ 'Content-Type': out.file.contentType, 'Content-Disposition': `attachment; filename="${out.file.filename}"`, 'Cache-Control': 'no-store' });
   res.send(out.file.body);
-});
+}));
 
 router.post('/invoices/:id/status', (req, res) => send(res, S.setStatus({ license: req.license, id: idOf(req), body: req.body || {}, ip: req.ip })));
 
@@ -136,7 +136,7 @@ router.post('/verifactu/retry', (req, res) => res.json({ queued: V.retryNow(req.
 
 router.post('/verifactu/records/:id/resubmit', (req, res) => send(res, VF.resubmit(req.license.id, idOf(req))));
 
-router.post('/invoices/:id/send', async (req, res) => send(res, await sendInvoice({ license: req.license, id: idOf(req), body: req.body || {}, ip: req.ip })));
+router.post('/invoices/:id/send', safe(async (req, res) => send(res, await sendInvoice({ license: req.license, id: idOf(req), body: req.body || {}, ip: req.ip }))));
 
 /* ── Presupuestos (S21) ── */
 const obj = (req) => (req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {});

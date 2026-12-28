@@ -24,6 +24,7 @@
 'use strict';
 
 const crypto = require('crypto');
+const safe = require('../utils/safeRoute');
 
 const DEFER_AFTER_MS = Number(process.env.DEFER_AFTER_MS) || 25000;
 const TTL_MS = 30 * 60 * 1000;
@@ -55,7 +56,7 @@ function capture(handler, req) {
  * Necesita req.license (va detrás de requireLicense).
  */
 function deferrable(handler, { waitMs } = {}) {
-  return async (req, res) => {
+  return safe(async (req, res) => {
     const licenseId = req.license?.id;
     const running = [...store.values()].filter(e => e.licenseId === licenseId && !e.done).length;
     if (running >= MAX_PENDING_PER_LICENSE) {
@@ -80,7 +81,7 @@ function deferrable(handler, { waitMs } = {}) {
     store.set(id, entry);
     work.then((out) => { entry.done = true; entry.status = out.status; entry.body = out.body; entry.expires = Date.now() + TTL_MS; });
     res.status(202).json({ pending: id });
-  };
+  });
 }
 
 /** GET /api/pending/:id — estado de una respuesta aplazada. */

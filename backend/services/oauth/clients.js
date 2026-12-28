@@ -108,13 +108,24 @@ function setFetcherForTests(fn) {
  * web sigue con img-src 'self' data:. Solo imágenes de verdad (se miran los primeros bytes). */
 const LOGO_MAX_BYTES = 64 * 1024;
 const logoCache = new Map(); // url → { dataUrl, until }
+/** ¿Empieza por <svg>, con o sin <?xml…>, comentarios y DOCTYPE delante? Los comentarios se saltan de uno en uno: en una
+ *  sola expresión había tantas formas de repartirlos que un logo preparado dejaba el servidor sin contestar. */
+function isSvg(head) {
+  let s = head.replace(/^<\?xml[^>]*>\s*/i, '');
+  while (s.startsWith('<!--')) {
+    const end = s.indexOf('-->', 4);
+    if (end < 0) return false;
+    s = s.slice(end + 3).trimStart();
+  }
+  return /^(<!DOCTYPE svg[^>]*>\s*)?<svg[\s>]/i.test(s);
+}
 function sniffImage(buf) {
   if (buf.length >= 8 && buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png';
   if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';
   if (buf.length >= 6 && /^GIF8[79]a$/.test(buf.slice(0, 6).toString('latin1'))) return 'image/gif';
   if (buf.length >= 12 && buf.slice(0, 4).toString('latin1') === 'RIFF' && buf.slice(8, 12).toString('latin1') === 'WEBP') return 'image/webp';
   const head = buf.slice(0, 512).toString('utf8').replace(/^\uFEFF/, '').trimStart();
-  if (/^(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*(<!DOCTYPE svg[^>]*>\s*)?<svg[\s>]/i.test(head)) return 'image/svg+xml';
+  if (isSvg(head)) return 'image/svg+xml';
   return null;
 }
 async function fetchLogo(url) {

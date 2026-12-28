@@ -37,6 +37,7 @@ const T = require('../services/taxTools');
 const { listApiCalls, apiCallStats, clientsSummary, logApiCall } = require('../db/apikeys');
 const { handlers: H } = require('./v1');
 const { audit } = require('../db/database');
+const safe = require('../utils/safeRoute');
 
 const router = express.Router();
 router.use(requireLicense);
@@ -71,19 +72,19 @@ router.post('/webhooks/:id/rotate-secret', (req, res) => {
   const ep = W.rotateSecret(req.license.id, idParam(req));
   return ep ? res.json({ secret: ep.secret }) : res.status(404).json({ error: 'not_found' });
 });
-router.post('/webhooks/:id/test', async (req, res) => {
+router.post('/webhooks/:id/test', safe(async (req, res) => {
   const r = await webhooks.sendTest(req.license.id, idParam(req));
   return r ? res.json(r) : res.status(404).json({ error: 'not_found' });
-});
+}));
 router.get('/deliveries', (req, res) => res.json({
   deliveries: W.listDeliveries(req.license.id, { endpoint_id: Number(req.query.endpoint_id) || null, before: req.query.before, limit: req.query.limit })
 }));
-router.post('/deliveries/:id/resend', async (req, res) => {
+router.post('/deliveries/:id/resend', safe(async (req, res) => {
   const r = await webhooks.resend(req.license.id, idParam(req));
   if (r.error === 'not_found') return res.status(404).json({ error: 'not_found' });
   if (r.error === 'payload_expired') return res.status(410).json({ error: 'payload_expired', message: 'El contenido de este envío ya se ha borrado (se guarda 24 h).' });
   res.json(r);
-});
+}));
 
 /* ── Registro de llamadas, clientes y trabajos ── */
 router.get('/calls', (req, res) => res.json(listApiCalls(req.license.id, req.query)));
@@ -142,10 +143,10 @@ router.put('/agents/keys/:id/permit', (req, res) => {
   send(res, Permit.setEnabled(req.license, idParam(req), req.body.enabled, { ip: req.ip }));
 });
 router.post('/agents/keys/:id/permit/reset', (req, res) => send(res, Permit.reset(req.license, idParam(req), { ip: req.ip })));
-router.post('/agents/approvals/:id', async (req, res) => {
+router.post('/agents/approvals/:id', safe(async (req, res) => {
   if (typeof req.body?.approve !== 'boolean') return badInput(res, 'approve');
   send(res, await require('../services/approvals').decide(req.license, 'agent', idParam(req), req.body.approve, { ip: req.ip }));
-});
+}));
 router.put('/agents/approval-emails', (req, res) => {
   if (typeof req.body?.enabled !== 'boolean') return badInput(res, 'enabled');
   res.json({ enabled: AG.setApprovalEmails(req.license.id, req.body.enabled) });
@@ -186,7 +187,7 @@ const playgroundLimiter = rateLimit({
   message: { error: 'rate_limited', message: 'Máximo 20 ejecuciones por minuto en el Playground.' }
 });
 
-router.post('/playground', playgroundLimiter, async (req, res) => {
+router.post('/playground', playgroundLimiter, safe(async (req, res) => {
   const op = OPERATIONS[req.body?.operation];
   if (!op) return res.status(400).json({ error: 'invalid_operation', message: `operation debe ser una de: ${Object.keys(OPERATIONS).join(', ')}.` });
   const livemode = req.body?.mode === 'live';
@@ -210,7 +211,7 @@ router.post('/playground', playgroundLimiter, async (req, res) => {
     logApiCall({ license_id: req.license.id, key_id: null, method: op.method, path: op.path, status: out.status, error_code: out.body?.error || '', ms, livemode });
   } catch (_) { /* el registro nunca rompe la respuesta */ }
   res.json({ status: out.status, body: out.body, ms, livemode, request: { method: op.method, path: op.path }, uses_quota: !!op.ai && livemode && out.body?.ai_used !== false });
-});
+}));
 
 module.exports = router;
 module.exports.OPERATIONS = OPERATIONS;

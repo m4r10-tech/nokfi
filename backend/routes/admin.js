@@ -42,8 +42,9 @@ const {
 const { hashPassword } = require('../utils/password');
 const { sendLicenseKeyEmail, sendLicenseRevokedEmail } = require('../utils/mailer');
 const { sanitizeFreeText, bodyStr } = require('../utils/sanitize');
+const { isEmail } = require('../utils/email');
+const safe = require('../utils/safeRoute');
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
 
 /* ── Middleware de autenticación admin — aplica a TODAS las rutas de este router ── */
@@ -158,14 +159,14 @@ router.get('/licenses/:id', (req, res) => {
 const { VALID_PLANS, coercePlan } = require('../config/plans');
 const VALID_STATUSES = ['active', 'suspended', 'revoked', 'expired'];
 
-router.post('/licenses', async (req, res) => {
+router.post('/licenses', safe(async (req, res) => {
   const email = bodyStr(req.body?.email).trim().toLowerCase();
   const plan = coercePlan(req.body?.plan);
   const notes = sanitizeFreeText(req.body?.notes || '').slice(0, 500);
   const notify = req.body?.notify === true;
   const password = req.body?.password;
 
-  if (!email || !EMAIL_REGEX.test(email)) {
+  if (!email || !isEmail(email)) {
     return res.status(400).json({ error: 'invalid_email' });
   }
   // Contraseña opcional al crear; si llega, ya debe ser válida (no la validamos suave
@@ -196,7 +197,7 @@ router.post('/licenses', async (req, res) => {
     console.error('[ADMIN CREATE LICENSE]', e.message);
     res.status(500).json({ error: 'internal_error' });
   }
-});
+}));
 
 /* ──────────────────────────────────────────────────────────
    PUT /api/admin/licenses/:id
@@ -216,7 +217,7 @@ router.put('/licenses/:id', (req, res) => {
   if (plan && !VALID_PLANS.includes(plan)) {
     return res.status(400).json({ error: 'invalid_plan' });
   }
-  if (email && (typeof email !== 'string' || !EMAIL_REGEX.test(email))) {
+  if (email && !isEmail(email)) {
     return res.status(400).json({ error: 'invalid_email' });
   }
 
@@ -340,7 +341,7 @@ router.get('/errors', (req, res) => {
    usuarios) y devuelve modelo, latencia y error. Las claves no salen del
    servidor. Sirve para elegir modelos y detectar cuotas agotadas.
 ────────────────────────────────────────────────────────── */
-router.get('/ai-status', async (_req, res) => {
+router.get('/ai-status', safe(async (_req, res) => {
   const providers = require('../services/ai/providers');
   const chat = require('../services/ai/chat');
   const out = { analysis_order: providers.providerOrder(), chat_order: chat.providerOrder(), budgets: require('../utils/aiBudget').status(), local_queue: require('../services/ai/localQueue').stats(), analysis: {}, chat: {} };
@@ -361,6 +362,6 @@ router.get('/ai-status', async (_req, res) => {
     } catch (e) { out.chat[name] = { error: e.message, ms: Date.now() - t0 }; }
   }
   res.json(out);
-});
+}));
 
 module.exports = router;

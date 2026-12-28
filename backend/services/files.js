@@ -27,7 +27,7 @@ function sniff(b) {
   if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
   if (b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png';
   if (b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP') return 'image/webp';
-  if (/^(\ufeff|\s)*<\?xml/.test(b.subarray(0, 200).toString('utf8'))) return 'application/xml';
+  if (/^\s*<\?xml/.test(b.subarray(0, 200).toString('utf8'))) return 'application/xml'; // \s ya incluye la marca BOM; repetirla aparte colgaba el servidor
   return null;
 }
 const cleanName = (n) => String(n || '').normalize('NFC').replace(/[\u0000-\u001f\u007f/\\:*?"<>|]/g, '_').replace(/^\.+/, '').trim().slice(0, 120);
