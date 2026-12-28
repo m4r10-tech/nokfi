@@ -244,7 +244,8 @@ async function download(path, fallbackName, init) {
     const data = (res.headers.get('content-type') || '').includes('application/json') ? await res.json().catch(() => ({})) : {};
     return { ok: false, status: res.status, data };
   }
-  const blob = await res.blob();
+  let blob;
+  try { blob = await res.blob(); } catch { return { ok: false, status: 0, data: { error: 'network_error' } }; } // S24: cortada a mitad
   const cd = res.headers.get('content-disposition') || '', utf8 = cd.match(/filename\*=UTF-8''([^;]+)/)?.[1];
   const name = (utf8 && decodeURIComponent(utf8)) || cd.match(/filename="([^"]+)"/)?.[1] || fallbackName;
   const url = URL.createObjectURL(blob);

@@ -85,7 +85,7 @@ shared.get('/:token/package', sharedLimiter, safe(async (req, res) => {
   const link = S.resolveShareToken(req.params.token), Q = require('../services/quarter');
   const q = link && Q.parse(link.package_quarter), license = q && getLicenseById(link.license_id);
   if (!license) return res.status(404).json({ error: 'share_not_found' });
-  require('./quarter').sendZip(res, await Q.buildPackage(license, q));
+  await require('./quarter').sendZip(res, license, q);
 }));
 
 module.exports = { share, shared };

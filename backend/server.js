@@ -468,6 +468,7 @@ app.use((err, req, res, _next) => {
   console.error('[UNHANDLED ERROR]', err);
   // C8: queda registrado (sin cuerpo de la petición → sin datos del usuario).
   accountRoutes.recordError({ source: 'server', message: err.message, stack: err.stack, path: maskLogUrl(req.path), version: 'backend' });
+  if (res.headersSent) return res.destroy(); // a mitad de una descarga (S24): se corta, para que no parezca entera
   res.status(500).json({ error: 'internal_error' });
 });
 

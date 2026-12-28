@@ -146,15 +146,17 @@ const csv = (rows) => `\ufeff${rows.map(r => r.map(cell).join(';')).join('\r\n')
 const dmy = (s) => (s ? s.split('-').reverse().join('/') : '');
 const HEAD = ['Fecha', 'Número', 'Nombre', 'NIF', 'Concepto', 'Base', 'IVA %', 'Cuota IVA', 'IRPF %', 'Retención', 'Total', 'Pagada', 'Fecha de pago', 'Trimestre del IVA', 'Documento'];
 
-async function buildPackage(license, q) {
-  const S = require('./invoicing'), { renderInvoicePdf } = require('./invoicing/pdf');
+/** El ZIP del trimestre, por trozos: cada documento se lee, se manda y se suelta (S24). LEEME y los libros dicen cómo se llama
+ *  cada documento, así que se escriben los últimos, aunque al abrirlo salgan los primeros. */
+async function* packageParts(license, q) {
+  const S = require('./invoicing'), { renderInvoicePdf } = require('./invoicing/pdf'), zip = require('../utils/zip').zipWriter();
   const entries = F.allEntries(license.id).filter(e => inQuarter(e, q)), docs = new Map(DB.listFiles(license.id).map(f => [f.ledger_entry_id, f]));
-  const files = [], used = new Set(), docName = new Map(); let lost = 0;
+  const used = new Set(), docName = new Map(); let lost = 0, count = 0;
   const unique = (dir, name) => { let n = `${dir}/${name}`, i = 2; const dot = name.lastIndexOf('.'); while (used.has(n.toLowerCase())) n = `${dir}/${name.slice(0, dot)} (${i++})${name.slice(dot)}`; used.add(n.toLowerCase()); return n; };
   const issued = D.listInvoices(license.id, { from: q.from, to: q.to, limit: 1000 });
   for (const row of issued.filter(i => i.status === 'issued')) {
     const inv = D.getInvoice(license.id, row.id), name = unique('facturas_emitidas', `${Files.cleanName(inv.number)}.pdf`);
-    files.push({ name, data: await renderInvoicePdf(inv, await S.pdfOptions(license, inv)) });
+    yield* zip.add({ name, data: await renderInvoicePdf(inv, await S.pdfOptions(license, inv)) }); count++;
     if (inv.ledger_entry_id) docName.set(inv.ledger_entry_id, name);
   }
   for (const e of entries) {
@@ -163,19 +165,19 @@ async function buildPackage(license, q) {
     const data = Files.read(license.id, f);
     if (!data) { lost++; continue; }
     const name = unique(e.type === 'expense' ? 'facturas_recibidas' : 'facturas_emitidas', `${[e.invoice_date, Files.cleanName(e.party_name).slice(0, 40), Files.cleanName(e.invoice_number).slice(0, 30)].filter(Boolean).join('_')}.${Files.EXT[f.mime]}`);
-    files.push({ name, data }); docName.set(e.id, name);
+    yield* zip.add({ name, data }); count++; docName.set(e.id, name);
   }
   const rows = (type) => [HEAD, ...entries.filter(e => e.type === type).map(e => [dmy(e.invoice_date), e.invoice_number, e.party_name, e.party_nif, e.concept, e.base, e.vat_rate, e.vat_amount, e.irpf_rate, e.irpf_amount, e.total, e.paid ? 'Sí' : 'No', e.paid ? dmy(String(e.paid_at || '').slice(0, 10)) : '', (() => { const v = parse(e.vat_period || quarterOfDate(e.invoice_date)); return v ? v.label : ''; })(), docName.get(e.id) || ''])];
   const miss = missingIn(license.id, q), noDoc = entries.filter(e => e.type === 'expense' && !docName.has(e.id)), cancelled = issued.filter(i => i.status === 'cancelled');
   const c = getCompanyProfile(license.id) || {}, p = D.getBillingProfile(license.id), eur = (n) => `${cell(n)} €`;
   const text = [`${p.legal_name || c.company_name || ''} ${p.tax_id || c.tax_id || ''}`.trim(), `${q.label} (del ${dmy(q.from)} al ${dmy(q.to)}). Preparado con Nokfi el ${dmy(F.todayIso())}.`, '',
-    `libro_ingresos.csv: ${entries.filter(e => e.type === 'income').length} apuntes`, `libro_gastos.csv: ${entries.filter(e => e.type === 'expense').length} apuntes`, `facturas_emitidas y facturas_recibidas: ${files.length} documentos`, '',
+    `libro_ingresos.csv: ${entries.filter(e => e.type === 'income').length} apuntes`, `libro_gastos.csv: ${entries.filter(e => e.type === 'expense').length} apuntes`, `facturas_emitidas y facturas_recibidas: ${count} documentos`, '',
     ...(miss.length ? [`PAGOS DEL BANCO SIN FACTURA (${miss.length}):`, ...miss.map(m => `- ${dmy(m.date)} · ${eur(m.amount)} · ${m.concept}`), ''] : []),
     ...(noDoc.length ? [`GASTOS DEL LIBRO SIN EL DOCUMENTO (${noDoc.length}):`, ...noDoc.map(e => `- ${dmy(e.invoice_date)} · ${eur(e.total)} · ${e.party_name} ${e.invoice_number || ''}`.trimEnd()), ''] : []),
     ...(cancelled.length ? [`FACTURAS ANULADAS: ${cancelled.map(i => i.number).join(', ')}`, ''] : []),
     ...(lost ? [`Documentos que no se han podido leer: ${lost}`, ''] : [])].join('\r\n');
-  files.unshift({ name: 'LEEME.txt', data: `\ufeff${text}` }, { name: 'libro_ingresos.csv', data: csv(rows('income')) }, { name: 'libro_gastos.csv', data: csv(rows('expense')) });
-  return { filename: `trimestre_${q.id}.zip`, body: require('../utils/zip').zip(files), files: files.length };
+  for (const [name, data] of [['LEEME.txt', `\ufeff${text}`], ['libro_ingresos.csv', csv(rows('income'))], ['libro_gastos.csv', csv(rows('expense'))]]) yield* zip.add({ name, data, first: true });
+  yield zip.end();
 }
 
 function setAdvisor({ license, body = {} }) {
@@ -286,4 +288,4 @@ const quarterSend = {
   issue: ({ license }) => (DB.getAdvisor(license.id).email ? null : { code: 'no_advisor' })
 };
 
-module.exports = { parse, current, previous, overview, request, stop, sendRequest, setAdvisor, sendPackage, buildPackage, MAX_SENDS, GAP_DAYS, askSupplier, quarterMissing, quarterSend };
+module.exports = { parse, current, previous, overview, request, stop, sendRequest, setAdvisor, sendPackage, packageParts, MAX_SENDS, GAP_DAYS, askSupplier, quarterMissing, quarterSend };

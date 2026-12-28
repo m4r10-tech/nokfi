@@ -13,10 +13,12 @@
 
 const express = require('express');
 const rateLimit = require('express-rate-limit');
+const { pipeline } = require('stream/promises');
 const { requireLicense } = require('../middleware/requireLicense');
 const { audit } = require('../db/database');
 const F = require('../db/finance');
 const safe = require('../utils/safeRoute');
+const { turns } = require('../utils/turns');
 const DB = require('../db/quarter');
 const Files = require('../services/files');
 const Q = require('../services/quarter');
@@ -38,14 +40,27 @@ router.post('/requests', safe(async (req, res) => send(res, await Q.request({ li
 router.post('/requests/:id/stop', (req, res) => send(res, Q.stop({ license: req.license, id: idOf(req.params.id) })));
 router.post('/send', safe(async (req, res) => send(res, await Q.sendPackage({ license: req.license, quarter: obj(req).quarter, message: obj(req).message, ip: req.ip }))));
 
-function sendZip(res, z) {
-  res.set({ 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="${z.filename}"`, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
-  res.send(z.body);
+/* S24: el ZIP se manda según se hace, uno por cuenta y dos en total. Entero en memoria, con sus documentos (hasta 200 MB por cuenta),
+   unas pocas descargas a la vez dejaban el servidor sin ella. */
+const ZIP = { waitMs: 50000, maxMs: 120000 }; // Nginx corta a los 60 s sin respuesta; si el cliente baja despacio, lo que falta espera en Nginx, no aquí
+const zipTurn = turns({ total: 2, waitMs: ZIP.waitMs });
+async function sendZip(res, license, q) {
+  try {
+    await zipTurn(license.id, async () => {
+      if (res.destroyed) return; // se ha ido mientras esperaba
+      const parts = Q.packageParts(license, q), first = await parts.next(); // si falla aquí, todavía se puede contestar con un error
+      res.set({ 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="trimestre_${q.id}.zip"`, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+      await pipeline(async function* () { yield first.value; yield* parts; }, res, { signal: AbortSignal.timeout(ZIP.maxMs) });
+    });
+  } catch (e) {
+    if (e.code === 'busy') return res.status(503).set('Retry-After', '60').json({ error: 'busy' });
+    if (e.code !== 'ERR_STREAM_PREMATURE_CLOSE' && e.code !== 'ABORT_ERR') throw e; // esos dos: quien lo bajaba se ha ido o no lo termina
+  }
 }
 router.get('/package', limit(30), safe(async (req, res) => {
   const q = Q.parse(req.query.q);
   if (!q) return res.status(400).json({ error: 'invalid_input', field: 'q' });
-  sendZip(res, await Q.buildPackage(req.license, q));
+  await sendZip(res, req.license, q);
 }));
 
 /* Documentos. El tipo lo decide el contenido; siempre se descargan, nunca se abren en el dominio. */

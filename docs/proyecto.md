@@ -71,7 +71,8 @@
 - **Cierre del trimestre (S21)**: Finanzas → Trimestre dice qué pagos del banco siguen sin factura y qué gastos no tienen
   NIF o número, pide la factura al proveedor por email (y se la recuerda a los 7 y 14 días) y manda a la gestoría un
   enlace de 90 días con un ZIP: libro, facturas emitidas en PDF, documentos guardados y lista de lo que falta. Dos
-  recetas más en Automatizaciones: avisar de lo que falta y mandarlo solo (`services/quarter.js`).
+  recetas más en Automatizaciones: avisar de lo que falta y mandarlo solo (`services/quarter.js`). S24: el ZIP no se
+  monta en memoria; cada documento se lee, se manda y se suelta, con una descarga a la vez por cuenta y dos en total.
 - **Documentos guardados (S21)**: solo si el dueño los adjunta o lo marca al leer facturas (apagado por defecto). Cifrados
   con AES-256-GCM en `<DB_PATH>.files/`, 4 MB por archivo, 200 MB por cuenta, 15 meses (`services/files.js`). S23: también los
   que sube una IA o un flujo del dueño, con el mismo cifrado, plazo y espacio; Finanzas → Trimestre dice cuántos hay y cuántos
