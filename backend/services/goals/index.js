@@ -13,6 +13,7 @@ const A = require('../../db/agents');
 const F = require('../../db/finance');
 const P = require('../../db/billing-plans');
 const Coll = require('../collections');
+const To = require('../agents/delivery');
 const Plan = require('./plan');
 const { getDB, getCompanyProfile, upsertCompanyProfile, audit } = require('../../db/database');
 const { receivables, addDays, r2 } = require('../../utils/finance');
@@ -42,6 +43,9 @@ const hourMadrid = (now) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: 
 const keyOfStep = (goal_id, s) => `${goal_id}:${s.kind}:${s.ref}`;
 
 /* ── Qué se puede hacer ahora ── */
+/** S24: el email lo puso una IA y el dueño aún no lo ha dado por bueno: lo ve antes de decir que sí. */
+const toConfirm = (yes) => (yes ? { unconfirmed_email: true } : {});
+const doubtfulQuote = (license, q) => To.doubtful(license, 'quote', q, q.customer?.email);
 /** Los cobros los lleva ya una automatización (la de la S21 o los recordatorios de siempre): aquí no se piden. */
 const collecting = (license_id) => AutoDB.isOn(license_id, 'collect') || !!getCompanyProfile(license_id)?.auto_collections;
 
@@ -50,7 +54,7 @@ function claimsOf(license_id, entries, today) {
   const handled = collecting(license_id), rules = A.getRules(license_id);
   const list = Coll.claimable(license_id).flatMap(e => {
     const stage = Recipes().collectStage(Coll.dueOf(e), today, first, sent[e.id] || 0, last[e.id]);
-    return stage ? [{ ref: `${e.id}:${stage}`, entry_id: e.id, stage, amount: e.total, party: e.party_name, number: e.invoice_number, to: e.party_email, handled }] : [];
+    return stage ? [{ ref: `${e.id}:${stage}`, entry_id: e.id, stage, amount: e.total, party: e.party_name, number: e.invoice_number, to: e.party_email, ...toConfirm(e.unconfirmed_email), handled }] : [];
   });
   const noEmail = receivables(entries, today).pending.filter(p => p.is_overdue && p.days_overdue >= first && p.days_overdue <= Coll.MAX_OVERDUE && !p.party_email && !A.isBlocked(rules, p));
   return [...list, ...noEmail.map(p => ({ ref: `${p.id}:email`, entry_id: p.id, need: 'email', amount: p.total, party: p.party_name, number: p.invoice_number }))];
@@ -74,7 +78,7 @@ function quotesOf(license_id, now) {
       const taken = Deals().depositTaken(license_id, q.id), base = r2(q.base - (taken ? taken.groups.reduce((s, g) => s + g.base, 0) : 0));
       return base > 0 ? of('invoice', `${q.id}:invoice`, { base, total: r2(q.total * base / q.base), until: null }) : [];
     }
-    return noReminder(license_id, q, now, asking) ? [] : of(null, `${q.id}:${DB.quoteReminders(license_id, q.id).n + 1}`, { to: q.customer.email, message: MESSAGE[q.body.lang] || MESSAGE.es });
+    return noReminder(license_id, q, now, asking) ? [] : of(null, `${q.id}:${DB.quoteReminders(license_id, q.id).n + 1}`, { to: q.customer.email, ...toConfirm(doubtfulQuote({ id: license_id }, q)), message: MESSAGE[q.body.lang] || MESSAGE.es });
   });
 }
 
@@ -172,9 +176,9 @@ function blockedStep(license, goal, s, now) {
 }
 function caseOf(license, goal, s) {
   const id = Number(s.ref.split(':')[0]), base = { key: keyOfStep(goal.id, s), ask: true, args: { goal_id: goal.id, step_id: s.id } };
-  if (s.kind === 'claim') { const e = Coll.claimable(license.id).find(x => x.id === id); return { ...base, tool: 'auto_goal_claim', amount: e.total, summary: { party: e.party_name, number: e.invoice_number, total: e.total, to: e.party_email } }; }
+  if (s.kind === 'claim') { const e = Coll.claimable(license.id).find(x => x.id === id); return { ...base, tool: 'auto_goal_claim', amount: e.total, summary: { party: e.party_name, number: e.invoice_number, total: e.total, to: e.party_email, ...toConfirm(e.unconfirmed_email) } }; }
   const q = P.getQuote(license.id, id);
-  return { ...base, tool: 'auto_goal_quote', amount: q.total, summary: { party: q.customer?.name || '', number: q.number, total: q.total, to: q.customer.email, message: `«${MESSAGE[q.body.lang] || MESSAGE.es}»` } };
+  return { ...base, tool: 'auto_goal_quote', amount: q.total, summary: { party: q.customer?.name || '', number: q.number, total: q.total, to: q.customer.email, ...toConfirm(doubtfulQuote(license, q)), message: `«${MESSAGE[q.body.lang] || MESSAGE.es}»` } };
 }
 const stepRecipe = {
   hidden: true, quiet: true, hours: [0, 24], params: {}, // quiet: ya va en el email del lunes
@@ -184,12 +188,13 @@ const stepRecipe = {
     return g && todayMadrid(now) < g.on_date && ensureWeek(license, g, now) ? asked(license, g, now).map(s => caseOf(license, g, s)) : [];
   },
   check: (license, { goal_id, step_id }) => blockedStep(license, DB.get(license.id, goal_id), DB.step(license.id, goal_id, step_id), new Date()),
-  async run(license, { goal_id, step_id }, { now, ip }) {
+  async run(license, { goal_id, step_id }, { now, ip, seen }) {
     const s = DB.step(license.id, goal_id, step_id), [id, n] = s.ref.split(':').map(Number);
     let out;
-    if (s.kind === 'claim') out = await Recipes().collect.run(license, { entry_id: id, stage: n }, { now, ip });
+    if (s.kind === 'claim') out = await Recipes().collect.run(license, { entry_id: id, stage: n }, { now, ip, seen });
     else {
       const q = P.getQuote(license.id, id), r = await Quotes().send({ license, id, ip, body: { message: MESSAGE[q.body.lang] || MESSAGE.es, link: !!Deals().openDeal(license, id, todayMadrid(now)) } });
+      if (seen && r.status === 200) To.confirm(license, 'quote', q, r.body.to);
       out = r.status === 200 ? { ok: true } : { error: r.body.error, retry: ['send_rate_limited', 'email_unavailable', 'email_failed'].includes(r.body.error) };
     }
     if (out.ok) DB.setStep(license.id, s.id, ['open', 'asked'], 'done', now);

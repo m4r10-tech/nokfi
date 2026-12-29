@@ -30,7 +30,8 @@
   de caja baja y de pagos que vencen). Antes de encenderlas se ve el ensayo con los datos del último mes; cada una
   pregunta siempre o lo hace sola hasta un importe. Se revisan cada 5 minutos, ningún caso se hace dos veces y, si algo
   deja de funcionar, lo dicen Inicio y la propia pantalla (`services/automations/`). «Reclamar cobros» sustituye, mientras
-  está encendida, a la reclamación automática de Cobros.
+  está encendida, a la reclamación automática de Cobros. S24: aunque una lo haga sola, si el email del cliente lo puso una IA y el
+  dueño no lo ha dado por bueno, pregunta antes; también la reclamación de Cobros, las facturas que se repiten y la meta.
 - **Presupuestos (S21)**: Finanzas → Facturas → Presupuestos. Mismo cálculo, PDF y email que una factura (6 idiomas), con
   número propio (P2026-0001) y fecha de validez; se cambian o se borran hasta que se convierten en factura, una sola vez.
   No van al libro ni a VERI*FACTU (`services/invoicing/quotes.js`).
@@ -64,7 +65,8 @@
 - **Facturas que se repiten (S21)**: «Repetir» en una factura emitida (cada 1, 2, 3, 6 o 12 meses, con `{mes}` en el concepto).
   El día que toca se pregunta en Inicio y por email y, con el sí, se emite y se envía; también puede emitirse sola si el dueño
   lo elige. Emitir y pasar al periodo siguiente van en la misma transacción: ningún periodo se emite dos veces
-  (`services/invoicing/recurring.js`, sobre el motor de automatizaciones).
+  (`services/invoicing/recurring.js`, sobre el motor de automatizaciones). S24: si sale sola y el email lo puso una IA, se emite en su
+  fecha y se pregunta solo el envío, hasta una semana.
 - **Extracto del banco (S21)**: Finanzas → Banco lee en el navegador el extracto (Excel, CSV o Norma 43),
   propone qué factura es cada movimiento (importe y nombre o número), separa los pagos sin factura y pone el
   saldo. Nada se marca como cobrado o pagado sin confirmarlo (`services/bank.js`, `middleware/bankFile.js`).
@@ -152,7 +154,7 @@
   recuperar la cuenta hace falta también el código. Las claves de API y las apps ya conectadas no lo piden, y la pantalla lo dice: debajo salen
   cuántas hay, con un botón para cortarlas todas. Crear una clave o descargar los datos pide otra vez la contraseña si hace más de 10 minutos
   que se puso. Cada cambio de seguridad se avisa por email. Quien no la activa no nota nada. Ver §7.
-- **Tests**: `cd backend && node test/e2e.test.js` → **2605** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en menos de 20 s; con un nombre de bloque, solo ese). Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **2658** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en menos de 20 s; con un nombre de bloque, solo ese). Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente, `s22-acerte`, los cambios apuntados y su resultado, `s22-vacaciones`, una ausencia vista por el dueño y por su persona de confianza, `s22-meta`, una meta con sus pasos, la línea de Inicio y el día final, y `s22-version`, que «Recargar» trae la versión nueva aunque haya algo a medias; S23: `s23-fallos`, `/api-docs` completo y el registro de llamadas, y `s23-libro`, los permisos de corregir un apunte, cambiar un cliente, enviar una factura y apuntar una con su documento, vistos y aprobados por el dueño, y `s23-presupuestos`, los de enviar y facturar un presupuesto, emitir y enviar, repetir una factura y pedirla a un proveedor, y `s23-avisos`, los webhooks por grupos y la historia de un presupuesto hecha con clics y recibida en un receptor de verdad, y `s23-chat`, el permiso que pide una IA desde el chat, aprobado en `/app/permiso` mientras su petición espera, y `s23-n8n`, las seis plantillas de n8n y su descarga en cada idioma; S24: `s24-desistir`, contratar para el negocio o como particular y desistir, con la sesión iniciada y sin ella, y `s24-cuentas`, la verificación en dos pasos de principio a fin, con el QR de la pantalla leído de verdad, y la contraseña que se pide otra vez).
 
@@ -323,7 +325,7 @@ nokfi/
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20), turns (turnos por
 │   │                   # cuenta para lo pesado), keepAlive, rateLimit y securityEmails (S24)
-│   └── test/           # e2e.test.js + session*.tests.js (2605)
+│   └── test/           # e2e.test.js + session*.tests.js (2658)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/

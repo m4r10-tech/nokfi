@@ -258,6 +258,7 @@ function Step({ s, first, goal, plan, today, onData, onReload }) {
         <p className="font-medium" style={{ color: 'var(--text-primary)' }}>{x.title}</p>
         {x.effect && <p style={small}>{x.effect}</p>}
         {x.more && <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{x.more}</p>}
+        {s.can_do && s.unconfirmed_email && <p className="font-semibold" style={{ color: 'var(--warning)' }}>{t('goals.toConfirm', { to: s.to })}</p>}
         {s.call?.length > 0 && <div style={small}><p className="font-medium flex items-center gap-1.5 mt-1"><Phone size={13} aria-hidden="true" /> {t('goals.call')}</p><ul className="pl-4 list-disc">{s.call.map(c => <li key={c.name}>{t('goals.callOne', { name: c.name, date: isoDate(c.last, lang) })}</li>)}</ul></div>}
         {s.kind !== 'price' && <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{s.due_on <= today ? t('goals.today') : t(s.kind === 'sell' || s.need === 'invoice' ? 'goals.billBefore' : 'goals.before', { date: dayMonth(s.due_on, lang) })}{s.status === 'asked' && s.can_do && ` · ${t('goals.waiting')}`}</p>}
         {s.need === 'email' && (

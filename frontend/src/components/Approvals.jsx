@@ -87,8 +87,8 @@ export function ApprovalList({ items, onChange }) {
     else { const o = outcome(t, r.data); if (o.ok) toast.success(o.text); else if (r.data.executed) toast.error(o.text); else setError(o.text); }
     if (r.ok || r.status === 404) onChange();
   };
-  // S21: el día 1 pueden esperar varias facturas que se repiten: se emiten todas de una vez.
-  const bills = items.filter(a => a.kind === 'automation' && ['auto_issue', 'auto_issue_send'].includes(a.tool));
+  // S21: el día 1 pueden esperar varias facturas que se repiten: se emiten todas de una vez. S24: menos las que van a un email que puso una IA, que se miran una a una.
+  const bills = items.filter(a => a.kind === 'automation' && ['auto_issue', 'auto_issue_send'].includes(a.tool) && !a.summary?.unconfirmed_email);
   const issueAll = async () => {
     setBusy(true); setError(null);
     let n = 0, bad = null;

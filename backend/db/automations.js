@@ -79,6 +79,8 @@ function openRun(license_id, recipe, c, status, now, expires = null) {
     .run(status, c.amount ?? null, JSON.stringify(c.summary || {}), JSON.stringify(c.args || {}), sql(now), expires ? sql(expires) : null, license_id, recipe, c.key);
   return again.changes ? toRun(db.prepare('SELECT * FROM automation_runs WHERE license_id = ? AND recipe = ? AND case_key = ?').get(license_id, recipe, c.key)) : null;
 }
+/** S24: los casos que esperan el sí del dueño o tuvieron un «no»: Map clave → estado. */
+const askedKeys = (license_id, recipe) => new Map(getDB().prepare("SELECT case_key, status FROM automation_runs WHERE license_id = ? AND recipe = ? AND status IN ('pending','rejected')").raw().all(license_id, recipe));
 const getRun = (license_id, id) => toRun(getDB().prepare('SELECT * FROM automation_runs WHERE license_id = ? AND id = ?').get(license_id, id)) || null;
 /** Cambia de estado solo si sigue en `from` (atómico: dos clics a la vez no lo hacen dos veces). */
 function move(license_id, id, from, to, { now = new Date(), result, decided = false, attempt = false, next = null } = {}) {
@@ -110,4 +112,4 @@ const exportAutomations = (license_id) => ({
   runs: getDB().prepare('SELECT * FROM automation_runs WHERE license_id = ? ORDER BY id DESC LIMIT 5000').all(license_id).map(toRun)
 });
 
-module.exports = { runAutomationsSchema, get, isOn, listEnabled, save, touch, setWarned, openRun, getRun, move, listPending, listRetry, listRuns, sweep, stats, lastFailed, exportAutomations };
+module.exports = { runAutomationsSchema, get, isOn, listEnabled, save, touch, setWarned, openRun, askedKeys, getRun, move, listPending, listRetry, listRuns, sweep, stats, lastFailed, exportAutomations };

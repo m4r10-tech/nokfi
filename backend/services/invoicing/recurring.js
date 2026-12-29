@@ -3,6 +3,7 @@
  * emitida. El día que toca, el motor de automatizaciones pregunta (o la emite sola, si el dueño
  * lo eligió) y la envía. Una factura emitida no se puede borrar: por defecto se pregunta.
  * Cada periodo se emite una sola vez: emitir y pasar al siguiente van en la misma transacción.
+ * S24: si el email del cliente lo puso una IA y el dueño no lo ha dado por bueno, se emite en su fecha y se pregunta solo el envío.
  */
 'use strict';
 
@@ -10,6 +11,7 @@ const D = require('../../db/invoicing');
 const DB = require('../../db/billing-plans');
 const M = require('./model');
 const S = require('./index');
+const To = require('../agents/delivery');
 const { getDB, audit } = require('../../db/database');
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -46,8 +48,8 @@ function schedule(raw, cur, today) {
 }
 
 /** El motor solo mira las cuentas que tienen la receta encendida: se enciende y se apaga sola. */
-function syncEngine(license_id) {
-  const A = require('../../db/automations'), on = DB.listRecurring(license_id).some(r => r.active);
+function syncEngine(license_id, now) {
+  const A = require('../../db/automations'), on = DB.listRecurring(license_id).some(r => r.active) || waiting(license_id, now).length > 0;
   if (on !== A.isOn(license_id, 'recurring')) A.save(license_id, 'recurring', { enabled: on, mode: 'ask', max_amount: null, params: {} });
 }
 
@@ -116,35 +118,63 @@ function advance(license_id, rec, invoice_id = rec.last_invoice_id) {
 
 const customerNow = (license_id, rec) => (rec.customer_id && D.getCustomer(license_id, rec.customer_id)) || rec.customer;
 
+/* S24: emitir en su fecha y enviar después. */
+/** ¿El email de ese cliente (customerNow) lo puso una IA y el dueño aún no lo ha dado por bueno? */
+const doubtful = (license, c) => !!c?.email && (c.id ? D.emailUnconfirmed('customer', license.id, c.id) : !To.known(license, c.email));
+/** Las emitidas en la última semana sin enviar por eso: ids. */
+const held = (license_id, now = new Date()) => getDB().prepare(`SELECT json_extract(result_json, '$.invoice_id') FROM automation_runs
+    WHERE license_id = ? AND recipe = 'recurring' AND status = 'done' AND done_at >= ? AND json_extract(result_json, '$.wait')`).pluck()
+  .all(license_id, new Date(now.getTime() - 7 * 86400000).toISOString().slice(0, 19).replace('T', ' '));
+/** De esas, las que aún se pueden enviar: ni enviadas a mano, ni anuladas, ni con un «no». */
+function waiting(license_id, now) {
+  const ids = held(license_id, now);
+  if (!ids.length) return ids;
+  const asked = require('../../db/automations').askedKeys(license_id, 'recurring'), { check } = require('../automations/recipes').send_invoice;
+  return ids.filter(id => asked.get(`mail:${id}`) !== 'rejected' && !check({ id: license_id }, { invoice_id: id }));
+}
+function mailCase(license, id) {
+  const i = D.getInvoice(license.id, id);
+  return { ...require('../automations/recipes').sendCase(license, { ...i, party: i.customer.name || '', email: i.customer.email }), key: `mail:${id}`, ask: false, mail: true };
+}
+
 /** Receta para services/automations. */
 const recipe = {
   hidden: true, fallbackAsk: true, hours: [6, 19], params: {},
   find({ license, now }) {
-    return DB.listDue(license.id, M.todayMadrid(now)).map(r => {
+    const due = DB.listDue(license.id, M.todayMadrid(now)), mails = waiting(license.id, now).map(id => mailCase(license, id));
+    if (!due.length && !mails.length) syncEngine(license.id, now);
+    return [...mails, ...due.map(r => {
       const c = customerNow(license.id, r);
       return { key: `${r.id}:${r.next_date}`, tool: r.send && c?.email ? 'auto_issue_send' : 'auto_issue', amount: r.total, ask: !r.auto, args: { recurring_id: r.id, date: r.next_date },
-        summary: { party: c?.name || '', concept: fillMonth(r.body.lines[0]?.description || '', r.next_date, r.body.lang).slice(0, 120), total: r.total, ...(r.send && c?.email ? { to: c.email } : {}) } };
-    });
+        summary: { party: c?.name || '', concept: fillMonth(r.body.lines[0]?.description || '', r.next_date, r.body.lang).slice(0, 120), total: r.total, ...(r.send && c?.email ? { to: c.email, ...(!r.auto && doubtful(license, c) ? { unconfirmed_email: true } : {}) } : {}) } };
+    })];
   },
-  check(license, { recurring_id, date }) {
+  check(license, { recurring_id, date, invoice_id }) {
+    if (invoice_id) return require('../automations/recipes').send_invoice.check(license, { invoice_id });
     const r = DB.getRecurring(license.id, recurring_id);
     return !r || !r.active ? 'not_found' : r.next_date !== date ? 'already_done' : null;
   },
-  async run(license, { recurring_id, date }, { now, ip }) {
-    const r = DB.getRecurring(license.id, recurring_id), issue_date = M.todayMadrid(now);
+  async run(license, { recurring_id, date, invoice_id }, { now, ip, seen }) {
+    if (invoice_id) return require('../automations/recipes').send_invoice.run(license, { invoice_id }, { now, ip, seen });
+    const r = DB.getRecurring(license.id, recurring_id), issue_date = M.todayMadrid(now), doubt = !seen && doubtful(license, customerNow(license.id, r)), wait = r.send && doubt;
     const { terms_days, ...body } = r.body;
     const who = r.customer_id && D.getCustomer(license.id, r.customer_id) ? { customer_id: r.customer_id } : r.customer ? { customer: r.customer, save_customer: false } : {};
     const out = require('../events').together(() => getDB().transaction(() => {
-      const x = S.issue({ license, source: 'recurring', ip, body: { ...body, ...who, issue_date, due_date: terms_days == null ? null : M.addDays(issue_date, terms_days), lines: body.lines.map(l => ({ ...l, description: fillMonth(l.description, date, body.lang) })) } });
+      const x = S.issue({ license, source: 'recurring', ip, unconfirmed: doubt, body: { ...body, ...who, issue_date, due_date: terms_days == null ? null : M.addDays(issue_date, terms_days), lines: body.lines.map(l => ({ ...l, description: fillMonth(l.description, date, body.lang) })) } });
       if (x.status === 201) advance(license.id, r, x.body.id);
       return x;
     })());
     if (out.status !== 201) return { error: out.body.error, field: out.body.fields?.[0] || out.body.field };
-    if (!DB.getRecurring(license.id, r.id).active) syncEngine(license.id); // era la última
+    if (!wait && !DB.getRecurring(license.id, r.id).active) syncEngine(license.id, now); // era la última
     audit('RECURRING_ISSUED', { license_id: license.id, ip, detail: `id=${r.id} factura=${out.body.id}` });
     const result = { invoice_id: out.body.id, number: out.body.number };
     // La factura ya existe: si el email no sale, se dice, pero no se vuelve a emitir.
-    if (r.send && out.body.customer?.email) result.sent = (await require('./send').sendInvoice({ license, id: out.body.id, ip })).status === 200;
+    if (wait) Object.assign(result, { sent: false, wait });
+    else if (r.send && out.body.customer?.email) {
+      const mail = await require('./send').sendInvoice({ license, id: out.body.id, ip });
+      result.sent = mail.status === 200;
+      if (seen && result.sent) To.confirm(license, 'invoice', out.body, mail.body.to);
+    }
     return { ok: true, result };
   },
   onReject(license, { recurring_id, date }) {
@@ -152,7 +182,7 @@ const recipe = {
     if (r && r.next_date === date) { advance(license.id, r); syncEngine(license.id); }
   },
   issue({ license, now }) {
-    const r = require('../../db/automations').listRuns(license.id, 50).find(x => x.recipe === 'recurring' && x.status === 'done' && x.result?.sent === false && now.getTime() - Date.parse(`${x.done_at.replace(' ', 'T')}Z`) < 3 * 86400000);
+    const r = require('../../db/automations').listRuns(license.id, 50).find(x => x.recipe === 'recurring' && x.status === 'done' && x.result?.sent === false && !x.result.wait && now.getTime() - Date.parse(`${x.done_at.replace(' ', 'T')}Z`) < 3 * 86400000);
     if (!r) return null;
     const emailed = getDB().prepare("SELECT 1 FROM invoice_events WHERE invoice_id = ? AND type = 'emailed'").get(r.result.invoice_id);
     return emailed || D.getInvoice(license.id, r.result.invoice_id)?.status !== 'issued' ? null : { code: 'not_sent', number: r.result.number };
@@ -163,4 +193,4 @@ const recipe = {
 /** La lista, con la ficha actual del cliente: es la que se usará al emitir y enviar. */
 const list = (license) => DB.listRecurring(license.id).map(r => ({ ...r, customer: customerNow(license.id, r) }));
 
-module.exports = { create, update, prepareCreate, prepareUpdate, remove, list, customerNow, addMonths, nextFrom, fillMonth, recipe };
+module.exports = { create, update, prepareCreate, prepareUpdate, remove, list, customerNow, held, waiting, addMonths, nextFrom, fillMonth, recipe };

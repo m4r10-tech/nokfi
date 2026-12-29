@@ -6,7 +6,7 @@
  *   params     { nombre: { min, max, def } } (números)
  *   find       casos de ahora: { key, tool, amount, summary, args }
  *   check      vuelve a mirar un caso justo antes de hacerlo → null o el código de por qué ya no
- *   run        lo hace → { ok } o { error, retry? }
+ *   run        lo hace → { ok } o { error, retry? }. `seen` (S24): el dueño ha dicho que sí viendo que el email lo puso una IA
  *   quiet      pide permiso sin mandar su propio email (S22: ya va en el de la meta)
  *   hidden     no sale en el catálogo · fallbackAsk: si falla sola, pregunta · onReject: al decir que no
  *   simulate   el ensayo: qué habría hecho en los últimos 30 días con los datos de la cuenta
@@ -16,10 +16,13 @@
 const { getDB, getCompanyProfile } = require('../../db/database');
 const A = require('../../db/agents');
 const F = require('../../db/finance');
+const D = require('../../db/invoicing');
 const Coll = require('../collections');
 const { addDays, forecast, r2 } = require('../../utils/finance');
 const { daysBetween } = require('../../utils/fiscalCalendar');
 const { sendInvoice, EMAIL } = require('../invoicing/send');
+const DB = require('../../db/automations');
+const To = require('../agents/delivery');
 
 const day = (now) => now.toISOString().slice(0, 10);
 const sql = (now) => now.toISOString().slice(0, 19).replace('T', ' ');
@@ -34,28 +37,40 @@ function collectStage(due, today, first, sent, last) {
   if (sent && last && daysBetween(last, today) < Coll.MIN_GAP_DAYS) return 0;
   return sent === 2 && over <= 60 ? 0 : sent + 1;
 }
+/**
+ * El caso de un recordatorio. `asked`: DB.askedKeys. S24: si el email lo puso una IA, la clave lleva la dirección: decir que no
+ * a una mala no quita el recordatorio cuando se corrige. null: a esa dirección ya se dijo que no, o ya se preguntó por ese aviso.
+ */
+function claimCase(e, stage, asked) {
+  const base = `${e.id}:${stage}`, own = `${base}:${e.party_email}`;
+  if ((e.unconfirmed_email && asked.has(base)) || asked.get(own) === 'rejected') return null;
+  return { key: e.unconfirmed_email || asked.has(own) ? own : base, tool: 'auto_collect', amount: e.total, args: { entry_id: e.id, stage, to: e.party_email },
+    summary: { party: e.party_name, number: e.invoice_number, total: e.total, to: e.party_email, ...(e.unconfirmed_email ? { unconfirmed_email: true } : {}) } };
+}
 const collect = {
   hours: DAYTIME,
   params: { days: { min: 1, max: 90, def: 7 } },
   find({ license, params, now }) {
-    const sent = Coll.sentStages(license.id), last = Coll.lastSentDays(license.id), today = day(now);
+    const sent = Coll.sentStages(license.id), last = Coll.lastSentDays(license.id), today = day(now), asked = DB.askedKeys(license.id, 'collect');
     return Coll.claimable(license.id).flatMap(e => {
       const stage = collectStage(Coll.dueOf(e), today, params.days, sent[e.id] || 0, last[e.id]);
-      return stage ? [{ key: `${e.id}:${stage}`, tool: 'auto_collect', amount: e.total, args: { entry_id: e.id, stage }, summary: { party: e.party_name, number: e.invoice_number, total: e.total, to: e.party_email } }] : [];
+      return (stage && claimCase(e, stage, asked)) || [];
     });
   },
-  check(license, { entry_id, stage }) {
+  check(license, { entry_id, stage, to }) {
     const e = F.getEntry(license.id, entry_id);
     if (!e) return 'not_found';
     if (e.paid) return 'already_paid';
-    if (!Coll.claimable(license.id).some(x => x.id === entry_id)) return 'not_applicable';
+    const c = Coll.claimable(license.id).find(x => x.id === entry_id);
+    if (!c || (to && to !== c.party_email)) return 'not_applicable'; // S24: si ha cambiado el email, se vuelve a mirar con el nuevo
     return (Coll.sentStages(license.id)[entry_id] || 0) >= stage ? 'already_done' : null;
   },
-  async run(license, { entry_id, stage }, { now }) {
+  async run(license, { entry_id, stage }, { now, seen }) {
     const e = Coll.claimable(license.id).find(x => x.id === entry_id);
     try {
       const r = await Coll.sendStage(license, e, stage, sql(now));
       if (r === 'skipped') { getDB().prepare('DELETE FROM reminders_sent WHERE license_id = ? AND deadline_key = ? AND lead_days = ?').run(license.id, `collect-${entry_id}`, stage); return { error: 'email_unavailable', retry: true }; }
+      if (r && seen) To.confirm(license, 'invoice', { id: e.invoice_id, customer_id: D.getInvoice(license.id, e.invoice_id)?.customer_id }, e.party_email);
       return r ? { ok: true } : { error: 'already_done' };
     } catch (err) { console.error('[AUTOMATIONS] cobro:', err.message); return { error: 'email_failed', retry: true }; }
   },
@@ -81,27 +96,31 @@ const collect = {
 
 /* ── Enviar cada factura al emitirla ── */
 const WAIT_MIN = 10; // por si se envía a mano o hay que anularla
-const invoiceRows = (license_id, since) => getDB().prepare(`SELECT i.id, i.number, i.issue_date, i.total, i.customer_json, i.created_at,
+const invoiceRows = (license_id, since) => getDB().prepare(`SELECT i.id, i.number, i.issue_date, i.total, i.customer_id, i.customer_json, i.created_at,
     (SELECT MIN(e.created_at) FROM invoice_events e WHERE e.invoice_id = i.id AND e.type = 'emailed') AS emailed_at
   FROM invoices i WHERE i.license_id = ? AND i.livemode = 1 AND i.status = 'issued' AND i.created_at >= ? ORDER BY i.id`).all(license_id, since)
   .map(i => { let c = {}; try { c = JSON.parse(i.customer_json) || {}; } catch { /* sin cliente */ } return { ...i, party: c.name || '', party_nif: c.tax_id || '', email: String(c.email || '').trim().toLowerCase() }; });
+/** El caso de enviar una factura { id, customer_id, number, total, party, email }. */
+const sendCase = (license, i) => ({ key: String(i.id), tool: 'auto_send_invoice', amount: i.total, args: { invoice_id: i.id },
+  summary: { party: i.party, number: i.number, total: i.total, to: i.email, ...(To.doubtful(license, 'invoice', i, i.email) ? { unconfirmed_email: true } : {}) } });
 const sendInvoiceRecipe = {
   hours: [0, 24],
   params: {},
   find({ license, now, enabledAt }) {
-    const min = sql(new Date(now.getTime() - 3 * 86400000)), ready = sql(new Date(now.getTime() - WAIT_MIN * 60000)), rules = A.getRules(license.id);
+    const min = sql(new Date(now.getTime() - 3 * 86400000)), ready = sql(new Date(now.getTime() - WAIT_MIN * 60000)), rules = A.getRules(license.id), theirs = new Set(Recurring.held(license.id, now)); // S24: de esas pregunta quien las emitió
     return invoiceRows(license.id, enabledAt > min ? enabledAt : min)
-      .filter(i => i.created_at <= ready && !i.emailed_at && EMAIL.test(i.email) && !A.isBlocked(rules, { party_name: i.party, party_nif: i.party_nif }))
-      .map(i => ({ key: String(i.id), tool: 'auto_send_invoice', amount: i.total, args: { invoice_id: i.id }, summary: { party: i.party, number: i.number, total: i.total, to: i.email } }));
+      .filter(i => i.created_at <= ready && !i.emailed_at && !theirs.has(i.id) && EMAIL.test(i.email) && !A.isBlocked(rules, { party_name: i.party, party_nif: i.party_nif }))
+      .map(i => sendCase(license, i));
   },
   check(license, { invoice_id }) {
-    const inv = require('../../db/invoicing').getInvoice(license.id, invoice_id);
+    const inv = D.getInvoice(license.id, invoice_id);
     if (!inv) return 'not_found';
     if (inv.status !== 'issued') return 'invoice_cancelled';
     return getDB().prepare("SELECT 1 FROM invoice_events WHERE invoice_id = ? AND type = 'emailed'").get(invoice_id) ? 'already_done' : null;
   },
-  async run(license, { invoice_id }, { ip }) {
+  async run(license, { invoice_id }, { ip, seen }) {
     const r = await sendInvoice({ license, id: invoice_id, ip });
+    if (seen && r.status === 200) To.confirm(license, 'invoice', D.getInvoice(license.id, invoice_id), r.body.to);
     return r.status < 300 ? { ok: true } : { error: r.body.error, retry: ['send_rate_limited', 'email_unavailable', 'email_failed'].includes(r.body.error) };
   },
   simulate({ license, now }) {
@@ -167,6 +186,6 @@ const billsDue = {
   }
 };
 
-const Quarter = require('../quarter');
-module.exports = { collect, send_invoice: sendInvoiceRecipe, cash_alert: cashAlert, bills_due: billsDue, recurring: require('../invoicing/recurring').recipe, quote_deal: require('../invoicing/deals').recipe, decision_result: require('../decisions').recipe, goal_weekly: require('../goals').weekly, goal_step: require('../goals').stepRecipe,
-  quarter_missing: Quarter.quarterMissing, quarter_send: Quarter.quarterSend, ask_supplier: Quarter.askSupplier, collectStage, WINDOW };
+const Quarter = require('../quarter'), Recurring = require('../invoicing/recurring');
+module.exports = { collect, send_invoice: sendInvoiceRecipe, cash_alert: cashAlert, bills_due: billsDue, recurring: Recurring.recipe, quote_deal: require('../invoicing/deals').recipe, decision_result: require('../decisions').recipe, goal_weekly: require('../goals').weekly, goal_step: require('../goals').stepRecipe,
+  quarter_missing: Quarter.quarterMissing, quarter_send: Quarter.quarterSend, ask_supplier: Quarter.askSupplier, collectStage, claimCase, sendCase, WINDOW };

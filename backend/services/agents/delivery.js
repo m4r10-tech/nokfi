@@ -4,6 +4,7 @@
  * Un email que escribió una IA puede venir de un texto que la ha engañado. Mientras el dueño no lo dé por bueno,
  * enviar ahí pide permiso siempre. Lo da por bueno al guardarlo él en la web o al aprobar un envío a esa dirección.
  * Lo usan send_invoice, issue_invoice con send, send_quote, invoice_quote, send_reminder y save_recurring_invoice.
+ * S24: y lo que Nokfi envía por su cuenta (services/automations), que si no llegaría a donde dijo la IA sin que nadie lo mirase.
  */
 'use strict';
 
@@ -43,6 +44,13 @@ function known(license, email) {
       AND NOT (coalesce(i.email_unconfirmed, 0) = 1 AND lower(coalesce(json_extract(i.customer_json, '$.email'), '')) = @to))`).get({ id: license.id, to });
 }
 
+/** S24: ¿ese email de una factura o un presupuesto sigue sin dar por bueno? Vale también si el dueño lo ha guardado él en la ficha del cliente. */
+function doubtful(license, kind, doc, email) {
+  if (!email || !D.emailUnconfirmed(kind, license.id, doc.id)) return false;
+  const card = doc.customer_id ? D.getCustomer(license.id, doc.customer_id) : null;
+  return !card || card.email.toLowerCase() !== email.toLowerCase() || D.emailUnconfirmed('customer', license.id, card.id);
+}
+
 const messageOf = (v) => String(v || '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim() || null;
 
 /* Dos peticiones a la vez no mandan dos emails: la segunda espera y ve (`twin`) si alguna de las de delante lo envió. */
@@ -62,4 +70,4 @@ function recent(sqlDate) {
   return at && Date.now() - Date.parse(at) < AGAIN_MS ? at : null;
 }
 
-module.exports = { byAi, savedEmail, destination, toSummary, confirm, known, messageOf, oneAtATime, recent, EMAIL };
+module.exports = { byAi, savedEmail, destination, toSummary, confirm, known, doubtful, messageOf, oneAtATime, recent, EMAIL };

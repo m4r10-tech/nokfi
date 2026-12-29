@@ -154,7 +154,7 @@ function plan(p, { amount, date, claims = [], quotes = [], closed = new Map(), k
   // Un presupuesto que se cierre ahora hay que hacerlo, facturarlo y cobrarlo: con menos de 30 días no llega.
   const quote = n < COLLECT_DAYS ? [] : quotes.map(q => {
     const net = r2(q.base * Math.min(1 - (Number(q.irpf_rate) || 0) / 100, p.legalForm === 'sociedad' ? 1 : keep));
-    return { kind: 'quote', ref: q.ref, need: q.need, quote_id: q.id, number: q.number, party: q.party, amount: q.total, to: q.to, message: q.message, due_on: q.until && q.until < w.bill_by ? q.until : w.bill_by, reaches: w.amount + net >= amount, then: r2(w.amount + net) };
+    return { kind: 'quote', ref: q.ref, need: q.need, quote_id: q.id, number: q.number, party: q.party, amount: q.total, to: q.to, ...(q.unconfirmed_email ? { unconfirmed_email: true } : {}), message: q.message, due_on: q.until && q.until < w.bill_by ? q.until : w.bill_by, reaches: w.amount + net >= amount, then: r2(w.amount + net) };
   }).filter(s => !is(s)).sort((a, b) => b.amount - a.amount);
 
   const all = cutsOf(p, date), cut = all.filter(c => !is(c));

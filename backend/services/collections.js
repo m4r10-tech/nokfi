@@ -23,6 +23,7 @@ const STAGES = [[60, 3], [30, 2], [7, 1]];
 const MAX_OVERDUE = 180;
 const MAX_PER_RUN = 25;
 const MIN_GAP_DAYS = 14;
+const ASK_DAYS = 7; // S24: lo que espera el sí del dueño, como en las automatizaciones
 const DAY = 86400000;
 
 const addDays = (isoDate, n) => new Date(Date.parse(`${isoDate}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10);
@@ -90,15 +91,18 @@ function reminderState(e, today, { sent = 0, last = null, rules }) {
   return no(sent ? 'too_soon' : 'not_due_yet', next <= latest ? next : null);
 }
 
-/** Facturas que se pueden reclamar: sin cobrar, con email, no rechazadas ni de empresas bloqueadas por el dueño. */
+/** Facturas que se pueden reclamar: sin cobrar, con email, no rechazadas ni de empresas bloqueadas por el dueño.
+ *  S24: `unconfirmed_email`, si ese email lo puso una IA y el dueño aún no lo ha dado por bueno. */
 function claimable(licenseId) {
-  const rules = A.getRules(licenseId);
+  const rules = A.getRules(licenseId), To = require('./agents/delivery');
   // Sesión 11: nunca se reclama una factura que el cliente ha rechazado.
   // Lo que se reclama es lo que queda tras las rectificativas; ni estas ni lo ya saldado se reclaman.
-  return getDB().prepare(`SELECT l.*, l.total + COALESCE((SELECT SUM(r.total) FROM invoices r WHERE r.rectifies_id = l.invoice_id AND r.status = 'issued'), 0) AS due_total
+  return getDB().prepare(`SELECT l.*, l.total + COALESCE((SELECT SUM(r.total) FROM invoices r WHERE r.rectifies_id = l.invoice_id AND r.status = 'issued'), 0) AS due_total,
+    EXISTS (SELECT 1 FROM invoices i WHERE i.id = l.invoice_id AND i.email_unconfirmed = 1) AS by_ai
     FROM ledger_entries l WHERE l.license_id = ? AND l.type = 'income' AND l.paid = 0 AND l.party_email != ''
     AND (l.invoice_id IS NULL OR l.invoice_id NOT IN (SELECT id FROM invoices WHERE customer_status = 'rejected' OR rectifies_id IS NOT NULL))`)
-    .all(licenseId).filter(e => e.due_total > 0.005 && !A.isBlocked(rules, e)).map(e => ({ ...e, total: Math.round(e.due_total * 100) / 100 }));
+    .all(licenseId).filter(e => e.due_total > 0.005 && !A.isBlocked(rules, e))
+    .map(({ by_ai, ...e }) => ({ ...e, total: Math.round(e.due_total * 100) / 100, ...(by_ai && !To.known({ id: licenseId }, e.party_email) ? { unconfirmed_email: true } : {}) }));
 }
 
 /** Envía un aviso y lo apunta. false = ese aviso ya se había enviado; 'skipped' = no hay servicio de email. Lanza si falla. */
@@ -134,19 +138,29 @@ async function runAutoCollections(now = new Date()) {
       AND NOT EXISTS (SELECT 1 FROM automations a WHERE a.license_id = l.id AND a.recipe = 'collect' AND a.enabled = 1)
   `).all();
   const sentAt = now.toISOString().slice(0, 19).replace('T', ' ');
+  const { collect, claimCase } = require('./automations/recipes'), Auto = require('../db/automations'); // se piden entre ellos
   let sent = 0;
   for (const lic of licenses) {
     const done = sentStages(lic.id);
     const lastDay = lastSentDays(lic.id);
-    let n = 0;
+    let n = 0, ask = null;
+    const asked = Auto.askedKeys(lic.id, 'collect');
     for (const e of claimable(lic.id)) {
       if (n >= MAX_PER_RUN) break;
-      const stage = nextStage(e, today, done[e.id] || 0, lastDay[e.id]);
-      if (!stage) continue;
+      const stage = nextStage(e, today, done[e.id] || 0, lastDay[e.id]), c = stage && claimCase(e, stage, asked);
+      if (!c) continue;
+      if (e.unconfirmed_email) { // S24: ahí no se escribe sin el sí del dueño: es la misma pregunta que hace la automatización
+        const run = Auto.openRun(lic.id, 'collect', c, 'pending', now, new Date(now.getTime() + ASK_DAYS * DAY));
+        if (run) { ask = run; n++; }
+        continue;
+      }
       try {
         if (await require('./events').as({ source: 'automation' }, () => sendStage(lic, e, stage, sentAt))) { sent++; n++; }
       } catch (err) { console.error('[COLLECTIONS] Fallo enviando recordatorio de cobro:', err.message); }
     }
+    // Lo que esperaba el sí y ya no hace falta (se cobró, se corrigió la dirección…) desaparece de Inicio.
+    for (const p of Auto.listPending(lic.id, now)) if (p.recipe === 'collect' && collect.check(lic, p.args)) Auto.move(lic.id, p.id, 'pending', 'gone', { now });
+    if (ask) await require('./approvals').notify(lic, 'automation', ask.id);
   }
   if (sent) console.log(`[COLLECTIONS] ${sent} recordatorios de cobro enviados`);
   return sent;

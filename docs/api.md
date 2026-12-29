@@ -10,7 +10,7 @@
 > contraseña**, con verificación en dos pasos opcional. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2605**.
+> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2658**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -768,6 +768,10 @@ caso se hace dos veces.
 - `mode: 'ask'` (por defecto) pregunta cada vez; `'auto'` lo hace sola hasta `max_amount` (`null` = sin tope) y pregunta por
   encima. Lo que pregunta sale en Inicio y por email, y caduca a los 7 días (§13 bis, «Aprobar desde el email»). Las que
   solo avisan (`notify: true`) no preguntan.
+- **S24**: a un email que puso una IA y el dueño no ha confirmado no se envía nada sin preguntar, tampoco en `'auto'`: el permiso lleva
+  `summary.unconfirmed_email: true`. Vale para `collect`, `send_invoice`, las facturas que se repiten (se emiten en su fecha y solo se
+  pregunta el envío, `auto_send_invoice`) y la reclamación automática de Cobros. Al decir que sí, esa dirección queda confirmada y lo
+  siguiente va solo; un «no» vale para ese envío y esa dirección: si el dueño la corrige, sale a la nueva. Ver §13 bis.
 - `issue.code`: `not_running` (más de dos horas sin revisarse), `email_failed`, `interrupted`, `no_balance`,
   `balance_old`, `no_advisor`. En `GET /api/dashboard` sale además `not_sent`: una factura que se repite se emitió, pero
   su email no salió.
@@ -812,7 +816,8 @@ Una ausencia del dueño: fechas, automatizaciones de esos días y persona que de
 - `checks[].code`: `email_down`, `delegate_pending`, `delegate_declined`, `tax_due`, `bills_due`, `cash_low`, `no_balance`, `balance_old`,
   `approvals_waiting`, `recurring_due`, `quotes_expiring` y `collect_off`.
 - La persona solo decide `auto_collect`, `auto_send_invoice`, `auto_issue` y `auto_issue_send` (automatizaciones) e `issue_invoice`,
-  `add_ledger_entries` y `mark_entry_paid` (agentes), con importe y hasta `cap`; nunca una factura con otra cuenta (`summary.other_iban`).
+  `add_ledger_entries` y `mark_entry_paid` (agentes), con importe y hasta `cap`; nunca una factura con otra cuenta (`summary.other_iban`)
+  ni un envío a un email que puso una IA (`summary.unconfirmed_email`, S24).
   Sus emails cuentan en el tope de 10 al día.
 - Errores: `400 invalid_input` con `field` (`delegate.email`, `automations.collect.max_amount`…); `404 not_found` y, en los enlaces,
   `away_link_invalid`; `409 away_exists`, `away_started`, `away_not_active`, `away_closed`, `away_no_invite` y `already_declined`;
@@ -836,7 +841,8 @@ Cuánto quiere tener el dueño en el banco el último día de un mes. Una en mar
   (`on_track`, `possible`, `unrealistic`), `reason` (`no_time`, `too_much`), `suggestion`, `losing`, `no_rhythm` y `steps`.
 - `lines[].code`: `balance`, `since`, `owed`, `usual_income`, `fixed`, `usual_spend`, `taxes` y `future_irpf`.
 - `steps[].kind`: `claim`, `quote`, `cut`, `sell` y `price`. `can_do`: lo puede hacer Nokfi. `need`: lo que falta (`email`, `invoice`, `answer`). `handled`: lo lleva
-  «Reclamar cobros». Solo los tres primeros tienen `id` y `status` (`open`, `asked`).
+  «Reclamar cobros». `unconfirmed_email` (S24): la dirección a la que iría (`to`) la puso una IA y el dueño no la ha confirmado. Solo los tres
+  primeros tienen `id` y `status` (`open`, `asked`).
 - `last.status`: `reached`, `missed` o `unknown` (14 días sin saldo de esos días).
 - Errores: `400 invalid_input` con `field` (`amount`, `month`, `balance`); `404 not_found`; `409 no_balance`, `goal_active`, `goal_closed`, `goal_ended`,
   `goal_not_ended`, `step_closed` y `not_yours`; al enviar, `429 send_rate_limited`, `502 email_failed` y `503 email_unavailable`.
@@ -1452,7 +1458,7 @@ impuestos):
   enviarle algo pide permiso, y el dueño ve «Este email lo ha puesto tu IA» (`summary.unconfirmed_email`). Vale para `send_invoice`,
   `issue_invoice` con `send`, `send_quote`, `invoice_quote` con `send`, `send_reminder` y `save_recurring_invoice`. Queda confirmado al
   aprobar un envío a esa dirección o al guardar él la ficha en la web; desde entonces no se pregunta por eso. Los que ya estaban y los
-  que pone una clave de la API sin configurar cuentan como del dueño.
+  que pone una clave de la API sin configurar cuentan como del dueño. S24: lo que Nokfi envía por su cuenta lo respeta también (§9 bis).
 - **El resto del área `other` nunca pide permiso.** Solo se impiden si las **cuatro** áreas están en
   nivel 1. Como Impuestos no tiene aún ninguna acción propia, su nivel solo cuenta para esto.
 - **Lo que ve el dueño** antes de decir que sí (S23), en el email, en Inicio y en Agentes: el antes y el después de cada dato que

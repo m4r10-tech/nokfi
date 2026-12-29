@@ -11,7 +11,7 @@ const A = require('../../db/agents');
 const { getLicenseById, getCompanyProfile, audit } = require('../../db/database');
 const recipes = require('./recipes');
 
-const { collectStage: _c, WINDOW, ...RECIPES } = recipes;
+const { collectStage: _c, claimCase: _k, sendCase: _s, WINDOW, ...RECIPES } = recipes;
 const EVERY_MS = 5 * 60 * 1000;
 const MAX_PER_RUN = 25;
 const APPROVAL_DAYS = 7;
@@ -38,16 +38,23 @@ function cleanConfig(id, raw, cur) {
   return { config: { enabled, mode, max_amount: max, params } };
 }
 
-const needsYes = (row, c) => (typeof c.ask === 'boolean' ? c.ask : row.mode !== 'auto' || (row.max_amount !== null && (c.amount || 0) > row.max_amount));
+/** S24: a un email que puso una IA y el dueño no ha dado por bueno no se envía nada sin preguntar, tampoco en «hazlo solo». */
+const needsYes = (row, c) => !!c.summary?.unconfirmed_email || (typeof c.ask === 'boolean' ? c.ask : row.mode !== 'auto' || (row.max_amount !== null && (c.amount || 0) > row.max_amount));
+
+/** S24: esperaba el sí solo por ese email, y el dueño ya lo ha dado por bueno en otro sitio (la ficha, otro envío): se hace. */
+function cleared(license, recipe, key, now) {
+  const p = DB.listPending(license.id, now).find(x => x.recipe === recipe && x.case_key === key && x.summary.unconfirmed_email);
+  return p && DB.move(license.id, p.id, 'pending', 'running', { now, decided: true }) ? p : null;
+}
 
 /** Hace un caso que ya está en 'running'. */
-async function execute(license, run, { now = new Date(), ip = null, backTo = null } = {}) {
+async function execute(license, run, { now = new Date(), ip = null, backTo = null, seen = false } = {}) {
   const R = RECIPES[run.recipe];
   let out;
   try {
     const why = R.check(license, run.args);
     if (why) { DB.move(license.id, run.id, 'running', 'gone', { now, result: { error: why } }); return { error: why }; }
-    out = await require('../events').as({ source: 'automation' }, () => R.run(license, run.args, { now, ip }));
+    out = await require('../events').as({ source: 'automation' }, () => R.run(license, run.args, { now, ip, seen }));
   } catch (e) { console.error('[AUTOMATIONS]', run.recipe, e.message); out = { error: 'internal_error' }; }
   if (out.ok) DB.move(license.id, run.id, 'running', 'done', { now, result: { ok: true, ...(out.result || {}) } });
   else if (backTo && (out.retry || R.fallbackAsk)) DB.move(license.id, run.id, 'running', backTo, { now, result: { error: out.error, field: out.field } }); // que el dueño pueda arreglarlo y volver a pulsar
@@ -80,9 +87,10 @@ async function runOne(license, row, now = new Date()) {
       const run = DB.openRun(license.id, row.recipe, c, 'pending', now, new Date(now.getTime() + APPROVAL_DAYS * 86400000));
       if (run) { asked++; lastAsk = run; }
     } else {
-      const run = DB.openRun(license.id, row.recipe, c, 'running', now, R.fallbackAsk ? new Date(now.getTime() + APPROVAL_DAYS * 86400000) : null);
+      const orAsk = R.fallbackAsk && !c.mail; // `mail` (S24): solo falta el email; si no sale, se reintenta como los demás
+      const run = DB.openRun(license.id, row.recipe, c, 'running', now, orAsk ? new Date(now.getTime() + APPROVAL_DAYS * 86400000) : null) || cleared(license, row.recipe, c.key, now);
       if (!run) continue;
-      if ((await execute(license, run, { now, backTo: R.fallbackAsk ? 'pending' : null })).ok) done++;
+      if ((await execute(license, run, { now, backTo: orAsk ? 'pending' : null })).ok) done++;
       else if (DB.getRun(license.id, run.id).status === 'pending') { asked++; lastAsk = run; } // no ha podido sola: se lo dice al dueño
     }
   }
@@ -199,14 +207,14 @@ const toApproval = (r) => ({ id: r.id, kind: 'automation', agent: 'Nokfi', tool:
 const approvals = {
   get: (license_id, id) => { const r = DB.getRun(license_id, id); return r && r.expires_at ? toApproval(r) : null; },
   pending: (license_id) => DB.listPending(license_id).map(toApproval),
-  async decide(license, id, approve, { ip }) {
+  async decide(license, id, approve, { ip, delegate = false }) {
     const gone = { status: 404, body: { error: 'not_found', message: 'Ya no está pendiente.' } };
     const run = DB.listPending(license.id).find(r => r.id === id);
     if (!run || !DB.move(license.id, id, 'pending', approve ? 'running' : 'rejected', { decided: true })) return gone;
     audit('AUTOMATION_DECIDED', { license_id: license.id, ip, detail: `id=${id} ${approve ? 'approved' : 'rejected'}` });
     if (!approve) RECIPES[run.recipe].onReject?.(license, run.args);
     if (!approve) return { status: 200, body: { ...approvals.get(license.id, id), executed: false, error: null } };
-    const out = await execute(license, run, { ip, backTo: 'pending' });
+    const out = await execute(license, run, { ip, backTo: 'pending', seen: !delegate && !!run.summary.unconfirmed_email });
     return { status: 200, body: { ...approvals.get(license.id, id), status: 'approved', executed: !!out.ok, result: out.result || null, error: out.ok ? null : { error: out.error, field: out.field } } };
   }
 };
