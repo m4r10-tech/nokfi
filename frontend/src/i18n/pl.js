@@ -1982,6 +1982,7 @@ export default {
       { h: 'Administrator i kontakt', ps: ['Administratorem danych twojego konta jest {OWNER}. W sprawach prywatności lub aby skorzystać ze swoich praw, napisz na info@nokfi.app. W sprawach konta lub płatności — na soporte@nokfi.app.'] },
       { h: 'Jakie dane przetwarzamy', list: [
         'Konto: twój e-mail, klucz licencyjny i hasło. Hasło przechowujemy wyłącznie jako skrót kryptograficzny (scrypt), nigdy jawnym tekstem.',
+        'Weryfikacja dwuetapowa, jeśli ją włączysz: klucz, za pomocą którego twoja aplikacja tworzy kody (zaszyfrowany), oraz twoje kody odzyskiwania (wyłącznie jako skrót). Usuwamy je, gdy ją wyłączysz.',
         'Profil firmy: nazwa, branża, wielkość, główne wydatki oraz — jeśli je podasz — forma prawna, numer podatkowy, saldo gotówki i preferowany język. Służą do dopasowania analiz i obliczeń.',
         'Historia analiz: przechowujemy raport wygenerowany przez AI, twoje odpowiedzi tak/nie z diagnozy i rozmiar analizowanej treści — nie pełną zawartość plików.',
         'Rejestr faktur: jeśli korzystasz z czytania faktur, przechowujemy DANE, które sprawdzasz i zatwierdzasz (wystawca lub klient, numer podatkowy, data, numer, kwoty, VAT, potrącenie i status płatności). Sam plik faktury przechowujemy tylko wtedy, gdy tak wybierzesz.',
@@ -2010,7 +2011,7 @@ export default {
         'Stripe: obsługuje płatności i zarządza subskrypcjami.',
         'Cloudflare Workers AI: generuje analizy, czyta zeskanowane lub sfotografowane faktury i odpowiada w asystencie. Jego warunki zabraniają używania twoich danych do trenowania modeli i nie przechowuje ich (poza tymczasowymi logami technicznymi do badania nadużyć). Nie zapisujemy twoich rozmów z asystentem.',
         'Groq: generuje analizy, czyta faktury i odpowiada w asystencie; gdy jest niedostępny, używany jest Cloudflare Workers AI. Umowa zabrania mu używania twoich danych do trenowania lub dostrajania modeli, a my mamy włączone zerowe przechowywanie (zapytania nie są zapisywane). Przetwarza dane w USA, na podstawie standardowych klauzul umownych.',
-        'Resend: wysyła e-maile (twój klucz licencyjny, odzyskiwanie hasła oraz — jeśli je włączysz — przypomnienia kalendarza podatkowego, miesięczne podsumowanie i przypomnienia o płatności do twoich klientów; oraz te, które wysyłasz dostawcom i biuru rachunkowemu).',
+        'Resend: wysyła e-maile (twój klucz licencyjny, odzyskiwanie hasła, powiadomienia o bezpieczeństwie twojego konta oraz — jeśli je włączysz — przypomnienia kalendarza podatkowego, miesięczne podsumowanie i przypomnienia o płatności do twoich klientów; oraz te, które wysyłasz dostawcom i biuru rachunkowemu).',
         'Cloudflare: sieć dostarczania i bezpieczeństwa chroniąca dostęp do strony. Kraju twojego połączenia (podawanego przez Cloudflare) używamy tylko do wyboru początkowego języka strony; nie przechowujemy go. Przechowuje też codzienną kopię zapasową bazy danych, zaszyfrowaną i w UE (Cloudflare R2); bez naszego klucza nie może jej odczytać, a każda kopia jest usuwana po 30 dniach.',
         "Hiszpański urząd skarbowy (AEAT): jeśli dla Twojego konta zostanie włączona wysyłka rekordów VERI*FACTU, rekordy Twoich faktur będą mu przekazywane z mocy prawa. Na razie jest wyłączona."
       ] },

@@ -1973,6 +1973,7 @@ export default {
       { h: 'Responsable y contacto', ps: ['El responsable del tratamiento de los datos de tu cuenta es {OWNER}. Para cualquier cuestión de privacidad o para ejercer tus derechos, escribe a info@nokfi.app. Para problemas con tu cuenta o tus pagos, a soporte@nokfi.app.'] },
       { h: 'Qué datos tratamos', list: [
         'Cuenta: tu email, tu clave de licencia y tu contraseña. La contraseña se almacena únicamente como hash criptográfico (scrypt); nunca en texto plano.',
+        'Verificación en dos pasos, si la activas: la clave con la que tu app crea los códigos, cifrada, y tus códigos de recuperación, solo como hash. Se borran cuando la quitas.',
         'Perfil de empresa: nombre, sector, tamaño, principales gastos y, si los indicas, forma jurídica, NIF, saldo de caja e idioma preferido. Se usan para personalizar los análisis y los cálculos.',
         'Historial de análisis: guardamos el informe generado por la IA, tus respuestas de sí/no del diagnóstico y el tamaño del contenido analizado — no el contenido completo de tus archivos.',
         'Libro de facturas: si usas la lectura de facturas, guardamos los DATOS que tú revisas y confirmas (emisor o cliente, NIF, fecha, número, importes, IVA, retención y si está pagada). El archivo de la factura solo se guarda si tú lo eliges.',
@@ -2001,7 +2002,7 @@ export default {
         'Stripe: procesa los pagos y gestiona las suscripciones.',
         'Cloudflare Workers AI: genera los análisis, lee las facturas escaneadas o en foto y responde en el asistente. Sus condiciones prohíben usar tus datos para entrenar modelos y no los conserva (salvo registros técnicos temporales para investigar abusos). No guardamos tus conversaciones con el asistente.',
         'Groq: genera los análisis, lee las facturas y responde en el asistente; si no está disponible, se usa Cloudflare Workers AI. Su contrato le prohíbe usar tus datos para entrenar o ajustar modelos, y tenemos activada la retención cero (no guarda las peticiones). Procesa los datos en EE. UU., con cláusulas contractuales tipo.',
-        'Resend: envía los emails (tu clave de licencia, recuperación de contraseña y, si los tienes activados, los avisos del calendario fiscal, el resumen mensual y los recordatorios de cobro a tus clientes; y los que tú mandas a tus proveedores y a tu gestoría).',
+        'Resend: envía los emails (tu clave de licencia, recuperación de contraseña, avisos de seguridad de tu cuenta y, si los tienes activados, los avisos del calendario fiscal, el resumen mensual y los recordatorios de cobro a tus clientes; y los que tú mandas a tus proveedores y a tu gestoría).',
         'Cloudflare: red de distribución y seguridad que protege el acceso a la web. Usamos el país de tu conexión (que Cloudflare nos indica) solo para elegir el idioma inicial de la web; no lo guardamos. También guarda, cifrada y en la UE (Cloudflare R2), la copia de seguridad diaria de la base de datos; sin nuestra clave no puede leerla, y cada copia se borra a los 30 días.',
         "Agencia Tributaria (AEAT): si se activa para tu cuenta el envío de registros VERI*FACTU, los registros de tus facturas se le remiten por obligación legal. Por ahora está desactivado."
       ] },
