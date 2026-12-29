@@ -567,8 +567,8 @@ el backend **no arranca** si `ADMIN_SECRET` ≤ 32 chars) · `401 auth_required`
 | `/api/admin/licenses` | GET | — | `[ {licencia} ]` | `500 internal_error` |
 | `/api/admin/licenses/:id` | GET | — | `{licencia}` | `404 not_found` |
 | `/api/admin/licenses` | POST | `{ email, plan?, notes?, notify?, password? }` | `201 {licencia}` | `400 invalid_email`, `400 weak_password` |
-| `/api/admin/licenses/:id` | PUT | `{ status?, plan?, notes?, email? }` | `200 {licencia}` | `404`, `400 invalid_status\|plan\|email` |
-| `/api/admin/licenses/:id` | DELETE | — | `{ success: true }` | `404`, `500` |
+| `/api/admin/licenses/:id` | PUT | `{ status?, plan?, notes?, email? }` | `200 {licencia}`; con `status: "revoked"` se para también su suscripción de Stripe y lleva `subscription_stopped` (`false` = Stripe no ha contestado: repítelo) (S24) | `404`, `400 invalid_status\|plan\|email` |
+| `/api/admin/licenses/:id` | DELETE | — | `{ success: true }`. Borra la cuenta entera, como desde Configuración: suscripción y cliente de Stripe, documentos, datos y su email en los registros (S24) | `404`, `500`, `502 stripe_error` (no se borra nada) |
 | `/api/admin/licenses/:id/reset-password` | POST | — | `{licencia}` (limpia pass+sesiones) | `404`, `500` |
 | `/api/admin/licenses/:id/set-password` | POST | `{ password }` | `{licencia}` | `404`, `400 weak_password` |
 | `/api/admin/audit-log` | GET | `?limit=50` (máx 200) | `[ {evento} ]` | `500` |
@@ -752,7 +752,7 @@ Cuánto quiere tener el dueño en el banco el último día de un mes. Una en mar
 | Ruta | Auth | Qué hace |
 |---|---|---|
 | `GET/POST /api/keys`, `GET /api/keys/summary`, `PATCH/DELETE /api/keys/:id` | Bearer | Claves de API: `nk_live_` (Pro y Max) y `nk_test_` (todos los planes) |
-| `GET /api/me/export` · `DELETE /api/me` | Bearer | Descargar todos mis datos · borrar la cuenta (RGPD). S20: la exportación incluye `oauth_connections` y `passports`; al borrar la cuenta, los pasaportes dejan de verificarse. S23: también `uploads`, los documentos subidos por la API y aún sin apunte (nombre, tipo, tamaño y fechas), y `events`, la lista de lo que ha pasado (§11) |
+| `GET /api/me/export` · `DELETE /api/me` | Bearer | Descargar todos mis datos · borrar la cuenta (RGPD). S20: la exportación incluye `oauth_connections` y `passports`; al borrar la cuenta, los pasaportes dejan de verificarse. S23: también `uploads`, los documentos subidos por la API y aún sin apunte (nombre, tipo, tamaño y fechas), y `events`, la lista de lo que ha pasado (§11). S24: `withdrawals`, los desistimientos, y en `account`, `buyer` y `contract_at` |
 | `/api/oauth/*` (request, connections) | Bearer | S20: pantalla de permiso y conexiones OAuth del MCP (§13 ter) |
 | `GET/POST /api/share`, `DELETE /api/share/:id` · `GET /api/shared/:token` | Bearer · público | Enlaces de solo lectura para la gestoría (la página `/compartido/:token` lleva `noindex`). Cada apunte lleva `vat_period` (S20; la página marca «IVA en 2T»). El token sale como `***` en el log de peticiones (URL y Referer) |
 | `/api/quarter/*` · `GET /api/shared/:token/package` | Bearer · público | S21, uso de la app: cierre del trimestre (qué falta, pedir facturas, paquete, documentos en `/files/:entryId`). El segundo descarga el ZIP del trimestre con un enlace enviado a la gestoría (404 en los demás enlaces). S24: el ZIP se manda según se hace (sin `Content-Length`), de uno en uno por cuenta; si en 50 segundos no le llega el turno, `503 busy` con `Retry-After`. S23: `storage` cuenta también los documentos subidos por la API (`loose`: los que aún no tienen apunte) y `DELETE /files` los borra con los demás |

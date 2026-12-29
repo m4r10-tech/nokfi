@@ -30,7 +30,6 @@ const {
   getLicenseById,
   createLicense,
   updateLicense,
-  deleteLicense,
   clearPasswordAndSessions,
   setPasswordHash,
   deleteSessionsForLicense,
@@ -44,6 +43,8 @@ const { sendLicenseKeyEmail, sendLicenseRevokedEmail } = require('../utils/maile
 const { sanitizeFreeText, bodyStr } = require('../utils/sanitize');
 const { isEmail } = require('../utils/email');
 const safe = require('../utils/safeRoute');
+const { stopSubscription } = require('../utils/stripe');
+const { deleteAccount } = require('../services/accounts');
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -202,8 +203,10 @@ router.post('/licenses', safe(async (req, res) => {
 /* ──────────────────────────────────────────────────────────
    PUT /api/admin/licenses/:id
    Body: { status?, plan?, notes?, email? }
+   S24 (C5): al revocar se para también su suscripción de Stripe, para que no se le siga cobrando. La cuenta queda
+   revocada aunque Stripe falle: `subscription_stopped: false` avisa, y repetir la petición lo vuelve a intentar.
 ────────────────────────────────────────────────────────── */
-router.put('/licenses/:id', (req, res) => {
+router.put('/licenses/:id', safe(async (req, res) => {
   const id = parseInt(req.params.id, 10);
   const license = getLicenseById(id);
   if (!license) return res.status(404).json({ error: 'not_found' });
@@ -233,30 +236,34 @@ router.put('/licenses/:id', (req, res) => {
     }
 
     audit('LICENSE_UPDATED', { license_id: id, ip: req.ip, detail: JSON.stringify({ status, plan }) });
-    res.json(publicLicense(updated));
+    let stopped = {};
+    if (status === 'revoked' && license.stripe_subscription_id) {
+      stopped = { subscription_stopped: await stopSubscription(license.stripe_subscription_id).catch((e) => { console.error('[ADMIN]', e.message); return false; }) };
+    }
+    res.json({ ...publicLicense(updated), ...stopped });
   } catch (e) {
     console.error('[ADMIN UPDATE LICENSE]', e.message);
     res.status(500).json({ error: 'internal_error' });
   }
-});
+}));
 
 /* ──────────────────────────────────────────────────────────
    DELETE /api/admin/licenses/:id
+   Borra la cuenta entera (services/accounts.js). Si Stripe no contesta → 502 y no se borra nada.
 ────────────────────────────────────────────────────────── */
-router.delete('/licenses/:id', (req, res) => {
+router.delete('/licenses/:id', safe(async (req, res) => {
   const id = parseInt(req.params.id, 10);
   const license = getLicenseById(id);
   if (!license) return res.status(404).json({ error: 'not_found' });
 
   try {
-    deleteLicense(id);
-    audit('LICENSE_DELETED', { license_id: id, ip: req.ip, detail: `email=${license.email}` });
+    await deleteAccount(license, { ip: req.ip, event: 'LICENSE_DELETED', detail: `plan=${license.plan}` });
     res.json({ success: true });
   } catch (e) {
     console.error('[ADMIN DELETE LICENSE]', e.message);
-    res.status(500).json({ error: 'internal_error' });
+    res.status(e.stripe ? 502 : 500).json({ error: e.stripe ? 'stripe_error' : 'internal_error' });
   }
-});
+}));
 
 /* ──────────────────────────────────────────────────────────
    POST /api/admin/licenses/:id/reset-password
