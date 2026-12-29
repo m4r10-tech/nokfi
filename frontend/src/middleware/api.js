@@ -351,7 +351,7 @@ export const keysApi = {
   summary: () => request('/keys/summary', { auth: true }),
   create: (name, { mode = 'live', client = '' } = {}) => request('/keys', { method: 'POST', auth: true, body: { name, mode, client } }),
   setClient: (id, client) => request(`/keys/${encodeURIComponent(id)}`, { method: 'PATCH', auth: true, body: { client } }),
-  revoke: (id) => request(`/keys/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true })
+  revoke: (id, { webhooksOff = false } = {}) => request(`/keys/${encodeURIComponent(id)}${qs({ webhooks: webhooksOff ? 'off' : undefined })}`, { method: 'DELETE', auth: true })
 };
 // Sesión 9 — panel de Desarrolladores (webhooks, registro, clientes, Playground).
 export const devApi = {

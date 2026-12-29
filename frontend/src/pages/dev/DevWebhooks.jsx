@@ -215,6 +215,7 @@ function Endpoint({ w, first, open, onToggle, onChange, t, lang, toast }) {
             {w.description ? `${w.description} · ` : ''}
             {w.events[0] === '*' ? t('dev.whAllEvents') : w.events.map(ev => t(eventText(ev))).join(', ')}
           </p>
+          {w.key && <p className="text-xs mt-0.5" style={{ color: w.key.revoked && w.enabled ? 'var(--warning)' : 'var(--text-muted)' }}>{t(w.key.revoked ? 'dev.whByRevoked' : 'dev.whByKey', { name: w.key.name })}</p>}
         </div>
         <span title={w.livemode ? t('dev.whModeLiveHint') : t('dev.whModeTestHint')}>
           <Badge tone={w.livemode ? 'muted' : 'accent'}>{w.livemode ? t('dev.modeLive') : t('dev.testBadge')}</Badge>

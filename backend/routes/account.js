@@ -5,7 +5,7 @@
  *     GET    /api/keys           lista (sin la clave: solo prefijo)
  *     POST   /api/keys {name}    crea → devuelve la clave UNA vez (solo Pro/Max). S24: pide la contraseña si
  *                                hace más de 10 minutos que se puso (403 confirm_required), y avisa por email
- *     DELETE /api/keys/:id       revoca
+ *     DELETE /api/keys/:id       revoca. S24: con ?webhooks=off apaga también los webhooks que dejó puestos
  *     GET    /api/keys/summary   resumen del espacio Desarrolladores (sesión 7)
  *
  *   C9 — RGPD autoservicio:
@@ -28,6 +28,7 @@ const {
   getDB, getCompanyProfile, listAnalyses, getAnalysis, audit, aiQuotaForPlan, countAiAnalysesToday
 } = require('../db/database');
 const { createApiKey, setApiKeyClient, listApiKeys, revokeApiKey, callsTodayByKey, apiSummary } = require('../db/apikeys');
+const W = require('../db/webhooks');
 const { listActions } = require('../db/actions');
 const { listLedger } = require('../db/finance');
 const { checkPassword } = require('../services/signIn');
@@ -43,10 +44,12 @@ const telemetry = express.Router();
 
 /* ── F4 ── */
 keys.get('/', requireLicense, (req, res) => {
-  const calls = callsTodayByKey(req.license.id);
+  const calls = callsTodayByKey(req.license.id), hooks = W.activeByKeys(req.license.id);
+  // S24: `webhooks`, a dónde siguen mandando datos los que dejó puestos: no se apagan solos al revocarla.
+  const hostsOf = (id) => [...new Set(hooks.filter(w => w.key_id === id).map(w => new URL(w.url).host))];
   // available = claves reales (Pro/Max); las de prueba, en todos los planes (sesión 9).
   // S20: las conexiones OAuth no son claves: van en /api/oauth/connections.
-  res.json({ keys: listApiKeys(req.license.id).filter(k => !k.oauth).map(k => ({ ...k, calls_today: calls[k.id] || 0 })), available: API_PLANS.includes(req.license.plan), test_available: true });
+  res.json({ keys: listApiKeys(req.license.id).filter(k => !k.oauth).map(k => ({ ...k, calls_today: calls[k.id] || 0, webhooks: hostsOf(k.id) })), available: API_PLANS.includes(req.license.plan), test_available: true });
 });
 
 // Sesión 7 — Resumen de Desarrolladores: llamadas de hoy, cuota, claves activas y último error.
@@ -92,8 +95,9 @@ keys.patch('/:id', requireLicense, (req, res) => {
 keys.delete('/:id', requireLicense, (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || !revokeApiKey(req.license.id, id)) return res.status(404).json({ error: 'not_found' });
-  audit('API_KEY_REVOKED', { license_id: req.license.id, ip: req.ip, detail: `id=${id}` });
-  res.json({ success: true });
+  const off = req.query.webhooks === 'off' ? W.disableByKey(req.license.id, id) : 0;
+  audit('API_KEY_REVOKED', { license_id: req.license.id, ip: req.ip, detail: `id=${id}${off ? ` webhooks=${off}` : ''}` });
+  res.json({ success: true, webhooks_off: off });
 });
 
 /* ── C9 ── */
@@ -140,7 +144,7 @@ me.get('/export', requireLicense, requireConfirmed, (req, res) => {
     passports: require('../db/passports').listPassports(l.id, { withDocument: true }), // S20
     api_calls: db.prepare('SELECT key_id, method, path, status, error_code, ms, created_at FROM api_calls WHERE license_id = ? ORDER BY id DESC LIMIT 5000').all(l.id),
     api_keys: listApiKeys(l.id),
-    webhook_endpoints: db.prepare('SELECT id, url, events, description, enabled, created_at FROM webhook_endpoints WHERE license_id = ?').all(l.id),
+    webhook_endpoints: db.prepare('SELECT id, url, events, description, enabled, key_id, created_at FROM webhook_endpoints WHERE license_id = ?').all(l.id),
     webhook_deliveries: db.prepare('SELECT endpoint_id, event_id, event_type, status, attempts, last_status, created_at FROM webhook_deliveries WHERE license_id = ? ORDER BY id DESC LIMIT 5000').all(l.id),
     api_jobs: db.prepare('SELECT id, kind, status, error_code, created_at, finished_at FROM api_jobs WHERE license_id = ? ORDER BY created_at DESC LIMIT 5000').all(l.id)
   });

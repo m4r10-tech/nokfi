@@ -140,7 +140,7 @@ function SecurityTab() {
       {data && <TwoFactorSection status={data.two_factor} onChanged={load} />}
       {!data && (failure ? <ErrorState compact offline={isConnectivityError(failure)} message={apiErrorMessage(t, failure)} onRetry={load} /> : <Skeleton className="h-48" />)}
       <ChangePasswordSection onChanged={() => { setPasswordChanged(true); load(); }} />
-      {data && <AccessSection keys={data.keys} apps={data.apps} passwordChanged={passwordChanged} onChanged={load} />}
+      {data && <AccessSection keys={data.keys} apps={data.apps} webhooks={data.webhooks} passwordChanged={passwordChanged} onChanged={load} />}
       <RevealKeySection />
     </>
   );

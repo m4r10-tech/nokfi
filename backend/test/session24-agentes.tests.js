@@ -1,7 +1,7 @@
 /**
  * test/session24-agentes.tests.js — S24, bloque 4: lo que un agente de IA deja puesto y Nokfi hace después por su cuenta.
  * Primero, lo que Nokfi envía solo: a un email que escribió una IA no sale nada hasta que el dueño lo da por bueno.
- * Después, cuántos emails puede mandar cada cuenta al día.
+ * Después, cuántos emails puede mandar cada cuenta al día. Y los webhooks que deja puestos una clave.
  */
 'use strict';
 
@@ -388,5 +388,61 @@ module.exports = async function session24AgentesTests({ call, check, getDB }) {
         check('S24 agentes: sin EMAIL_DAILY_LIMIT, o mal puesto, son 100: 50 por cuenta y 80 entre todas', () => limits.join() === '100,100,100,100,100,250' && Quota.limit() === 100 && Quota.perDay() === 50 && Quota.forAll() === 80);
       }
     } finally { Date.now = clock; if (limitWas === undefined) delete process.env.EMAIL_DAILY_LIMIT; else process.env.EMAIL_DAILY_LIMIT = limitWas; }
+
+    /* ── 8. Los webhooks que deja puestos una clave ── */
+    {
+      const { securityNotice, LANGS } = require('../utils/securityEmails'), K = require('../db/apikeys'), W = require('../db/webhooks'), Hooks = require('../services/webhooks');
+      const N8N = 'https://n8n.taller.es/webhook/abc/nokfi', newKey = (a, name = 'n8n', mode = 'live') => K.createApiKey(a.id, name, { mode });
+      const v1 = (k, method, path, body) => call(method, `/api/v1${path}`, { body, headers: { Authorization: `Bearer ${k.key}` } }), put = async (k, url, events = '*') => (await v1(k, 'POST', '/webhooks', { url, events })).data;
+      const told = async (a) => { await new Promise(r => setTimeout(r, 15)); return to(a).filter(m => /clave de API manda datos/.test(m.subject)); };
+      const list = async (a) => (await api(a, 'GET', '/dev/webhooks')).data.webhooks, find = async (a, id) => (await list(a)).find(w => w.id === id);
+
+      { // Quién se entera y de qué
+        const a = account(), k = newKey(a); mails.length = 0;
+        const made = await v1(k, 'POST', '/webhooks', { url: N8N, events: '*' }), [m, ...more] = await told(a), row = await find(a, made.data.id), seen = (await v1(k, 'GET', '/webhooks')).data.webhooks[0];
+        check('S24 agentes: si una clave pone un webhook, un email dice qué clave y a dónde manda tus datos', () => made.status === 201 && more.length === 0 && m.html.includes('«n8n»') && m.html.includes('n8n.taller.es') && m.html.includes('revoca esa clave') && !m.html.includes('/recuperar'));
+        check('S24 agentes: el panel dice qué clave lo puso; la API v1 contesta lo de siempre', () => row.key.id === k.id && row.key.name === 'n8n' && row.key.revoked === false && [made.data, seen].every(x => !('key' in x) && !('key_id' in x)));
+        const b = account(), kb = newKey(b), test = N8N.replace('/webhook/', '/webhook-test/'); mails.length = 0;
+        for (const url of [test, N8N, N8N]) await v1(kb, 'DELETE', `/webhooks/${(await put(kb, url)).id}`);
+        const w = await put(kb, N8N, ['invoice.paid']); await v1(kb, 'PATCH', `/webhooks/${w.id}`, { enabled: true, url: N8N, events: '*' });
+        const one = (await told(b)).length;
+        check('S24 agentes: n8n lo quita y lo pone cada vez, y al probar usa otra dirección: un solo email', () => one === 1);
+        await put(kb, 'https://n8n.taller.es/webhook/otro/nokfi'); const two = (await told(b)).length; await put(newKey(b, 'otra'), N8N); const three = (await told(b)).length; await put(kb, 'https://raro.es/a'); const four = (await told(b)).length;
+        const clock = Date.now; let next; try { Date.now = () => clock() + 86400000; await put(kb, 'https://raro.es/b'); next = (await told(b)).length; } finally { Date.now = clock; }
+        check('S24 agentes: otra dirección u otra clave, otro email; tres al día como mucho', () => two === 2 && three === 3 && four === 3 && next === 4);
+        const c = account(), kc = newKey(c, 'probar', 'test'); mails.length = 0;
+        const t = await put(kc, N8N), own = (await api(c, 'POST', '/dev/webhooks', { url: 'https://mio.es/x', events: '*' })).data, none = await told(c), ownRow = await find(c, own.id);
+        check('S24 agentes: ni una clave de prueba ni tú desde el panel dais aviso', () => t.livemode === false && own.livemode === true && none.length === 0 && ownRow.key === null);
+        const ag = newKey(c, 'agencia'); await v1(ag, 'PATCH', `/webhooks/${own.id}`, { events: ['invoice.paid'], enabled: true }); const quiet = (await told(c)).length, same = await find(c, own.id);
+        await v1(ag, 'PATCH', `/webhooks/${own.id}`, { url: 'https://otro.es/x' }); const moved = await told(c), after = await find(c, own.id);
+        check('S24 agentes: si una clave cambia la dirección de uno tuyo, se te dice; si solo cambia los eventos, no', () => quiet === 0 && same.key === null && moved.length === 1 && moved[0].html.includes('otro.es') && after.key.name === 'agencia');
+        await api(c, 'PATCH', `/dev/webhooks/${own.id}`, { enabled: false }); const off = await find(c, own.id); await v1(newKey(c, ''), 'PATCH', `/webhooks/${own.id}`, { enabled: true }); const back = await told(c), backRow = await find(c, own.id);
+        check('S24 agentes: y si lo apagas y otra clave lo enciende, también', () => off.key.name === 'agencia' && back.length === 2 && /^nk_live_.{4}…$/.test(backRow.key.name) && back[1].html.includes(backRow.key.name));
+        const d = account(), kd = newKey(d); mails.length = 0; const wd = await put(kd, N8N); await api(d, 'PATCH', `/dev/webhooks/${wd.id}`, { enabled: false }); await v1(kd, 'PATCH', `/webhooks/${wd.id}`, { enabled: true }); const lit = (await told(d)).length;
+        await api(d, 'DELETE', `/dev/webhooks/${wd.id}`); await put(kd, N8N); const again = (await told(d)).length;
+        check('S24 agentes: si lo apagas o lo borras y la misma clave lo vuelve a poner, se te dice otra vez', () => lit === 2 && again === 3);
+        const p = account(); mails.length = 0; for (const lang of LANGS) { db.upsertCompanyProfile(p.id, { lang }); securityNotice(p.license, 'webhook', { name: '<b>x</b>', host: 'raro.es' }); } await told(p);
+        check('S24 agentes: ese email está en los seis idiomas, sin enlaces y sin huecos', () => to(p).length === 6 && new Set(to(p).map(x => x.subject)).size === 6 && to(p).every(x => !/\{\w+\}|undefined|<a\b|<b>/.test(x.html) && x.html.includes('raro.es') && x.html.includes('&lt;b&gt;x') && x.html.includes('soporte@nokfi.app')));
+      }
+      { // Al revocar la clave
+        const a = account(), k1 = newKey(a, 'una'), k2 = newKey(a, 'dos'), w1 = await put(k1, 'https://uno.es/a'), w1b = await put(k1, 'https://uno.es/b'), w2 = await put(k2, 'https://dos.es/a'), own = (await api(a, 'POST', '/dev/webhooks', { url: 'https://mio.es/x', events: '*' })).data;
+        const other = account(), ko = newKey(other), wo = await put(ko, 'https://uno.es/a'), sends = (x) => W.endpointsFor(x.id, 'invoice.paid').map(w => w.id).join();
+        const keys = (await api(a, 'GET', '/keys')).data.keys, hosts = (k) => keys.find(x => x.id === k.id).webhooks.join();
+        const pending = W.insertDelivery({ endpoint_id: w2.id, license_id: a.id, event: { id: 'evt_1', type: 'invoice.paid', livemode: true, data: {} } });
+        const r1 = await api(a, 'DELETE', `/keys/${k1.id}`), left = sends(a), row = await find(a, w1.id);
+        check('S24 agentes: antes de revocar, la clave dice a dónde manda datos; revocarla sin más no los apaga, y el panel lo dice', () => hosts(k1) === 'uno.es' && hosts(k2) === 'dos.es' && r1.status === 200 && r1.data.webhooks_off === 0 && left === [w1.id, w1b.id, w2.id, own.id].join() && row.enabled && row.key.revoked === true);
+        const r2 = await api(a, 'DELETE', `/keys/${k2.id}?webhooks=off`), row2 = await find(a, w2.id), tried = await Hooks.attempt(pending);
+        check('S24 agentes: revocarla y apagar sus webhooks apaga los suyos y nada más; lo que estaba por salir no sale', () => r2.data.webhooks_off === 1 && sends(a) === [w1.id, w1b.id, own.id].join() && row2.enabled === false && row2.disabled_reason === 'key_revoked' && tried.error === 'endpoint_disabled' && sends(other) === String(wo.id));
+        newKey(a, 'tres'); const before = (await api(a, 'GET', '/security')).data, cut = (await api(a, 'DELETE', '/security/access')).data, now2 = (await api(a, 'GET', '/security')).data;
+        check('S24 agentes: «Cortar todas» apaga también los que pusieron las claves, y deja los tuyos', () => before.webhooks === 2 && cut.webhooks === 2 && now2.webhooks === 0 && sends(a) === String(own.id) && sends(other) === String(wo.id));
+        const on = await api(a, 'PATCH', `/dev/webhooks/${w1.id}`, { enabled: true }), lit = await find(a, w1.id);
+        check('S24 agentes: puedes volver a encenderlo, y sigue diciendo qué clave lo puso', () => lit.key.name === 'una' && on.data.enabled === true && on.data.disabled_reason === null && sends(a) === [w1.id, own.id].join());
+      }
+      { // Los que ya había: se saca del registro de llamadas qué clave los puso
+        const a = account(), k = newKey(a, 'vieja'), w = await put(k, N8N), own = (await api(a, 'POST', '/dev/webhooks', { url: 'https://mio.es/x', events: '*' })).data; await new Promise(r => setTimeout(r, 15));
+        getDB().prepare("UPDATE webhook_endpoints SET created_at = datetime('now', '-1 hour') WHERE id = ?").run(own.id); getDB().exec('ALTER TABLE webhook_endpoints DROP COLUMN key_id'); require('../db/schema4').runSession4Schema(getDB()); const rows = [await find(a, w.id), await find(a, own.id)];
+        check('S24 agentes: en los que ya había se sabe qué clave los puso, por el registro de llamadas', () => rows[0].key.name === 'vieja' && rows[1].key === null);
+      }
+    }
   } finally { global.fetch = saved.fetch; if (saved.key === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = saved.key; }
 };

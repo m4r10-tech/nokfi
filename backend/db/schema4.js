@@ -261,6 +261,13 @@ function runSession4Schema(db) {
     ensureColumn(db, 'webhook_endpoints', 'livemode', 'INTEGER NOT NULL DEFAULT 1');
     db.prepare("UPDATE webhook_endpoints SET livemode = 0 WHERE license_id IN (SELECT id FROM licenses WHERE plan NOT IN ('pro', 'max'))").run();
   }
+  // S24: la clave de API que dejó puesto cada webhook (vacío: el dueño, o no se sabe). Los de antes se sacan del registro de llamadas.
+  if (!hasColumn(db, 'webhook_endpoints', 'key_id')) {
+    ensureColumn(db, 'webhook_endpoints', 'key_id', 'INTEGER DEFAULT NULL');
+    db.prepare(`UPDATE webhook_endpoints AS w SET key_id = (SELECT c.key_id FROM api_calls c WHERE c.license_id = w.license_id
+      AND c.method = 'POST' AND c.path = '/api/v1/webhooks' AND c.status = 201
+      AND c.created_at BETWEEN w.created_at AND datetime(w.created_at, '+2 seconds') ORDER BY c.id LIMIT 1)`).run();
+  }
   // S15: ventana de cada Idempotency-Key (24 h; 30 días al emitir facturas).
   ensureColumn(db, 'idempotency_keys', 'ttl_hours', 'INTEGER NOT NULL DEFAULT 24');
 

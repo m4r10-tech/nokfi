@@ -47,7 +47,7 @@ const send = (res, out) => res.status(out.status).json(out.body);
 
 /* ── Webhooks ── */
 router.get('/webhooks', (req, res) => res.json({
-  webhooks: W.listEndpoints(req.license.id),
+  webhooks: W.listEndpoints(req.license.id, { withKey: true }), // S24: `key`, la clave que lo dejó puesto (null: el dueño)
   event_types: W.EVENT_TYPES,
   live_events: API_PLANS.includes(req.license.plan)
 }));

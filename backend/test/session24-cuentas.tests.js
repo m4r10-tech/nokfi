@@ -180,7 +180,7 @@ module.exports = async function session24CuentasTests({ call, check, getDB }) {
     check('S24 A5: al cambiar la contraseña se dice cuántas claves y apps siguen entrando (sin contar las de prueba ni las quitadas), y no se cortan solas',
       () => JSON.stringify(change.data) === '{"success":true,"keys":1,"apps":2}' && before5 === '200,200' && view5.data.keys === 1 && view5.data.apps === 2 && view5.headers['cache-control'] === 'no-store');
     const cut = await api('DELETE', '/api/security/access', { auth: a5.token }), after5 = await usage(), view5b = await get('/api/security', a5.token);
-    check('S24 A5: cortarlas las desactiva todas a la vez; las de prueba siguen', () => JSON.stringify(cut.data) === '{"success":true,"keys":1,"apps":2}' && after5 === '401,200' && view5b.data.keys === 0 && view5b.data.apps === 0 && O.listConnections(a5.id).length === 1);
+    check('S24 A5: cortarlas las desactiva todas a la vez; las de prueba siguen', () => JSON.stringify(cut.data) === '{"success":true,"keys":1,"apps":2,"webhooks":0}' && after5 === '401,200' && view5b.data.keys === 0 && view5b.data.apps === 0 && O.listConnections(a5.id).length === 1);
 
     /* ═══ A6 — avisos por correo ═══ */
     const KINDS = ['password', 'key', 'app', 'on', 'off', 'support_off', 'codes', 'code_used', 'code_failed'], polyglot = account(), sentBefore = St.S.mails.length;

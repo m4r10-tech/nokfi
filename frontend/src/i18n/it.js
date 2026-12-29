@@ -1130,6 +1130,7 @@ export default {
     whEnabled: 'Attivo',
     whDisabled: 'Disattivato',
     whAutoDisabled: 'Disattivato per errori',
+    whByKey: 'Creato dalla chiave «{name}».', whByRevoked: 'Creato dalla chiave «{name}», ormai revocata.',
     whStats: '{n} avvisi in 7 giorni · {failed} non consegnati',
     whStats_one: '{n} avviso in 7 giorni · {failed} non consegnati',
     whNoDeliveries: 'Nessun avviso ancora inviato.',
@@ -1481,6 +1482,7 @@ export default {
       changed: 'Hai cambiato la password, ma queste possono ancora entrare nel tuo account.', keys: 'Chiavi API', apps: 'App collegate', see: 'Vedi', cut: 'Scollega tutte',
       cutTitle: 'Scollegare tutte le chiavi e le app?',
       cutText: 'Smettono subito di funzionare, comprese le tue automazioni n8n e la tua IA collegata. Per usarle di nuovo dovrai creare nuove chiavi e ricollegare le app.',
+      hooks: 'Webhook creati da una chiave', cutHooks: 'Vengono disattivati anche i webhook creati dalle tue chiavi.',
       done: 'Fatto: quelle chiavi e app non possono più entrare.'
     },
     changePasswordSection: 'Password', currentPassword: 'Password attuale', newPassword: 'Nuova password',
@@ -1511,6 +1513,7 @@ export default {
       createdOnce: 'Copia ora la chiave: per sicurezza non la mostreremo più.', savedIt: 'L’ho salvata',
       unnamed: 'Senza nome', lastUsed: 'Ultimo utilizzo: {date}', neverUsed: 'Non ancora usata',
       revoke: 'Revoca', confirmRevoke: 'Revocare questa chiave? Le automazioni che la usano smetteranno di funzionare.', revoked: 'Chiave revocata',
+      revokeHooks: 'Disattiva anche i suoi webhook: ora inviano dati del tuo account a {hosts}.', revokedHooks: 'Chiave revocata e i suoi webhook disattivati',
       moved: 'Le chiavi API, il loro utilizzo e la documentazione sono ora nello spazio Sviluppatori.',
       goDev: 'Vai a Sviluppatori'
     },

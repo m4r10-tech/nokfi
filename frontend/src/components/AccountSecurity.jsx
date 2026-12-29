@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Copy, Download, KeyRound, Loader2, Plug, ShieldCheck, Smartphone, Unplug } from 'lucide-react';
+import { AlertTriangle, Copy, Download, KeyRound, Loader2, Plug, ShieldCheck, Smartphone, Unplug, Webhook } from 'lucide-react';
 import { securityApi } from '../middleware/api';
 import { apiErrorMessage } from '../middleware/errors';
 import { saveBlob } from '../middleware/exports/model';
@@ -190,8 +190,8 @@ function useCopy() {
   return async (text) => { try { await navigator.clipboard.writeText(text); toast.success(t('common.copied')); } catch { /* sin portapapeles */ } };
 }
 
-/** Las claves de API y las apps conectadas: siguen entrando aunque se cambie la contraseña, así que se dice. */
-export function AccessSection({ keys, apps, passwordChanged, onChanged }) {
+/** Las claves de API y las apps conectadas: siguen entrando aunque se cambie la contraseña, así que se dice. Y los webhooks que dejó puestos una clave. */
+export function AccessSection({ keys, apps, webhooks, passwordChanged, onChanged }) {
   const { t } = useLang();
   const toast = useToast();
   const [asking, setAsking] = useState(false);
@@ -211,7 +211,7 @@ export function AccessSection({ keys, apps, passwordChanged, onChanged }) {
         {passwordChanged && <Notice tone="warning" icon={AlertTriangle}>{t('config.access.changed')}</Notice>}
         <p className="text-sm" style={soft}>{t('config.access.text')}</p>
         <ul className="flex flex-col gap-1.5">
-          {[['keys', keys, KeyRound, '/app/dev/claves'], ['apps', apps, Plug, '/app/dev/agentes']].filter(([, n]) => n).map(([what, n, Icon, to]) => (
+          {[['keys', keys, KeyRound, '/app/dev/claves'], ['apps', apps, Plug, '/app/dev/agentes'], ['hooks', webhooks, Webhook, '/app/dev/webhooks']].filter(([, n]) => n).map(([what, n, Icon, to]) => (
             <li key={what} className="flex items-center gap-3 rounded-lg px-3 py-2" style={{ background: 'var(--surface-2)' }}>
               <Icon size={15} className="shrink-0" style={{ color: 'var(--accent-text)' }} />
               <p className="flex-1 min-w-0 text-sm" style={{ color: 'var(--text-primary)' }}>{t(`config.access.${what}`)}: <strong>{n}</strong></p>
@@ -221,7 +221,7 @@ export function AccessSection({ keys, apps, passwordChanged, onChanged }) {
         </ul>
         <button type="button" onClick={() => setAsking(true)} className="btn btn-danger btn-sm self-start"><Unplug size={14} /> {t('config.access.cut')}</button>
       </div>
-      {asking && <ConfirmModal title={t('config.access.cutTitle')} text={t('config.access.cutText')} cta={t('config.access.cut')} danger busy={busy} onConfirm={cut} onClose={() => setAsking(false)} />}
+      {asking && <ConfirmModal title={t('config.access.cutTitle')} text={`${t('config.access.cutText')}${webhooks ? ` ${t('config.access.cutHooks')}` : ''}`} cta={t('config.access.cut')} danger busy={busy} onConfirm={cut} onClose={() => setAsking(false)} />}
     </Section>
   );
 }

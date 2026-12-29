@@ -1130,6 +1130,7 @@ export default {
     whEnabled: 'Actif',
     whDisabled: 'Désactivé',
     whAutoDisabled: 'Désactivé après des échecs',
+    whByKey: 'Créé par la clé « {name} ».', whByRevoked: 'Créé par la clé « {name} », désormais révoquée.',
     whStats: '{n} avis en 7 jours · {failed} non remis',
     whStats_one: '{n} avis en 7 jours · {failed} non remis',
     whNoDeliveries: 'Aucun avis envoyé pour l’instant.',
@@ -1482,6 +1483,7 @@ export default {
       changed: 'Vous avez changé de mot de passe, mais elles accèdent toujours à votre compte.', keys: 'Clés API', apps: 'Applications connectées', see: 'Voir', cut: 'Tout couper',
       cutTitle: 'Couper toutes les clés et applications ?',
       cutText: 'Elles cessent de fonctionner immédiatement, y compris vos automatisations n8n et votre IA connectée. Pour les réutiliser, il faudra créer de nouvelles clés et reconnecter les applications.',
+      hooks: 'Webhooks créés par une clé', cutHooks: 'Les webhooks créés par vos clés sont désactivés aussi.',
       done: 'C’est fait : ces clés et applications ne peuvent plus entrer.'
     },
     changePasswordSection: 'Mot de passe', currentPassword: 'Mot de passe actuel', newPassword: 'Nouveau mot de passe',
@@ -1512,6 +1514,7 @@ export default {
       createdOnce: 'Copiez votre clé maintenant : pour des raisons de sécurité, elle ne sera plus affichée.', savedIt: 'Je l’ai enregistrée',
       unnamed: 'Sans nom', lastUsed: 'Dernière utilisation : {date}', neverUsed: 'Pas encore utilisée',
       revoke: 'Révoquer', confirmRevoke: 'Révoquer cette clé ? Les automatisations qui l’utilisent cesseront de fonctionner.', revoked: 'Clé révoquée',
+      revokeHooks: 'Désactiver aussi ses webhooks : ils envoient des données de votre compte à {hosts}.', revokedHooks: 'Clé révoquée et ses webhooks désactivés',
       moved: 'Les clés d’API, leur usage et la documentation sont désormais dans l’espace Développeurs.',
       goDev: 'Aller à Développeurs'
     },

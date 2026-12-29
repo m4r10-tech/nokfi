@@ -10,7 +10,7 @@
 > contraseña**, con verificación en dos pasos opcional. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2682**.
+> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2696**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -856,13 +856,13 @@ Cuánto quiere tener el dueño en el banco el último día de un mes. Una en mar
 
 | Ruta | Auth | Qué hace |
 |---|---|---|
-| `GET/POST /api/keys`, `GET /api/keys/summary`, `PATCH/DELETE /api/keys/:id` | Bearer | Claves de API: `nk_live_` (Pro y Max) y `nk_test_` (todos los planes). S24: crear una puede pedir la contraseña (`403 confirm_required`, §6) y, si es `nk_live_`, se avisa al dueño por email |
+| `GET/POST /api/keys`, `GET /api/keys/summary`, `PATCH/DELETE /api/keys/:id` | Bearer | Claves de API: `nk_live_` (Pro y Max) y `nk_test_` (todos los planes). S24: crear una puede pedir la contraseña (`403 confirm_required`, §6) y, si es `nk_live_`, se avisa al dueño por email. Cada clave lleva `webhooks`: a dónde mandan datos los que dejó puestos y siguen activos (§12). Revocarla no los apaga; `DELETE /api/keys/:id?webhooks=off`, sí (`webhooks_off`, cuántos) |
 | `GET /api/me/export` · `DELETE /api/me` | Bearer | Descargar todos mis datos · borrar la cuenta (RGPD). S20: la exportación incluye `oauth_connections` y `passports`; al borrar la cuenta, los pasaportes dejan de verificarse. S23: también `uploads`, los documentos subidos por la API y aún sin apunte (nombre, tipo, tamaño y fechas), y `events`, la lista de lo que ha pasado (§11). S24: `withdrawals`, los desistimientos, y en `account`, `buyer`, `contract_at` y `two_factor` (si la tiene y desde cuándo; ni el secreto ni los códigos). La exportación puede pedir la contraseña (`403 confirm_required`, §6) |
 | `/api/security/*` | Bearer | S24: verificación en dos pasos y lo que entra en la cuenta sin contraseña (abajo) |
 | `/api/oauth/*` (request, connections) | Bearer | S20: pantalla de permiso y conexiones OAuth del MCP (§13 ter). S24: al conectar una app se avisa al dueño por email |
 | `GET/POST /api/share`, `DELETE /api/share/:id` · `GET /api/shared/:token` | Bearer · público | Enlaces de solo lectura para la gestoría (la página `/compartido/:token` lleva `noindex`). Cada apunte lleva `vat_period` (S20; la página marca «IVA en 2T»). El token sale como `***` en el log de peticiones (URL y Referer) |
 | `/api/quarter/*` · `GET /api/shared/:token/package` | Bearer · público | S21, uso de la app: cierre del trimestre (qué falta, pedir facturas, paquete, documentos en `/files/:entryId`). El segundo descarga el ZIP del trimestre con un enlace enviado a la gestoría (404 en los demás enlaces). S24: el ZIP se manda según se hace (sin `Content-Length`), de uno en uno por cuenta; si en 50 segundos no le llega el turno, `503 busy` con `Retry-After`. S23: `storage` cuenta también los documentos subidos por la API (`loose`: los que aún no tienen apunte) y `DELETE /files` los borra con los demás |
-| `/api/dev/*` (webhooks, deliveries, calls, clients, jobs, playground, agents) | Bearer | Panel de Desarrolladores de la app. S20: `GET /api/dev/calls/stats?days=7\|30\|90&key_id=&mode=&client=` → `{ days, totals: { calls, errors, error_rate, avg_ms, p95_ms, per_day }, daily: [{ date, ok, errors }], top_paths, top_errors }` (días de España; los ids de las rutas se agrupan como `:id`) |
+| `/api/dev/*` (webhooks, deliveries, calls, clients, jobs, playground, agents) | Bearer | Panel de Desarrolladores de la app. S20: `GET /api/dev/calls/stats?days=7\|30\|90&key_id=&mode=&client=` → `{ days, totals: { calls, errors, error_rate, avg_ms, p95_ms, per_day }, daily: [{ date, ok, errors }], top_paths, top_errors }` (días de España; los ids de las rutas se agrupan como `:id`). S24: en `GET /api/dev/webhooks`, `key` (`id`, `name`, `revoked`) es la clave que lo dejó puesto; `null`, el dueño |
 | `POST /api/client-errors` | público, 20/min | Errores técnicos del frontend (`client_errors`). La tabla guarda como mucho 60 errores por minuto entre todas las fuentes (frontend y servidor) y 5.000 filas (se borran las más antiguas) |
 | `POST /api/events` | público, 30/min | **Sesión 12**: `{ name: 'cta_trial'|'checkout_start'|'tool_use', path }` → recuento por día, evento y ruta en `web_events` (sin IP, sin user-agent, sin cookies). Sale en el informe diario. `checkout_start` (S18d) = **página de pago abierta**: `/pago/<plan>` lo manda una sola vez por visita, cuando el formulario de Stripe se monta (o se sale a la página de Stripe); no se repite al cambiar de idioma, con «Reintentar» ni al volver con «atrás». En el informe sale como «páginas de pago abiertas». 204 / 400 |
 | `GET /api/geo` | público | País de la conexión (cabecera de Cloudflare) para el idioma inicial; no se guarda |
@@ -874,9 +874,9 @@ Configuración › Seguridad. Con sesión y `Cache-Control: no-store`. Donde se 
 
 | Ruta | Body | Éxito | Errores propios |
 |---|---|---|---|
-| `GET /api/security` | — | `{ two_factor: { enabled, since, codes_left? }, keys, apps }`: `codes_left`, los de recuperación que quedan; `keys` y `apps`, las que entran sin contraseña (las de prueba no cuentan) | |
+| `GET /api/security` | — | `{ two_factor: { enabled, since, codes_left? }, keys, apps, webhooks }`: `codes_left`, los de recuperación que quedan; `keys` y `apps`, las que entran sin contraseña (las de prueba no cuentan); `webhooks`, los activos que dejó puestos una clave | |
 | `POST /api/security/confirm` | `{ password }` | `{ success: true }`: esta sesión puede crear claves y descargar los datos durante 10 minutos | |
-| `DELETE /api/security/access` | — | `{ success: true, keys, apps }`: corta todas las claves `nk_live_` y todas las apps conectadas | |
+| `DELETE /api/security/access` | — | `{ success: true, keys, apps, webhooks }`: corta todas las claves `nk_live_` y todas las apps conectadas, y apaga los webhooks que dejaron puestos las claves | |
 | `POST /api/security/two-factor/setup` | `{ password }` | `{ uri, secret, qr }`: el `otpauth://` para abrir la app del móvil, la clave para escribirla a mano y el QR (`data:image/svg+xml`). No protege nada todavía y caduca a los 10 minutos; pedirlo otra vez cambia la clave | `409 two_factor_on` |
 | `POST /api/security/two-factor/enable` | `{ code }` | `{ success: true, codes }`: activada. Los 10 códigos de recuperación **solo salen aquí**. Se cierran las demás sesiones | `400 two_factor_invalid \| two_factor_expired`, `409 two_factor_on` |
 | `POST /api/security/two-factor/codes` | `{ password, code }` | `{ success: true, codes }`: otros 10; los de antes dejan de valer | `409 two_factor_off` |
@@ -887,7 +887,7 @@ piden nunca el código, y la pantalla lo dice.
 
 **Avisos por email al dueño** (`utils/securityEmails.js`), en su idioma y sin enlaces ni botones: contraseña cambiada, clave de API creada,
 app conectada, verificación activada o quitada (por él o por soporte), códigos de recuperación nuevos, código de recuperación usado (y
-cuántos quedan) y cinco fallos seguidos del código.
+cuántos quedan), cinco fallos seguidos del código y un webhook que ha puesto una clave (§12).
 
 ## 11. API pública v1 (`/api/v1`)  *(auth: `Bearer nk_live_…` o `nk_test_…`)*
 
@@ -1126,6 +1126,11 @@ creciente (1 min → 12 h) y reenvío manual desde el panel. Eventos:
 Tras **20 avisos seguidos** sin entregar (cada uno con sus 7 intentos) el webhook se desactiva
 (`disabled_reason: "too_many_failures"`) y, si es real, Nokfi se lo dice al dueño por email con el motivo (S23). Se vuelve
 a activar en el panel o con `PATCH /webhooks/:id`.
+
+**Los que pone una clave (S24).** Cuando una clave `nk_live_` crea un webhook, le cambia la URL o lo vuelve a activar, y no mandaba ya
+datos a esa dirección, al dueño le llega un email con el nombre de la clave y el dominio (tres al día como mucho). No hay que aprobar
+nada: el Trigger de n8n sigue funcionando igual, y activar otra vez el mismo flujo no repite el email. El panel dice qué clave puso
+cada uno. Al revocar la clave, el dueño elige si se apagan también (`disabled_reason: "key_revoked"`).
 
 `invoice.paid` e `invoice.unpaid` salen cada vez que cambia el cobro de una factura emitida en Nokfi,
 se marque desde la factura, desde Cobros, desde el Libro, por la API o con un agente.

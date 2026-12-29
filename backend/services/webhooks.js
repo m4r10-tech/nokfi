@@ -25,6 +25,7 @@
  * (NEW_TYPES de db/webhooks.js). Llevan `source`: quién lo ha hecho, para que
  * un flujo no se conteste a sí mismo. Todos se apuntan además en la lista que
  * leen GET /api/v1/events y whats_new (services/events.js).
+ * S24: cuando una clave de API manda datos reales a una dirección nueva, se dice al dueño por email (tellOwner).
  */
 
 'use strict';
@@ -198,6 +199,18 @@ function warnOwner(d, error) {
     .catch(e => console.error('[WEBHOOKS] aviso al dueño:', e.message)));
 }
 
+/**
+ * S24: una clave ha creado este webhook, le ha cambiado la URL o lo ha vuelto a activar. Si es real y esa clave no mandaba ya datos a
+ * esa dirección, se dice al dueño. Tres emails al día como mucho: con el primero ya sabe que tiene que mirar.
+ */
+function tellOwner(license, key, id) {
+  const w = W.getEndpointRow(license.id, id);
+  if (!w?.enabled || !w.livemode || w.key_id !== key.id || !W.newAddress(license.id, key.id, w.url)) return;
+  const day = require('../db/emails').dayOf();
+  if (![1, 2, 3].some(n => W.markOnce(license.id, `hook-email:${day}:${n}`))) return;
+  require('../utils/securityEmails').securityNotice(license, 'webhook', { name: key.name || key.prefix, host: new URL(w.url).host });
+}
+
 function newEvent(type, data, livemode) {
   return { id: 'evt_' + crypto.randomBytes(12).toString('hex'), type, created_at: new Date().toISOString(), livemode: !!livemode, data };
 }
@@ -348,6 +361,6 @@ function startApiScheduler() {
 }
 
 module.exports = {
-  validateUrl, isPrivateIp, sign, verifySignature, emit, sendTest, resend, processDue, idle, attempt,
+  validateUrl, isPrivateIp, sign, verifySignature, emit, tellOwner, sendTest, resend, processDue, idle, attempt,
   quotaThreshold, runFiscalEvents, startApiScheduler, BACKOFF_S, MAX_ATTEMPTS
 };

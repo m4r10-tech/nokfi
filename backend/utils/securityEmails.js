@@ -13,7 +13,8 @@ const { getCompanyProfile } = require('../db/database');
 const SUPPORT = 'soporte@nokfi.app';
 const RECOVER = `${APP_URL.replace(/^https?:\/\//, '')}/recuperar`;
 
-/* Cada aviso: asunto y párrafos. `access` se añade a «contraseña cambiada» si hay claves de API o apps conectadas. */
+/* Cada aviso: asunto y párrafos. `access` se añade a «contraseña cambiada» si hay claves de API o apps conectadas. `notYou` cierra todos
+   menos `webhook`: eso no se arregla cambiando la contraseña. */
 const T = {
   es: {
     password: ['Tu contraseña de Nokfi ha cambiado', 'La contraseña de tu cuenta se cambió el {at} y las demás sesiones se han cerrado.'],
@@ -26,6 +27,12 @@ const T = {
     codes: ['Códigos de recuperación nuevos', 'El {at} se crearon códigos de recuperación nuevos para tu cuenta de Nokfi. Los de antes ya no valen.'],
     code_used: ['Se ha usado un código de recuperación', 'El {at} se usó un código de recuperación en tu cuenta de Nokfi. Códigos que te quedan: {left}. Puedes crear otros en Configuración › Seguridad.'],
     code_failed: ['Alguien falla el código de tu cuenta de Nokfi', 'El {at} se falló por quinta vez seguida el código de la verificación en dos pasos. Para llegar hasta ahí hay que saber tu contraseña o poder leer tu correo.'],
+    webhook: [
+      'Una clave de API manda datos de tu cuenta a una dirección nueva',
+      'El {at}, la clave de API «{name}» puso un webhook: cuando pase algo en tu cuenta de Nokfi (una factura, un cobro, un cliente…), los datos se mandarán solos a {host}.',
+      'Si lo has puesto tú, por ejemplo con n8n, no tienes que hacer nada.',
+      'Si no lo reconoces, entra en Desarrolladores › Claves y revoca esa clave, apagando también sus webhooks. Y escríbenos a {support}.'
+    ],
     notYou: 'Si no has sido tú, cambia tu contraseña en Configuración › Seguridad o, si no puedes entrar, recupera tu cuenta en {recover}. Y escríbenos a {support}.'
   },
   en: {
@@ -39,6 +46,12 @@ const T = {
     codes: ['New recovery codes', 'On {at} new recovery codes were created for your Nokfi account. The previous ones no longer work.'],
     code_used: ['A recovery code has been used', 'On {at} a recovery code was used in your Nokfi account. Codes you have left: {left}. You can create new ones in Settings › Security.'],
     code_failed: ['Someone is failing your Nokfi account code', 'On {at} the two-step verification code was entered wrong for the fifth time in a row. To get that far, someone must know your password or be able to read your email.'],
+    webhook: [
+      'An API key is sending your account data to a new address',
+      'On {at} the API key “{name}” set up a webhook: when something happens in your Nokfi account (an invoice, a payment, a customer…), the data will be sent automatically to {host}.',
+      'If you set it up yourself, for example with n8n, there is nothing you need to do.',
+      'If you don’t recognise it, go to Developers › Keys and revoke that key, turning off its webhooks too. And write to us at {support}.'
+    ],
     notYou: 'If this wasn’t you, change your password in Settings › Security or, if you can’t sign in, recover your account at {recover}. And write to us at {support}.'
   },
   fr: {
@@ -52,6 +65,12 @@ const T = {
     codes: ['Nouveaux codes de secours', 'Le {at}, de nouveaux codes de secours ont été créés pour votre compte Nokfi. Les anciens ne fonctionnent plus.'],
     code_used: ['Un code de secours a été utilisé', 'Le {at}, un code de secours a été utilisé dans votre compte Nokfi. Codes restants : {left}. Vous pouvez en créer d’autres dans Paramètres › Sécurité.'],
     code_failed: ['Quelqu’un se trompe de code sur votre compte Nokfi', 'Le {at}, le code de la validation en deux étapes a été erroné pour la cinquième fois d’affilée. Pour arriver jusque-là, il faut connaître votre mot de passe ou pouvoir lire vos emails.'],
+    webhook: [
+      'Une clé API envoie les données de votre compte à une nouvelle adresse',
+      'Le {at}, la clé API « {name} » a créé un webhook : quand il se passe quelque chose dans votre compte Nokfi (une facture, un encaissement, un client…), les données seront envoyées automatiquement à {host}.',
+      'Si c’est vous qui l’avez créé, par exemple avec n8n, vous n’avez rien à faire.',
+      'Si vous ne le reconnaissez pas, allez dans Développeurs › Clés et révoquez cette clé, en désactivant aussi ses webhooks. Et écrivez-nous à {support}.'
+    ],
     notYou: 'Si ce n’était pas vous, changez votre mot de passe dans Paramètres › Sécurité ou, si vous ne pouvez pas vous connecter, récupérez votre compte sur {recover}. Et écrivez-nous à {support}.'
   },
   de: {
@@ -65,6 +84,12 @@ const T = {
     codes: ['Neue Wiederherstellungscodes', 'Am {at} wurden neue Wiederherstellungscodes für dein Nokfi-Konto erstellt. Die bisherigen gelten nicht mehr.'],
     code_used: ['Ein Wiederherstellungscode wurde verwendet', 'Am {at} wurde in deinem Nokfi-Konto ein Wiederherstellungscode verwendet. Verbleibende Codes: {left}. Neue kannst du unter Einstellungen › Sicherheit erstellen.'],
     code_failed: ['Jemand gibt bei deinem Nokfi-Konto falsche Codes ein', 'Am {at} wurde der Code der Bestätigung in zwei Schritten zum fünften Mal in Folge falsch eingegeben. Wer so weit kommt, kennt dein Passwort oder kann deine E-Mails lesen.'],
+    webhook: [
+      'Ein API-Schlüssel sendet Daten deines Kontos an eine neue Adresse',
+      'Am {at} hat der API-Schlüssel „{name}“ einen Webhook eingerichtet: Wenn in deinem Nokfi-Konto etwas passiert (eine Rechnung, eine Zahlung, ein Kunde …), werden die Daten automatisch an {host} gesendet.',
+      'Wenn du ihn selbst eingerichtet hast, zum Beispiel mit n8n, musst du nichts tun.',
+      'Wenn du ihn nicht kennst, gehe zu Entwickler › Schlüssel, widerrufe diesen Schlüssel und deaktiviere dabei auch seine Webhooks. Und schreib uns an {support}.'
+    ],
     notYou: 'Wenn du das nicht warst, ändere dein Passwort unter Einstellungen › Sicherheit. Wenn du dich nicht anmelden kannst, stelle dein Konto unter {recover} wieder her. Und schreib uns an {support}.'
   },
   it: {
@@ -78,6 +103,12 @@ const T = {
     codes: ['Nuovi codici di recupero', 'Il {at} sono stati creati nuovi codici di recupero per il tuo account Nokfi. Quelli precedenti non valgono più.'],
     code_used: ['È stato usato un codice di recupero', 'Il {at} è stato usato un codice di recupero nel tuo account Nokfi. Codici rimasti: {left}. Puoi crearne altri in Impostazioni › Sicurezza.'],
     code_failed: ['Qualcuno sbaglia il codice del tuo account Nokfi', 'Il {at} il codice della verifica in due passaggi è stato sbagliato per la quinta volta di fila. Per arrivare fin lì bisogna conoscere la tua password o poter leggere le tue email.'],
+    webhook: [
+      'Una chiave API invia i dati del tuo account a un nuovo indirizzo',
+      'Il {at} la chiave API «{name}» ha creato un webhook: quando succede qualcosa nel tuo account Nokfi (una fattura, un incasso, un cliente…), i dati verranno inviati automaticamente a {host}.',
+      'Se l’hai creato tu, per esempio con n8n, non devi fare nulla.',
+      'Se non lo riconosci, vai in Sviluppatori › Chiavi e revoca quella chiave, disattivando anche i suoi webhook. E scrivici a {support}.'
+    ],
     notYou: 'Se non l’hai fatto tu, cambia la password in Impostazioni › Sicurezza oppure, se non riesci ad accedere, recupera il tuo account su {recover}. E scrivici a {support}.'
   },
   pl: {
@@ -91,21 +122,28 @@ const T = {
     codes: ['Nowe kody odzyskiwania', '{at} utworzono nowe kody odzyskiwania dla Twojego konta Nokfi. Poprzednie już nie działają.'],
     code_used: ['Użyto kodu odzyskiwania', '{at} na Twoim koncie Nokfi użyto kodu odzyskiwania. Pozostałe kody: {left}. Nowe możesz utworzyć w Ustawieniach › Bezpieczeństwo.'],
     code_failed: ['Ktoś podaje błędny kod do Twojego konta Nokfi', '{at} po raz piąty z rzędu podano błędny kod weryfikacji dwuetapowej. Aby dojść do tego miejsca, trzeba znać Twoje hasło albo móc czytać Twoją pocztę.'],
+    webhook: [
+      'Klucz API wysyła dane z Twojego konta na nowy adres',
+      '{at} klucz API „{name}” utworzył webhook: gdy coś wydarzy się na Twoim koncie Nokfi (faktura, płatność, klient…), dane będą automatycznie wysyłane do {host}.',
+      'Jeśli to Twój webhook, na przykład z n8n, nie musisz nic robić.',
+      'Jeśli go nie rozpoznajesz, wejdź w Deweloperzy › Klucze i unieważnij ten klucz, wyłączając też jego webhooki. I napisz do nas: {support}.'
+    ],
     notYou: 'Jeśli to nie Ty, zmień hasło w Ustawieniach › Bezpieczeństwo, a jeśli nie możesz się zalogować, odzyskaj konto na {recover}. I napisz do nas: {support}.'
   }
 };
 
 const LONG = { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid', timeZoneName: 'short' };
 
-/** `kind`: password | key | app | on | off | support_off | codes | code_used | code_failed. `data`: lo que va en su texto. */
+/** `kind`: password | key | app | on | off | support_off | codes | code_used | code_failed | webhook. `data`: lo que va en su texto. */
 function securityNotice(license, kind, data = {}) {
   if (/\.local$/i.test(license.email)) return; // cuentas de pruebas: ese buzón no existe
   const chosen = getCompanyProfile(license.id)?.lang, lang = Object.hasOwn(T, chosen || '') ? chosen : 'es', t = T[lang];
   const vars = { at: new Date().toLocaleString(LOCALES[lang], LONG), recover: RECOVER, support: SUPPORT, ...data };
   const [subject, ...text] = t[kind];
   if (data.keys || data.apps) text.push(t.access);
+  if (kind !== 'webhook') text.push(t.notYou);
   const p = (s) => `<p style="color:#c9c9c5;line-height:1.6;">${escapeHtml(s.replace(/\{(\w+)\}/g, (_, k) => vars[k]))}</p>`;
-  const html = baseTemplate({ title: subject, lang, bodyHtml: `<h2 style="margin-top:0;color:#F5F5F5;">${escapeHtml(subject)}</h2>${[...text, t.notYou].map(p).join('')}` });
+  const html = baseTemplate({ title: subject, lang, bodyHtml: `<h2 style="margin-top:0;color:#F5F5F5;">${escapeHtml(subject)}</h2>${text.map(p).join('')}` });
   dispatch({ to: license.email, subject: `${subject} · Nokfi`, html }).catch((e) => console.error('[EMAIL ERROR]', e.message));
 }
 

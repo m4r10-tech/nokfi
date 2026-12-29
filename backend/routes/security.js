@@ -2,8 +2,9 @@
  * routes/security.js — S24: la seguridad de la cuenta, con la sesión abierta (Configuración › Seguridad).
  *
  *   GET    /api/security                      si tiene la verificación en dos pasos, y cuántas claves y apps entran sin contraseña
+ *                                             (y los webhooks que siguen mandando datos y puso una clave)
  *   POST   /api/security/confirm              { password } → esta sesión queda confirmada 10 minutos (middleware/requireConfirmed.js)
- *   DELETE /api/security/access               corta todas las claves de API y todas las apps conectadas
+ *   DELETE /api/security/access               corta todas las claves de API y todas las apps conectadas, y apaga esos webhooks
  *   POST   /api/security/two-factor/setup     { password } → { qr, secret, uri } para la app del móvil; vale 10 minutos
  *   POST   /api/security/two-factor/enable    { code } → activada, con sus 10 códigos de recuperación (solo salen aquí)
  *   POST   /api/security/two-factor/codes     { password, code } → 10 códigos nuevos; los de antes dejan de valer
@@ -19,6 +20,7 @@ const { requireLicense } = require('../middleware/requireLicense');
 const { audit, confirmSession, deleteOtherSessions } = require('../db/database');
 const { listApiKeys, revokeApiKey } = require('../db/apikeys');
 const O = require('../db/oauth');
+const W = require('../db/webhooks');
 const S = require('../db/security');
 const T = require('../services/twoFactor');
 const { checkPassword, checkCode } = require('../services/signIn');
@@ -39,7 +41,7 @@ function passwordAndCode(req, res, next) {
 router.get('/', (req, res) => {
   const two_factor = S.twoFactorStatus(req.license.id);
   if (two_factor.enabled) two_factor.codes_left = S.codesLeft(req.license.id);
-  res.json({ two_factor, ...S.accessCounts(req.license.id) });
+  res.json({ two_factor, ...S.accessCounts(req.license.id), webhooks: W.activeByKeys(req.license.id).length });
 });
 
 router.post('/confirm', (req, res) => {
@@ -52,8 +54,9 @@ router.delete('/access', (req, res) => {
   const id = req.license.id, { keys, apps } = S.accessCounts(id);
   for (const k of listApiKeys(id)) if (!k.oauth && k.mode === 'live') revokeApiKey(id, k.id);
   for (const a of O.listConnections(id)) if (a.mode === 'live') O.revokeConnection(a.id, id);
-  audit('ACCESS_CUT', { license_id: id, ip: req.ip, detail: `claves=${keys} apps=${apps}` });
-  res.json({ success: true, keys, apps });
+  const webhooks = W.disableByKey(id);
+  audit('ACCESS_CUT', { license_id: id, ip: req.ip, detail: `claves=${keys} apps=${apps} webhooks=${webhooks}` });
+  res.json({ success: true, keys, apps, webhooks });
 });
 
 router.post('/two-factor/setup', safe(async (req, res) => {

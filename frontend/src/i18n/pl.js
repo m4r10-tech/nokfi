@@ -1136,6 +1136,7 @@ export default {
     whEnabled: 'Aktywny',
     whDisabled: 'Wyłączony',
     whAutoDisabled: 'Wyłączony z powodu błędów',
+    whByKey: 'Utworzony przez klucz „{name}”.', whByRevoked: 'Utworzony przez klucz „{name}”, który jest już unieważniony.',
     whStats: 'Powiadomienia w 7 dni: {n} · niedostarczone: {failed}',
     whStats_one: 'Powiadomienia w 7 dni: {n} · niedostarczone: {failed}',
     whNoDeliveries: 'Nie wysłano jeszcze żadnego powiadomienia.',
@@ -1490,6 +1491,7 @@ export default {
       changed: 'Hasło zostało zmienione, ale klucze i aplikacje nadal mają dostęp do Twojego konta.', keys: 'Klucze API', apps: 'Połączone aplikacje', see: 'Zobacz',
       cut: 'Odłącz wszystkie', cutTitle: 'Odłączyć wszystkie klucze i aplikacje?',
       cutText: 'Od razu przestaną działać, także Twoje automatyzacje w n8n i połączona AI. Aby znów ich używać, trzeba będzie utworzyć nowe klucze i ponownie połączyć aplikacje.',
+      hooks: 'Webhooki utworzone przez klucz', cutHooks: 'Wyłączone zostaną też webhooki utworzone przez Twoje klucze.',
       done: 'Gotowe: te klucze i aplikacje nie mają już dostępu.'
     },
     changePasswordSection: 'Hasło', currentPassword: 'Obecne hasło', newPassword: 'Nowe hasło',
@@ -1520,6 +1522,7 @@ export default {
       createdOnce: 'Skopiuj klucz teraz: ze względów bezpieczeństwa nie pokażemy go ponownie.', savedIt: 'Zapisałem go',
       unnamed: 'Bez nazwy', lastUsed: 'Ostatnio użyty: {date}', neverUsed: 'Jeszcze nieużywany',
       revoke: 'Unieważnij', confirmRevoke: 'Unieważnić ten klucz? Automatyzacje, które go używają, przestaną działać.', revoked: 'Klucz unieważniony',
+      revokeHooks: 'Wyłącz też jego webhooki: wysyłają dane z Twojego konta do {hosts}.', revokedHooks: 'Klucz unieważniony, a jego webhooki wyłączone',
       moved: 'Klucze API, ich użycie i dokumentacja są teraz w przestrzeni Deweloperzy.',
       goDev: 'Przejdź do Deweloperów'
     },

@@ -117,7 +117,7 @@ function acceptKey(key, req, res, next) {
     catch (e) { console.error('[API] no se pudo registrar la llamada:', e.message); }
   });
   req.license = license;
-  req.apiKey = { id: key.id, name: key.name, mode: livemode ? 'live' : 'test' };
+  req.apiKey = { id: key.id, name: key.name, prefix: `${key.prefix}…`, mode: livemode ? 'live' : 'test' };
   if (key.oauth) req.apiKey.oauth = true;
   req.livemode = livemode;
   if (!livemode) res.set('Nokfi-Mode', 'test');

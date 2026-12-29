@@ -322,19 +322,21 @@ router.get('/jobs/:id', requireApiKey, (req, res) => {
 /* ── Sesión 9: webhooks (compartido con el panel, routes/dev.js) ──
  * S15: cada webhook tiene modo (`livemode`): el que crea una clave de prueba
  * solo recibe eventos de prueba, y una clave solo ve y toca los de su modo.
- * Desde el panel (livemode undefined en update/delete) se gestionan todos. */
-function createWebhook(license, body, ip, livemode = true) {
+ * Desde el panel (livemode undefined en update/delete) se gestionan todos.
+ * S24: `key`, la clave que lo hace; sin ella, el dueño en el panel. */
+function createWebhook(license, body, ip, livemode = true, key = null) {
   const u = webhooks.validateUrl(body?.url);
   if (u.error) return { status: 400, body: u };
   const events = W.normalizeEvents(body?.events);
   if (!events) return { status: 400, body: { error: 'invalid_events', message: `events debe ser "*" o una lista de: ${W.EVENT_TYPES.join(', ')}.` } };
-  const out = W.createEndpoint(license.id, { url: u.url, events, description: body?.description, livemode });
+  const out = W.createEndpoint(license.id, { url: u.url, events, description: body?.description, livemode, key_id: key?.id });
   if (out.error) return { status: 400, body: { error: out.error, message: `Máximo ${W.MAX_ENDPOINTS} webhooks ${livemode ? 'reales' : 'de prueba'} por cuenta.` } };
-  audit('WEBHOOK_CREATED', { license_id: license.id, ip, detail: `id=${out.endpoint.id}${livemode ? '' : ' test'}` });
+  audit('WEBHOOK_CREATED', { license_id: license.id, ip, detail: `id=${out.endpoint.id}${livemode ? '' : ' test'}${key ? ` key=${key.id}` : ''}` });
+  if (key) webhooks.tellOwner(license, key, out.endpoint.id);
   return { status: 201, body: out.endpoint };
 }
 
-function updateWebhook(license, id, body, livemode) {
+function updateWebhook(license, id, body, livemode, key = null) {
   if (!W.getEndpointRow(license.id, id, livemode)) return { status: 404, body: { error: 'not_found' } };
   const patch = {};
   if (body?.url !== undefined) {
@@ -352,12 +354,17 @@ function updateWebhook(license, id, body, livemode) {
     if (typeof body.enabled !== 'boolean') return { status: 400, body: { error: 'invalid_enabled', message: 'enabled debe ser true o false (booleano, sin comillas).' } };
     patch.enabled = body.enabled;
   }
-  const ep = W.updateEndpoint(license.id, id, patch);
-  return ep ? { status: 200, body: ep } : { status: 404, body: { error: 'not_found' } };
+  const ep = W.updateEndpoint(license.id, id, patch, key?.id);
+  if (!ep) return { status: 404, body: { error: 'not_found' } };
+  if (key) webhooks.tellOwner(license, key, id);
+  else if (!ep.enabled) W.forgetAddress(license.id, ep.url);
+  return { status: 200, body: ep };
 }
 
-function deleteWebhook(license, id, ip, livemode) {
-  if (!W.getEndpointRow(license.id, id, livemode) || !W.deleteEndpoint(license.id, id)) return { status: 404, body: { error: 'not_found' } };
+function deleteWebhook(license, id, ip, livemode, key = null) {
+  const row = W.getEndpointRow(license.id, id, livemode);
+  if (!row || !W.deleteEndpoint(license.id, id)) return { status: 404, body: { error: 'not_found' } };
+  if (!key) W.forgetAddress(license.id, row.url);
   audit('WEBHOOK_DELETED', { license_id: license.id, ip, detail: `id=${id}` });
   return { status: 200, body: { deleted: true, id } };
 }
@@ -366,13 +373,13 @@ const idParam = (req) => { const n = Number(req.params.id); return Number.isInte
 const send = (res, out) => res.status(out.status).json(out.body);
 
 router.get('/webhooks', requireApiKey, (req, res) => res.json({ webhooks: W.listEndpoints(req.license.id, { livemode: req.livemode }), event_types: W.EVENT_TYPES }));
-router.post('/webhooks', requireApiKey, idempotency, safe(async (req, res) => send(res, await Legacy.other(actx(req), 'create_webhook', body(req), () => createWebhook(req.license, req.body, req.ip, req.livemode)))));
+router.post('/webhooks', requireApiKey, idempotency, safe(async (req, res) => send(res, await Legacy.other(actx(req), 'create_webhook', body(req), () => createWebhook(req.license, req.body, req.ip, req.livemode, req.apiKey)))));
 router.get('/webhooks/:id', requireApiKey, (req, res) => {
   const ep = W.getEndpoint(req.license.id, idParam(req), { livemode: req.livemode });
   return ep ? res.json(ep) : res.status(404).json({ error: 'not_found' });
 });
-router.patch('/webhooks/:id', requireApiKey, safe(async (req, res) => send(res, await Legacy.other(actx(req), 'update_webhook', body(req), () => updateWebhook(req.license, idParam(req), req.body, req.livemode)))));
-router.delete('/webhooks/:id', requireApiKey, safe(async (req, res) => send(res, await Legacy.other(actx(req), 'delete_webhook', { id: idParam(req) }, () => deleteWebhook(req.license, idParam(req), req.ip, req.livemode)))));
+router.patch('/webhooks/:id', requireApiKey, safe(async (req, res) => send(res, await Legacy.other(actx(req), 'update_webhook', body(req), () => updateWebhook(req.license, idParam(req), req.body, req.livemode, req.apiKey)))));
+router.delete('/webhooks/:id', requireApiKey, safe(async (req, res) => send(res, await Legacy.other(actx(req), 'delete_webhook', { id: idParam(req) }, () => deleteWebhook(req.license, idParam(req), req.ip, req.livemode, req.apiKey)))));
 router.post('/webhooks/:id/test', requireApiKey, safe(async (req, res) => {
   const r = await webhooks.sendTest(req.license.id, idParam(req), req.livemode);
   return r ? res.json(r) : res.status(404).json({ error: 'not_found' });

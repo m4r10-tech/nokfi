@@ -30,6 +30,7 @@ export default function DevKeys() {
   const [created, setCreated] = useState(null);
   const [error, setError] = useState(null);
   const [revoking, setRevoking] = useState(null);
+  const [hooksOff, setHooksOff] = useState(true); // S24: revocar la clave no apaga los webhooks que dejó puestos
 
   const load = useCallback(async () => {
     setFailure(null);
@@ -47,9 +48,9 @@ export default function DevKeys() {
     else if (!res.aborted) setError(apiErrorMessage(t, res));
   };
   const revoke = async () => {
-    const res = await keysApi.revoke(revoking.id);
+    const res = await keysApi.revoke(revoking.id, { webhooksOff: hooksOff && revoking.webhooks?.length > 0 });
     setRevoking(null);
-    if (res.ok) { toast.success(t('config.api.revoked')); load(); } else toast.error(apiErrorMessage(t, res));
+    if (res.ok) { toast.success(t(res.data.webhooks_off ? 'config.api.revokedHooks' : 'config.api.revoked')); load(); } else toast.error(apiErrorMessage(t, res));
   };
   const copy = async () => { try { await navigator.clipboard.writeText(created); toast.success(t('common.copied')); } catch { /* sin portapapeles */ } };
 
@@ -105,7 +106,7 @@ export default function DevKeys() {
                     </div>
                     {k.mode === 'test' && <Badge tone="accent">{t('dev.testBadge')}</Badge>}
                     <Badge tone={k.calls_today ? 'accent' : 'muted'}>{t('dev.callsTodayKey', { n: k.calls_today || 0 })}</Badge>
-                    <button onClick={() => setRevoking(k)} className="btn btn-ghost btn-sm !px-2" aria-label={t('config.api.revoke')} title={t('config.api.revoke')}><Trash2 size={14} /></button>
+                    <button onClick={() => { setHooksOff(true); setRevoking(k); }} className="btn btn-ghost btn-sm !px-2" aria-label={t('config.api.revoke')} title={t('config.api.revoke')}><Trash2 size={14} /></button>
                   </li>
                 ))}
               </ul>
@@ -113,7 +114,16 @@ export default function DevKeys() {
           )}
         </>
       )}
-      {revoking && <ConfirmModal title={t('config.api.revoke')} text={t('config.api.confirmRevoke')} cta={t('config.api.revoke')} danger onConfirm={revoke} onClose={() => setRevoking(null)} />}
+      {revoking && (
+        <ConfirmModal title={t('config.api.revoke')} text={t('config.api.confirmRevoke')} cta={t('config.api.revoke')} danger onConfirm={revoke} onClose={() => setRevoking(null)}>
+          {revoking.webhooks?.length > 0 && (
+            <label className="flex items-start gap-2.5 mt-3 text-sm cursor-pointer" style={{ color: 'var(--text-primary)' }}>
+              <input type="checkbox" checked={hooksOff} onChange={(e) => setHooksOff(e.target.checked)} className="w-4 h-4 mt-0.5 shrink-0" />
+              <span className="min-w-0 break-words">{t('config.api.revokeHooks', { hosts: revoking.webhooks.join(', ') })}</span>
+            </label>
+          )}
+        </ConfirmModal>
+      )}
     </div>
   );
 }

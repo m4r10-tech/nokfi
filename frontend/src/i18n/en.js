@@ -1130,6 +1130,7 @@ export default {
     whEnabled: 'Active',
     whDisabled: 'Disabled',
     whAutoDisabled: 'Disabled after failures',
+    whByKey: 'Set up by the key “{name}”.', whByRevoked: 'Set up by the key “{name}”, now revoked.',
     whStats: '{n} notifications in 7 days · {failed} undelivered',
     whStats_one: '{n} notification in 7 days · {failed} undelivered',
     whNoDeliveries: 'No notifications sent yet.',
@@ -1481,6 +1482,7 @@ export default {
       changed: 'You’ve changed your password, but these can still get into your account.', keys: 'API keys', apps: 'Connected apps', see: 'View', cut: 'Cut them all off',
       cutTitle: 'Cut off all keys and apps?',
       cutText: 'They stop working right away, including your n8n automations and your connected AI. To use them again you’ll have to create new keys and reconnect the apps.',
+      hooks: 'Webhooks set up by a key', cutHooks: 'The webhooks set up by your keys are turned off too.',
       done: 'Done: those keys and apps can no longer get in.'
     },
     changePasswordSection: 'Password', currentPassword: 'Current password', newPassword: 'New password',
@@ -1511,6 +1513,7 @@ export default {
       createdOnce: 'Copy your key now: for security we will not show it again.', savedIt: 'I have saved it',
       unnamed: 'Unnamed', lastUsed: 'Last used: {date}', neverUsed: 'Not used yet',
       revoke: 'Revoke', confirmRevoke: 'Revoke this key? Automations using it will stop working.', revoked: 'Key revoked',
+      revokeHooks: 'Also turn off its webhooks: they are sending data from your account to {hosts}.', revokedHooks: 'Key revoked and its webhooks turned off',
       moved: 'API keys, their usage and the documentation now live in the Developers space.',
       goDev: 'Go to Developers'
     },

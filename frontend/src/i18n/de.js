@@ -1130,6 +1130,7 @@ export default {
     whEnabled: 'Aktiv',
     whDisabled: 'Deaktiviert',
     whAutoDisabled: 'Wegen Fehlern deaktiviert',
+    whByKey: 'Vom Schlüssel „{name}“ eingerichtet.', whByRevoked: 'Vom Schlüssel „{name}“ eingerichtet, der inzwischen widerrufen ist.',
     whStats: '{n} Benachrichtigungen in 7 Tagen · {failed} nicht zugestellt',
     whStats_one: '{n} Benachrichtigung in 7 Tagen · {failed} nicht zugestellt',
     whNoDeliveries: 'Noch keine Benachrichtigung gesendet.',
@@ -1482,6 +1483,7 @@ export default {
       changed: 'Du hast dein Passwort geändert, aber diese haben weiterhin Zugriff auf dein Konto.', keys: 'API-Schlüssel', apps: 'Verbundene Apps', see: 'Ansehen', cut: 'Alle trennen',
       cutTitle: 'Alle Schlüssel und Apps trennen?',
       cutText: 'Sie funktionieren sofort nicht mehr, auch deine n8n-Automatisierungen und deine verbundene KI. Um sie wieder zu nutzen, musst du neue Schlüssel erstellen und die Apps neu verbinden.',
+      hooks: 'Webhooks, die ein Schlüssel eingerichtet hat', cutHooks: 'Auch die Webhooks, die deine Schlüssel eingerichtet haben, werden deaktiviert.',
       done: 'Erledigt: Diese Schlüssel und Apps haben keinen Zugriff mehr.'
     },
     changePasswordSection: 'Passwort', currentPassword: 'Aktuelles Passwort', newPassword: 'Neues Passwort',
@@ -1512,6 +1514,7 @@ export default {
       createdOnce: 'Kopiere deinen Schlüssel jetzt: Aus Sicherheitsgründen zeigen wir ihn nicht noch einmal an.', savedIt: 'Ich habe ihn gespeichert',
       unnamed: 'Ohne Namen', lastUsed: 'Zuletzt verwendet: {date}', neverUsed: 'Noch nicht verwendet',
       revoke: 'Widerrufen', confirmRevoke: 'Diesen Schlüssel widerrufen? Automatisierungen, die ihn nutzen, funktionieren dann nicht mehr.', revoked: 'Schlüssel widerrufen',
+      revokeHooks: 'Auch seine Webhooks deaktivieren: Sie senden gerade Daten aus deinem Konto an {hosts}.', revokedHooks: 'Schlüssel widerrufen und seine Webhooks deaktiviert',
       moved: 'API-Schlüssel, ihre Nutzung und die Dokumentation findest du jetzt im Bereich Entwickler.',
       goDev: 'Zu Entwickler'
     },

@@ -1130,6 +1130,7 @@ export default {
     whEnabled: 'Activo',
     whDisabled: 'Desactivado',
     whAutoDisabled: 'Desactivado por fallos',
+    whByKey: 'Lo puso la clave «{name}».', whByRevoked: 'Lo puso la clave «{name}», ya revocada.',
     whStats: '{n} avisos en 7 días · {failed} sin entregar',
     whStats_one: '{n} aviso en 7 días · {failed} sin entregar',
     whNoDeliveries: 'Aún no se ha enviado ningún aviso.',
@@ -1480,6 +1481,7 @@ export default {
       changed: 'Has cambiado la contraseña, pero esto sigue entrando en tu cuenta.', keys: 'Claves de API', apps: 'Apps conectadas', see: 'Ver', cut: 'Cortar todas',
       cutTitle: '¿Cortar todas las claves y apps?',
       cutText: 'Dejan de funcionar al momento, también tus automatizaciones de n8n y tu IA conectada. Para volver a usarlas tendrás que crear claves nuevas y conectar las apps otra vez.',
+      hooks: 'Webhooks puestos por una clave', cutHooks: 'También se apagan los webhooks que dejaron puestos las claves.',
       done: 'Hecho: esas claves y apps ya no pueden entrar.'
     },
     changePasswordSection: 'Contraseña', currentPassword: 'Contraseña actual', newPassword: 'Nueva contraseña',
@@ -1510,6 +1512,7 @@ export default {
       createdOnce: 'Copia tu clave ahora: por seguridad no la volveremos a mostrar.', savedIt: 'Ya la he guardado',
       unnamed: 'Sin nombre', lastUsed: 'Último uso: {date}', neverUsed: 'Sin usar todavía',
       revoke: 'Revocar', confirmRevoke: '¿Revocar esta clave? Las automatizaciones que la usen dejarán de funcionar.', revoked: 'Clave revocada',
+      revokeHooks: 'Apagar también sus webhooks: ahora mandan datos de tu cuenta a {hosts}.', revokedHooks: 'Clave revocada y sus webhooks apagados',
       moved: 'Las claves de API, su uso y la documentación están ahora en el espacio Desarrolladores.',
       goDev: 'Ir a Desarrolladores'
     },
