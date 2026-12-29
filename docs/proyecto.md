@@ -1,13 +1,13 @@
 # Nokfi — Documento maestro del producto
 
-> Última actualización: **2026-12-24 (sesión 23)**. Estado: **producción en vivo
+> Última actualización: **2026-12-29 (sesión 24)**. Estado: **producción en vivo
 > bajo HTTPS con Cloudflare (Full strict) y cobros reales Stripe**.
 >
 > Este es el documento de referencia del producto Nokfi. Para el contrato técnico
 > Backend↔Frontend ver [`api.md`](api.md); para el despliegue y operación del VPS
 > ver [`deploy.md`](deploy.md). Las secciones 20-23 son históricas (handoffs).
 
-## 0. Estado actual (2026-12-24)
+## 0. Estado actual (2026-12-29)
 
 - **Producto**: diagnóstico y finanzas para autónomos y pymes de España. Libro de
   facturas (lectura con IA de PDF, fotos y facturas electrónicas), impuestos del
@@ -146,9 +146,15 @@
   vez al decidir. El dueño puede decidir siempre; gana el primero. Desde las 18:00 de España le llega una línea al día y, al volver, un resumen;
   las automatizaciones vuelven a como estaban, salvo las que él haya tocado mientras. El email de la persona se borra al terminar o si dice que no
   (`services/away.js`, `db/away.js`, `utils/awayEmails.js`; lo mueve el motor de automatizaciones).
-- **Tests**: `cd backend && node test/e2e.test.js` → **2522** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en menos de 20 s; con un nombre de bloque, solo ese). Frontend:
+- **Seguridad de la cuenta (S24)**: Configuración → Seguridad. La **verificación en dos pasos** es opcional y va con la app que prefiera el
+  dueño (Google Authenticator, Authy, 1Password…): escanea un QR, o copia la clave, o la abre con un botón si ya está en el móvil; escribe
+  el primer código y guarda 10 códigos de recuperación, que solo se ven esa vez. Desde entonces, para entrar, restablecer la contraseña o
+  recuperar la cuenta hace falta también el código. Las claves de API y las apps ya conectadas no lo piden, y la pantalla lo dice: debajo salen
+  cuántas hay, con un botón para cortarlas todas. Crear una clave o descargar los datos pide otra vez la contraseña si hace más de 10 minutos
+  que se puso. Cada cambio de seguridad se avisa por email. Quien no la activa no nota nada. Ver §7.
+- **Tests**: `cd backend && node test/e2e.test.js` → **2605** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en menos de 20 s; con un nombre de bloque, solo ese). Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
-  y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente, `s22-acerte`, los cambios apuntados y su resultado, `s22-vacaciones`, una ausencia vista por el dueño y por su persona de confianza, `s22-meta`, una meta con sus pasos, la línea de Inicio y el día final, y `s22-version`, que «Recargar» trae la versión nueva aunque haya algo a medias; S23: `s23-fallos`, `/api-docs` completo y el registro de llamadas, y `s23-libro`, los permisos de corregir un apunte, cambiar un cliente, enviar una factura y apuntar una con su documento, vistos y aprobados por el dueño, y `s23-presupuestos`, los de enviar y facturar un presupuesto, emitir y enviar, repetir una factura y pedirla a un proveedor, y `s23-avisos`, los webhooks por grupos y la historia de un presupuesto hecha con clics y recibida en un receptor de verdad, y `s23-chat`, el permiso que pide una IA desde el chat, aprobado en `/app/permiso` mientras su petición espera, y `s23-n8n`, las seis plantillas de n8n y su descarga en cada idioma; S24: `s24-desistir`, contratar para el negocio o como particular y desistir, con la sesión iniciada y sin ella).
+  y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente, `s22-acerte`, los cambios apuntados y su resultado, `s22-vacaciones`, una ausencia vista por el dueño y por su persona de confianza, `s22-meta`, una meta con sus pasos, la línea de Inicio y el día final, y `s22-version`, que «Recargar» trae la versión nueva aunque haya algo a medias; S23: `s23-fallos`, `/api-docs` completo y el registro de llamadas, y `s23-libro`, los permisos de corregir un apunte, cambiar un cliente, enviar una factura y apuntar una con su documento, vistos y aprobados por el dueño, y `s23-presupuestos`, los de enviar y facturar un presupuesto, emitir y enviar, repetir una factura y pedirla a un proveedor, y `s23-avisos`, los webhooks por grupos y la historia de un presupuesto hecha con clics y recibida en un receptor de verdad, y `s23-chat`, el permiso que pide una IA desde el chat, aprobado en `/app/permiso` mientras su petición espera, y `s23-n8n`, las seis plantillas de n8n y su descarga en cada idioma; S24: `s24-desistir`, contratar para el negocio o como particular y desistir, con la sesión iniciada y sin ella, y `s24-cuentas`, la verificación en dos pasos de principio a fin, con el QR de la pantalla leído de verdad, y la contraseña que se pide otra vez).
 
 ---
 
@@ -240,7 +246,7 @@ cambio de plan.
   trial es empezar a cobrar (= el "release" querido).
 
 **Auth y anti-sharing**: email + clave de licencia (`XXXX-XXXX-XXXX-XXXX`) +
-contraseña (hash scrypt). El viejo modelo de device-fingerprint se eliminó
+contraseña (hash scrypt) y, si el dueño la activa, verificación en dos pasos (S24). El viejo modelo de device-fingerprint se eliminó
 (`f9385af`); el anti-sharing es la **cuota diaria de IA por licencia** (una clave
 compartida se agota entre sus usuarios).
 
@@ -306,17 +312,18 @@ nokfi/
 │   ├── server.js       # Punto de entrada: Helmet, CORS, rate limiters, raw webhook
 │   ├── config/         # plans.js, openapi.js, stripe-version.js
 │   ├── db/             # database.js + schema4.js y módulos por área (finance, webhooks…)
-│   ├── middleware/     # requireLicense, requireApiKey, idempotency…
+│   ├── middleware/     # requireLicense, requireConfirmed (contraseña reciente, S24), requireApiKey, idempotency…
 │   ├── routes/         # auth, payments, webhooks (Stripe), admin, profile, analyses,
 │   │                   # ai, chat, finance, invoicing, account (keys, me, client-errors,
-│   │                   # events), share, v1, mcp, dev, oauth y passports (S20)
+│   │                   # events), share, v1, mcp, dev, oauth y passports (S20), security y withdrawal (S24)
 │   ├── services/       # agents/ (S19), oauth/ (S20), ai/, invoicing/ (PDF, XML), verifactu/, einvoice, taxTools,
 │   │                   # webhooks, jobs, reminders, monthlySummary, opsReport, webEvents, passports (S20),
-│   │                   # documentReader (PDF y XML recibidos, en un proceso aparte; S24)
+│   │                   # documentReader (PDF y XML recibidos, en un proceso aparte), signIn (quién entra en una
+│   │                   # cuenta) y twoFactor (verificación en dos pasos) (S24)
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20), turns (turnos por
-│   │                   # cuenta para lo pesado) y keepAlive (S24)
-│   └── test/           # e2e.test.js + session*.tests.js (2522)
+│   │                   # cuenta para lo pesado), keepAlive, rateLimit y securityEmails (S24)
+│   └── test/           # e2e.test.js + session*.tests.js (2605)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -380,7 +387,13 @@ Los desistimientos: referencia, qué contrato, nombre y email de quien desiste, 
 ya está devuelto. Al borrar la cuenta se queda la fila sin el nombre ni el email.
 
 ### `sessions`
-Tokens de sesión Bearer.
+Tokens de sesión Bearer. De la S24 (`db/security.js`): `scope` (`full`, o `resume` = la de una cuenta bloqueada por impago, que dura 2
+horas y solo sirve para pagar) y `confirmed_at` (la última vez que se puso la contraseña en esa sesión).
+
+### `auth_failures`, `two_factor` y `two_factor_codes` (S24, `db/security.js`)
+Fallos seguidos de cada cuenta (cuántos y cuándo fue el último); la verificación en dos pasos (su clave **cifrada**, desde cuándo está activa y
+el último código usado) y los códigos de recuperación (**solo su hash** y si se han usado). Se borran con la licencia; en «descargar mis datos»
+sale solo si la tiene y desde cuándo. La clave con la que se cifra no está en la base de datos: ver [`deploy.md`](deploy.md) §1.
 
 ### `payment_events`
 Idempotencia de webhooks: claves (provider, event_id), flag `processed`
@@ -453,6 +466,20 @@ Cloudflare aporta anti-DDoS + WAF (ver `deploy.md`).
   - Los textos se acotan antes de pasarlos por expresiones que tardan mucho más cuanto más largos son (`utils/email.js`).
   - Toda ruta asíncrona va dentro de `utils/safeRoute.js`: un error acaba en un 500 y no cierra el proceso. Si aun así se escapa una promesa
     rota, `utils/keepAlive.js` la apunta en `client_errors` (`path = 'unhandledRejection'`) y la app sigue.
+- **Quién entra en una cuenta** (S24):
+  - Solo `services/signIn.js` abre sesiones, y con la verificación en dos pasos activada se niega si no se ha comprobado el código en esa misma
+    petición. Una prueba falla si otra ruta las abre por su cuenta.
+  - **Verificación en dos pasos** (`services/twoFactor.js`): RFC 6238 con el `crypto` de Node. El QR se dibuja en el servidor: la clave no pasa
+    por ningún otro servicio. Cada código vale una sola vez, también con dos peticiones a la vez. No hay un paso intermedio que robar: falta el
+    código, no se hace nada, y la web repite la petición entera con él.
+  - **Fallos seguidos**, por cuenta y no solo por IP: al quinto se espera 30 segundos, y el doble con cada uno más, hasta 15 minutos (una hora con
+    el código). Es espera y no bloqueo: quien sepa un correo y su clave no puede dejar fuera al dueño, que puede
+    recuperar la cuenta por correo y entrar sin esperar.
+  - Con una sesión abierta que no es suya, alguien no puede llevarse los datos ni crear una clave de API: piden la contraseña si hace más de 10
+    minutos que se puso. La clave de licencia ya no viaja al entrar: solo se ve con la contraseña.
+  - La sesión que se da a una cuenta bloqueada para que pague no sirve para nada más.
+  - Al dueño le llega un email con cada cambio, sin enlaces ni botones, que es justo lo que imitan los que roban cuentas.
+  - Los límites por IP cuentan juntas las IPv6 de un mismo bloque /64: una sola conexión tiene trillones.
 - **Rate-limiter dedicado a `create-checkout`** (6/min por IP, compartido con `resume-checkout`; S18d, antes 10): defensa en
   profundidad sobre el limiter general, evita abusar creando Checkout Sessions de
   Stripe (coste/ruido) en un endpoint pre-pago sin `requireLicense`.
@@ -466,7 +493,7 @@ Detalle de cada endpoint y sus códigos de error: ver [`api.md`](api.md).
 | Auth | `/api/auth/{activate,login,verify,logout,reveal-key,change-password,request-password-reset,confirm-password-reset}` | según ruta |
 | IA | `POST /api/ai/analyze`, `/api/actions`, `POST /api/chat` (`/api/proxy/ai` responde 410) | Bearer |
 | Finanzas | `/api/ledger`, `/api/finance/*`, `/api/dashboard`, `/api/invoicing/*`, `/api/bank/*`, `/api/quarter/*`, `/api/automations/*`, `/api/decisions/*`, `/api/goals/*` | Bearer |
-| Cuenta | `/api/keys`, `/api/me`, `/api/share`, `/api/dev/*` | Bearer |
+| Cuenta | `/api/keys`, `/api/me`, `/api/security/*` (S24), `/api/share`, `/api/dev/*` | Bearer |
 | Público | `/api/shared/:token` (y `/package`), `/api/client-errors`, `/api/events`, `/api/geo` | sin auth (con límite) |
 | API v1 / MCP | `/api/v1/*`, `/api/mcp` | clave `nk_live_` / `nk_test_` (sin clave: `openapi.json`, `agent/public-key`, `agent/verify-receipt` y, con su enlace, `files/upload/:token` y `files/download/:token`); en `/api/mcp`, también token OAuth (S20) |
 | OAuth (S20) | `/.well-known/oauth-*`, `/oauth/{authorize,token,register,revoke}` · `/api/oauth/*` | público (con límite) · Bearer |
@@ -482,7 +509,8 @@ Detalle de cada endpoint y sus códigos de error: ver [`api.md`](api.md).
 App PWA React. Áreas: Login / Activate / Reveal / ResetPassword (fuera de sesión);
 Dashboard bajo `/app/*` (ProtectedRoute, solo licencia activa/trial) con:
 Home, Cuestionario, ExcelHub (6 subapartados), Historial, Informes, Calculadoras,
-Configuración. En Desarrolladores, la pestaña **Agentes** (`/app/dev/agentes`, S19):
+Configuración (en su pestaña **Seguridad**, S24: sesión, verificación en dos pasos, contraseña, claves y apps con acceso y clave de licencia).
+En Desarrolladores, la pestaña **Agentes** (`/app/dev/agentes`, S19):
 permisos pendientes, nivel de cada agente, normas, apuntes que se pueden deshacer, IBAN
 conocidos e historial, y la sección **Conexiones** (S20: apps conectadas por OAuth, con «Desconectar»).
 Fuera de sesión, `/conectar` (S20) es la pantalla de permiso de «Conectar con un clic» (OAuth del MCP).

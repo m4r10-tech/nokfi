@@ -4,13 +4,13 @@
 > que se usa para construir el frontend en concordancia exacta. Cualquier cambio
 > en las rutas del backend debe reflejarse aquí ANTES de tocar el frontend.
 >
-> Estado actual (**2026-12-24, sesión 23**): suscripción mensual con **Stripe**
+> Estado actual (**2026-12-29, sesión 24**): suscripción mensual con **Stripe**
 > (3 Products: Mini / Pro / Max; trial de 14 días en Mini; precios desde el
 > `.env`, catálogo en `GET /api/payments/plans`). Auth por **email + clave +
-> contraseña**. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
+> contraseña**, con verificación en dos pasos opcional. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2522**.
+> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2605**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -46,7 +46,8 @@
 - **Límite general de `/api`** (S22), cada 15 min en producción: con una sesión que vale, **600 por cuenta**,
   entre desde la IP que entre; sin sesión, o con una inventada o caducada, **200 por IP**. Al pasarse, `429 rate_limited`
   con `Retry-After`. `/api/v1` y `/api/mcp` no cuentan aquí: tienen el suyo (§11). Algunas rutas tienen otro propio,
-  además o en vez de este; se dice en cada una.
+  además o en vez de este; se dice en cada una. En todos los límites por IP, las direcciones IPv6 de un mismo bloque /64
+  (una casa entera) cuentan como una sola (S24, `utils/rateLimit.js`).
 - **Petición mal escrita** (S24), en cualquier ruta: `400 invalid_json` (el cuerpo no es JSON), `400 invalid_request` (una
   dirección con un `%` suelto, un cuerpo comprimido que no se puede abrir), `413 payload_too_large` (el cuerpo pasa de 2 MB;
   de 9 MB en `/api/ai`, `/api/v1/invoices`, `/api/mcp` y `/api/dev/playground`) y `415 unsupported_media_type` (una compresión
@@ -63,10 +64,34 @@ insensible a mayúsculas) + `password` (scrypt, mínimo 8). **Ya no** se usa
 acceso de una licencia nueva es `/activate` (eliges la contraseña); luego `/login`.
 `device_name` (opcional) es solo etiqueta legible en Configuración, no autentica.
 
+**Límite propio:** 10 peticiones cada 15 min por IP en producción entre todas las rutas de `/api/auth`, menos `verify` y
+`logout` (`429 rate_limited`). Con la verificación en dos pasos, entrar gasta dos.
+
+### Verificación en dos pasos y fallos seguidos (S24)
+Vale para los cuatro caminos que abren sesión: `activate`, `login`, `confirm-password-reset` y `confirm-recovery`. Los cuatro
+admiten `code` en el cuerpo: los 6 números de la app del dueño o uno de sus códigos de recuperación (`xxxx-xxxx-xxxx`; dan igual
+mayúsculas, espacios y guiones). Se activa y se quita en `/api/security` (§10).
+
+| Status | Body | Cuándo |
+|--------|------|--------|
+| 200 | `{ two_factor_required: true }` | La cuenta la tiene activada y no ha llegado `code`. No se abre sesión, no cambia la contraseña y no se gasta el enlace: **repite la misma petición con `code`** |
+| 401 | `{ error: "two_factor_invalid" }` | El código no es correcto |
+| 401 | `{ error: "two_factor_used" }` | Es correcto, pero ya se ha usado: hay que esperar al siguiente. No cuenta como fallo |
+| 429 | `{ error: "too_many_attempts", retry_after }` | Demasiados fallos seguidos en esa cuenta, vengan de donde vengan. `retry_after`, en segundos, va también en `Retry-After` |
+
+- Se pide cuando lo demás ya está bien (la contraseña, o el enlace o código del correo): con una contraseña mala no se dice que la
+  cuenta la tiene.
+- Valen el código de ahora, el de 30 segundos antes y el de 30 segundos después, cada uno una sola vez.
+- **Fallos seguidos:** al quinto hay que esperar 30 segundos, y el doble con cada uno más: 15 minutos como mucho con la contraseña y
+  una hora con el código. Se cuentan por cuenta y por separado: contraseña al entrar, contraseña con la sesión abierta y código en cada
+  camino. Mientras se espera, tampoco vale la contraseña buena. Se ponen a cero al acertar, tras un día sin fallar y, los de la contraseña
+  al entrar, también al cambiarla. Nunca se bloquea la cuenta.
+
 ### `POST /api/auth/activate`
 Primer acceso (licencia sin contraseña todavía).
 
-**Body:** `{ email, license_key, password (8–256), device_name? (máx 120) }`
+**Body:** `{ email, license_key, password (8–256), device_name? (máx 120), code? }`. Solo pide `code` si soporte le ha quitado la
+contraseña a una cuenta con la verificación en dos pasos.
 
 | Status | Body | Cuándo |
 |--------|------|--------|
@@ -78,14 +103,16 @@ Primer acceso (licencia sin contraseña todavía).
 | 400 | `{ error: "weak_password" \| "invalid_email" \| "invalid_key_format" }` | Validación |
 
 ### `POST /api/auth/login`
-**Body:** `{ email, license_key, password }`
+**Body:** `{ email, license_key, password, code? }`
 
 | Status | Body | Cuándo |
 |--------|------|--------|
 | 200 | `{ success: true, token, expires_at, license }` | Login correcto |
+| 200 | `{ two_factor_required: true }` | Contraseña correcta, falta el código (arriba) |
 | 409 | `{ error: "not_activated" }` | No tiene contraseña → flujo `/activate` (también si está bloqueada por impago y nunca se activó) |
 | 401 | `{ error: "invalid_credentials" }` | Credenciales incorrectas (mensaje SIEMPRE genérico) |
-| 403 | `{ error: "account_blocked", reason: "payment_failed", resume_token, email, plan, buyer }` | Cuenta bloqueada por una renovación rechazada **y contraseña correcta**. `resume_token` solo sirve para `POST /api/payments/stripe/resume-checkout` (con contraseña mala → 401 genérico) |
+| 403 | `{ error: "account_blocked", reason: "payment_failed", resume_token, email, plan, buyer }` | Cuenta bloqueada por una renovación rechazada **y contraseña correcta**. `resume_token` solo sirve para `POST /api/payments/stripe/resume-checkout` (con contraseña mala → 401 genérico). S24: dura 2 horas, no abre ninguna otra ruta y se cierra al pagar; después se entra con la contraseña |
+| 429 | `{ error: "too_many_attempts", retry_after }` | Fallos seguidos (arriba) |
 | 400 | `{ error: "invalid_input" }` | Formato inválido |
 
 ### `POST /api/auth/verify`
@@ -106,7 +133,8 @@ Comprobar token al cargar la app. **Headers:** `Authorization: Bearer`.
 `400 { error: "no_token" }`.
 
 ### `POST /api/auth/reveal-key`  *(auth: Bearer)*
-Revela la clave tras reintroducir la contraseña. **Body:** `{ password }`.
+Revela la clave tras reintroducir la contraseña. **Body:** `{ password }`. Desde la S24 es la única respuesta que la lleva con la
+sesión abierta: el objeto `license` ya no la incluye.
 
 | Status | Body | Cuándo |
 |--------|------|--------|
@@ -114,15 +142,18 @@ Revela la clave tras reintroducir la contraseña. **Body:** `{ password }`.
 | 401 | `{ error: "invalid_credentials" }` | Contraseña errónea |
 | 401 | `{ error: "auth_required" \| "session_invalid" }` | Sin sesión |
 | 403 / 409 | como arriba | Inactiva / sin contraseña |
+| 429 | `{ error: "too_many_attempts", retry_after }` | Fallos seguidos con la sesión abierta; se cuentan juntos los de `change-password`, `/api/security` y `DELETE /api/me` (S24) |
 
 ### `POST /api/auth/change-password`  *(auth: Bearer)*
 **Body:** `{ current_password, new_password (mín 8) }`.
-`200 { success: true }` | `401 invalid_credentials` | `400 weak_password` |
-`403/409` como reveal-key.
+`200 { success: true, keys, apps }` | `401 invalid_credentials` | `400 weak_password` |
+`403/409/429` como reveal-key.
 Al cambiarla se **cierran las demás sesiones** de la cuenta (pasan a `401 session_invalid`);
 la sesión desde la que se cambia sigue abierta. También dejan de valer los **enlaces
 pendientes** de restablecer la contraseña de esa licencia y los de recuperación (token y
 código OTP) de su email (`400 invalid_or_expired_token` si se usan después).
+S24: `keys` y `apps` son cuántas claves de API y apps conectadas siguen entrando sin contraseña (las de prueba no cuentan). No se
+cortan solas, porque pararían los flujos de su dueño: para eso está `DELETE /api/security/access`. Se avisa al dueño por email.
 
 ### `POST /api/auth/request-password-reset`
 Sin sesión. **Body:** `{ email, license_key }`.
@@ -136,18 +167,19 @@ Sin sesión. **Body:** `{ email, license_key }`.
 ### `POST /api/auth/confirm-password-reset`
 Desde el enlace del email. **Setea contraseña y crea sesión** (no hace falta login).
 
-**Body:** `{ token, new_password, device_name? }`
+**Body:** `{ token, new_password, device_name?, code? }`
 
 | Status | Body | Cuándo |
 |--------|------|--------|
 | 200 | `{ success: true, token, expires_at, license }` | Reset confirmado — sesión activa |
+| 200 | `{ two_factor_required: true }` | Falta el código: ni cambia la contraseña ni se gasta el enlace (S24) |
 | 400 | `{ error: "missing_token" \| "weak_password" \| "invalid_or_expired_token" }` | |
 | 403 | `{ error: "license_inactive" }` | revocada/suspendida en el ínterin |
 
 > El reset por email **cierra todas las sesiones previas** (pasan a `401 session_invalid`);
 > solo vale el `token` nuevo de la respuesta. Lo mismo hacen `confirm-recovery` y el reset
 > forzado por admin (ver §5). `confirm-password-reset` y `confirm-recovery` anulan además los
-> demás enlaces pendientes (como `change-password`).
+> demás enlaces pendientes (como `change-password`), y avisan al dueño por email (S24).
 
 ### Recuperación de acceso con OTP (olvido de clave y/o contraseña)
 
@@ -189,18 +221,19 @@ Reenvía las claves por email SIN consumir el token (acción repetible mientras 
 Cambia la contraseña SOLO de la licencia indicada (del email verificado),
 **cierra sus sesiones previas** y **crea sesión** en ella.
 
-**Body:** `{ recovery_token, license_key, new_password, device_name? }`
+**Body:** `{ recovery_token, license_key, new_password, device_name?, code? }`
 
 | Status | Body | Cuándo |
 |--------|------|--------|
 | 200 | `{ success: true, token, expires_at, license }` | Contraseña cambiada, sesión activa |
-| 400 | `{ error: "missing_token" \| "invalid_input" \| "weak_password" \| "invalid_or_expired_token" \| "license_key_mismatch" }` | `license_key_mismatch`: la clave no pertenece al email verificado |
+| 200 | `{ two_factor_required: true }` | Esa licencia tiene la verificación en dos pasos y falta el código: no cambia nada y el `recovery_token` sigue valiendo (S24) |
+| 400 | `{ error: "missing_token" \| "invalid_input" \| "weak_password" \| "invalid_or_expired_token" \| "license_key_mismatch" }` | `license_key_mismatch`: la clave no pertenece al email verificado (el `recovery_token` no se gasta: se puede elegir otra) |
 | 403 | `{ error: "license_inactive" }` | revocada/suspendida en el ínterin |
 
-### Shape del objeto `license` (`publicLicenseView`, común a activate/login/verify/confirm-password-reset)
+### Shape del objeto `license` (`publicLicenseView`, común a activate/login/verify/confirm-password-reset/confirm-recovery)
+Desde la S24 no lleva la clave de licencia (`key`): se ve con la contraseña en `reveal-key`.
 ```json
 {
-  "key": "A3F2-9C1E-B847-D205",
   "email": "usuario@ejemplo.com",
   "plan": "mini",
   "status": "active",
@@ -516,7 +549,7 @@ licencia. Stripe vuelve a `/login?resumed=1` (o `?resume_cancelled=1`).
 |--------|------|--------|
 | 200 | `{ checkout_url }` | Redirigir |
 | 200 | `{ client_secret }` | Con `embedded: true` (pago integrado, S18) |
-| 401 | `{ error: "session_invalid" }` | Token caducado o inexistente |
+| 401 | `{ error: "session_invalid" }` | Token caducado (2 horas desde el login, S24) o inexistente |
 | 409 | `{ error: "not_blocked" }` | La cuenta no está bloqueada por impago |
 | 400 / 429 / 500 / 502 | `invalid_plan` / `rate_limited` / `stripe_*` | |
 
@@ -619,12 +652,13 @@ el backend **no arranca** si `ADMIN_SECRET` ≤ 32 chars) · `401 auth_required`
 |----------|--------|--------------|-------|---------------------|
 | `/api/admin/stats` | GET | `?period=30` | `{ licenses, activations, revenue, daily_series, recent_events, billing }` | `500 internal_error` |
 | `/api/admin/licenses` | GET | — | `[ {licencia} ]` | `500 internal_error` |
-| `/api/admin/licenses/:id` | GET | — | `{licencia}` | `404 not_found` |
+| `/api/admin/licenses/:id` | GET | — | `{licencia}` con `two_factor: { enabled, since }` (S24) | `404 not_found` |
 | `/api/admin/licenses` | POST | `{ email, plan?, notes?, notify?, password? }` | `201 {licencia}` | `400 invalid_email`, `400 weak_password` |
-| `/api/admin/licenses/:id` | PUT | `{ status?, plan?, notes?, email? }` | `200 {licencia}`; con `status: "revoked"` se para también su suscripción de Stripe y lleva `subscription_stopped` (`false` = Stripe no ha contestado: repítelo) (S24) | `404`, `400 invalid_status\|plan\|email` |
+| `/api/admin/licenses/:id` | PUT | `{ status?, plan?, notes?, email? }` | `200 {licencia}`; con `status: "revoked"` se para también su suscripción de Stripe y lleva `subscription_stopped` (`false` = Stripe no ha contestado: repítelo) (S24). Con otro `email` se cierran sus sesiones y dejan de valer los enlaces y códigos pedidos con el de antes (S24) | `404`, `400 invalid_status\|plan\|email` |
 | `/api/admin/licenses/:id` | DELETE | — | `{ success: true }`. Borra la cuenta entera, como desde Configuración: suscripción y cliente de Stripe, documentos, datos y su email en los registros (S24) | `404`, `500`, `502 stripe_error` (no se borra nada) |
-| `/api/admin/licenses/:id/reset-password` | POST | — | `{licencia}` (limpia pass+sesiones) | `404`, `500` |
-| `/api/admin/licenses/:id/set-password` | POST | `{ password }` | `{licencia}` | `404`, `400 weak_password` |
+| `/api/admin/licenses/:id/reset-password` | POST | — | `{licencia}` (limpia pass+sesiones+enlaces pendientes) | `404`, `500` |
+| `/api/admin/licenses/:id/set-password` | POST | `{ password }` | `{licencia}` (limpia sesiones+enlaces pendientes, S24) | `404`, `400 weak_password` |
+| `/api/admin/licenses/:id/two-factor-off` | POST | — | `{licencia}` con `two_factor`. Quita la verificación en dos pasos y avisa al dueño por email (S24) | `404`, `409 two_factor_off` (no la tenía) |
 | `/api/admin/audit-log` | GET | `?limit=50` (máx 200) | `[ {evento} ]` | `500` |
 
 Notas:
@@ -633,7 +667,9 @@ Notas:
 - Licencia creada por admin → `billing_model='legacy'`.
 - `PUT status='revoked'` limpia sesiones + email de revocación.
 - `reset-password` (soporte) limpia contraseña+sesiones, sin límite 1/año.
-  `set-password` asigna clave inicial a una migrada, sin tocar sesiones.
+  `set-password` pone una contraseña; desde la S24, como cuando la cambia su dueño, cierra las sesiones de antes.
+  **Ninguna de las dos quita la verificación en dos pasos**: solo `two-factor-off`, y antes hay que comprobar quién lo
+  pide ([`deploy.md`](deploy.md) §6).
 - `stats` incluye `billing: { subscription, legacy, trialing, paying_subscribers,
   mrr_eur }` desde Fase 3.
 
@@ -650,6 +686,10 @@ Aplica a `/api/proxy/ai`, `/api/analyses`, `/api/profile`,
 | 401 | `{ error: "session_invalid" }` | Token expirado/inexistente → logout |
 | 401 | `{ error: "license_not_found" }` | Caso raro → logout |
 | 403 | `{ error: "license_inactive" }` | Suspendida/revocada/expired → pantalla específica, NO login normal |
+
+**`requireConfirmed` (S24)**, detrás de `requireLicense` en `POST /api/keys` y `GET /api/me/export`: si hace más de 10 minutos que se
+puso la contraseña en esa sesión (entrar cuenta), `403 { error: "confirm_required" }`. La web la pide, llama a
+`POST /api/security/confirm` y repite la petición (`middleware/api.js`).
 
 > Ya **no** existe `device_mismatch` (era del modelo fingerprint, eliminado).
 > Centralizar este manejo en un interceptor único del cliente HTTP.
@@ -805,15 +845,38 @@ Cuánto quiere tener el dueño en el banco el último día de un mes. Una en mar
 
 | Ruta | Auth | Qué hace |
 |---|---|---|
-| `GET/POST /api/keys`, `GET /api/keys/summary`, `PATCH/DELETE /api/keys/:id` | Bearer | Claves de API: `nk_live_` (Pro y Max) y `nk_test_` (todos los planes) |
-| `GET /api/me/export` · `DELETE /api/me` | Bearer | Descargar todos mis datos · borrar la cuenta (RGPD). S20: la exportación incluye `oauth_connections` y `passports`; al borrar la cuenta, los pasaportes dejan de verificarse. S23: también `uploads`, los documentos subidos por la API y aún sin apunte (nombre, tipo, tamaño y fechas), y `events`, la lista de lo que ha pasado (§11). S24: `withdrawals`, los desistimientos, y en `account`, `buyer` y `contract_at` |
-| `/api/oauth/*` (request, connections) | Bearer | S20: pantalla de permiso y conexiones OAuth del MCP (§13 ter) |
+| `GET/POST /api/keys`, `GET /api/keys/summary`, `PATCH/DELETE /api/keys/:id` | Bearer | Claves de API: `nk_live_` (Pro y Max) y `nk_test_` (todos los planes). S24: crear una puede pedir la contraseña (`403 confirm_required`, §6) y, si es `nk_live_`, se avisa al dueño por email |
+| `GET /api/me/export` · `DELETE /api/me` | Bearer | Descargar todos mis datos · borrar la cuenta (RGPD). S20: la exportación incluye `oauth_connections` y `passports`; al borrar la cuenta, los pasaportes dejan de verificarse. S23: también `uploads`, los documentos subidos por la API y aún sin apunte (nombre, tipo, tamaño y fechas), y `events`, la lista de lo que ha pasado (§11). S24: `withdrawals`, los desistimientos, y en `account`, `buyer`, `contract_at` y `two_factor` (si la tiene y desde cuándo; ni el secreto ni los códigos). La exportación puede pedir la contraseña (`403 confirm_required`, §6) |
+| `/api/security/*` | Bearer | S24: verificación en dos pasos y lo que entra en la cuenta sin contraseña (abajo) |
+| `/api/oauth/*` (request, connections) | Bearer | S20: pantalla de permiso y conexiones OAuth del MCP (§13 ter). S24: al conectar una app se avisa al dueño por email |
 | `GET/POST /api/share`, `DELETE /api/share/:id` · `GET /api/shared/:token` | Bearer · público | Enlaces de solo lectura para la gestoría (la página `/compartido/:token` lleva `noindex`). Cada apunte lleva `vat_period` (S20; la página marca «IVA en 2T»). El token sale como `***` en el log de peticiones (URL y Referer) |
 | `/api/quarter/*` · `GET /api/shared/:token/package` | Bearer · público | S21, uso de la app: cierre del trimestre (qué falta, pedir facturas, paquete, documentos en `/files/:entryId`). El segundo descarga el ZIP del trimestre con un enlace enviado a la gestoría (404 en los demás enlaces). S24: el ZIP se manda según se hace (sin `Content-Length`), de uno en uno por cuenta; si en 50 segundos no le llega el turno, `503 busy` con `Retry-After`. S23: `storage` cuenta también los documentos subidos por la API (`loose`: los que aún no tienen apunte) y `DELETE /files` los borra con los demás |
 | `/api/dev/*` (webhooks, deliveries, calls, clients, jobs, playground, agents) | Bearer | Panel de Desarrolladores de la app. S20: `GET /api/dev/calls/stats?days=7\|30\|90&key_id=&mode=&client=` → `{ days, totals: { calls, errors, error_rate, avg_ms, p95_ms, per_day }, daily: [{ date, ok, errors }], top_paths, top_errors }` (días de España; los ids de las rutas se agrupan como `:id`) |
 | `POST /api/client-errors` | público, 20/min | Errores técnicos del frontend (`client_errors`). La tabla guarda como mucho 60 errores por minuto entre todas las fuentes (frontend y servidor) y 5.000 filas (se borran las más antiguas) |
 | `POST /api/events` | público, 30/min | **Sesión 12**: `{ name: 'cta_trial'|'checkout_start'|'tool_use', path }` → recuento por día, evento y ruta en `web_events` (sin IP, sin user-agent, sin cookies). Sale en el informe diario. `checkout_start` (S18d) = **página de pago abierta**: `/pago/<plan>` lo manda una sola vez por visita, cuando el formulario de Stripe se monta (o se sale a la página de Stripe); no se repite al cambiar de idioma, con «Reintentar» ni al volver con «atrás». En el informe sale como «páginas de pago abiertas». 204 / 400 |
 | `GET /api/geo` | público | País de la conexión (cabecera de Cloudflare) para el idioma inicial; no se guarda |
+
+### Seguridad de la cuenta (`/api/security`, S24)
+Configuración › Seguridad. Con sesión y `Cache-Control: no-store`. Donde se pide `password`: `401 invalid_credentials` y
+`429 too_many_attempts`. Donde se pide `code`, vale de la app o de recuperación: `401 two_factor_invalid | two_factor_used`, y sin él,
+`200 { two_factor_required: true }` (§1).
+
+| Ruta | Body | Éxito | Errores propios |
+|---|---|---|---|
+| `GET /api/security` | — | `{ two_factor: { enabled, since, codes_left? }, keys, apps }`: `codes_left`, los de recuperación que quedan; `keys` y `apps`, las que entran sin contraseña (las de prueba no cuentan) | |
+| `POST /api/security/confirm` | `{ password }` | `{ success: true }`: esta sesión puede crear claves y descargar los datos durante 10 minutos | |
+| `DELETE /api/security/access` | — | `{ success: true, keys, apps }`: corta todas las claves `nk_live_` y todas las apps conectadas | |
+| `POST /api/security/two-factor/setup` | `{ password }` | `{ uri, secret, qr }`: el `otpauth://` para abrir la app del móvil, la clave para escribirla a mano y el QR (`data:image/svg+xml`). No protege nada todavía y caduca a los 10 minutos; pedirlo otra vez cambia la clave | `409 two_factor_on` |
+| `POST /api/security/two-factor/enable` | `{ code }` | `{ success: true, codes }`: activada. Los 10 códigos de recuperación **solo salen aquí**. Se cierran las demás sesiones | `400 two_factor_invalid \| two_factor_expired`, `409 two_factor_on` |
+| `POST /api/security/two-factor/codes` | `{ password, code }` | `{ success: true, codes }`: otros 10; los de antes dejan de valer | `409 two_factor_off` |
+| `POST /api/security/two-factor/disable` | `{ password, code }` | `{ success: true }` | `409 two_factor_off` |
+
+Es el estándar que entienden todas las apps (RFC 6238: SHA-1, 6 números, 30 segundos). Las claves de API y las apps ya conectadas no
+piden nunca el código, y la pantalla lo dice.
+
+**Avisos por email al dueño** (`utils/securityEmails.js`), en su idioma y sin enlaces ni botones: contraseña cambiada, clave de API creada,
+app conectada, verificación activada o quitada (por él o por soporte), códigos de recuperación nuevos, código de recuperación usado (y
+cuántos quedan) y cinco fallos seguidos del código.
 
 ## 11. API pública v1 (`/api/v1`)  *(auth: `Bearer nk_live_…` o `nk_test_…`)*
 
@@ -1564,7 +1627,7 @@ MCP **2026-07-28**: Claude, el MCP Inspector u otro cliente se conecta sin copia
 | `GET /oauth/authorize` | `response_type=code`, `client_id`, `redirect_uri`, `code_challenge` + `code_challenge_method=S256` (obligatorio), `state`, `resource` (= `<base>/api/mcp`, con o sin `?tools=`), `scope`. Bien → `302` a `<base>/conectar?req=<id>`. Cliente o `redirect_uri` no válidos → `302` a `/conectar?error=<código>` (nunca al cliente). Otros errores → vuelta al cliente con `error`, `state` e `iss` (`invalid_request`, `unsupported_response_type`, `invalid_target`) |
 | `GET /api/oauth/request/:id` *(sesión web)* | `client` (`name`, `client_id`, `kind`: `cimd`/`dcr`, `logo_uri`), `redirect_domain`, `scope`, `read_only`, `areas`, `levels` propuestos (nivel 2; 1 si es de solo lectura), `agent_name`, `plan`, `test_mode` (Mini), `expires_at`. `404 request_not_found` si no existe o pasaron 10 min |
 | `GET /api/oauth/request/:id/logo` *(sesión web)* | `{ logo }`: el logo de la app (`logo_uri`) descargado por el servidor (mismo anti-SSRF que el CIMD, máx. 64 KB, solo PNG/JPEG/GIF/WebP/SVG comprobados por sus primeros bytes, caché 1 h) como `data:` URL, o `null`. Así el navegador no contacta con la web de la app y la CSP no cambia |
-| `POST /api/oauth/request/:id/approve` *(sesión web)* | `{ levels?, max_amount?, name? }` → crea la conexión y devuelve `{ connection_id, mode, redirect_to }` (con `code`, `state` e `iss`). Una sola vez. `400 invalid_input` (`field`), `409 too_many_connections` (máximo 20) |
+| `POST /api/oauth/request/:id/approve` *(sesión web)* | `{ levels?, max_amount?, name? }` → crea la conexión y devuelve `{ connection_id, mode, redirect_to }` (con `code`, `state` e `iss`). Una sola vez. S24: el dueño recibe un email, menos en modo de prueba. `400 invalid_input` (`field`), `409 too_many_connections` (máximo 20) |
 | `POST /api/oauth/request/:id/deny` *(sesión web)* | `{ redirect_to }` con `error=access_denied` |
 | `POST /oauth/token` | `application/x-www-form-urlencoded` (o JSON). `authorization_code` (`code`, `redirect_uri`, `client_id`, `code_verifier`) o `refresh_token` (`refresh_token`, `client_id`, `scope?` ⊆ el concedido). → `{ access_token, token_type: "Bearer", expires_in: 3600, refresh_token, scope }`, `Cache-Control: no-store`. Errores: `invalid_request`, `invalid_grant`, `invalid_scope`, `invalid_target`, `unsupported_grant_type` |
 | `POST /oauth/revoke` | RFC 7009 (`token`, `client_id?`), siempre `200`. Revocar el token de acceso lo anula; revocar el de refresco **corta la conexión** |
@@ -1733,6 +1796,7 @@ Ninguna respuesta lleva el mínimo del dueño ni las rebajas que aún no se han 
 - [ ] El cliente HTTP centraliza base URL + header `Authorization` en un único módulo (`middleware/api.js`)
 - [ ] Solo un punto interpreta los `error` codes de §6 y reacciona con consistencia
 - [ ] Login distingue `not_activated` (409 → activate) e `invalid_credentials` (401); ya no hay `device_mismatch`
+- [ ] Los cuatro caminos que abren sesión miran `two_factor_required` antes de dar por buena una respuesta 200, y repiten la misma petición con `code` (S24)
 - [ ] `/reveal` es el `success_url` de Stripe (muestra la clave tras checkout, polling `GET .../reveal?session_id=` hasta 200)
 - [ ] `Pricing.jsx` fetchea `GET /api/payments/plans` al montar — no hardcodea precios; si el catálogo no carga, deshabilita los botones
 - [ ] El badge de trial (14 días) usa `trial===true` del catálogo (hoy solo `mini`), no hardcoded a un id

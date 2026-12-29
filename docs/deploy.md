@@ -72,8 +72,9 @@ Cadena de tráfico: **Cliente → TLS → Cloudflare (edge, valida LE) → TLS �
   la primera vez que se usa en `<DB_PATH>.agent-secret` (600, git-ignored; por defecto,
   `backend/db/nokfi.db.agent-secret`). **No va en la copia de la BD ni en R2**: hay que guardarlo
   aparte y reponerlo al cambiar de servidor. Si se pierde o cambia (también al poner `AGENT_SECRET`
-  cuando ya existía el archivo), los comprobantes antiguos dejan de comprobarse y los IBAN vuelven a
-  salir como nuevos. **Comprobar que son 64 hex exactos**: el arranque
+  cuando ya existía el archivo), los comprobantes antiguos dejan de comprobarse, los IBAN vuelven a
+  salir como nuevos y, desde la S24, los códigos de la verificación en dos pasos dejan de valer: quien la tenga solo entra con
+  sus códigos de recuperación. **Comprobar que son 64 hex exactos**: el arranque
   no lo valida, y con un valor malo, las rutas de agentes dan 500 y no se escribe nada.
 - **Documentos de los usuarios (S21)**: `<DB_PATH>.files/` (por defecto `backend/db/nokfi.db.files/`, 700, archivos 600,
   git-ignored), cifrados con una clave que sale del secreto de los agentes: sin ese secreto no se pueden leer. **No van
@@ -232,9 +233,30 @@ records MX/TXT SPF/DKIM/DMARC en Cloudflare). SendGrid retirado (rama + switch
 - Procesos (S24): además de `nokfi-backend` puede haber hasta dos `node …/documentReader.child.js`. Son los que abren los PDF y XML
   recibidos: 400 MB como mucho cada uno, se cierran solos al minuto de no usarse y con la app. Si falta memoria, Linux los cierra
   a ellos antes que a la app.
+- **Hora del VPS (S24)**: la verificación en dos pasos depende de ella y admite 30 segundos de diferencia. Con el reloj mal, a quien la tiene
+  no le vale ningún código de su app (los de recuperación, sí). Después de una pausa o un reinicio, `timedatectl` tiene que decir
+  `System clock synchronized: yes`.
 - `xlsx` (SheetJS): vulnerabilidad upstream high, sin parche; corre solo en el
   **navegador del usuario** (el backend nunca procesa Excel) → riesgo aceptado.
   Detalle en `frontend/README.md`.
+
+### Quitar la verificación en dos pasos a un usuario (S24)
+
+Es la salida para quien ha perdido el móvil **y** los códigos de recuperación. Que pueda leer el correo de la cuenta no basta: la verificación protege
+precisamente de quien ha conseguido entrar en él.
+
+1. Contestar siempre al correo que tiene la cuenta, no al que escribe si es otro, y seguir solo si responde desde ahí.
+2. Pedirle dos datos que no estén en su correo y que se puedan comprobar en Stripe o en su cuenta. Nunca la contraseña, la clave de licencia
+   ni un código.
+3. Avisarle en ese mismo correo de que se va a quitar y esperar un día, por si el dueño es otro y lo para.
+4. En el VPS, desde `backend/`, con el id de la cuenta (`sqlite3 db/nokfi.db "SELECT id, email, plan FROM licenses WHERE email = '…'"`):
+
+   ```bash
+   node -e "require('dotenv').config({ quiet: true }); fetch('http://127.0.0.1:' + (process.env.PORT || 3001) + '/api/admin/licenses/' + process.argv[1] + '/two-factor-off', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.ADMIN_SECRET } }).then(async (r) => console.log(r.status, (await r.json()).error || 'quitada'))" ID
+   ```
+
+Contesta `200 quitada`; `409 two_factor_off` si no la tenía. Queda en `audit_log` (`TWO_FACTOR_OFF_BY_ADMIN`) y al dueño le llega un email. No cambia su
+contraseña ni cierra sus sesiones. Con dudas, no se quita.
 
 ### Endurecimiento del servidor (S15b, 2026-11-08)
 

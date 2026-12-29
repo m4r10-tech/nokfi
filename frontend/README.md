@@ -39,6 +39,7 @@ VITE_API_URL=/api npm run build:spa && node test/s23-libro.e2e.cjs      # S23: l
 VITE_API_URL=/api npm run build:spa && node test/s23-chat.e2e.cjs       # S23: el permiso que pide una IA desde el chat, en /app/permiso (Playwright, puertos 4541/4542)
 VITE_API_URL=/api npm run build:spa && node test/s23-n8n.e2e.cjs        # S23: las seis plantillas de n8n, su descarga en cada idioma y su sección en /api-docs (Playwright, puertos 4551/4552)
 VITE_API_URL=/api npm run build:spa && node test/s24-desistir.e2e.cjs   # S24: contratar para el negocio o como particular, desistir con sesión y sin ella, 6 idiomas (Playwright, puertos 4561/4562; SHOTS=<carpeta>, AXE_PATH=<axe.min.js>)
+VITE_API_URL=/api npm run build:spa && node test/s24-cuentas.e2e.cjs    # S24: verificación en dos pasos, contraseña otra vez y lo que entra sin ella, 6 idiomas; lee el QR de la pantalla con zbarimg (Playwright, puertos 4563/4564; SHOTS=<carpeta>, AXE_PATH=<axe.min.js>)
 VITE_API_URL=/api npm run build:spa && node test/s22-version.e2e.cjs    # S22: «Recargar» trae la versión nueva aunque haya algo a medias (Playwright, SW activo; DIST=<carpeta> prueba otra compilación)
 node test/s15b-cifras.test.mjs   # CSV del libro, trimestres traducidos, errores de XML (sin navegador)
 VITE_API_URL=/api npx vite build && node test/s15b-cifras.e2e.cjs   # Impuestos, Cobros, Libro e Inicio en Chromium (Playwright)
@@ -184,7 +185,7 @@ src/
 ├── seo/                  routes.js (páginas públicas es/en), useSeo, content/{es,en}.js (se cargan por idioma)
 ├── middleware/           api.js (único cliente del backend), sanitize, exports…
 ├── hooks/                useCompanyProfile, usePlans, usePageMeta…
-├── components/           calculators.jsx, PublicChrome, Sidebar, PlanCards…
+├── components/           calculators.jsx, PublicChrome, Sidebar, PlanCards, AccountSecurity, TwoFactorStep, ConfirmPassword (S24)…
 ├── layouts/              DashboardLayout (sidebar + onboarding + outlet)
 ├── i18n/                 es (en el bundle), en, fr, it, de, pl (bajo demanda; main.jsx espera al idioma inicial)
 ├── utils/                fechas, importes, agentSummary (textos de la pestaña Agentes)…
@@ -225,6 +226,12 @@ Revisar periódicamente por si SheetJS publica un parche.
 
 - El token de sesión vive en memoria + `sessionStorage` (se borra al cerrar la
   pestaña) — balance entre seguridad y no forzar login en cada refresco.
+- **Verificación en dos pasos (S24).** `Login`, `ResetPassword` y `Recuperar` miran `two_factor_required` antes de dar la sesión por buena y enseñan
+  `components/TwoFactorStep.jsx`, que repite la misma petición con el código. Activarla, cambiar los códigos de recuperación, quitarla y
+  cortar las claves y apps con acceso está en `components/AccountSecurity.jsx` (Configuración › Seguridad).
+- **La contraseña otra vez (S24).** Con un `403 confirm_required`, `middleware/api.js` abre `components/ConfirmPassword.jsx` (montado en
+  `DashboardLayout`) y, con el sí, repite la petición; si se cancela, contesta `{ aborted: true }` y la pantalla no enseña ningún error. Quien
+  llama a la API no tiene que hacer nada.
 - El historial de análisis (`/api/analyses`) y el perfil de empresa (`/api/profile`)
   se persisten en el backend y se scopean por licencia — ya no hay estado de esas
   pantallas en `localStorage`.
