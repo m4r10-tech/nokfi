@@ -798,7 +798,8 @@ subes solo los ven claves de prueba. Se puede probar todo el camino: nada se gua
 `ledger/:id/document`, `quotes` (y su `/send`, `/status` e `/invoice`), `receivables/:id/remind`, `quarter/ask-supplier` y `recurring`; `/tax/*` y `webhooks/:id/test` la ignoran.
 Misma clave y mismo cuerpo → la misma respuesta con `Idempotent-Replayed: true`, sin
 ejecutar ni cobrar otra vez; otro cuerpo → `422 idempotency_key_reused`; aún en curso
-→ `409 idempotency_in_progress`. Dura **24 h**, y **30 días** al emitir facturas
+→ `409 idempotency_in_progress`, también si cortaste la conexión: el trabajo sigue y, al
+terminar, su respuesta queda guardada para esa clave (S24). Dura **24 h**, y **30 días** al emitir facturas
 (`POST /invoices`, `/rectify` y la herramienta MCP `issue_invoice`). Solo se guardan
 las respuestas correctas: tras un error (4xx o 5xx, p. ej. `422 issuer_incomplete`)
 el reintento con la misma clave se ejecuta de verdad. Las claves de prueba y las

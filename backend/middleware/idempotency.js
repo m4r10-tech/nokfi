@@ -19,6 +19,10 @@
  * herramienta issue_invoice del MCP) guarda la clave 30 días (S15, Q6), para
  * que un flujo que reprocese un pedido días después no emita otra factura.
  *
+ * S24 (C11): si quien llama corta la conexión, el trabajo sigue y su resultado se guarda al terminar. Antes se soltaba la clave
+ * al cortar, y el reintento repetía el trabajo (y emitía otra factura) mientras el primero seguía en marcha. Lo que se quede
+ * colgado sin contestar se da por perdido a los STALE_MINUTES.
+ *
  * Va DESPUÉS de requireApiKey (necesita req.license y req.apiKey). S15b T4 (A6):
  * también en la emisión desde la web (POST /api/invoicing/invoices, tras
  * requireLicense, sin req.apiKey), con su propio espacio de claves y 30 días.
@@ -98,7 +102,8 @@ function idempotent(req, res, next, ttlHours) {
     }
     return json(body);
   };
-  res.on('close', () => { if (!stored) { try { release(); } catch (_) { /* nada */ } } });
+  // Contestado sin json (no hay nada que guardar): se suelta la clave.
+  res.on('finish', () => { if (!stored) { try { release(); } catch (_) { /* nada */ } } });
   next();
 }
 
