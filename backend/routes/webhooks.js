@@ -665,6 +665,7 @@ async function resumeBlockedLicense(event, session, ip) {
     stripe_subscription_id: subId, stripe_customer_id: session.customer || undefined,
     current_period_ends_at, cancel_at_period_end: 0, trial_ends_at: null, amount_eur
   });
+  deleteSessionsForLicense(license.id); // S24: las que se dieron para pagar; ahora se entra con la contraseña (y el código)
   // S24: suscripción nueva, reloj nuevo; y contrato nuevo, desde hoy.
   setBilling(license.id, { stripe_event_at: null, contract_at: isoFromUnix(event.created) || new Date().toISOString() });
   recordPaymentEvent({ provider: 'stripe', event_id: event.id, event_type: event.type, license_id: license.id, amount_eur: amount_eur ?? null, processed: true });

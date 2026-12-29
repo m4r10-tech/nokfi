@@ -18,6 +18,10 @@
  *   POST /api/auth/confirm-recovery       → cambio de contraseña opcional tras el OTP
  *   POST /api/auth/reveal-key            → (auth) revelar la clave sabiendo la contraseña
  *   POST /api/auth/change-password       → (auth) cambiar la contraseña
+ *
+ * S24: con la verificación en dos pasos activada, los cuatro caminos que dan sesión (activar, entrar, restablecer y recuperar)
+ * contestan 200 { two_factor_required: true } hasta que la misma petición llega con `code`. Lo demás de esa función, en
+ * routes/security.js; quién puede abrir una sesión, en services/signIn.js.
  */
 
 'use strict';
@@ -31,7 +35,6 @@ const {
   setPasswordHash,
   canResetPassword,
   markPasswordReset,
-  createSession,
   getSession,
   deleteSession,
   deleteSessionsForLicense,
@@ -51,7 +54,10 @@ const {
   audit
 } = require('../db/database');
 
-const { hashPassword, verifyPassword, isPasswordSet } = require('../utils/password');
+const { hashPassword, isPasswordSet } = require('../utils/password');
+const { checkPassword, checkCode, openSession, openResumeSession } = require('../services/signIn');
+const { clearFailures, accessCounts } = require('../db/security');
+const { securityNotice } = require('../utils/securityEmails');
 
 const { sanitizeFreeText, bodyStr } = require('../utils/sanitize'); // antes definido aquí abajo
 const { isEmail } = require('../utils/email');
@@ -128,8 +134,9 @@ router.post('/activate', (req, res) => {
       // Ya tiene contraseña: que entre por /login (allí ve la pantalla de reanudar).
       return res.status(409).json({ error: 'already_activated', message: 'Esta licencia ya tiene una contraseña. Usa la opción de iniciar sesión, o restablece la contraseña si la has olvidado.' });
     }
+    if (!checkCode(req, res, license, 'login')) return;
     setPasswordHash(license.id, hashPassword(password), device_name || '');
-    const { token } = createSession(license.id, ip);
+    const { token } = openResumeSession(req, license);
     audit('ACTIVATION_BLOCKED_PAYMENT_FAILED', { license_id: license.id, ip });
     return res.status(403).json({ error: 'account_blocked', reason: 'payment_failed', resume_token: token, email: license.email, plan: license.plan, buyer: buyerOf(license) });
   }
@@ -152,8 +159,11 @@ router.post('/activate', (req, res) => {
   }
 
   // Seteo inicial de contraseña
+  if (!checkCode(req, res, license, 'login')) return;
   setPasswordHash(license.id, hashPassword(password), device_name || '');
-  const { token, expires_at } = createSession(license.id, ip);
+  const { token, expires_at } = openSession(req, license);
+  // S24: si soporte le quitó la contraseña, esto no es un alta: se avisa como en cualquier cambio.
+  if (license.last_password_reset) securityNotice(license, 'password', accessCounts(license.id));
 
   audit('ACTIVATION_SUCCESS', { license_id: license.id, ip, detail: `device_name=${device_name || ''}` });
 
@@ -185,16 +195,18 @@ router.post('/login', (req, res) => {
     return res.status(401).json({ error: 'invalid_credentials', message: 'Email, clave o contraseña incorrectos.' });
   }
 
+  const wrong = { event: 'LOGIN_FAILED_WRONG_PASSWORD', kind: 'login', message: 'Email, clave o contraseña incorrectos.' };
   if (license.status !== 'active') {
-    audit('LOGIN_FAILED_INACTIVE', { license_id: license.id, ip, detail: `status=${license.status}` });
     // S15b (U4): bloqueada por una renovación rechazada. Solo con la contraseña
     // correcta se dice que está bloqueada y se da una sesión que únicamente sirve
     // para pagar un plan nuevo (POST /api/payments/stripe/resume-checkout).
-    if (license.blocked_reason === 'payment_failed' && license.status !== 'revoked'
-        && isPasswordSet(license) && verifyPassword(password, license.password_hash)) {
-      const { token } = createSession(license.id, ip);
+    if (license.blocked_reason === 'payment_failed' && license.status !== 'revoked' && isPasswordSet(license)) {
+      if (!checkPassword(req, res, license, password, wrong)) return;
+      const { token } = openResumeSession(req, license);
+      audit('LOGIN_BLOCKED_PAYMENT_FAILED', { license_id: license.id, ip });
       return res.status(403).json({ error: 'account_blocked', reason: 'payment_failed', resume_token: token, email: license.email, plan: license.plan, buyer: buyerOf(license) });
     }
+    audit('LOGIN_FAILED_INACTIVE', { license_id: license.id, ip, detail: `status=${license.status}` });
     // Bloqueada sin contraseña todavía (nunca activada): como en una cuenta
     // activa sin contraseña, se invita a activar (el par email+clave ya es válido).
     if (license.blocked_reason === 'payment_failed' && license.status !== 'revoked' && !isPasswordSet(license)) {
@@ -219,12 +231,9 @@ router.post('/login', (req, res) => {
     });
   }
 
-  if (!verifyPassword(password, license.password_hash)) {
-    audit('LOGIN_FAILED_WRONG_PASSWORD', { license_id: license.id, ip });
-    return res.status(401).json({ error: 'invalid_credentials', message: 'Email, clave o contraseña incorrectos.' });
-  }
+  if (!checkPassword(req, res, license, password, wrong) || !checkCode(req, res, license, 'login')) return;
 
-  const { token, expires_at } = createSession(license.id, ip);
+  const { token, expires_at } = openSession(req, license);
   audit('LOGIN_SUCCESS', { license_id: license.id, ip });
 
   res.json({ success: true, token, expires_at, license: publicLicenseView(license) });
@@ -261,7 +270,7 @@ router.post('/logout', (req, res) => {
 
   if (!token) return res.status(400).json({ error: 'no_token' });
 
-  const session = getSession(token);
+  const session = getSession(token, { resume: true });
   if (session) {
     deleteSession(token);
     audit('LOGOUT', { license_id: session.license_id, ip: req.ip });
@@ -291,11 +300,7 @@ router.post('/reveal-key', (req, res) => {
     return res.status(409).json({ error: 'not_activated' });
   }
 
-  const password = req.body?.password;
-  if (!verifyPassword(typeof password === 'string' ? password : '', license.password_hash)) {
-    audit('REVEAL_KEY_FAILED', { license_id: license.id, ip: req.ip });
-    return res.status(401).json({ error: 'invalid_credentials' });
-  }
+  if (!checkPassword(req, res, license, req.body?.password, { event: 'REVEAL_KEY_FAILED' })) return;
 
   audit('REVEAL_KEY_SUCCESS', { license_id: license.id, ip: req.ip });
   res.json({ key: license.key });
@@ -321,13 +326,8 @@ router.post('/change-password', (req, res) => {
     return res.status(409).json({ error: 'not_activated' });
   }
 
-  const current_password = req.body?.current_password;
   const new_password = req.body?.new_password;
-
-  if (!verifyPassword(typeof current_password === 'string' ? current_password : '', license.password_hash)) {
-    audit('CHANGE_PASSWORD_FAILED_CURRENT', { license_id: license.id, ip: req.ip });
-    return res.status(401).json({ error: 'invalid_credentials', message: 'La contraseña actual no es correcta.' });
-  }
+  if (!checkPassword(req, res, license, req.body?.current_password, { event: 'CHANGE_PASSWORD_FAILED_CURRENT', message: 'La contraseña actual no es correcta.' })) return;
 
   const pwdCheck = validatePassword(new_password);
   if (!pwdCheck.ok) return res.status(pwdCheck.status).json(pwdCheck.body);
@@ -338,7 +338,10 @@ router.post('/change-password', (req, res) => {
   // S15b T4: y los enlaces de restablecer/recuperar pedidos antes, también.
   invalidatePendingPasswordTokens(license.id);
   audit('PASSWORD_CHANGED', { license_id: license.id, ip: req.ip });
-  res.json({ success: true });
+  // S24: las claves de API y las apps conectadas no se cortan solas (pararía los flujos del usuario): la web dice cuántas hay.
+  const access = accessCounts(license.id);
+  passwordNotice(license, access);
+  res.json({ success: true, ...access });
 });
 
 /* ──────────────────────────────────────────────────────────
@@ -439,7 +442,9 @@ router.post('/confirm-password-reset', (req, res) => {
     return res.status(403).json({ error: 'license_inactive', message: 'Licencia no disponible.' });
   }
 
-  // Token válido + licencia activa → ahora sí, consumir (un solo uso).
+  // Token válido + licencia activa → ahora sí, consumir (un solo uso). S24: el código va antes, para que ni la contraseña
+  // cambie ni el enlace se gaste si no lo hay.
+  if (!checkCode(req, res, license, 'email')) return;
   const consumed = consumeResetToken(token, 'password_reset');
   if (!consumed) {
     // Carrera imposible en SQLite (writes serializados), pero por higiene.
@@ -452,9 +457,10 @@ router.post('/confirm-password-reset', (req, res) => {
   // (un token robado deja de valer); solo queda la nueva que se crea aquí.
   deleteSessionsForLicense(license.id);
   invalidatePendingPasswordTokens(license.id); // S15b T4: otros enlaces pendientes, fuera
-  const { token: sessionToken, expires_at } = createSession(license.id, req.ip);
+  const { token: sessionToken, expires_at } = openSession(req, license);
 
   audit('PASSWORD_RESET_CONFIRMED', { license_id: license.id, ip: req.ip });
+  passwordNotice(license);
 
   const updatedLicense = getLicenseById(license.id);
   res.json({ success: true, token: sessionToken, expires_at, license: publicLicenseView(updatedLicense) });
@@ -469,7 +475,7 @@ router.post('/confirm-password-reset', (req, res) => {
 ────────────────────────────────────────────────────────── */
 function publicLicenseView(license) {
   return {
-    key: license.key,
+    // S24: sin la clave de licencia. Se ve en Configuración con la contraseña (POST /reveal-key).
     email: license.email,
     plan: license.plan,
     status: license.status,
@@ -484,6 +490,12 @@ function publicLicenseView(license) {
     created_at: license.created_at,
     ai_quota: aiQuotaForPlan(license.plan)
   };
+}
+
+/** S24: contraseña nueva. Los fallos de antes eran con la vieja, y el dueño tiene que enterarse. */
+function passwordNotice(license, access = accessCounts(license.id)) {
+  clearFailures(license.id, 'login');
+  securityNotice(license, 'password', access);
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -663,15 +675,14 @@ router.post('/confirm-recovery', (req, res) => {
   const pwdCheck = validatePassword(new_password);
   if (!pwdCheck.ok) return res.status(pwdCheck.status).json(pwdCheck.body);
 
-  const consumed = consumeResetToken(token, 'recovery');
-  if (!consumed) {
-    return res.status(400).json({
-      error: 'invalid_or_expired_token',
-      message: 'La sesión de recuperación ha expirado o ya se ha usado. Vuelve a empezar.'
-    });
-  }
+  const expired = () => res.status(400).json({
+    error: 'invalid_or_expired_token',
+    message: 'La sesión de recuperación ha expirado o ya se ha usado. Vuelve a empezar.'
+  });
+  const row = peekResetToken(token, 'recovery');
+  if (!row) return expired();
 
-  const anchor = getLicenseById(consumed.license_id);
+  const anchor = getLicenseById(row.license_id);
   if (!anchor || anchor.status !== 'active') {
     return res.status(403).json({ error: 'license_inactive', message: 'Licencia no disponible.' });
   }
@@ -684,6 +695,10 @@ router.post('/confirm-recovery', (req, res) => {
       message: 'La clave indicada no pertenece a este email.'
     });
   }
+  // S24: el token se gasta cuando ya no falta nada (antes, una clave mal elegida obligaba a empezar de nuevo).
+  const license = getLicenseById(target.id);
+  if (!checkCode(req, res, license, 'email')) return;
+  if (!consumeResetToken(token, 'recovery')) return expired();
 
   setPasswordHash(target.id, hashPassword(new_password), device_name || null);
   markPasswordReset(target.id);
@@ -692,9 +707,10 @@ router.post('/confirm-recovery', (req, res) => {
   deleteSessionsForLicense(target.id);
   invalidatePendingPasswordTokens(target.id); // S15b T4: otros enlaces pendientes, fuera
   // Sesión para la licencia elegida (la que devuelve el login al usuario)
-  const { token: sessionToken, expires_at } = createSession(target.id, req.ip);
+  const { token: sessionToken, expires_at } = openSession(req, license);
 
   audit('PASSWORD_RESET_VIA_RECOVERY', { license_id: target.id, ip: req.ip });
+  passwordNotice(license);
 
   const updatedLicense = getLicenseById(target.id);
   res.json({ success: true, token: sessionToken, expires_at, license: publicLicenseView(updatedLicense) });

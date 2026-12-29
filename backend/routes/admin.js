@@ -13,6 +13,7 @@
  *   DELETE /api/admin/licenses/:id                      → eliminar permanentemente
  *   POST   /api/admin/licenses/:id/reset-password        → forzar reset de contraseña (limpia sesiones)
  *   POST   /api/admin/licenses/:id/set-password          → asignar contraseña a una licencia (D3=b)
+ *   POST   /api/admin/licenses/:id/two-factor-off        → quitar la verificación en dos pasos (S24)
  *   GET    /api/admin/audit-log                         → últimos eventos de auditoría
  *
  * Modelo de planes (Fase 3): mini / pro / max (suscripción mensual). Las
@@ -33,12 +34,15 @@ const {
   clearPasswordAndSessions,
   setPasswordHash,
   deleteSessionsForLicense,
+  invalidatePendingPasswordTokens,
   getStats,
   getDB,
   audit
 } = require('../db/database');
 
+const { clearFailures, twoFactorOf, twoFactorStatus, removeTwoFactor } = require('../db/security');
 const { hashPassword } = require('../utils/password');
+const { securityNotice } = require('../utils/securityEmails');
 const { sendLicenseKeyEmail, sendLicenseRevokedEmail } = require('../utils/mailer');
 const { sanitizeFreeText, bodyStr } = require('../utils/sanitize');
 const { isEmail } = require('../utils/email');
@@ -143,7 +147,7 @@ router.get('/licenses', (req, res) => {
 router.get('/licenses/:id', (req, res) => {
   const license = getLicenseById(parseInt(req.params.id, 10));
   if (!license) return res.status(404).json({ error: 'not_found' });
-  res.json(publicLicense(license));
+  res.json({ ...publicLicense(license), two_factor: twoFactorStatus(license.id) });
 });
 
 /* ──────────────────────────────────────────────────────────
@@ -225,7 +229,10 @@ router.put('/licenses/:id', safe(async (req, res) => {
   }
 
   try {
-    const updated = updateLicense(id, { status, plan, notes, email: email ? email.trim().toLowerCase() : undefined });
+    const newEmail = email ? email.trim().toLowerCase() : undefined, moved = !!newEmail && newEmail !== license.email;
+    // S24: con otro correo, hay que volver a entrar y deja de valer lo que se pidió con el de antes (se busca por ese: va primero).
+    if (moved) { invalidatePendingPasswordTokens(id); deleteSessionsForLicense(id); }
+    const updated = updateLicense(id, { status, plan, notes, email: newEmail });
 
     // Si se revoca manualmente, limpiar sesiones activas igual que en un chargeback
     if (status === 'revoked' && license.status !== 'revoked') {
@@ -235,7 +242,7 @@ router.put('/licenses/:id', safe(async (req, res) => {
       );
     }
 
-    audit('LICENSE_UPDATED', { license_id: id, ip: req.ip, detail: JSON.stringify({ status, plan }) });
+    audit('LICENSE_UPDATED', { license_id: id, ip: req.ip, detail: JSON.stringify({ status, plan, email: moved ? 'cambiado' : undefined }) });
     let stopped = {};
     if (status === 'revoked' && license.stripe_subscription_id) {
       stopped = { subscription_stopped: await stopSubscription(license.stripe_subscription_id).catch((e) => { console.error('[ADMIN]', e.message); return false; }) };
@@ -278,6 +285,7 @@ router.post('/licenses/:id/reset-password', (req, res) => {
 
   try {
     const updated = clearPasswordAndSessions(id);
+    invalidatePendingPasswordTokens(id); // S24
     audit('PASSWORD_RESET_BY_ADMIN', { license_id: id, ip: req.ip });
     res.json(publicLicense(updated));
   } catch (e) {
@@ -307,12 +315,30 @@ router.post('/licenses/:id/set-password', (req, res) => {
     setPasswordHash(id, hashPassword(password));
     const updated = getLicenseById(id);
     audit('PASSWORD_SET_BY_ADMIN', { license_id: id, ip: req.ip });
-    // No reseteamos sesiones: el admin solo está dando acceso inicial, no revocándolo.
+    // S24: es una contraseña nueva, como cuando la cambia su dueño: las sesiones y los enlaces de antes dejan de valer.
+    deleteSessionsForLicense(id);
+    invalidatePendingPasswordTokens(id);
+    clearFailures(id, 'login');
     res.json(publicLicense(updated));
   } catch (e) {
     console.error('[ADMIN SET PASSWORD]', e.message);
     res.status(500).json({ error: 'internal_error' });
   }
+});
+
+/* ──────────────────────────────────────────────────────────
+   POST /api/admin/licenses/:id/two-factor-off   (S24)
+   Quita la verificación en dos pasos a quien ha perdido el móvil y los códigos de recuperación. Antes hay que comprobar quién lo
+   pide (docs/deploy.md). Es lo único que la apaga: poner o quitar la contraseña no lo hace. Se avisa al dueño por email.
+────────────────────────────────────────────────────────── */
+router.post('/licenses/:id/two-factor-off', (req, res) => {
+  const license = getLicenseById(parseInt(req.params.id, 10));
+  if (!license) return res.status(404).json({ error: 'not_found' });
+  if (!twoFactorOf(license.id)) return res.status(409).json({ error: 'two_factor_off' });
+  removeTwoFactor(license.id);
+  audit('TWO_FACTOR_OFF_BY_ADMIN', { license_id: license.id, ip: req.ip });
+  securityNotice(license, 'support_off');
+  res.json({ ...publicLicense(license), two_factor: twoFactorStatus(license.id) });
 });
 
 /* ──────────────────────────────────────────────────────────

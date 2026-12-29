@@ -272,6 +272,7 @@ function initDB() {
       require('./verifactu').runVerifactuSchema(db); // sesión 11 (tanda 4): VERI*FACTU
       require('./credits').runCreditsSchema(db); // S15b (U1): paquetes de créditos
       require('./billing').runBillingSchema(db); // S24: quién contrata, orden de los avisos de Stripe y desistimientos
+      require('./security').runSecuritySchema(db); // S24: sesiones solo para pagar, fallos seguidos y verificación en dos pasos
       require('./agents').runAgentsSchema(db); // S19: agentes de IA
       require('./bank').runBankSchema(db); // S21: extracto del banco
       require('./billing-plans').runBillingPlansSchema(db); // S21: presupuestos y facturas que se repiten
@@ -827,18 +828,22 @@ function markPasswordReset(license_id) {
 ════════════════════════════════════════════════════════════ */
 
 const SESSION_TTL_DAYS = 30;
+const RESUME_TTL_HOURS = 2;
 
-function createSession(license_id, ip = '') {
+/** Las rutas no la llaman: abren sesión con services/signIn.js, que mira la verificación en dos pasos. S24: `scope` 'resume' = la de
+ *  una cuenta bloqueada por impago, que solo sirve para pagar un plan. */
+function createSession(license_id, ip = '', scope = 'full') {
   const token = crypto.randomBytes(32).toString('hex');
-  const expires = new Date();
-  expires.setDate(expires.getDate() + SESSION_TTL_DAYS);
+  const now = new Date(), expires = new Date(now);
+  if (scope === 'full') expires.setDate(expires.getDate() + SESSION_TTL_DAYS);
+  else expires.setHours(expires.getHours() + RESUME_TTL_HOURS);
 
   // ⚠️ Auditoría: se persiste HASHED(token), no el token crudo (ver hashToken).
   // El `token` crudo solo vuelve al cliente en la respuesta, una vez.
   getDB().prepare(`
-    INSERT INTO sessions (token, license_id, expires_at, ip)
-    VALUES (?, ?, ?, ?)
-  `).run(hashToken(token), license_id, expires.toISOString(), ip);
+    INSERT INTO sessions (token, license_id, expires_at, ip, scope, confirmed_at)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).run(hashToken(token), license_id, expires.toISOString(), ip, scope, now.toISOString());
 
   return { token, expires_at: expires.toISOString() };
 }
@@ -855,23 +860,29 @@ function createSession(license_id, ip = '') {
  * posible vector de DoS al crecer las sesiones) sin beneficio de
  * seguridad práctico dado el tamaño del espacio de claves. Se mantiene
  * el lookup indexado tal cual.
+ *
+ * S24: la de una cuenta bloqueada por impago solo se devuelve a quien la pide (`resume`): pagar, cerrar sesión y el aviso de
+ * cuenta no activa.
  */
-function getSession(token) {
+function getSession(token, { resume = false } = {}) {
   const db = getDB();
   // Hashear el token entrante para casar con la columna en reposo (hashToken).
   const hashed = hashToken(token);
   const session = db.prepare(
     `SELECT * FROM sessions WHERE token = ? AND expires_at > ${NOW_ISO}`
   ).get(hashed);
-  if (!session) return null;
+  if (!session || (session.scope !== 'full' && !resume)) return null;
   db.prepare("UPDATE sessions SET last_used = datetime('now') WHERE token = ?").run(hashed);
   return session;
 }
 
 /** S22: de qué cuenta es una sesión viva, o null. Solo lee: lo usa el límite de peticiones (server.js), que va antes que las rutas. */
 function sessionLicenseId(token) {
-  return getDB().prepare(`SELECT license_id FROM sessions WHERE token = ? AND expires_at > ${NOW_ISO}`).get(hashToken(token))?.license_id || null;
+  return getDB().prepare(`SELECT license_id FROM sessions WHERE token = ? AND scope = 'full' AND expires_at > ${NOW_ISO}`).get(hashToken(token))?.license_id || null;
 }
+
+/** S24: se acaba de poner la contraseña en esta sesión. */
+const confirmSession = (id) => getDB().prepare(`UPDATE sessions SET confirmed_at = ${NOW_ISO} WHERE id = ?`).run(id);
 
 function deleteSession(token) {
   return getDB().prepare('DELETE FROM sessions WHERE token = ?').run(hashToken(token));
@@ -927,15 +938,12 @@ function createResetToken(license_id, purpose, ttlMinutes = 15) {
   return { token, expires_at: expires.toISOString() };
 }
 
+/** S24: comprobar y gastar son una sola operación. */
 function consumeResetToken(token, purpose) {
-  const db = getDB();
-  const row = db.prepare(`
-    SELECT * FROM reset_tokens
-    WHERE token = ? AND purpose = ? AND used = 0 AND expires_at > ${NOW_ISO}
-  `).get(hashToken(token), purpose);
-  if (!row) return null;
-  db.prepare('UPDATE reset_tokens SET used = 1 WHERE id = ?').run(row.id);
-  return row;
+  return getDB().prepare(`
+    UPDATE reset_tokens SET used = 1
+    WHERE token = ? AND purpose = ? AND used = 0 AND expires_at > ${NOW_ISO} RETURNING *
+  `).get(hashToken(token), purpose) || null;
 }
 
 /**
@@ -1055,8 +1063,7 @@ function verifyOtp(email, code) {
   }
 
   if (row.code_hash !== hashToken(String(code).trim())) {
-    const attempts = row.attempts + 1;
-    db.prepare('UPDATE otp_codes SET attempts = ? WHERE id = ?').run(attempts, row.id);
+    const { attempts } = db.prepare('UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ? RETURNING attempts').get(row.id);
     if (attempts >= OTP_MAX_ATTEMPTS) {
       db.prepare('UPDATE otp_codes SET used = 1 WHERE id = ?').run(row.id);
       return { ok: false, reason: 'burned' };
@@ -1064,8 +1071,8 @@ function verifyOtp(email, code) {
     return { ok: false, reason: 'mismatch' };
   }
 
-  db.prepare('UPDATE otp_codes SET used = 1 WHERE id = ?').run(row.id);
-  return { ok: true };
+  const used = db.prepare('UPDATE otp_codes SET used = 1 WHERE id = ? AND used = 0').run(row.id).changes;
+  return used === 1 ? { ok: true } : { ok: false, reason: 'no_code' };
 }
 
 /** Todas las licencias activas de un email (para mostrar sus claves tras el OTP). */
@@ -1602,6 +1609,7 @@ module.exports = {
   createSession,
   getSession,
   sessionLicenseId,
+  confirmSession,
   deleteSession,
   deleteSessionsForLicense,
   deleteOtherSessions,

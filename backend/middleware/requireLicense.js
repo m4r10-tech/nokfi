@@ -35,13 +35,12 @@ function requireLicense(req, res, next) {
     return res.status(401).json({ error: 'auth_required', message: 'Se requiere autenticación.' });
   }
 
-  const session = getSession(token);
-  if (!session) {
-    return res.status(401).json({
-      error: 'session_invalid',
-      message: 'Tu sesión no es válida o ha expirado. Vuelve a iniciar sesión.'
-    });
-  }
+  const expired = () => res.status(401).json({
+    error: 'session_invalid',
+    message: 'Tu sesión no es válida o ha expirado. Vuelve a iniciar sesión.'
+  });
+  const session = getSession(token, { resume: true });
+  if (!session) return expired();
 
   const license = getLicenseById(session.license_id);
   if (!license) {
@@ -61,6 +60,8 @@ function requireLicense(req, res, next) {
       : 'Esta licencia no está activa. Contacta con soporte.';
     return res.status(403).json({ error: 'license_inactive', message });
   }
+  // S24: la que se da a una cuenta bloqueada solo sirve para pagar. Con la cuenta activa otra vez, hay que entrar.
+  if (session.scope !== 'full') return expired();
 
   req.session = session;
   req.license = license;

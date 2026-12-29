@@ -3,12 +3,13 @@
  *
  *   F4 — claves de API (sesión web):
  *     GET    /api/keys           lista (sin la clave: solo prefijo)
- *     POST   /api/keys {name}    crea → devuelve la clave UNA vez (solo Pro/Max)
+ *     POST   /api/keys {name}    crea → devuelve la clave UNA vez (solo Pro/Max). S24: pide la contraseña si
+ *                                hace más de 10 minutos que se puso (403 confirm_required), y avisa por email
  *     DELETE /api/keys/:id       revoca
  *     GET    /api/keys/summary   resumen del espacio Desarrolladores (sesión 7)
  *
  *   C9 — RGPD autoservicio:
- *     GET    /api/me/export      todos mis datos en JSON
+ *     GET    /api/me/export      todos mis datos en JSON (S24: también pide la contraseña reciente)
  *     DELETE /api/me {password}  borra la cuenta (antes hay que cancelar la
  *                                suscripción de Stripe: 409 subscription_active)
  *
@@ -21,6 +22,7 @@
 const express = require('express');
 const rateLimit = require('../utils/rateLimit');
 const { requireLicense } = require('../middleware/requireLicense');
+const { requireConfirmed } = require('../middleware/requireConfirmed');
 const { API_PLANS } = require('../middleware/requireApiKey');
 const {
   getDB, getCompanyProfile, listAnalyses, getAnalysis, audit, aiQuotaForPlan, countAiAnalysesToday
@@ -28,7 +30,8 @@ const {
 const { createApiKey, setApiKeyClient, listApiKeys, revokeApiKey, callsTodayByKey, apiSummary } = require('../db/apikeys');
 const { listActions } = require('../db/actions');
 const { listLedger } = require('../db/finance');
-const { verifyPassword } = require('../utils/password');
+const { checkPassword } = require('../services/signIn');
+const { securityNotice } = require('../utils/securityEmails');
 const { sanitizeFreeText } = require('../utils/sanitize');
 const { deleteAccount } = require('../services/accounts');
 const { creditBalance } = require('../db/credits');
@@ -64,7 +67,7 @@ function keyCounts(list) {
   return { keys_active: list.filter(k => !k.revoked_at).length, keys_total: list.length };
 }
 
-keys.post('/', requireLicense, (req, res) => {
+keys.post('/', requireLicense, requireConfirmed, (req, res) => {
   const mode = req.body?.mode === 'test' ? 'test' : 'live';
   // El plan se valida SIEMPRE en el backend, no solo en la UI. Las claves de
   // prueba (sesión 9) están en todos los planes.
@@ -74,6 +77,7 @@ keys.post('/', requireLicense, (req, res) => {
   const out = createApiKey(req.license.id, sanitizeFreeText(req.body?.name || ''), { mode, client: sanitizeFreeText(req.body?.client || '') });
   if (out.error) return res.status(400).json({ error: out.error, message: 'Has alcanzado el máximo de claves activas.' });
   audit('API_KEY_CREATED', { license_id: req.license.id, ip: req.ip, detail: `id=${out.id} mode=${mode}` });
+  if (mode === 'live') securityNotice(req.license, 'key', { name: sanitizeFreeText(req.body?.name || '').slice(0, 60) || `${out.key.slice(0, 12)}…` });
   res.status(201).json(out);
 });
 
@@ -93,7 +97,7 @@ keys.delete('/:id', requireLicense, (req, res) => {
 });
 
 /* ── C9 ── */
-me.get('/export', requireLicense, (req, res) => {
+me.get('/export', requireLicense, requireConfirmed, (req, res) => {
   const l = req.license;
   const db = getDB();
   const analyses = listAnalyses(l.id, 10000).map(a => {
@@ -107,7 +111,8 @@ me.get('/export', requireLicense, (req, res) => {
     account: {
       email: l.email, plan: l.plan, status: l.status, billing_model: l.billing_model, created_at: l.created_at,
       current_period_ends_at: l.current_period_ends_at, cancel_at_period_end: !!l.cancel_at_period_end, trial_ends_at: l.trial_ends_at,
-      device_name: l.device_name, buyer: l.buyer, contract_at: l.contract_at
+      device_name: l.device_name, buyer: l.buyer, contract_at: l.contract_at,
+      two_factor: require('../db/security').twoFactorStatus(l.id) // S24: si la tiene y desde cuándo (ni el secreto ni los códigos)
     },
     withdrawals: require('../db/billing').exportWithdrawals(l.id), // S24: desistimientos
     company_profile: getCompanyProfile(l.id),
@@ -143,11 +148,7 @@ me.get('/export', requireLicense, (req, res) => {
 
 me.delete('/', requireLicense, safe(async (req, res) => {
   const l = req.license;
-  const password = typeof req.body?.password === 'string' ? req.body.password : '';
-  if (!verifyPassword(password, l.password_hash)) {
-    audit('ACCOUNT_DELETE_FAILED', { license_id: l.id, ip: req.ip });
-    return res.status(401).json({ error: 'invalid_credentials', message: 'La contraseña no es correcta.' });
-  }
+  if (!checkPassword(req, res, l, req.body?.password, { event: 'ACCOUNT_DELETE_FAILED' })) return;
   // La suscripción debe estar ya cancelada (a fin de periodo) desde Ajustes ›
   // Plan: así el usuario decide conscientemente renunciar a lo que queda pagado.
   const subscriptionActive = l.billing_model === 'subscription' && l.stripe_subscription_id && !l.cancel_at_period_end;

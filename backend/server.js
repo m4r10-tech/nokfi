@@ -391,6 +391,7 @@ app.use('/api/dashboard', financeRoutes.dashboard); // resumen del panel de inic
 app.use('/api/invoicing', require('./routes/invoicing')); // sesión 11: emisión de facturas
 app.use('/api/keys', accountRoutes.keys);           // claves de API (F4)
 app.use('/api/me', accountRoutes.me);               // descargar / borrar mis datos (C9)
+app.use('/api/security', require('./routes/security')); // S24: verificación en dos pasos y accesos de la cuenta
 app.use('/api/client-errors', accountRoutes.telemetry); // errores del frontend (C8)
 app.use('/api/events', accountRoutes.webEvents);       // eventos de la web pública, sin cookies (sesión 12)
 app.use('/api/approvals', require('./routes/approvals')); // S21: lo que espera el sí del dueño (sesión o enlace del email)
@@ -487,6 +488,7 @@ initDB()
     setInterval(() => {
       const removed = cleanExpiredSessions();
       if (removed > 0) console.log(`[CLEANUP] ${removed} sesiones expiradas eliminadas`);
+      require('./db/security').cleanPendingTwoFactor(); // S24: verificación en dos pasos sin terminar de activar
     }, 60 * 60 * 1000);
 
     // C4 — avisos del calendario fiscal por email (cada 6 h; no en tests).

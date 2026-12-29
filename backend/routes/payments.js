@@ -654,7 +654,7 @@ router.post('/stripe/cancel', requireLicense, safe(async (req, res) => {
 function requireBlockedLicense(req, res, next) {
   const authHeader = req.headers['authorization'] || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
-  const session = token ? getSession(token) : null;
+  const session = token ? getSession(token, { resume: true }) : null;
   const license = session ? getLicenseById(session.license_id) : null;
   if (!license) return res.status(401).json({ error: 'session_invalid' });
   if (license.blocked_reason !== 'payment_failed' || license.status === 'revoked') {

@@ -40,6 +40,7 @@ const { requireApiKey, acceptKey, API_PLANS } = require('../middleware/requireAp
 const { API_KEY_PREFIX, API_TEST_PREFIX } = require('../db/apikeys');
 const { getDB, audit } = require('../db/database');
 const { sanitizeFreeText } = require('../utils/sanitize');
+const { securityNotice } = require('../utils/securityEmails');
 const safe = require('../utils/safeRoute');
 
 const SCOPES = ['nokfi:read', 'nokfi:write'];
@@ -342,6 +343,7 @@ api.post('/request/:id/approve', (req, res) => {
   A.saveProfile(license.id, conn.key_id, { name, levels, max_amount });
   const code = O.createCode({ connection_id: conn.id, client_id: r.client_id, redirect_uri: r.redirect_uri, code_challenge: r.code_challenge, scope: r.scope, resource: r.resource });
   audit('OAUTH_CONNECTED', { license_id: license.id, ip: req.ip, detail: `connection=${conn.id} key=${conn.key_id} ${mode} client=${String(r.client_id).slice(0, 200)}` });
+  if (mode === 'live') securityNotice(license, 'app', { name }); // S24
   res.json({ connection_id: conn.id, mode, redirect_to: backTo(r.redirect_uri, { code, state: r.state }) });
 });
 
