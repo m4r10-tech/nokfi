@@ -415,10 +415,12 @@ con alerta por email. No se puede crear desde Claude Code (necesita cuenta).
 
 - **Dependencias del backend en el VPS (2026-10-24):** solo si cambia
   `package-lock.json`, y siempre con
-  `npm ci --omit=dev --ignore-scripts`. El VPS no tiene compilador y
+  `npm ci --omit=dev --omit=optional --ignore-scripts`. El VPS no tiene compilador y
   `better-sqlite3` ya trae el binario de Linux en `prebuilds/`. Sin
   `--ignore-scripts`, npm intenta compilarlo con `node-gyp`, falla y deja
   `node_modules` vacío, así que el backend no arranca. Ningún otro paquete tiene script de instalación.
+  `--omit=optional` deja fuera `@napi-rs/canvas` (lo pide `backend/.npmrc`, pero un `--omit` en la orden lo pisa): con él, el proceso
+  que lee los PDF (S24) gasta 200 MB en vez de 90 y tiene que abrirse de nuevo con cada documento.
 
 - Tras el próximo `git pull` en el VPS, ejecutar `npm audit fix` en
   `backend/` (el `package-lock.json` actualizado ya va en el repo; el fix
