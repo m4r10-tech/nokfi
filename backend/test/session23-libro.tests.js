@@ -225,7 +225,7 @@ module.exports = async function session23LibroTests({ call, check, getDB }) {
       const fresh = await tool(a.key, 'send_invoice', { invoice_id: inv.id });
       check('S23L enviar: va al email de hoy de la ficha, no al que llevaba la factura', () => fresh.body.to === 'nuevo@garaje.es' && sentTo().at(-1) === 'nuevo@garaje.es');
 
-      const two = await issue(a), n1 = sentTo().length; mailWait = 40;
+      const two = await issue(a), n1 = sentTo().length; mailWait = 400; // las tres tienen que llegar mientras sale el primer email
       const pair = await Promise.all([tool(a.key, 'send_invoice', { invoice_id: two.id }), tool(a.key, 'send_invoice', { invoice_id: two.id }), tool(a.key, 'send_invoice', { invoice_id: two.id, resend: true })]); mailWait = 0;
       check('S23L enviar: tres peticiones a la vez, un solo email', () => sentTo().length === n1 + 1 && pair.filter(x => x.body.sent).length === 1 && pair.filter(x => x.body.error === 'already_sent').length === 2);
       const three = await issue(a); mailFails = true; const fail = await tool(a.key, 'send_invoice', { invoice_id: three.id }); mailFails = false;
