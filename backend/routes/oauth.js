@@ -31,7 +31,7 @@
 
 const express = require('express');
 const crypto = require('crypto');
-const rateLimit = require('express-rate-limit');
+const rateLimit = require('../utils/rateLimit');
 const O = require('../db/oauth');
 const Cl = require('../services/oauth/clients');
 const A = require('../db/agents');

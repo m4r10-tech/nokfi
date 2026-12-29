@@ -14,7 +14,7 @@
 'use strict';
 
 const express = require('express');
-const rateLimit = require('express-rate-limit');
+const rateLimit = require('../utils/rateLimit');
 const Deals = require('../services/invoicing/deals');
 
 const router = express.Router();

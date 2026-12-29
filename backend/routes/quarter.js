@@ -12,7 +12,7 @@
 'use strict';
 
 const express = require('express');
-const rateLimit = require('express-rate-limit');
+const rateLimit = require('../utils/rateLimit');
 const { pipeline } = require('stream/promises');
 const { requireLicense } = require('../middleware/requireLicense');
 const { audit } = require('../db/database');

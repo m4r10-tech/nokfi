@@ -11,7 +11,7 @@
 'use strict';
 
 const express = require('express');
-const rateLimit = require('express-rate-limit');
+const rateLimit = require('../utils/rateLimit');
 const { requireLicense } = require('../middleware/requireLicense');
 const { buyerOf, listContracts, withdraw, requestByForm, personName } = require('../services/withdrawals');
 const { legalInfo } = require('../utils/withdrawalEmails');

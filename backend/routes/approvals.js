@@ -13,7 +13,7 @@
 'use strict';
 
 const express = require('express');
-const rateLimit = require('express-rate-limit');
+const rateLimit = require('../utils/rateLimit');
 const { requireLicense } = require('../middleware/requireLicense');
 const { getLicenseById } = require('../db/database');
 const A = require('../db/agents');

@@ -68,7 +68,7 @@ const { requireLicense } = require('../middleware/requireLicense');
 const { setBilling } = require('../db/billing');
 const { buyerOf } = require('../services/withdrawals');
 const { stripeApi, subscriptionPeriodEnd } = require('../utils/stripe');
-const rateLimit = require('express-rate-limit');
+const rateLimit = require('../utils/rateLimit');
 
 // Fuente única de planes: precios (céntimos + EUR + nombre), planes válidos,
 // saneamiento, y configuración del trial. Sustituye a los literales locales

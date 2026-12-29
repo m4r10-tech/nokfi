@@ -523,7 +523,7 @@ router.patch('/recurring/:id', requireApiKey, runTool('save_recurring_invoice', 
 router.get('/events', requireApiKey, safe((req, res) => send(res, require('../services/events').feed({ ...actx(req), query: req.query }))));
 
 /* Archivos. Los dos enlaces van sin clave (el enlace es el permiso): límite propio por IP y nunca en una caché. */
-const linkLimiter = require('express-rate-limit')({ windowMs: 15 * 60 * 1000, max: process.env.NODE_ENV === 'production' ? 600 : 2000, standardHeaders: true, legacyHeaders: false, message: { error: 'rate_limited', message: 'Demasiadas peticiones. Inténtalo en unos minutos.' } });
+const linkLimiter = require('../utils/rateLimit')({ windowMs: 15 * 60 * 1000, max: process.env.NODE_ENV === 'production' ? 600 : 2000, standardHeaders: true, legacyHeaders: false, message: { error: 'rate_limited', message: 'Demasiadas peticiones. Inténtalo en unos minutos.' } });
 const rawFile = express.raw({ type: () => true, limit: require('../services/files').MAX_BYTES + 1024 });
 router.use('/files', (_req, res, next) => { res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }); next(); });
 router.post('/files', requireApiKey, rawFile, safe(async (req, res) => send(res, await Docs.upload(actx(req), req.body, req.query.name))));

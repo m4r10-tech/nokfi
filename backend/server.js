@@ -27,7 +27,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
+const rateLimit = require('./utils/rateLimit');
 const morgan = require('morgan');
 
 const { initDB, cleanExpiredSessions, getDB, sessionLicenseId } = require('./db/database');
@@ -230,7 +230,7 @@ function accountOf(req) {
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: (req) => (accountOf(req) ? (isProduction ? 600 : 4000) : (isProduction ? 200 : 2000)),
-  keyGenerator: (req) => (accountOf(req) ? `cuenta:${accountOf(req)}` : req.ip),
+  keyGenerator: (req) => (accountOf(req) ? `cuenta:${accountOf(req)}` : rateLimit.ipKey(req.ip)),
   // Consultas de respuestas aplazadas (services/deferred.js): baratas, con sesión,
   // y un análisis lento hace decenas mientras espera.
   // S15b V4: /auth/verify y /auth/logout van aparte (sessionLimiter): con 200/15 min
