@@ -65,6 +65,7 @@ const router = express.Router();
 
 const { getLicenseByPaymentRef, getLicenseById, getSession, updateSubscription, getDB, audit } = require('../db/database');
 const { requireLicense } = require('../middleware/requireLicense');
+const { setBilling } = require('../db/billing');
 const { stripeApi, subscriptionPeriodEnd } = require('../utils/stripe');
 const rateLimit = require('express-rate-limit');
 
@@ -515,7 +516,11 @@ router.get('/stripe/change-plan/preview', requireLicense, (req, res) => {
                                        el cambio (402) y el plan sigue igual
      trial_end=now (si está en trial) → acaba la prueba y cobra hoy
    Probado contra Stripe en modo test (2026-11-07): con tarjeta rechazada la
-   suscripción queda intacta (mismo precio, mismo trial). */
+   suscripción queda intacta (mismo precio, mismo trial).
+   S24 (C7): el mismo cambio nunca se cobra dos veces. Dos peticiones a la vez comparten el resultado; si la
+   respuesta de Stripe se pierde por el camino, repetir la petición no cobra otra vez (Idempotency-Key) y, si
+   la suscripción ya está en ese plan, solo se pone al día la cuenta. */
+const changing = new Map(); // license.id → { plan, run }
 router.post('/stripe/change-plan', requireLicense, safe(async (req, res) => {
   const license = req.license;
   const c = checkPlanChange(license, req.body?.plan);
@@ -523,19 +528,33 @@ router.post('/stripe/change-plan', requireLicense, safe(async (req, res) => {
   if (!process.env.STRIPE_SECRET_KEY) return res.status(500).json({ error: 'stripe_not_configured' });
   if (!c.priceId) return res.status(500).json({ error: 'stripe_price_not_configured' });
 
+  let now = changing.get(license.id);
+  if (now && now.plan !== c.plan) return res.status(409).json({ error: 'change_in_progress', message: 'Ya hay otro cambio de plan en marcha. Espera a que termine.' });
+  if (!now) {
+    now = { plan: c.plan, run: changePlan(license, c, req.ip).finally(() => changing.delete(license.id)) };
+    changing.set(license.id, now);
+  }
+  const [status, body] = await now.run;
+  res.status(status).json(body);
+}));
+
+/** Cambia el plan en Stripe y en la cuenta. → [status, body]. Nunca lanza. */
+async function changePlan(license, c, ip) {
   try {
     const cur = await stripeApi('GET', `subscriptions/${encodeURIComponent(license.stripe_subscription_id)}`);
     if (!cur.ok) {
       console.error('[STRIPE CHANGE] no se pudo leer la suscripción:', cur.status, cur.data?.error?.message);
-      return res.status(502).json({ error: 'stripe_error' });
+      return [502, { error: 'stripe_error' }];
     }
     const sub = cur.data;
     if (!['active', 'trialing'].includes(sub.status)) {
-      return res.status(409).json({ error: 'subscription_not_active' });
+      return [409, { error: 'subscription_not_active' }];
     }
-    const itemId = sub.items?.data?.[0]?.id;
+    const item = sub.items?.data?.[0];
+    // S24 (C7): ya está en ese plan (el cambio de antes sí se hizo, pero no llegó la respuesta): no se cobra otra vez.
+    if (sub.status === 'active' && item?.price?.id === c.priceId) return planChanged(license, c, sub, ip, ' ya_cobrado');
     const params = {
-      'items[0][id]': itemId,
+      'items[0][id]': item?.id,
       'items[0][price]': c.priceId,
       'billing_cycle_anchor': 'now',
       'proration_behavior': 'none',
@@ -544,33 +563,44 @@ router.post('/stripe/change-plan', requireLicense, safe(async (req, res) => {
     };
     if (sub.status === 'trialing') params.trial_end = 'now';
 
-    const up = await stripeApi('POST', `subscriptions/${encodeURIComponent(sub.id)}`, params);
+    // La llave es la misma mientras el cambio sea el mismo. Stripe repite 24 h lo que contestó, también un rechazo: por eso un
+    // intento contestado con un fallo la cambia (quien arregla su tarjeta puede volver a probar), y un corte de red, no.
+    const failed = getDB().prepare("SELECT COUNT(*) c FROM audit_log WHERE license_id = ? AND event IN ('SUBSCRIPTION_CHANGE_DECLINED', 'SUBSCRIPTION_CHANGE_FAILED')").get(license.id).c;
+    const idempotencyKey = ['cambio', sub.id, item?.price?.id, c.priceId, sub.current_period_start, failed].join('-');
+    const up = await stripeApi('POST', `subscriptions/${encodeURIComponent(sub.id)}`, params, { idempotencyKey });
     if (!up.ok) {
       const err = up.data?.error || {};
       if (up.status === 402 || err.type === 'card_error') {
-        audit('SUBSCRIPTION_CHANGE_DECLINED', { license_id: license.id, ip: req.ip, detail: `${license.plan} → ${c.plan} code=${err.code || '?'} decline=${err.decline_code || '-'}` });
-        return res.status(402).json({ error: 'payment_failed', message: 'No se pudo cobrar la tarjeta. Tu plan no ha cambiado.' });
+        audit('SUBSCRIPTION_CHANGE_DECLINED', { license_id: license.id, ip, detail: `${license.plan} → ${c.plan} code=${err.code || '?'} decline=${err.decline_code || '-'}` });
+        return [402, { error: 'payment_failed', message: 'No se pudo cobrar la tarjeta. Tu plan no ha cambiado.' }];
       }
       console.error('[STRIPE CHANGE] Stripe rechazó el cambio:', up.status, err.message);
-      return res.status(502).json({ error: 'stripe_error' });
+      // 409 = la petición de antes con esta misma llave sigue en marcha: no es otro intento.
+      if (up.status !== 409) audit('SUBSCRIPTION_CHANGE_FAILED', { license_id: license.id, ip, detail: `${license.plan} → ${c.plan} status=${up.status}` });
+      return [502, { error: 'stripe_error' }];
     }
-
-    const updated = up.data;
-    const current_period_ends_at = isoFromUnix(subscriptionPeriodEnd(updated)) || oneMonthFrom(new Date()).toISOString();
-    updateSubscription(license.id, {
-      plan: c.plan, status: 'active', current_period_ends_at,
-      trial_ends_at: null, amount_eur: PLANS[c.plan].eur
-    });
-    audit('SUBSCRIPTION_PLAN_CHANGED_PAID', {
-      license_id: license.id, ip: req.ip,
-      detail: `${license.plan} → ${c.plan} amount=${PLANS[c.plan].eur}€ ends=${current_period_ends_at}${sub.status === 'trialing' ? ' trial_ended' : ''}`
-    });
-    res.json({ success: true, plan: c.plan, amount_eur: PLANS[c.plan].eur, current_period_ends_at });
+    return planChanged(license, c, up.data, ip, sub.status === 'trialing' ? ' trial_ended' : '');
   } catch (e) {
     console.error('[STRIPE CHANGE] Excepción:', e.message);
-    res.status(500).json({ error: 'internal_error' });
+    return [500, { error: 'internal_error' }];
   }
-}));
+}
+
+/** El plan nuevo ya está cobrado: se apunta en la cuenta. */
+function planChanged(license, c, sub, ip, note) {
+  const current_period_ends_at = isoFromUnix(subscriptionPeriodEnd(sub)) || oneMonthFrom(new Date()).toISOString();
+  updateSubscription(license.id, {
+    plan: c.plan, status: 'active', current_period_ends_at,
+    trial_ends_at: null, amount_eur: PLANS[c.plan].eur
+  });
+  // S24: el periodo empieza con el cambio. Un aviso de Stripe de antes ya no pone el plan viejo (C19), y es un contrato nuevo.
+  setBilling(license.id, { stripe_event_at: sub.current_period_start, contract_at: isoFromUnix(sub.current_period_start) || new Date().toISOString() });
+  audit('SUBSCRIPTION_PLAN_CHANGED_PAID', {
+    license_id: license.id, ip,
+    detail: `${license.plan} → ${c.plan} amount=${PLANS[c.plan].eur}€ ends=${current_period_ends_at}${note}`
+  });
+  return [200, { success: true, plan: c.plan, amount_eur: PLANS[c.plan].eur, current_period_ends_at }];
+}
 
 /* POST /api/payments/stripe/cancel   (auth: Bearer)
    Cancela al final del periodo pagado (o al final del trial, sin cobrar):

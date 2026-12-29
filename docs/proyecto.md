@@ -576,7 +576,7 @@ zonas 4 para identificar secciones de la hoja.
   Detalle en `deploy.md`.
 - ✅ **Cobros reales Stripe LIVE** — pago real verificado de punta a punta
   (licencia id=2, trial 14d → 0€ hoy, correo recibido, Portal abierto). Webhook
-  LIVE con los 6 eventos, entrega OK a través de CF.
+  LIVE con los eventos de `deploy.md` §4, entrega OK a través de CF.
 - ✅ **Deuda I** (validar plan antes de llamar a Stripe) — `400 invalid_plan`.
 - ✅ **Deuda K** (1er `invoice.paid` del trial huérfano ya no queda `processed:false`).
 - ✅ **Deuda B** (billing 3 Products con `price_id` + Portal proration=None).

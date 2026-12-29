@@ -1810,6 +1810,7 @@ export default {
     offlineDesc: 'Il peut s’agir de votre connexion ou d’un redémarrage du serveur. Réessayez dans quelques secondes.',
     genericTitle: 'Chargement impossible',
     same_plan: 'Vous avez déjà cette offre.', subscription_not_active: 'Votre abonnement n’est pas actif, l’offre ne peut donc pas être changée.',
+    change_in_progress: 'Un autre changement d’offre est déjà en cours. Attendez quelques secondes et réessayez.',
     ai_credit_used: 'L’IA n’a pas pu terminer. Réessayez. Cette fois, 1 crédit a bien été compté, car elle avait déjà lu une partie des documents.'
   },
   toast: {

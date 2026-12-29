@@ -1810,6 +1810,7 @@ export default {
     offlineDesc: 'Può dipendere dalla tua connessione o dal riavvio del server. Riprova tra qualche secondo.',
     genericTitle: 'Impossibile caricare',
     same_plan: 'Hai già quel piano.', subscription_not_active: 'Il tuo abbonamento non è attivo, quindi non si può cambiare piano.',
+    change_in_progress: 'È già in corso un altro cambio di piano. Aspetta qualche secondo e riprova.',
     ai_credit_used: 'L’IA non è riuscita a finire. Riprova. Questa volta è stato contato 1 credito, perché aveva già letto parte dei documenti.'
   },
   toast: {

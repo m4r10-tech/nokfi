@@ -413,8 +413,10 @@ metadatos como siempre. Todo lo demás (plan, trial, solo tarjeta, `locale`, lí
 
 El plan **mini** lleva `subscription_data[trial_period_days]=14` (tarjeta
 obligatoria, no cobra al instante; cobra el día 14). pro/max sin trial. Una
-tarjeta que ya tuvo trial (misma `card.fingerprint`, aunque cambie el email) no
-repite: el webhook acaba la prueba en el acto y se cobra el primer mes. Si se
+tarjeta que ya tuvo trial (misma `card.fingerprint`, aunque cambie el email o se
+borre la cuenta) no repite: el webhook acaba la prueba en el acto y se cobra el
+primer mes. Si Stripe no contesta en ese momento, la cuenta se crea igual y se
+vuelve a mirar cada hora mientras dure la prueba (S24). Si se
 abandona el pago, Stripe vuelve a `/pricing?plan=<id>&cancelled=true`
 (`/en/pricing` en inglés), y la web redirige a la página de pago `/pago/<id>`
 (`/en/pago/<id>`) con el aviso de pago cancelado (S18b). El
@@ -463,7 +465,12 @@ Aviso previo, sin tocar Stripe.
 | 200 | `{ success: true, plan, amount_eur, current_period_ends_at }` | Cobrado y cambiado |
 | 402 | `{ error: "payment_failed" }` | Tarjeta rechazada: **el plan no cambia** |
 | 409 | `{ error: "same_plan" \| "subscription_not_active" }` | Mismo plan / suscripción no activa |
+| 409 | `{ error: "change_in_progress", message }` | Hay otro cambio, a otro plan, en marcha en esta cuenta (S24) |
 | 400 / 500 / 502 | `invalid_plan`, `not_stripe_customer` / `stripe_not_configured`, `stripe_price_not_configured` / `stripe_error` | |
+
+El mismo cambio nunca se cobra dos veces (S24): dos peticiones a la vez comparten el resultado; la llamada a Stripe lleva
+`Idempotency-Key`, así que repetirla tras un corte no cobra otra vez; y si la suscripción ya está en ese plan (el cambio se hizo,
+pero no llegó la respuesta), solo se pone al día la cuenta.
 
 ### `POST /api/payments/stripe/cancel`  *(auth: Bearer, requireLicense)*
 `cancel_at_period_end=true` en Stripe → `200 { success, cancel_at_period_end: true, current_period_ends_at }`.
@@ -521,13 +528,15 @@ El frontend **no debe** tener botones de PayPal/Coinbase/Revolut.
 
 `POST /api/webhooks/stripe` — llamada exclusivamente por Stripe. Requiere body
 RAW para verificar la firma **HMAC-SHA256** (`verifyStripeSignature`, replay
-±5 min). Procesa estos eventos (el endpoint LIVE tiene los 6 registrados):
+±5 min; si la cabecera trae varias firmas `v1`, porque se está cambiando el secreto, basta con
+que valga una). Procesa estos eventos (los 8 tienen que estar activados en el endpoint LIVE):
 
 - `checkout.session.completed` → alta de suscripción, crea la licencia (con
   `metadata.resume_license_id`: reactiva la cuenta bloqueada, sin licencia nueva).
   El email de la licencia sale de `customer_email`, `metadata.email` o, si la sesión se
   creó sin email (página `/pago`, S18d), de `customer_details.email` (lo que escribió el
   comprador en el formulario de Stripe), recortado y en minúsculas
+- `checkout.session.async_payment_succeeded` → paquete de créditos pagado con un método que tarda
 - `invoice.paid` → renovación (o primer cobro real tras el trial); limpia
   `trial_ends_at` solo si `amount_paid > 0`. El 1er `invoice.paid` del trial
   (`billing_reason='subscription_create'`, 0€, sin `invoice.subscription`) se
@@ -539,7 +548,13 @@ RAW para verificar la firma **HMAC-SHA256** (`verifyStripeSignature`, replay
   cuenta bloqueada (`blocked_reason='payment_failed'`, `suspended`), sesiones
   cerradas, la suscripción se cancela ya en Stripe y la factura se anula. Solo se
   reactiva pagando un plan nuevo (`resume-checkout`)
-- `charge.dispute.created` → chargeback → revocación; si el cobro es de un paquete de créditos, solo se retiran los créditos de ese paquete (sin bajar de 0, una sola vez aunque Stripe repita el evento) y la cuenta sigue activa
+- `charge.dispute.created` → chargeback → revocación y se para la suscripción, para no cobrar más (S24); si el cobro es de un paquete de créditos, solo se retiran los créditos de ese paquete (sin bajar de 0, una sola vez aunque Stripe repita el evento) y la cuenta sigue activa
+- `charge.refunded` (S24) → una devolución hecha en el panel de Stripe. Si es de un desistimiento, se apunta como devuelto. Si es
+  **entera** y del último cobro del plan, se para la suscripción y la cuenta queda `expired`; entera y de un paquete, se quitan los
+  créditos que queden de esa compra. Una **parte**, o el cobro de otro mes, solo queda apuntada: la cuenta sigue igual
+
+Al reanudar una cuenta que mientras tanto se ha borrado o revocado, o que ya se había reanudado con otro pago, la suscripción nueva
+se para y el cobro sale en el informe diario para devolverlo a mano (S24).
 
 Los webhooks `paypal`/`coinbase`/`revolut` se retiraron → `404`.
 
@@ -548,7 +563,11 @@ Los webhooks `paypal`/`coinbase`/`revolut` se retiraron → `404`.
 > `invoice.paid` o `customer.subscription.updated` que llega antes que la licencia
 > queda `processed=0` y se responde **`503 { error: "event_pending" }`** para que
 > Stripe lo reintente (solo durante 6 h desde que Stripe creó el evento; una
-> suscripción ya `canceled` no se reintenta).
+> suscripción ya `canceled` no se reintenta). El mismo evento dos veces a la vez se
+> trabaja una sola vez y los dos reciben la misma respuesta (S24).
+>
+> **Orden (S24):** Stripe no manda los eventos en orden. Uno más viejo que el último aplicado a la cuenta
+> (`licenses.stripe_event_at`; para el cobro, `paid_event_at`) no cambia el plan ni la bloquea.
 
 ---
 

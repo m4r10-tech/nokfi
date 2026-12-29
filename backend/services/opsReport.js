@@ -113,7 +113,8 @@ function buildOpsReport(now = new Date(), { localAiUp = null } = {}) {
     mailFails.length > 0 && `${mailFails.reduce((s, m) => s + m.c, 0)} emails no enviados`,
     report.errorsTotal >= 10 && `${report.errorsTotal} errores de la app`,
     report.activity.payment_failed > 0 && `${report.activity.payment_failed} pagos fallidos`,
-    ev('CHARGEBACK_UNRESOLVED') + ev('LICENSE_REVOKED_CHARGEBACK') > 0 && 'Contracargo (chargeback) recibido'
+    ev('CHARGEBACK_UNRESOLVED') + ev('LICENSE_REVOKED_CHARGEBACK') > 0 && 'Contracargo (chargeback) recibido',
+    ev('PAID_WITHOUT_ACCESS') > 0 && 'Se ha cobrado a una cuenta que no puede entrar (revocada, borrada o ya pagada): devuélvelo en Stripe'
   ].filter(Boolean);
   return report;
 }

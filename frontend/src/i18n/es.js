@@ -1813,6 +1813,7 @@ export default {
     offlineDesc: 'Puede ser tu conexión o que el servidor se esté reiniciando. Vuelve a intentarlo en unos segundos.',
     genericTitle: 'No se pudo cargar',
     same_plan: 'Ya tienes ese plan.', subscription_not_active: 'Tu suscripción no está activa, así que no se puede cambiar de plan.',
+    change_in_progress: 'Ya hay otro cambio de plan en marcha. Espera unos segundos e inténtalo de nuevo.',
     ai_credit_used: 'La IA no ha podido terminar. Inténtalo de nuevo. Esta vez sí ha contado 1 crédito, porque ya había leído parte de los documentos.'
   },
   toast: {

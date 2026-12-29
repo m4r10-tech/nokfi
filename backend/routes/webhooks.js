@@ -19,7 +19,8 @@
  *   customer.subscription.deleted      → fin de suscripción (status='expired', sesiones cerradas)
  *   invoice.payment_failed             → renovación rechazada → se para la suscripción
  *                                        y la cuenta queda bloqueada (S15b, U4)
- *   charge.dispute.created             → chargeback → revocación (paquete: solo se quitan sus créditos)
+ *   charge.dispute.created             → chargeback → revocación y fin de los cobros (paquete: solo se quitan sus créditos)
+ *   charge.refunded                    → devolución hecha en el panel de Stripe: entera, se acaba lo que pagaba (S24, C6)
  *   checkout.session.completed (mode=payment, metadata.kind=credit_pack)
  *   checkout.session.async_payment_succeeded → paquete de créditos pagado:
  *                                        suma los créditos UNA vez por sesión (S15b, U1)
@@ -28,6 +29,9 @@
  * guarda processed=0 y se responde 503 para que Stripe lo reintente (antes 200:
  * Stripe no reintentaba nunca). Solo dentro de PENDING_RETRY_WINDOW_S desde que
  * Stripe creó el evento; más tarde ya no va a casar y se responde 200.
+ *
+ * S24: el mismo aviso dos veces a la vez se trabaja una sola vez (inFlight); lo que haya que pedir a Stripe se pide antes de
+ * leer la cuenta, y un aviso más viejo que el último aplicado no la pisa (applyStripeState).
  *
  * (PayPal / Coinbase / Revolut se retiraron al pasar a Stripe-only: solo
  * Stripe acepta nueva suscripción, así que también se eliminaron sus webhooks
@@ -62,8 +66,10 @@ const {
 
 const { sendLicenseKeyEmail, sendLicenseRevokedEmail } = require('../utils/mailer');
 const { fetchWithTimeout } = require('../utils/http');
-const { stripeApi, isGone } = require('../utils/stripe');
-const { getDB, getLicenseById } = require('../db/database');
+const { stripeApi, stopSubscription } = require('../utils/stripe');
+const { getLicenseById } = require('../db/database');
+const { setBilling, endPlan } = require('../db/billing');
+const { checkTrialCard } = require('../services/trials');
 
 /** Ventana en la que un evento sin licencia se devuelve con 503 para que Stripe
  *  lo reintente (los desórdenes reales se resuelven en segundos o minutos). */
@@ -72,7 +78,7 @@ const PENDING = { pending: true };
 
 // Fuente única de planes válidos (config/plans.js). Antes era un literal local
 // ['mini','pro','max'] duplicado en payments.js/admin.js/database.js → drift.
-const { VALID_PLANS, CREDIT_PACKS } = require('../config/plans');
+const { VALID_PLANS, CREDIT_PACKS, planHasTrial } = require('../config/plans');
 const { grantPack, purchaseByPaymentIntent, revokePackCredits } = require('../db/credits');
 
 /** Coerce un plan entrante a un id conocido, con 'mini' como conservador. */
@@ -167,43 +173,60 @@ router.post('/stripe', safe(async (req, res) => {
     return res.json({ received: true, duplicate: true });
   }
 
+  let run = inFlight.get(event.id);
+  if (!run) {
+    run = handleStripeEvent(event, req.ip).finally(() => inFlight.delete(event.id));
+    inFlight.set(event.id, run);
+  }
+  const { status, body } = await run;
+  res.status(status).json(body);
+}));
+
+/** S24 (C24): avisos en curso. Si Stripe manda el mismo dos veces a la vez, el segundo espera y recibe la misma respuesta. */
+const inFlight = new Map(); // event.id → promesa
+
+/** Trabaja un aviso con la firma ya comprobada. → { status, body }. Nunca lanza. */
+async function handleStripeEvent(event, ip) {
   try {
     let result;
     switch (event.type) {
       case 'checkout.session.completed':
-        await handleStripeCheckoutCompleted(event, req.ip);
+        await handleStripeCheckoutCompleted(event, ip);
         break;
       case 'checkout.session.async_payment_succeeded':
         // S15b (U1): un paquete pagado con un método asíncrono se acredita aquí.
-        if (event.data.object?.metadata?.kind === 'credit_pack') await handleCreditPackPaid(event, event.data.object, req.ip);
+        if (event.data.object?.metadata?.kind === 'credit_pack') await handleCreditPackPaid(event, event.data.object, ip);
         else recordPaymentEvent({ provider: 'stripe', event_id: event.id, event_type: event.type, processed: true });
         break;
       case 'invoice.paid':
-        result = await handleStripeInvoicePaid(event, req.ip);
+        result = await handleStripeInvoicePaid(event, ip);
         break;
       case 'customer.subscription.updated':
-        result = await handleStripeSubscriptionUpdated(event, req.ip);
+        result = await handleStripeSubscriptionUpdated(event, ip);
         break;
       case 'customer.subscription.deleted':
-        await handleStripeSubscriptionDeleted(event, req.ip);
+        await handleStripeSubscriptionDeleted(event, ip);
         break;
       case 'invoice.payment_failed':
-        await handleStripeInvoicePaymentFailed(event, req.ip);
+        await handleStripeInvoicePaymentFailed(event, ip);
         break;
       case 'charge.dispute.created': {
         // Sesión 2 (#1/#16): la revocación solo marca el evento como procesado
         // si realmente encontró y revocó la licencia. Si no, 500 → Stripe
         // reintenta el evento (antes se tragaba el contracargo en silencio).
-        const revoked = await handleChargebackByPaymentRef('stripe', event.data.object, req.ip);
+        const revoked = await handleChargebackByPaymentRef('stripe', event.data.object, ip);
         recordPaymentEvent({
           provider: 'stripe', event_id: event.id, event_type: event.type,
           license_id: revoked ? revoked.id : null, processed: !!revoked
         });
         if (!revoked) {
-          return res.status(500).json({ error: 'dispute_unresolved' });
+          return { status: 500, body: { error: 'dispute_unresolved' } };
         }
         break;
       }
+      case 'charge.refunded':
+        await handleStripeChargeRefunded(event, ip);
+        break;
       default:
         // Eventos no manejados explícitamente: se registran como procesados
         // para no reintentarlos en bucle.
@@ -214,15 +237,35 @@ router.post('/stripe', safe(async (req, res) => {
     if (result === PENDING) {
       const age = Date.now() / 1000 - Number(event.created || 0);
       if (!event.created || age < PENDING_RETRY_WINDOW_S) {
-        return res.status(503).json({ error: 'event_pending', retry: true });
+        return { status: 503, body: { error: 'event_pending', retry: true } };
       }
     }
-    res.json({ received: true });
+    return { status: 200, body: { received: true } };
   } catch (e) {
     console.error('[WEBHOOK STRIPE] Error procesando evento:', e.message);
-    res.status(500).json({ error: 'processing_failed' });
+    return { status: 500, body: { error: 'processing_failed' } };
   }
-}));
+}
+
+/**
+ * S24 (C19): escribe en la cuenta lo que dice un aviso de Stripe. Relee la cuenta aquí mismo, sin esperas en medio, y:
+ *   - un aviso más viejo que el último aplicado no toca el plan (Stripe no los manda en orden). Los del mismo segundo valen todos;
+ *   - el cobro (`payment`) lleva su propio reloj: el más nuevo es el que cuenta;
+ *   - ninguno cambia una cuenta revocada, ni desbloquea una parada por impago (eso lo hace pagar un plan nuevo).
+ * → true si se ha aplicado al plan.
+ */
+function applyStripeState(license_id, event, state, payment = null) {
+  const license = getLicenseById(license_id);
+  if (!license) return false; // borrada mientras se hablaba con Stripe
+  const at = Number(event.created) || Math.floor(Date.now() / 1000);
+  const fresh = at >= (license.stripe_event_at || 0);
+  const paid = !!payment && at >= (license.paid_event_at || 0);
+  const fields = { ...(paid ? payment : {}), ...(fresh ? state : {}) };
+  if (license.status === 'revoked' || (license.blocked_reason && fields.status === 'active')) delete fields.status;
+  updateSubscription(license.id, fields);
+  setBilling(license.id, { stripe_event_at: fresh ? at : undefined, paid_event_at: paid ? at : undefined });
+  return fresh;
+}
 
 /** checkout.session.completed — alta inicial de la suscripción → crea la licencia. */
 async function handleStripeCheckoutCompleted(event, ip) {
@@ -268,6 +311,7 @@ async function handleStripeCheckoutCompleted(event, ip) {
   // checkout lo pidió con trial). pro/max y cualquier suscripción sin trial
   // tienen sub.trial_end === null → dejamos trial_ends_at en null (no en trial).
   let trial_ends_at = null;
+  let trial_check = 0;
   if (subId) {
     try {
       const sub = await fetchStripeSubscription(subId);
@@ -282,15 +326,24 @@ async function handleStripeCheckoutCompleted(event, ip) {
       // P4 (Q4): una tarjeta que ya tuvo trial no repite prueba → se acaba hoy y
       // se cobra el primer mes. Nunca lanza (un fallo aquí no puede duplicar la licencia).
       if (trial_ends_at) {
-        const t = await enforceSingleTrialPerCard(sub, ip);
+        const t = await checkTrialCard(sub, ip);
         if (t.ended) {
           trial_ends_at = null;
           current_period_ends_at = t.current_period_ends_at || current_period_ends_at;
         }
+        trial_check = t.pending ? 1 : 0;
       }
     } catch (e) {
       console.error('[WEBHOOK STRIPE] no se pudo fetch la suscripción %s: %s', subId, e.message);
+      trial_check = planHasTrial(plan) ? 1 : 0; // S24: se mira más tarde (services/trials.js)
     }
+  }
+
+  // S24 (C24): desde aquí ya no hay esperas. Si esta compra ya tiene cuenta (Stripe repitió el aviso), no se crea otra.
+  const known = getLicenseByPaymentRef('stripe', session.id);
+  if (known) {
+    recordPaymentEvent({ provider: 'stripe', event_id: event.id, event_type: event.type, license_id: known.id, processed: true });
+    return;
   }
 
   // payment_ref = session.id → compatible con el endpoint /reveal (Fase 1).
@@ -311,6 +364,7 @@ async function handleStripeCheckoutCompleted(event, ip) {
   if (cancel_at_period_end) {
     updateSubscription(license.id, { cancel_at_period_end: 1 });
   }
+  setBilling(license.id, { contract_at: isoFromUnix(event.created) || new Date().toISOString(), trial_check });
 
   recordPaymentEvent({
     provider: 'stripe', event_id: event.id, event_type: event.type,
@@ -382,18 +436,23 @@ async function handleStripeInvoicePaid(event, ip) {
   const actuallyPaid = (typeof invoice.amount_paid === 'number' && invoice.amount_paid > 0);
   // S15b: una cuenta bloqueada por impago solo se reactiva pagando un plan nuevo
   // (resume-checkout); un evento tardío de la suscripción parada no la desbloquea.
-  updateSubscription(license.id, {
-    status: license.blocked_reason ? undefined : 'active',
+  //
+  // pi_… del cobro: es la referencia por la que llegan los chargebacks
+  // (charge.dispute.created). En modo suscripción el checkout NO lo trae, así
+  // que invoice.paid es la fuente fiable que rellena payment_intent_ref.
+  const payment_intent_ref = (await resolveInvoicePaymentIntent(invoice)) || undefined;
+  applyStripeState(license.id, event, {
+    status: 'active',
     current_period_ends_at,
     stripe_customer_id: customerId || undefined,
-    amount_eur: amount_eur ?? undefined,
-    // pi_… del cobro: es la referencia por la que llegan los chargebacks
-    // (charge.dispute.created). En modo suscripción el checkout NO lo trae, así
-    // que invoice.paid es la fuente fiable que rellena payment_intent_ref.
-    payment_intent_ref: (await resolveInvoicePaymentIntent(invoice)) || undefined,
     // null explícito fuerza el WRITE (ver bug C). Solo cuando cobró de verdad.
     ...(actuallyPaid ? { trial_ends_at: null } : {})
-  });
+  }, actuallyPaid ? { payment_intent_ref, amount_eur: amount_eur ?? undefined } : null);
+  // S24 (C5): a una cuenta revocada no se le cobra más. Lo ya cobrado sale en el informe diario para devolverlo a mano.
+  if (actuallyPaid && getLicenseById(license.id)?.status === 'revoked') {
+    await stopSubscription(subId);
+    audit('PAID_WITHOUT_ACCESS', { license_id: license.id, ip, detail: `sub=${subId} invoice=${invoice.id} pi=${payment_intent_ref || '?'}` });
+  }
 
   recordPaymentEvent({
     provider: 'stripe', event_id: event.id, event_type: event.type,
@@ -441,10 +500,8 @@ async function handleStripeSubscriptionUpdated(event, ip) {
   } else {
     status = 'active'; // trialing | active
   }
-  // S15b: bloqueada por impago → sigue bloqueada hasta pagar un plan nuevo.
-  if (license.blocked_reason && status === 'active') status = license.status;
 
-  updateSubscription(license.id, {
+  const applied = applyStripeState(license.id, event, {
     plan, status,
     current_period_ends_at,
     cancel_at_period_end,
@@ -453,7 +510,9 @@ async function handleStripeSubscriptionUpdated(event, ip) {
   });
 
   const prevPlan = license.plan;
-  if (status === 'expired') {
+  if (!applied) {
+    audit('SUBSCRIPTION_UPDATE_LATE', { license_id: license.id, ip, detail: `sub=${sub.id} plan=${plan} status=${status}: más viejo que lo ya aplicado, no cambia nada` });
+  } else if (status === 'expired') {
     // La cancelación efectiva (fin de periodo) la trata subscription.deleted;
     // aquí rara vez llega 'canceled' directo, pero nos cubrimos.
     deleteSessionsForLicense(license.id);
@@ -481,12 +540,7 @@ async function handleStripeSubscriptionDeleted(event, ip) {
     return;
   }
 
-  updateSubscription(license.id, {
-    status: 'expired',
-    cancel_at_period_end: 1,
-    current_period_ends_at: isoFromUnix(sub.ended_at || subscriptionPeriodEnd(sub))
-  });
-  deleteSessionsForLicense(license.id);
+  endPlan(license.id, isoFromUnix(sub.ended_at || subscriptionPeriodEnd(sub)));
 
   audit('SUBSCRIPTION_DELETED', { license_id: license.id, ip, detail: `sub=${sub.id}` });
   recordPaymentEvent({ provider: 'stripe', event_id: event.id, event_type: event.type, license_id: license.id, processed: true });
@@ -511,7 +565,10 @@ async function handleStripeInvoicePaymentFailed(event, ip) {
     return;
   }
 
-  if (invoice.billing_reason === 'subscription_create' || license.status === 'revoked') {
+  if (license.status === 'revoked') await stopSubscription(subId); // S24 (C5): que no lo siga intentando
+  // S24 (C19): si después de este fallo ya se cobró, el aviso llega tarde y no bloquea a quien está al día.
+  const late = Number(event.created) < (license.paid_event_at || 0);
+  if (invoice.billing_reason === 'subscription_create' || license.status === 'revoked' || late) {
     recordPaymentEvent({ provider: 'stripe', event_id: event.id, event_type: event.type, license_id: license.id, processed: true });
     return;
   }
@@ -523,18 +580,12 @@ async function handleStripeInvoicePaymentFailed(event, ip) {
   }
 
   // Parar la suscripción en Stripe (sin prorrata ni factura final) y anular la factura.
-  if (process.env.STRIPE_SECRET_KEY) {
-    const del = await stripeApi('DELETE', `subscriptions/${encodeURIComponent(subId)}`, { invoice_now: 'false', prorate: 'false' });
-    if (!del.ok && !isGone(del) && !/canceled/i.test(del.data?.error?.message || '')) {
-      throw new Error(`no se pudo parar la suscripción ${subId}: ${del.status} ${del.data?.error?.code || ""}`);
-    }
+  if (await stopSubscription(subId)) {
     if (invoice.id && invoice.status !== 'void') {
       const v = await stripeApi('POST', `invoices/${encodeURIComponent(invoice.id)}/void`);
       if (!v.ok) console.warn('[WEBHOOK STRIPE] no se pudo anular la factura %s: %s', invoice.id, v.data?.error?.message);
     }
     audit('SUBSCRIPTION_STOPPED_PAYMENT_FAILED', { license_id: license.id, ip, detail: `sub=${subId} invoice=${invoice.id || '?'}` });
-  } else {
-    console.warn('[WEBHOOK STRIPE] sin STRIPE_SECRET_KEY: la suscripción %s no se ha parado en Stripe', subId);
   }
 
   recordPaymentEvent({ provider: 'stripe', event_id: event.id, event_type: event.type, license_id: license.id, processed: true });
@@ -584,12 +635,6 @@ async function handleCreditPackPaid(event, session, ip) {
 
 /** S15b (U4): checkout.session.completed de resume-checkout → reactiva la misma licencia. */
 async function resumeBlockedLicense(event, session, ip) {
-  const license = getLicenseById(Number(session.metadata.resume_license_id));
-  if (!license) {
-    console.warn('[WEBHOOK STRIPE] reanudar: licencia %s ya no existe', session.metadata.resume_license_id);
-    recordPaymentEvent({ provider: 'stripe', event_id: event.id, event_type: event.type, processed: true });
-    return;
-  }
   const subId = session.subscription;
   let plan = coerceStripePlan(session.metadata?.plan);
   let current_period_ends_at;
@@ -600,44 +645,26 @@ async function resumeBlockedLicense(event, session, ip) {
   } catch (e) {
     console.error('[WEBHOOK STRIPE] reanudar: no se pudo leer la suscripción %s: %s', subId, e.message);
   }
+  // S24: la cuenta se borró o se revocó mientras pagaba, o ya se había reanudado con otro pago: lo que acaba de contratar no
+  // sirve para nada. Se para para que no se cobre cada mes, y lo cobrado sale en el informe diario para devolverlo a mano.
+  const license = getLicenseById(Number(session.metadata.resume_license_id));
+  const twice = license?.status === 'active' && license.stripe_subscription_id !== subId;
+  if (!license || license.status === 'revoked' || twice) {
+    await stopSubscription(subId);
+    audit('PAID_WITHOUT_ACCESS', { license_id: license?.id || null, ip, detail: `reanudar: sub=${subId} (${!license ? 'cuenta borrada' : twice ? 'ya reanudada' : 'cuenta revocada'})` });
+    recordPaymentEvent({ provider: 'stripe', event_id: event.id, event_type: event.type, license_id: license?.id || null, processed: true });
+    return;
+  }
   const amount_eur = session.amount_total ? session.amount_total / 100 : undefined;
   updateSubscription(license.id, {
     plan, status: 'active', blocked_reason: null, billing_model: 'subscription',
     stripe_subscription_id: subId, stripe_customer_id: session.customer || undefined,
     current_period_ends_at, cancel_at_period_end: 0, trial_ends_at: null, amount_eur
   });
+  // S24: suscripción nueva, reloj nuevo; y contrato nuevo, desde hoy.
+  setBilling(license.id, { stripe_event_at: null, contract_at: isoFromUnix(event.created) || new Date().toISOString() });
   recordPaymentEvent({ provider: 'stripe', event_id: event.id, event_type: event.type, license_id: license.id, amount_eur: amount_eur ?? null, processed: true });
   audit('SUBSCRIPTION_RESUMED', { license_id: license.id, ip, detail: `plan=${plan} sub=${subId}` });
-}
-
-/** S15b (P4, Q4): huella de la tarjeta del trial. Si ya tuvo trial, se acaba la
- *  prueba ahora (Stripe cobra el primer mes; si el cobro falla llega
- *  invoice.payment_failed y la cuenta queda bloqueada). Si no, se guarda la
- *  huella. No lanza nunca: sin huella (fallo de red) se deja el trial. */
-async function enforceSingleTrialPerCard(sub, ip) {
-  try {
-    if (!process.env.STRIPE_SECRET_KEY) return { ended: false };
-    const pmId = idOf(sub.default_payment_method);
-    if (!pmId) return { ended: false };
-    const pm = await stripeApi('GET', `payment_methods/${encodeURIComponent(pmId)}`);
-    const fingerprint = pm.ok ? pm.data?.card?.fingerprint : null;
-    if (!fingerprint) return { ended: false };
-    const seen = getDB().prepare('SELECT 1 FROM trial_fingerprints WHERE fingerprint = ?').get(fingerprint);
-    if (!seen) {
-      getDB().prepare('INSERT OR IGNORE INTO trial_fingerprints (fingerprint) VALUES (?)').run(fingerprint);
-      return { ended: false };
-    }
-    const up = await stripeApi('POST', `subscriptions/${encodeURIComponent(sub.id)}`, { trial_end: 'now', proration_behavior: 'none' });
-    if (!up.ok) {
-      console.error('[WEBHOOK STRIPE] no se pudo acabar el trial repetido de %s: %s', sub.id, up.data?.error?.message);
-      return { ended: false };
-    }
-    audit('TRIAL_REPEATED_CARD', { ip, detail: `sub=${sub.id} sin trial: la tarjeta ya tuvo uno` });
-    return { ended: true, current_period_ends_at: isoFromUnix(subscriptionPeriodEnd(up.data)) };
-  } catch (e) {
-    console.error('[WEBHOOK STRIPE] anti-trial: %s', e.message);
-    return { ended: false };
-  }
 }
 
 /** Trae la suscripción de Stripe (para current_period_end / items / trial_end
@@ -665,22 +692,24 @@ async function fetchStripeSubscription(subId) {
 /**
  * Verifica la firma de un webhook de Stripe sin depender del SDK oficial.
  * Esquema documentado por Stripe: HMAC-SHA256 sobre `${timestamp}.${rawBody}`
- * comparado con el valor `v1` de la cabecera `Stripe-Signature`.
+ * comparado con los valores `v1` de la cabecera `Stripe-Signature`. S24 (C24): mientras se cambia
+ * el secreto en Stripe llegan dos firmas `v1` (la del viejo y la del nuevo): basta con que valga una.
  */
 function verifyStripeSignature(rawBody, signatureHeader, secret) {
-  const parts = Object.fromEntries(signatureHeader.split(',').map(p => p.split('=')));
-  const timestamp = parts.t;
-  const expectedSig = parts.v1;
-  if (!timestamp || !expectedSig) throw new Error('Cabecera de firma malformada');
+  const parts = signatureHeader.split(',').map(p => p.split('='));
+  const timestamp = parts.find(([k]) => k === 't')?.[1];
+  const signatures = parts.filter(([k, v]) => k === 'v1' && v).map(([, v]) => v);
+  if (!timestamp || !signatures.length) throw new Error('Cabecera de firma malformada');
 
   const signedPayload = `${timestamp}.${rawBody.toString('utf8')}`;
   const computedSig = crypto.createHmac('sha256', secret).update(signedPayload).digest('hex');
 
   const a = Buffer.from(computedSig, 'utf8');
-  const b = Buffer.from(expectedSig, 'utf8');
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-    throw new Error('Firma no coincide');
-  }
+  const valid = signatures.some((sig) => {
+    const b = Buffer.from(sig, 'utf8');
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  });
+  if (!valid) throw new Error('Firma no coincide');
 
   // Prevención de replay: rechazar eventos con timestamp de más de 5 minutos de antigüedad
   const age = Math.abs(Date.now() / 1000 - Number(timestamp));
@@ -738,16 +767,55 @@ async function handleChargebackByPaymentRef(provider, dispute, ip) {
     return null;
   }
 
-  updateLicense(license.id, { status: 'revoked' });
-  deleteSessionsForLicense(license.id);
+  if (license.status !== 'revoked') { // si Stripe repite el aviso, ni otro apunte ni otro email
+    updateLicense(license.id, { status: 'revoked' });
+    deleteSessionsForLicense(license.id);
 
-  audit('LICENSE_REVOKED_CHARGEBACK', { license_id: license.id, ip, detail: `provider=${provider} dispute=${dispute.id}` });
+    audit('LICENSE_REVOKED_CHARGEBACK', { license_id: license.id, ip, detail: `provider=${provider} dispute=${dispute.id}` });
 
-  sendLicenseRevokedEmail({ to: license.email, reason: 'disputa de pago (chargeback)' }).catch(e =>
-    console.error('[EMAIL] Fallo enviando aviso de revocación:', e.message)
-  );
+    sendLicenseRevokedEmail({ to: license.email, reason: 'disputa de pago (chargeback)' }).catch(e =>
+      console.error('[EMAIL] Fallo enviando aviso de revocación:', e.message)
+    );
+  }
+  // S24 (C5): sin acceso, sin cobros. Si Stripe no la para → 500 y repite el aviso.
+  if (license.stripe_subscription_id) await stopSubscription(license.stripe_subscription_id);
 
   return license;
+}
+
+/**
+ * charge.refunded — S24 (C6): una devolución hecha a mano en el panel de Stripe también surte efecto en Nokfi.
+ *   De un paquete       → si es entera, fuera los créditos que queden de esa compra.
+ *   Del plan            → si es entera y del último cobro, se para la suscripción y se acaba el plan.
+ * Una parte, o el cobro de otro mes, solo queda apuntada: es un descuento o un arreglo y la cuenta sigue igual.
+ */
+async function handleStripeChargeRefunded(event, ip) {
+  const charge = event.data.object;
+  const pi = idOf(charge.payment_intent);
+  const full = charge.refunded === true;
+  const done = (name, license_id = null) => {
+    audit(name, { license_id, ip, detail: `pi=${pi} devuelto=${charge.amount_refunded}/${charge.amount}` });
+    recordPaymentEvent({ provider: 'stripe', event_id: event.id, event_type: event.type, license_id, processed: true });
+  };
+
+  const purchase = purchaseByPaymentIntent(pi);
+  if (purchase) {
+    if (full) revokePackCredits(purchase.id);
+    return done(full ? 'CREDIT_PACK_REFUNDED' : 'REFUND_NOTED', purchase.license_id);
+  }
+
+  let license = getLicenseByPaymentIntent('stripe', pi);
+  let current = !!license;
+  if (!license && process.env.STRIPE_SECRET_KEY) {
+    const invoice = await invoiceOfCharge(charge); // si Stripe no contesta, lanza → 500 y repite el aviso
+    license = getLicenseByStripeSubscriptionId(invoiceSubscriptionId(invoice));
+    current = !!license && idOf((await fetchStripeSubscription(license.stripe_subscription_id)).latest_invoice) === invoice.id;
+  }
+  if (!license) return done('REFUND_WITHOUT_ACCOUNT');
+  if (!full || !current) return done('REFUND_NOTED', license.id);
+  if (license.stripe_subscription_id) await stopSubscription(license.stripe_subscription_id);
+  endPlan(license.id, new Date().toISOString());
+  done('SUBSCRIPTION_ENDED_REFUND', license.id);
 }
 
 /**
@@ -759,23 +827,19 @@ async function handleChargebackByPaymentRef(provider, dispute, ip) {
 async function resolveLicenseForDisputeViaStripe(dispute) {
   if (!process.env.STRIPE_SECRET_KEY) return null;
   try {
-    let chargeId = dispute.charge || null;
-    if (!chargeId && dispute.payment_intent) {
-      const piObj = await fetchStripeObject(`payment_intents/${dispute.payment_intent}`);
-      chargeId = piObj?.latest_charge || null;
-    }
-    if (!chargeId) return null;
-    const charge = await fetchStripeObject(`charges/${chargeId}`);
-    const invoiceId = charge?.invoice;
-    if (!invoiceId) return null;
-    const invoice = await fetchStripeObject(`invoices/${invoiceId}`);
-    const subId = invoiceSubscriptionId(invoice);
-    if (!subId) return null;
-    return getLicenseByStripeSubscriptionId(subId) || null;
+    const invoice = await invoiceOfCharge({ id: dispute.charge, payment_intent: dispute.payment_intent });
+    return getLicenseByStripeSubscriptionId(invoiceSubscriptionId(invoice)) || null;
   } catch (e) {
     console.error('[CHARGEBACK] Resolución vía Stripe API falló:', e.message);
     return null;
   }
+}
+
+/** Factura de Stripe de un cobro: cobro → factura (los avisos nuevos no la traen; con la versión fijada, sí). null si no tiene. */
+async function invoiceOfCharge({ id, payment_intent }) {
+  const chargeId = id || (payment_intent && idOf((await fetchStripeObject(`payment_intents/${idOf(payment_intent)}`))?.latest_charge));
+  const invoiceId = chargeId && idOf((await fetchStripeObject(`charges/${chargeId}`))?.invoice);
+  return invoiceId ? fetchStripeObject(`invoices/${invoiceId}`) : null;
 }
 
 /** pi_… del cobro de una factura. Si el evento (versión ≥ basil) no lo trae

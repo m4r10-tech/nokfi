@@ -1810,6 +1810,7 @@ export default {
     offlineDesc: 'It may be your connection or the server restarting. Try again in a few seconds.',
     genericTitle: 'Couldn’t load',
     same_plan: 'You already have that plan.', subscription_not_active: 'Your subscription is not active, so the plan cannot be changed.',
+    change_in_progress: 'Another plan change is already in progress. Wait a few seconds and try again.',
     ai_credit_used: 'The AI could not finish. Try again. This time it did count as 1 credit, because it had already read part of the documents.'
   },
   toast: {
