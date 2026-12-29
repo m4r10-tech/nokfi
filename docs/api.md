@@ -72,7 +72,7 @@ Primer acceso (licencia sin contraseña todavía).
 |--------|------|--------|
 | 201 | `{ success: true, token, expires_at, license }` | Activación correcta |
 | 409 | `{ error: "already_activated" }` | Ya tiene contraseña → `/login` |
-| 403 | `{ error: "account_blocked", reason: "payment_failed", resume_token, email, plan }` | Alta bloqueada nada más nacer (tarjeta que ya tuvo trial y el primer cobro falla): guarda la contraseña y da el `resume_token` para pagar un plan, como el login |
+| 403 | `{ error: "account_blocked", reason: "payment_failed", resume_token, email, plan, buyer }` | Alta bloqueada nada más nacer (tarjeta que ya tuvo trial y el primer cobro falla): guarda la contraseña y da el `resume_token` para pagar un plan, como el login |
 | 403 | `{ error: "license_inactive" }` | Suspendida/revocada (mensaje distingue) |
 | 404 | `{ error: "not_found" }` | email+clave no coinciden (anti-enumeración) |
 | 400 | `{ error: "weak_password" \| "invalid_email" \| "invalid_key_format" }` | Validación |
@@ -85,7 +85,7 @@ Primer acceso (licencia sin contraseña todavía).
 | 200 | `{ success: true, token, expires_at, license }` | Login correcto |
 | 409 | `{ error: "not_activated" }` | No tiene contraseña → flujo `/activate` (también si está bloqueada por impago y nunca se activó) |
 | 401 | `{ error: "invalid_credentials" }` | Credenciales incorrectas (mensaje SIEMPRE genérico) |
-| 403 | `{ error: "account_blocked", reason: "payment_failed", resume_token, email, plan }` | Cuenta bloqueada por una renovación rechazada **y contraseña correcta**. `resume_token` solo sirve para `POST /api/payments/stripe/resume-checkout` (con contraseña mala → 401 genérico) |
+| 403 | `{ error: "account_blocked", reason: "payment_failed", resume_token, email, plan, buyer }` | Cuenta bloqueada por una renovación rechazada **y contraseña correcta**. `resume_token` solo sirve para `POST /api/payments/stripe/resume-checkout` (con contraseña mala → 401 genérico) |
 | 400 | `{ error: "invalid_input" }` | Formato inválido |
 
 ### `POST /api/auth/verify`
@@ -209,6 +209,8 @@ Cambia la contraseña SOLO de la licencia indicada (del email verificado),
   "current_period_ends_at": "2026-08-19T00:00:00Z",
   "cancel_at_period_end": false,
   "trial_ends_at": "2026-08-10T00:00:00Z",
+  "buyer": "consumer",
+  "withdrawal_until": "2026-08-10",
   "device_name": "Chrome en Windows",
   "created_at": "2026-06-19 12:00:00",
   "ai_quota": 10
@@ -218,6 +220,10 @@ Cambia la contraseña SOLO de la licencia indicada (del email verificado),
   (la creó el admin a mano).
 - `has_subscription`: `true` si hay `stripe_customer_id` (puede abrir el Portal).
 - `trial_ends_at`: ISO futuro si está en trial, `null` si no.
+- `buyer` (S24): `"business"` (contrató para su actividad), `"consumer"` (como particular) o `null` (contrató antes de que
+  `/pago` lo preguntara: cuenta como negocio). Quien dijo que era un particular pasa a `"business"` en cuanto emite una factura de verdad.
+- `withdrawal_until` (S24): último día (AAAA-MM-DD) en que un particular puede desistir de algo de lo que ha contratado, o
+  `null`. Ver §3 bis.
 
 ---
 
@@ -388,7 +394,12 @@ auditoría y metadatos son idénticos en los dos modos.
 Crea una Checkout Session en modo **suscripción** mensual, **solo con tarjeta**
 (`payment_method_types[0]=card`; los paquetes de créditos mantienen los métodos dinámicos).
 
-**Body:** `{ email?, plan: "mini" | "pro" | "max", locale?, embedded? }`
+**Body:** `{ email?, plan: "mini" | "pro" | "max", locale?, embedded?, buyer?: "business" | "consumer", start_now?: true }`
+
+**`buyer` (S24)**: si contrata para su actividad o como particular; lo pregunta `/pago`. Un particular tiene que pedir
+expresamente que el servicio empiece ya (`start_now: true`, su casilla de `/pago`): así, si desiste, paga los días que lo haya
+usado (arts. 98.8 y 108 del RDL 1/2007). Va en los metadatos de la sesión y de la suscripción, y el webhook lo guarda en
+`licenses.buyer`. Sin `buyer` la cuenta queda sin ese dato y se trata como de un negocio.
 
 **`email` es opcional (S18d).** La página de pago `/pago/<plan>` crea la sesión nada más
 entrar, sin email, para que el formulario de Stripe (que tarda unos segundos en arrancar)
@@ -405,6 +416,7 @@ metadatos como siempre. Todo lo demás (plan, trial, solo tarjeta, `locale`, lí
 | 200 | `{ client_secret }` | Con `embedded: true` (pago integrado, S18) |
 | 400 | `{ error: "invalid_email" }` | Se envió un `email` no válido (sin `email` no es un error) |
 | 400 | `{ error: "invalid_plan" }` | `plan` no está en `VALID_PLANS` (**Deuda I** — antes se coaccionaba a mini; ahora 400 ANTES de tocar Stripe) |
+| 400 | `{ error: "invalid_buyer" \| "start_now_required" }` | `buyer` no es `business` ni `consumer` / un particular sin `start_now: true` (S24) |
 | 500 | `{ error: "stripe_not_configured" }` | Falta `STRIPE_SECRET_KEY` |
 | 500 | `{ error: "stripe_price_not_configured" }` | Falta `STRIPE_PRICE_<PLAN>` (**Deuda B** — price_id no configurado) |
 | 502 | `{ error: "stripe_error" }` | Stripe devolvió error |
@@ -486,7 +498,8 @@ pero no llegó la respuesta), solo se pone al día la cuenta.
 (Checkout `mode=payment` con el Price `STRIPE_PRICE_PACK_<créditos>` y
 `metadata { kind: "credit_pack", pack, license_id }`; junto al botón de pagar,
 `custom_text.submit.message` dice en el idioma de `locale` cuántos créditos se compran y
-que no son reembolsables). Vuelve a
+que no son reembolsables; a quien contrató como particular, que si desiste en 14 días se le
+devuelven los que no haya gastado, S24). Vuelve a
 `/app/configuracion?s=plan&credits=ok` (o `credits=cancelled`). Los créditos los suma
 el webhook `checkout.session.completed` (o `checkout.session.async_payment_succeeded`)
 una sola vez por sesión, nunca este endpoint.
@@ -521,6 +534,28 @@ solo entrega al navegador del comprador).
 ### Rutas retiradas (PayPal / Coinbase / Revolut)
 `/api/payments/{paypal,coinbase,revolut}/*` **ya no existen** → `404 not_found`.
 El frontend **no debe** tener botones de PayPal/Coinbase/Revolut.
+
+---
+
+## 3 bis. Desistir del contrato (`/api/withdrawal`)  — S24
+
+Quien contrata **como particular** puede desistir en 14 días naturales desde que contrata (alta, cambio de plan, volver a pagar una
+cuenta bloqueada o comprar un paquete); si el último día no es hábil, el plazo acaba el siguiente que lo sea. Paga los días del plan
+ya empezados y los créditos que haya gastado, y se le devuelve el resto. **Un negocio no tiene este derecho**: cancela cuando quiera
+y sigue hasta el fin del mes pagado. Cuenta como negocio quien ha emitido alguna factura con Nokfi (las de prueba no), aunque al pagar
+dijera que era un particular: si cree que es un error, manda el formulario y lo decide el dueño de Nokfi. La página es `/app/desistir`. Importes en céntimos.
+
+| Endpoint | Auth | Respuesta |
+|----------|------|-----------|
+| `GET /api/withdrawal/info?lang=` | público | `{ info: [{ title, text: [párrafos], form? }] }`: su derecho y el modelo de formulario, con el texto oficial en es, en, fr, de, it y pl |
+| `GET /api/withdrawal` | Bearer | `{ buyer, email, contracts: [{ id, plan?, credits?, since, until, refund, payments }] }`: de qué puede desistir. `id` = `plan` o `pack-<compra>`; `payments: [{ kind, paid, used, total }]`; `refund` y `payments` son `null` si Stripe no contesta |
+| `POST /api/withdrawal` | Bearer | `{ contract, name, lang }` → `200 { reference, contract, email, created_at, refund_by, refund, payments }`. Desiste en el momento: con `plan` se para la suscripción, la cuenta queda `expired`, se cierran las sesiones y entran también los paquetes sin gastar que sigan en plazo; con un paquete, solo se quitan sus créditos. Un doble clic cuenta una sola vez |
+| `POST /api/withdrawal/request` | público, 5/h por IP | `{ contract: "plan" \| "pack", name, email, lang }` → `200 { received: true }`, siempre igual, exista o no la cuenta. Se apunta y se avisa por email a esa dirección y a Nokfi; no toca la cuenta |
+
+Errores: `400 name_required`, `400 invalid_email` (formulario), `409 withdrawal_closed` (fuera de plazo o no es de un particular),
+`429 rate_limited`. En cada desistimiento salen dos emails: el acuse, con lo que ha dicho, la fecha y la hora, y el aviso a Nokfi con la
+cifra exacta y el enlace al cobro. **El dinero no se devuelve solo**: se hace en el panel de Stripe, y el informe diario lo recuerda
+hasta que `charge.refunded` (o la comprobación de cada hora) dice que está devuelto. Lo que falle se repite cada hora.
 
 ---
 

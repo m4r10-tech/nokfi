@@ -88,22 +88,31 @@ function purchaseByPaymentIntent(payment_intent) {
   return getDB().prepare('SELECT * FROM credit_purchases WHERE payment_intent = ?').get(payment_intent) || null;
 }
 
+/** S24: compras con créditos sin gastar, con los que le quedan a cada una (`left`). Se gastan primero los de la compra más antigua. */
+function unspentPacks(license_id) {
+  let balance = creditBalance(license_id);
+  return getDB().prepare('SELECT * FROM credit_purchases WHERE license_id = ? AND disputed_at IS NULL ORDER BY id DESC').all(license_id)
+    .map((p) => { const left = Math.min(p.credits, balance); balance -= left; return { ...p, left }; })
+    .filter((p) => p.left > 0);
+}
+
 /**
  * Contracargo de un paquete: quita los créditos de ESA compra (sin bajar de 0)
  * y no toca la cuenta ni el plan. Idempotente: si Stripe repite la disputa, no
- * vuelve a restar. @returns {{ removed: number, balance: number, already: boolean }}
+ * vuelve a restar. S24: también al devolverlo o desistir (con `max`, los que le quedaban).
+ * @returns {{ removed: number, balance: number, already: boolean }}
  */
-function revokePackCredits(purchase_id) {
+function revokePackCredits(purchase_id, max = Infinity) {
   const db = getDB();
   return db.transaction(() => {
     const p = db.prepare('SELECT * FROM credit_purchases WHERE id = ?').get(purchase_id);
     if (!p) return null;
     if (p.disputed_at) return { removed: 0, balance: creditBalance(p.license_id), already: true };
-    const removed = Math.min(Number(p.credits) || 0, creditBalance(p.license_id));
+    const removed = Math.min(Number(p.credits) || 0, creditBalance(p.license_id), max);
     db.prepare('UPDATE licenses SET ai_credits = ai_credits - ? WHERE id = ?').run(removed, p.license_id);
     db.prepare("UPDATE credit_purchases SET disputed_at = datetime('now') WHERE id = ?").run(p.id);
     return { removed, balance: creditBalance(p.license_id), already: false };
   })();
 }
 
-module.exports = { revokePackCredits, runCreditsSchema, creditBalance, takeCredit, refundCredit, grantPack, listPurchases, purchaseByPaymentIntent };
+module.exports = { revokePackCredits, unspentPacks, runCreditsSchema, creditBalance, takeCredit, refundCredit, grantPack, listPurchases, purchaseByPaymentIntent };

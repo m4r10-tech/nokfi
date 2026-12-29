@@ -82,7 +82,7 @@ const FOOTER = {
   pl: 'To jest automatyczna wiadomość, prosimy na nią nie odpowiadać.'
 };
 
-function baseTemplate({ title, bodyHtml, lang = 'es' }) {
+function baseTemplate({ title, bodyHtml, lang = 'es', canReply = false }) {
   const l = Object.hasOwn(FOOTER, lang) ? lang : 'es';
   return `
   <!DOCTYPE html>
@@ -95,7 +95,7 @@ function baseTemplate({ title, bodyHtml, lang = 'es' }) {
         ${bodyHtml}
       </div>
       <div style="text-align:center;color:#6b6b67;font-size:12px;margin-top:24px;">
-        Nokfi · ${FOOTER[l]}
+        Nokfi${canReply ? '' : ` · ${FOOTER[l]}`}
       </div>
     </div>
   </body>
@@ -115,8 +115,9 @@ function escapeHtml(str) {
    EMAILS CONCRETOS
 ════════════════════════════════════════════════════════════ */
 
-/** Respaldo de la clave de licencia tras un pago confirmado (sección 3 del proyecto) */
-async function sendLicenseKeyEmail({ to, licenseKey, plan }) {
+/** Respaldo de la clave de licencia tras un pago confirmado (sección 3 del proyecto). S24: `withdrawal` = párrafo en HTML con el
+ *  derecho a desistir, solo para quien contrata como particular (utils/withdrawalEmails.js). */
+async function sendLicenseKeyEmail({ to, licenseKey, plan, withdrawal = '' }) {
   const html = baseTemplate({
     title: 'Tu clave de Nokfi',
     bodyHtml: `
@@ -135,6 +136,7 @@ async function sendLicenseKeyEmail({ to, licenseKey, plan }) {
       <p style="color:#6b6b67;font-size:13px;line-height:1.6;">
         Guarda bien la contraseña: la necesitarás para iniciar sesión y para ver tu clave dentro de la app.
       </p>
+      ${withdrawal}
     `
   });
   return dispatch({ to, subject: 'Tu clave de licencia Nokfi', html });

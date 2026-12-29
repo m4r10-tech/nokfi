@@ -58,6 +58,7 @@ const { isEmail } = require('../utils/email');
 const safe = require('../utils/safeRoute');
 const { sendPasswordResetEmail, sendPasswordResetLimitEmail, sendRecoveryOtpEmail, sendRecoveredKeysEmail } = require('../utils/mailer');
 const { aiQuotaForPlan } = require('../db/database');
+const { buyerOf, withdrawalUntil } = require('../services/withdrawals');
 
 const KEY_REGEX = /^[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}$/i;
 const MIN_PASSWORD_LENGTH = 8;
@@ -130,7 +131,7 @@ router.post('/activate', (req, res) => {
     setPasswordHash(license.id, hashPassword(password), device_name || '');
     const { token } = createSession(license.id, ip);
     audit('ACTIVATION_BLOCKED_PAYMENT_FAILED', { license_id: license.id, ip });
-    return res.status(403).json({ error: 'account_blocked', reason: 'payment_failed', resume_token: token, email: license.email, plan: license.plan });
+    return res.status(403).json({ error: 'account_blocked', reason: 'payment_failed', resume_token: token, email: license.email, plan: license.plan, buyer: buyerOf(license) });
   }
 
   if (license.status !== 'active') {
@@ -192,7 +193,7 @@ router.post('/login', (req, res) => {
     if (license.blocked_reason === 'payment_failed' && license.status !== 'revoked'
         && isPasswordSet(license) && verifyPassword(password, license.password_hash)) {
       const { token } = createSession(license.id, ip);
-      return res.status(403).json({ error: 'account_blocked', reason: 'payment_failed', resume_token: token, email: license.email, plan: license.plan });
+      return res.status(403).json({ error: 'account_blocked', reason: 'payment_failed', resume_token: token, email: license.email, plan: license.plan, buyer: buyerOf(license) });
     }
     // Bloqueada sin contraseña todavía (nunca activada): como en una cuenta
     // activa sin contraseña, se invita a activar (el par email+clave ya es válido).
@@ -477,6 +478,8 @@ function publicLicenseView(license) {
     current_period_ends_at: license.current_period_ends_at || null,
     cancel_at_period_end: !!license.cancel_at_period_end,
     trial_ends_at: license.trial_ends_at || null,
+    buyer: buyerOf(license),                           // S24: 'business', 'consumer' o null
+    withdrawal_until: withdrawalUntil(license),        // S24: hasta cuándo puede desistir un particular (AAAA-MM-DD), o null
     device_name: license.device_name || null,
     created_at: license.created_at,
     ai_quota: aiQuotaForPlan(license.plan)

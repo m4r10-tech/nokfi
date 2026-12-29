@@ -53,8 +53,9 @@ function startReminderScheduler() {
     // Resumen mensual (días 1-3 del mes) y reclamación automática de cobros.
     await require('./monthlySummary').runMonthlySummaries().catch(e => console.error('[SUMMARY]', e.message));
     await require('./collections').runAutoCollections().catch(e => console.error('[COLLECTIONS]', e.message));
-    // S24: pruebas sin comprobar.
+    // S24: pruebas sin comprobar y desistimientos a medias o sin devolver.
     await require('./trials').retryTrialChecks().catch(e => console.error('[TRIAL]', e.message));
+    await require('./withdrawals').runWithdrawals().catch(e => console.error('[DESISTIR]', e.message));
     await require('./opsReport').runOpsReport().catch(e => console.error('[OPS]', e.message));
   };
   // Cada hora: todo lo anterior es idempotente (reminders_sent / ops_runs), y así

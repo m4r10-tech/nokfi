@@ -66,6 +66,7 @@ const router = express.Router();
 const { getLicenseByPaymentRef, getLicenseById, getSession, updateSubscription, getDB, audit } = require('../db/database');
 const { requireLicense } = require('../middleware/requireLicense');
 const { setBilling } = require('../db/billing');
+const { buyerOf } = require('../services/withdrawals');
 const { stripeApi, subscriptionPeriodEnd } = require('../utils/stripe');
 const rateLimit = require('express-rate-limit');
 
@@ -188,7 +189,19 @@ const PACK_CHECKOUT_TEXT = {
   it: n => `Stai acquistando ${n} crediti IA di Nokfi. Non scadono e non sono rimborsabili.`,
   pl: n => `Kupujesz ${n} kredytów AI w Nokfi. Nie wygasają i nie podlegają zwrotowi.`
 };
-const packCheckoutMessage = (credits, locale) => (PACK_CHECKOUT_TEXT[locale] || PACK_CHECKOUT_TEXT.es)(credits);
+// S24: un particular tiene 14 días para echarse atrás y paga los créditos que haya gastado; aquí pide poder usarlos ya.
+const PACK_CONSUMER_TEXT = {
+  es: n => `Compras ${n} créditos de IA para Nokfi. No caducan. Pides poder usarlos desde hoy: si desistes en 14 días, te devolvemos los que no hayas gastado.`,
+  en: n => `You are buying ${n} Nokfi AI credits. They never expire. You ask to be able to use them from today: if you withdraw within 14 days, we refund the ones you have not used.`,
+  fr: n => `Vous achetez ${n} crédits d'IA Nokfi. Ils n'expirent pas. Vous demandez à pouvoir les utiliser dès aujourd'hui : si vous vous rétractez dans les 14 jours, nous vous remboursons ceux que vous n'avez pas utilisés.`,
+  de: n => `Du kaufst ${n} KI-Credits für Nokfi. Sie verfallen nicht. Du möchtest sie ab heute nutzen können: Wenn du innerhalb von 14 Tagen widerrufst, erstatten wir dir die nicht genutzten.`,
+  it: n => `Stai acquistando ${n} crediti IA di Nokfi. Non scadono. Chiedi di poterli usare da oggi: se recedi entro 14 giorni, ti rimborsiamo quelli che non hai usato.`,
+  pl: n => `Kupujesz ${n} kredytów AI w Nokfi. Nie wygasają. Prosisz o możliwość korzystania z nich od dziś: jeśli odstąpisz od umowy w ciągu 14 dni, zwrócimy pieniądze za niewykorzystane.`
+};
+const packCheckoutMessage = (credits, locale, buyer) => {
+  const texts = buyer === 'consumer' ? PACK_CONSUMER_TEXT : PACK_CHECKOUT_TEXT;
+  return (texts[locale] || texts.es)(credits);
+};
 
 /* POST /api/payments/stripe/credit-checkout  { pack, locale, embedded? }   (auth: Bearer) → { checkout_url } | { client_secret } */
 router.post('/stripe/credit-checkout', packCheckoutLimiter, requireLicense, safe(async (req, res) => {
@@ -220,7 +233,7 @@ router.post('/stripe/credit-checkout', packCheckoutLimiter, requireLicense, safe
   if (CHECKOUT_LOCALES.includes(req.body?.locale)) params.locale = req.body.locale;
   // El Checkout solo muestra el producto «Paquetes de créditos» y el precio:
   // junto al botón de pagar se dice cuántos créditos se compran.
-  params['custom_text[submit][message]'] = packCheckoutMessage(CREDIT_PACKS[pack].credits, req.body?.locale);
+  params['custom_text[submit][message]'] = packCheckoutMessage(CREDIT_PACKS[pack].credits, req.body?.locale, buyerOf(license));
 
   try {
     const r = await stripeApi('POST', 'checkout/sessions', params);
@@ -288,7 +301,7 @@ router.get('/stripe/reveal', (req, res) => {
 
 /* ──────────────────────────────────────────────────────────
    POST /api/payments/stripe/create-checkout
-   Body: { email?, plan, locale?, embedded? }
+   Body: { email?, plan, locale?, embedded?, buyer?, start_now? }
    Crea una Checkout Session en modo SUBSCRIPTION (pago mensual recurrente)
    para el plan elegido. La licencia se crea en el webhook al recibir el
    `checkout.session.completed` (modo subscription).
@@ -298,6 +311,10 @@ router.get('/stripe/reveal', (req, res) => {
    pide el propio formulario de Stripe. Sin email (o vacío) la sesión va sin
    customer_email ni metadatos de email, en los dos modos; el webhook lo lee
    de customer_details.email. Con email se valida y se manda como siempre.
+
+   S24: `buyer` = 'business' (contrata para su actividad) o 'consumer' (como particular). Un particular tiene
+   que pedir expresamente que el servicio empiece ya (`start_now: true`, su casilla de /pago): sin eso, si
+   desiste no habría que cobrarle ni los días usados (arts. 98.8 y 108.5 del RDL 1/2007).
 ────────────────────────────────────────────────────────── */
 router.post('/stripe/create-checkout', checkoutLimiter, safe(async (req, res) => {
   const rawEmail = req.body?.email;
@@ -316,6 +333,9 @@ router.post('/stripe/create-checkout', checkoutLimiter, safe(async (req, res) =>
     return res.status(400).json({ error: 'invalid_plan' });
   }
   const plan = req.body?.plan;
+  const buyer = req.body?.buyer;
+  if (buyer !== undefined && !['business', 'consumer'].includes(buyer)) return res.status(400).json({ error: 'invalid_buyer' });
+  if (buyer === 'consumer' && req.body?.start_now !== true) return res.status(400).json({ error: 'start_now_required' });
 
   if (!process.env.STRIPE_SECRET_KEY) {
     return res.status(500).json({ error: 'stripe_not_configured' });
@@ -351,7 +371,8 @@ router.post('/stripe/create-checkout', checkoutLimiter, safe(async (req, res) =>
       'subscription_data[metadata][plan]': plan,
       ...(email ? { 'subscription_data[metadata][email]': email } : {}),
       'metadata[plan]': plan,
-      ...(email ? { 'metadata[email]': email } : {})
+      ...(email ? { 'metadata[email]': email } : {}),
+      ...(buyer ? { 'metadata[buyer]': buyer, 'subscription_data[metadata][buyer]': buyer } : {})
     });
 
     // Trial de 14 días CON TARJETA — solo el plan mini. Solo

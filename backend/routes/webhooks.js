@@ -70,6 +70,7 @@ const { stripeApi, stopSubscription } = require('../utils/stripe');
 const { getLicenseById } = require('../db/database');
 const { setBilling, endPlan } = require('../db/billing');
 const { checkTrialCard } = require('../services/trials');
+const withdrawals = require('../services/withdrawals');
 
 /** Ventana en la que un evento sin licencia se devuelve con 503 para que Stripe
  *  lo reintente (los desórdenes reales se resuelven en segundos o minutos). */
@@ -364,7 +365,9 @@ async function handleStripeCheckoutCompleted(event, ip) {
   if (cancel_at_period_end) {
     updateSubscription(license.id, { cancel_at_period_end: 1 });
   }
-  setBilling(license.id, { contract_at: isoFromUnix(event.created) || new Date().toISOString(), trial_check });
+  // S24: si contrata para su negocio o como particular (lo dice en /pago), y desde cuándo.
+  const buyer = ['business', 'consumer'].includes(session.metadata?.buyer) ? session.metadata.buyer : null;
+  setBilling(license.id, { buyer, contract_at: isoFromUnix(event.created) || new Date().toISOString(), trial_check });
 
   recordPaymentEvent({
     provider: 'stripe', event_id: event.id, event_type: event.type,
@@ -375,7 +378,8 @@ async function handleStripeCheckoutCompleted(event, ip) {
     detail: `email=${email} plan=${confirmedPlan} sub=${subId} trial=${trial_ends_at ? '14d' : 'no'}`
   });
 
-  sendLicenseKeyEmail({ to: email, licenseKey: license.key, plan: confirmedPlan }).catch(e =>
+  const withdrawal = withdrawals.keyEmailNote(getLicenseById(license.id), session.locale);
+  sendLicenseKeyEmail({ to: email, licenseKey: license.key, plan: confirmedPlan, withdrawal }).catch(e =>
     console.error('[EMAIL] Fallo enviando clave tras suscripción Stripe:', e.message)
   );
 }
@@ -785,6 +789,7 @@ async function handleChargebackByPaymentRef(provider, dispute, ip) {
 
 /**
  * charge.refunded — S24 (C6): una devolución hecha a mano en el panel de Stripe también surte efecto en Nokfi.
+ *   De un desistimiento → se apunta como devuelto (el plan o los créditos ya se quitaron al desistir).
  *   De un paquete       → si es entera, fuera los créditos que queden de esa compra.
  *   Del plan            → si es entera y del último cobro, se para la suscripción y se acaba el plan.
  * Una parte, o el cobro de otro mes, solo queda apuntada: es un descuento o un arreglo y la cuenta sigue igual.
@@ -797,6 +802,9 @@ async function handleStripeChargeRefunded(event, ip) {
     audit(name, { license_id, ip, detail: `pi=${pi} devuelto=${charge.amount_refunded}/${charge.amount}` });
     recordPaymentEvent({ provider: 'stripe', event_id: event.id, event_type: event.type, license_id, processed: true });
   };
+
+  const w = withdrawals.noteRefund(pi, charge.amount_refunded);
+  if (w) return done('WITHDRAWAL_REFUNDED', w.license_id);
 
   const purchase = purchaseByPaymentIntent(pi);
   if (purchase) {

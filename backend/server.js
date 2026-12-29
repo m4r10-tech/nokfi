@@ -413,6 +413,7 @@ app.use('/api/oauth', oauthRoutes.api);
 app.use('/api/analyses', analysesRoutes);   // historial de análisis (sección 14)
 app.use('/api/profile', profileRoutes);      // perfil de empresa del onboarding (sección 14)
 app.use('/api/payments', paymentsRoutes);   // checkout: /api/payments/stripe/*
+app.use('/api/withdrawal', require('./routes/withdrawal')); // S24: desistir del contrato con Nokfi
 app.use('/api/webhooks', webhooksRoutes);   // confirmación: /api/webhooks/stripe
 app.use('/api/passports', require('./routes/passports')); // S20: pasaporte financiero firmado
 

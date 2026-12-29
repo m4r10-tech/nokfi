@@ -204,7 +204,19 @@ cambio de plan.
   ve la pantalla de bloqueo con opción de pagar un plan nuevo, que reactiva la
   misma cuenta con sus datos.
 - **Un trial por tarjeta**: si la huella de la tarjeta (`card.fingerprint`) ya tuvo
-  trial, la prueba se acaba en el alta y se cobra el primer mes.
+  trial, la prueba se acaba en el alta y se cobra el primer mes. Si Stripe no contesta en
+  ese momento, se vuelve a mirar cada hora (S24).
+- **Para un negocio o como particular (S24)**: `/pago` da por hecho que se contrata para una actividad profesional o empresarial, y
+  quien no, pulsa «Lo contrato como particular». Un **negocio** no puede desistir: cancela cuando quiera y sigue hasta el fin del mes
+  pagado. Quien ha emitido facturas con Nokfi cuenta como negocio, dijera lo que dijera al pagar. Un **particular** tiene 14 días
+  (RDL 1/2007) y paga lo que haya usado: con el plan de 20 €, si desiste el cuarto día de un mes de 30, se le devuelven 17,34 €; de
+  un paquete, los créditos sin gastar. Para eso marca antes una casilla en la que pide empezar ya; sin ella no hay formulario de
+  pago. Lo hace en `/app/desistir` («Desistir del contrato aquí»: en Configuración › Plan, en el pie de la web y en el email de la
+  clave) y se cierra en el momento. Sin entrar en la cuenta hay un formulario que avisa a Nokfi y no cierra nada: quien sabe un
+  email no puede cerrar la cuenta de otro (`services/withdrawals.js`).
+- **Devoluciones (S24)**: el dinero se devuelve siempre a mano, en el panel de Stripe. De cada desistimiento llega un email con la
+  cifra exacta y el enlace al cobro, y el informe diario lo recuerda hasta que esté hecho. Una devolución **entera** del último
+  cobro cierra la cuenta, y la de un paquete quita sus créditos; devolver una **parte** no cambia nada.
 - **Paquetes de créditos (S15b, U1)**: 1 crédito = 1 análisis o lectura de facturas
   con IA (antes «análisis de IA»). Producto de Stripe «Paquetes de créditos» con 3
   Prices de pago único (`STRIPE_PRICE_PACK_50/220/550`): 50 créditos = 5 €, 220 =
@@ -358,7 +370,14 @@ La licencia = la cuenta de pago. Columnas (a Fase 3):
 `current_period_ends_at`, `cancel_at_period_end`, `trial_ends_at`,
 `blocked_reason` (`payment_failed` = bloqueada por renovación rechazada, S15b),
 `key_revealed_at` (/reveal una vez), `device_name` (etiqueta legible, no participa en auth),
-`notes`, `created_at`. Tabla `trial_fingerprints` (huellas de tarjeta que ya tuvieron trial).
+`notes`, `created_at`. De la S24 (`db/billing.js`): `buyer` (`business`, `consumer` o vacío), `contract_at` (desde cuándo
+cuentan los 14 días), `stripe_event_at` y `paid_event_at` (último aviso de Stripe aplicado: uno más viejo no lo pisa) y `trial_check`
+(falta mirar si la tarjeta ya tuvo una prueba). Una referencia de pago, una sola cuenta (`idx_licenses_payment`).
+Tabla `trial_fingerprints` (huellas de tarjeta que ya tuvieron trial, y de qué suscripción).
+
+### `withdrawals` (S24)
+Los desistimientos: referencia, qué contrato, nombre y email de quien desiste, qué hay que devolver de cada cobro, hasta cuándo y si
+ya está devuelto. Al borrar la cuenta se queda la fila sin el nombre ni el email.
 
 ### `sessions`
 Tokens de sesión Bearer.
@@ -454,6 +473,7 @@ Detalle de cada endpoint y sus códigos de error: ver [`api.md`](api.md).
 | Historial | `/api/analyses`, `/api/analyses/:id` | Bearer (scoped por licencia) |
 | Perfil | `GET/PUT /api/profile` | Bearer (scoped por licencia) |
 | Pagos | `GET /api/payments/plans`, `POST .../stripe/create-checkout`, `POST .../create-portal-session`, `GET/POST .../stripe/change-plan[/preview]`, `POST .../stripe/cancel`, `POST .../stripe/resume-checkout`, `GET .../stripe/reveal` | según ruta |
+| Desistir (S24) | `GET/POST /api/withdrawal` · `GET .../info`, `POST .../request` | Bearer · público (con límite) |
 | Webhooks | `POST /api/webhooks/stripe` | firma HMAC (solo Stripe) |
 | Admin | `/api/admin/*` | `ADMIN_SECRET` |
 
@@ -497,7 +517,7 @@ Modal al primer login: nombre de empresa, sector, tamaño, gastos principales.
 Persistido en `company_profiles` vía `GET/PUT /api/profile` (merge parcial,
 debounced acumulando partials). `welcomeCardDismissed` controla la welcome-card.
 
-## 14. Política de licencias (4 escenarios)
+## 14. Política de licencias (6 escenarios)
 
 Para una suscripción Stripe (Fase 3), los estados se ligan al ciclo de vida de la
 sub:
@@ -513,6 +533,9 @@ sub:
 4. **Cancelación (Ajustes o Portal)**: `cancel_at_period_end=true` → sigue activo hasta el
    fin del periodo; al expirar `customer.subscription.deleted` → `expired` y
    sesiones cerradas.
+5. **Desistimiento o devolución entera (S24)**: → `expired` en el momento, suscripción parada y sesiones cerradas.
+6. **Revocada (a mano o por un contracargo)**: `revoked`, sesiones cerradas y, desde la S24, suscripción parada: a quien no
+   puede entrar no se le cobra. Si aun así entra un cobro, sale en el informe diario para devolverlo.
 
 > **`trialing` no es un `status` aparte**: una licencia en trial sigue siendo
 > `status='active'` con `trial_ends_at` futuro. Las métricas lo distinguen por

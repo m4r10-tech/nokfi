@@ -194,8 +194,16 @@ all simulated renewals succeeded`).
   endpoint, añadir un e2e con el formato nuevo.
 - Tarjeta de test Stripe: `4242 4242 4242 4242` (OK), `4000 0000 0000 0341`
   (se guarda pero falla al cobrar: renovación o cambio de plan rechazados).
-- **Al borrar una cuenta** el backend cancela la suscripción y borra el cliente
-  de Stripe (si Stripe falla, la cuenta no se borra y se puede reintentar).
+- **Al borrar una cuenta** (su dueño o el administrador) el backend cancela la suscripción y borra el cliente
+  de Stripe (si Stripe falla, la cuenta no se borra y se puede reintentar). Al **revocarla** desde el panel de
+  administración, o por un contracargo, también se cancela la suscripción (S24).
+- **Devolver dinero (S24)**: siempre a mano, en el panel de Stripe.
+  - *Un desistimiento* (un particular, en 14 días): llega un email con la cifra exacta y el enlace al cobro. Hay 14 días para
+    devolverla, y el informe diario lo recuerda hasta que esté hecha. La cuenta ya se ha cerrado sola.
+  - *Una petición con el formulario, sin entrar en la cuenta*: el email dice si está en plazo, cuánto le tocaría y si parece un negocio.
+    Nokfi no cierra nada: si le corresponde, devolver esa cifra y cancelar su suscripción en Stripe.
+  - *Cualquier otra devolución*: **entera** y del último cobro del plan, la suscripción se para y la cuenta se cierra; entera y de un
+    paquete, se quitan los créditos que queden; una **parte** no cambia nada (es un descuento).
 
 ## 5. Mailer (Resend, provider único)
 
