@@ -1809,7 +1809,8 @@ export default {
     offlineTitle: 'Non riusciamo a collegarci a Nokfi',
     offlineDesc: 'Può dipendere dalla tua connessione o dal riavvio del server. Riprova tra qualche secondo.',
     genericTitle: 'Impossibile caricare',
-    same_plan: 'Hai già quel piano.', subscription_not_active: 'Il tuo abbonamento non è attivo, quindi non si può cambiare piano.'
+    same_plan: 'Hai già quel piano.', subscription_not_active: 'Il tuo abbonamento non è attivo, quindi non si può cambiare piano.',
+    ai_credit_used: 'L’IA non è riuscita a finire. Riprova. Questa volta è stato contato 1 credito, perché aveva già letto parte dei documenti.'
   },
   toast: {
     profileCreated: 'Profilo salvato. Benvenuto in Nokfi!',

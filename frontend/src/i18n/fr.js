@@ -1809,7 +1809,8 @@ export default {
     offlineTitle: 'Impossible de joindre Nokfi',
     offlineDesc: 'Il peut s’agir de votre connexion ou d’un redémarrage du serveur. Réessayez dans quelques secondes.',
     genericTitle: 'Chargement impossible',
-    same_plan: 'Vous avez déjà cette offre.', subscription_not_active: 'Votre abonnement n’est pas actif, l’offre ne peut donc pas être changée.'
+    same_plan: 'Vous avez déjà cette offre.', subscription_not_active: 'Votre abonnement n’est pas actif, l’offre ne peut donc pas être changée.',
+    ai_credit_used: 'L’IA n’a pas pu terminer. Réessayez. Cette fois, 1 crédit a bien été compté, car elle avait déjà lu une partie des documents.'
   },
   toast: {
     profileCreated: 'Profil enregistré. Bienvenue sur Nokfi !',

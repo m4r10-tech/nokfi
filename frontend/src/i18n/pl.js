@@ -1818,7 +1818,8 @@ export default {
     offlineTitle: 'Nie możemy połączyć się z Nokfi',
     offlineDesc: 'Może to być twoje połączenie albo ponowne uruchamianie serwera. Spróbuj za kilka sekund.',
     genericTitle: 'Nie udało się wczytać',
-    same_plan: 'Masz już ten plan.', subscription_not_active: 'Twoja subskrypcja nie jest aktywna, więc nie można zmienić planu.'
+    same_plan: 'Masz już ten plan.', subscription_not_active: 'Twoja subskrypcja nie jest aktywna, więc nie można zmienić planu.',
+    ai_credit_used: 'AI nie zdołała skończyć. Spróbuj ponownie. Tym razem policzono 1 kredyt, bo część dokumentów została już przeczytana.'
   },
   toast: {
     profileCreated: 'Profil zapisany. Witaj w Nokfi!',

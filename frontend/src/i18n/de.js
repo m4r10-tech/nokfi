@@ -1809,7 +1809,8 @@ export default {
     offlineTitle: 'Nokfi ist nicht erreichbar',
     offlineDesc: 'Das kann an deiner Verbindung oder einem Serverneustart liegen. Versuche es in ein paar Sekunden erneut.',
     genericTitle: 'Laden nicht möglich',
-    same_plan: 'Du hast diesen Tarif bereits.', subscription_not_active: 'Dein Abo ist nicht aktiv, daher kann der Tarif nicht gewechselt werden.'
+    same_plan: 'Du hast diesen Tarif bereits.', subscription_not_active: 'Dein Abo ist nicht aktiv, daher kann der Tarif nicht gewechselt werden.',
+    ai_credit_used: 'Die KI konnte nicht fertig werden. Versuche es erneut. Diesmal wurde 1 Credit gezählt, weil sie schon einen Teil der Dokumente gelesen hatte.'
   },
   toast: {
     profileCreated: 'Profil gespeichert. Willkommen bei Nokfi!',

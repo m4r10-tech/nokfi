@@ -51,7 +51,7 @@ function sweep() {
  * @param {string} o.family   familia del trabajo ('folder' | 'invoices' | 'single')
  * @param {number} [o.calls]  presupuesto de llamadas si se crea un job nuevo
  * @param {string} [o.ip]
- * @returns {{ job: object|null, onSuccess: Function, onFailure: Function }}
+ * @returns {{ job: object|null, onSuccess: Function, onFailure: Function }}  onFailure → true si se ha devuelto el crédito
  */
 function acquire(license, { jobId, family, calls = 1, ip } = {}) {
   sweep();
@@ -105,13 +105,13 @@ function bind(license, job, ephemeral = false) {
     job: ephemeral ? null : job,
     onSuccess() { job.succeeded = true; },
     onFailure() {
-      if (!job.succeeded && job.reservation) {
-        try {
-          if (job.reservation.pack) refundCredit(license.id);
-          else releaseAiSlot(license.id, job.reservation.day, job.reservation.slot);
-        } catch (_) { /* no enmascarar */ }
-        job.reservation = null;
-      }
+      if (job.succeeded || !job.reservation) return false;
+      try {
+        if (job.reservation.pack) refundCredit(license.id);
+        else releaseAiSlot(license.id, job.reservation.day, job.reservation.slot);
+      } catch (_) { /* no enmascarar */ }
+      job.reservation = null;
+      return true;
     }
   };
 }

@@ -1809,7 +1809,8 @@ export default {
     offlineTitle: 'We can’t reach Nokfi',
     offlineDesc: 'It may be your connection or the server restarting. Try again in a few seconds.',
     genericTitle: 'Couldn’t load',
-    same_plan: 'You already have that plan.', subscription_not_active: 'Your subscription is not active, so the plan cannot be changed.'
+    same_plan: 'You already have that plan.', subscription_not_active: 'Your subscription is not active, so the plan cannot be changed.',
+    ai_credit_used: 'The AI could not finish. Try again. This time it did count as 1 credit, because it had already read part of the documents.'
   },
   toast: {
     profileCreated: 'Profile saved. Welcome to Nokfi!',

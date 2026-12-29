@@ -68,6 +68,14 @@ const AI_ERROR_RESPONSES = {
   ai_cancelled: [499, 'Análisis cancelado: no se ha descontado de tus créditos.']
 };
 
+/** Respuesta de un fallo de la IA. S24 (C12): si el crédito no se devuelve (un trabajo de varios pasos del que ya había partes
+ *  hechas), se dice, en vez de «no se ha descontado». */
+function aiFailure(code, refunded) {
+  const [status, message] = AI_ERROR_RESPONSES[code];
+  if (refunded) return { status, body: { error: code, message } };
+  return { status, body: { error: code, credit_used: true, message: 'La IA no ha podido terminar. Inténtalo de nuevo. Esta vez sí ha contado 1 crédito, porque ya había leído parte de los documentos.' } };
+}
+
 /** Valida la entrada y prepara la llamada. Devuelve { error } o { plan }. */
 function prepare(task, input, profile, lang, licenseId) {
   input = input && typeof input === 'object' ? input : {};
@@ -192,26 +200,27 @@ async function runAnalysis({ license, task, input, lang, title, jobId, ip, sourc
       signal // S15b T4 (D4): cancelada por el usuario → se devuelve el crédito (onFailure)
     });
   } catch (e) {
-    permit.onFailure();
+    const refunded = permit.onFailure();
     audit('AI_ANALYSIS_FAILED', { license_id: license.id, ip, detail: `task=${task} error=${e.code || e.message}`.slice(0, 200) });
-    if (e instanceof AiError && AI_ERROR_RESPONSES[e.code]) {
-      const [status, message] = AI_ERROR_RESPONSES[e.code];
-      return { status, body: { error: e.code, message } };
-    }
+    if (e instanceof AiError && AI_ERROR_RESPONSES[e.code]) return aiFailure(e.code, refunded);
     console.error('[AI] Excepción:', e.message);
     return { status: 500, body: { error: 'internal_error', message: 'Ha ocurrido un error inesperado. Inténtalo de nuevo en unos minutos.' } };
   }
-  permit.onSuccess();
-
-  audit('AI_ANALYSIS_GENERATED', {
-    license_id: license.id, ip,
-    detail: `task=${task}, chars=${plan.chars}, source=${source}, provider=${result.model}`
-  });
+  // El crédito se da por gastado cuando ya hay algo que entregar (S24, C12): antes, un informe vacío también lo gastaba.
+  const generated = () => {
+    permit.onSuccess();
+    audit('AI_ANALYSIS_GENERATED', {
+      license_id: license.id, ip,
+      detail: `task=${task}, chars=${plan.chars}, source=${source}, provider=${result.model}`
+    });
+  };
 
   if (task === 'folder_map') {
+    generated();
     return { status: 200, body: { notes: P.clean(result.text, 12000), ...jobOut } };
   }
   if (task === 'invoices') {
+    generated();
     return { status: 200, body: { invoices: P.normalizeInvoices(result.json, plan.files), ...jobOut } };
   }
 
@@ -225,8 +234,10 @@ async function runAnalysis({ license, task, input, lang, title, jobId, ip, sourc
     report = { ...guarded.report, ai_backup: true };
   }
   if (!report.summary && !report.priorities.length) {
-    return { status: 502, body: { error: 'ai_bad_output', message: AI_ERROR_RESPONSES.ai_bad_output[1] } };
+    audit('AI_ANALYSIS_FAILED', { license_id: license.id, ip, detail: `task=${task} error=informe_vacio` });
+    return aiFailure('ai_bad_output', permit.onFailure());
   }
+  generated();
   const finalTitle = P.clean(title, 120) || DEFAULT_TITLES[task];
   const kind = task === 'compare' ? 'excel' : task;
   const meta = { ...(plan.meta || {}), task, lang: P.normLang(lang), source };

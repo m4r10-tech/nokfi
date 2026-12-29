@@ -32,6 +32,7 @@ const KNOWN = [
 export function apiErrorMessage(t, result, fallbackKey = 'common.error') {
   const data = result?.data || {};
   const code = data.error;
+  if (data.credit_used) return t('errors.ai_credit_used'); // S24: falló, pero el trabajo de la IA ya estaba pagado
   if (code && KNOWN.includes(code)) return t(`errors.${code}`);
   if (result?.status >= 500) return t('errors.server');
   if (data.message) return data.message;

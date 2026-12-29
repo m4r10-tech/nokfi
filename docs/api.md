@@ -265,8 +265,11 @@ créditos del día ni de paquetes.
 | 400 | `{ error: "invalid_input", message }` | Tipo o datos no válidos |
 | 429 | `{ error: "license_daily_limit_reached", message }` | Sin créditos del día ni de paquetes |
 | 500 | `{ error: "ai_not_configured", message }` | Ningún proveedor configurado |
-| 502 | `{ error: "ai_provider_error" \| "ai_empty_response", message }` | Fallaron todos los proveedores (no gasta cuota) |
+| 502 | `{ error: "ai_provider_error" \| "ai_empty_response" \| "ai_bad_output", message }` | Fallaron todos los proveedores o el informe salió vacío (no gasta cuota) |
 | 503 | `{ error: "ai_quota_exceeded", message }` | Tope global de gasto de IA del día (`utils/aiBudget.js`) |
+
+Con `job` (varias llamadas que cuentan como un solo crédito, p. ej. una carpeta), si falla una llamada y otra anterior ya había
+salido bien, el crédito no se devuelve: el error lleva entonces `credit_used: true` y su `message` lo dice (S24).
 
 El asistente (`POST /api/chat`) usa `CHAT_PROVIDERS` y su propio límite por minuto (`CHAT_PER_MINUTE`).
 
