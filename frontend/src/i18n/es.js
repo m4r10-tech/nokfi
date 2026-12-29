@@ -1940,7 +1940,7 @@ export default {
   },
   privacy: {
     title: 'Política de privacidad',
-    updated: 'Última actualización: 24 de diciembre de 2026',
+    updated: 'Última actualización: 29 de diciembre de 2026',
     intro: 'Esta política describe, sin letra pequeña, qué datos trata Nokfi (nokfi.app), para qué y qué servicios de terceros intervienen. Refleja exactamente cómo funciona la aplicación.',
     sections: [
       { h: 'Responsable y contacto', ps: ['El responsable del tratamiento de los datos de tu cuenta es {OWNER}. Para cualquier cuestión de privacidad o para ejercer tus derechos, escribe a info@nokfi.app. Para problemas con tu cuenta o tus pagos, a soporte@nokfi.app.'] },
@@ -1960,7 +1960,8 @@ export default {
         "Pasaporte financiero, si generas uno: las afirmaciones que eliges con su umbral y si se cumplen (en la de antigüedad, también el mes de tu primer apunte), el nombre comercial, el NIF solo si marcas incluirlo, las fechas de emisión, caducidad y revocación y el documento firmado. Nunca guardamos ni mostramos la cifra exacta de tu facturación ni de tus cobros: solo si se alcanza cada umbral. Caduca a los 30 días y puedes revocarlo antes, con efecto inmediato. Lo puede comprobar cualquiera que tenga el enlace o el documento: mientras es válido ve lo que contiene; si está caducado o revocado, solo su estado y sus fechas.",
         'Plan de acción, lo que llevas apartado para impuestos y tus claves de API (guardadas solo como hash).',
         'API (automatizaciones): de cada llamada guardamos la fecha, la ruta, el resultado y la duración, nunca el contenido, durante 90 días. En modo asíncrono, el resultado del trabajo se guarda 24 h para que tu flujo lo recoja. Los webhooks envían los resultados a las URL que tú configuras (tú decides el destino) y el contenido de cada aviso se borra a las 24 h. Si una herramienta tuya sube un documento (por ejemplo, una factura), lo guardamos cifrado como los que subes tú: hasta 15 meses o hasta que lo quites. Durante 30 días guardamos también una lista de lo que ha pasado en tu cuenta, para que tus herramientas puedan preguntar qué hay de nuevo: el tipo de aviso, la fecha, quién lo hizo (tú, una clave, una automatización o tu cliente), qué campos cambiaron y números internos, como el de la factura, el presupuesto, el apunte, el cliente o el permiso, sin nombres, importes ni textos.',
-        'Suscripción: identificadores de cliente y suscripción de Stripe, plan y estado. Nunca vemos ni almacenamos los datos de tu tarjeta.',
+        "Suscripción: identificadores de cliente y suscripción de Stripe, plan, estado y si contratas para tu negocio o como particular. Nunca vemos ni almacenamos los datos de tu tarjeta; para que la prueba gratis sea una por tarjeta, guardamos un código que nos da Stripe y del que no se puede sacar su número, también si borras la cuenta.",
+        "Si desistes del contrato: tu nombre, tu email, de qué desistes, la fecha y la hora y lo que hay que devolverte. Si borras la cuenta, quitamos el nombre y el email y queda lo demás.",
         'Registros técnicos: dirección IP y eventos de seguridad (inicios de sesión, errores) para proteger el servicio. Los informes de errores de la aplicación incluyen el mensaje técnico, la pantalla y la versión, nunca tus datos financieros.',
         'Datos de tus clientes y proveedores: los que aparecen en tus facturas y, si activas la reclamación automática de cobros, el email de tus clientes. Los enlaces de solo lectura que creas para tu gestoría se guardan como hash, con su caducidad y la fecha del último acceso.',
       ] },

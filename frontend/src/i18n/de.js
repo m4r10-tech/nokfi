@@ -1937,7 +1937,7 @@ export default {
   },
   privacy: {
     title: 'Datenschutzerklärung',
-    updated: 'Zuletzt aktualisiert: 24. Dezember 2026',
+    updated: 'Zuletzt aktualisiert: 29. Dezember 2026',
     intro: 'Diese Erklärung beschreibt ohne Kleingedrucktes, welche Daten Nokfi (nokfi.app) verarbeitet, wofür und welche Drittanbieter beteiligt sind. Sie entspricht genau der Funktionsweise der Anwendung.',
     sections: [
       { h: 'Verantwortlicher und Kontakt', ps: ['Verantwortlicher für die Daten deines Kontos ist {OWNER}. Für Datenschutzfragen oder zur Ausübung deiner Rechte schreibe an info@nokfi.app. Bei Problemen mit Konto oder Zahlungen an soporte@nokfi.app.'] },
@@ -1957,7 +1957,8 @@ export default {
         "Finanzpass, wenn du einen erstellst: die von dir gewählten Aussagen mit ihrem Schwellenwert und ob sie erfüllt sind (bei der Datenhistorie auch der Monat deines ersten Eintrags), der Handelsname, die Steuernummer (NIF) nur, wenn du sie einschließt, Ausstellungs-, Ablauf- und Widerrufsdatum sowie das signierte Dokument. Den genauen Betrag deines Umsatzes oder deiner Zahlungseingänge speichern oder zeigen wir nie: nur, ob jeder Schwellenwert erreicht ist. Er läuft nach 30 Tagen ab und du kannst ihn vorher widerrufen, mit sofortiger Wirkung. Jeder, der den Link oder das Dokument hat, kann ihn prüfen: Solange er gültig ist, sieht er den Inhalt; ist er abgelaufen oder widerrufen, nur Status und Daten.",
         'Maßnahmenplan, für Steuern zurückgelegte Beträge und deine API-Schlüssel (nur als Hash gespeichert).',
         'API (Automatisierungen): Zu jedem Aufruf speichern wir 90 Tage lang Datum, Pfad, Ergebnis und Dauer, nie den Inhalt. Im asynchronen Modus wird das Job-Ergebnis 24 h aufbewahrt, damit dein Workflow es abholen kann. Webhooks senden Ergebnisse an die URLs, die du einrichtest (du bestimmst das Ziel); der Inhalt jeder Benachrichtigung wird nach 24 h gelöscht. Lädt eines deiner Tools ein Dokument hoch (zum Beispiel eine Rechnung), speichern wir es verschlüsselt wie die, die du selbst hochlädst: bis zu 15 Monate oder bis du es entfernst. 30 Tage lang speichern wir außerdem eine Liste dessen, was in deinem Konto passiert ist, damit deine Tools fragen können, was es Neues gibt: die Art der Benachrichtigung, das Datum, wer es war (du, ein Schlüssel, eine Automatisierung oder dein Kunde), welche Felder sich geändert haben, und interne Nummern, etwa die der Rechnung, des Angebots, der Buchung, des Kunden oder der Genehmigung, ohne Namen, Beträge oder Texte.',
-        'Abonnement: Kunden- und Abonnement-IDs von Stripe, Plan und Status. Deine Kartendaten sehen und speichern wir nie.',
+        "Abonnement: Kunden- und Abonnement-IDs von Stripe, Plan, Status und ob du für dein Unternehmen oder als Privatperson abschließt. Deine Kartendaten sehen und speichern wir nie; damit es pro Karte nur eine kostenlose Testphase gibt, speichern wir einen Code von Stripe, aus dem sich ihre Nummer nicht ermitteln lässt, auch wenn du dein Konto löschst.",
+        "Wenn du den Vertrag widerrufst: deinen Namen, deine E-Mail-Adresse, was du widerrufst, Datum und Uhrzeit und was dir zu erstatten ist. Wenn du dein Konto löschst, entfernen wir Namen und E-Mail-Adresse und behalten den Rest.",
         'Technische Protokolle: IP-Adresse und Sicherheitsereignisse (Anmeldungen, Fehler) zum Schutz des Dienstes. Fehlerberichte der Anwendung enthalten die technische Meldung, den Bildschirm und die Version, nie deine Finanzdaten.',
         'Daten deiner Kunden und Lieferanten: die Angaben auf deinen Rechnungen und, wenn du automatische Zahlungserinnerungen aktivierst, die E-Mail-Adressen deiner Kunden. Nur-Lese-Links für deinen Steuerberater werden als Hash gespeichert, mit Ablaufdatum und letztem Zugriff.',
       ] },

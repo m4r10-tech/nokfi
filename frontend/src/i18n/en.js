@@ -1937,7 +1937,7 @@ export default {
   },
   privacy: {
     title: 'Privacy policy',
-    updated: 'Last updated: 24 December 2026',
+    updated: 'Last updated: 29 December 2026',
     intro: 'This policy describes, in plain terms, which data Nokfi (nokfi.app) processes, why, and which third-party services are involved. It reflects exactly how the application works.',
     sections: [
       { h: 'Controller & contact', ps: ['The controller for your account data is {OWNER}. For any privacy question or to exercise your rights, write to info@nokfi.app. For account or payment issues, to soporte@nokfi.app.'] },
@@ -1957,7 +1957,8 @@ export default {
         "Financial passport, if you create one: the statements you choose with their threshold and whether they are met (for the track-record one, also the month of your first entry), your trading name, your tax ID only if you choose to include it, the issue, expiry and revocation dates and the signed document. We never store or show the exact figure of your revenue or collections: only whether each threshold is met. It expires after 30 days and you can revoke it earlier, with immediate effect. Anyone with the link or the document can check it: while it is valid they see what it contains; if it has expired or been revoked, only its status and dates.",
         'Action plan, what you have set aside for taxes and your API keys (stored only as a hash).',
         'API (automations): for each call we store the date, path, result and duration, never the content, for 90 days. In async mode, the job result is kept for 24 h so your workflow can collect it. Webhooks send results to the URLs you configure (you choose the destination) and each notification’s content is deleted after 24 h. If one of your tools uploads a document (for example, an invoice), we store it encrypted like the ones you upload yourself: for up to 15 months or until you remove it. For 30 days we also keep a list of what has happened in your account, so your tools can ask what is new: the type of notification, the date, who did it (you, a key, an automation or your customer), which fields changed and internal numbers, such as that of the invoice, quote, entry, customer or approval, with no names, amounts or texts.',
-        'Subscription: Stripe customer and subscription identifiers, plan and status. We never see or store your card details.',
+        "Subscription: Stripe customer and subscription identifiers, plan, status and whether you signed up for your business or as a private individual. We never see or store your card details; so that there is only one free trial per card, we store a code given to us by Stripe from which its number cannot be obtained, even if you delete your account.",
+        "If you withdraw from the contract: your name, your email, what you withdraw from, the date and time and what has to be refunded to you. If you delete your account, we remove the name and email and keep the rest.",
         'Technical logs: IP address and security events (sign-ins, errors) to protect the service. Application error reports include the technical message, the screen and the version, never your financial data.',
         'Your clients’ and suppliers’ data: what appears on your invoices and, if you enable automatic payment reminders, your clients’ email addresses. Read-only links you create for your accountant are stored as hashes, with their expiry and last access date.',
       ] },

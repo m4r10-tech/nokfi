@@ -8,7 +8,7 @@
 export const TERMS = {
   es: {
     title: 'Términos de uso',
-    updated: 'Última actualización: 10 de diciembre de 2026',
+    updated: 'Última actualización: 29 de diciembre de 2026',
     intro: 'Estos términos regulan el uso de Nokfi (nokfi.app), una aplicación web de análisis financiero y facturación para autónomos y pymes. Al activar una licencia o usar la aplicación los aceptas. Están escritos para entenderse; si algo no queda claro, escríbenos.',
     sections: [
       { h: 'Quién presta el servicio', ps: ['{OWNER}. Soporte: soporte@nokfi.app.'] },
@@ -19,21 +19,28 @@ export const TERMS = {
       ] },
       { h: 'Tu cuenta', list: [
         'La licencia es personal para tu negocio. Eres responsable de guardar tu clave de licencia y tu contraseña y de lo que se haga con ellas.',
-        'Debes ser mayor de edad y usar Nokfi para tu actividad profesional o empresarial.',
+        'Debes ser mayor de edad. Nokfi es un servicio para profesionales y empresas: al contratarlo declaras que es para tu actividad profesional o empresarial, salvo que en la página de pago indiques que contratas como particular.',
         'Los datos que introduces deben ser tuyos o de tu negocio, o tener derecho a tratarlos.'
       ] },
       { h: 'Planes, prueba y pagos', list: [
         'Los planes (Mini, Pro y Max) y sus precios se muestran en nokfi.app/pricing. Se pagan por adelantado cada mes con tarjeta a través de Stripe; Nokfi no ve ni guarda los datos de tu tarjeta.',
         'El plan Mini incluye 14 días de prueba. Si cancelas antes de que termine no se te cobra nada; si no, el día 14 se cobra el primer mes.',
         'Cada plan incluye unos créditos de IA al día (1 crédito = 1 análisis o lectura de facturas con IA), que se renuevan cada día. El asistente de chat tiene sus propios límites de uso razonable.',
-        'Con un plan activo puedes comprar paquetes de créditos (pago único, por el precio que se muestra en nokfi.app/pricing). Los créditos de los paquetes no caducan, se gastan cuando se acaban los créditos del día y sirven igual en la web y en la API. Los paquetes no son reembolsables. Si se abre una disputa o contracargo de un paquete, se retiran los créditos de ese paquete (los que queden); tu cuenta y tu plan siguen igual.',
+        'Con un plan activo puedes comprar paquetes de créditos (pago único, por el precio que se muestra en nokfi.app/pricing). Los créditos de los paquetes no caducan, se gastan cuando se acaban los créditos del día y sirven igual en la web y en la API. Los paquetes no son reembolsables, salvo que contrates como particular y desistas en plazo. Si se abre una disputa o contracargo de un paquete, se retiran los créditos de ese paquete (los que queden); tu cuenta y tu plan siguen igual.',
         'Puedes cambiar de plan desde Configuración → Plan («Cambiar de plan»). Cualquier cambio, a un plan mayor o menor, se cobra ese mismo día por el precio completo del plan nuevo y empieza un periodo nuevo de un mes desde ese día, sin prorrateos, descuentos ni devolución de lo que quedaba del plan anterior. Si el cobro falla, el plan no cambia. Si cambias durante la prueba, la prueba termina y se cobra ese día.',
         'Si no se puede cobrar una renovación mensual, la suscripción se detiene y la cuenta queda bloqueada hasta que pagues un plan nuevo; tus datos se conservan.',
         'Podemos cambiar los precios avisándote con al menos 30 días de antelación; el nuevo precio se aplicará a partir de la siguiente renovación y podrás cancelar antes.'
       ] },
       { h: 'Cancelación y reembolsos', ps: [
         'Puedes cancelar cuando quieras desde Configuración → Plan («Cancelar plan»). Mantienes el acceso hasta el final del periodo pagado y no se renueva. No se reembolsan periodos ya iniciados, salvo que la ley lo exija o que el servicio no haya funcionado por causa nuestra.',
-        'Nokfi es un servicio para profesionales y empresas. Si contratas como consumidor, conservas los derechos que te reconozca la ley; en particular, al empezar a usar el servicio digital durante el plazo de desistimiento con tu consentimiento expreso, este derecho se pierde en la parte ya prestada.'
+        'Si contratas como particular, además puedes desistir en los primeros 14 días, como se explica a continuación.'
+      ] },
+      { h: 'Si contratas como particular: derecho a desistir', list: [
+        'Tienes 14 días naturales para desistir sin dar motivos, desde que contratas un plan, cambias de plan o compras un paquete de créditos.',
+        'Se hace en nokfi.app/app/desistir, con el botón «Desistir del contrato aquí» que verás en Configuración → Plan y al pie de la web, o escribiendo a soporte@nokfi.app. En esa página están la información completa sobre este derecho y el modelo de formulario. Te enviamos un acuse de recibo por email.',
+        'Al contratar pides empezar a usar Nokfi desde el primer día. Por eso, si desistes, pagas la parte que ya hayas usado: los días de plan empezados y los créditos de paquetes gastados. El resto te lo devolvemos con el mismo medio de pago, como muy tarde 14 días después de que desistas. Por ejemplo, de un plan de 20 € del que has usado 4 de 30 días, te devolvemos 17,34 €.',
+        'Si desistes de tu plan, termina en el momento, no se te cobra nada más y ya no puedes entrar en tu cuenta. Si quieres tus datos, descárgalos antes desde Configuración → Mis datos.',
+        'Este derecho es solo para quien contrata al margen de una actividad profesional o empresarial. Si usas Nokfi para tu negocio (por ejemplo, si has emitido facturas con él) no se aplica, aunque al contratar hayas indicado lo contrario; puedes cancelar tu plan cuando quieras.'
       ] },
       { h: 'Emails a tus clientes (reclamación automática de cobros)', list: [
         'Si activas la reclamación automática, Nokfi envía recordatorios de pago a las direcciones de email que tú indicas en tus facturas, en nombre de tu empresa y con respuesta directa a tu email. Tú decides activarlo y a quién se envía.',
@@ -82,7 +89,7 @@ export const TERMS = {
   },
   en: {
     title: 'Terms of use',
-    updated: 'Last updated: 10 December 2026',
+    updated: 'Last updated: 29 December 2026',
     intro: 'These terms govern the use of Nokfi (nokfi.app), a financial analysis and invoicing web app for freelancers and small businesses. By activating a licence or using the app you accept them. The Spanish version prevails in case of discrepancy.',
     sections: [
       { h: 'Who provides the service', ps: ['{OWNER}. Support: soporte@nokfi.app.'] },
@@ -93,21 +100,28 @@ export const TERMS = {
       ] },
       { h: 'Your account', list: [
         'The licence is for your business. You are responsible for keeping your licence key and password safe and for anything done with them.',
-        'You must be of legal age and use Nokfi for your professional or business activity.',
+        'You must be of legal age. Nokfi is a service for professionals and businesses: by signing up you state that it is for your professional or business activity, unless you indicate on the payment page that you are signing up as a private individual.',
         'The data you enter must belong to you or your business, or you must have the right to process it.'
       ] },
       { h: 'Plans, trial and payments', list: [
         'Plans (Mini, Pro and Max) and their prices are shown at nokfi.app/pricing. They are paid monthly in advance by card through Stripe; Nokfi never sees or stores your card details.',
         'The Mini plan includes a 14-day trial. If you cancel before it ends you are not charged; otherwise the first month is charged on day 14.',
         'Each plan includes a number of AI credits per day (1 credit = 1 AI analysis or invoice reading), renewed every day. The chat assistant has its own fair-use limits.',
-        'With an active plan you can buy credit packs (one-off payment, at the price shown at nokfi.app/pricing). Pack credits never expire, are used once the daily credits run out and work the same on the web and in the API. Credit packs are non-refundable. If a dispute or chargeback is opened for a pack, that pack’s remaining credits are removed; your account and plan stay as they are.',
+        'With an active plan you can buy credit packs (one-off payment, at the price shown at nokfi.app/pricing). Pack credits never expire, are used once the daily credits run out and work the same on the web and in the API. Credit packs are non-refundable, unless you sign up as a private individual and withdraw in time. If a dispute or chargeback is opened for a pack, that pack’s remaining credits are removed; your account and plan stay as they are.',
         'You can change plan from Settings → Plan (“Change plan”). Any change, up or down, is charged that same day at the full price of the new plan and starts a new one-month period from that day, with no proration, discounts or refund of what was left of the previous plan. If the charge fails, the plan does not change. If you change during the trial, the trial ends and you are charged that day.',
         'If a monthly renewal cannot be charged, the subscription stops and the account is blocked until you pay for a new plan; your data is kept.',
         'We may change prices with at least 30 days’ notice; the new price applies from the next renewal and you may cancel before then.'
       ] },
       { h: 'Cancellation and refunds', ps: [
         'You can cancel at any time from Settings → Plan (“Cancel plan”). You keep access until the end of the paid period and it will not renew. Periods already started are not refunded, unless required by law or the service failed through our fault.',
-        'Nokfi is a service for professionals and businesses. If you contract as a consumer you keep your statutory rights; in particular, by starting to use the digital service during the withdrawal period with your express consent, that right is lost for the part already provided.'
+        'If you sign up as a private individual, you can also withdraw within the first 14 days, as explained below.'
+      ] },
+      { h: 'If you sign up as a private individual: right of withdrawal', list: [
+        'You have 14 calendar days to withdraw without giving a reason, from when you take out a plan, change plan or buy a credit pack.',
+        'You do it at nokfi.app/app/desistir, with the “Withdraw from contract here” button that you will find in Settings → Plan and at the bottom of the website, or by writing to soporte@nokfi.app. That page has the full information about this right and the model form. We send you an acknowledgement of receipt by email.',
+        'When you sign up you ask to start using Nokfi from the first day. So, if you withdraw, you pay for the part you have already used: the plan days started and the pack credits spent. We refund the rest to the same payment method, no later than 14 days after you withdraw. For example, for a €20 plan of which you have used 4 out of 30 days, we refund €17.34.',
+        'If you withdraw from your plan, it ends right away, you are not charged anything else and you can no longer sign in to your account. If you want your data, download it first from Settings → My data.',
+        'This right is only for people who sign up outside any professional or business activity. If you use Nokfi for your business (for example, if you have issued invoices with it) it does not apply, even if you indicated otherwise when signing up; you can cancel your plan at any time.'
       ] },
       { h: 'Emails to your clients (automatic payment reminders)', list: [
         'If you enable automatic reminders, Nokfi sends payment reminders to the email addresses you enter on your invoices, on behalf of your business and with replies going straight to you. You decide to enable it and who receives them.',

@@ -1937,7 +1937,7 @@ export default {
   },
   privacy: {
     title: 'Informativa sulla privacy',
-    updated: 'Ultimo aggiornamento: 24 dicembre 2026',
+    updated: 'Ultimo aggiornamento: 29 dicembre 2026',
     intro: 'Questa informativa descrive, senza clausole nascoste, quali dati tratta Nokfi (nokfi.app), per quale scopo e quali servizi di terze parti intervengono. Riflette esattamente il funzionamento dell’applicazione.',
     sections: [
       { h: 'Titolare e contatti', ps: ['Il titolare del trattamento dei dati del tuo account è {OWNER}. Per qualsiasi questione di privacy o per esercitare i tuoi diritti, scrivi a info@nokfi.app. Per problemi con l’account o i pagamenti, a soporte@nokfi.app.'] },
@@ -1957,7 +1957,8 @@ export default {
         "Passaporto finanziario, se ne generi uno: le affermazioni che scegli con la loro soglia e se sono soddisfatte (per l’anzianità, anche il mese della tua prima registrazione), il nome commerciale, il codice fiscale (NIF) solo se scegli di includerlo, le date di emissione, scadenza e revoca e il documento firmato. Non conserviamo né mostriamo mai la cifra esatta del tuo fatturato o dei tuoi incassi: solo se ogni soglia è raggiunta. Scade dopo 30 giorni e puoi revocarlo prima, con effetto immediato. Chiunque abbia il link o il documento può verificarlo: finché è valido ne vede il contenuto; se è scaduto o revocato, solo lo stato e le date.",
         'Piano d’azione, quanto hai accantonato per le imposte e le tue chiavi API (conservate solo come hash).',
         'API (automazioni): di ogni chiamata conserviamo data, percorso, risultato e durata, mai il contenuto, per 90 giorni. In modalità asincrona il risultato del job viene conservato 24 h perché il tuo flusso lo recuperi. I webhook inviano i risultati agli URL che configuri tu (scegli tu la destinazione) e il contenuto di ogni avviso viene cancellato dopo 24 h. Se un tuo strumento carica un documento (per esempio una fattura), lo conserviamo cifrato come quelli che carichi tu: fino a 15 mesi o finché non lo elimini. Per 30 giorni conserviamo anche un elenco di ciò che è successo nel tuo account, così i tuoi strumenti possono chiedere cosa c’è di nuovo: il tipo di avviso, la data, chi l’ha fatto (tu, una chiave, un’automazione o il tuo cliente), quali campi sono cambiati e numeri interni, come quello della fattura, del preventivo, della registrazione, del cliente o del permesso, senza nomi, importi né testi.',
-        'Abbonamento: identificativi cliente e abbonamento di Stripe, piano e stato. Non vediamo né conserviamo mai i dati della tua carta.',
+        "Abbonamento: identificativi cliente e abbonamento di Stripe, piano, stato e se sottoscrivi per la tua attività o come privato. Non vediamo né conserviamo mai i dati della tua carta; perché ci sia una sola prova gratuita per carta, conserviamo un codice fornito da Stripe da cui non si può ricavare il suo numero, anche se elimini l’account.",
+        "Se recedi dal contratto: il tuo nome, la tua email, da cosa recedi, la data e l’ora e quanto ti va rimborsato. Se elimini l’account, togliamo il nome e l’email e conserviamo il resto.",
         'Log tecnici: indirizzo IP ed eventi di sicurezza (accessi, errori) per proteggere il servizio. I report di errore dell’applicazione includono il messaggio tecnico, la schermata e la versione, mai i tuoi dati finanziari.',
         'Dati dei tuoi clienti e fornitori: quelli presenti nelle tue fatture e, se attivi i solleciti automatici, l’email dei tuoi clienti. I link di sola lettura creati per il commercialista sono salvati come hash, con scadenza e data dell’ultimo accesso.',
       ] },

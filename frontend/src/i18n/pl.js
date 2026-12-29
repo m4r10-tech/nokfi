@@ -1946,7 +1946,7 @@ export default {
   },
   privacy: {
     title: 'Polityka prywatności',
-    updated: 'Ostatnia aktualizacja: 24 grudnia 2026',
+    updated: 'Ostatnia aktualizacja: 29 grudnia 2026',
     intro: 'Ta polityka opisuje bez drobnego druku, jakie dane przetwarza Nokfi (nokfi.app), w jakim celu i jakie usługi zewnętrzne w tym uczestniczą. Odzwierciedla dokładnie działanie aplikacji.',
     sections: [
       { h: 'Administrator i kontakt', ps: ['Administratorem danych twojego konta jest {OWNER}. W sprawach prywatności lub aby skorzystać ze swoich praw, napisz na info@nokfi.app. W sprawach konta lub płatności — na soporte@nokfi.app.'] },
@@ -1966,7 +1966,8 @@ export default {
         "Paszport finansowy, jeśli go wygenerujesz: wybrane przez ciebie stwierdzenia z ich progiem i informacją, czy są spełnione (przy stażu także miesiąc twojego pierwszego wpisu), nazwa handlowa, NIF tylko wtedy, gdy zaznaczysz jego dołączenie, daty wystawienia, wygaśnięcia i unieważnienia oraz podpisany dokument. Nigdy nie przechowujemy ani nie pokazujemy dokładnej kwoty twoich przychodów ani wpływów: tylko to, czy każdy próg został osiągnięty. Wygasa po 30 dniach i możesz go wcześniej unieważnić, ze skutkiem natychmiastowym. Może go sprawdzić każdy, kto ma link lub dokument: dopóki jest ważny, widzi jego treść; jeśli wygasł lub został unieważniony, tylko jego status i daty.",
         'Plan działania, kwoty odłożone na podatki i twoje klucze API (przechowywane tylko jako skrót).',
         'API (automatyzacje): przy każdym wywołaniu zapisujemy datę, ścieżkę, wynik i czas trwania, nigdy treść, przez 90 dni. W trybie asynchronicznym wynik zadania jest przechowywany 24 h, aby Twój przepływ mógł go odebrać. Webhooki wysyłają wyniki na adresy URL, które sam konfigurujesz (Ty wybierasz odbiorcę), a treść każdego powiadomienia jest usuwana po 24 h. Jeśli jedno z twoich narzędzi prześle dokument (na przykład fakturę), przechowujemy go w postaci zaszyfrowanej, tak jak te, które przesyłasz samodzielnie: do 15 miesięcy lub do chwili, gdy go usuniesz. Przez 30 dni przechowujemy też listę tego, co wydarzyło się na Twoim koncie, aby Twoje narzędzia mogły zapytać, co nowego: rodzaj powiadomienia, datę, kto to zrobił (Ty, klucz, automatyzacja lub Twój klient), które pola się zmieniły, oraz numery wewnętrzne, na przykład faktury, oferty, wpisu, klienta lub zgody, bez nazw, kwot i treści.',
-        'Subskrypcja: identyfikatory klienta i subskrypcji Stripe, plan i status. Nigdy nie widzimy ani nie przechowujemy danych twojej karty.',
+        "Subskrypcja: identyfikatory klienta i subskrypcji Stripe, plan, status oraz informacja, czy umowa dotyczy twojej firmy, czy zawierasz ją jako osoba prywatna. Nigdy nie widzimy ani nie przechowujemy danych twojej karty; aby na jedną kartę przypadał jeden bezpłatny okres próbny, przechowujemy kod otrzymany od Stripe, z którego nie da się odczytać jej numeru, także po usunięciu konta.",
+        "Jeśli odstąpisz od umowy: twoje imię i nazwisko, e-mail, czego dotyczy odstąpienie, data i godzina oraz kwota do zwrotu. Jeśli usuniesz konto, usuwamy imię, nazwisko i e-mail, a resztę zachowujemy.",
         'Logi techniczne: adres IP i zdarzenia bezpieczeństwa (logowania, błędy) w celu ochrony usługi. Raporty błędów aplikacji zawierają komunikat techniczny, ekran i wersję, nigdy twoich danych finansowych.',
         'Dane twoich klientów i dostawców: te, które widnieją na fakturach, oraz — jeśli włączysz automatyczne przypomnienia o płatności — e-maile twoich klientów. Linki tylko do odczytu dla księgowego przechowujemy jako skrót, z datą ważności i ostatniego dostępu.',
       ] },
