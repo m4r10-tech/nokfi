@@ -280,6 +280,7 @@ function initDB() {
       require('./quarter').runQuarterSchema(db); // S21: cerrar el trimestre
       require('./uploads').runUploadsSchema(db); // S23: archivos subidos y sin unir a un apunte
       require('./automations').runAutomationsSchema(db); // S21: automatizaciones
+      require('./emails').runEmailsSchema(db); // S24: cuántos emails salen cada día
       require('./agent-permits').runAgentPermitsSchema(db); // S22: carnet de los agentes
       require('./decisions').runDecisionsSchema(db); // S22: ¿Acerté?
       require('./goals').runGoalsSchema(db); // S22: ponle una meta

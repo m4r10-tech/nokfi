@@ -10,6 +10,8 @@ const DB = require('../../db/automations');
 const A = require('../../db/agents');
 const { getLicenseById, getCompanyProfile, audit } = require('../../db/database');
 const recipes = require('./recipes');
+const Quota = require('../emailQuota');
+const { dayOf } = require('../../db/emails');
 
 const { collectStage: _c, claimCase: _k, sendCase: _s, WINDOW, ...RECIPES } = recipes;
 const EVERY_MS = 5 * 60 * 1000;
@@ -47,6 +49,15 @@ function cleared(license, recipe, key, now) {
   return p && DB.move(license.id, p.id, 'pending', 'running', { now, decided: true }) ? p : null;
 }
 
+/** S24: ¿escribe a otras personas y ahora no caben más emails? Se queda como está y se vuelve a mirar en la pasada siguiente. */
+const mails = (R, license, args) => (typeof R.mails === 'function' ? R.mails(license, args) : !!R.mails);
+const waitingRoom = new Map(); // cuenta → día en que algo ha tenido que esperar por el tope del día
+function noRoom(R, license, args) {
+  const why = mails(R, license, args) && Quota.why(license.id);
+  if (why && why !== 'hour') waitingRoom.set(license.id, dayOf());
+  return !!why;
+}
+
 /** Hace un caso que ya está en 'running'. */
 async function execute(license, run, { now = new Date(), ip = null, backTo = null, seen = false } = {}) {
   const R = RECIPES[run.recipe];
@@ -74,7 +85,7 @@ async function runOne(license, row, now = new Date()) {
   const h = now.getUTCHours();
   if (h < R.hours[0] || h >= R.hours[1]) return { done: 0, asked: 0 };
   let done = 0, asked = 0, lastAsk = null;
-  for (const r of DB.listRetry(license.id, row.recipe, now)) if (DB.move(license.id, r.id, 'failed', 'running', { now, decided: true }) && (await execute(license, r, { now })).ok) done++;
+  for (const r of DB.listRetry(license.id, row.recipe, now)) if (!noRoom(R, license, r.args) && DB.move(license.id, r.id, 'failed', 'running', { now, decided: true }) && (await execute(license, r, { now })).ok) done++;
   const cases = R.find({ license, params: row.params, now, enabledAt: row.enabled_at });
   if (R.notify) {
     const fresh = cases.map(c => DB.openRun(license.id, row.recipe, c, 'running', now)).filter(Boolean);
@@ -86,8 +97,8 @@ async function runOne(license, row, now = new Date()) {
     if (needsYes(row, c)) {
       const run = DB.openRun(license.id, row.recipe, c, 'pending', now, new Date(now.getTime() + APPROVAL_DAYS * 86400000));
       if (run) { asked++; lastAsk = run; }
-    } else {
-      const orAsk = R.fallbackAsk && !c.mail; // `mail` (S24): solo falta el email; si no sale, se reintenta como los demás
+    } else if (!noRoom(R, license, c.args)) {
+      const orAsk = R.fallbackAsk && !mails(R, license, c.args); // S24: si solo falta el email y no sale, se reintenta como los demás
       const run = DB.openRun(license.id, row.recipe, c, 'running', now, orAsk ? new Date(now.getTime() + APPROVAL_DAYS * 86400000) : null) || cleared(license, row.recipe, c.key, now);
       if (!run) continue;
       if ((await execute(license, run, { now, backTo: orAsk ? 'pending' : null })).ok) done++;
@@ -121,6 +132,7 @@ function issueOf(license, row, now = new Date()) {
   const since = [row.last_run_at, row.enabled_at].filter(Boolean).sort().pop();
   if (since && now.getTime() - Date.parse(`${since.replace(' ', 'T')}Z`) > 2 * 3600000) return { code: 'not_running' };
   if (RECIPES[row.recipe].notify && emailDown.has(license.id)) return { code: 'email_failed' };
+  if (RECIPES[row.recipe].mails && waitingRoom.get(license.id) === dayOf() && Quota.why(license.id)) return { code: 'email_limit' };
   const f = DB.lastFailed(license.id, row.recipe, now);
   if (f && ['email_failed', 'email_unavailable', 'send_rate_limited', 'interrupted', 'internal_error'].includes(f.result?.error)) return { code: f.result.error === 'interrupted' ? 'interrupted' : 'email_failed' };
   return RECIPES[row.recipe].issue?.({ license, now }) || null;
@@ -198,7 +210,8 @@ function save(license, id, raw, ip, now = new Date()) {
 /** Para Inicio. */
 function summary(license, now = new Date()) {
   const rows = Object.keys(RECIPES).map(id => DB.get(license.id, id)).filter(r => r?.enabled);
-  return { on: rows.filter(r => inCatalog(r.recipe)).length, issues: rows.map(r => ({ recipe: r.recipe, ...issueOf(license, r, now) })).filter(x => x.code) };
+  // El tope de emails del día (S24) no pide nada al dueño: se dice en Automatizaciones.
+  return { on: rows.filter(r => inCatalog(r.recipe)).length, issues: rows.map(r => ({ recipe: r.recipe, ...issueOf(license, r, now) })).filter(x => x.code && x.code !== 'email_limit') };
 }
 
 /* ── Permisos (services/approvals.js) ── */

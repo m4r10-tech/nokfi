@@ -7,6 +7,7 @@
  *   find       casos de ahora: { key, tool, amount, summary, args }
  *   check      vuelve a mirar un caso justo antes de hacerlo → null o el código de por qué ya no
  *   run        lo hace → { ok } o { error, retry? }. `seen` (S24): el dueño ha dicho que sí viendo que el email lo puso una IA
+ *   mails      S24: escribe a otras personas (true, o según los args): si no caben más emails, espera (services/emailQuota.js)
  *   quiet      pide permiso sin mandar su propio email (S22: ya va en el de la meta)
  *   hidden     no sale en el catálogo · fallbackAsk: si falla sola, pregunta · onReject: al decir que no
  *   simulate   el ensayo: qué habría hecho en los últimos 30 días con los datos de la cuenta
@@ -23,6 +24,7 @@ const { daysBetween } = require('../../utils/fiscalCalendar');
 const { sendInvoice, EMAIL } = require('../invoicing/send');
 const DB = require('../../db/automations');
 const To = require('../agents/delivery');
+const Quota = require('../emailQuota');
 
 const day = (now) => now.toISOString().slice(0, 10);
 const sql = (now) => now.toISOString().slice(0, 19).replace('T', ' ');
@@ -48,7 +50,7 @@ function claimCase(e, stage, asked) {
     summary: { party: e.party_name, number: e.invoice_number, total: e.total, to: e.party_email, ...(e.unconfirmed_email ? { unconfirmed_email: true } : {}) } };
 }
 const collect = {
-  hours: DAYTIME,
+  mails: true, hours: DAYTIME,
   params: { days: { min: 1, max: 90, def: 7 } },
   find({ license, params, now }) {
     const sent = Coll.sentStages(license.id), last = Coll.lastSentDays(license.id), today = day(now), asked = DB.askedKeys(license.id, 'collect');
@@ -67,6 +69,7 @@ const collect = {
   },
   async run(license, { entry_id, stage }, { now, seen }) {
     const e = Coll.claimable(license.id).find(x => x.id === entry_id);
+    if (!Quota.allowSend(license.id)) return { error: 'send_rate_limited', retry: true };
     try {
       const r = await Coll.sendStage(license, e, stage, sql(now));
       if (r === 'skipped') { getDB().prepare('DELETE FROM reminders_sent WHERE license_id = ? AND deadline_key = ? AND lead_days = ?').run(license.id, `collect-${entry_id}`, stage); return { error: 'email_unavailable', retry: true }; }
@@ -104,7 +107,7 @@ const invoiceRows = (license_id, since) => getDB().prepare(`SELECT i.id, i.numbe
 const sendCase = (license, i) => ({ key: String(i.id), tool: 'auto_send_invoice', amount: i.total, args: { invoice_id: i.id },
   summary: { party: i.party, number: i.number, total: i.total, to: i.email, ...(To.doubtful(license, 'invoice', i, i.email) ? { unconfirmed_email: true } : {}) } });
 const sendInvoiceRecipe = {
-  hours: [0, 24],
+  mails: true, hours: [0, 24],
   params: {},
   find({ license, now, enabledAt }) {
     const min = sql(new Date(now.getTime() - 3 * 86400000)), ready = sql(new Date(now.getTime() - WAIT_MIN * 60000)), rules = A.getRules(license.id), theirs = new Set(Recurring.held(license.id, now)); // S24: de esas pregunta quien las emitió

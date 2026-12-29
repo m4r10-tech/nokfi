@@ -12,6 +12,7 @@ const DB = require('../db/quarter');
 const F = require('../db/finance');
 const D = require('../db/invoicing');
 const Files = require('./files');
+const Quota = require('./emailQuota');
 const { classify, hasName } = require('./bank');
 const { addDays } = require('../utils/finance');
 const { deadlinesForYear } = require('../utils/fiscalCalendar');
@@ -97,11 +98,11 @@ async function mailSupplier(license, r, m) {
 async function sendRequest(license, id, now = new Date()) {
   const r = DB.getRequest(license.id, id), m = r && B.getMovement(license.id, r.movement_id);
   if (!m) return 'not_found';
-  if (!require('./invoicing/send').allowSend(license.id)) return 'send_rate_limited';
+  if (!Quota.allowSend(license.id)) return 'send_rate_limited';
   if (!DB.claimSend(license.id, id, r.sent_count, sql(now))) return 'already_done';
   let error;
   try { error = await mailSupplier(license, r, m); } catch (e) { console.error('[QUARTER] proveedor:', e.message); error = 'email_failed'; }
-  if (error) DB.undoSend(license.id, id, r);
+  if (error) DB.undoSend(license.id, id, r); else Quota.countSend(license.id);
   return error;
 }
 async function request({ license, body = {}, ip = null }) {
@@ -195,7 +196,7 @@ async function sendPackage({ license, quarter, message = '', ip = null }) {
   if (!a.email) return { status: 409, body: { error: 'no_advisor' } };
   const last = DB.listSends(license.id, q.id)[0];
   if (sending.has(license.id) || (last && Date.now() - Date.parse(`${last.created_at.replace(' ', 'T')}Z`) < 30000)) return { status: 409, body: { error: 'already_done' } };
-  if (!require('./invoicing/send').allowSend(license.id)) return { status: 429, body: { error: 'send_rate_limited' } };
+  if (!Quota.allowSend(license.id)) return Quota.tooMany(license.id);
   sending.add(license.id);
   const Shares = require('../db/shares');
   try {
@@ -212,6 +213,7 @@ async function sendPackage({ license, quarter, message = '', ip = null }) {
       if (r?.skipped) error = 'email_unavailable';
     } catch (e) { console.error('[QUARTER] gestoría:', e.message); error = 'email_failed'; }
     if (error) { Shares.revokeShareLink(license.id, link.id); return { status: error === 'email_failed' ? 502 : 503, body: { error } }; }
+    Quota.countSend(license.id);
     DB.addSend(license.id, q.id, a.email, link.id);
     audit('QUARTER_SENT', { license_id: license.id, ip, detail: q.id });
     return { status: 200, body: { sent: true, to: a.email } };
@@ -227,7 +229,7 @@ function closing(now, days) {
 const next = (now) => { const today = F.todayIso(now), cur = parse(quarterOfDate(today)), prev = previous(cur); return today <= prev.deadline ? prev : cur; };
 
 const askSupplier = {
-  hidden: true, hours: [7, 18], params: {},
+  hidden: true, mails: true, hours: [7, 18], params: {},
   find({ license, now }) {
     const open = new Set(missingAll(license.id).map(m => m.id)), today = F.todayIso(now);
     return DB.listRequests(license.id).filter(r => r.insist && r.sent_count > 0 && r.sent_count < MAX_SENDS && open.has(r.movement_id) && addDays(r.last_sent_at.slice(0, 10), GAP_DAYS) <= today)
@@ -266,7 +268,7 @@ const quarterMissing = {
 
 const LAST_CALL = 3;
 const quarterSend = {
-  hours: [7, 18],
+  mails: true, hours: [7, 18],
   params: { days: { min: 3, max: 25, def: 10 } },
   /** Cuando no falta ninguna factura o, si falta, a 3 días del plazo (el paquete dice cuáles). */
   find({ license, params, now }) {

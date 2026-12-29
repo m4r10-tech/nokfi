@@ -85,9 +85,9 @@ async function remind(ctx) {
     if (!s.can) return cannot(s.why_not, s.next_reminder_on);
     if (!livemode) return { status: 200, body: { sent: false, test: true, to, stage: s.stage } };
     if (unconfirmed) To.confirm(license, 'invoice', { id: e.invoice_id, customer_id: D.getInvoice(license.id, e.invoice_id)?.customer_id }, to);
-    const { allowSend, SEND_LIMIT } = require('../invoicing/send'), entry = Coll.claimable(license.id).find(x => x.id === e.id);
+    const Quota = require('../emailQuota'), entry = Coll.claimable(license.id).find(x => x.id === e.id);
     if (!entry) return cannot('nothing_owed');
-    if (!allowSend(license.id)) return { status: 429, body: { error: 'send_rate_limited', message: `Máximo ${SEND_LIMIT} envíos por hora.` } };
+    if (!Quota.allowSend(license.id)) return Quota.tooMany(license.id);
     try {
       const r = await Coll.sendStage(license, entry, s.stage, new Date().toISOString().slice(0, 19).replace('T', ' '));
       if (r === false) return cannot('too_soon'); // otra petición o una automatización acaba de mandarlo

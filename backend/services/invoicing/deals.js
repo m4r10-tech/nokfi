@@ -590,9 +590,10 @@ async function sendMail(license, id, now = new Date()) {
   let error = null;
   try {
     if (!stale(license, deal, m)) {
-      const { allowSend } = require('./send');
-      if (!m.kind.endsWith('_owner') && !allowSend(license.id)) error = 'send_rate_limited';
+      const Quota = require('../emailQuota'), owner = m.kind.endsWith('_owner');
+      if (!owner && !Quota.allowSend(license.id)) error = 'send_rate_limited';
       else if ((await (await buildMail(license, deal, m, now))(m.to_email))?.skipped) error = 'email_unavailable';
+      else if (!owner) Quota.countSend(license.id);
     }
   } catch (e) { console.error('[QUOTE_DEAL] email:', e.message); error = 'email_failed'; }
   DB.releaseMail(license.id, id, !error, now);
@@ -611,7 +612,7 @@ function syncEngine(license_id) {
   if (on !== Auto.isOn(license_id, RECIPE)) Auto.save(license_id, RECIPE, { enabled: on, mode: 'ask', max_amount: null, params: {} });
 }
 const recipe = {
-  hidden: true, hours: [0, 24], params: {},
+  hidden: true, hours: [0, 24], params: {}, mails: (license, { mail_id }) => !DB.getMail(license.id, mail_id)?.kind.endsWith('_owner'),
   find({ license, now }) {
     const today = todayMadrid(now), old = DB.sql(new Date(now.getTime() - 2 * 60000)), first = DB.sql(new Date(now.getTime() - MAIL_RETRY_DAYS * 86400000));
     // El motor prueba 5 veces cada caso; cada 6 horas hay un caso nuevo hasta que el email salga.

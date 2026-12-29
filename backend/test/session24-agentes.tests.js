@@ -1,6 +1,7 @@
 /**
  * test/session24-agentes.tests.js — S24, bloque 4: lo que un agente de IA deja puesto y Nokfi hace después por su cuenta.
  * Primero, lo que Nokfi envía solo: a un email que escribió una IA no sale nada hasta que el dueño lo da por bueno.
+ * Después, cuántos emails puede mandar cada cuenta al día.
  */
 'use strict';
 
@@ -42,11 +43,14 @@ module.exports = async function session24AgentesTests({ call, check, getDB }) {
   const pend = (a, at = now) => DB.listPending(a.id, at);
   const decide = (a, p, yes = true) => Appr.decide(a.license, 'automation', p.id, yes, {});
   const flagged = (kind, a, id) => D.emailUnconfirmed(kind, a.id, id);
+  /* Facturas que se repiten */
+  const invoices = (a) => D.listInvoices(a.id), due = (id, date = today) => getDB().prepare('UPDATE recurring_invoices SET next_date = ?, day = ? WHERE id = ?').run(date, Number(date.slice(8, 10)), id);
+  const repeat = (a, inv, o = {}) => { const r = Rec.create({ license: a.license, body: { from_invoice_id: inv.id, every_months: 1, next_date: M.addDays(today, 1), ...o } }); if (r.status !== 201) throw new Error(JSON.stringify(r.body)); due(r.body.id); return r.body; };
 
   const saved = { fetch: global.fetch, key: process.env.RESEND_API_KEY }, mails = [];
-  let broken = false;
+  let broken = false, full = false, hits = 0, gate = null; // full: el proveedor dice que hoy no caben más; gate: mientras no se abre, los emails se quedan saliendo
   process.env.RESEND_API_KEY = 're_test';
-  global.fetch = async (u, o) => { if (!/api\.resend\.com/.test(String(u))) return saved.fetch(u, o); if (broken) return { ok: false, status: 500, text: async () => 'x' }; mails.push(JSON.parse(o.body)); return { ok: true, status: 200, text: async () => '', json: async () => ({}) }; };
+  global.fetch = async (u, o) => { if (!/api\.resend\.com/.test(String(u))) return saved.fetch(u, o); hits++; await gate; if (full) return { ok: false, status: 429, text: async () => '{"statusCode":429,"name":"daily_quota_exceeded","message":"You have reached your daily email sending quota."}' }; if (broken) return { ok: false, status: 500, text: async () => 'x' }; mails.push(JSON.parse(o.body)); return { ok: true, status: 200, text: async () => '', json: async () => ({}) }; };
   const to = (x) => mails.filter(m => [].concat(m.to)[0] === (typeof x === 'string' ? x : x.license.email));
   const BAD = 'raro@otro-sitio.es', GOOD = 'compras@cliente.es';
   try {
@@ -169,8 +173,6 @@ module.exports = async function session24AgentesTests({ call, check, getDB }) {
 
     /* ── 4. Facturas que se repiten ── */
     {
-      const invoices = (a) => D.listInvoices(a.id), due = (id, date = today) => getDB().prepare('UPDATE recurring_invoices SET next_date = ?, day = ? WHERE id = ?').run(date, Number(date.slice(8, 10)), id);
-      const repeat = (a, inv, o = {}) => { const r = Rec.create({ license: a.license, body: { from_invoice_id: inv.id, every_months: 1, next_date: M.addDays(today, 1), ...o } }); if (r.status !== 201) throw new Error(JSON.stringify(r.body)); due(r.body.id); return r.body; };
       const clear = (a) => getDB().prepare("DELETE FROM automation_runs WHERE license_id = ? AND recipe = 'recurring' AND case_key NOT LIKE 'mail:%'").run(a.id); // otro mes
 
       const a = account(), rec = repeat(a, issue(a, BAD), { auto: true }); mails.length = 0;
@@ -271,5 +273,120 @@ module.exports = async function session24AgentesTests({ call, check, getDB }) {
       await Auto.approvals.decide(a.license, x.id, true, { delegate: true });
       check('S24 agentes: y si lo decidiera otra persona, la dirección no quedaría por buena', () => to(BAD).length === 1 && flagged('invoice', a, f.id));
     }
+
+    /* ── 7. El tope de emails del día ── */
+    const clock = Date.now, limitWas = process.env.EMAIL_DAILY_LIMIT; let ahead = 0;
+    try {
+      const E = require('../db/emails'), Quota = require('../services/emailQuota'), Mailer = require('../utils/mailer');
+      Date.now = () => clock() + ahead;
+      const day = (limit = 10) => { ahead += 86400000; process.env.EMAIL_DAILY_LIMIT = String(limit); mails.length = 0; hits = 0; }; // con 10: 5 por cuenta y 8 entre todas
+      const web = { who: 'web' }, many = (a, k, o = {}) => Array.from({ length: k }, () => issue(a, GOOD, { ...web, ...o })), send = (a, f) => api(a, 'POST', `/invoicing/invoices/${f.id}/send`, {});
+      const files = () => new Set(mails.filter(m => m.attachments).map(m => m.attachments[0].filename)).size, runs = (a, recipe) => DB.listRuns(a.id).filter(x => x.recipe === recipe);
+
+      { // Por cuenta, entre todas, y lo que no se corta
+        day(); const a = account(), b = account(), fa = many(a, 7), fb = many(b, 5), ra = [], rb = [];
+        for (const f of fa) ra.push(await send(a, f));
+        check('S24 agentes: una cuenta manda al día la mitad de los que caben; después, 429 y lo dice', () => ra.map(r => r.status).join() === '200,200,200,200,200,429,429' && ra[5].data.error === 'send_rate_limited' && /5 envíos al día/.test(ra[5].data.message) && mails.length === 5);
+        for (const f of fb) rb.push(await send(b, f));
+        check('S24 agentes: a las demás les queda sitio, hasta el 80 % entre todas', () => rb.map(r => r.status).join() === '200,200,200,429,429' && /ya no caben/.test(rb[3].data.message) && mails.length === 8 && E.get(E.ALL) === 8 && E.get(a.id) === 5 && E.get(b.id) === 3);
+        await Mailer.sendPasswordResetEmail({ to: a.license.email, token: 'x', expires_at: new Date() }); const f = issue(a, BAD); overdue(a, f); turn(a, 'collect', { mode: 'auto' }); const out = await run(a, 'collect');
+        check('S24 agentes: lo de entrar en la cuenta y los avisos al dueño salen igual, y cuentan', () => out.asked === 1 && to(a).length === 2 && E.get(E.ALL) === 10 && E.get(a.id) === 5);
+        day(); const r = await send(a, fa[5]);
+        check('S24 agentes: al día siguiente se puede otra vez', () => r.status === 200 && E.get(a.id) === 1);
+      }
+      { // Los que fallan no gastan, y a la vez tampoco se pasa
+        day(); const a = account(), fs = many(a, 8), bad = [], good = [];
+        broken = true; for (const f of fs.slice(0, 3)) bad.push((await send(a, f)).status); broken = false; ahead += 61000;
+        for (const f of fs.slice(0, 6)) good.push((await send(a, f)).status);
+        check('S24 agentes: un email que falla no gasta el tope del día', () => bad.join() === '502,502,502' && good.join() === '200,200,200,200,200,429');
+        day(); const b = account(), fb = many(b, 5); let open, back = 0; gate = new Promise(r => { open = r; });
+        const go = (x, l) => l.map(async f => { const r = await send(x, f); back++; return r.status; }), all = async (k) => { for (let i = 0; i < 2000 && hits + back < k; i++) await new Promise(r => setTimeout(r, 5)); };
+        const pa = go(a, fs); await all(8); const pb = go(b, fb); await all(13); open(); gate = null; const count = (l, s) => l.filter(x => x === s).length, sa = await Promise.all(pa), sb = await Promise.all(pb);
+        check('S24 agentes: muchos a la vez tampoco se saltan el tope de su cuenta ni el de todas', () => count(sa, 200) === 5 && count(sa, 429) === 3 && count(sb, 200) === 3 && count(sb, 429) === 2 && mails.length === 8);
+        day(1000); const lots = many(a, 32), hour = []; for (const f of lots) hour.push((await send(a, f)).status);
+        check('S24 agentes: sigue el tope de 30 por hora', () => hour.filter(s => s === 200).length === 30 && hour.slice(30).join() === '429,429');
+      }
+      { // Enviar cada factura: lo que no cabe espera
+        day(); const a = account(); turn(a, 'send_invoice', { mode: 'auto' }); for (const f of many(a, 7)) issuedAt(f, later(1));
+        const one = await run(a, 'send_invoice', later(12)), again = await run(a, 'send_invoice', later(17)), view = Auto.list(a.license, later(17)).automations.find(x => x.recipe === 'send_invoice').issue;
+        check('S24 agentes: «enviar cada factura» manda las que caben; las otras esperan sin darse por fallidas', () => one.done === 5 && again.done === 0 && mails.length === 5 && runs(a, 'send_invoice').length === 5 && runs(a, 'send_invoice').every(x => x.status === 'done'));
+        check('S24 agentes: Automatizaciones dice que hoy no caben más; Inicio no alarma', () => view?.code === 'email_limit' && Auto.summary(a.license, later(17)).issues.length === 0);
+        day(); const next = await run(a, 'send_invoice', inDays(1));
+        check('S24 agentes: y al día siguiente salen solas, cada una una vez', () => next.done === 2 && mails.length === 2 && files() === 2 && runs(a, 'send_invoice').length === 7 && Auto.list(a.license, inDays(1)).automations.find(x => x.recipe === 'send_invoice').issue === null);
+
+        // Una que falló no gasta sus reintentos mientras no hay sitio.
+        const b = account(); turn(b, 'send_invoice', { mode: 'auto' }); const [fb] = many(b, 1); issuedAt(fb, later(1)); const row = () => getDB().prepare("SELECT status, attempts FROM automation_runs WHERE license_id = ? AND recipe = 'send_invoice'").get(b.id);
+        broken = true; await run(b, 'send_invoice', later(12)); broken = false; const first = row(); E.atLeast(Quota.limit());
+        for (const m of [60, 120, 240, 480, 960]) await run(b, 'send_invoice', later(m)); const waited = row();
+        day(); await run(b, 'send_invoice', later(1000));
+        check('S24 agentes: una que falló no gasta sus reintentos mientras no caben más', () => first.status === 'failed' && first.attempts === 1 && waited.status === 'failed' && waited.attempts === 1 && row().status === 'done' && mails.length === 1);
+
+        // Si es el proveedor quien dice que no caben más, no se insiste hasta mañana.
+        day(); const c = account(); turn(c, 'send_invoice', { mode: 'auto' }); for (const f of many(c, 3)) issuedAt(f, later(1));
+        full = true; await run(c, 'send_invoice', later(12)); await run(c, 'send_invoice', later(60)); await run(c, 'send_invoice', later(300)); full = false; const calls = hits;
+        day(); await run(c, 'send_invoice', inDays(1));
+        check('S24 agentes: si el proveedor dice que hoy no caben más, no se insiste y salen al día siguiente', () => calls === 1 && mails.length === 3 && files() === 3);
+      }
+      { // Los recordatorios de cobro, que no tenían ningún tope
+        const debts = (a, k, days = 15) => many(a, k).forEach(f => overdue(a, f, days));
+        day(); const a = account(); debts(a, 7); turn(a, 'collect', { mode: 'auto' });
+        const one = await run(a, 'collect'), again = await run(a, 'collect', later(5)), first = mails.length; day(); const next = await run(a, 'collect', inDays(1));
+        check('S24 agentes: los recordatorios de cobro también tienen tope, y los que no caben salen al día siguiente', () => one.done === 5 && again.done === 0 && first === 5 && next.done === 2 && mails.length === 2 && runs(a, 'collect').every(x => x.status === 'done') && Object.keys(Coll.sentStages(a.id)).length === 7);
+        day(1000); const b = account(); debts(b, 33); turn(b, 'collect', { mode: 'auto' });
+        const got = []; for (const m of [0, 5, 10]) got.push((await run(b, 'collect', later(m))).done); const quiet = Auto.list(b.license, later(10)).automations.find(x => x.recipe === 'collect').issue; ahead += 3600000; got.push((await run(b, 'collect', later(70))).done);
+        check('S24 agentes: y 30 por hora como mucho, sin que falle ninguno', () => got.join() === '25,5,0,3' && quiet === null && runs(b, 'collect').every(x => x.status === 'done'));
+
+        day(20); const c = account({ auto_collections: true }); debts(c, 12, 8); const mine = () => Object.keys(Coll.sentStages(c.id)).length;
+        await Coll.runAutoCollections(now); const d1 = mine(); await Coll.runAutoCollections(later(60)); const d2 = mine(); day(20); await Coll.runAutoCollections(inDays(1));
+        check('S24 agentes: la reclamación de Cobros, igual', () => d1 === 10 && d2 === 10 && mine() === 12);
+        getDB().prepare('UPDATE company_profiles SET auto_collections = 0 WHERE license_id = ?').run(c.id);
+
+        day(); const d = account(); debts(d, 6); turn(d, 'collect', { mode: 'ask' }); await run(d, 'collect'); const res = []; for (const p of pend(d)) res.push((await decide(d, p)).body);
+        check('S24 agentes: si al aprobar no cabe, lo dice y sigue esperando', () => res.filter(x => x.executed).length === 5 && res[5].error.error === 'send_rate_limited' && pend(d).length === 1 && mails.filter(m => [].concat(m.to)[0] === GOOD).length === 5);
+      }
+      { // Las que se repiten: se emiten en su fecha y el email sale cuando cabe
+        day(); const a = account(); repeat(a, issue(a, GOOD, web), { auto: true }); E.atLeast(Quota.limit());
+        const out = await run(a, 'recurring'); await run(a, 'recurring', later(5)); const before = mails.length, issues = Auto.summary(a.license, later(6)).issues.length; day(); await run(a, 'recurring', inDays(1)); await run(a, 'recurring', inDays(1));
+        check('S24 agentes: una que se repite se emite en su fecha aunque no quepan más emails, y el suyo sale al día siguiente', () => out.done === 1 && invoices(a).length === 2 && before === 0 && issues === 0 && pend(a, inDays(1)).length === 0 && to(GOOD).length === 1);
+        day(); const b = account(); repeat(b, issue(b, BAD)); await run(b, 'recurring'); E.atLeast(Quota.limit()); const yes = await decide(b, pend(b)[0]); mails.length = 0;
+        day(); await run(b, 'recurring', inDays(1));
+        check('S24 agentes: con tu sí se emite, dice que el email sale después, y no vuelve a preguntar', () => yes.body.executed && yes.body.result.sent === false && yes.body.result.wait === true && invoices(b).length === 2 && to(BAD).length === 1 && to(b).length === 0 && pend(b, inDays(1)).length === 0);
+      }
+      { // Por todos los caminos cuenta uno, y solo los que van a otras personas
+        day(1000); const a = account(), used = {}, track = async (name, fn) => { const x = E.get(a.id), y = E.get(E.ALL), r = await fn(); used[name] = `${E.get(a.id) - x}/${E.get(E.ALL) - y}`; if (r?.status >= 300) used[name] += ` ${r.status} ${JSON.stringify(r.data || r.body)}`; return r; };
+        const f = issue(a, GOOD, web); overdue(a, f); const quote = (o = {}) => Quotes.save({ license: a.license, body: { customer: { name: 'Compra SL', tax_id: 'B76543214', email: GOOD, address: 'C/ Dos 2', postal_code: '28002', city: 'Madrid' }, lines: [{ description: 'Pintar', quantity: 1, unit_price: 500, vat_rate: 21 }], ...o } }).body;
+        await track('factura', () => send(a, f));
+        await track('presupuesto', () => api(a, 'POST', `/invoicing/quotes/${quote().id}/send`, {}));
+        const key = require('../db/apikeys').createApiKey(a.id, 'n8n').key;
+        const asked = await call('POST', `/api/v1/receivables/${entryOf(a, f).id}/remind`, { body: {}, headers: { Authorization: `Bearer ${key}` } });
+        await track('recordatorio de un agente', () => Appr.decide(a.license, 'agent', asked.data.approval_id, true, {}));
+        require('../services/bank').importRows(a.id, [{ date: today, amount: -88.4, concept: 'COMPRA FERRETERIA' }], null);
+        const o = (await api(a, 'GET', `/quarter?q=${today.slice(0, 4)}-Q${Math.floor((Number(today.slice(5, 7)) - 1) / 3) + 1}`)).data;
+        await track('proveedor', () => api(a, 'POST', '/quarter/requests', { movement_id: o.missing[0].id, email: 'prov@prov.es' }));
+        await api(a, 'PUT', '/quarter/advisor', { email: 'gestoria@gestoria.es' }); await track('gestoría', () => api(a, 'POST', '/quarter/send', { quarter: o.quarter.id }));
+        await track('persona de confianza', () => api(a, 'POST', '/away', { starts_on: M.addDays(today, 3), ends_on: M.addDays(today, 8), owner_name: 'Mario', delegate: { name: 'Ana', email: 'ana@amiga.es', cap: 100 } }));
+        const linkOf = async (x) => { await api(a, 'POST', `/invoicing/quotes/${x.id}/deal`, { customer_type: 'business' }); return (await api(a, 'POST', `/invoicing/quotes/${x.id}/deal/link`)).data.token; };
+        const q = quote(), link = await linkOf(q), accept = (token, total) => call('POST', '/api/deals/accept', { body: { token, option: 0, total, name: 'Ana Pérez', email: GOOD } });
+        await track('presupuesto aceptado: al cliente y al dueño', () => accept(link, q.total));
+        check('S24 agentes: cada email a otra persona cuenta uno, por cualquier camino; los del dueño, solo en el total', () => { const ok = Object.entries(used).every(([k, v]) => v === (k.startsWith('presupuesto aceptado') ? '1/2' : '1/1')); if (!ok) console.log(used); return ok && Object.keys(used).length === 7; });
+
+        // El del dueño sale aunque no quepa el del cliente, y el del cliente espera.
+        const q2 = quote(), l2 = await linkOf(q2);
+        day(); E.atLeast(Quota.limit()); const r2 = await accept(l2, q2.total), now2 = () => mails.map(m => [].concat(m.to)[0]).join(); const at1 = now2(); await run(a, 'quote_deal', new Date(clock() + 10 * 60000)); const at2 = now2(); day(); await run(a, 'quote_deal', new Date(clock() + 20 * 60000));
+        check('S24 agentes: al aceptar un presupuesto sin sitio, tu aviso sale y la copia del cliente espera', () => r2.status === 200 && at1 === a.license.email && at2 === at1 && now2() === GOOD && DB.listRuns(a.id).filter(x => x.recipe === 'quote_deal').every(x => x.status === 'done'));
+        const q3 = quote(), l3 = await linkOf(q3), tried = () => DB.listRuns(a.id).filter(x => x.recipe === 'quote_deal' && x.summary.number === q3.number).map(x => `${x.summary.to} ${x.status}`).join();
+        day(); E.atLeast(Quota.limit()); broken = true; await accept(l3, q3.total); broken = false; await run(a, 'quote_deal', new Date(clock() + 10 * 60000)); const at3 = now2(), runs3 = tried(); day(); await run(a, 'quote_deal', new Date(clock() + 20 * 60000));
+        check('S24 agentes: si tu aviso falla se reintenta aunque no quepan más; la copia del cliente espera sin gastar sus intentos', () => at3 === a.license.email && runs3 === `${a.license.email} done` && now2() === GOOD);
+      }
+      { // El informe diario y lo que se guarda
+        const { buildOpsReport } = require('../services/opsReport'), yesterday = E.dayOf(clock() - 86400000);
+        process.env.EMAIL_DAILY_LIMIT = '100'; E.atLeast(79, yesterday); const calm = buildOpsReport(new Date(clock())); E.atLeast(85, yesterday); const busy = buildOpsReport(new Date(clock()));
+        check('S24 agentes: el informe diario dice cuántos salieron, y avisa si se llegó al tope', () => calm.mail.sent === 79 && calm.mail.limit === 100 && !calm.alerts.some(x => /emails de los/.test(x)) && busy.alerts.some(x => /85 emails de los 100/.test(x)));
+        E.add(1, '2026-01-01'); E.add(1, '2026-01-09');
+        check('S24 agentes: se guarda solo el número, y una semana', () => getDB().prepare("SELECT group_concat(day) d FROM email_sends WHERE license_id = 1 AND day < '2026-02-01'").get().d === '2026-01-09' && getDB().prepare('PRAGMA table_info(email_sends)').all().map(c => c.name).join() === 'day,license_id,n');
+        const limits = ['', '0', '-5', 'x', '1.5', '250'].map(v => { process.env.EMAIL_DAILY_LIMIT = v; return Quota.limit(); }); delete process.env.EMAIL_DAILY_LIMIT;
+        check('S24 agentes: sin EMAIL_DAILY_LIMIT, o mal puesto, son 100: 50 por cuenta y 80 entre todas', () => limits.join() === '100,100,100,100,100,250' && Quota.limit() === 100 && Quota.perDay() === 50 && Quota.forAll() === 80);
+      }
+    } finally { Date.now = clock; if (limitWas === undefined) delete process.env.EMAIL_DAILY_LIMIT; else process.env.EMAIL_DAILY_LIMIT = limitWas; }
   } finally { global.fetch = saved.fetch; if (saved.key === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = saved.key; }
 };

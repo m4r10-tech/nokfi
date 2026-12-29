@@ -20,6 +20,7 @@ const C = require('./agents/context');
 const M = require('./invoicing/model');
 const Coll = require('./collections');
 const Mail = require('../utils/awayEmails');
+const Quota = require('./emailQuota');
 const { getDB, getLicenseById, getCompanyProfile, audit } = require('../db/database');
 const { forecast, isCollected } = require('../utils/finance');
 const { deadlinesFor, daysBetween } = require('../utils/fiscalCalendar');
@@ -147,7 +148,7 @@ async function decide(license, { period: p, approval: a }, approve) {
   DB.addDecision(p, a, approve, b.executed, new Date());
   audit('AWAY_DECIDED', { license_id: license.id, detail: `id=${p.id} ${a.kind}=${a.id} ${approve ? 'approved' : 'rejected'}` });
   return ok({ status: b.status, executed: !!b.executed, executed_at: b.executed_at || null, decided_at: b.decided_at || null, error: b.error ? { error: b.error.error } : null,
-    ...(b.result && typeof b.result.sent === 'boolean' ? { result: { number: b.result.number, sent: b.result.sent } } : {}) });
+    ...(b.result && typeof b.result.sent === 'boolean' ? { result: { number: b.result.number, sent: b.result.sent, ...(b.result.wait ? { wait: true } : {}) } } : {}) });
 }
 
 /* ── A quién va cada petición (services/approvals.js) ── */
@@ -328,10 +329,11 @@ function check({ license, body = {}, now = new Date() }) {
 
 /** El email que le pide que acepte. Cada envío lleva un enlace nuevo y anula el anterior. → null o el error */
 async function invite(license, p, now) {
-  if (!require('./invoicing/send').allowSend(license.id)) return 'send_rate_limited';
+  if (!Quota.allowSend(license.id)) return 'send_rate_limited';
   const token = DB.newToken(license.id, p.id);
   let error = null;
   try { if ((await Mail.sendInvite({ to: p.delegate_email, lang: langOf(license.id), owner: p.owner_name, name: p.delegate_name, from: p.starts_on, until: p.ends_on, cap: p.cap, token }))?.skipped) error = 'email_unavailable'; } catch (e) { console.error('[AWAY] email:', e.message); error = 'email_failed'; }
+  if (!error) Quota.countSend(license.id);
   DB.invited(license.id, p.id, token, !error, now);
   return error;
 }

@@ -81,6 +81,7 @@ function buildOpsReport(now = new Date(), { localAiUp = null } = {}) {
 
   const yesterday = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);
   const web = require('./webEvents').eventsForDay(yesterday);
+  const E = require('../db/emails'), Quota = require('./emailQuota'), sent = E.get(E.ALL, yesterday); // S24
   const backup = backupStatus(now.getTime());
   const disk = diskStatus();
   const report = {
@@ -89,7 +90,7 @@ function buildOpsReport(now = new Date(), { localAiUp = null } = {}) {
     errors, errorsTotal: errors.reduce((s, e) => s + e.c, 0),
     web: { day: yesterday, ...web },
     ai: { ok: ev('AI_ANALYSIS_GENERATED'), failed: ev('AI_ANALYSIS_FAILED'), providerFails: aiFails, usage: providerUsage(now), localUp: localAiUp },
-    mail: { failed: mailFails },
+    mail: { failed: mailFails, sent, limit: Quota.limit() },
     activity: {
       active_licenses: count("SELECT COUNT(*) c FROM licenses WHERE status = 'active'"),
       new_licenses: ev('LICENSE_CREATED_STRIPE_SUB'),
@@ -111,6 +112,7 @@ function buildOpsReport(now = new Date(), { localAiUp = null } = {}) {
       ? `${x.provider} caduca el ${x.date} (en ${x.days} días): quítalo del .env (AI_PROVIDERS, CHAT_PROVIDERS) y de privacidad/encargo`
       : `${x.provider} caducó el ${x.date} y ya no se usa: quítalo del .env y de privacidad/encargo`),
     mailFails.length > 0 && `${mailFails.reduce((s, m) => s + m.c, 0)} emails no enviados`,
+    sent >= Quota.forAll() && `Ayer salieron ${sent} emails de los ${Quota.limit()} que caben al día: lo que iba a clientes ha esperado a hoy`,
     report.errorsTotal >= 10 && `${report.errorsTotal} errores de la app`,
     report.activity.payment_failed > 0 && `${report.activity.payment_failed} pagos fallidos`,
     ev('CHARGEBACK_UNRESOLVED') + ev('LICENSE_REVOKED_CHARGEBACK') > 0 && 'Contracargo (chargeback) recibido',

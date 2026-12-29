@@ -105,7 +105,7 @@ async function pdf({ license, id }) {
   return { status: 200, file: { body: await require('./pdf').renderInvoicePdf(doc, { footer: doc.footer }), filename: `presupuesto_${q.number}.pdf` }, doc };
 }
 async function send({ license, id, body = {}, ip = null }) {
-  const { allowSend, SEND_LIMIT, EMAIL } = require('./send');
+  const { EMAIL } = require('./send'), Quota = require('../emailQuota');
   const r = await pdf({ license, id });
   if (!r.file) return r;
   const to = String(body.to || r.doc.customer?.email || '').trim().toLowerCase();
@@ -113,7 +113,7 @@ async function send({ license, id, body = {}, ip = null }) {
   if (body.link !== undefined && typeof body.link !== 'boolean') return bad('invalid_input', { field: 'link' });
   const url = body.link ? Deals().link({ license, id }) : null;
   if (url && url.status !== 201) return url;
-  if (!allowSend(license.id)) return { status: 429, body: { error: 'send_rate_limited', message: `Máximo ${SEND_LIMIT} envíos por hora.` } };
+  if (!Quota.allowSend(license.id)) return Quota.tooMany(license.id);
   try {
     const s = await require('../../utils/mailer').sendInvoiceEmail({ to, replyTo: D.getBillingProfile(license.id).email || license.email, invoice: r.doc, message: body.message, ...(url ? { link: require('../../utils/dealEmails').quoteLink(r.doc.lang, url.body.token) } : {}), attachments: [{ filename: r.file.filename, content: r.file.body }] });
     if (s?.skipped) return { status: 503, body: { error: 'email_unavailable', message: 'El envío de emails no está disponible ahora mismo.' } };
@@ -121,6 +121,7 @@ async function send({ license, id, body = {}, ip = null }) {
     console.error('[QUOTE_SEND]', e.message);
     return { status: 502, body: { error: 'email_failed', message: 'No se ha podido enviar el email. Inténtalo de nuevo.' } };
   }
+  Quota.countSend(license.id);
   DB.markSent(license.id, id);
   const q = DB.getQuote(license.id, id);
   emit(license.id, 'quote.sent', q, { ...facts(q), to, accept_online: !!url });

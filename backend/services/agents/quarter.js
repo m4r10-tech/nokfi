@@ -43,7 +43,7 @@ function status({ license, livemode, body = {} }) {
 }
 
 const FAILED = {
-  send_rate_limited: 'Demasiados emails en una hora. Prueba más tarde.', email_unavailable: 'El envío de emails no está disponible ahora mismo.', email_failed: 'No se ha podido enviar el email. Inténtalo de nuevo.',
+  send_rate_limited: 'Has llegado al máximo de emails por ahora: 30 por hora y un tope al día. Prueba más tarde o mañana.', email_unavailable: 'El envío de emails no está disponible ahora mismo.', email_failed: 'No se ha podido enviar el email. Inténtalo de nuevo.',
   already_done: 'Esa factura se acaba de pedir.', not_found: 'Ese pago ya no está entre los que no tienen factura.'
 };
 const RULES = {

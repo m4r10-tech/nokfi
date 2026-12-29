@@ -10,7 +10,7 @@ import { summaryLines, loudLines, toolLabel } from '../utils/agentSummary';
 import { Badge, ErrorBox, Notice } from './ui';
 
 /** S21 — lo que espera el sí del dueño. Lo usan Inicio, Agentes y la página del enlace del email. */
-const REASON = { already_paid: 'rAlreadyPaid', issuer_incomplete: 'rIssuer', ledger_entry_not_found: 'rGone', not_found: 'rGone', original_not_found: 'rGone', email_failed: 'rEmail', email_unavailable: 'rEmail', send_rate_limited: 'rEmail', already_done: 'rDone', customer_tax_id_required: 'rCustomer', already_sent: 'rDone', customer_not_found: 'rGone', file_not_found: 'rGone', quote_not_found: 'rGone', recurring_not_found: 'rGone', bank_movement_not_found: 'rGone', quote_invoiced: 'rDone', already_asked: 'rDone' };
+const REASON = { already_paid: 'rAlreadyPaid', issuer_incomplete: 'rIssuer', ledger_entry_not_found: 'rGone', not_found: 'rGone', original_not_found: 'rGone', email_failed: 'rEmail', email_unavailable: 'rEmail', send_rate_limited: 'rLimit', already_done: 'rDone', customer_tax_id_required: 'rCustomer', already_sent: 'rDone', customer_not_found: 'rGone', file_not_found: 'rGone', quote_not_found: 'rGone', recurring_not_found: 'rGone', bank_movement_not_found: 'rGone', quote_invoiced: 'rDone', already_asked: 'rDone' };
 /* Envíos que pide un agente: si el email falla, la petición ya no está pendiente. */
 const AGENT_SENDS = ['send_invoice', 'send_quote', 'send_reminder', 'ask_supplier_invoice'];
 const reasonOf = (t, e) => t(`approvals.${e?.field === 'issue_date_before_last' ? 'rDate' : REASON[e?.error] || 'rOther'}`);
@@ -19,10 +19,11 @@ const reasonOf = (t, e) => t(`approvals.${e?.field === 'issue_date_before_last' 
 export function outcome(t, a) {
   if (a.kind === 'deal' && ['approved', 'rejected'].includes(a.status)) return { ok: true, text: t(a.status === 'approved' ? 'deal.saidYes' : 'deal.saidNo') };
   if (a.status === 'rejected') return { ok: true, text: t('approvals.rejected') };
+  if (a.result?.wait) return { ok: true, text: t('approvals.issuedLater', { n: a.result.number }) }; // S24: hoy no caben más emails
   if (a.result?.sent === false) return { ok: false, text: t('approvals.issuedNotSent', { n: a.result.number }) };
   if (a.executed || a.executed_at) return { ok: true, text: t('approvals.done') };
   // S23: la petición de un agente ya no está pendiente: se envía cuando él la repite.
-  if (a.error) return { ok: false, text: t('approvals.failed', { reason: AGENT_SENDS.includes(a.tool) && REASON[a.error.error] === 'rEmail' ? t('approvals.rEmailAgent') : reasonOf(t, a.error) }) };
+  if (a.error) return { ok: false, text: t('approvals.failed', { reason: AGENT_SENDS.includes(a.tool) && ['rEmail', 'rLimit'].includes(REASON[a.error.error]) ? t('approvals.rEmailAgent') : reasonOf(t, a.error) }) };
   return { ok: true, text: t('approvals.approvedOnly') };
 }
 export const decideError = (t, r) => (r.data?.error === 'agent_disconnected' ? t('approvals.disconnected') : r.status === 404 ? t('approvals.gone') : apiErrorMessage(t, r));

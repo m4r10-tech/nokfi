@@ -213,6 +213,16 @@ records MX/TXT SPF/DKIM/DMARC en Cloudflare). SendGrid retirado (rama + switch
 `EMAIL_PROVIDER` eliminados; 0 menciones en la repo). Probe real
 `sendLicenseKeyEmail → usuario` devolvió `{sent:true}`.
 
+**Cuántos caben al día (S24).** El plan gratuito de Resend admite 100 emails al día para todo Nokfi (se renueva a medianoche
+UTC) y 3.000 al mes. `EMAIL_DAILY_LIMIT` se lo dice al backend (100 si no está):
+
+- Cada cuenta puede mandar a otras personas la mitad (50) y 30 por hora. Entre todas, el 80 %: el resto queda para entrar en la
+  cuenta y para los avisos al dueño, que no se cortan nunca.
+- Lo que no cabe espera: las automatizaciones lo mandan solas al día siguiente y, a mano, la pantalla lo dice.
+- Si es Resend quien contesta que no caben más (`daily_quota_exceeded` o `monthly_quota_exceeded`), no se insiste hasta el día siguiente.
+- El email diario de salud dice cuántos salieron ayer y avisa a partir del 80 %.
+- Si cambia el plan de Resend: `EMAIL_DAILY_LIMIT` en el `.env` y reiniciar. Código en `services/emailQuota.js` y `db/emails.js`.
+
 ## 6. Seguridad
 
 - Auditoría OWASP top 10 + ASVS: **14 hallazgos corregidos**. `npm audit` backend

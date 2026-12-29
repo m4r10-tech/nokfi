@@ -33,7 +33,9 @@ async function dispatch({ to, subject, html, fromName, replyTo, attachments }) {
     return { skipped: true };
   }
   try {
-    return await dispatchViaResend({ to, subject, html, fromName, replyTo, attachments });
+    const r = await dispatchViaResend({ to, subject, html, fromName, replyTo, attachments });
+    try { const E = require('../db/emails'); E.add(E.ALL); } catch (e) { console.error('[MAILER]', e.message); } // S24: para el tope del día (services/emailQuota.js)
+    return r;
   } catch (e) {
     // Sin destinatario ni contenido: solo el fallo, para el email diario de salud.
     try { require('../db/database').audit('EMAIL_FAILED', { detail: String(e.message).slice(0, 200) }); } catch { /* nada */ }
@@ -64,6 +66,8 @@ async function dispatchViaResend({ to, subject, html, fromName, replyTo, attachm
 
   if (!res.ok) {
     const body = await res.text().catch(() => '');
+    // S24: hoy (o este mes) ya no caben más: lo que va a otras personas espera a mañana en vez de fallar una y otra vez.
+    if (res.status === 429 && /(daily|monthly)_quota_exceeded/.test(body)) try { require('../db/emails').atLeast(require('../services/emailQuota').limit()); } catch (e) { console.error('[MAILER]', e.message); }
     throw new Error(`Resend respondió ${res.status}: ${body}`);
   }
   return { sent: true, provider: 'resend' };
@@ -555,7 +559,8 @@ async function sendOpsReportEmail({ to, report: r }) {
       ${block('Actividad (24 h)', [
         li(`Licencias activas: ${a.active_licenses} · nuevas: ${a.new_licenses}`),
         li(`Cobros de Stripe: ${a.paid} · pagos fallidos: ${a.payment_failed} · cancelaciones: ${a.cancelled}`),
-        li(`Inicios de sesión: ${a.logins} · facturas añadidas al libro: ${a.ledger_entries}`)
+        li(`Inicios de sesión: ${a.logins} · facturas añadidas al libro: ${a.ledger_entries}`),
+        ...(typeof r.mail.sent === 'number' ? [li(`Emails enviados ayer: ${r.mail.sent} de ${r.mail.limit}`)] : [])
       ])}
       ${r.web ? block(`Web pública (${r.web.day}; visitas en Cloudflare Web Analytics)`, [
         li(`Clics en «Probar gratis»: ${r.web.totals.cta_trial} · páginas de pago abiertas: ${r.web.totals.checkout_start} · usos de herramientas: ${r.web.totals.tool_use}`),

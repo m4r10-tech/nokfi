@@ -10,7 +10,7 @@
 > contraseña**, con verificación en dos pasos opcional. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2658**.
+> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2682**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -728,8 +728,11 @@ Misma lógica para la app, la API v1 y el MCP (`services/invoicing`).
 | `GET/POST/DELETE /quotes/:id/deal` y lo que cuelga | **S22, el enlace del cliente**: ver §16 |
 | `GET/POST /recurring`, `PATCH/DELETE /recurring/:id` | **S21, facturas que se repiten**, a partir de una emitida: `{ from_invoice_id, every_months: 1\|2\|3\|6\|12, next_date, end_date?, auto?, send?, descriptions? }`. `next_date`, desde mañana. `descriptions`, una por línea; `{mes}` se cambia por el mes. `auto: false` (por defecto) = ese día pregunta en Inicio y por email. `PATCH` admite además `active` (pausar o reanudar: no emite de golpe las de los meses en pausa). Errores: `409 not_repeatable` (rectificativa o anulada), `409 too_many` (200 por cuenta) |
 
-Enviar una factura o un presupuesto por email comparte un tope de 30 por hora y cuenta: `429 send_rate_limited`;
-sin servicio de email, `503 email_unavailable`; si el envío falla, `502 email_failed`.
+Lo que una cuenta manda por email a otras personas (facturas, presupuestos, recordatorios de cobro, facturas pedidas a
+proveedores, el trimestre a la gestoría…) comparte dos topes: 30 por hora y **50 al día (S24)**, que empieza a medianoche UTC.
+Al pasar cualquiera de los dos, `429 send_rate_limited`; `message` dice cuál. También sale si entre todas las cuentas se
+llega a lo que Nokfi puede mandar ese día. Los emails al propio dueño no cuentan ni se cortan. Sin servicio de email,
+`503 email_unavailable`; si el envío falla, `502 email_failed`, y ese no gasta el tope del día.
 
 `POST /invoices` admite **`Idempotency-Key`** (opcional, 1–255 caracteres; S15b T4): la web
 manda una por intento de emitir o rectificar (la misma mientras no cambie la factura). Un
@@ -772,9 +775,11 @@ caso se hace dos veces.
   `summary.unconfirmed_email: true`. Vale para `collect`, `send_invoice`, las facturas que se repiten (se emiten en su fecha y solo se
   pregunta el envío, `auto_send_invoice`) y la reclamación automática de Cobros. Al decir que sí, esa dirección queda confirmada y lo
   siguiente va solo; un «no» vale para ese envío y esa dirección: si el dueño la corrige, sale a la nueva. Ver §13 bis.
-- `issue.code`: `not_running` (más de dos horas sin revisarse), `email_failed`, `interrupted`, `no_balance`,
-  `balance_old`, `no_advisor`. En `GET /api/dashboard` sale además `not_sent`: una factura que se repite se emitió, pero
-  su email no salió.
+- **S24**: lo que ya no cabe en el tope de emails (§9) no falla ni gasta intentos: espera y sale solo cuando vuelve a haber sitio. Una
+  factura que se repite se emite en su fecha y su email sale después; si la aprueba el dueño, `result` lleva `sent: false` y `wait: true`.
+- `issue.code`: `not_running` (más de dos horas sin revisarse), `email_failed`, `email_limit` (hoy ya no caben más emails; solo aquí),
+  `interrupted`, `no_balance`, `balance_old`, `no_advisor`. En `GET /api/dashboard` sale además `not_sent`: una factura que se
+  repite se emitió, pero su email no salió.
 - Errores: `404 not_found` si la receta no existe; `400 invalid_input` con `field` (`enabled`, `mode`, `max_amount` o
   `params.<nombre>`).
 
@@ -990,7 +995,7 @@ incluida, no cambian. Un dato mal escrito o desconocido da `400 invalid_input` c
   `message` (hasta 1000 caracteres), `format` (`ubl`, `facturae` o `facturx`: adjunta también la factura electrónica) y `resend`.
   Devuelve `{ sent: true, invoice_id, number, to }`. A la misma dirección, una vez cada 24 horas → `409 already_sent` con
   `sent_at`, salvo con `resend: true`. Otros errores: `409 customer_email_missing`, `409 invoice_cancelled`, `502 email_failed`,
-  `503 email_unavailable` y `429 send_rate_limited` (30 envíos por hora y cuenta, los mismos que en la web).
+  `503 email_unavailable` y `429 send_rate_limited` (30 por hora y 50 al día, los mismos que en la web).
 - `POST /invoices` y `/rectify` admiten `taxes: [{ vat_rate, vat_amount }]`, para quien ya cobró un precio con el IVA incluido. Al 21 %,
   uno de cada seis totales no sale con ninguna base y su IVA redondeado (10,00 €: 8,26 + 1,73 = 9,99 y 8,27 + 1,74 = 10,01). Se manda la
   cuota de cada tipo, a **0,01 €** como mucho de base × tipo (si no, `400 invalid_input`, `field: taxes`); el tipo que falte se calcula.

@@ -32,6 +32,7 @@ process.env.AI_PROVIDERS = 'gemini';
 // S15b lote 3: orígenes CORS fijos (un .env local con otro valor no cambia el test de Origin ajeno).
 process.env.ALLOWED_ORIGINS = 'http://localhost:5173';
 process.env.CHAT_PROVIDERS = 'gemini';
+process.env.EMAIL_DAILY_LIMIT = '100000'; // S24: el tope del día se prueba en session24-agentes
 
 const fs = require('fs');
 const http = require('http');

@@ -31,7 +31,8 @@
   pregunta siempre o lo hace sola hasta un importe. Se revisan cada 5 minutos, ningún caso se hace dos veces y, si algo
   deja de funcionar, lo dicen Inicio y la propia pantalla (`services/automations/`). «Reclamar cobros» sustituye, mientras
   está encendida, a la reclamación automática de Cobros. S24: aunque una lo haga sola, si el email del cliente lo puso una IA y el
-  dueño no lo ha dado por bueno, pregunta antes; también la reclamación de Cobros, las facturas que se repiten y la meta.
+  dueño no lo ha dado por bueno, pregunta antes; también la reclamación de Cobros, las facturas que se repiten y la meta. Lo que no
+  cabe en el tope de emails del día (§7) espera y sale solo; la pantalla lo dice.
 - **Presupuestos (S21)**: Finanzas → Facturas → Presupuestos. Mismo cálculo, PDF y email que una factura (6 idiomas), con
   número propio (P2026-0001) y fecha de validez; se cambian o se borran hasta que se convierten en factura, una sola vez.
   No van al libro ni a VERI*FACTU (`services/invoicing/quotes.js`).
@@ -154,7 +155,7 @@
   recuperar la cuenta hace falta también el código. Las claves de API y las apps ya conectadas no lo piden, y la pantalla lo dice: debajo salen
   cuántas hay, con un botón para cortarlas todas. Crear una clave o descargar los datos pide otra vez la contraseña si hace más de 10 minutos
   que se puso. Cada cambio de seguridad se avisa por email. Quien no la activa no nota nada. Ver §7.
-- **Tests**: `cd backend && node test/e2e.test.js` → **2658** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en menos de 20 s; con un nombre de bloque, solo ese). Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **2682** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en menos de 20 s; con un nombre de bloque, solo ese). Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente, `s22-acerte`, los cambios apuntados y su resultado, `s22-vacaciones`, una ausencia vista por el dueño y por su persona de confianza, `s22-meta`, una meta con sus pasos, la línea de Inicio y el día final, y `s22-version`, que «Recargar» trae la versión nueva aunque haya algo a medias; S23: `s23-fallos`, `/api-docs` completo y el registro de llamadas, y `s23-libro`, los permisos de corregir un apunte, cambiar un cliente, enviar una factura y apuntar una con su documento, vistos y aprobados por el dueño, y `s23-presupuestos`, los de enviar y facturar un presupuesto, emitir y enviar, repetir una factura y pedirla a un proveedor, y `s23-avisos`, los webhooks por grupos y la historia de un presupuesto hecha con clics y recibida en un receptor de verdad, y `s23-chat`, el permiso que pide una IA desde el chat, aprobado en `/app/permiso` mientras su petición espera, y `s23-n8n`, las seis plantillas de n8n y su descarga en cada idioma; S24: `s24-desistir`, contratar para el negocio o como particular y desistir, con la sesión iniciada y sin ella, y `s24-cuentas`, la verificación en dos pasos de principio a fin, con el QR de la pantalla leído de verdad, y la contraseña que se pide otra vez).
 
@@ -325,7 +326,7 @@ nokfi/
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20), turns (turnos por
 │   │                   # cuenta para lo pesado), keepAlive, rateLimit y securityEmails (S24)
-│   └── test/           # e2e.test.js + session*.tests.js (2658)
+│   └── test/           # e2e.test.js + session*.tests.js (2682)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -396,6 +397,9 @@ horas y solo sirve para pagar) y `confirmed_at` (la última vez que se puso la c
 Fallos seguidos de cada cuenta (cuántos y cuándo fue el último); la verificación en dos pasos (su clave **cifrada**, desde cuándo está activa y
 el último código usado) y los códigos de recuperación (**solo su hash** y si se han usado). Se borran con la licencia; en «descargar mis datos»
 sale solo si la tiene y desde cuándo. La clave con la que se cifra no está en la base de datos: ver [`deploy.md`](deploy.md) §1.
+
+### `email_sends` (S24, `db/emails.js`)
+Cuántos emails ha mandado cada cuenta a otras personas cada día, y cuántos entre todas. Solo el número, ni a quién ni qué, y una semana.
 
 ### `payment_events`
 Idempotencia de webhooks: claves (provider, event_id), flag `processed`
@@ -482,6 +486,9 @@ Cloudflare aporta anti-DDoS + WAF (ver `deploy.md`).
   - La sesión que se da a una cuenta bloqueada para que pague no sirve para nada más.
   - Al dueño le llega un email con cada cambio, sin enlaces ni botones, que es justo lo que imitan los que roban cuentas.
   - Los límites por IP cuentan juntas las IPv6 de un mismo bloque /64: una sola conexión tiene trillones.
+- **Tope de emails por cuenta (S24, `services/emailQuota.js`)**: el proveedor admite un número de emails al día para todo Nokfi. Cada cuenta puede
+  mandar a otras personas 30 por hora y la mitad de ese número al día, y al 80 % entre todas se para lo que va a otras personas: así una
+  cuenta no deja sin emails a las demás y siempre se puede recuperar la contraseña. Ver [`deploy.md`](deploy.md) §5.
 - **Rate-limiter dedicado a `create-checkout`** (6/min por IP, compartido con `resume-checkout`; S18d, antes 10): defensa en
   profundidad sobre el limiter general, evita abusar creando Checkout Sessions de
   Stripe (coste/ruido) en un endpoint pre-pago sin `requireLicense`.

@@ -9,18 +9,7 @@ const S = require('./index');
 const { renderInvoicePdf } = require('./pdf');
 const { sendInvoiceEmail } = require('../../utils/mailer');
 const { audit } = require('../../db/database');
-
-// Tope de envíos por cuenta (evita usar Nokfi para spam): 30 por hora.
-const SEND_LIMIT = 30;
-const sendLog = new Map();
-function allowSend(license_id) {
-  const now = Date.now();
-  const recent = (sendLog.get(license_id) || []).filter(t => now - t < 3600_000);
-  if (recent.length >= SEND_LIMIT) { sendLog.set(license_id, recent); return false; }
-  recent.push(now);
-  sendLog.set(license_id, recent);
-  return true;
-}
+const Quota = require('../emailQuota');
 
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
 
@@ -31,7 +20,7 @@ async function sendInvoice({ license, id, body = {}, ip = null }) {
   if (inv.status !== 'issued') return { status: 409, body: { error: 'invoice_cancelled', message: 'No se envía una factura anulada.' } };
   const to = String(body.to || inv.customer?.email || '').trim().toLowerCase();
   if (!EMAIL.test(to)) return { status: 400, body: { error: 'invalid_input', field: 'to', message: 'Falta un email válido del cliente.' } };
-  if (!allowSend(license.id)) return { status: 429, body: { error: 'send_rate_limited', message: `Máximo ${SEND_LIMIT} envíos por hora.` } };
+  if (!Quota.allowSend(license.id)) return Quota.tooMany(license.id);
   const profile = D.getBillingProfile(license.id);
   const replyTo = profile.email || license.email;
   try {
@@ -46,6 +35,7 @@ async function sendInvoice({ license, id, body = {}, ip = null }) {
     if (format !== 'facturx') attachments.unshift({ filename: S.pdfName(inv), content: await renderInvoicePdf(inv, await S.pdfOptions(license, inv)) });
     const r = await sendInvoiceEmail({ to, replyTo, invoice: inv, message: body.message, attachments });
     if (r?.skipped) return { status: 503, body: { error: 'email_unavailable', message: 'El envío de emails no está disponible ahora mismo.' } };
+    Quota.countSend(license.id);
     D.addEvent(license.id, inv.id, 'emailed', format ? `${to} (${format})` : to);
     require('../webhooks').emit(license.id, 'invoice.sent', { invoice_id: inv.id, number: inv.number, customer: inv.customer?.name || '', total: inv.total, to, format });
     audit('INVOICE_EMAILED', { license_id: license.id, ip, detail: `id=${inv.id}` });
@@ -56,4 +46,4 @@ async function sendInvoice({ license, id, body = {}, ip = null }) {
   }
 }
 
-module.exports = { sendInvoice, allowSend, SEND_LIMIT, EMAIL };
+module.exports = { sendInvoice, EMAIL };

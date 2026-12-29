@@ -18,6 +18,7 @@
 const { getDB, getCompanyProfile } = require('../db/database');
 const { sendCollectionEmail } = require('../utils/mailer');
 const A = require('../db/agents');
+const Quota = require('./emailQuota');
 
 const STAGES = [[60, 3], [30, 2], [7, 1]];
 const MAX_OVERDUE = 180;
@@ -105,7 +106,7 @@ function claimable(licenseId) {
     .map(({ by_ai, ...e }) => ({ ...e, total: Math.round(e.due_total * 100) / 100, ...(by_ai && !To.known({ id: licenseId }, e.party_email) ? { unconfirmed_email: true } : {}) }));
 }
 
-/** Envía un aviso y lo apunta. false = ese aviso ya se había enviado; 'skipped' = no hay servicio de email. Lanza si falla. */
+/** Envía un aviso y lo apunta; antes, Quota.allowSend. false = ese aviso ya se había enviado; 'skipped' = no hay servicio de email. Lanza si falla. */
 async function sendStage(lic, e, stage, sentAt) {
   const db = getDB(), key = `collect-${e.id}`, profile = getCompanyProfile(lic.id) || {};
   // sent_at con la hora del propio run (no la del reloj) para que el hueco entre avisos se mida igual en los tests.
@@ -116,6 +117,7 @@ async function sendStage(lic, e, stage, sentAt) {
       company: profile.company_name || lic.email, entry: { ...e, due_date: dueOf(e) }
     });
     if (r?.skipped) return 'skipped';
+    Quota.countSend(lic.id);
     require('./webhooks').emit(lic.id, 'invoice.reminder_sent', { ledger_entry_id: e.id, invoice_id: e.invoice_id || null, number: e.invoice_number || '', customer: e.party_name || '', total: e.total, to: e.party_email, stage, days_overdue: daysBetween(dueOf(e), sentAt.slice(0, 10)) });
     return true;
   } catch (err) {
@@ -154,6 +156,7 @@ async function runAutoCollections(now = new Date()) {
         if (run) { ask = run; n++; }
         continue;
       }
+      if (!Quota.allowSend(lic.id)) continue; // S24: no caben más: en otra pasada
       try {
         if (await require('./events').as({ source: 'automation' }, () => sendStage(lic, e, stage, sentAt))) { sent++; n++; }
       } catch (err) { console.error('[COLLECTIONS] Fallo enviando recordatorio de cobro:', err.message); }
