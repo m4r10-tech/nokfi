@@ -49,7 +49,13 @@ module.exports = async function seguridadTiposTests({ get, check }) {
     ['POST', '/api/auth/confirm-recovery'],
     ['POST', '/api/admin/licenses', process.env.ADMIN_SECRET],
     ['PUT', '/api/admin/licenses/1', process.env.ADMIN_SECRET],
-    ['POST', '/api/payments/stripe/create-checkout']
+    ['POST', '/api/payments/stripe/create-checkout'],
+    // S24
+    ['POST', '/api/security/confirm', session],
+    ['POST', '/api/security/two-factor/setup', session],
+    ['POST', '/api/security/two-factor/enable', session],
+    ['POST', '/api/security/two-factor/codes', session],
+    ['POST', '/api/security/two-factor/disable', session]
   ];
 
   for (const [method, path, auth] of routes) {
