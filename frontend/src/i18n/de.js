@@ -2780,7 +2780,35 @@ export default {
   // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
   checkout: { title: 'Sichere Zahlung', secure: 'Sichere Zahlung mit Stripe · Nokfi sieht deine Karte nie', close: 'Zahlung schließen', loading: 'Zahlungsformular wird geladen…', loadError: 'Die Zahlung konnte nicht geladen werden. Versuche es in ein paar Minuten erneut.', retryNow: 'Das Zahlungsformular wurde nicht geladen. Tippe auf „Erneut versuchen“, um es jetzt noch einmal zu versuchen oder auf der Seite von Stripe zu bezahlen.', redirecting: 'Wir leiten dich zur Zahlungsseite von Stripe weiter…' },
   // S18b: página de pago del alta (/pago/:plan).
-  pay: { back: 'Zurück zu den Plänen', change: 'Ändern', keyByEmail: 'Wir schicken deinen Lizenzschlüssel an die E-Mail-Adresse, die du im Formular angibst.' },
+  pay: {
+    back: 'Zurück zu den Plänen', change: 'Ändern', keyByEmail: 'Wir schicken deinen Lizenzschlüssel an die E-Mail-Adresse, die du im Formular angibst.',
+    // S24: para su negocio (lo normal) o como particular, que tiene 14 días para desistir.
+    business: 'Du schließt Nokfi für deine berufliche oder gewerbliche Tätigkeit ab.', imConsumer: 'Ich schließe als Privatperson ab', consumerTitle: 'Du schließt als Privatperson ab',
+    consumerText: 'Du hast 14 Tage, um ohne Angabe von Gründen zu widerrufen. Wir erstatten dir, was du bezahlt hast, abzüglich der genutzten Tage. Wenn du mit Nokfi Rechnungen ausstellst, nutzt du es für dein Unternehmen und dieses Recht gilt nicht.', consumerMore: 'So geht es und Muster-Widerrufsformular',
+    consumerStart: 'Ich möchte Nokfi sofort nutzen und nicht warten, bis diese 14 Tage vorbei sind. Wenn ich danach widerrufe, zahle ich die genutzten Tage.', consumerTick: 'Setze das Häkchen, um zur Zahlung zu kommen.',
+    imBusiness: 'Ich schließe für mein Unternehmen ab'
+  },
+  // S24: desistir del contrato con Nokfi (/app/desistir). `open` y `confirm` son los textos oficiales de los botones: iguales que en
+  // backend/services/invoicing/dealTexts.js.
+  withdraw: {
+    open: 'Vertrag widerrufen', confirm: 'Widerruf bestätigen', what: 'Was möchtest du widerrufen?', plan: 'Tarif {plan}', pack: 'Paket mit {n} Credits', myPlan: 'Meinen Tarif', aPack: 'Ein Credit-Paket',
+    since: 'Abgeschlossen am {a}. Du kannst bis zum {b} widerrufen.', days: 'Tarif: Du hast {v} bezahlt und {n} von {m} Tagen genutzt.', credits: 'Credits: Du hast {v} bezahlt und {n} von {m} genutzt.',
+    refund: 'Wir erstatten dir {v}.', refundLater: 'Wir erstatten dir, was du bezahlt hast, abzüglich dessen, was du genutzt hast.', refundNone: 'Es gibt nichts zu erstatten.',
+    planEnds: 'Dein Tarif endet sofort und du kannst dich nicht mehr in deinem Konto anmelden. Wenn du deine Daten möchtest, lade sie vorher herunter.', download: 'Meine Daten herunterladen',
+    packEnds: 'Die nicht genutzten Credits dieses Pakets werden aus deinem Konto entfernt. Dein Tarif bleibt gleich.',
+    orCancel: 'Wenn du nur nicht möchtest, dass er sich verlängert, kündige deinen Tarif: Du nutzt ihn bis zum Ende des bezahlten Monats.', goPlan: 'Zu meinem Tarif', receipt: 'Die Eingangsbestätigung schicken wir an {email}.',
+    ref: 'Eingegangen am {at}. Referenz: {ref}.', refundBy: 'Wir erstatten dir {v} über dasselbe Zahlungsmittel, spätestens am {d}.',
+    refundByLater: 'Wir erstatten dir, was du bezahlt hast, abzüglich dessen, was du genutzt hast, über dasselbe Zahlungsmittel und spätestens am {d}.',
+    notBusiness: 'Du hast Nokfi für dein Unternehmen abgeschlossen oder schon Rechnungen damit ausgestellt. Das 14-tägige Widerrufsrecht gilt nur für Privatpersonen.',
+    notOpen: 'Im Moment gibt es nichts, was du widerrufen kannst: Die Frist beträgt 14 Tage ab dem Abschluss.',
+    cancelAnytime: 'Du kannst deinen Tarif jederzeit kündigen: Du nutzt ihn bis zum Ende des bezahlten Monats und dir wird nichts mehr berechnet.',
+    asConsumer: 'Hast du als Privatperson abgeschlossen? Schick uns das Formular und wir prüfen es.',
+    guest: 'Wenn du Nokfi als Privatperson abgeschlossen hast, kannst du innerhalb von 14 Tagen ohne Angabe von Gründen widerrufen. Wir erstatten dir, was du bezahlt hast, abzüglich dessen, was du genutzt hast.',
+    guestLogin: 'Wenn du dich in deinem Konto anmeldest, geht es sofort.', guestForm: 'Wenn du dich nicht anmelden kannst, fülle dieses Formular aus.', gotIt: 'Wir haben deinen Widerruf erhalten',
+    gotItText: 'Wenn zu {email} ein Nokfi-Konto gehört, kommt die Eingangsbestätigung dort in wenigen Minuten an. Wenn nicht, schreib uns an {support}.', info: 'Dein Recht und Muster-Widerrufsformular',
+    closed: 'Du kannst diesen Vertrag nicht mehr widerrufen.', box: 'Du hast als Privatperson abgeschlossen: Du kannst bis zum {d} widerrufen und wir erstatten dir, was du bezahlt hast, abzüglich dessen, was du genutzt hast.',
+    startToday: 'Du schließt als Privatperson ab und möchtest, dass der Tarif heute beginnt. Wenn du in den nächsten 14 Tagen widerrufst, erstatten wir dir, was du zahlst, abzüglich der genutzten Tage.'
+  },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Kostenlose Tools', resourcesHeading: 'Ressourcen', guidesHeading: 'Leitfäden für Selbstständige und KMU', tool_autonomo: 'Rechner für Selbstständigenbeiträge (Spanien)', tool_iva: 'MwSt.-Rechner (Spanien)', tool_irpf: 'IRPF-Einbehaltsrechner', tool_empleado: 'Arbeitgeberkosten-Rechner', tool_hora: 'Stundensatz-Rechner', tool_calendario: 'Steuerkalender (Spanien)', tool_nif: 'NIF-, NIE- und CIF-Prüfer' }
 };

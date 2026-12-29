@@ -2795,7 +2795,34 @@ export default {
   // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
   checkout: { title: 'Bezpieczna płatność', secure: 'Bezpieczna płatność przez Stripe · Nokfi nigdy nie widzi twojej karty', close: 'Zamknij płatność', loading: 'Ładowanie formularza płatności…', loadError: 'Nie udało się załadować płatności. Spróbuj ponownie za kilka minut.', retryNow: 'Formularz płatności się nie załadował. Naciśnij „Spróbuj ponownie”, aby spróbować teraz albo zapłacić na stronie Stripe.', redirecting: 'Przekierowujemy cię na stronę płatności Stripe…' },
   // S18b: página de pago del alta (/pago/:plan).
-  pay: { back: 'Wróć do planów', change: 'Zmień', keyByEmail: 'Klucz licencyjny wyślemy na adres e-mail, który podasz w formularzu.' },
+  pay: {
+    back: 'Wróć do planów', change: 'Zmień', keyByEmail: 'Klucz licencyjny wyślemy na adres e-mail, który podasz w formularzu.',
+    // S24: para su negocio (lo normal) o como particular, que tiene 14 días para desistir.
+    business: 'Zawierasz umowę na Nokfi na potrzeby swojej działalności zawodowej lub gospodarczej.', imConsumer: 'Zawieram umowę jako osoba prywatna', consumerTitle: 'Zawierasz umowę jako osoba prywatna',
+    consumerText: 'Masz 14 dni na odstąpienie od umowy bez podania przyczyny. Zwracamy zapłaconą kwotę pomniejszoną o wykorzystane dni. Jeśli wystawiasz faktury w Nokfi, używasz go w swojej firmie i to prawo nie przysługuje.', consumerMore: 'Jak to zrobić i wzór formularza',
+    consumerStart: 'Chcę zacząć korzystać z Nokfi od razu, nie czekając, aż minie te 14 dni. Jeśli później odstąpię od umowy, zapłacę za wykorzystane dni.', consumerTick: 'Zaznacz pole, aby przejść do płatności.',
+    imBusiness: 'Zawieram umowę dla swojej firmy'
+  },
+  // S24: desistir del contrato con Nokfi (/app/desistir). `open` y `confirm` son los textos oficiales de los botones: iguales que en
+  // backend/services/invoicing/dealTexts.js.
+  withdraw: {
+    open: 'Odstąp od umowy tutaj', confirm: 'Potwierdź odstąpienie od umowy', what: 'Od czego chcesz odstąpić?', plan: 'Plan {plan}', pack: 'Pakiet {n} kredytów', myPlan: 'Mój plan', aPack: 'Pakiet kredytów',
+    since: 'Umowa z dnia {a}. Możesz odstąpić do {b}.', days: 'Plan: zapłacono {v}, wykorzystano {n} z {m} dni.', credits: 'Kredyty: zapłacono {v}, wykorzystano {n} z {m}.', refund: 'Zwracamy Ci {v}.',
+    refundLater: 'Zwracamy zapłaconą kwotę pomniejszoną o to, co zostało wykorzystane.', refundNone: 'Nie ma nic do zwrotu.',
+    planEnds: 'Twój plan kończy się od razu i nie zalogujesz się już na swoje konto. Jeśli chcesz zachować swoje dane, najpierw je pobierz.', download: 'Pobierz moje dane',
+    packEnds: 'Niewykorzystane kredyty z tego pakietu znikną z Twojego konta. Twój plan się nie zmienia.', orCancel: 'Jeśli chcesz tylko, żeby się nie odnowił, anuluj plan: korzystasz z niego do końca opłaconego miesiąca.',
+    goPlan: 'Przejdź do mojego planu', receipt: 'Potwierdzenie otrzymania wyślemy na {email}.', ref: 'Złożono {at}. Numer: {ref}.', refundBy: 'Zwrócimy Ci {v} tą samą metodą płatności, najpóźniej {d}.',
+    refundByLater: 'Zwrócimy zapłaconą kwotę pomniejszoną o to, co zostało wykorzystane, tą samą metodą płatności i najpóźniej {d}.',
+    notBusiness: 'Umowa na Nokfi została zawarta dla Twojej firmy albo wystawiono już w nim faktury. Prawo do odstąpienia w ciągu 14 dni mają tylko osoby prywatne.',
+    notOpen: 'W tej chwili nie ma umowy, od której możesz odstąpić: termin to 14 dni od jej zawarcia.',
+    cancelAnytime: 'Możesz anulować plan, kiedy chcesz: korzystasz z niego do końca opłaconego miesiąca i nic więcej nie zostanie pobrane.',
+    asConsumer: 'Umowa została zawarta jako osoba prywatna? Wyślij nam formularz, a my to sprawdzimy.',
+    guest: 'Jeśli umowa na Nokfi została zawarta jako osoba prywatna, masz 14 dni na odstąpienie bez podania przyczyny. Zwracamy zapłaconą kwotę pomniejszoną o to, co zostało wykorzystane.',
+    guestLogin: 'Po zalogowaniu się na konto dzieje się to od razu.', guestForm: 'Jeśli nie możesz się zalogować, wypełnij ten formularz.', gotIt: 'Otrzymaliśmy Twoje odstąpienie od umowy',
+    gotItText: 'Jeśli adres {email} ma konto w Nokfi, potwierdzenie otrzymania przyjdzie tam w ciągu kilku minut. Jeśli nie przyjdzie, napisz do nas: {support}.', info: 'Twoje prawo i wzór formularza',
+    closed: 'Nie możesz już odstąpić od tej umowy.', box: 'Umowa została zawarta jako osoba prywatna: możesz odstąpić do {d}, a my zwracamy zapłaconą kwotę pomniejszoną o to, co zostało wykorzystane.',
+    startToday: 'Zawierasz umowę jako osoba prywatna i prosisz, aby plan zaczął się dzisiaj. Jeśli odstąpisz w ciągu najbliższych 14 dni, zwrócimy zapłaconą kwotę pomniejszoną o wykorzystane dni.'
+  },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Darmowe narzędzia', resourcesHeading: 'Zasoby', guidesHeading: 'Poradniki dla samozatrudnionych i MŚP', tool_autonomo: 'Kalkulator składek samozatrudnionych (Hiszpania)', tool_iva: 'Kalkulator VAT (Hiszpania)', tool_irpf: 'Kalkulator potrącenia IRPF', tool_empleado: 'Kalkulator kosztu pracownika', tool_hora: 'Kalkulator stawki godzinowej', tool_calendario: 'Kalendarz podatkowy (Hiszpania)', tool_nif: 'Walidator NIF, NIE i CIF' }
 };

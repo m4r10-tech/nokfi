@@ -2780,7 +2780,33 @@ export default {
   // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
   checkout: { title: 'Pagamento sicuro', secure: 'Pagamento sicuro con Stripe · Nokfi non vede mai la tua carta', close: 'Chiudi il pagamento', loading: 'Caricamento del modulo di pagamento…', loadError: 'Non è stato possibile caricare il pagamento. Riprova tra qualche minuto.', retryNow: 'Il modulo di pagamento non si è caricato. Premi «Riprova» per riprovare ora o pagare sulla pagina di Stripe.', redirecting: 'Ti portiamo alla pagina di pagamento di Stripe…' },
   // S18b: página de pago del alta (/pago/:plan).
-  pay: { back: 'Torna ai piani', change: 'Modifica', keyByEmail: 'Ti invieremo la chiave di licenza all’email che inserirai nel modulo.' },
+  pay: {
+    back: 'Torna ai piani', change: 'Modifica', keyByEmail: 'Ti invieremo la chiave di licenza all’email che inserirai nel modulo.',
+    // S24: para su negocio (lo normal) o como particular, que tiene 14 días para desistir.
+    business: 'Sottoscrivi Nokfi per la tua attività professionale o imprenditoriale.', imConsumer: 'Sottoscrivo come privato', consumerTitle: 'Sottoscrivi come privato',
+    consumerText: 'Hai 14 giorni per recedere senza dare spiegazioni. Ti rimborsiamo quanto hai pagato meno i giorni usati. Se emetti fatture con Nokfi, lo usi per la tua attività e questo diritto non si applica.', consumerMore: 'Come si fa e modulo tipo',
+    consumerStart: 'Voglio iniziare a usare Nokfi subito, senza aspettare che passino quei 14 giorni. Se poi recedo, pagherò i giorni usati.', consumerTick: 'Spunta la casella per passare al pagamento.',
+    imBusiness: 'Sottoscrivo per la mia attività'
+  },
+  // S24: desistir del contrato con Nokfi (/app/desistir). `open` y `confirm` son los textos oficiales de los botones: iguales que en
+  // backend/services/invoicing/dealTexts.js.
+  withdraw: {
+    open: 'Recedere dal contratto qui', confirm: 'Conferma recesso', what: 'Da cosa vuoi recedere?', plan: 'Piano {plan}', pack: 'Pacchetto di {n} crediti', myPlan: 'Il mio piano', aPack: 'Un pacchetto di crediti',
+    since: 'Sottoscritto il {a}. Puoi recedere fino al {b}.', days: 'Piano: hai pagato {v} e hai usato {n} giorni su {m}.', credits: 'Crediti: hai pagato {v} e ne hai usati {n} su {m}.', refund: 'Ti rimborsiamo {v}.',
+    refundLater: 'Ti rimborsiamo quanto hai pagato meno quanto hai usato.', refundNone: 'Non c’è nulla da rimborsare.',
+    planEnds: 'Il tuo piano termina subito e non potrai più accedere al tuo account. Se vuoi i tuoi dati, scaricali prima.', download: 'Scarica i miei dati',
+    packEnds: 'I crediti non usati di quel pacchetto vengono tolti dal tuo account. Il tuo piano resta uguale.', orCancel: 'Se vuoi solo che non si rinnovi, annulla il piano: continui a usarlo fino alla fine del mese pagato.',
+    goPlan: 'Vai al mio piano', receipt: 'L’avviso di ricevimento ti arriverà a {email}.', ref: 'Inviato il {at}. Riferimento: {ref}.', refundBy: 'Ti rimborseremo {v} con lo stesso metodo di pagamento, al più tardi il {d}.',
+    refundByLater: 'Ti rimborseremo quanto hai pagato meno quanto hai usato, con lo stesso metodo di pagamento e al più tardi il {d}.',
+    notBusiness: 'Hai sottoscritto Nokfi per la tua attività o l’hai già usato per emettere fatture. Il diritto di recesso entro 14 giorni è solo per i privati.',
+    notOpen: 'Al momento non c’è nulla da cui tu possa recedere: il termine è di 14 giorni dalla sottoscrizione.',
+    cancelAnytime: 'Puoi annullare il piano quando vuoi: lo usi fino alla fine del mese pagato e non ti viene addebitato altro.', asConsumer: 'Hai sottoscritto come privato? Mandaci il modulo e lo esaminiamo.',
+    guest: 'Se hai sottoscritto Nokfi come privato, hai 14 giorni per recedere senza dare spiegazioni. Ti rimborsiamo quanto hai pagato meno quanto hai usato.', guestLogin: 'Se accedi al tuo account, si fa subito.',
+    guestForm: 'Se non riesci ad accedere, compila questo modulo.', gotIt: 'Abbiamo ricevuto il tuo recesso',
+    gotItText: 'Se l’email {email} ha un account Nokfi, l’avviso di ricevimento arriverà lì in pochi minuti. Se non arriva, scrivici a {support}.', info: 'Il tuo diritto e modulo tipo',
+    closed: 'Non puoi più recedere da quel contratto.', box: 'Hai sottoscritto come privato: puoi recedere fino al {d} e ti rimborsiamo quanto hai pagato meno quanto hai usato.',
+    startToday: 'Sottoscrivi come privato e chiedi che il piano inizi oggi. Se recedi entro i prossimi 14 giorni, ti rimborsiamo quanto paghi meno i giorni usati.'
+  },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Strumenti gratuiti', resourcesHeading: 'Risorse', guidesHeading: 'Guide per autonomi e PMI', tool_autonomo: 'Calcolatore contributi autonomi (Spagna)', tool_iva: 'Calcolatore IVA (Spagna)', tool_irpf: 'Calcolatore ritenuta IRPF', tool_empleado: 'Calcolatore costo di un dipendente', tool_hora: 'Calcolatore tariffa oraria', tool_calendario: 'Calendario fiscale (Spagna)', tool_nif: 'Validatore di NIF, NIE e CIF' }
 };

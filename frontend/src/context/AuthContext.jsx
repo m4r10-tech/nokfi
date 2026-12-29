@@ -12,9 +12,10 @@ const SESSION_STORAGE_KEY = 'nokfi_session_token';
 // S20: la app que conecta por OAuth (Claude…) abre /conectar (y S23: /app/permiso, desde el chat) en una pestaña NUEVA, que no ve la
 // sesión de las demás (sessionStorage es por pestaña). Esa pestaña, y solo esa, pregunta por un
 // BroadcastChannel (mismo origen) a las pestañas de Nokfi abiertas; si alguna tiene sesión, se la
-// pasa. Las pestañas solo contestan a peticiones de esas dos páginas. Sin ninguna abierta, pide entrar.
+// pasa. Las pestañas solo contestan a peticiones de esas páginas. Sin ninguna abierta, pide entrar.
+// S24: también /app/desistir, que se abre desde el email de la clave.
 const SHARE_CHANNEL = 'nokfi_session_share';
-const SHARE_PATHS = ['/conectar', '/app/permiso'];
+const SHARE_PATHS = ['/conectar', '/app/permiso', '/app/desistir'];
 const canShare = () => typeof window !== 'undefined' && typeof window.BroadcastChannel === 'function';
 function askOtherTabs(ms = 700) {
   return new Promise((resolve) => {
@@ -56,7 +57,7 @@ export function AuthProvider({ children }) {
     });
   }, [handleLogout, toast, t]);
 
-  // S20: contestar a /conectar o /app/permiso de otra pestaña con la sesión de esta (si la hay).
+  // S20: contestar a esas páginas de otra pestaña con la sesión de esta (si la hay).
   useEffect(() => {
     if (!canShare()) return undefined;
     const ch = new window.BroadcastChannel(SHARE_CHANNEL);
@@ -155,7 +156,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ license, status, authError, connError, retryVerify, applySession, logout, setAuthError, refreshLicense }}>
+    <AuthContext.Provider value={{ license, status, authError, connError, retryVerify, applySession, logout, endSession: handleLogout, setAuthError, refreshLicense }}>
       {children}
     </AuthContext.Provider>
   );

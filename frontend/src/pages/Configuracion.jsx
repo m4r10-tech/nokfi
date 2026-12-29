@@ -16,6 +16,7 @@ import PageHeader from '../components/PageHeader';
 import { useToast } from '../context/ToastContext';
 import { apiErrorMessage } from '../middleware/errors';
 import { localeOf } from '../utils/dates';
+import { isoDate } from '../utils/money';
 import EmbeddedCheckout from '../components/EmbeddedCheckout';
 
 // Sesión 10: por secciones en lugar de una página larguísima (?s=<id>).
@@ -308,6 +309,13 @@ function SubscriptionSection() {
       ) : (
         <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>{t('config.legacyNote')}</p>
       )}
+      {/* S24: quien contrató como particular, mientras esté en plazo. */}
+      {license.withdrawal_until && (
+        <div className="rounded-lg p-3 text-sm flex flex-col gap-2.5 mt-1" style={{ background: 'var(--surface-2)', color: 'var(--text-secondary)' }}>
+          <p>{t('withdraw.box', { d: isoDate(license.withdrawal_until, lang, { day: 'numeric', month: 'long', year: 'numeric' }) })}</p>
+          <Link to="/app/desistir" className="btn btn-secondary btn-sm self-start">{t('withdraw.open')}</Link>
+        </div>
+      )}
     </Section>
   );
 }
@@ -460,6 +468,7 @@ function ChangePlanModal({ license, onClose, onDone }) {
             })}
             {preview.ends_trial && <span className="block mt-1.5" style={{ color: 'var(--text-secondary)' }}>{t('config.changePlanTrialNote')}</span>}
             {preview.cancel_at_period_end && <span className="block mt-1.5" style={{ color: 'var(--text-secondary)' }}>{t('config.changePlanCancelledNote')}</span>}
+            {license.buyer === 'consumer' && <span className="block mt-1.5" style={{ color: 'var(--text-secondary)' }}>{t('withdraw.startToday')}</span>}
           </div>
         )}
         {error && <ErrorBox>{error}</ErrorBox>}

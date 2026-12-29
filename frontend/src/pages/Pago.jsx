@@ -31,6 +31,10 @@ import { localeOf } from '../utils/dates';
  * queda en el historial) y, al volver de Stripe con ?cancelled=true, no sale sola a
  * Stripe otra vez: se queda con «Reintentar» (si no, sería un bucle).
  *
+ * S24: se contrata para el negocio salvo que se diga lo contrario. Quien contrata como particular tiene 14 días
+ * para desistir y, para que el servicio empiece ya (y pague los días que lo use si desiste), lo pide con su casilla:
+ * hasta que no la marca no hay formulario de pago.
+ *
  * El precio viene de /api/payments/plans (usePlans), nunca escrito a mano. Un plan que no
  * existe en el catálogo → /pricing. No se prerenderiza ni se indexa (noindex).
  * `?cancelled=true` (vuelta de Stripe en el modo redirección, vía /pricing) → aviso.
@@ -48,6 +52,8 @@ export default function Pago() {
   const [attempt, setAttempt] = useState(0); // «Reintentar» vuelve a montar el pago
   // Al volver de la página de Stripe (?cancelled=true) no se sale a Stripe sola otra vez.
   const [autoRedirect, setAutoRedirect] = useState(() => searchParams.get('cancelled') !== 'true');
+  const [buyer, setBuyer] = useState('business'); // S24: 'business' | 'consumer'
+  const [startNow, setStartNow] = useState(false); // S24: la casilla del particular
   const titleRef = useRef(null);
   const payRef = useRef(null);
   const focusPay = useRef(false);
@@ -88,6 +94,15 @@ export default function Pago() {
     focusPay.current = false;
     payRef.current?.focus({ preventScroll: true });
   }, [attempt, error]);
+
+  // S24: al cambiar de negocio a particular (o al revés) el botón pulsado desaparece: el foco va a lo que lo sustituye.
+  const buyerRef = useRef(null);
+  const chooseBuyer = (who) => { setBuyer(who); setStartNow(false); setError(null); };
+  const asked = useRef(false);
+  useEffect(() => {
+    if (asked.current) buyerRef.current?.focus({ preventScroll: true });
+    asked.current = true;
+  }, [buyer]);
 
   // S18d: checkout_start = «página de pago abierta», UNA vez por visita (no al rehacer el
   // formulario por cambiar de idioma, «Reintentar» o volver con «atrás» desde Stripe).
@@ -161,17 +176,20 @@ export default function Pago() {
               <p className="text-xs flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
                 <Lock size={12} className="shrink-0" aria-hidden="true" /> {t('checkout.secure')}
               </p>
+              <Buyer consumer={buyer === 'consumer'} startNow={startNow} onStart={(on) => { setStartNow(on); setError(null); }} onChoose={chooseBuyer} focusRef={buyerRef} />
               <div ref={payRef} tabIndex={-1} className="focus-target" data-testid="pay-checkout">
-                {error ? (
+                {buyer === 'consumer' && !startNow ? (
+                  <p className="card p-5 sm:p-6 text-sm text-center" style={{ color: 'var(--text-secondary)' }}>{t('pay.consumerTick')}</p>
+                ) : error ? (
                   <div className="card p-5 sm:p-6 flex flex-col items-center gap-3 text-center" style={{ borderColor: 'var(--border-strong)' }}>
                     <FormMessage>{error}</FormMessage>
                     <button type="button" onClick={retry} className="btn btn-secondary btn-sm">{t('common.retry')}</button>
                   </div>
                 ) : plan ? (
-                  /* key: cambiar de idioma o «Reintentar» rehace el pago (destroy + otra sesión con
-                     el locale nuevo); nunca hay dos vivos. */
-                  <InlineCheckout key={`${lang}:${attempt}`} onRetry={retry} replace autoRedirect={autoRedirect}
-                    createSession={(embedded) => paymentsApi.stripeCheckout(undefined, plan.id, lang, embedded)}
+                  /* key: cambiar de idioma, «Reintentar» o contratar como particular rehace el pago (destroy + otra
+                     sesión); nunca hay dos vivos. */
+                  <InlineCheckout key={`${lang}:${attempt}:${buyer}`} onRetry={retry} replace autoRedirect={autoRedirect}
+                    createSession={(embedded) => paymentsApi.stripeCheckout(undefined, plan.id, lang, embedded, buyer === 'consumer' ? { buyer, start_now: startNow } : { buyer })}
                     onStarted={trackOpened} onError={payFailed} />
                 ) : (
                   // Catálogo aún cargando: el esqueleto del pago ya está en su sitio.
@@ -186,5 +204,29 @@ export default function Pago() {
 
       <PublicFooter />
     </div>
+  );
+}
+
+/** S24: para qué se contrata. Lo normal es para el negocio, en una línea; como particular salen su derecho a desistir y la casilla. */
+function Buyer({ consumer, startNow, onStart, onChoose, focusRef }) {
+  const { t } = useLang();
+  if (!consumer) {
+    return (
+      <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+        {t('pay.business')}{' '}
+        <button type="button" ref={focusRef} onClick={() => onChoose('consumer')} className="link underline">{t('pay.imConsumer')}</button>
+      </p>
+    );
+  }
+  return (
+    <section className="card p-4 sm:p-5 flex flex-col gap-3 text-sm anim-fade" style={{ color: 'var(--text-secondary)' }}>
+      <h2 ref={focusRef} tabIndex={-1} className="section-title focus-target">{t('pay.consumerTitle')}</h2>
+      <p>{t('pay.consumerText')} <Link to="/app/desistir#info" target="_blank" className="link underline">{t('pay.consumerMore')}</Link></p>
+      <label className="flex items-start gap-2.5 cursor-pointer" style={{ color: 'var(--text-primary)' }}>
+        <input type="checkbox" checked={startNow} onChange={(e) => onStart(e.target.checked)} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" />
+        <span>{t('pay.consumerStart')}</span>
+      </label>
+      <button type="button" onClick={() => onChoose('business')} className="link underline self-start">{t('pay.imBusiness')}</button>
+    </section>
   );
 }

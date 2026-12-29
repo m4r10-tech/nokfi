@@ -487,8 +487,9 @@ permisos pendientes, nivel de cada agente, normas, apuntes que se pueden deshace
 conocidos e historial, y la sección **Conexiones** (S20: apps conectadas por OAuth, con «Desconectar»).
 Fuera de sesión, `/conectar` (S20) es la pantalla de permiso de «Conectar con un clic» (OAuth del MCP).
 `/app/permiso?id=…` (S23) es la del permiso que pide una IA, abierta desde el chat: también con la sesión del dueño.
-Como se abren en una pestaña nueva, las dos piden la sesión a las demás pestañas de
-Nokfi abiertas (BroadcastChannel, mismo origen; solo contestan a esas dos páginas); si no hay ninguna, piden entrar.
+`/app/desistir` (S24) es la de desistir del contrato: también funciona sin sesión, con el formulario.
+Como se abren en una pestaña nueva, las tres piden la sesión a las demás pestañas de
+Nokfi abiertas (BroadcastChannel, mismo origen; solo contestan a esas tres páginas); si no hay ninguna, piden entrar.
 Sidebar + onboarding modal + welcome-card. i18n ES/EN, tema
 claro/oscuro.
 

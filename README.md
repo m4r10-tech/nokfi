@@ -98,6 +98,8 @@ formulario de Stripe incrustado (Embedded Checkout), que empieza a cargar nada m
   créditos** (pago único, no caducan, solo con plan activo): 50 créditos = 5 €,
   220 = 20 €, 550 = 50 €. Se gastan cuando se acaban los del día y el saldo es el
   mismo en la web y en la API (producto de Stripe «Paquetes de créditos»).
+- **Negocio o particular**: quien contrata como particular puede desistir en 14 días y paga los días y los créditos que haya usado
+  (`/app/desistir`); un negocio cancela cuando quiera. Ver [`docs/proyecto.md`](docs/proyecto.md) §2.
 - **Acceso**: email + clave de licencia (`XXXX-XXXX-XXXX-XXXX`) + contraseña
   (scrypt). Tokens hasheados en reposo.
 

@@ -32,6 +32,7 @@ const Aprobar = lazy(() => import('./pages/Aprobar'));
 const Permiso = lazy(() => import('./pages/Permiso'));
 const Presupuesto = lazy(() => import('./pages/Presupuesto'));
 const Ausencia = lazy(() => import('./pages/Ausencia'));
+const Desistir = lazy(() => import('./pages/Desistir')); // S24
 const Verificar = lazy(() => import('./pages/Verificar'));
 const Legal = lazy(() => import('./pages/Legal'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -121,6 +122,8 @@ export default function App() {
             <Route path="/app/presupuesto" element={<Presupuesto />} />
             {/* S22: la persona de confianza acepta (o no) decidir por el dueño mientras está fuera, sin cuenta. */}
             <Route path="/app/ausencia" element={<Ausencia />} />
+            {/* S24: desistir del contrato con Nokfi quien contrata como particular, con sesión o sin ella. */}
+            <Route path="/app/desistir" element={<Desistir />} />
             <Route path="/verificar" element={<Verificar />} />
             <Route path="/verificar/:id" element={<Verificar />} />
 

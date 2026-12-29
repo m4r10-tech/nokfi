@@ -425,7 +425,8 @@ export const paymentsApi = {
   // locale (sesión 4): Checkout de Stripe en el idioma de la web.
   // S18: con `embedded` el backend responde { client_secret } (pago dentro de Nokfi);
   // sin él, { checkout_url } como siempre (respaldo). El cuerpo sin `embedded` no cambia.
-  stripeCheckout: (email, plan, locale, embedded) => request('/payments/stripe/create-checkout', { method: 'POST', body: { email, plan, locale, ...(embedded ? { embedded: true } : {}) } }),
+  // S24: `who` = { buyer: 'business' } o { buyer: 'consumer', start_now } (quien contrata como particular pide empezar ya).
+  stripeCheckout: (email, plan, locale, embedded, who) => request('/payments/stripe/create-checkout', { method: 'POST', body: { email, plan, locale, ...(embedded ? { embedded: true } : {}), ...who } }),
   // S18: clave publicable de Stripe (pk_…) o null; se pide al ir a pagar, no va en el build.
   getConfig: () => request('/payments/config'),
   // Customer Portal de Stripe: cancelar / mejorar plan / actualizar método de pago.
@@ -451,6 +452,14 @@ export const paymentsApi = {
       return { ok: false, status: 0, data: { error: 'network_error' } };
     }
   }
+};
+
+// S24: desistir del contrato con Nokfi (/app/desistir). `request` = el formulario de quien no puede entrar en su cuenta.
+export const withdrawalApi = {
+  info: (lang) => request(`/withdrawal/info?lang=${lang}`),
+  list: () => request('/withdrawal', { auth: true }),
+  withdraw: (contract, name, lang) => request('/withdrawal', { method: 'POST', auth: true, body: { contract, name, lang } }),
+  request: (contract, name, email, lang) => request('/withdrawal/request', { method: 'POST', body: { contract, name, email, lang } })
 };
 
 export default request;

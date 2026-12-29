@@ -2779,7 +2779,36 @@ export default {
   // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
   checkout: { title: 'Paiement sécurisé', secure: 'Paiement sécurisé avec Stripe · Nokfi ne voit jamais votre carte', close: 'Fermer le paiement', loading: 'Chargement du formulaire de paiement…', loadError: 'Le paiement n’a pas pu être chargé. Réessayez dans quelques minutes.', retryNow: 'Le formulaire de paiement ne s’est pas chargé. Appuyez sur « Réessayer » pour réessayer maintenant ou payer sur la page de Stripe.', redirecting: 'Nous vous emmenons vers la page de paiement de Stripe…' },
   // S18b: página de pago del alta (/pago/:plan).
-  pay: { back: 'Retour aux offres', change: 'Modifier', keyByEmail: 'Nous vous enverrons votre clé de licence à l’adresse e-mail que vous indiquerez dans le formulaire.' },
+  pay: {
+    back: 'Retour aux offres', change: 'Modifier', keyByEmail: 'Nous vous enverrons votre clé de licence à l’adresse e-mail que vous indiquerez dans le formulaire.',
+    // S24: para su negocio (lo normal) o como particular, que tiene 14 días para desistir.
+    business: 'Vous souscrivez Nokfi pour votre activité professionnelle.', imConsumer: 'Je souscris en tant que particulier', consumerTitle: 'Vous souscrivez en tant que particulier',
+    consumerText: 'Vous avez 14 jours pour vous rétracter sans donner de motif. Nous vous remboursons ce que vous avez payé moins les jours utilisés. Si vous émettez des factures avec Nokfi, vous l’utilisez pour votre activité professionnelle et ce droit ne s’applique pas.', consumerMore: 'Comment faire et modèle de formulaire',
+    consumerStart: 'Je veux commencer à utiliser Nokfi dès maintenant, sans attendre la fin de ces 14 jours. Si je me rétracte ensuite, je paierai les jours utilisés.', consumerTick: 'Cochez la case pour passer au paiement.',
+    imBusiness: 'Je souscris pour mon entreprise'
+  },
+  // S24: desistir del contrato con Nokfi (/app/desistir). `open` y `confirm` son los textos oficiales de los botones: iguales que en
+  // backend/services/invoicing/dealTexts.js.
+  withdraw: {
+    open: 'Renoncer au contrat ici', confirm: 'Confirmer la rétractation', what: 'De quoi voulez-vous vous rétracter ?', plan: 'Offre {plan}', pack: 'Pack de {n} crédits', myPlan: 'Mon offre', aPack: 'Un pack de crédits',
+    since: 'Contrat du {a}. Vous pouvez vous rétracter jusqu’au {b}.', days: 'Offre : vous avez payé {v} et utilisé {n} jours sur {m}.', credits: 'Crédits : vous avez payé {v} et en avez utilisé {n} sur {m}.',
+    refund: 'Nous vous remboursons {v}.', refundLater: 'Nous vous remboursons ce que vous avez payé moins ce que vous avez utilisé.', refundNone: 'Il n’y a rien à rembourser.',
+    planEnds: 'Votre offre se termine immédiatement et vous ne pourrez plus vous connecter à votre compte. Si vous voulez vos données, téléchargez-les avant.', download: 'Télécharger mes données',
+    packEnds: 'Les crédits non utilisés de ce pack sont retirés de votre compte. Votre offre ne change pas.',
+    orCancel: 'Si vous voulez seulement qu’elle ne soit pas renouvelée, résiliez votre offre : vous l’utilisez jusqu’à la fin du mois payé.', goPlan: 'Aller à mon offre', receipt: 'L’accusé de réception sera envoyé à {email}.',
+    ref: 'Envoyé le {at}. Référence : {ref}.', refundBy: 'Nous vous rembourserons {v} par le même moyen de paiement, au plus tard le {d}.',
+    refundByLater: 'Nous vous rembourserons ce que vous avez payé moins ce que vous avez utilisé, par le même moyen de paiement et au plus tard le {d}.',
+    notBusiness: 'Vous avez souscrit Nokfi pour votre activité professionnelle ou vous l’avez déjà utilisé pour émettre des factures. Le droit de rétractation de 14 jours est réservé aux particuliers.',
+    notOpen: 'Il n’y a rien dont vous puissiez vous rétracter pour le moment : le délai est de 14 jours à partir de la souscription.',
+    cancelAnytime: 'Vous pouvez résilier votre offre quand vous voulez : vous l’utilisez jusqu’à la fin du mois payé et rien ne vous est plus débité.',
+    asConsumer: 'Vous avez souscrit en tant que particulier ? Envoyez-nous le formulaire et nous l’examinerons.',
+    guest: 'Si vous avez souscrit Nokfi en tant que particulier, vous avez 14 jours pour vous rétracter sans donner de motif. Nous vous remboursons ce que vous avez payé moins ce que vous avez utilisé.',
+    guestLogin: 'Si vous vous connectez à votre compte, c’est fait immédiatement.', guestForm: 'Si vous ne pouvez pas vous connecter, remplissez ce formulaire.', gotIt: 'Nous avons bien reçu votre rétractation',
+    gotItText: 'Si l’adresse {email} a un compte Nokfi, l’accusé de réception y arrivera dans quelques minutes. S’il n’arrive pas, écrivez-nous à {support}.', info: 'Votre droit et modèle de formulaire',
+    closed: 'Vous ne pouvez plus vous rétracter de ce contrat.',
+    box: 'Vous avez souscrit en tant que particulier : vous pouvez vous rétracter jusqu’au {d} et nous vous remboursons ce que vous avez payé moins ce que vous avez utilisé.',
+    startToday: 'Vous souscrivez en tant que particulier et demandez que l’offre commence aujourd’hui. Si vous vous rétractez dans les 14 jours, nous vous remboursons ce que vous payez moins les jours utilisés.'
+  },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Outils gratuits', resourcesHeading: 'Ressources', guidesHeading: 'Guides pour indépendants et PME', tool_autonomo: 'Calculateur de cotisation des indépendants (Espagne)', tool_iva: 'Calculateur de TVA (Espagne)', tool_irpf: 'Calculateur de retenue IRPF', tool_empleado: 'Calculateur du coût d’un salarié', tool_hora: 'Calculateur de tarif horaire', tool_calendario: 'Calendrier fiscal (Espagne)', tool_nif: 'Validateur de NIF, NIE et CIF' }
 };

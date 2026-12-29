@@ -143,6 +143,8 @@ export function PublicFooter() {
           <Link to={pub('pricing')} className="inline-flex items-center justify-center min-h-10 min-w-10 md:min-h-6 md:min-w-0 hover:underline">{t('landing.plansHeading')}</Link>
           <Link to="/privacidad" className="inline-flex items-center justify-center min-h-10 min-w-10 md:min-h-6 md:min-w-0 hover:underline">{t('landing.privacyLink')}</Link>
           <Link to="/terminos" className="inline-flex items-center justify-center min-h-10 min-w-10 md:min-h-6 md:min-w-0 hover:underline">{t('legal.terms')}</Link>
+          {/* S24: visible siempre, como pide la ley para quien contrata como particular. */}
+          <Link to="/app/desistir" className="inline-flex items-center justify-center min-h-10 min-w-10 md:min-h-6 md:min-w-0 hover:underline">{t('withdraw.open')}</Link>
           <Link to={`${pub('home')}#contacto`} className="inline-flex items-center justify-center min-h-10 min-w-10 md:min-h-6 md:min-w-0 hover:underline">{t('landing.contactLink')}</Link>
           <Link to="/login" className="inline-flex items-center justify-center min-h-10 min-w-10 md:min-h-6 md:min-w-0 hover:underline">{t('landing.login')}</Link>
         </nav>

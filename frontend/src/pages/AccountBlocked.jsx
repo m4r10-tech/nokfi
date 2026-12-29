@@ -16,7 +16,7 @@ import EmbeddedCheckout from '../components/EmbeddedCheckout';
  * webhook reactiva la misma cuenta (misma clave y mismos datos) y Stripe vuelve
  * a /login?resumed=1. Se pinta dentro del AuthShell de /login.
  */
-export default function AccountBlocked({ token, currentPlan, onBack }) {
+export default function AccountBlocked({ token, currentPlan, buyer, onBack }) {
   const { t, lang } = useLang();
   const { plans } = usePlans();
   const [selected, setSelected] = useState(currentPlan || 'mini');
@@ -60,6 +60,7 @@ export default function AccountBlocked({ token, currentPlan, onBack }) {
           })}
         </div>
         <p className="text-xs mt-2" style={{ color: 'var(--text-muted)' }}>{t('login.blockedPayNote')}</p>
+        {buyer === 'consumer' && <p className="text-xs mt-2" style={{ color: 'var(--text-muted)' }}>{t('withdraw.startToday')}</p>}
       </div>
 
       {error && <FormMessage tone={error.tone}>{error.msg}</FormMessage>}

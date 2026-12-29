@@ -15,8 +15,8 @@ import { formatLicenseKey, KEY_REGEX, EMAIL_REGEX } from '../utils/license';
 import { usePageMeta } from '../hooks/usePageMeta';
 import AccountBlocked from './AccountBlocked';
 
-/** S20: vuelta tras entrar (solo la pantalla de permiso de OAuth y, S23, la del permiso que pide una IA; nunca otra web). */
-const NEXT_RE = /^\/(?:conectar\?req=[A-Za-z0-9_-]{8,200}|app\/permiso\?id=\d{1,15})$/;
+/** S20: vuelta tras entrar (solo la pantalla de permiso de OAuth, S23, la del permiso que pide una IA y, S24, la de desistir; nunca otra web). */
+const NEXT_RE = /^\/(?:conectar\?req=[A-Za-z0-9_-]{8,200}|app\/permiso\?id=\d{1,15}|app\/desistir)$/;
 const nextPath = (next) => (next && NEXT_RE.test(next) ? next : '/app/home');
 
 /**
@@ -38,7 +38,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null); // { msg, fields: [], support? }
   const [showResetHint, setShowResetHint] = useState(false);
-  const [blocked, setBlocked] = useState(null); // S15b (U4): { token, plan } si la cuenta está bloqueada por impago
+  const [blocked, setBlocked] = useState(null); // S15b (U4): { token, plan, buyer } si la cuenta está bloqueada por impago
   const [searchParams, setSearchParams] = useSearchParams();
   const [formRef, shake] = useShake();
   const refs = { email: useRef(null), key: useRef(null), password: useRef(null), confirm: useRef(null) };
@@ -117,7 +117,7 @@ export default function Login() {
         fail(t('errors.license_inactive'), [], { support: true });
         break;
       case 'account_blocked':
-        setBlocked({ token: data.resume_token, plan: data.plan });
+        setBlocked({ token: data.resume_token, plan: data.plan, buyer: data.buyer });
         break;
       case 'weak_password':
         fail(data.message || t('login.weakPassword'), ['password']);
@@ -143,7 +143,7 @@ export default function Login() {
   if (blocked) {
     return (
       <AuthShell>
-        <AccountBlocked token={blocked.token} currentPlan={blocked.plan} onBack={() => { setBlocked(null); setPassword(''); }} />
+        <AccountBlocked token={blocked.token} currentPlan={blocked.plan} buyer={blocked.buyer} onBack={() => { setBlocked(null); setPassword(''); }} />
       </AuthShell>
     );
   }

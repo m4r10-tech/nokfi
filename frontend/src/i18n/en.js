@@ -2780,7 +2780,34 @@ export default {
   // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
   checkout: { title: 'Secure payment', secure: 'Secure payment with Stripe · Nokfi never sees your card', close: 'Close payment', loading: 'Loading the payment form…', loadError: 'The payment could not be loaded. Please try again in a few minutes.', retryNow: 'The payment form didn’t load. Press “Retry” to try again now or pay on Stripe’s page.', redirecting: 'Taking you to Stripe’s payment page…' },
   // S18b: página de pago del alta (/pago/:plan).
-  pay: { back: 'Back to plans', change: 'Change', keyByEmail: 'We’ll send your license key to the email you enter in the form.' },
+  pay: {
+    back: 'Back to plans', change: 'Change', keyByEmail: 'We’ll send your license key to the email you enter in the form.',
+    // S24: para su negocio (lo normal) o como particular, que tiene 14 días para desistir.
+    business: 'You are signing up for Nokfi for your professional or business activity.', imConsumer: 'I’m signing up as a private individual', consumerTitle: 'You are signing up as a private individual',
+    consumerText: 'You have 14 days to withdraw without giving a reason. We refund what you have paid minus the days you have used it. If you issue invoices with Nokfi, you are using it for your business and this right does not apply.', consumerMore: 'How to do it and model form',
+    consumerStart: 'I want to start using Nokfi now, without waiting for those 14 days to pass. If I then withdraw, I will pay for the days I have used it.', consumerTick: 'Tick the box to go to payment.',
+    imBusiness: 'I’m signing up for my business'
+  },
+  // S24: desistir del contrato con Nokfi (/app/desistir). `open` y `confirm` son los textos oficiales de los botones: iguales que en
+  // backend/services/invoicing/dealTexts.js.
+  withdraw: {
+    open: 'Withdraw from contract here', confirm: 'Confirm withdrawal', what: 'What do you want to withdraw from?', plan: '{plan} plan', pack: 'Pack of {n} credits', myPlan: 'My plan', aPack: 'A credit pack',
+    since: 'Taken out on {a}. You can withdraw until {b}.', days: 'Plan: you paid {v} and have used {n} of {m} days.', credits: 'Credits: you paid {v} and have used {n} of {m}.', refund: 'We refund {v}.',
+    refundLater: 'We refund what you paid minus what you have used.', refundNone: 'There is nothing to refund.',
+    planEnds: 'Your plan ends right away and you will no longer be able to sign in to your account. If you want your data, download it first.', download: 'Download my data',
+    packEnds: 'The unused credits from that pack are removed from your account. Your plan stays the same.', orCancel: 'If you just don’t want it to renew, cancel your plan: you keep using it until the end of the paid month.',
+    goPlan: 'Go to my plan', receipt: 'The acknowledgement of receipt will be sent to {email}.', ref: 'Submitted on {at}. Reference: {ref}.', refundBy: 'We will refund {v} to the same payment method, by {d} at the latest.',
+    refundByLater: 'We will refund what you paid minus what you have used, to the same payment method and by {d} at the latest.',
+    notBusiness: 'You signed up for Nokfi for your business or have already issued invoices with it. The right to withdraw within 14 days is only for private individuals.',
+    notOpen: 'There is nothing you can withdraw from right now: you have 14 days from when you sign up.',
+    cancelAnytime: 'You can cancel your plan whenever you like: you use it until the end of the paid month and are not charged again.',
+    asConsumer: 'Did you sign up as a private individual? Send us the form and we will review it.',
+    guest: 'If you signed up for Nokfi as a private individual, you have 14 days to withdraw without giving a reason. We refund what you paid minus what you have used.',
+    guestLogin: 'If you sign in to your account, it is done on the spot.', guestForm: 'If you can’t sign in, fill in this form.', gotIt: 'We have received your withdrawal',
+    gotItText: 'If {email} has a Nokfi account, the acknowledgement of receipt will arrive there in a few minutes. If it doesn’t, write to us at {support}.', info: 'Your right and model form',
+    closed: 'You can no longer withdraw from that contract.', box: 'You signed up as a private individual: you can withdraw until {d} and we refund what you have paid minus what you have used.',
+    startToday: 'You are signing up as a private individual and asking for the plan to start today. If you withdraw within the next 14 days, we refund what you pay minus the days used.'
+  },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Free tools', resourcesHeading: 'Resources', guidesHeading: 'Guides for freelancers and small businesses', tool_autonomo: 'Spain self-employed quota calculator', tool_iva: 'Spain VAT calculator', tool_irpf: 'IRPF withholding calculator', tool_empleado: 'Employee cost calculator', tool_hora: 'Hourly rate calculator', tool_calendario: 'Spain tax calendar', tool_nif: 'Spanish NIF, NIE and CIF validator' }
 };

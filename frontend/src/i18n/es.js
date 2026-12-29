@@ -2783,7 +2783,32 @@ export default {
   // S18: panel de pago integrado (Stripe Embedded Checkout, components/EmbeddedCheckout.jsx).
   checkout: { title: 'Pago seguro', secure: 'Pago seguro con Stripe · Nokfi nunca ve tu tarjeta', close: 'Cerrar el pago', loading: 'Cargando el formulario de pago…', loadError: 'No se ha podido cargar el pago. Inténtalo de nuevo en unos minutos.', retryNow: 'El formulario de pago no ha cargado. Pulsa «Reintentar» para intentarlo ahora o pagar en la página de Stripe.', redirecting: 'Te llevamos a la página de pago de Stripe…' },
   // S18b: página de pago del alta (/pago/:plan).
-  pay: { back: 'Volver a los planes', change: 'Cambiar', keyByEmail: 'Te enviaremos tu clave de licencia al email que pongas en el formulario.' },
+  pay: {
+    back: 'Volver a los planes', change: 'Cambiar', keyByEmail: 'Te enviaremos tu clave de licencia al email que pongas en el formulario.',
+    // S24: para su negocio (lo normal) o como particular, que tiene 14 días para desistir.
+    business: 'Contratas Nokfi para tu actividad profesional o empresarial.', imConsumer: 'Lo contrato como particular', consumerTitle: 'Contratas como particular',
+    consumerText: 'Tienes 14 días para desistir sin dar motivos. Te devolvemos lo que hayas pagado menos los días que lo hayas usado. Si emites facturas con Nokfi, lo usas para tu negocio y este derecho no se aplica.', consumerMore: 'Cómo se hace y modelo de formulario',
+    consumerStart: 'Quiero empezar a usar Nokfi ya, sin esperar a que pasen esos 14 días. Si después desisto, pagaré los días que lo haya usado.', consumerTick: 'Marca la casilla para pasar al pago.',
+    imBusiness: 'Lo contrato para mi negocio'
+  },
+  // S24: desistir del contrato con Nokfi (/app/desistir). `open` y `confirm` son los textos oficiales de los botones: iguales que en
+  // backend/services/invoicing/dealTexts.js.
+  withdraw: {
+    open: 'Desistir del contrato aquí', confirm: 'Confirmar desistimiento', what: '¿De qué quieres desistir?', plan: 'Plan {plan}', pack: 'Paquete de {n} créditos', myPlan: 'Mi plan', aPack: 'Un paquete de créditos',
+    since: 'Contratado el {a}. Puedes desistir hasta el {b}.', days: 'Plan: pagaste {v} y has usado {n} de {m} días.', credits: 'Créditos: pagaste {v} y has gastado {n} de {m}.', refund: 'Te devolvemos {v}.',
+    refundLater: 'Te devolvemos lo que pagaste menos lo que has usado.', refundNone: 'No hay nada que devolver.',
+    planEnds: 'Tu plan termina en el momento y ya no podrás entrar en tu cuenta. Si quieres tus datos, descárgalos antes.', download: 'Descargar mis datos',
+    packEnds: 'Los créditos sin gastar de ese paquete se quitan de tu cuenta. Tu plan sigue igual.', orCancel: 'Si solo quieres que no se renueve, cancela tu plan: lo sigues usando hasta el final del mes pagado.',
+    goPlan: 'Ir a mi plan', receipt: 'El acuse de recibo te llegará a {email}.', ref: 'Presentado el {at}. Referencia: {ref}.', refundBy: 'Te devolveremos {v} con el mismo medio de pago, como muy tarde el {d}.',
+    refundByLater: 'Te devolveremos lo que pagaste menos lo que has usado, con el mismo medio de pago y como muy tarde el {d}.',
+    notBusiness: 'Contrataste Nokfi para tu negocio o ya has emitido facturas con él. El derecho a desistir en 14 días es solo para particulares.', notOpen: 'Ahora mismo no tienes nada de lo que puedas desistir: el plazo es de 14 días desde que contratas.',
+    cancelAnytime: 'Puedes cancelar tu plan cuando quieras: lo usas hasta el final del mes pagado y no se te cobra más.', asConsumer: '¿Contrataste como particular? Mándanos el formulario y lo revisamos.',
+    guest: 'Si contrataste Nokfi como particular, tienes 14 días para desistir sin dar motivos. Te devolvemos lo que pagaste menos lo que hayas usado.', guestLogin: 'Si entras en tu cuenta, se hace en el momento.',
+    guestForm: 'Si no puedes entrar, rellena este formulario.', gotIt: 'Hemos recibido tu desistimiento',
+    gotItText: 'Si el email {email} tiene una cuenta de Nokfi, te llegará ahí el acuse de recibo en unos minutos. Si no te llega, escríbenos a {support}.', info: 'Tu derecho y modelo de formulario',
+    closed: 'Ya no puedes desistir de ese contrato.', box: 'Contrataste como particular: puedes desistir hasta el {d} y te devolvemos lo que hayas pagado menos lo que hayas usado.',
+    startToday: 'Contratas como particular y pides que el plan empiece hoy. Si desistes en los próximos 14 días, te devolvemos lo que pagues menos los días usados.'
+  },
   // Sesión 12 (SEO): pie de las páginas públicas.
   seo: { toolsHeading: 'Herramientas gratis', resourcesHeading: 'Recursos', guidesHeading: 'Guías para autónomos y pymes', tool_autonomo: 'Calculadora de cuota de autónomos', tool_iva: 'Calculadora de IVA', tool_irpf: 'Calculadora de retención de IRPF', tool_empleado: 'Calculadora del coste de un empleado', tool_hora: 'Calculadora de precio por hora', tool_calendario: 'Calendario fiscal', tool_nif: 'Validador de NIF, NIE y CIF' }
 };
