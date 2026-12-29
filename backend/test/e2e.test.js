@@ -1602,6 +1602,8 @@ async function main() {
   if (wants('session23-chat')) await require('./session23-chat.tests')({ call, check, getDB }); // S23: el permiso en el chat y el MCP 2026-07-28
   if (wants('session23-n8n')) await require('./session23-n8n.tests')({ call, check, getDB }); // S23: el nodo de n8n y las plantillas
   if (wants('session24-caidas')) await require('./session24-caidas.tests')({ call, check, getDB }); // S24: que nadie pueda tirar Nokfi
+  if (wants('session24-dinero')) await require('./session24-dinero.tests')({ post, call, check, getDB }); // S24: cobros, devoluciones y avisos de Stripe
+  if (wants('session24-desistir')) await require('./session24-desistir.tests')({ post, get, call, check, getDB }); // S24: un particular desiste de su contrato
   if (wants('session21')) await require('./session21.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b T4 lote 11 — cifras, libro y facturas (retenciones antiguas, cobro, 5 %, recordatorios).
   if (wants('session15b-t4-cifras')) await require('./session15b-t4-cifras.tests')({ post, put, get, call, check, checkAsync, getDB });
