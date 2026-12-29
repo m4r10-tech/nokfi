@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useOutletContext, useSearchParams, Link } from 'react-router-dom';
 import { Moon, Sun, LogOut, KeyRound, Copy, Eye, EyeOff, Loader2, CreditCard, Check, CloudOff, Code2, Trash2, Download, BellRing, LifeBuoy, Mail, Share2, ArrowLeftRight, XCircle } from 'lucide-react';
 import { usePlans } from '../hooks/usePlans';
@@ -9,12 +9,15 @@ import { saveBlob } from '../middleware/exports/model';
 import { useTheme } from '../context/ThemeContext';
 import { useLang } from '../context/LangContext';
 import { useAuth } from '../context/AuthContext';
-import { authApi, paymentsApi, keysApi, meApi, shareApi } from '../middleware/api';
+import { authApi, paymentsApi, keysApi, meApi, shareApi, securityApi } from '../middleware/api';
 import PasswordGenerator from '../components/PasswordGenerator';
 import ConfirmModal from '../components/dev/ConfirmModal';
 import PageHeader from '../components/PageHeader';
+import ErrorState from '../components/ErrorState';
+import Skeleton from '../components/Skeleton';
+import { TwoFactorSection, AccessSection } from '../components/AccountSecurity';
 import { useToast } from '../context/ToastContext';
-import { apiErrorMessage } from '../middleware/errors';
+import { apiErrorMessage, isConnectivityError } from '../middleware/errors';
 import { localeOf } from '../utils/dates';
 import { isoDate } from '../utils/money';
 import EmbeddedCheckout from '../components/EmbeddedCheckout';
@@ -47,7 +50,7 @@ export default function Configuracion() {
         {tab === 'perfil' && <ProfileTab />}
         {tab === 'plan' && <><SubscriptionSection /><CreditPacksSection /><ApiKeysSection /></>}
         {tab === 'compartir' && <ShareSection />}
-        {tab === 'seguridad' && <><SessionSection /><ChangePasswordSection /><RevealKeySection /></>}
+        {tab === 'seguridad' && <SecurityTab />}
         {tab === 'datos' && <MyDataSection />}
       </div>
     </div>
@@ -115,6 +118,30 @@ function ProfileTab() {
           </select>
         </Row>
       </Section>
+    </>
+  );
+}
+
+/** S24: con la verificación en dos pasos y lo que entra sin contraseña. Los correos de aviso mandan a esta pestaña. */
+function SecurityTab() {
+  const { t } = useLang();
+  const [data, setData] = useState(null); // GET /security
+  const [failure, setFailure] = useState(null);
+  const [passwordChanged, setPasswordChanged] = useState(false);
+  const load = useCallback(async () => {
+    setFailure(null);
+    const res = await securityApi.get();
+    if (res.ok) setData(res.data); else setFailure(res);
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  return (
+    <>
+      <SessionSection />
+      {data && <TwoFactorSection status={data.two_factor} onChanged={load} />}
+      {!data && (failure ? <ErrorState compact offline={isConnectivityError(failure)} message={apiErrorMessage(t, failure)} onRetry={load} /> : <Skeleton className="h-48" />)}
+      <ChangePasswordSection onChanged={() => { setPasswordChanged(true); load(); }} />
+      {data && <AccessSection keys={data.keys} apps={data.apps} passwordChanged={passwordChanged} onChanged={load} />}
+      <RevealKeySection />
     </>
   );
 }
@@ -590,6 +617,7 @@ function MyDataSection() {
     setExporting(true);
     const res = await meApi.export();
     setExporting(false);
+    if (res.aborted) return; // S24: no ha querido confirmar la contraseña
     if (!res.ok) { toast.error(apiErrorMessage(t, res)); return; }
     saveBlob(new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' }), 'nokfi-mis-datos.json');
   };
@@ -734,7 +762,7 @@ function RevealKeySection() {
 }
 
 /* ── Cambiar contraseña (con generador) ── */
-function ChangePasswordSection() {
+function ChangePasswordSection({ onChanged }) {
   const { t } = useLang();
   const toast = useToast();
   const [current, setCurrent] = useState('');
@@ -757,6 +785,7 @@ function ChangePasswordSection() {
     if (res.ok && res.data.success) {
       setCurrent(''); setNext(''); setConfirm('');
       toast.success(t('config.passwordChanged'));
+      onChanged();
     } else if (res.data.error === 'invalid_credentials') {
       setError(t('config.wrongPassword')); setInvalid('current');
     } else if (res.data.error === 'weak_password') {

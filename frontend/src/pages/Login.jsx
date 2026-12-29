@@ -10,6 +10,7 @@ import PasswordGenerator from '../components/PasswordGenerator';
 import AuthShell, { FormMessage } from '../components/AuthShell';
 import { usePublicPath } from '../components/PublicChrome';
 import FormField from '../components/FormField';
+import TwoFactorStep from '../components/TwoFactorStep';
 import { useShake } from '../hooks/useShake';
 import { formatLicenseKey, KEY_REGEX, EMAIL_REGEX } from '../utils/license';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -39,6 +40,7 @@ export default function Login() {
   const [error, setError] = useState(null); // { msg, fields: [], support? }
   const [showResetHint, setShowResetHint] = useState(false);
   const [blocked, setBlocked] = useState(null); // S15b (U4): { token, plan, buyer } si la cuenta está bloqueada por impago
+  const [askCode, setAskCode] = useState(false); // S24: la contraseña vale y falta el código de los dos pasos
   const [searchParams, setSearchParams] = useSearchParams();
   const [formRef, shake] = useShake();
   const refs = { email: useRef(null), key: useRef(null), password: useRef(null), confirm: useRef(null) };
@@ -74,6 +76,14 @@ export default function Login() {
     return true;
   };
 
+  const enter = (code) => (mode === 'activate'
+    ? authApi.activate(email.trim(), licenseKey, password, deviceName || navigator.platform, code)
+    : authApi.login(email.trim(), licenseKey, password, code));
+  const finish = (data) => {
+    applySession(data.token, data.license);
+    navigate(nextPath(searchParams.get('next')));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (loading) return;
@@ -82,18 +92,15 @@ export default function Login() {
     if (!validate()) return;
 
     setLoading(true);
-    const res = mode === 'activate'
-      ? await authApi.activate(email.trim(), licenseKey, password, deviceName || navigator.platform)
-      : await authApi.login(email.trim(), licenseKey, password);
+    const res = await enter();
     setLoading(false);
-    const { ok, data } = res;
+    if (res.ok && res.data.success) finish(res.data);
+    else if (res.ok && res.data.two_factor_required) setAskCode(true);
+    else failed(res);
+  };
 
-    if (ok && data.success) {
-      applySession(data.token, data.license);
-      navigate(nextPath(searchParams.get('next')));
-      return;
-    }
-
+  const failed = (res) => {
+    const { data } = res;
     switch (data.error) {
       case 'not_found':
         fail(t('login.notFound'), ['email', 'key']);
@@ -144,6 +151,15 @@ export default function Login() {
     return (
       <AuthShell>
         <AccountBlocked token={blocked.token} currentPlan={blocked.plan} buyer={blocked.buyer} onBack={() => { setBlocked(null); setPassword(''); }} />
+      </AuthShell>
+    );
+  }
+
+  if (askCode) {
+    return (
+      <AuthShell>
+        <TwoFactorStep send={enter} onDone={finish} onBack={() => setAskCode(false)}
+          onFail={(res) => { setAskCode(false); setTimeout(() => failed(res), 50); /* con el formulario ya pintado, para el foco */ }} />
       </AuthShell>
     );
   }

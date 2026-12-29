@@ -10,6 +10,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { useShake } from '../hooks/useShake';
 import AuthShell, { FormMessage } from '../components/AuthShell';
 import FormField from '../components/FormField';
+import TwoFactorStep from '../components/TwoFactorStep';
 
 /**
  * /recuperar — Recuperación de acceso con OTP (olvido de clave y/o contraseña).
@@ -247,10 +248,17 @@ function PasswordForm({ recoveryToken, keys }) {
   const [confirm, setConfirm] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null); // { msg, field }
+  const [askCode, setAskCode] = useState(false); // S24: falta el código de la verificación en dos pasos
   const [formRef, shake] = useShake();
   const { applySession } = useAuth();
   const { t } = useLang();
   const navigate = useNavigate();
+
+  const send = (code) => authApi.confirmRecovery(recoveryToken, selectedKey, pwd, navigator.platform, code);
+  const finish = (data) => {
+    applySession(data.token, data.license);
+    navigate('/app/home');
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -259,16 +267,25 @@ function PasswordForm({ recoveryToken, keys }) {
     if (pwd.length < 8) { setError({ msg: t('login.weakPassword'), field: 'pwd' }); shake(); return; }
     if (pwd !== confirm) { setError({ msg: t('recovery.passwordMismatch'), field: 'confirm' }); shake(); return; }
     setLoading(true);
-    const res = await authApi.confirmRecovery(recoveryToken, selectedKey, pwd, navigator.platform);
+    const res = await send();
     setLoading(false);
-    if (res.ok && res.data.success) {
-      applySession(res.data.token, res.data.license);
-      navigate('/app/home');
-      return;
-    }
+    if (res.ok && res.data.success) finish(res.data);
+    else if (res.ok && res.data.two_factor_required) setAskCode(true);
+    else failed(res);
+  };
+
+  const failed = (res) => {
     shake();
     setError({ msg: res.data.error === 'weak_password' ? (res.data.message || t('login.weakPassword')) : apiErrorMessage(t, res), field: res.data.error === 'weak_password' ? 'pwd' : null });
   };
+
+  if (askCode) {
+    return (
+      <div className="anim-msg rounded-xl p-4" style={{ background: 'var(--surface-2)', border: '1px solid var(--border)' }}>
+        <TwoFactorStep send={send} heading="h2" onDone={finish} onBack={() => setAskCode(false)} onFail={(res) => { setAskCode(false); failed(res); }} />
+      </div>
+    );
+  }
 
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="anim-msg flex flex-col gap-3 rounded-xl p-4"

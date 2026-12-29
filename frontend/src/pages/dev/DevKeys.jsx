@@ -44,7 +44,7 @@ export default function DevKeys() {
     const res = await keysApi.create(name.trim(), { mode: data.available ? mode : 'test', client: client.trim() });
     setCreating(false);
     if (res.ok) { setCreated(res.data.key); setName(''); setClient(''); load(); }
-    else setError(apiErrorMessage(t, res));
+    else if (!res.aborted) setError(apiErrorMessage(t, res));
   };
   const revoke = async () => {
     const res = await keysApi.revoke(revoking.id);

@@ -16,6 +16,11 @@ export function setSessionExpiredHandler(fn) { onSessionExpired = fn; }
 export function setSessionToken(token) { sessionToken = token; }
 export function getSessionToken() { return sessionToken; }
 
+// S24: crear una clave o descargar los datos pide otra vez la contraseña si hace más de 10 minutos que se puso
+// (403 `confirm_required`). La pide components/ConfirmPassword.jsx y la petición se repite sola.
+let askPassword = null, asking = null;
+export function setPasswordPrompt(fn) { askPassword = fn; }
+
 // Respuestas aplazadas (backend services/deferred.js): si la IA tarda (p. ej. la
 // IA local del servidor), la petición devuelve 202 { pending } y aquí se consulta
 // /pending/:id hasta tener el resultado, que llega como si fuera la respuesta
@@ -105,22 +110,28 @@ async function request(path, { method = 'GET', body, auth = false, isFormData = 
     sessionToken = null;
     if (onSessionExpired) onSessionExpired(data.error);
   }
+  if (auth && data.error === 'confirm_required' && askPassword) {
+    asking ||= askPassword().finally(() => { asking = null; });
+    return (await asking) ? request(path, { method, body, auth, isFormData, noDefer, signal, headers: extraHeaders }) : ABORTED;
+  }
 
   if (!noDefer && res.status === 202 && typeof data.pending === 'string') return waitPending(data.pending, auth, signal);
   return { ok: res.ok, status: res.status, data };
 }
 
+// S24: `code` = el de la verificación en dos pasos. Sin él, si la cuenta la tiene, contesta { two_factor_required: true }
+// y se repite la misma petición con el código (components/TwoFactorStep.jsx).
 export const authApi = {
-  activate: (email, license_key, password, device_name) =>
-    request('/auth/activate', { method: 'POST', body: { email, license_key, password, device_name } }),
-  login: (email, license_key, password) =>
-    request('/auth/login', { method: 'POST', body: { email, license_key, password } }),
+  activate: (email, license_key, password, device_name, code) =>
+    request('/auth/activate', { method: 'POST', body: { email, license_key, password, device_name, code } }),
+  login: (email, license_key, password, code) =>
+    request('/auth/login', { method: 'POST', body: { email, license_key, password, code } }),
   verify: () => request('/auth/verify', { method: 'POST', auth: true }),
   logout: () => request('/auth/logout', { method: 'POST', auth: true }),
   requestPasswordReset: (email, license_key) =>
     request('/auth/request-password-reset', { method: 'POST', body: { email, license_key } }),
-  confirmPasswordReset: (token, new_password, device_name) =>
-    request('/auth/confirm-password-reset', { method: 'POST', body: { token, new_password, device_name } }),
+  confirmPasswordReset: (token, new_password, device_name, code) =>
+    request('/auth/confirm-password-reset', { method: 'POST', body: { token, new_password, device_name, code } }),
   // Recuperación de acceso con OTP (olvido de clave y/o contraseña) — página /recuperar
   requestRecovery: (email) =>
     request('/auth/request-recovery', { method: 'POST', body: { email } }),
@@ -128,11 +139,22 @@ export const authApi = {
     request('/auth/verify-recovery-otp', { method: 'POST', body: { email, code } }),
   resendRecoveredKeys: (recovery_token) =>
     request('/auth/resend-recovered-keys', { method: 'POST', body: { recovery_token } }),
-  confirmRecovery: (recovery_token, license_key, new_password, device_name) =>
-    request('/auth/confirm-recovery', { method: 'POST', body: { recovery_token, license_key, new_password, device_name } }),
+  confirmRecovery: (recovery_token, license_key, new_password, device_name, code) =>
+    request('/auth/confirm-recovery', { method: 'POST', body: { recovery_token, license_key, new_password, device_name, code } }),
   revealKey: (password) => request('/auth/reveal-key', { method: 'POST', auth: true, body: { password } }),
   changePassword: (current_password, new_password) =>
     request('/auth/change-password', { method: 'POST', auth: true, body: { current_password, new_password } })
+};
+
+// S24: Configuración › Seguridad. `code` vale de la app o de recuperación.
+export const securityApi = {
+  get: () => request('/security', { auth: true }),
+  confirm: (password) => request('/security/confirm', { method: 'POST', auth: true, body: { password } }),
+  cutAccess: () => request('/security/access', { method: 'DELETE', auth: true }),
+  setup: (password) => request('/security/two-factor/setup', { method: 'POST', auth: true, body: { password } }),
+  enable: (code) => request('/security/two-factor/enable', { method: 'POST', auth: true, body: { code } }),
+  newCodes: (password, code) => request('/security/two-factor/codes', { method: 'POST', auth: true, body: { password, code } }),
+  disable: (password, code) => request('/security/two-factor/disable', { method: 'POST', auth: true, body: { password, code } })
 };
 
 // Sesión 4 (F2): el navegador manda el TIPO de análisis y los DATOS; el

@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
 import AuthShell, { FormMessage } from '../components/AuthShell';
 import FormField from '../components/FormField';
+import TwoFactorStep from '../components/TwoFactorStep';
 import { useShake } from '../hooks/useShake';
 import { formatLicenseKey, KEY_REGEX, EMAIL_REGEX } from '../utils/license';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -102,10 +103,18 @@ function ConfirmStep({ token }) {
   const [localError, setLocalError] = useState(null); // { msg, field }
   const [status, setStatus] = useState('idle'); // idle | confirming | success | error
   const [errorMsg, setErrorMsg] = useState(null);
+  const [askCode, setAskCode] = useState(false); // S24: falta el código de la verificación en dos pasos
   const [formRef, shake] = useShake();
   const { applySession } = useAuth();
   const { t } = useLang();
   const navigate = useNavigate();
+
+  const send = (code) => authApi.confirmPasswordReset(token, newPassword, navigator.platform, code);
+  const finish = (data) => {
+    applySession(data.token, data.license);
+    setStatus('success');
+    setTimeout(() => navigate('/app/home'), 1500);
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -114,13 +123,13 @@ function ConfirmStep({ token }) {
     if (newPassword.length < 8) { setLocalError({ msg: t('login.weakPassword'), field: 'pwd' }); shake(); return; }
     if (newPassword !== confirm) { setLocalError({ msg: t('login.passwordMismatch'), field: 'confirm' }); shake(); return; }
     setStatus('confirming');
-    const res = await authApi.confirmPasswordReset(token, newPassword, navigator.platform);
-    if (res.ok && res.data.success) {
-      applySession(res.data.token, res.data.license);
-      setStatus('success');
-      setTimeout(() => navigate('/app/home'), 1500);
-      return;
-    }
+    const res = await send();
+    if (res.ok && res.data.success) finish(res.data);
+    else if (res.ok && res.data.two_factor_required) { setStatus('idle'); setAskCode(true); }
+    else failed(res);
+  };
+
+  const failed = (res) => {
     // Contraseña rechazada o fallo de red: el enlace sigue sirviendo → se
     // queda en el formulario. Solo un token inválido/caducado es terminal.
     if (res.data.error === 'weak_password') {
@@ -139,6 +148,11 @@ function ConfirmStep({ token }) {
       {showPwd ? <EyeOff size={16} /> : <Eye size={16} />}
     </button>
   );
+
+  if (askCode) {
+    return <TwoFactorStep send={send} onBack={() => setAskCode(false)}
+      onDone={(data) => { setAskCode(false); finish(data); }} onFail={(res) => { setAskCode(false); failed(res); }} />;
+  }
 
   return (
     <>

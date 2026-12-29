@@ -5,6 +5,7 @@ import Sidebar from '../components/Sidebar';
 import BottomNav from '../components/BottomNav';
 import Logo from '../components/Logo';
 import OnboardingModal from '../components/OnboardingModal';
+import ConfirmPassword from '../components/ConfirmPassword';
 import { parentOf, navFor, spaceOf, SPACE_KEY } from '../components/navItems';
 import { useCompanyProfile } from '../hooks/useCompanyProfile';
 import { useLang } from '../context/LangContext';
@@ -103,6 +104,7 @@ export default function DashboardLayout() {
       {!loading && !profile.onboardingCompleted && (
         <OnboardingModal onComplete={completeOnboarding} />
       )}
+      <ConfirmPassword />
     </div>
     </ChatProvider>
   );

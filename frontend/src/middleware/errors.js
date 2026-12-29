@@ -26,13 +26,16 @@ const KNOWN = [
   // S15b: cambio de plan
   'same_plan', 'subscription_not_active', 'change_in_progress',
   // S15b: paquetes de créditos
-  'plan_required', 'invalid_pack'
+  'plan_required', 'invalid_pack',
+  // S24: verificación en dos pasos
+  'two_factor_invalid', 'two_factor_used', 'two_factor_expired'
 ];
 
 export function apiErrorMessage(t, result, fallbackKey = 'common.error') {
   const data = result?.data || {};
   const code = data.error;
   if (data.credit_used) return t('errors.ai_credit_used'); // S24: falló, pero el trabajo de la IA ya estaba pagado
+  if (code === 'too_many_attempts') return t('errors.too_many_attempts', { n: Math.ceil(data.retry_after / 60) || 1 }); // S24: en minutos, hacia arriba
   if (code && KNOWN.includes(code)) return t(`errors.${code}`);
   if (result?.status >= 500) return t('errors.server');
   if (data.message) return data.message;

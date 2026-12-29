@@ -1426,6 +1426,10 @@ export default {
     passwordMismatch: 'Passwords do not match.',
     weakPassword: 'Password must be at least 8 characters.',
     noLicense: 'No license yet? See plans and pricing',
+    codeTitle: 'Two-step verification', codeDesc: 'Enter the 6 digits your authenticator app is showing right now for Nokfi.', codeLabel: '6-digit code', noPhone: 'I don’t have my phone',
+    recoveryDesc: 'Enter one of the recovery codes you saved. Each one works once.', recoveryLabel: 'Recovery code',
+    recoveryInvalid: 'That recovery code is wrong or has already been used.', usePhone: 'Use the code from my app',
+    noCodes: 'Don’t have the codes either? Write to us from your account’s email address:',
     blockedTitle: 'Your account is blocked', blockedBody: 'We could not charge your subscription renewal. Until you renew the subscription you cannot use the account. Your data is still saved.', blockedPick: 'Choose a plan to resume', blockedPayNote: 'The full price is charged today and a new month starts from today. It renews every month until you cancel.', blockedResume: 'Pay and resume', blockedBack: 'Back', blockedExpired: 'The resume session has expired. Please sign in again.', blockedResumed: 'Payment received: your account is active again. Please sign in.', blockedResumeCancelled: 'Payment cancelled: nothing was charged and your account is still blocked.'
   },
   resetPassword: {
@@ -1454,6 +1458,27 @@ export default {
     licenseKeySection: 'My license key',
     revealKeyHint: 'Your key is hidden. Enter your password to reveal it.',
     showKey: 'Show', hideKey: 'Hide',
+    confirmTitle: 'Confirm it’s you', confirmText: 'Enter your password to continue.',
+    twoFactor: {
+      title: 'Two-step verification',
+      off: 'When you log in, besides your password you’ll be asked for a code that only your phone shows. That way, even if someone knows your password, they can’t get in.',
+      app: 'You need an authenticator app on your phone: Google Authenticator, Microsoft Authenticator, Authy or the one in your password manager.',
+      noAsk: 'API keys and connected apps aren’t asked for the code.', turnOn: 'Turn on', on: 'On', since: 'Since {date}', left: 'You have {n} recovery codes left.',
+      left_one: 'You have {n} recovery code left.', newCodes: 'Create new codes', turnOff: 'Turn off', setupTitle: 'Turn on two-step verification',
+      setupPassword: 'Enter your password to start.', scan: 'Scan this code with your authenticator app.', qrAlt: 'QR code for your authenticator app', openApp: 'Open in my app',
+      manual: 'Or type it into the app by hand:', firstCode: 'The 6 digits your app shows', codesTitle: 'Save your recovery codes',
+      codesHint: 'If you lose your phone, each one lets you in once.', codesOnce: 'They won’t be shown again.', saved: 'I’ve saved them somewhere safe', done: 'Finish',
+      saveFirst: 'Save them and tick the box before closing: they won’t be shown again.', fileTitle: 'Nokfi recovery codes', turnedOn: 'It’s on. Your other sessions have been closed.',
+      newCodesText: 'The previous codes will stop working.', offTitle: 'Turn off two-step verification?', offText: 'You’ll only need your password to log in.',
+      turnedOff: 'Two-step verification turned off.', anyCode: 'Code from your app or recovery code'
+    },
+    access: {
+      title: 'Keys and apps with access', text: 'They use your account without a password or code. If you don’t recognise one, cut it off.',
+      changed: 'You’ve changed your password, but these can still get into your account.', keys: 'API keys', apps: 'Connected apps', see: 'View', cut: 'Cut them all off',
+      cutTitle: 'Cut off all keys and apps?',
+      cutText: 'They stop working right away, including your n8n automations and your connected AI. To use them again you’ll have to create new keys and reconnect the apps.',
+      done: 'Done: those keys and apps can no longer get in.'
+    },
     changePasswordSection: 'Password', currentPassword: 'Current password', newPassword: 'New password',
     changePasswordBtn: 'Change password', passwordChanged: 'Password updated successfully.',
     subscriptionSection: 'Subscription',
@@ -1781,6 +1806,9 @@ export default {
     license_inactive: 'Your license is suspended or expired. Check your subscription or contact support (soporte@nokfi.app).',
     otp_limit_reached: 'You have requested too many codes. Wait a few minutes before requesting another one.',
     reset_limit_reached: 'Too many requests. Wait an hour and try again.',
+    too_many_attempts: 'Too many attempts in a row. Wait {n} minutes and try again.', too_many_attempts_one: 'Too many attempts in a row. Wait a minute and try again.',
+    two_factor_invalid: 'That code isn’t right. Check that it’s the one for Nokfi and that your phone’s time is set automatically.',
+    two_factor_used: 'That code has already been used. Wait for your app to show a new one.', two_factor_expired: 'More than 10 minutes have passed. Start again.',
     rate_limited: 'Too many attempts in a row. Wait a few minutes and try again.',
     ai_quota_exceeded: 'The analysis service is busy right now. Try again in a few hours — this did not count against your quota.',
     license_daily_limit_reached: 'You have used today’s credits and have no pack credits left. They reset every day; if you need more, buy a credit pack or upgrade from Settings.', plan_required: 'You need an active plan to buy credits.', invalid_pack: 'That credit pack does not exist.',
