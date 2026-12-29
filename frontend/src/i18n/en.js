@@ -2784,7 +2784,7 @@ export default {
   pay: {
     back: 'Back to plans', change: 'Change', keyByEmail: 'We’ll send your license key to the email you enter in the form.',
     // S24: para su negocio (lo normal) o como particular, que tiene 14 días para desistir.
-    business: 'You are signing up for Nokfi for your professional or business activity.', imConsumer: 'I’m signing up as a private individual', consumerTitle: 'You are signing up as a private individual',
+    business: 'You are signing up for Nokfi for your professional or business activity.', imConsumer: 'It’s for personal use, not for a business', consumerTitle: 'You are signing up as a private individual',
     consumerText: 'You have 14 days to withdraw without giving a reason. We refund what you have paid minus the days you have used it. If you issue invoices with Nokfi, you are using it for your business and this right does not apply.', consumerMore: 'How to do it and model form',
     consumerStart: 'I want to start using Nokfi now, without waiting for those 14 days to pass. If I then withdraw, I will pay for the days I have used it.', consumerTick: 'Tick the box to go to payment.',
     imBusiness: 'I’m signing up for my business'

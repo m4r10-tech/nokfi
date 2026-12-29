@@ -2784,7 +2784,7 @@ export default {
   pay: {
     back: 'Torna ai piani', change: 'Modifica', keyByEmail: 'Ti invieremo la chiave di licenza all’email che inserirai nel modulo.',
     // S24: para su negocio (lo normal) o como particular, que tiene 14 días para desistir.
-    business: 'Sottoscrivi Nokfi per la tua attività professionale o imprenditoriale.', imConsumer: 'Sottoscrivo come privato', consumerTitle: 'Sottoscrivi come privato',
+    business: 'Sottoscrivi Nokfi per la tua attività professionale o imprenditoriale.', imConsumer: 'È per uso personale, non per un’attività', consumerTitle: 'Sottoscrivi come privato',
     consumerText: 'Hai 14 giorni per recedere senza dare spiegazioni. Ti rimborsiamo quanto hai pagato meno i giorni usati. Se emetti fatture con Nokfi, lo usi per la tua attività e questo diritto non si applica.', consumerMore: 'Come si fa e modulo tipo',
     consumerStart: 'Voglio iniziare a usare Nokfi subito, senza aspettare che passino quei 14 giorni. Se poi recedo, pagherò i giorni usati.', consumerTick: 'Spunta la casella per passare al pagamento.',
     imBusiness: 'Sottoscrivo per la mia attività'

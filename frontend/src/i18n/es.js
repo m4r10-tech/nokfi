@@ -2787,7 +2787,7 @@ export default {
   pay: {
     back: 'Volver a los planes', change: 'Cambiar', keyByEmail: 'Te enviaremos tu clave de licencia al email que pongas en el formulario.',
     // S24: para su negocio (lo normal) o como particular, que tiene 14 días para desistir.
-    business: 'Contratas Nokfi para tu actividad profesional o empresarial.', imConsumer: 'Lo contrato como particular', consumerTitle: 'Contratas como particular',
+    business: 'Contratas Nokfi para tu actividad profesional o empresarial.', imConsumer: 'Es para uso personal, no para un negocio', consumerTitle: 'Contratas como particular',
     consumerText: 'Tienes 14 días para desistir sin dar motivos. Te devolvemos lo que hayas pagado menos los días que lo hayas usado. Si emites facturas con Nokfi, lo usas para tu negocio y este derecho no se aplica.', consumerMore: 'Cómo se hace y modelo de formulario',
     consumerStart: 'Quiero empezar a usar Nokfi ya, sin esperar a que pasen esos 14 días. Si después desisto, pagaré los días que lo haya usado.', consumerTick: 'Marca la casilla para pasar al pago.',
     imBusiness: 'Lo contrato para mi negocio'

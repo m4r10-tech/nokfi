@@ -2799,7 +2799,7 @@ export default {
   pay: {
     back: 'Wróć do planów', change: 'Zmień', keyByEmail: 'Klucz licencyjny wyślemy na adres e-mail, który podasz w formularzu.',
     // S24: para su negocio (lo normal) o como particular, que tiene 14 días para desistir.
-    business: 'Zawierasz umowę na Nokfi na potrzeby swojej działalności zawodowej lub gospodarczej.', imConsumer: 'Zawieram umowę jako osoba prywatna', consumerTitle: 'Zawierasz umowę jako osoba prywatna',
+    business: 'Zawierasz umowę na Nokfi na potrzeby swojej działalności zawodowej lub gospodarczej.', imConsumer: 'To do użytku prywatnego, nie dla firmy', consumerTitle: 'Zawierasz umowę jako osoba prywatna',
     consumerText: 'Masz 14 dni na odstąpienie od umowy bez podania przyczyny. Zwracamy zapłaconą kwotę pomniejszoną o wykorzystane dni. Jeśli wystawiasz faktury w Nokfi, używasz go w swojej firmie i to prawo nie przysługuje.', consumerMore: 'Jak to zrobić i wzór formularza',
     consumerStart: 'Chcę zacząć korzystać z Nokfi od razu, nie czekając, aż minie te 14 dni. Jeśli później odstąpię od umowy, zapłacę za wykorzystane dni.', consumerTick: 'Zaznacz pole, aby przejść do płatności.',
     imBusiness: 'Zawieram umowę dla swojej firmy'

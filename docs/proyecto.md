@@ -207,7 +207,7 @@ cambio de plan.
   trial, la prueba se acaba en el alta y se cobra el primer mes. Si Stripe no contesta en
   ese momento, se vuelve a mirar cada hora (S24).
 - **Para un negocio o como particular (S24)**: `/pago` da por hecho que se contrata para una actividad profesional o empresarial, y
-  quien no, pulsa «Lo contrato como particular». Un **negocio** no puede desistir: cancela cuando quiera y sigue hasta el fin del mes
+  quien no, pulsa «Es para uso personal, no para un negocio». Un **negocio** no puede desistir: cancela cuando quiera y sigue hasta el fin del mes
   pagado. Quien ha emitido facturas con Nokfi cuenta como negocio, dijera lo que dijera al pagar. Un **particular** tiene 14 días
   (RDL 1/2007) y paga lo que haya usado: con el plan de 20 €, si desiste el cuarto día de un mes de 30, se le devuelven 17,34 €; de
   un paquete, los créditos sin gastar. Para eso marca antes una casilla en la que pide empezar ya; sin ella no hay formulario de

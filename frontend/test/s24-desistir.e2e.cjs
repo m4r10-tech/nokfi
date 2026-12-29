@@ -88,7 +88,7 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     const p = await open('/pago/pro'); const frame = () => p.locator('iframe[data-pay]').count();
     await p.locator('iframe[data-pay]').waitFor();
     check('A de serie se contrata para el negocio y el pago está listo', checkouts().join() === 'business' && await p.getByText('Contratas Nokfi para tu actividad profesional o empresarial.').isVisible());
-    await p.getByRole('button', { name: 'Lo contrato como particular' }).focus(); await p.keyboard.press('Enter');
+    await p.getByRole('button', { name: 'Es para uso personal, no para un negocio' }).focus(); await p.keyboard.press('Enter');
     await p.getByText('Tienes 14 días para desistir').waitFor();
     check('A como particular: su derecho, la casilla sin marcar y ningún formulario de pago', await frame() === 0 && !await p.getByRole('checkbox').isChecked() && await p.getByText('Marca la casilla para pasar al pago.').isVisible() && checkouts().length === 1 && await focused(p) === 'Contratas como particular', await focused(p));
     await shot(p, 'A-particular');
@@ -98,8 +98,8 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     await p.getByRole('checkbox').uncheck(); await p.getByText('Marca la casilla para pasar al pago.').waitFor();
     check('A al desmarcarla, el pago desaparece', await frame() === 0);
     await p.getByRole('button', { name: 'Lo contrato para mi negocio' }).click(); await p.locator('iframe[data-pay]').waitFor();
-    check('A se puede volver a contratar para el negocio', checkouts().join() === 'business,consumer,business' && await focused(p) === 'Lo contrato como particular', await focused(p));
-    await p.getByRole('button', { name: 'Lo contrato como particular' }).click();
+    check('A se puede volver a contratar para el negocio', checkouts().join() === 'business,consumer,business' && await focused(p) === 'Es para uso personal, no para un negocio', await focused(p));
+    await p.getByRole('button', { name: 'Es para uso personal, no para un negocio' }).click();
     const [info] = await Promise.all([p.context().waitForEvent('page'), p.getByRole('link', { name: 'Cómo se hace y modelo de formulario' }).click()]);
     await info.getByRole('heading', { name: 'Modelo de formulario de desistimiento' }).waitFor();
     check('A el enlace enseña, en otra pestaña, cómo se hace y el modelo de formulario ya abierto', new URL(info.url()).pathname === '/app/desistir' && await info.getByText('Tiene usted derecho a desistir del presente contrato').isVisible());

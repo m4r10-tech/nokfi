@@ -2783,7 +2783,7 @@ export default {
   pay: {
     back: 'Retour aux offres', change: 'Modifier', keyByEmail: 'Nous vous enverrons votre clé de licence à l’adresse e-mail que vous indiquerez dans le formulaire.',
     // S24: para su negocio (lo normal) o como particular, que tiene 14 días para desistir.
-    business: 'Vous souscrivez Nokfi pour votre activité professionnelle.', imConsumer: 'Je souscris en tant que particulier', consumerTitle: 'Vous souscrivez en tant que particulier',
+    business: 'Vous souscrivez Nokfi pour votre activité professionnelle.', imConsumer: 'C’est pour un usage personnel, pas pour une entreprise', consumerTitle: 'Vous souscrivez en tant que particulier',
     consumerText: 'Vous avez 14 jours pour vous rétracter sans donner de motif. Nous vous remboursons ce que vous avez payé moins les jours utilisés. Si vous émettez des factures avec Nokfi, vous l’utilisez pour votre activité professionnelle et ce droit ne s’applique pas.', consumerMore: 'Comment faire et modèle de formulaire',
     consumerStart: 'Je veux commencer à utiliser Nokfi dès maintenant, sans attendre la fin de ces 14 jours. Si je me rétracte ensuite, je paierai les jours utilisés.', consumerTick: 'Cochez la case pour passer au paiement.',
     imBusiness: 'Je souscris pour mon entreprise'

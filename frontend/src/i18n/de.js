@@ -2784,7 +2784,7 @@ export default {
   pay: {
     back: 'Zurück zu den Plänen', change: 'Ändern', keyByEmail: 'Wir schicken deinen Lizenzschlüssel an die E-Mail-Adresse, die du im Formular angibst.',
     // S24: para su negocio (lo normal) o como particular, que tiene 14 días para desistir.
-    business: 'Du schließt Nokfi für deine berufliche oder gewerbliche Tätigkeit ab.', imConsumer: 'Ich schließe als Privatperson ab', consumerTitle: 'Du schließt als Privatperson ab',
+    business: 'Du schließt Nokfi für deine berufliche oder gewerbliche Tätigkeit ab.', imConsumer: 'Es ist für den privaten Gebrauch, nicht für ein Unternehmen', consumerTitle: 'Du schließt als Privatperson ab',
     consumerText: 'Du hast 14 Tage, um ohne Angabe von Gründen zu widerrufen. Wir erstatten dir, was du bezahlt hast, abzüglich der genutzten Tage. Wenn du mit Nokfi Rechnungen ausstellst, nutzt du es für dein Unternehmen und dieses Recht gilt nicht.', consumerMore: 'So geht es und Muster-Widerrufsformular',
     consumerStart: 'Ich möchte Nokfi sofort nutzen und nicht warten, bis diese 14 Tage vorbei sind. Wenn ich danach widerrufe, zahle ich die genutzten Tage.', consumerTick: 'Setze das Häkchen, um zur Zahlung zu kommen.',
     imBusiness: 'Ich schließe für mein Unternehmen ab'
