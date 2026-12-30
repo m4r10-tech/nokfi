@@ -80,7 +80,7 @@ module.exports = async function session24DatosTests({ call, check, getDB }) {
       sessions: 'sessions', share_links: 'share_links', tax_reserves: 'tax_reserves', two_factor: 'account', uploads: 'uploads', verifactu_records: 'verifactu_records', webhook_deliveries: 'webhook_deliveries', webhook_endpoints: 'webhook_endpoints', withdrawals: 'withdrawals' };
     const NOT = { // solo números internos, marcas para no repetir algo, o secretos
       ai_usage: 'recuento', email_sends: 'recuento', auth_failures: 'recuento', invoice_series: 'contador', quote_counters: 'contador', verifactu_flow: 'marca', event_marks: 'marca', reminders_sent: 'marca', payment_events: 'marca: el pago está en Stripe',
-      idempotency_keys: 'copia de una respuesta', quote_deal_mails: 'copia de un email que ya está en quote_deals', approval_links: 'secreto', quote_deal_links: 'secreto', reset_tokens: 'secreto', two_factor_codes: 'secreto', upload_links: 'secreto' };
+      idempotency_keys: 'copia de una respuesta', quote_deal_mails: 'copia de un email que ya está en quote_deals', approval_links: 'secreto', quote_deal_links: 'secreto', reset_tokens: 'secreto', two_factor_codes: 'secreto', upload_links: 'secreto', deleted_accounts: 'solo número y fecha, y solo si la cuenta ya no existe' };
     const tables = rows("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").map(t => t.name).filter(t => rows(`SELECT name FROM pragma_table_info('${t}')`).some(c => c.name === 'license_id'));
     const lost = tables.filter(t => !(t in NOT) && !(OUT[t] in d));
     check(`S24D descarga: cada tabla con datos de una cuenta sale, o está dicho por qué no${lost.length ? ` (${lost})` : ''}`, () => tables.length > 60 && !lost.length);

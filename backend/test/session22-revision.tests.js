@@ -84,6 +84,6 @@ module.exports = async function session22RevisionTests({ call, check, getDB }) {
     const tables = getDB().prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map(r => r.name).filter(n => getDB().prepare(`PRAGMA table_info("${n}")`).all().some(c => c.name === 'license_id'));
     const rows = () => Object.fromEntries(tables.map(n => [n, getDB().prepare(`SELECT COUNT(*) c FROM "${n}" WHERE license_id = ?`).get(uid).c]).filter(([, c]) => c)), before = rows();
     const del = await api('DELETE', '/api/me', { password: 'clave-larga-1' }), left = rows();
-    check('S22 revisión juntas: al borrar la cuenta no queda nada suyo en ninguna tabla', () => del.status === 200 && ['goals', 'decisions', 'away_periods', 'quote_deals', 'quote_deal_links', 'agent_permits', 'agent_exams'].every(n => before[n] > 0) && Object.keys(left).every(n => n === 'audit_log') || (console.log(del.status, before, left), false));
+    check('S22 revisión juntas: al borrar la cuenta no queda nada suyo en ninguna tabla', () => del.status === 200 && ['goals', 'decisions', 'away_periods', 'quote_deals', 'quote_deal_links', 'agent_permits', 'agent_exams'].every(n => before[n] > 0) && Object.keys(left).every(n => n === 'audit_log' || n === 'deleted_accounts') || (console.log(del.status, before, left), false));
   }
 };

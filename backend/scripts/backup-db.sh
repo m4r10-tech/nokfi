@@ -61,7 +61,8 @@ echo "[backup] OK → $OUT ($(du -h "$OUT" | cut -f1))"
 
 # Copia FUERA del servidor (Cloudflare R2), cifrada. Solo si está configurada
 # en .env (R2_BUCKET). Si falla, la copia local sigue siendo válida; el informe
-# diario de salud avisa si la última subida tiene más de 26 h (offsite.ok).
+# diario de salud avisa si la última subida tiene más de 26 h (offsite.ok) o si
+# falló la semanal, la mensual o los documentos (offsite.json).
 if grep -q '^R2_BUCKET=.' "$BACKEND_DIR/.env" 2>/dev/null; then
   if node "$BACKEND_DIR/scripts/offsite-backup.js" "$OUT"; then
     date +%s > "$BACKUP_DIR/offsite.ok"

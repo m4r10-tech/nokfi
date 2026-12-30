@@ -5,6 +5,7 @@
  *   client_errors   30 días · api_calls 90 días · otp_codes (email de quien pide un código) al caducar
  *   audit_log       2 años: da de sobra para una reclamación al banco (como mucho, 540 días). Los intentos con un email
  *                   que no se sabe de qué cuenta es (`email=…`, sin cuenta), 90 días.
+ *   deleted_accounts 400 días · deleted_files 90 días (db/erased.js)
  */
 'use strict';
 
@@ -15,7 +16,9 @@ const RULES = [
   ['api_calls', "created_at < datetime('now', '-90 days')"],
   ['otp_codes', "datetime(expires_at) < datetime('now', '-1 hour')"],
   ['audit_log', "ts < datetime('now', '-2 years')"],
-  ['audit_log', "ts < datetime('now', '-90 days') AND license_id IS NULL AND detail LIKE 'email=%'"]
+  ['audit_log', "ts < datetime('now', '-90 days') AND license_id IS NULL AND detail LIKE 'email=%'"],
+  ['deleted_accounts', "deleted_at < datetime('now', '-400 days')"],
+  ['deleted_files', "deleted_at < datetime('now', '-90 days')"]
 ];
 
 function purgeOld() {

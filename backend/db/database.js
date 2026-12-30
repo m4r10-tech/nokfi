@@ -287,6 +287,7 @@ function initDB() {
       require('./away').runAwaySchema(db); // S22: modo vacaciones
       require('./oauth').runOAuthSchema(db); // S20: OAuth del servidor MCP
       require('./passports').runPassportsSchema(db); // S20: pasaporte financiero firmado
+      require('./erased').runErasedSchema(db); // S24: qué se ha borrado, para las copias de seguridad
       require('./events').runEventsSchema(db); // S23: lista de lo que ha pasado (GET /api/v1/events y whats_new)
       require('./schema4').fixNegativeWithholdings(db); // S15b T5: retenciones negativas antiguas → positivas
 
@@ -787,7 +788,9 @@ function updateLicense(id, fields) {
 }
 
 function deleteLicense(id) {
-  return getDB().prepare('DELETE FROM licenses WHERE id = ?').run(id);
+  const r = getDB().prepare('DELETE FROM licenses WHERE id = ?').run(id);
+  if (r.changes) require('./erased').account(id); // S24: si se restaura una copia antigua, no vuelve
+  return r;
 }
 
 /* ── Contraseñas (sustituyen al device-fingerprint) ── */

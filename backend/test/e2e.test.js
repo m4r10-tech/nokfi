@@ -1608,6 +1608,7 @@ async function main() {
   if (wants('session24-cuentas')) await require('./session24-cuentas.tests')({ call, check, getDB }); // S24: quién entra en una cuenta, y la verificación en dos pasos
   if (wants('session24-agentes')) await require('./session24-agentes.tests')({ call, check, getDB }); // S24: lo que un agente deja puesto y Nokfi hace después solo
   if (wants('session24-datos')) await require('./session24-datos.tests')({ call, check, getDB }); // S24: los datos de la gente: descargarlos enteros, taparlos y borrarlos a tiempo
+  if (wants('session24-copias')) await require('./session24-copias.tests')({ call, check, getDB }); // S24: copias que duran, documentos incluidos, y restaurarlas
   if (wants('session21')) await require('./session21.tests')({ post, put, get, call, check, checkAsync, getDB });
   // S15b T4 lote 11 — cifras, libro y facturas (retenciones antiguas, cobro, 5 %, recordatorios).
   if (wants('session15b-t4-cifras')) await require('./session15b-t4-cifras.tests')({ post, put, get, call, check, checkAsync, getDB });

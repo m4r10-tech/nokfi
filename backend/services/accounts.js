@@ -32,6 +32,11 @@ async function deleteAccount(l, { ip, event, detail }) {
     }
   }
   audit(event, { license_id: l.id, ip, detail });
+  eraseLocal(l);
+}
+
+/** Lo que hay en el servidor. También al restaurar una copia antigua, con las cuentas que se borraron después (scripts/offsite-backup.js). */
+function eraseLocal(l) {
   getDB().prepare('DELETE FROM ai_usage WHERE license_id = ?').run(l.id);
   require('./files').removeAll(l.id); // S21: documentos guardados en disco
   forgetPerson(l.id); // S24: de un desistimiento queda la fila (puede faltar la devolución), sin su nombre ni su correo
@@ -55,4 +60,4 @@ function anonymizeLogs(l) {
   if (!shared) db.prepare('UPDATE auth_request_log SET email = ? WHERE email = ?').run(hash, email);
 }
 
-module.exports = { deleteAccount };
+module.exports = { deleteAccount, eraseLocal };

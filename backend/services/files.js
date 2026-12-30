@@ -1,7 +1,7 @@
 /**
  * services/files.js — S21: documentos que el dueño elige guardar junto a su apunte.
- * Cifrados (AES-256-GCM) en <BD>.files/, carpeta 700 y archivos 600. No van en la copia de la
- * BD: el original lo tiene el dueño. Se borran con el apunte, con la cuenta, a mano o a los
+ * Cifrados (AES-256-GCM) en <BD>.files/, carpeta 700 y archivos 600. Cada noche se copian, tal
+ * cual, fuera del servidor (scripts/offsite-backup.js). Se borran con el apunte, con la cuenta, a mano o a los
  * RETENTION_DAYS días; sweep() quita del disco lo que ya no está en la BD.
  * S23: también los que manda una IA o un flujo y aún no tienen apunte (db/uploads.js): mismo plazo y mismo espacio.
  */
@@ -97,7 +97,10 @@ function read(license_id, f) {
     return Buffer.concat([d.update(b.subarray(28)), d.final()]);
   } catch (e) { console.error('[FILES] lectura:', e.message); return null; }
 }
-function unlink(disk_name) { try { fs.unlinkSync(file(disk_name)); } catch (e) { if (e.code !== 'ENOENT') console.error('[FILES] borrado:', e.message); } }
+function unlink(disk_name) {
+  require('../db/erased').file(disk_name); // S24: esta noche se borra también de la copia
+  try { fs.unlinkSync(file(disk_name)); } catch (e) { if (e.code !== 'ENOENT') console.error('[FILES] borrado:', e.message); }
+}
 function remove(license_id, entry_id) {
   const f = DB.getFile(license_id, entry_id);
   if (!f || !DB.deleteFile(license_id, entry_id)) return false;

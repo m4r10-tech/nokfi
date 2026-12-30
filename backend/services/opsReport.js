@@ -19,6 +19,7 @@ const { sendOpsReportEmail } = require('../utils/mailer');
 
 const BACKUP_DIR = path.join(__dirname, '..', 'db', 'backups');
 const BACKUP_MAX_AGE_H = 26;
+const R2_WARN_BYTES = 8 * 1024 ** 3; // gratis hasta 10 GB
 const DISK_MIN_FREE_PCT = 15;
 
 function ensureTable() {
@@ -39,8 +40,18 @@ function backupStatus(now = Date.now()) {
       offOk = offH <= BACKUP_MAX_AGE_H;
       offsite = `copia en R2 hace ${offH} h`;
     } catch { /* sin subir aún */ }
+    const problems = []; // S24: lo que falló de la copia de fuera (scripts/offsite-backup.js)
+    try {
+      const o = JSON.parse(fs.readFileSync(path.join(BACKUP_DIR, 'offsite.json'), 'utf8'));
+      problems.push(...o.problems);
+      if (o.files) {
+        offsite += ` · ${o.files.total} documentos (${Math.round(o.files.bytes / 1048576)} MB)`;
+        if (o.files.bytes > R2_WARN_BYTES) problems.push(`Los documentos ocupan ${(o.files.bytes / 1024 ** 3).toFixed(1)} GB en R2; es gratis hasta 10`);
+      }
+      if (o.rehearsal) offsite += ` · ensayo de restauración correcto (${o.rehearsal.join('; ')})`;
+    } catch { /* aún no hay */ }
     return {
-      ok: ageH <= BACKUP_MAX_AGE_H && offOk,
+      problems, ok: ageH <= BACKUP_MAX_AGE_H && offOk,
       text: `Última copia hace ${ageH} h (${files[0].f}, ${Math.round(files[0].st.size / 1024)} KB, ${files.length} guardadas) · ${offsite}`
     };
   } catch {
@@ -103,6 +114,7 @@ function buildOpsReport(now = new Date(), { localAiUp = null } = {}) {
   };
   report.alerts = [
     !backup.ok && backup.text,
+    ...(backup.problems || []),
     !disk.ok && disk.text,
     report.ai.failed > 0 && `${report.ai.failed} análisis de IA fallidos`,
     localAiUp === false && 'La IA local (último respaldo) no responde: revisa el servicio nokfi-ia (journalctl -u nokfi-ia)',

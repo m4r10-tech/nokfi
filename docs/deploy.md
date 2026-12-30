@@ -77,9 +77,9 @@ Cadena de tráfico: **Cliente → TLS → Cloudflare (edge, valida LE) → TLS �
   sus códigos de recuperación. **Comprobar que son 64 hex exactos**: el arranque
   no lo valida, y con un valor malo, las rutas de agentes dan 500 y no se escribe nada.
 - **Documentos de los usuarios (S21)**: `<DB_PATH>.files/` (por defecto `backend/db/nokfi.db.files/`, 700, archivos 600,
-  git-ignored), cifrados con una clave que sale del secreto de los agentes: sin ese secreto no se pueden leer. **No van
-  en la copia de la BD ni en R2** (así se dice en la privacidad). Al cambiar de servidor se copian aparte, junto al
-  secreto; si faltan, la app sigue y solo avisa de que ese documento no está. Con menos de 3 GB libres en el disco no se
+  git-ignored), cifrados con una clave que sale del secreto de los agentes: sin ese secreto no se pueden leer. No van
+  en la copia de la BD, pero cada noche se copian a R2 (§10). Al cambiar de servidor se copian aparte, junto al
+  secreto, o se bajan de R2 con `--restore-files`; si faltan, la app sigue y solo avisa de que ese documento no está. Con menos de 3 GB libres en el disco no se
   guardan más. Se borran a los 15 meses.
 - **`.env` (con secretos) NUNCA se commitea** (gitignored, mode 600). Backups
   con timestamp (`cp .env .env.bak.$(date…)`). Reiniciar con `pm2 restart
@@ -425,33 +425,59 @@ Notas:
 - Requiere el binario `sqlite3` en el VPS (`sudo apt install sqlite3` si falta).
 - Las copias locales viven en el mismo disco (corrupción o borrado accidental);
   la copia **fuera del VPS** es la de R2 (abajo).
-- Ninguna de las dos incluye el secreto de los agentes (`<DB_PATH>.agent-secret` o
-  `AGENT_SECRET`) ni los documentos de los usuarios (`<DB_PATH>.files/`): ver §1.
+- La copia local no incluye el secreto de los agentes (`<DB_PATH>.agent-secret` o `AGENT_SECRET`) ni los documentos de
+  los usuarios (`<DB_PATH>.files/`). A R2 van los documentos, pero **el secreto no**: ver §1.
 
-### Copia fuera del VPS: Cloudflare R2 (activa desde la S14, 2026-10-15)
-Tras cada copia local verificada, `backup-db.sh` llama a
-`scripts/offsite-backup.js` si el `.env` tiene `R2_BUCKET`. La copia se comprime
-(gzip) y se **cifra** (AES-256-GCM con `BACKUP_ENCRYPTION_KEY`) antes de salir del
-servidor, y se sube al bucket R2 `nokfi-backups` (jurisdicción UE; una regla de
-ciclo de vida la borra a los 30 días). El token de R2 solo da acceso a ese bucket
-y solo desde la IP del VPS (al cambiar de VPS hay que actualizarlo; ver la nota
-del 2026-10-22 arriba). Si la subida falla, la copia local sigue valiendo; cada
-subida buena escribe `db/backups/offsite.ok` y el informe diario avisa si la
-última tiene más de 26 h.
-- Variables: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
-  `R2_BUCKET`, `R2_JURISDICTION=eu` y `BACKUP_ENCRYPTION_KEY` (ver
-  `backend/.env.example`). **La clave de cifrado se guarda también fuera del VPS**
-  (gestor de contraseñas): sin ella una copia de R2 no se puede restaurar.
+### Copia fuera del VPS: Cloudflare R2 (desde la S14; plazos largos y documentos desde la S24)
+Tras cada copia local verificada, `backup-db.sh` llama a `scripts/offsite-backup.js` si el `.env` tiene `R2_BUCKET`.
+La copia de la BD se comprime (gzip) y se **cifra** (AES-256-GCM con `BACKUP_ENCRYPTION_KEY`) antes de salir del servidor.
+Va al bucket `nokfi-backups` (jurisdicción UE, privado, solo almacenamiento Standard: el otro no es gratis):
+
+| Prefijo | Qué | Caducidad | Bloqueo |
+|---|---|---|---|
+| `db/` | la de cada noche | 30 días | 29 días |
+| `semanal/` | la primera de cada semana (de lunes a domingo) | 90 días | 89 días |
+| `mensual/` | la primera de cada mes | 360 días | 359 días |
+| `documentos/` | cada documento guardado, una sola vez, ya cifrado | ninguna: se borra la noche en que se borra en Nokfi | no |
+| `borradas/` | número y fecha de las cuentas borradas (cifrado), 400 días | ninguna: el archivo se reescribe | no |
+
+- **Caducidad** = reglas de ciclo de vida del bucket. **Bloqueo** = reglas de bloqueo (bucket locks): nadie puede borrar ni
+  pisar esas copias antes de tiempo, tampoco con la clave que hay en el VPS. Las dos se cambian solo en el panel de
+  Cloudflare. Los plazos están escritos en la privacidad y en el encargo de tratamiento: si cambian, cambian a la vez.
+- «La primera de la semana o del mes» y no un día fijo: si esa noche el servidor está apagado, se hace la siguiente.
+- El token de R2 solo da acceso a los objetos de ese bucket y solo desde la IP del VPS (al cambiar de VPS hay que
+  actualizarlo; ver la nota del 2026-10-22 arriba).
+- Si falla la subida diaria, la copia local sigue valiendo y no se escribe `db/backups/offsite.ok`. Lo demás que falle no
+  impide lo que sigue: queda en `db/backups/offsite.json` y lo dice el informe diario, que también avisa si la última subida
+  tiene más de 26 h, si falta o sobra algún documento, y si los documentos pasan de 8 GB (es gratis hasta 10).
+- **Documentos:** se borran de R2 solo los apuntados en `deleted_files` (`db/erased.js`). Si un día falta la carpeta entera del
+  servidor, su copia no se toca.
+- **Ensayo de restauración:** con cada copia mensual se bajan la última diaria y la mensual, se abren en memoria, se
+  comprueban y se cuentan, y se compara un documento. El resultado sale en el informe. A mano: `--ensayo`.
+- Variables: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_JURISDICTION=eu` y
+  `BACKUP_ENCRYPTION_KEY` (ver `backend/.env.example`). **La clave de cifrado y el secreto de los agentes se guardan también
+  fuera del VPS** (gestor de contraseñas): sin la primera no se abre la BD y sin el segundo, los documentos.
 - Restaurar (desde `backend/`, con PM2 parado si se sustituye la BD viva):
-  `node scripts/offsite-backup.js --list` y
-  `node scripts/offsite-backup.js --restore latest /ruta/salida.db`
-  (o `--decrypt copia.db.gz.enc salida.db` para un archivo ya descargado).
-  Así se recuperó el VPS nuevo el 2026-10-22/23.
+  1. `node scripts/offsite-backup.js --list`
+  2. `node scripts/offsite-backup.js --restore latest /ruta/salida.db` (o `--restore mensual/nokfi-….db.gz.enc /ruta/salida.db`).
+     Vuelve a borrar las cuentas que se borraron después de esa copia; si no puede leer la lista, no restaura.
+  3. `node scripts/offsite-backup.js --restore-files /ruta/nokfi.db.files` para los documentos.
 
-## 11. Monitor externo (pendiente, requiere cuenta del usuario)
+  `--decrypt copia.db.gz.enc salida.db` abre un archivo ya descargado, pero **sin** quitar las cuentas borradas.
 
-UptimeRobot (free) o similar apuntando a `https://nokfi.app/health` cada 5 min,
-con alerta por email. No se puede crear desde Claude Code (necesita cuenta).
+## 11. Vigilante: aviso si Nokfi se cae
+
+`deploy/vigilante/worker.js` es un Worker de Cloudflare con un cron cada 5 minutos (`*/5 * * * *`). Vive fuera del VPS y no usa
+Resend, así que avisa también si el servidor entero está apagado. Manda un email:
+- con dos fallos seguidos de `/api/health`, cada 6 horas mientras siga caído, y al volver;
+- a las 06:00 UTC, si no ha llegado ninguna copia de la BD a R2 en 26 h;
+- 5 días antes del pago del VPS y la víspera.
+
+Se pone en el panel de Cloudflare (Workers): pegar `worker.js` y añadir el cron, los enlaces `EMAIL` (send_email, limitado a la
+dirección verificada en Email Routing), `ESTADO` (KV) y `COPIAS` (el bucket, jurisdicción UE), y las variables `URL_SALUD`, `DE`
+(una dirección de `@nokfi.app`), `PARA` (la verificada) y `DIA_PAGO`. Todo entra en el plan gratuito. Las direcciones no se escriben en el
+repositorio. Pruebas: `node --test deploy/vigilante/worker.test.mjs`. Para probar el aviso de verdad, poner un momento
+en `URL_SALUD` una dirección que falle; nunca parar producción.
 
 ## 12. Notas post-auditoría before-deploy (2026-09-19)
 
