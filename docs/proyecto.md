@@ -763,10 +763,10 @@ cd frontend && npm run build          # build OK; dist incluye robots.txt y og-i
   rebuild frontend, y opcional `npm audit fix` en el backend del VPS.
 - Activar el cron de backup en el VPS (línea de arriba).
 - Upgrades de majors del frontend (breaking, NO aplicados a propósito):
-  react-router-dom 6→7.18, vite 5→8 + vite-plugin-pwa, jspdf 2→4 +
-  jspdf-autotable 3→5. La DOMPurify vulnerable es la **nested de jspdf 2.5.2**
-  (solo la usa `jspdf.html()`, que Nokfi no usa); la DOMPurify directa ya es
-  3.4.15 (parcheada). xlsx sigue sin fix (riesgo aceptado, client-side only).
+  react-router-dom 6→7.18, vite 5→8 + vite-plugin-pwa. Hechos en la S24: jspdf 4,
+  jspdf-autotable 5, DOMPurify 3.5 y xlsx 0.20.3 (`frontend/README.md`).
+  Quedan los 2 avisos de `react-router`/`react-router-dom` 6 (se arreglan en la 7): no
+  alcanzan a Nokfi, porque las direcciones a las que salta salen de listas cerradas.
 - ~~Forwarding `info@nokfi.app`~~ → ✅ hecho con Cloudflare Email Routing.
 - Monitor externo (UptimeRobot free) sobre `/health` — requiere cuenta del usuario.
 - Redirect `www → apex` 301 en Nginx (anotado en `deploy/nginx-nokfi.conf`).

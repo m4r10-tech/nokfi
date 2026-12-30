@@ -52,6 +52,7 @@ VITE_API_URL=/api npm run build && node test/s15b-t4.e2e.cjs   # modo de cada we
 node test/s15b-ia.test.mjs       # botones del asistente a partir de «[enlace: clave]» (sin navegador)
 VITE_API_URL=/api npx vite build && node test/s15b-ia.e2e.cjs   # Cuestionario, Reclamar, asistente e Historial con la IA simulada (Playwright)
 node test/s15b-t4-ia.test.mjs    # cifras clave de análisis antiguos en el historial (sin navegador)
+node test/s24-datos.test.mjs    # Excel preparado para hacer daño, versión de xlsx, fechas e importes de un «.xls» que es página web (sin navegador)
 VITE_API_URL=/api npx vite build && node test/s15b-t4-ia.e2e.cjs   # Reclamar bajo demanda y cancelación en el servidor, progreso del cuestionario, historial, comparación y carpeta (Playwright, puertos 4211-4212)
 VITE_API_URL=/api npx vite build && node test/s15b-visual.e2e.cjs   # móvil/tablet: sin scroll horizontal a 390/360/768/1366, táctiles ≥ 40 px, «sin conexión», plantillas n8n y manifest (Playwright; ~10 min; ONLY=V1,V4… CFGS=m390 LANGS=es para acotar)
 npm i --prefix /tmp/a11y-tools axe-core@4.10.2   # una vez, FUERA del proyecto (no es dependencia)
@@ -201,25 +202,19 @@ src/
 
 ---
 
-## ⚠️ Auditoría de seguridad — dependencia `xlsx` (SheetJS)
+## Dependencia `xlsx` (SheetJS), guardada en `vendor/`
 
-`npm audit` reporta una vulnerabilidad **high** en `xlsx` (ReDoS y prototype
-pollution — GHSA-4r6h-8v6p-xvw6, GHSA-5pgg-2g8v-p4x9), **sin parche disponible**.
+La versión de `xlsx` que hay en npm (0.18.5) tiene dos fallos conocidos (GHSA-4r6h-8v6p-xvw6 y GHSA-5pgg-2g8v-p4x9): un Excel
+preparado puede colgar la pestaña o alterar los objetos de la página. SheetJS publica los arreglos solo en su web, así que desde
+la S24 se usa la **0.20.3**, guardada en `vendor/xlsx-0.20.3.tgz` (Apache-2.0); `package.json` apunta a ese archivo y el lock
+guarda su huella. El Excel se lee siempre en el navegador, nunca en el servidor.
 
-**Análisis de riesgo real para Nokfi:**
-- `xlsx` se ejecuta **enteramente en el navegador del propio usuario**, nunca en el
-  servidor — el backend no procesa archivos Excel en ningún momento (no hay
-  `multer` ni endpoints de subida).
-- El escenario de explotación (ReDoS) requiere que la víctima abra **su propio**
-  archivo Excel malicioso (self-DoS de su pestaña) o ingeniería social con un
-  Excel de un tercero dentro de Nokfi.
-- Impacto máximo realista: la pestaña se cuelga (DoS local del cliente). No hay
-  ejecución de código, ni acceso a datos de otros usuarios, ni compromiso del
-  servidor.
+**Para actualizarla** (npm no avisa de versiones nuevas: hay que mirar <https://cdn.sheetjs.com>):
+1. Descargar `https://cdn.sheetjs.com/xlsx-X.Y.Z/xlsx-X.Y.Z.tgz` en `vendor/` y quitar el anterior.
+2. Cambiar la ruta en `package.json` y ejecutar `npm install --ignore-scripts`.
+3. Pasar `node test/s24-datos.test.mjs`, `s21-banco`, `s15b-cifras` y `s15b-t4-cifras`.
 
-**Decisión:** se mantiene `xlsx` (no hay alternativa madura con la misma cobertura
-. xlsx/.xls/.csv sin el mismo problema). Se documenta el riesgo residual aceptado.
-Revisar periódicamente por si SheetJS publica un parche.
+`npm audit --omit=dev` da 2 avisos, los de `react-router` 6: se arreglan en la 7, que es un cambio grande, y no alcanzan a Nokfi.
 
 ---
 

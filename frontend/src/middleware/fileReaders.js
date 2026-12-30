@@ -60,9 +60,13 @@ export async function readTabular(file) {
       return rows.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, csvCell(v)])));
     }
     // Excel/ODS: las celdas con formato de fecha llegan como Date → ISO.
-    const wb = XLSX.read(buffer, { type: 'array', cellDates: true });
+    // S24: hay programas y bancos cuyo «.xls» es una página web. Ahí todo es texto: se lee tal cual y se interpreta como el CSV,
+    // porque SheetJS toma «01/03/2026» por el 3 de enero y «60,25» por 6025.
+    const web = /^\s*<(?!\?xml)/.test(decodeCsv(buffer.slice(0, 512)));
+    const wb = XLSX.read(buffer, { type: 'array', cellDates: true, raw: web });
     const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
-    return rows.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v instanceof Date && !isNaN(v) ? dateToIso(v) : v])));
+    const cell = (v) => (v instanceof Date && !isNaN(v) ? dateToIso(v) : web ? csvCell(v) : v);
+    return rows.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, cell(v)])));
   } catch {
     throw new FileReadError('ERR_XLSX_READ', file.name);
   }

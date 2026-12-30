@@ -247,9 +247,8 @@ UTC) y 3.000 al mes. `EMAIL_DAILY_LIMIT` se lo dice al backend (100 si no está)
 - **Hora del VPS (S24)**: la verificación en dos pasos depende de ella y admite 30 segundos de diferencia. Con el reloj mal, a quien la tiene
   no le vale ningún código de su app (los de recuperación, sí). Después de una pausa o un reinicio, `timedatectl` tiene que decir
   `System clock synchronized: yes`.
-- `xlsx` (SheetJS): vulnerabilidad upstream high, sin parche; corre solo en el
-  **navegador del usuario** (el backend nunca procesa Excel) → riesgo aceptado.
-  Detalle en `frontend/README.md`.
+- `xlsx` (SheetJS): desde la S24, la 0.20.3, sin fallos conocidos. No está en npm: va guardada en `frontend/vendor/`.
+  Cómo actualizarla, en `frontend/README.md`.
 
 ### Quitar la verificación en dos pasos a un usuario (S24)
 
@@ -468,8 +467,8 @@ con alerta por email. No se puede crear desde Claude Code (necesita cuenta).
 - Tras el próximo `git pull` en el VPS, ejecutar `npm audit fix` en
   `backend/` (el `package-lock.json` actualizado ya va en el repo; el fix
   asegura node_modules alineado). Frontend: **no** aplicar `npm audit fix
-  --force` — los fixes restantes son majors breaking (react-router 7, vite 8,
-  jspdf 4); ver `proyecto.md` §22.
+  --force` — los fixes restantes son majors breaking (react-router 7, vite 8);
+  ver `proyecto.md` §22.
 - Redirect `www.nokfi.app → nokfi.app` (301): **hecho**. Lo hace la Redirect
   Rule de Cloudflare (§3, con la excepción del reto ACME) y, por si una petición
   llega sin pasar por ella, también Nginx (`if ($host = www.nokfi.app) { return

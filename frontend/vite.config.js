@@ -35,7 +35,7 @@ export default defineConfig({
           if (id.includes('vite/preload-helper')) return 'vendor-runtime';
           if (!id.includes('node_modules')) return undefined;
           if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|@remix-run[\\/]router)[\\/]/.test(id)) return 'vendor-react';
-          if (/[\\/]@babel[\\/]runtime[\\/]/.test(id)) return 'vendor-runtime';
+          if (/[\\/]@babel[\\/]runtime[\\/]/.test(id)) return 'vendor-jspdf'; // S24: solo lo usa jspdf; con el helper de Vite, la landing lo descargaba
           if (/[\\/]dompurify[\\/]/.test(id)) return 'vendor-purify';
           if (/[\\/](docx|pptxgenjs|jszip)[\\/]/.test(id)) return 'vendor-export';
           if (/[\\/](jspdf|jspdf-autotable|html2canvas|canvg)[\\/]/.test(id)) return 'vendor-jspdf';
