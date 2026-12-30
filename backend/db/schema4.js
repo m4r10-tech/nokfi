@@ -9,6 +9,7 @@
  *   action_items    C2 — tareas del plan de acción de cada informe
  *   ledger_entries  V1 — libro de ingresos y gastos (facturas)
  *   tax_reserves    V2 — lo que el usuario lleva apartado para Hacienda
+ *   tax_payments    S24 — trimestres que el dueño ha marcado como pagados: la previsión deja de restarlos
  *   api_keys        F4 — claves de API por licencia (hash, nunca en claro)
  *   client_errors   C8 — errores técnicos del frontend/backend (sin datos financieros)
  *   reminders_sent  C4 — avisos del calendario fiscal ya enviados (anti-duplicado)
@@ -89,6 +90,16 @@ function runSession4Schema(db) {
       quarter     INTEGER NOT NULL CHECK(quarter BETWEEN 1 AND 4),
       amount      REAL    NOT NULL DEFAULT 0,
       updated_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (license_id, year, quarter)
+    );
+
+    CREATE TABLE IF NOT EXISTS tax_payments (
+      license_id    INTEGER NOT NULL REFERENCES licenses(id) ON DELETE CASCADE,
+      year          INTEGER NOT NULL,
+      quarter       INTEGER NOT NULL CHECK(quarter BETWEEN 1 AND 4),
+      deducted      REAL    NOT NULL DEFAULT 0,    -- lo que se restó del saldo al marcarlo (0: el saldo ya lo contaba)
+      balance_after REAL    DEFAULT NULL,          -- el saldo que quedó: si sigue igual, al deshacer se devuelve
+      created_at    TEXT    NOT NULL DEFAULT (datetime('now')),
       PRIMARY KEY (license_id, year, quarter)
     );
 

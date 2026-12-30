@@ -15,6 +15,7 @@
  *   POST   /api/finance/leaks/dismiss      { party_key, party_name } "No es una fuga"
  *   DELETE /api/finance/leaks/dismiss      { party_key } deshacer el descarte
  *   GET    /api/finance/forecast?days&hire&delay&extra   previsión (V3)
+ *   PUT    /api/finance/tax-paid           { year, quarter, paid, deduct } S24: «ya lo he pagado» (y deshacerlo)
  *   GET    /api/finance/calendar?year      plazos fiscales (C4)
  *   GET    /api/dashboard                  resumen para /app/home
  *
@@ -30,7 +31,7 @@ const { getCompanyProfile, getLatestAnalysisOfKind, audit, countAiAnalysesToday 
 const { creditBalance } = require('../db/credits');
 const F = require('../db/finance');
 const { sentStages, lastSentDays, noteClaim } = require('../services/collections');
-const { taxSummary, receivables, leaks, forecast, quarterOf, formatEur, lateVatPeriod } = require('../utils/finance');
+const { taxSummary, taxKey, receivables, leaks, forecast, quarterOf, formatEur, lateVatPeriod } = require('../utils/finance');
 const { deadlinesFor, upcoming, iso } = require('../utils/fiscalCalendar');
 const { listActions, actionStats } = require('../db/actions');
 const { freeText, allowMessage } = require('../services/ai/chat');
@@ -111,7 +112,8 @@ finance.get('/taxes', requireLicense, (req, res) => {
   const entries = F.allEntries(req.license.id);
   res.json({
     legal_form: profile.legal_form || '',
-    summary: taxSummary(entries, { year, quarter, legalForm: profile.legal_form, reserve: F.getReserve(req.license.id, year, quarter) })
+    summary: taxSummary(entries, { year, quarter, legalForm: profile.legal_form, reserve: F.getReserve(req.license.id, year, quarter) }),
+    paid: F.paidTaxesSet(req.license.id).has(taxKey({ year, quarter })) // S24
   });
 });
 
@@ -217,16 +219,36 @@ finance.get('/forecast', requireLicense, (req, res) => {
   if (profile.cash_balance == null) {
     return res.json({ needs_balance: true });
   }
+  const entries = F.allEntries(req.license.id), open = payableTax(entries, profile.legal_form), paid = open && F.paidTaxesSet(req.license.id).has(taxKey(open));
   const out = forecast({
-    entries: F.allEntries(req.license.id),
+    entries,
     balance: profile.cash_balance,
     days: Number(req.query.days) || 90,
     threshold: profile.cash_alert_threshold || 0,
     legalForm: profile.legal_form,
-    dismissed: F.dismissedSet(req.license.id),
+    dismissed: F.dismissedSet(req.license.id), paidTaxes: F.paidTaxesSet(req.license.id),
     scenario: { hire_monthly: req.query.hire, payment_delay_days: req.query.delay, extra_monthly_income: req.query.extra }
   });
-  res.json({ ...out, balance_date: profile.cash_balance_date });
+  res.json({ ...out, balance_date: profile.cash_balance_date, tax_to_pay: open ? { ...open, paid } : null });
+});
+
+/** El trimestre que se puede haber pagado ya: el anterior, mientras no venza su plazo. El de ahora aún no ha acabado. */
+function payableTax(entries, legalForm) {
+  const cq = currentQuarter(), q = cq.quarter === 1 ? { year: cq.year - 1, quarter: 4 } : { year: cq.year, quarter: cq.quarter - 1 };
+  const t = taxSummary(entries, { ...q, legalForm });
+  return t.due_date >= F.todayIso() && t.total_estimated > 0 ? { ...q, due_date: t.due_date, amount: t.total_estimated } : null;
+}
+
+/** S24: «ya lo he pagado». La previsión deja de restarlo; con `deduct`, sale del saldo guardado porque aún no lo contaba. */
+finance.put('/tax-paid', requireLicense, (req, res) => {
+  const { year, quarter, paid, deduct = false } = req.body || {}, id = req.license.id;
+  if (!Number.isInteger(year) || ![1, 2, 3, 4].includes(quarter) || typeof paid !== 'boolean' || typeof deduct !== 'boolean') return res.status(400).json({ error: 'invalid_input' });
+  if (paid) {
+    const open = payableTax(F.allEntries(id), getCompanyProfile(id)?.legal_form);
+    if (!open || open.year !== year || open.quarter !== quarter) return res.status(409).json({ error: 'not_payable' });
+    F.markTaxPaid(id, open, deduct ? open.amount : 0);
+  } else F.unmarkTaxPaid(id, { year, quarter });
+  res.json({ success: true, cash_balance: getCompanyProfile(id)?.cash_balance ?? null });
 });
 
 /* ── V7: comparación con tu sector (INE) ── */
@@ -281,7 +303,7 @@ dashboard.get('/', requireLicense, (req, res) => {
     };
     out.leaks = { detected_this_month: lk.detected_this_month, recurring_monthly_total: lk.recurring_monthly_total, alerts: lk.increases.length + lk.duplicates.length };
     if (profile.cash_balance != null) {
-      const fc = forecast({ entries, balance: profile.cash_balance, days: 90, threshold: profile.cash_alert_threshold || 0, legalForm: profile.legal_form, dismissed });
+      const fc = forecast({ entries, balance: profile.cash_balance, days: 90, threshold: profile.cash_alert_threshold || 0, legalForm: profile.legal_form, dismissed, paidTaxes: F.paidTaxesSet(id) });
       out.forecast = { at30: fc.at30, at90: fc.at90, min: fc.min, first_below: fc.first_below, threshold: fc.threshold };
     }
   }

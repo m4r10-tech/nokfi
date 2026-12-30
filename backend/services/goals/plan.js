@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const { forecast, leaks, receivables, taxSummary, irpf130ForQuarter, quarterOf, addDays, r2 } = require('../../utils/finance');
+const { forecast, leaks, receivables, taxSummary, taxKey, irpf130ForQuarter, quarterOf, addDays, r2 } = require('../../utils/finance');
 const { quarterlyDueDate, daysBetween } = require('../../utils/fiscalCalendar');
 
 const MAX_DAYS = 180, COLLECT_DAYS = 30, BALANCE_OLD = 30, MAX_PRICE_PCT = 10, MAX_JOBS = 10, IRPF = 0.2;
@@ -52,8 +52,8 @@ function pending(u, today, end, byDay = false) {
 }
 
 /** Lo que no depende de la fecha elegida: se calcula una vez aunque se miren varias. */
-function prepare({ entries, balance, balance_date = null, legalForm, dismissed, today }) {
-  const opts = { entries, balance, legalForm, dismissed }, fc = forecast({ ...opts, days: MAX_DAYS, refDate: today }), found = leaks(entries, today, { dismissed });
+function prepare({ entries, balance, balance_date = null, legalForm, dismissed, paidTaxes = new Set(), today }) {
+  const opts = { entries, balance, legalForm, dismissed, paidTaxes }, fc = forecast({ ...opts, days: MAX_DAYS, refDate: today }), found = leaks(entries, today, { dismissed });
   const fixed = new Set(found.recurring.map(r => r.party_key)), income = entries.filter(e => e.type === 'income'), spent = entries.filter(e => e.type === 'expense');
   const base = (e) => Number(e.base) || 0, held = (e) => Number(e.irpf_amount) || 0;
   // Entre la fecha del saldo y hoy: cobros, pagos, gastos fijos e impuestos que el saldo aún no recoge. Una factura vieja
@@ -64,7 +64,7 @@ function prepare({ entries, balance, balance_date = null, legalForm, dismissed, 
     since = sum(moved, e => (e.type === 'income' ? e.total + (e.rectified_total || 0) : -e.total))
       + sum(forecast({ ...opts, days: Math.min(MAX_DAYS, daysBetween(balance_date, today)), refDate: balance_date }).flows.filter(f => f.date > balance_date && ((f.kind === 'recurring' && f.date <= today) || (f.kind === 'tax' && f.date < today))), f => f.amount);
   }
-  return { entries, balance: r2(balance), balance_date, since: r2(since), legalForm, today, fc, leaks: found, income, spent,
+  return { entries, paidTaxes, balance: r2(balance), balance_date, since: r2(since), legalForm, today, fc, leaks: found, income, spent,
     in: usual(income, base, today), held: usual(income, held, today), out: usual(spent.filter(e => !fixed.has(partyKey(e))), base, today), all: usual(spent, base, today) };
 }
 
@@ -91,7 +91,7 @@ function project(p, date) {
   const lines = [{ code: 'balance', amount: p.balance }, { code: 'since', amount: p.since }, { code: 'owed', amount: of('receivable') }, { code: 'usual_income', amount: income, est: true },
     { code: 'fixed', amount: of('payable', 'recurring') }, { code: 'usual_spend', amount: -spend, est: true }, { code: 'taxes', amount: of('tax') }, { code: 'future_irpf', amount: -irpf, est: true }];
   // Impuestos de un trimestre ya empezado que se pagan después: están en la cifra, pero no son suyos.
-  const q = quarterOf(p.today), later = [q.quarter === 1 ? { year: q.year - 1, quarter: 4 } : { year: q.year, quarter: q.quarter - 1 }, q].map(x => taxSummary(p.entries, { ...x, legalForm: p.legalForm }))
+  const q = quarterOf(p.today), later = [q.quarter === 1 ? { year: q.year - 1, quarter: 4 } : { year: q.year, quarter: q.quarter - 1 }, q].filter(x => !p.paidTaxes.has(taxKey(x))).map(x => taxSummary(p.entries, { ...x, legalForm: p.legalForm }))
     .filter(t => t.due_date > date && t.total_estimated > 0).map(t => ({ amount: t.total_estimated, date: t.due_date }))[0] || null;
   return { date, days: n, amount: r2(sum(lines, l => l.amount)), lines: lines.filter(l => l.amount || l.code === 'balance'), later_tax: later, work: r2(work), kept, bill_by: last };
 }

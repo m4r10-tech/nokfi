@@ -1,13 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { AlertTriangle, Wallet, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, Wallet, Check, CheckCircle2 } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { financeApi } from '../../middleware/api';
 import { apiErrorMessage, isConnectivityError } from '../../middleware/errors';
 import { useLang } from '../../context/LangContext';
+import { useToast } from '../../context/ToastContext';
+import { financeTexts } from '../../i18n/paginas/finanzas';
 import ErrorState from '../../components/ErrorState';
 import Skeleton from '../../components/Skeleton';
-import { Section, Kpi, Segmented, Notice, Field } from '../../components/ui';
+import { Section, Kpi, Segmented, Notice, Field, Modal } from '../../components/ui';
 import DecisionsCard from '../../components/finance/DecisionsCard';
 import GoalCard from '../../components/finance/GoalCard';
 import { eur, isoDate, quarterLabel } from '../../utils/money';
@@ -21,7 +23,8 @@ import { eur, isoDate, quarterLabel } from '../../utils/money';
  */
 export default function Forecast() {
   const { profile, updateProfile } = useOutletContext();
-  const { t, lang } = useLang();
+  const { t, lang } = useLang(), tx = financeTexts(lang);
+  const toast = useToast();
   const [days, setDays] = useState(90);
   const [scenario, setScenario] = useState({ hire: '', delay: '', extra: '' });
   const [applied, setApplied] = useState({});
@@ -29,6 +32,8 @@ export default function Forecast() {
   const [failure, setFailure] = useState(null);
   const [balance, setBalance] = useState('');
   const [threshold, setThreshold] = useState('');
+  const [asking, setAsking] = useState(false); // S24: ¿el saldo ya cuenta el impuesto que ha pagado?
+  const [marking, setMarking] = useState(false);
 
   const load = useCallback(async () => {
     setFailure(null);
@@ -41,10 +46,22 @@ export default function Forecast() {
     setThreshold(profile.cashAlertThreshold || '');
   }, [profile.cashBalance, profile.cashAlertThreshold]);
 
+  const tax = data?.tax_to_pay;
   const saveBalance = (e) => {
     e.preventDefault();
     updateProfile({ cashBalance: balance === '' ? null : Number(balance), cashAlertThreshold: Number(threshold) || 0 });
     setTimeout(load, 900); // el perfil se guarda con debounce (600 ms)
+  };
+
+  // S24: «ya lo he pagado». El saldo lo cambia el servidor, a la vez que lo apunta.
+  const markTax = async (paid, deduct = false) => {
+    setMarking(true);
+    const res = await financeApi.taxPaid({ year: tax.year, quarter: tax.quarter, paid, deduct });
+    setMarking(false); setAsking(false);
+    if (!res.ok) { toast.error(apiErrorMessage(t, res)); return; }
+    if (paid) toast.success(tx('taxNoted'));
+    updateProfile({ cashBalance: res.data.cash_balance }, { remote: false });
+    load();
   };
 
   if (failure) return <ErrorState offline={isConnectivityError(failure)} message={apiErrorMessage(t, failure)} onRetry={load} />;
@@ -143,6 +160,15 @@ export default function Forecast() {
           </form>
         </Section>
         <Section title={t('finance.forecast.movements')} className="min-w-0">
+          {tax?.paid && (
+            <div className="flex items-center justify-between gap-3 pb-2 text-sm">
+              <span className="min-w-0">
+                <span className="block" style={{ color: 'var(--text-primary)' }}>{quarterLabel(t, tax.quarter, tax.year)}</span>
+                <span className="flex items-center gap-1 text-xs" style={{ color: 'var(--positive)' }}><Check size={12} className="shrink-0" /> {tx('taxDone')} · {eur(tax.amount, lang)}</span>
+              </span>
+              <button type="button" onClick={() => markTax(false)} disabled={marking} className="btn btn-ghost btn-sm shrink-0">{t('bank.undo')}</button>
+            </div>
+          )}
           {data.flows.length === 0 ? (
             <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t('finance.forecast.noMovements')}</p>
           ) : (
@@ -152,6 +178,7 @@ export default function Forecast() {
                   <span className="min-w-0">
                     <span className="block truncate" style={{ color: 'var(--text-primary)' }}>{f.kind.startsWith('scenario') ? t(`finance.forecast.flow_${f.kind}`) : f.kind === 'tax' && f.quarter ? quarterLabel(t, f.quarter, f.year) : f.label || t(flowKey(f))}</span>
                     <span className="block text-xs break-words" style={{ color: 'var(--text-muted)' }}>{isoDate(f.date, lang)} · {t(flowKey(f))}</span>
+                    {f.kind === 'tax' && tax && !tax.paid && f.quarter === tax.quarter && f.year === tax.year && <button type="button" onClick={() => setAsking(true)} className="btn btn-secondary btn-sm mt-1.5"><Check size={14} /> {tx('taxPaid')}</button>}
                   </span>
                   <span className="tabular font-medium shrink-0" style={{ color: f.amount >= 0 ? 'var(--positive)' : 'var(--text-primary)' }}>{f.amount >= 0 ? '+' : ''}{eur(f.amount, lang)}</span>
                 </li>
@@ -161,6 +188,14 @@ export default function Forecast() {
         </Section>
       </div>
 
+      {asking && (
+        <Modal title={tx('taxAsk')} onClose={() => { if (!marking) setAsking(false); }} footer={<>
+          <button type="button" onClick={() => markTax(true, true)} disabled={marking} className="btn btn-secondary">{tx('taxDeduct', { amount: eur(tax.amount, lang) })}</button>
+          <button type="button" onClick={() => markTax(true)} disabled={marking} className="btn btn-primary">{tx('taxCounted')}</button>
+        </>}>
+          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{tx('taxAskHint', { balance: eur(data.start, lang), amount: eur(tax.amount, lang), after: eur(data.start - tax.amount, lang) })}</p>
+        </Modal>
+      )}
       <GoalCard />
       <DecisionsCard />
       <Section title={t('finance.forecast.updateBalance')}>{balanceForm}</Section>

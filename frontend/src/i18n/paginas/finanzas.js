@@ -1,4 +1,4 @@
-/** S24: textos nuevos de Finanzas (Cobros, Libro, Banco y Cerrar trimestre). Aparte, para que las páginas públicas no los descarguen. Los vigila `npm run check:i18n`. */
+/** S24: textos nuevos de Finanzas (Cobros, Libro, Banco, Cerrar trimestre, Previsión e Impuestos). Aparte, para que las páginas públicas no los descarguen. Los vigila `npm run check:i18n`. */
 import { pageTexts } from '../pagina.js';
 
 const texts = {
@@ -13,7 +13,15 @@ const texts = {
     combo: "Suma lo mismo que estas {n} facturas de {name}:",
     comboYes: "Son estas {n}",
     looseTitle: "Archivos sin apunte",
-    looseRemoveText: "Se borra {name}. No se puede deshacer."
+    looseRemoveText: "Se borra {name}. No se puede deshacer.",
+    taxPaid: "Ya lo he pagado",
+    taxAsk: "¿Tu saldo ya cuenta este pago?",
+    taxAskHint: "Tu saldo guardado es de {balance}. Si ya contaba los {amount}, se queda igual. Si no, los restamos y pasa a {after}.",
+    taxCounted: "Ya lo cuenta",
+    taxDeduct: "Restar {amount}",
+    taxNoted: "Impuesto pagado: la previsión ya no lo resta",
+    taxDone: "Pagado",
+    taxDoneNote: "Marcado como pagado: la previsión ya no lo resta."
   },
   en: {
     claimAsk: "Have you sent it?",
@@ -26,7 +34,15 @@ const texts = {
     combo: "It adds up to these {n} invoices from {name}:",
     comboYes: "It’s these {n}",
     looseTitle: "Files without an entry",
-    looseRemoveText: "{name} will be deleted. This cannot be undone."
+    looseRemoveText: "{name} will be deleted. This cannot be undone.",
+    taxPaid: "I’ve already paid it",
+    taxAsk: "Does your balance already include this payment?",
+    taxAskHint: "Your saved balance is {balance}. If it already included the {amount}, it stays as it is. If not, we subtract it and it becomes {after}.",
+    taxCounted: "Already included",
+    taxDeduct: "Subtract {amount}",
+    taxNoted: "Tax paid: the forecast no longer subtracts it",
+    taxDone: "Paid",
+    taxDoneNote: "Marked as paid: the forecast no longer subtracts it."
   },
   fr: {
     claimAsk: "L’avez-vous envoyé ?",
@@ -39,7 +55,15 @@ const texts = {
     combo: "Le total correspond à ces {n} factures de {name} :",
     comboYes: "Ce sont ces {n}",
     looseTitle: "Fichiers sans écriture",
-    looseRemoveText: "{name} sera supprimé. Cette action est irréversible."
+    looseRemoveText: "{name} sera supprimé. Cette action est irréversible.",
+    taxPaid: "Je l’ai déjà payé",
+    taxAsk: "Votre solde tient-il déjà compte de ce paiement ?",
+    taxAskHint: "Votre solde enregistré est de {balance}. S’il tenait déjà compte des {amount}, il ne change pas. Sinon, nous les retirons et il passe à {after}.",
+    taxCounted: "Déjà compté",
+    taxDeduct: "Retirer {amount}",
+    taxNoted: "Impôt payé : la prévision ne le déduit plus",
+    taxDone: "Payé",
+    taxDoneNote: "Marqué comme payé : la prévision ne le déduit plus."
   },
   de: {
     claimAsk: "Hast du sie gesendet?",
@@ -52,7 +76,15 @@ const texts = {
     combo: "Der Betrag entspricht diesen {n} Rechnungen von {name}:",
     comboYes: "Es sind diese {n}",
     looseTitle: "Dateien ohne Buchung",
-    looseRemoveText: "{name} wird gelöscht. Das lässt sich nicht rückgängig machen."
+    looseRemoveText: "{name} wird gelöscht. Das lässt sich nicht rückgängig machen.",
+    taxPaid: "Schon bezahlt",
+    taxAsk: "Ist diese Zahlung schon in deinem Kontostand enthalten?",
+    taxAskHint: "Dein gespeicherter Kontostand ist {balance}. Sind die {amount} schon abgezogen, bleibt er gleich. Wenn nicht, ziehen wir sie ab und er beträgt {after}.",
+    taxCounted: "Schon enthalten",
+    taxDeduct: "{amount} abziehen",
+    taxNoted: "Steuer bezahlt: Die Prognose zieht sie nicht mehr ab",
+    taxDone: "Bezahlt",
+    taxDoneNote: "Als bezahlt markiert: Die Prognose zieht sie nicht mehr ab."
   },
   it: {
     claimAsk: "L’hai inviata?",
@@ -65,7 +97,15 @@ const texts = {
     combo: "La somma corrisponde a queste {n} fatture di {name}:",
     comboYes: "Sono queste {n}",
     looseTitle: "File senza registrazione",
-    looseRemoveText: "{name} verrà eliminato. Non si può annullare."
+    looseRemoveText: "{name} verrà eliminato. Non si può annullare.",
+    taxPaid: "L’ho già pagata",
+    taxAsk: "Il tuo saldo tiene già conto di questo pagamento?",
+    taxAskHint: "Il saldo salvato è di {balance}. Se teneva già conto dei {amount}, resta uguale. Altrimenti li togliamo e diventa {after}.",
+    taxCounted: "Ne tiene già conto",
+    taxDeduct: "Togli {amount}",
+    taxNoted: "Imposta pagata: la previsione non la sottrae più",
+    taxDone: "Pagata",
+    taxDoneNote: "Segnata come pagata: la previsione non la sottrae più."
   },
   pl: {
     claimAsk: "Czy wiadomość została wysłana?",
@@ -78,7 +118,15 @@ const texts = {
     combo: "Suma zgadza się z tymi fakturami ({n}) firmy {name}:",
     comboYes: "To te faktury ({n})",
     looseTitle: "Pliki bez wpisu",
-    looseRemoveText: "Plik {name} zostanie usunięty. Tego nie można cofnąć."
+    looseRemoveText: "Plik {name} zostanie usunięty. Tego nie można cofnąć.",
+    taxPaid: "Już zapłacone",
+    taxAsk: "Czy saldo uwzględnia już tę płatność?",
+    taxAskHint: "Zapisane saldo to {balance}. Jeśli {amount} jest już odjęte, nic się nie zmieni. Jeśli nie, odejmiemy tę kwotę i saldo wyniesie {after}.",
+    taxCounted: "Już uwzględnia",
+    taxDeduct: "Odejmij {amount}",
+    taxNoted: "Podatek zapłacony: prognoza już go nie odejmuje",
+    taxDone: "Zapłacone",
+    taxDoneNote: "Oznaczono jako zapłacone: prognoza już go nie odejmuje."
   }
 };
 export default texts;

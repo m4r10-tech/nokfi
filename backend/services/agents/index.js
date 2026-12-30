@@ -37,7 +37,7 @@ function simulate({ license, livemode, body = {} }) {
   if (p.error) return C.bad(p.error);
   const d = C.load(license, livemode);
   if (d.profile.cash_balance == null) return { status: 200, body: C.needsBalance };
-  const out = Sim.run({ entries: d.entries, balance: d.profile.cash_balance, cushion: C.cushionOf(d), legalForm: d.profile.legal_form, dismissed: d.dismissed, ref: d.ref, keyOf: C.keyOf, decisions: p.decisions });
+  const out = Sim.run({ entries: d.entries, balance: d.profile.cash_balance, cushion: C.cushionOf(d), legalForm: d.profile.legal_form, dismissed: d.dismissed, paidTaxes: d.paidTaxes, ref: d.ref, keyOf: C.keyOf, decisions: p.decisions });
   if (out.error) return { status: 404, body: { error: 'client_not_found', message: out.error } };
   // Serie corta (un punto por semana): el agente no necesita 91 filas.
   for (const k of ['baseline', 'simulated']) out[k].series = out[k].series.filter((_, i) => i % 7 === 0 || i === 90);

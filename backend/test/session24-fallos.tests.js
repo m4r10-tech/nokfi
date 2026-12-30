@@ -5,6 +5,7 @@
  *              mano y lo dice, no escribe otra vez al mismo cliente
  *   banco      un ingreso que paga varias facturas
  *   email      cambiar el de la cuenta: confirmarlo, pararlo y que Stripe lo sepa
+ *   impuesto   «ya lo he pagado»: la previsión y todo lo que sale de ella dejan de restarlo
  *   libro      si no caben todos los apuntes, se dice
  */
 'use strict';
@@ -168,6 +169,36 @@ module.exports = async function session24FallosTests({ call, check, getDB }) {
     sql("INSERT INTO two_factor (license_id, secret, enabled_at) VALUES (?, 'x', datetime('now'))", zoe.id); const code = await change(zoe, 's24f-zoe4@example.com');
     check('S24 email: si Stripe falla se repite después; sin correo no cambia nada, y con dos pasos pide el código', () => lic(zoe).email === 's24f-zoe2@example.com' && due === 1 && due2 === 0 && sent2 === 's24f-zoe2@example.com' && nomail.status === 502 && !AE.pending(lic(zoe)) && code.data.two_factor_required === true && !linkTo('s24f-zoe4@example.com'));
     const Mails = require('../utils/accountEmailMails'); check('S24 email: en los seis idiomas', () => Mails.LANGS.sort().join() === 'de,en,es,fr,it,pl');
+
+    /* ═══ «Ya lo he pagado» ═══ */
+    const RealDate = Date, onDay = (day) => { const gap = RealDate.parse(`${day}T10:00:00Z`) - RealDate.now(); global.Date = class extends RealDate { constructor(...x) { if (x.length) super(...x); else super(RealDate.now() + gap); } static now() { return RealDate.now() + gap; } }; };
+    const kim = account(), Cx = require('../services/agents/context'), put2 = (p, body, auth) => api('PUT', p, body, auth);
+    const F2 = require('../db/finance'), cash = () => one('SELECT cash_balance c FROM company_profiles WHERE license_id = ?', kim.id).c;
+    await put2('/api/profile', { legalForm: 'sociedad', cashBalance: 3000 }, kim.token);
+    sql("INSERT INTO ledger_entries (license_id, type, party_name, invoice_number, invoice_date, base, vat_rate, vat_amount, total, paid, paid_at) VALUES (?, 'income', 'Bar Pepe', 'K-1', '2026-11-10', 3809.52, 21, 800, 4609.52, 1, '2026-11-20')", kim.id);
+    const T4 = { year: 2026, quarter: 4 }, mark = (body, auth = kim.token) => put2('/api/finance/tax-paid', { ...T4, paid: true, ...body }, auth), seeTax = async () => (await get('/api/finance/forecast', kim.token)).data;
+    try {
+      onDay('2026-12-28'); const early = await mark(), soon = (await seeTax()).tax_to_pay;
+      onDay('2027-01-10'); const owed = await seeTax(), Lk = () => Cx.spendableNow({ license: lic(kim), livemode: true }).body, s0 = Lk();
+      check('S24 impuesto: antes de acabar el trimestre no se puede marcar; después sale con su importe y la previsión lo resta', () => early.status === 409 && soon === null && owed.tax_to_pay.amount === 800 && owed.tax_to_pay.paid === false && owed.at90 === 2200 && s0.taxes.value === 800);
+      const yes2 = await mark(), seen2 = await seeTax(), s1 = Lk(), home = (await get('/api/dashboard', kim.token)).data.forecast, page = (await get('/api/finance/taxes?year=2026&quarter=4', kim.token)).data;
+      check('S24 impuesto: pagado y ya contado en el saldo: deja de restarse en la previsión, en Inicio y en lo que ve una IA, y el cálculo del IVA no cambia', () => yes2.data.cash_balance === 3000 && seen2.at90 === 3000 && !seen2.flows.some((f) => f.kind === 'tax') && seen2.tax_to_pay.paid === true && home.at90 === 3000 && s1.taxes.value === 0 && page.paid === true && page.summary.total_estimated === 800);
+      const undo = await mark({ paid: false }), again = await seeTax();
+      check('S24 impuesto: al deshacerlo se vuelve a restar y el saldo no se toca', () => undo.data.cash_balance === 3000 && again.at90 === 2200 && !again.tax_to_pay.paid);
+      await mark({ deduct: true }); const cut1 = cash(), after1 = await seeTax(); await mark({ deduct: true }); const cut2 = cash(); await mark({ paid: false }); const back2 = cash();
+      check('S24 impuesto: si el saldo aún no lo contaba, se resta una sola vez, y al deshacer vuelve', () => cut1 === 2200 && after1.at90 === 2200 && cut2 === 2200 && back2 === 3000);
+      await mark({ deduct: true }); await put2('/api/profile', { cashBalance: 5000 }, kim.token); await mark({ paid: false });
+      check('S24 impuesto: si después cambia el saldo a mano, deshacer no se lo toca', () => cash() === 5000);
+      const odd = await Promise.all([mark({ quarter: 3 }), mark({ year: 2027, quarter: 1 }), mark({ quarter: '4' }), mark({ paid: 'si' }), mark({}, 'mala')]), lone = account(), other = await put2('/api/finance/tax-paid', { ...T4, paid: true, deduct: true }, lone.token);
+      check('S24 impuesto: otro trimestre, datos raros, sin sesión o sin nada que pagar: no se apunta nada', () => odd.map((r) => r.status).join() === '409,409,400,400,401' && other.status === 409 && F2.paidTaxesSet(kim.id).size === 0 && F2.paidTaxesSet(lone.id).size === 0);
+      onDay('2027-02-02'); const closed = (await seeTax()).tax_to_pay; check('S24 impuesto: pasado el plazo ya no se ofrece', () => closed === null);
+    } finally { global.Date = RealDate; }
+    const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), miss = [];
+    for (const d of ['services', 'services/agents', 'services/ai', 'services/automations', 'services/goals', 'routes', 'utils']) for (const f of fs.readdirSync(path.join(root, d)).filter((x) => x.endsWith('.js'))) {
+      const src = fs.readFileSync(path.join(root, d, f), 'utf8');
+      if (/[^.\w]forecast\(\{/.test(src.replace(/function forecast\(\{/g, '')) && !/paidTaxes/.test(src)) miss.push(`${d}/${f}`);
+    }
+    check('S24 impuesto: todo lo que usa la previsión sabe qué impuestos están pagados', () => !miss.length || !console.log(miss.join()));
 
     /* ═══ Libro y documentos ═══ */
     const big = account(), put = getDB().prepare("INSERT INTO ledger_entries (license_id, type, party_name, invoice_number, invoice_date, base, vat_rate, vat_amount, total, paid) VALUES (?, 'expense', 'X', ?, '2026-02-01', 1, 21, 0.21, 1.21, 1)");

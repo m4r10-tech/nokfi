@@ -45,8 +45,8 @@ function parse(raw) {
   return { decisions: out };
 }
 
-function run({ entries, balance, cushion, legalForm, dismissed, ref, keyOf, decisions }) {
-  const opts = { entries, balance, days: 120, threshold: cushion, legalForm, refDate: ref, dismissed };
+function run({ entries, balance, cushion, legalForm, dismissed, paidTaxes, ref, keyOf, decisions }) {
+  const opts = { entries, balance, days: 120, threshold: cushion, legalForm, refDate: ref, dismissed, paidTaxes };
   const { rate, net, spend } = monthly({ entries, dismissed }, ref, keyOf);
   const sum = (m) => [...m.values()].reduce((s, v) => s + v, 0);
   const notes = [];

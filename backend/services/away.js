@@ -233,7 +233,7 @@ function checks(license, d, now, p = null) {
   if (bills.length) add('bills_due', { n: bills.length, total: sum(bills) });
   if (ctx.profile.cash_balance == null) add('no_balance');
   else {
-    const threshold = C.cushionOf(ctx), fc = forecast({ entries: ctx.entries, balance: ctx.profile.cash_balance, days: daysBetween(today, b), threshold, legalForm: ctx.profile.legal_form, refDate: today, dismissed: ctx.dismissed });
+    const threshold = C.cushionOf(ctx), fc = forecast({ entries: ctx.entries, balance: ctx.profile.cash_balance, days: daysBetween(today, b), threshold, legalForm: ctx.profile.legal_form, refDate: today, dismissed: ctx.dismissed, paidTaxes: ctx.paidTaxes });
     const days = fc.series.filter(x => inside(x.date)), low = days.find(x => x.balance < threshold), min = days.reduce((m, x) => (x.balance < m.balance ? x : m), days[0]);
     if (low) add('cash_low', { date: low.date, threshold: r2(threshold), min: min.balance, min_date: min.date });
     const age = ctx.profile.cash_balance_date ? daysBetween(ctx.profile.cash_balance_date, today) : 0;

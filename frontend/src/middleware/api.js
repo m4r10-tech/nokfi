@@ -208,6 +208,7 @@ export const financeApi = {
   leaks: () => request('/finance/leaks', { auth: true }),
   dismissLeak: (party_key, party_name) => request('/finance/leaks/dismiss', { method: 'POST', auth: true, body: { party_key, party_name } }),
   restoreLeak: (party_key) => request('/finance/leaks/dismiss', { method: 'DELETE', auth: true, body: { party_key } }),
+  taxPaid: (body) => request('/finance/tax-paid', { method: 'PUT', auth: true, body }), // S24
   forecast: (params) => request(`/finance/forecast${qs(params)}`, { auth: true }),
   calendar: (year) => request(`/finance/calendar${qs({ year })}`, { auth: true }),
   benchmark: () => request('/finance/benchmark', { auth: true })

@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2, CalendarDays, Info } from 'lucide-react';
+import { Loader2, CalendarDays, CheckCircle2, Info } from 'lucide-react';
 import { financeApi } from '../../middleware/api';
 import { apiErrorMessage, isConnectivityError } from '../../middleware/errors';
 import { useLang } from '../../context/LangContext';
+import { financeTexts } from '../../i18n/paginas/finanzas';
 import { useToast } from '../../context/ToastContext';
 import ErrorState from '../../components/ErrorState';
 import Skeleton from '../../components/Skeleton';
@@ -52,7 +53,7 @@ export default function Taxes() {
   // S15b F6: un trimestre cuyo plazo ya venció se cuenta en pasado y sin barra de apartado.
   const past = !!s && s.due_date < todayIso();
   const toPay = s && s.total_estimated > 0;
-  const showReserve = toPay && !past;
+  const showReserve = toPay && !past && !data.paid; // S24: marcado como pagado en Previsión
   const ql = quarterLabel(t, quarter, year);
   const noData = s && !s.vat.output && !s.vat.input && (!s.irpf130 || (!s.irpf130.income && !s.irpf130.expense));
   const refundKey = `finance.taxes.${quarter === 4 ? 'refundHeadline' : 'compensateHeadline'}${past ? 'Past' : ''}`;
@@ -82,7 +83,7 @@ export default function Taxes() {
               <div className="min-w-0">
                 {toPay ? (
                   <>
-                    <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t(past ? 'finance.taxes.headlinePast' : 'finance.taxes.headline').replace('{q}', ql)}</p>
+                    <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{data.paid && !past ? ql : t(past ? 'finance.taxes.headlinePast' : 'finance.taxes.headline').replace('{q}', ql)}</p>
                     <p className="text-3xl font-semibold tabular tracking-tight mt-1" style={{ color: 'var(--text-primary)' }}>≈ {eur(s.total_estimated, lang)}</p>
                   </>
                 ) : s.vat_refund > 0 ? (
@@ -102,6 +103,7 @@ export default function Taxes() {
                 </p>
               </div>
             </div>
+            {toPay && data.paid && <Notice tone="positive" icon={CheckCircle2}>{financeTexts(lang)('taxDoneNote')}</Notice>}
             {showReserve && <div>
               <div className="flex justify-between text-xs mb-1.5" style={{ color: 'var(--text-secondary)' }}>
                 <span>{t('finance.taxes.reserved').replace('{v}', eur(s.reserved, lang))}</span>

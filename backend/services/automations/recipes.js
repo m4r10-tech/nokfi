@@ -141,7 +141,7 @@ const sendInvoiceRecipe = {
 function lowCash(license, params, now) {
   const p = getCompanyProfile(license.id) || {};
   if (p.cash_balance == null) return { needs_balance: true };
-  const fc = forecast({ entries: F.allEntries(license.id), balance: p.cash_balance, days: params.days, threshold: params.threshold, legalForm: p.legal_form, dismissed: F.dismissedSet(license.id), refDate: day(now) });
+  const fc = forecast({ entries: F.allEntries(license.id), balance: p.cash_balance, days: params.days, threshold: params.threshold, legalForm: p.legal_form, dismissed: F.dismissedSet(license.id), paidTaxes: F.paidTaxesSet(license.id), refDate: day(now) });
   return { first: fc.first_below, min: fc.min, balance_age: p.cash_balance_date ? daysBetween(p.cash_balance_date, day(now)) : null };
 }
 const cashAlert = {

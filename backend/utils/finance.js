@@ -112,6 +112,9 @@ function irpf130ForQuarter(entries, year, q) {
   return last;
 }
 
+/** 'año-trimestre': así se apuntan los impuestos ya pagados. */
+const taxKey = (q) => `${q.year}-${q.quarter}`;
+
 function taxSummary(entries, { year, quarter, legalForm, reserve = 0 }) {
   const vat = vatForQuarter(entries, year, quarter);
   const irpf = legalForm === 'sociedad' ? null : irpf130ForQuarter(entries, year, quarter);
@@ -296,9 +299,10 @@ function addDays(isoDate, n) {
  * @param {number} [o.days=90]
  * @param {number} [o.threshold=0]   aviso si baja de aquí
  * @param {string} [o.legalForm]
+ * @param {Set}    [o.paidTaxes]     trimestres ya pagados, 'año-trimestre' (db/finance.js, paidTaxesSet)
  * @param {object} [o.scenario]      { hire_monthly, payment_delay_days, extra_monthly_income }
  */
-function forecast({ entries, balance, days = 90, threshold = 0, legalForm, scenario = {}, refDate = today(), dismissed }) {
+function forecast({ entries, balance, days = 90, threshold = 0, legalForm, scenario = {}, refDate = today(), dismissed, paidTaxes }) {
   const horizon = Math.min(Math.max(Number(days) || 90, 7), 180);
   const end = addDays(refDate, horizon);
   const flows = []; // { date, amount, kind, label }
@@ -337,6 +341,7 @@ function forecast({ entries, balance, days = 90, threshold = 0, legalForm, scena
   const { year, quarter } = quarterOf(refDate);
   const quarters = [quarter === 1 ? { year: year - 1, quarter: 4 } : { year, quarter: quarter - 1 }, { year, quarter }];
   for (const q of quarters) {
+    if (paidTaxes?.has(taxKey(q))) continue; // S24: el dueño ya lo ha pagado y su saldo ya lo cuenta
     const ts = taxSummary(entries, { ...q, legalForm });
     if (ts.due_date >= refDate && ts.due_date <= end && ts.total_estimated > 0) {
       flows.push({ date: ts.due_date, amount: -ts.total_estimated, kind: 'tax', label: `${q.quarter}T ${q.year}`, quarter: q.quarter, year: q.year });
@@ -386,4 +391,4 @@ function formatEur(n, lang = 'es') {
   return s.replace(/[\u00a0\u202f]/g, ' ');
 }
 
-module.exports = { formatEur, isSubscriptionCategory, quarterOf, quarterRange, periodKey, lateVatPeriod, vatForQuarter, irpf130ForQuarter, taxSummary, receivables, isCollected, leaks, forecast, addDays, r2 };
+module.exports = { formatEur, isSubscriptionCategory, quarterOf, quarterRange, periodKey, lateVatPeriod, vatForQuarter, irpf130ForQuarter, taxSummary, taxKey, receivables, isCollected, leaks, forecast, addDays, r2 };

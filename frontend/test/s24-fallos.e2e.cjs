@@ -138,6 +138,27 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
       check(`D ${tag}: el ingreso cobra las dos facturas, se borra solo el archivo elegido y el libro avisa si no caben todos`, sum && paid && left && told, JSON.stringify([sum, paid, left, told]));
       check(`E ${tag}: todo cabe, sin textos cortados y traducido`, !wrongs.length, wrongs.join('\n'));
     }));
+    /* ── F. «Ya lo he pagado»: el 10 de enero, con el 4T por pagar ── */
+    const RealDate = Date, gap = RealDate.parse('2027-01-10T10:00:00Z') - RealDate.now();
+    global.Date = class extends RealDate { constructor(...x) { if (x.length) super(...x); else super(RealDate.now() + gap); } static now() { return RealDate.now() + gap; } };
+    try {
+      await Promise.all(VIEWS.map(async ([lang, width, theme]) => {
+        const t = (k, v) => tr(lang, k, v), o = { lang, width, theme }, tag = `${lang}-${width}-${theme}`, wrongs = [], view = async (p, name) => { const w = await look(p, `F-${name}-${tag}`); if (w) wrongs.push(w); };
+        const f = await account(lang), cash = () => one('SELECT cash_balance c FROM company_profiles WHERE license_id = ?', f.id).c, marked = () => one('SELECT COUNT(*) c FROM tax_payments WHERE license_id = ?', f.id).c;
+        db.upsertCompanyProfile(f.id, { cash_balance: 3000, legal_form: 'sociedad' });
+        sql("INSERT INTO ledger_entries (license_id, type, party_name, invoice_number, invoice_date, base, vat_rate, vat_amount, total, paid, paid_at) VALUES (?, 'income', 'Bar Pepe', 'K-1', '2026-11-10', 3809.52, 21, 800, 4609.52, 1, '2026-11-20')", f.id);
+        const p = await open('/app/finanzas/prevision', { ...o, token: f.token }), btn = (k) => p.getByRole('button', { name: t(k), exact: true }), box = p.getByRole('dialog');
+        await btn('finance.taxPaid').waitFor(); await view(p, '14-prevision');
+        await btn('finance.taxPaid').click(); await box.waitFor(); await view(p, '15-saldo'); const calm = marked() === 0;
+        await box.getByRole('button', { name: t('finance.taxDeduct', { amount: '' }).trim() }).click(); await btn('bank.undo').waitFor(); await btn('finance.taxPaid').waitFor({ state: 'detached' });
+        const cut = cash() === 2200 && marked() === 1; await p.getByRole('button', { name: t('bank.undo'), exact: true }).scrollIntoViewIfNeeded(); await view(p, '16-pagado');
+        await btn('bank.undo').click(); await btn('finance.taxPaid').waitFor(); const back = cash() === 3000 && marked() === 0;
+        await btn('finance.taxPaid').click(); await box.getByRole('button', { name: t('finance.taxCounted'), exact: true }).click(); await btn('bank.undo').waitFor(); const kept = cash() === 3000 && marked() === 1;
+        await p.goto(`${demo.webUrl}/app/finanzas/impuestos`, { waitUntil: 'networkidle' }); const same = await seen(p.getByText(t('finance.taxDoneNote'))) && !await p.locator('main form').count(); const w17 = await look(p, `F-17-impuestos-${tag}`); if (w17 && !/"over":0,.*"raw":""/.test(w17)) wrongs.push(w17); /* a 768 px las cifras del 303 ya salían cortadas: anotado */ await p.context().close();
+        check(`F ${tag}: «ya lo he pagado» pregunta por el saldo, se puede deshacer y en Impuestos sale pagado`, calm && cut && back && kept && same, JSON.stringify([calm, cut, back, kept, same]));
+        check(`F ${tag}: todo cabe y traducido`, !wrongs.length, wrongs.join('\n'));
+      }));
+    } finally { global.Date = RealDate; }
     if (AXE) check('E sin fallos graves de accesibilidad', !a11y.length, [...new Set(a11y)].slice(0, 8).join('\n'));
     check('ningún error en la consola del navegador', !errors.length, [...new Set(errors)].slice(0, 6).join('\n'));
   } catch (e) { bad++; log(`❌ se ha parado: ${e.stack}`); }

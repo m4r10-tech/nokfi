@@ -51,7 +51,7 @@ function buildSummary(licenseId, month, today) {
     forecast: null
   };
   if (profile.cash_balance != null && entries.length) {
-    const fc = forecast({ entries, balance: profile.cash_balance, days: 30, threshold: profile.cash_alert_threshold || 0, legalForm: profile.legal_form, refDate: today, dismissed });
+    const fc = forecast({ entries, balance: profile.cash_balance, days: 30, threshold: profile.cash_alert_threshold || 0, legalForm: profile.legal_form, refDate: today, dismissed, paidTaxes: F.paidTaxesSet(licenseId) });
     out.forecast = { at30: fc.at30, min: fc.min, first_below: fc.first_below, threshold: fc.threshold };
   }
   return out;

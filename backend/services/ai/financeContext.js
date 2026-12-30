@@ -137,7 +137,7 @@ function financeContext(licenseId, { lang = 'es', maxChars = 3000, today = iso(n
 
   // Previsión de caja (solo si el usuario ha indicado su saldo).
   if (profile.cash_balance != null) {
-    const fc = forecast({ entries, balance: profile.cash_balance, days: 90, threshold: profile.cash_alert_threshold || 0, legalForm: profile.legal_form, dismissed, refDate: today });
+    const fc = forecast({ entries, balance: profile.cash_balance, days: 90, threshold: profile.cash_alert_threshold || 0, legalForm: profile.legal_form, dismissed, paidTaxes: F.paidTaxesSet(licenseId), refDate: today });
     let s = `Caja: saldo ${f.eur(fc.start)}; previsto a 30 días ${f.eur(fc.at30)}, a 90 días ${f.eur(fc.at90)}; mínimo ${f.eur(fc.min.balance)} el ${f.date(fc.min.date)}`;
     if (fc.first_below) s += `; baja del aviso de ${f.eur(fc.threshold)} el ${f.date(fc.first_below.date)}`;
     lines.push(`${s} [enlace: prevision].`);

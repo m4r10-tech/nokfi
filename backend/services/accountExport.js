@@ -37,6 +37,7 @@ function sections(l) {
     customers: () => require('../db/invoicing').listCustomers(id, '', { limit: ALL }),
     invoices: () => new Rows(all('SELECT id FROM invoices WHERE license_id = ? ORDER BY livemode DESC, issue_date DESC, id DESC'), i => require('../db/invoicing').getInvoice(id, i.id)),
     tax_reserves: () => all('SELECT year, quarter, amount, updated_at FROM tax_reserves WHERE license_id = ?'),
+    tax_payments: () => all('SELECT year, quarter, deducted, created_at FROM tax_payments WHERE license_id = ?'),
     leak_dismissals: () => all('SELECT party_key, party_name, created_at FROM leak_dismissals WHERE license_id = ?'),
     agents: () => require('../db/agents').exportAgents(id), // S19
     ...Object.fromEntries(['quotes', 'recurring_invoices'].map(k => [k, () => require('../db/billing-plans').exportPlans(id)[k]])), // S21

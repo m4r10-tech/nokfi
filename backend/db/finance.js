@@ -10,6 +10,7 @@
 'use strict';
 
 const { getDB } = require('./database');
+const { taxKey } = require('../utils/finance');
 const { sanitizeFreeText } = require('../utils/sanitize');
 // Sesión 10: los nombres en MAYÚSCULAS se devuelven en formato título al leer.
 const { nameCase } = require('../utils/names');
@@ -241,6 +242,31 @@ function setReserve(license_id, year, quarter, amount) {
   return getReserve(license_id, year, quarter);
 }
 
+/* ── S24: impuestos que el dueño ya ha pagado ── */
+const paidTaxesSet = (license_id) => new Set(getDB().prepare('SELECT year, quarter FROM tax_payments WHERE license_id = ?').all(license_id).map(taxKey));
+
+/** Marca un trimestre como pagado. `deduct`: el saldo guardado aún no lo cuenta, se le resta. Marcarlo dos veces no resta dos veces. */
+function markTaxPaid(license_id, { year, quarter }, deduct) {
+  const D = getDB(), amount = deduct > 0 ? Math.round(deduct * 100) / 100 : 0;
+  D.transaction(() => {
+    const bal = D.prepare('SELECT cash_balance b FROM company_profiles WHERE license_id = ?').get(license_id)?.b ?? null;
+    const cut = bal === null ? 0 : amount, after = cut ? Math.round((bal - cut) * 100) / 100 : null;
+    const fresh = D.prepare('INSERT OR IGNORE INTO tax_payments (license_id, year, quarter, deducted, balance_after) VALUES (?, ?, ?, ?, ?)').run(license_id, year, quarter, cut, after).changes;
+    if (fresh && cut) D.prepare('UPDATE company_profiles SET cash_balance = ? WHERE license_id = ?').run(after, license_id);
+  })();
+}
+
+/** Lo deshace. Si al marcarlo se restó del saldo y nadie lo ha cambiado desde entonces, vuelve el de antes. */
+function unmarkTaxPaid(license_id, { year, quarter }) {
+  const D = getDB();
+  D.transaction(() => {
+    const row = D.prepare('SELECT deducted, balance_after FROM tax_payments WHERE license_id = ? AND year = ? AND quarter = ?').get(license_id, year, quarter);
+    if (!row) return;
+    if (row.deducted) D.prepare('UPDATE company_profiles SET cash_balance = ROUND(cash_balance + ?, 2) WHERE license_id = ? AND ABS(cash_balance - ?) < 0.005').run(row.deducted, license_id, row.balance_after);
+    D.prepare('DELETE FROM tax_payments WHERE license_id = ? AND year = ? AND quarter = ?').run(license_id, year, quarter);
+  })();
+}
+
 /* ── Fugas: proveedores descartados ("No es una fuga") ── */
 function listDismissals(license_id) {
   return getDB().prepare('SELECT party_key, party_name, created_at FROM leak_dismissals WHERE license_id = ? ORDER BY created_at DESC').all(license_id);
@@ -258,4 +284,4 @@ function removeDismissal(license_id, party_key) {
 
 const dismissedSet = (license_id) => new Set(listDismissals(license_id).map(d => d.party_key));
 
-module.exports = { todayIso, isRealDate, listDismissals, addDismissal, removeDismissal, dismissedSet, normalizeEntry, findDuplicate, insertEntries, listLedger, vatMovedIn, hasEntries, allEntries, getEntry, checkUpdate, updateEntry, deleteEntry, getReserve, setReserve };
+module.exports = { paidTaxesSet, markTaxPaid, unmarkTaxPaid, todayIso, isRealDate, listDismissals, addDismissal, removeDismissal, dismissedSet, normalizeEntry, findDuplicate, insertEntries, listLedger, vatMovedIn, hasEntries, allEntries, getEntry, checkUpdate, updateEntry, deleteEntry, getReserve, setReserve };

@@ -9,7 +9,7 @@
 const F = require('../../db/finance');
 const A = require('../../db/agents');
 const { getCompanyProfile } = require('../../db/database');
-const { taxSummary, receivables, isCollected, leaks, forecast, quarterOf, addDays, r2 } = require('../../utils/finance');
+const { taxSummary, taxKey, receivables, isCollected, leaks, forecast, quarterOf, addDays, r2 } = require('../../utils/finance');
 const { upcoming } = require('../../utils/fiscalCalendar');
 const { todayMadrid } = require('../invoicing/model');
 
@@ -33,7 +33,7 @@ function sample(ref) {
       e(3, 'income', 'Cliente Lento SL', 'A58818501', 'E-3', 70, 2000, false),
       e(4, 'expense', 'Alquiler Local SL', 'B76543214', 'A-1', 80, 500, true), e(5, 'expense', 'Alquiler Local SL', 'B76543214', 'A-2', 50, 500, true), e(6, 'expense', 'Alquiler Local SL', 'B76543214', 'A-3', 20, 500, true)
     ].sort((a, b) => a.invoice_date.localeCompare(b.invoice_date)),
-    dismissed: new Set(), rules: { max_amount: null, min_cash: null, blocked_parties: [], notes: [] }, reserve: () => 0
+    dismissed: new Set(), paidTaxes: new Set(), rules: { max_amount: null, min_cash: null, blocked_parties: [], notes: [] }, reserve: () => 0
   };
 }
 
@@ -44,19 +44,19 @@ function load(license, livemode, ref = today()) {
   // ¿El saldo guardado es el que puso un agente? (mismo importe y mismo día)
   if (by && by.summary?.balance === profile.cash_balance && [String(by.at).slice(0, 10), todayMadrid(new Date(`${String(by.at).slice(0, 19).replace(' ', 'T')}Z`))].includes(profile.cash_balance_date)) profile.balance_agent = by.agent || 'agent';
   return {
-    profile, entries: F.allEntries(license.id), dismissed: F.dismissedSet(license.id), rules: A.getRules(license.id),
+    profile, entries: F.allEntries(license.id), dismissed: F.dismissedSet(license.id), paidTaxes: F.paidTaxesSet(license.id), rules: A.getRules(license.id),
     reserve: (y, q) => F.getReserve(license.id, y, q), ref, livemode: true
   };
 }
 
 const cushionOf = (d) => Math.max(Number(d.profile.cash_alert_threshold) || 0, Number(d.rules.min_cash) || 0);
-const baseForecast = (d, days = 90) => forecast({ entries: d.entries, balance: d.profile.cash_balance, days, threshold: cushionOf(d), legalForm: d.profile.legal_form, refDate: d.ref, dismissed: d.dismissed });
+const baseForecast = (d, days = 90) => forecast({ entries: d.entries, balance: d.profile.cash_balance, days, threshold: cushionOf(d), legalForm: d.profile.legal_form, refDate: d.ref, dismissed: d.dismissed, paidTaxes: d.paidTaxes });
 
 /** Trimestres con el plazo abierto (anterior si aún no venció, y el actual). */
 function openTaxes(d) {
   const { year, quarter } = quarterOf(d.ref);
   const prev = quarter === 1 ? { year: year - 1, quarter: 4 } : { year, quarter: quarter - 1 };
-  return [prev, { year, quarter }].map(q => taxSummary(d.entries, { ...q, legalForm: d.profile.legal_form, reserve: d.reserve(q.year, q.quarter) }))
+  return [prev, { year, quarter }].filter(q => !d.paidTaxes.has(taxKey(q))).map(q => taxSummary(d.entries, { ...q, legalForm: d.profile.legal_form, reserve: d.reserve(q.year, q.quarter) }))
     .filter(t => t.due_date >= d.ref && t.total_estimated > 0)
     .map(t => ({ quarter: `${t.quarter}T ${t.year}`, due_date: t.due_date, estimated: t.total_estimated, reserved: t.reserved, missing: t.missing }));
 }

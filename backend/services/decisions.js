@@ -115,7 +115,7 @@ function cashDifference({ entries, license_id, legalForm, balance, base, kind, p
   const list = kind === 'recurring_expense' ? (expected > 0 ? [{ kind, amount: expected }] : []) : kind === 'extra_income' && expected > 0 ? [{ kind, amount: expected }] : [...own, ...billing];
   if (!list.length) return expected === 0 ? 0 : null;
   if (Sim.parse(list).error) return null;
-  const out = Sim.run({ entries, balance, cushion: 0, legalForm, dismissed: F.dismissedSet(license_id), ref: base.ref, keyOf: clientKeys(entries), decisions: list });
+  const out = Sim.run({ entries, balance, cushion: 0, legalForm, dismissed: F.dismissedSet(license_id), paidTaxes: F.paidTaxesSet(license_id), ref: base.ref, keyOf: clientKeys(entries), decisions: list });
   return out.error ? null : out.difference.at90;
 }
 

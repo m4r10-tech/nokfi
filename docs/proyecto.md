@@ -54,6 +54,9 @@
   cambiado, no por qué: como mucho, pistas (cliente que ha dejado de facturarse, cliente nuevo, temporada, otro cambio a la vez). Con 3
   terminados dice la puntería. De la caja solo se enseña la diferencia de `utils/simulate.js`, nunca el saldo. A los tres meses guarda el
   resultado y sale un email, por la receta oculta `decision_result`, que se enciende y se apaga sola (`services/decisions.js`, `db/decisions.js`).
+- **«Ya lo he pagado» (S24)**: en Finanzas → Previsión, junto al impuesto del trimestre que ya acabó, mientras no venza su plazo. Deja de
+  restarlo en todo lo que sale de la previsión (Inicio, metas, decisiones, avisos y lo que ve una IA). Antes pregunta si el saldo guardado ya
+  cuenta ese pago y, si no, lo resta. Se puede deshacer. El cálculo del IVA y del IRPF no cambia.
 - **Ponle una meta (S22)**: Finanzas → Previsión → «¿Cuánto quieres tener en el banco?» (`/app/finanzas/prevision/meta`, sin pestaña
   propia). Una meta a la vez: importe y mes (el último día, dentro de 180 días). `services/goals/plan.js`, puro, dice dónde acaba la caja:
   lo que ya sabe `forecast` + lo que se suele facturar hasta 30 días antes − lo que se suele gastar − el IRPF de lo que falta por facturar.
@@ -161,7 +164,7 @@
   El **email de la cuenta** se cambia ahí mismo, con la contraseña: cambia cuando se confirma desde el nuevo, y desde el de antes se puede
   parar durante 7 días (`services/accountEmail.js`, `/app/correo`). **Volver después de cancelar:** quien canceló y se le acabó el plan entra
   con su contraseña (o poniendo otra), elige plan, paga y sigue con la misma clave y sus datos.
-- **Tests**: `cd backend && node test/e2e.test.js` → **2803** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en menos de 20 s; con un nombre de bloque, solo ese). Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **2811** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en menos de 20 s; con un nombre de bloque, solo ese). Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente, `s22-acerte`, los cambios apuntados y su resultado, `s22-vacaciones`, una ausencia vista por el dueño y por su persona de confianza, `s22-meta`, una meta con sus pasos, la línea de Inicio y el día final, y `s22-version`, que «Recargar» trae la versión nueva aunque haya algo a medias; S23: `s23-fallos`, `/api-docs` completo y el registro de llamadas, y `s23-libro`, los permisos de corregir un apunte, cambiar un cliente, enviar una factura y apuntar una con su documento, vistos y aprobados por el dueño, y `s23-presupuestos`, los de enviar y facturar un presupuesto, emitir y enviar, repetir una factura y pedirla a un proveedor, y `s23-avisos`, los webhooks por grupos y la historia de un presupuesto hecha con clics y recibida en un receptor de verdad, y `s23-chat`, el permiso que pide una IA desde el chat, aprobado en `/app/permiso` mientras su petición espera, y `s23-n8n`, las seis plantillas de n8n y su descarga en cada idioma; S24: `s24-desistir`, contratar para el negocio o como particular y desistir, con la sesión iniciada y sin ella; `s24-cuentas`, la verificación en dos pasos de principio a fin, con el QR de la pantalla leído de verdad, y la contraseña que se pide otra vez, y `s24-agentes`, lo que una clave o una IA dejan puesto, webhooks y emails, el tope de emails del día y el máximo al día de los agentes).
 
@@ -332,7 +335,7 @@ nokfi/
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20), turns (turnos por
 │   │                   # cuenta para lo pesado), keepAlive, rateLimit y securityEmails (S24)
-│   └── test/           # e2e.test.js + session*.tests.js (2803)
+│   └── test/           # e2e.test.js + session*.tests.js (2811)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -354,7 +357,7 @@ nokfi/
 **Tablas (2026-10-02):** `licenses`, `sessions`, `reset_tokens`, `otp_codes`,
 `auth_request_log`, `audit_log`, `payment_events`, `company_profiles`,
 `analyses`, `action_items`, `ai_usage`, `ai_provider_usage`, `ledger_entries`,
-`tax_reserves`, `leak_dismissals`, `reminders_sent`, `share_links`,
+`tax_reserves`, `tax_payments` (S24), `leak_dismissals`, `reminders_sent`, `share_links`,
 `client_errors`, `api_keys`, `api_calls`, `api_jobs`, `idempotency_keys`,
 `webhook_endpoints`, `webhook_deliveries`, `event_marks`, `billing_profiles`,
 `customers`, `invoice_series`, `invoices`, `invoice_lines`, `invoice_events`,

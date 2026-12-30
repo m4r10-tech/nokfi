@@ -89,7 +89,7 @@ function compute(license, target, now, rows = []) {
   if (profile.cash_balance == null) return null;
   const entries = F.allEntries(license.id), rules = A.getRules(license.id);
   const closed = new Map(rows.filter(s => ['done', 'skipped'].includes(s.status)).map(s => [`${s.kind}|${s.ref}`, { status: s.status, day: todayMadrid(utc(s.decided_at)) }]));
-  const prepared = Plan.prepare({ entries, balance: profile.cash_balance, balance_date: profile.cash_balance_date, legalForm: profile.legal_form, dismissed: F.dismissedSet(license.id), today });
+  const prepared = Plan.prepare({ entries, balance: profile.cash_balance, balance_date: profile.cash_balance_date, legalForm: profile.legal_form, dismissed: F.dismissedSet(license.id), paidTaxes: F.paidTaxesSet(license.id), today });
   return Plan.plan(prepared, { amount: target.amount, date: target.on_date, claims: claimsOf(license.id, entries, today), quotes: quotesOf(license.id, now), closed,
     keyOf: require('../decisions').clientKeys(entries), skip: (e) => A.isBlocked(rules, e) });
 }
