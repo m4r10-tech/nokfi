@@ -123,11 +123,13 @@ export default function Taxes() {
             {s.vat_refund > 0 && <Notice tone="positive">{t(quarter === 4 ? 'finance.taxes.vatRefund' : 'finance.taxes.vatCompensate')}</Notice>}
           </section>
 
-          <div className="grid md:grid-cols-2 gap-4">
+          {/* S24: en tableta el menú deja poco sitio para dos tarjetas en paralelo (salía «8.0…»). */}
+          <div className="grid lg:grid-cols-2 gap-4">
             <Section title={t('finance.taxes.vatTitle')}>
-              <div className="grid grid-cols-2 gap-2">
-                <Kpi label={t('finance.taxes.vatOutput')} value={eur(s.vat.output, lang)} />
-                <Kpi label={t('finance.taxes.vatInput')} value={eur(s.vat.input, lang)} />
+              {/* Con importes que no caben enteros, una casilla debajo de la otra. */}
+              <div className="flex flex-wrap gap-2">
+                <Kpi className="flex-1 !min-w-min" label={t('finance.taxes.vatOutput')} value={eur(s.vat.output, lang)} />
+                <Kpi className="flex-1 !min-w-min" label={t('finance.taxes.vatInput')} value={eur(s.vat.input, lang)} />
               </div>
               {/* S15b F1: la cuota a compensar de trimestres anteriores se descuenta aquí. */}
               {s.vat.previous_compensation > 0 && <>
@@ -166,7 +168,7 @@ function Row({ label, value, strong }) {
   return (
     <div className="flex justify-between gap-3 py-1.5 text-sm" style={{ borderTop: strong ? '1px solid var(--border)' : 'none', marginTop: strong ? 6 : 0 }}>
       <span style={{ color: strong ? 'var(--text-primary)' : 'var(--text-secondary)', fontWeight: strong ? 600 : 400 }}>{label}</span>
-      <span className="tabular" style={{ color: 'var(--text-primary)', fontWeight: strong ? 600 : 400 }}>{value}</span>
+      <span className="tabular whitespace-nowrap" style={{ color: 'var(--text-primary)', fontWeight: strong ? 600 : 400 }}>{value}</span>
     </div>
   );
 }

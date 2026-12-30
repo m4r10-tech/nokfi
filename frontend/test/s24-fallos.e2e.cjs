@@ -5,6 +5,8 @@
  *   C  Cobros: tras abrir el correo o copiar la reclamación, pregunta si se ha enviado y lo apunta.
  *   D  Banco: un ingreso que paga varias facturas. Trimestre: borrar un archivo sin apunte. Libro: aviso si no caben todos.
  *   E  Todo, en 6 idiomas, a 360, 768 y 1280 px, en claro y en oscuro.
+ *   F  Previsión: «ya lo he pagado», con el saldo y con deshacer.
+ *   G  Impuestos: ninguna cifra cortada ni partida en dos líneas, de 320 a 1280 px.
  * Uso: npm run build:spa (con VITE_API_URL=/api) && node test/s24-fallos.e2e.cjs
  *      SHOTS=<carpeta> guarda capturas; AXE_PATH=<…/axe.min.js> mira la accesibilidad.
  */
@@ -61,7 +63,7 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     const r = await p.evaluate(() => ({
       over: Math.max(...[document.documentElement, ...document.querySelectorAll('[role=dialog] .overflow-y-auto')].map((e) => e.scrollWidth - e.clientWidth)),
-      cut: [...document.querySelectorAll('main .grid > .rounded-xl > p')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map((e) => e.innerText).join(),
+      cut: [...document.querySelectorAll('main :is(.grid, .flex) > .rounded-xl > p')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map((e) => e.innerText).join(),
       raw: (document.body.innerText.match(/\b(login|config|common|errors|bank|finance|quarterClose|emailLink|settings)\.[a-zA-Z_]{2,}|\{\w+\}/g) || []).join()
     }));
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: !await p.getByRole('dialog').count() });
@@ -154,11 +156,30 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
         const cut = cash() === 2200 && marked() === 1; await p.getByRole('button', { name: t('bank.undo'), exact: true }).scrollIntoViewIfNeeded(); await view(p, '16-pagado');
         await btn('bank.undo').click(); await btn('finance.taxPaid').waitFor(); const back = cash() === 3000 && marked() === 0;
         await btn('finance.taxPaid').click(); await box.getByRole('button', { name: t('finance.taxCounted'), exact: true }).click(); await btn('bank.undo').waitFor(); const kept = cash() === 3000 && marked() === 1;
-        await p.goto(`${demo.webUrl}/app/finanzas/impuestos`, { waitUntil: 'networkidle' }); const same = await seen(p.getByText(t('finance.taxDoneNote'))) && !await p.locator('main form').count(); const w17 = await look(p, `F-17-impuestos-${tag}`); if (w17 && !/"over":0,.*"raw":""/.test(w17)) wrongs.push(w17); /* a 768 px las cifras del 303 ya salían cortadas: anotado */ await p.context().close();
+        await p.goto(`${demo.webUrl}/app/finanzas/impuestos`, { waitUntil: 'networkidle' }); const same = await seen(p.getByText(t('finance.taxDoneNote'))) && !await p.locator('main form').count(); await view(p, '17-impuestos'); await p.context().close();
         check(`F ${tag}: «ya lo he pagado» pregunta por el saldo, se puede deshacer y en Impuestos sale pagado`, calm && cut && back && kept && same, JSON.stringify([calm, cut, back, kept, same]));
         check(`F ${tag}: todo cabe y traducido`, !wrongs.length, wrongs.join('\n'));
       }));
     } finally { global.Date = RealDate; }
+    /* ── G. Impuestos con importes grandes: en tableta salía «80.8…» y el signo menos se quedaba solo en su línea ── */
+    await Promise.all(VIEWS.map(async ([lang, , theme]) => {
+      const g = await account(lang), now = new Date(), day = `${now.getFullYear()}-${String(Math.floor(now.getMonth() / 3) * 3 + 1).padStart(2, '0')}-10`, wrongs = [];
+      for (const [type, base, vat, irpf] of [['income', 385000.57, 80850.12, 57750.09], ['expense', 120000.33, 25200.07, 0]]) sql(`INSERT INTO ledger_entries (license_id, type, party_name, invoice_number, invoice_date, base, vat_rate, vat_amount, irpf_amount, total, paid)
+        VALUES (?, ?, 'Bar Pepe', ?, ?, ?, 21, ?, ?, ?, 1)`, g.id, type, `G-${type}`, day, base, vat, irpf, base + vat - irpf);
+      const p = await open('/app/finanzas/impuestos', { lang, theme, token: g.token }); await p.getByText(tr(lang, 'finance.taxes.vatOutput'), { exact: true }).waitFor();
+      for (const width of [320, 360, 768, 834, 960, 1024, 1280]) {
+        await p.setViewportSize({ width, height: 900 }); await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        const r = await p.evaluate(() => {
+          const figures = [...document.querySelectorAll('main section .tabular')].filter((e) => e.offsetParent && /\d/.test(e.innerText) && !/\p{L}{2}/u.test(e.innerText));
+          const rects = (e) => { const x = document.createRange(); x.selectNodeContents(e); return [...x.getClientRects()]; };
+          const edge = (e) => { const c = e.closest('section'); return c.getBoundingClientRect().right - parseFloat(getComputedStyle(c).paddingRight) + 1; };
+          return { digits: figures.map((e) => e.innerText.replace(/\D/g, '')), bad: figures.filter((e) => e.scrollWidth > e.clientWidth || new Set(rects(e).map((x) => Math.round(x.top))).size > 1 || rects(e).some((x) => x.right > edge(e))).map((e) => e.innerText) };
+        });
+        if (r.bad.length || r.digits.length < 11 || !['8085012', '2520007', '5775009'].every((x) => r.digits.includes(x))) wrongs.push(`${width}: ${JSON.stringify(r)}`);
+        if (width === 768) { const w = await look(p, `G-18-impuestos-${lang}-768-${theme}`); if (w) wrongs.push(w); }
+      }
+      await p.context().close(); check(`G ${lang}-${theme}: en Impuestos ninguna cifra sale cortada ni partida, de 320 a 1280 px`, !wrongs.length, wrongs.join('\n'));
+    }));
     if (AXE) check('E sin fallos graves de accesibilidad', !a11y.length, [...new Set(a11y)].slice(0, 8).join('\n'));
     check('ningún error en la consola del navegador', !errors.length, [...new Set(errors)].slice(0, 6).join('\n'));
   } catch (e) { bad++; log(`❌ se ha parado: ${e.stack}`); }
