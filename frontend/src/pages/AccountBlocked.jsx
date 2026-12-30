@@ -3,22 +3,24 @@ import { Lock, Loader2 } from 'lucide-react';
 import { paymentsApi } from '../middleware/api';
 import { apiErrorMessage } from '../middleware/errors';
 import { useLang } from '../context/LangContext';
+import { accessTexts } from '../i18n/paginas/acceso';
 import { usePlans } from '../hooks/usePlans';
 import { localeOf } from '../utils/dates';
 import { FormMessage } from '../components/AuthShell';
 import EmbeddedCheckout from '../components/EmbeddedCheckout';
 
 /**
- * S15b (U4) — Cuenta bloqueada por una renovación rechazada.
+ * S15b (U4) — Cuenta bloqueada por una renovación rechazada, o (S24) plan que se acabó tras cancelarlo.
  *
  * El login devuelve 403 account_blocked con un token que SOLO sirve para pagar
  * un plan nuevo (POST /api/payments/stripe/resume-checkout). Al pagar, el
  * webhook reactiva la misma cuenta (misma clave y mismos datos) y Stripe vuelve
  * a /login?resumed=1. Se pinta dentro del AuthShell de /login.
  */
-export default function AccountBlocked({ token, currentPlan, buyer, onBack }) {
-  const { t, lang } = useLang();
+export default function AccountBlocked({ token, reason, currentPlan, buyer, onBack }) {
+  const { t, lang } = useLang(), tx = accessTexts(lang);
   const { plans } = usePlans();
+  const ended = reason === 'plan_ended'; // S24: canceló y se le acabó el plan
   const [selected, setSelected] = useState(currentPlan || 'mini');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null); // { msg, tone }
@@ -39,9 +41,9 @@ export default function AccountBlocked({ token, currentPlan, buyer, onBack }) {
   return (
     <div className="flex flex-col gap-4 anim-scale">
       <div className="text-center">
-        <div className="mx-auto mb-3 w-fit rounded-full p-3" style={{ background: 'var(--negative-soft)', color: 'var(--negative)' }}><Lock size={26} /></div>
-        <h1 className="text-xl font-semibold tracking-tight mb-1" style={{ color: 'var(--text-primary)' }}>{t('login.blockedTitle')}</h1>
-        <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{t('login.blockedBody')}</p>
+        <div className="mx-auto mb-3 w-fit rounded-full p-3" style={ended ? { background: 'var(--accent-soft)', color: 'var(--accent-text)' } : { background: 'var(--negative-soft)', color: 'var(--negative)' }}><Lock size={26} /></div>
+        <h1 className="text-xl font-semibold tracking-tight mb-1" style={{ color: 'var(--text-primary)' }}>{ended ? tx('endedTitle') : t('login.blockedTitle')}</h1>
+        <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{ended ? tx('endedBody') : t('login.blockedBody')}</p>
       </div>
 
       <div>
@@ -66,7 +68,7 @@ export default function AccountBlocked({ token, currentPlan, buyer, onBack }) {
       {error && <FormMessage tone={error.tone}>{error.msg}</FormMessage>}
 
       <button type="button" onClick={pay} disabled={busy || !plans.length} className="btn btn-primary w-full">
-        {busy && <Loader2 size={16} className="animate-spin" />} {t('login.blockedResume')}
+        {busy && <Loader2 size={16} className="animate-spin" />} {ended ? tx('endedPay') : t('login.blockedResume')}
       </button>
       <button type="button" onClick={onBack} className="text-sm hover:underline" style={{ color: 'var(--text-secondary)' }}>
         {t('login.blockedBack')}

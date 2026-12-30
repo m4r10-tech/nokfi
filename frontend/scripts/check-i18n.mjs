@@ -45,5 +45,11 @@ function walk(a, b, p, lang) {
   }
 }
 for (const f of files) walk(base, await load(f), '', f.slice(0, 2));
+// S24: textos de una sola página, con sus idiomas en el mismo archivo.
+const pages = path.join(dir, 'paginas');
+for (const f of readdirSync(pages)) {
+  const all = (await import(pathToFileURL(path.join(pages, f)).href)).default;
+  for (const lang of files.map(x => x.slice(0, 2))) walk(all.es, all[lang], f, lang);
+}
 console.log(problems ? `❌ ${problems} diferencias` : `✅ ${files.length} idiomas con las mismas claves que es.js`);
 process.exit(problems ? 1 : 0);

@@ -15,7 +15,7 @@ import ConfirmModal from '../components/dev/ConfirmModal';
 import PageHeader from '../components/PageHeader';
 import ErrorState from '../components/ErrorState';
 import Skeleton from '../components/Skeleton';
-import { TwoFactorSection, AccessSection } from '../components/AccountSecurity';
+import { AccountEmailSection, TwoFactorSection, AccessSection } from '../components/AccountSecurity';
 import { useToast } from '../context/ToastContext';
 import { apiErrorMessage, isConnectivityError } from '../middleware/errors';
 import { localeOf } from '../utils/dates';
@@ -137,6 +137,7 @@ function SecurityTab() {
   return (
     <>
       <SessionSection />
+      {data && <AccountEmailSection waiting={data.email_change} twoFactor={data.two_factor.enabled} onChanged={load} />}
       {data && <TwoFactorSection status={data.two_factor} onChanged={load} />}
       {!data && (failure ? <ErrorState compact offline={isConnectivityError(failure)} message={apiErrorMessage(t, failure)} onRetry={load} /> : <Skeleton className="h-48" />)}
       <ChangePasswordSection onChanged={() => { setPasswordChanged(true); load(); }} />

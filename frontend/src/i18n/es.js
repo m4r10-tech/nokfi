@@ -1442,6 +1442,7 @@ export default {
     noPhone: 'No tengo el móvil', recoveryDesc: 'Escribe uno de los códigos de recuperación que guardaste. Cada uno vale una vez.', recoveryLabel: 'Código de recuperación',
     recoveryInvalid: 'Ese código de recuperación no es correcto o ya se ha usado.', usePhone: 'Usar el código de mi app',
     noCodes: '¿Tampoco tienes los códigos? Escríbenos desde el correo de tu cuenta:',
+    checkData: 'Revisa el email y la clave de licencia: hay algo mal escrito.',
     blockedTitle: 'Tu cuenta está bloqueada', blockedBody: 'No hemos podido cobrar la renovación de tu suscripción. Hasta que no renueves la suscripción no puedes usar la cuenta. Tus datos siguen guardados.', blockedPick: 'Elige un plan para reanudar', blockedPayNote: 'Se cobra hoy el precio completo y empieza un mes nuevo desde hoy. Se renueva cada mes hasta que canceles.', blockedResume: 'Pagar y reanudar', blockedBack: 'Volver', blockedExpired: 'La sesión para reanudar ha caducado. Vuelve a iniciar sesión.', blockedResumed: 'Pago recibido: tu cuenta vuelve a estar activa. Inicia sesión.', blockedResumeCancelled: 'Pago cancelado: no se ha cobrado nada y tu cuenta sigue bloqueada.'
   },
   resetPassword: {

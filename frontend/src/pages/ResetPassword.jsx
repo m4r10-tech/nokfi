@@ -111,6 +111,7 @@ function ConfirmStep({ token }) {
 
   const send = (code) => authApi.confirmPasswordReset(token, newPassword, navigator.platform, code);
   const finish = (data) => {
+    if (data.resume_token) { navigate('/login', { replace: true, state: { blocked: { token: data.resume_token, reason: data.reason, plan: data.plan, buyer: data.buyer } } }); return; } // S24: antes tiene que pagar un plan
     applySession(data.token, data.license);
     setStatus('success');
     setTimeout(() => navigate('/app/home'), 1500);

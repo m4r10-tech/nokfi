@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(path.join(root, 'package.json'));
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 's24-datos-')), out = path.join(dir, 'lector.cjs');
 await build({
-  stdin: { contents: "export { readTabular } from './src/middleware/fileReaders.js'; export { readBankFile } from './src/middleware/bankFile.js'; export * as XLSX from 'xlsx'; export { default as JSZip } from 'jszip';", resolveDir: root, loader: 'js' },
+  stdin: { contents: "export { readTabular } from './src/middleware/fileReaders.js'; export { readBankFile } from './src/middleware/bankFile.js'; export { exportOdt } from './src/middleware/exports/office.js'; export * as XLSX from 'xlsx'; export { default as JSZip } from 'jszip';", resolveDir: root, loader: 'js' },
   bundle: true, format: 'cjs', platform: 'node', external: ['pdfjs-dist'], outfile: out, logLevel: 'error', define: { 'import.meta.env': '{}' }
 });
-const { readTabular, readBankFile, XLSX, JSZip } = require(out);
+const { readTabular, readBankFile, exportOdt, XLSX, JSZip } = require(out);
 fs.rmSync(dir, { recursive: true });
 
 let bad = 0;
@@ -64,8 +64,20 @@ process.env.TZ = 'Europe/Madrid';
     check(`«.xls» que es una página web${name}: 1 de marzo y −60,25 €, no 3 de enero y −6.025 €`, JSON.stringify(t.map(r => [r.Fecha, r.Importe, r.Saldo])) === '[["2026-03-01",-60.25,939.75],["2026-03-02",1250.75,2190.5]]', JSON.stringify(t));
     check(`y al importarlo del banco, lo mismo${name}`, b?.movements.map(m => `${m.date} ${m.amount}`).join() === '2026-03-01 -60.25,2026-03-02 1250.75');
   }
+  // Los bancos los guardan en Windows-1252, y lo dicen o no.
+  const win = await readTabular(file(Buffer.from(html('').replace('Abono', 'Abono 5 €'), 'latin1').map((b, i, a) => (b === 0xac && a[i - 1] === 0x20 ? 0x80 : b)), 'banco.xls'));
+  check('y con las tildes de Windows, «Recibo Peña» sale bien', win[0].Concepto === 'Recibo Peña' && win[1].Concepto === 'Abono 5 €', JSON.stringify(win));
   const text = await readTabular(file(book([['Código', 'Nota'], ['01/03/2026', '1.250,75']], 'xlsx'), 'x.xlsx'));
   check('en un Excel de verdad, una celda de texto se queda como texto', text[0]['Código'] === '01/03/2026' && text[0].Nota === '1.250,75');
+}
+// ── El documento de LibreOffice ──
+{
+  let blob; const real = { document: globalThis.document, create: URL.createObjectURL };
+  globalThis.document = { createElement: () => ({ click() {}, remove() {}, style: {} }), body: { appendChild() {}, removeChild() {} } }; URL.createObjectURL = (b) => { blob = b; return 'blob:x'; };
+  await exportOdt({ title: 'Informe\u0001 <a> & b', blocks: [{ type: 'text', heading: 'Uno', text: 'antes\u0000\u000b\u001fdespués\ttab' }], tables: [] }, 'x.odt');
+  globalThis.document = real.document; URL.createObjectURL = real.create;
+  const xml = await (await JSZip.loadAsync(await blob.arrayBuffer())).file('content.xml').async('string');
+  check('un carácter de control en un texto no deja el .odt sin poder abrirse', !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(xml) && xml.includes('antesdespués\ttab') && xml.includes('Informe &lt;a&gt; &amp; b'));
 }
 console.log(bad ? `\n❌ ${bad} fallos` : '\n✅ todo bien');
 process.exit(bad ? 1 : 0);

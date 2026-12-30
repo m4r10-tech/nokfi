@@ -163,7 +163,8 @@ export function exportCsv(model, filename, labels) {
 }
 
 /* ── OpenDocument texto (.odt) — ZIP con content.xml (LibreOffice) ── */
-const xmlEsc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// S24: los caracteres de control no valen en XML: con uno solo el archivo no se abre.
+const xmlEsc = (s) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export async function exportOdt(model, filename) {
   const { default: JSZip } = await import('jszip');

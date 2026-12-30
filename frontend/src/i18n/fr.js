@@ -1442,6 +1442,7 @@ export default {
     noPhone: 'Je n’ai pas mon téléphone', recoveryDesc: 'Saisissez l’un des codes de secours que vous avez enregistrés. Chacun ne sert qu’une fois.', recoveryLabel: 'Code de secours',
     recoveryInvalid: 'Ce code de secours est incorrect ou a déjà été utilisé.', usePhone: 'Utiliser le code de mon application',
     noCodes: 'Vous n’avez pas non plus les codes ? Écrivez-nous depuis l’e-mail de votre compte :',
+    checkData: 'Vérifiez l’e-mail et la clé de licence : il y a une erreur de saisie.',
     blockedTitle: 'Votre compte est bloqué', blockedBody: 'Nous n’avons pas pu débiter le renouvellement de votre abonnement. Tant que vous ne renouvelez pas l’abonnement, vous ne pouvez pas utiliser le compte. Vos données restent enregistrées.', blockedPick: 'Choisissez une offre pour reprendre', blockedPayNote: 'Le prix complet est débité aujourd’hui et un nouveau mois commence aujourd’hui. Il se renouvelle chaque mois jusqu’à ce que vous résiliiez.', blockedResume: 'Payer et reprendre', blockedBack: 'Retour', blockedExpired: 'La session de reprise a expiré. Reconnectez-vous.', blockedResumed: 'Paiement reçu : votre compte est de nouveau actif. Connectez-vous.', blockedResumeCancelled: 'Paiement annulé : rien n’a été débité et votre compte reste bloqué.'
   },
   resetPassword: {

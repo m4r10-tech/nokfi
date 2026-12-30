@@ -1,5 +1,5 @@
 import LegalAccept from '../components/LegalAccept';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, Suspense } from 'react';
 import { useNavigate, Link, useLocation, useSearchParams } from 'react-router-dom';
 import { KeyRound, Mail, Lock, Eye, EyeOff, Loader2, Laptop } from 'lucide-react';
 import { authApi } from '../middleware/api';
@@ -14,7 +14,9 @@ import TwoFactorStep from '../components/TwoFactorStep';
 import { useShake } from '../hooks/useShake';
 import { formatLicenseKey, KEY_REGEX, EMAIL_REGEX } from '../utils/license';
 import { usePageMeta } from '../hooks/usePageMeta';
-import AccountBlocked from './AccountBlocked';
+import lazyWithReload from '../utils/lazyWithReload';
+
+const AccountBlocked = lazyWithReload(() => import('./AccountBlocked')); // S24: solo la descarga quien tiene que volver a pagar
 
 /** S20: vuelta tras entrar (solo la pantalla de permiso de OAuth, S23, la del permiso que pide una IA y, S24, la de desistir; nunca otra web). */
 const NEXT_RE = /^\/(?:conectar\?req=[A-Za-z0-9_-]{8,200}|app\/permiso\?id=\d{1,15}|app\/desistir)$/;
@@ -39,7 +41,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null); // { msg, fields: [], support? }
   const [showResetHint, setShowResetHint] = useState(false);
-  const [blocked, setBlocked] = useState(null); // S15b (U4): { token, plan, buyer } si la cuenta está bloqueada por impago
+  const [blocked, setBlocked] = useState(location.state?.blocked || null); // S24: también llega de restablecer la contraseña · S15b (U4): { token, plan, buyer } si la cuenta está bloqueada por impago
   const [askCode, setAskCode] = useState(false); // S24: la contraseña vale y falta el código de los dos pasos
   const [searchParams, setSearchParams] = useSearchParams();
   const [formRef, shake] = useShake();
@@ -124,7 +126,10 @@ export default function Login() {
         fail(t('errors.license_inactive'), [], { support: true });
         break;
       case 'account_blocked':
-        setBlocked({ token: data.resume_token, plan: data.plan, buyer: data.buyer });
+        setBlocked({ token: data.resume_token, reason: data.reason, plan: data.plan, buyer: data.buyer });
+        break;
+      case 'invalid_input':
+        fail(t('login.checkData'), ['email', 'key']);
         break;
       case 'weak_password':
         fail(data.message || t('login.weakPassword'), ['password']);
@@ -150,7 +155,9 @@ export default function Login() {
   if (blocked) {
     return (
       <AuthShell>
-        <AccountBlocked token={blocked.token} currentPlan={blocked.plan} buyer={blocked.buyer} onBack={() => { setBlocked(null); setPassword(''); }} />
+        <Suspense fallback={<Loader2 size={18} className="animate-spin" style={{ color: 'var(--text-muted)' }} />}>
+          <AccountBlocked token={blocked.token} reason={blocked.reason} currentPlan={blocked.plan} buyer={blocked.buyer} onBack={() => { setBlocked(null); setPassword(''); }} />
+        </Suspense>
       </AuthShell>
     );
   }

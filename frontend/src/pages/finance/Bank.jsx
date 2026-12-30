@@ -6,6 +6,7 @@ import { apiErrorMessage, isConnectivityError } from '../../middleware/errors';
 import { fileErrorMessage } from '../../middleware/fileErrors';
 import { readBankFile, chunksByDay, BANK_EXT } from '../../middleware/bankFile';
 import { useLang } from '../../context/LangContext';
+import { financeTexts } from '../../i18n/paginas/finanzas';
 import { useToast } from '../../context/ToastContext';
 import ErrorState from '../../components/ErrorState';
 import Skeleton from '../../components/Skeleton';
@@ -24,7 +25,7 @@ const GROUPS = { done: 'gDone', already: 'gAlready', other: 'gTaxes', ignored: '
 const signed = (n, lang) => `${n > 0 ? '+' : ''}${eur(n, lang)}`.replace('-', '\u2212');
 
 export default function Bank() {
-  const { t, lang } = useLang();
+  const { t, lang } = useLang(), tx = financeTexts(lang);
   const toast = useToast();
   const { profile, updateProfile } = useOutletContext();
   const [data, setData] = useState(null);
@@ -169,7 +170,19 @@ export default function Bank() {
           {data.counts.doubt > 0 && (
             <Section title={t('bank.doubtTitle')}>
               <Hint>{t('bank.doubtDesc')}</Hint>
-              <Rows list={by('doubt')} render={(m) => (
+              <Rows list={by('doubt')} render={(m) => (m.combo ? (
+                <div className="flex flex-col gap-2 flex-1 min-w-0">
+                  <div className="flex"><Movement m={m} /></div>
+                  <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{tx('combo', { n: m.combo.length, name: m.combo[0].party_name })}</p>
+                  <ul className="flex flex-col gap-1 text-sm rounded-lg px-3 py-2" style={{ background: 'var(--surface-2)', color: 'var(--text-primary)' }}>
+                    {m.combo.map(c => <li key={c.id} className="flex gap-3"><span className="flex-1 min-w-0 break-words">{[c.invoice_number, isoDate(c.invoice_date, lang)].filter(Boolean).join(' · ')}</span><span className="tabular whitespace-nowrap">{eur(c.total, lang)}</span></li>)}
+                  </ul>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button type="button" disabled={busy} onClick={() => confirm([{ id: m.id, ledger_entry_ids: m.combo.map(c => c.id) }])} className="btn btn-secondary btn-sm"><Check size={14} /> {tx('comboYes', { n: m.combo.length })}</button>
+                    <button type="button" disabled={busy} onClick={() => state(m, 'ignore')} className="btn btn-ghost btn-sm">{t('bank.none')}</button>
+                  </div>
+                </div>
+              ) : (
                 <div className="flex flex-col gap-2 flex-1 min-w-0">
                   <div className="flex"><Movement m={m} /></div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -181,7 +194,7 @@ export default function Bank() {
                     <button type="button" disabled={busy} onClick={() => state(m, 'ignore')} className="btn btn-ghost btn-sm">{t('bank.none')}</button>
                   </div>
                 </div>
-              )} />
+              ))} />
             </Section>
           )}
 
@@ -203,7 +216,7 @@ export default function Bank() {
             <details key={g} className="card p-4 sm:p-5">
               <summary className="cursor-pointer text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{t(`bank.${GROUPS[g]}`)} <Badge>{data.counts[g]}</Badge></summary>
               <div className="mt-2">
-                <Rows list={by(g)} render={(m) => <><Movement m={m} entry={m.entry} />{(g === 'done' || g === 'ignored') && <button type="button" disabled={busy} onClick={() => state(m, 'restore')} className="btn btn-ghost btn-sm"><Undo2 size={14} /> {t('bank.undo')}</button>}</>} />
+                <Rows list={by(g)} render={(m) => <><Movement m={m} entry={m.combo ? { party_name: m.combo[0].party_name, invoice_number: m.combo.map(c => c.invoice_number).filter(Boolean).join(', ') } : m.entry} />{(g === 'done' || g === 'ignored') && <button type="button" disabled={busy} onClick={() => state(m, 'restore')} className="btn btn-ghost btn-sm"><Undo2 size={14} /> {t('bank.undo')}</button>}</>} />
               </div>
             </details>
           ))}

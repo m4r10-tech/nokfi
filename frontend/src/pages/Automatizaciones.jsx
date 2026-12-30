@@ -11,6 +11,7 @@ import Skeleton from '../components/Skeleton';
 import AwayCard from '../components/AwayCard';
 import { Section, Segmented, Field, Badge, ErrorBox, Notice } from '../components/ui';
 import { eur, isoDate, quarterLabel } from '../utils/money';
+import { formatDate } from '../utils/dates';
 import { parseAmount } from '../middleware/fileReaders';
 import { toolLabel } from '../utils/agentSummary';
 import { issueText, ISSUE_LINK } from '../utils/automations';
@@ -65,7 +66,7 @@ export default function Automatizaciones() {
                   <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5" style={{ borderTop: i ? '1px solid var(--border)' : 'none' }}>
                     <div className="flex-1 min-w-0" style={{ flexBasis: '14rem' }}>
                       <p className="text-sm break-words" style={{ color: 'var(--text-primary)' }}>{toolLabel(r.tool, t)}</p>
-                      <p className="text-xs break-words" style={{ color: 'var(--text-muted)' }}>{[isoDate((r.done_at || r.created_at).slice(0, 10), lang), r.summary.party, r.summary.number].filter(Boolean).join(' · ')}{r.status === 'failed' && r.result?.error ? ` · ${t(`auto.${ERR[r.result.error] || 'eOther'}`)}` : ''}</p>
+                      <p className="text-xs break-words" style={{ color: 'var(--text-muted)' }}>{[formatDate(r.done_at || r.created_at, lang), r.summary.party, r.summary.number].filter(Boolean).join(' · ')}{r.status === 'failed' && r.result?.error ? ` · ${t(`auto.${ERR[r.result.error] || 'eOther'}`)}` : ''}</p>
                     </div>
                     {typeof r.amount === 'number' && <span className="text-sm tabular" style={{ color: 'var(--text-primary)' }}>{eur(r.amount, lang)}</span>}
                     <Badge tone={STATUS_TONE[r.status] || 'muted'}>{t(`auto.${ST[r.status] || 'sDone'}`)}</Badge>

@@ -4,6 +4,7 @@ import { Plus, ScanLine, Pencil, Trash2, AlertTriangle, BookOpen, Check, Search,
 import { ledgerApi } from '../../middleware/api';
 import { apiErrorMessage, isConnectivityError } from '../../middleware/errors';
 import { useLang } from '../../context/LangContext';
+import { financeTexts } from '../../i18n/paginas/finanzas';
 import { useToast } from '../../context/ToastContext';
 import InvoiceImport from '../../components/finance/InvoiceImport';
 import EntryForm, { emptyEntry, categoryLabel, PaidDateModal, vatPeriodTag, vatQuarterOf } from '../../components/finance/EntryForm';
@@ -15,6 +16,7 @@ import Skeleton from '../../components/Skeleton';
 import { Section, Kpi, Segmented, Badge } from '../../components/ui';
 import ConfirmModal from '../../components/dev/ConfirmModal';
 import { eur, isoDate, currentQuarter, quarterRange, quarterLabel } from '../../utils/money';
+import { localeOf } from '../../utils/dates';
 
 // S15b T4: el mismo signo menos (−) en todo el libro (Intl da un guion «-»).
 export const signedEur = (n, lang) => eur(n, lang).replace('-', '\u2212');
@@ -48,6 +50,7 @@ export default function Ledger() {
   const [entries, setEntries] = useState(null);
   const [hasAny, setHasAny] = useState(true);
   const [vatMovedIn, setVatMovedIn] = useState(0);
+  const [truncated, setTruncated] = useState(false);
   const [failure, setFailure] = useState(null);
   const [importing, setImporting] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -58,7 +61,7 @@ export default function Ledger() {
   const load = useCallback(async () => {
     setFailure(null);
     const res = await ledgerApi.list({ from: range.from, to: range.to });
-    if (res.ok) { setEntries(res.data.entries); setHasAny(res.data.has_any !== false); setVatMovedIn(Number(res.data.vat_moved_in) || 0); }
+    if (res.ok) { setEntries(res.data.entries); setHasAny(res.data.has_any !== false); setVatMovedIn(Number(res.data.vat_moved_in) || 0); setTruncated(!!res.data.truncated); }
     else setFailure(res);
   }, [range.from, range.to]);
   useEffect(() => { setEntries(null); load(); }, [load]);
@@ -211,6 +214,9 @@ export default function Ledger() {
               { value: 'all', label: t('history.filterAll') }, { value: 'income', label: t('finance.incomes') }, { value: 'expense', label: t('finance.expenses') }
             ]} />
           </div>}>
+          {truncated && (
+            <p role="note" className="text-xs mb-3 flex items-center gap-1.5" style={{ color: 'var(--warning)' }}><AlertTriangle size={13} className="shrink-0" /> {financeTexts(lang)('ledgerTruncated', { n: entries.length.toLocaleString(localeOf(lang)) })}</p>
+          )}
           {filtered && visible.length > 0 && (
             <p className="text-xs mb-3" style={{ color: 'var(--text-muted)' }}>{t('finance.filteredTotals', { n: visible.length, total: entries.length })}</p>
           )}

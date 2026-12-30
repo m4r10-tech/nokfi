@@ -4,6 +4,7 @@ import { Loader2, Check, Mail, Building, ScanLine, FolderDown, Send, Paperclip, 
 import { quarterApi, bankApi } from '../../middleware/api';
 import { apiErrorMessage, isConnectivityError } from '../../middleware/errors';
 import { useLang } from '../../context/LangContext';
+import { financeTexts } from '../../i18n/paginas/finanzas';
 import { useToast } from '../../context/ToastContext';
 import ErrorState from '../../components/ErrorState';
 import Skeleton from '../../components/Skeleton';
@@ -13,6 +14,7 @@ import { INVOICE_LANGS } from '../../components/finance/invoiceUtils';
 import { Section, Kpi, Badge, ErrorBox, Notice, Modal, Field } from '../../components/ui';
 import { DOC_ACCEPT, DOC_MAX, documentToStore, documentErrorKey } from '../../utils/documentFile';
 import { eur, isoDate, quarterLabel } from '../../utils/money';
+import { formatDate } from '../../utils/dates';
 
 /**
  * S21 — Finanzas › Trimestre: qué falta para cerrarlo, pedir las facturas a los
@@ -30,7 +32,7 @@ const errorText = (t, r) => {
 const mb = (n, lang) => (n / 1048576).toLocaleString(lang, { maximumFractionDigits: 1 });
 
 export default function Quarter() {
-  const { t, lang } = useLang();
+  const { t, lang } = useLang(), tx = financeTexts(lang);
   const toast = useToast();
   const { profile } = useOutletContext();
   const [id, setId] = useState(null); // null = el que toca cerrar
@@ -42,6 +44,7 @@ export default function Quarter() {
   const [invoices, setInvoices] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [removing, setRemoving] = useState(null);
+  const [removingLoose, setRemovingLoose] = useState(null);
   const seq = useRef(0);
 
   const load = useCallback(async () => {
@@ -88,7 +91,7 @@ export default function Quarter() {
             {data.options.map(o => <option key={o.id} value={o.id}>{quarterLabel(t, o.n, o.year)}</option>)}
           </select>
         </div>
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 sm:gap-3">
           <Kpi label={t('quarterClose.kpiMissing')} value={touches ? missing.length : '—'} />
           <Kpi label={t('quarterClose.kpiIncomplete')} value={incomplete.length} />
           <Kpi label={t('quarterClose.kpiDocs')} value={`${saved}/${documents.length}`} />
@@ -152,6 +155,23 @@ export default function Quarter() {
         </details>
       )}
 
+      {storage.loose_files?.length > 0 && (
+        <details className="card p-4 sm:p-5">
+          <summary className="cursor-pointer text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{tx('looseTitle')} <Badge>{storage.loose_files.length}</Badge></summary>
+          <div className="mt-2">
+            <Rows list={storage.loose_files} render={(f) => (
+              <>
+                <div className="flex-1 min-w-0" style={{ flexBasis: '14rem' }}>
+                  <p className="text-sm break-words" style={{ color: 'var(--text-primary)' }}>{f.name}</p>
+                  <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>{formatDate(f.created_at, lang)}</p>
+                </div>
+                <button type="button" disabled={!!busy} onClick={() => setRemovingLoose(f)} className="btn btn-ghost btn-sm" aria-label={`${t('quarterClose.docRemove')}: ${f.name}`}><Trash2 size={14} /></button>
+              </>
+            )} />
+          </div>
+        </details>
+      )}
+
       <Link to="/app/automatizaciones" className="text-sm inline-flex items-start gap-1.5 underline self-start" style={{ color: 'var(--accent-text)' }}><Zap size={14} className="shrink-0 mt-0.5" /> {t('quarterClose.autoLink')}</Link>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs flex items-start gap-1.5 flex-1 min-w-0" style={{ color: 'var(--text-muted)', flexBasis: '16rem' }}><Info size={13} className="shrink-0 mt-0.5" /> <span>{t('quarterClose.privacy')}{storage.files > 0 && ` ${t('quarterClose.storage', { n: storage.files, used: mb(storage.bytes, lang), max: mb(storage.max, lang) })}`}{storage.loose > 0 && ` ${t('quarterClose.loose', { n: storage.loose })}`}</span></p>
@@ -161,6 +181,8 @@ export default function Quarter() {
       {asking && <AskModal m={asking} onClose={() => setAsking(null)} onSent={(to) => { setAsking(null); toast.success(t('quarterClose.sentTo', { email: to })); load(); }} />}
       {removing && <ConfirmModal title={t('quarterClose.docRemove')} text={t('quarterClose.docRemoveText', { name: removing.file.name })} cta={t('quarterClose.docRemove')} danger busy={!!busy} onClose={() => setRemoving(null)}
         onConfirm={async () => { await run('del', () => quarterApi.deleteFile(removing.id)); setRemoving(null); }} />}
+      {removingLoose && <ConfirmModal title={t('quarterClose.docRemove')} text={tx('looseRemoveText', { name: removingLoose.name })} cta={t('quarterClose.docRemove')} danger busy={!!busy} onClose={() => setRemovingLoose(null)}
+        onConfirm={async () => { await run('del', () => quarterApi.deleteLoose(removingLoose.id)); setRemovingLoose(null); }} />}
       {deleting && <ConfirmModal title={t('quarterClose.deleteAll')} text={t('quarterClose.deleteText', { n: storage.files })} cta={t('quarterClose.deleteAll')} danger busy={!!busy} onClose={() => setDeleting(false)}
         onConfirm={async () => { await run('del', () => quarterApi.deleteFiles()); setDeleting(false); }} />}
     </div>

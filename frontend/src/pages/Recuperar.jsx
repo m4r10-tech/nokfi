@@ -256,6 +256,7 @@ function PasswordForm({ recoveryToken, keys }) {
 
   const send = (code) => authApi.confirmRecovery(recoveryToken, selectedKey, pwd, navigator.platform, code);
   const finish = (data) => {
+    if (data.resume_token) { navigate('/login', { replace: true, state: { blocked: { token: data.resume_token, reason: data.reason, plan: data.plan, buyer: data.buyer } } }); return; } // S24: antes tiene que pagar un plan
     applySession(data.token, data.license);
     navigate('/app/home');
   };

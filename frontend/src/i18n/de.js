@@ -1442,6 +1442,7 @@ export default {
     noPhone: 'Ich habe mein Handy nicht dabei', recoveryDesc: 'Gib einen der Wiederherstellungscodes ein, die du gespeichert hast. Jeder gilt nur einmal.',
     recoveryLabel: 'Wiederherstellungscode', recoveryInvalid: 'Dieser Wiederherstellungscode ist falsch oder wurde schon verwendet.', usePhone: 'Code aus meiner App verwenden',
     noCodes: 'Du hast auch die Codes nicht? Schreib uns von der E-Mail-Adresse deines Kontos:',
+    checkData: 'Prüfe E-Mail und Lizenzschlüssel: Da ist ein Tippfehler.',
     blockedTitle: 'Dein Konto ist gesperrt', blockedBody: 'Wir konnten die Verlängerung deines Abos nicht abbuchen. Solange du das Abo nicht verlängerst, kannst du das Konto nicht nutzen. Deine Daten bleiben gespeichert.', blockedPick: 'Wähle einen Tarif, um fortzufahren', blockedPayNote: 'Heute wird der volle Preis abgebucht und ab heute beginnt ein neuer Monat. Er verlängert sich jeden Monat, bis du kündigst.', blockedResume: 'Zahlen und fortfahren', blockedBack: 'Zurück', blockedExpired: 'Die Sitzung zum Fortfahren ist abgelaufen. Melde dich erneut an.', blockedResumed: 'Zahlung erhalten: Dein Konto ist wieder aktiv. Melde dich an.', blockedResumeCancelled: 'Zahlung abgebrochen: Es wurde nichts abgebucht und dein Konto bleibt gesperrt.'
   },
   resetPassword: {

@@ -41,7 +41,7 @@ export function ToolLink({ to, onClick, className = '' }) {
 export function Kpi({ label, value, hint, tone, icon: Icon, className = '' }) {
   return (
     <div className={`rounded-xl p-3 sm:p-4 min-w-0 ${className}`} style={{ background: 'var(--surface-2)' }}>
-      <p className="text-xs flex items-center gap-1.5 truncate" style={{ color: 'var(--text-muted)' }}>{Icon && <Icon size={13} />}{label}</p>
+      <p className="text-xs flex items-center gap-1.5 break-words" style={{ color: 'var(--text-muted)' }}>{Icon && <Icon size={13} className="shrink-0" />}<span className="min-w-0">{label}</span></p>
       <p className="text-lg sm:text-xl font-semibold tabular mt-1 truncate" style={{ color: tone || 'var(--text-primary)' }}>{value}</p>
       {hint && <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>{hint}</p>}
     </div>

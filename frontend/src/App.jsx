@@ -33,6 +33,7 @@ const Permiso = lazy(() => import('./pages/Permiso'));
 const Presupuesto = lazy(() => import('./pages/Presupuesto'));
 const Ausencia = lazy(() => import('./pages/Ausencia'));
 const Desistir = lazy(() => import('./pages/Desistir')); // S24
+const CorreoCuenta = lazy(() => import('./pages/CorreoCuenta')); // S24
 const Verificar = lazy(() => import('./pages/Verificar'));
 const Legal = lazy(() => import('./pages/Legal'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -124,6 +125,8 @@ export default function App() {
             <Route path="/app/ausencia" element={<Ausencia />} />
             {/* S24: desistir del contrato con Nokfi quien contrata como particular, con sesión o sin ella. */}
             <Route path="/app/desistir" element={<Desistir />} />
+            {/* S24: el enlace del email para cambiar el de la cuenta, o para pararlo. Sin sesión. */}
+            <Route path="/app/correo" element={<CorreoCuenta />} />
             <Route path="/verificar" element={<Verificar />} />
             <Route path="/verificar/:id" element={<Verificar />} />
 

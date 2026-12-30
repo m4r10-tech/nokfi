@@ -4,6 +4,7 @@ import { HandCoins, Mail, Check, Loader2, Copy, BellRing, AtSign, Info, Sparkles
 import { financeApi, ledgerApi } from '../../middleware/api';
 import { apiErrorMessage, isConnectivityError } from '../../middleware/errors';
 import { useLang } from '../../context/LangContext';
+import { financeTexts } from '../../i18n/paginas/finanzas';
 import { useToast } from '../../context/ToastContext';
 import ErrorState from '../../components/ErrorState';
 import EmptyState from '../../components/EmptyState';
@@ -29,7 +30,7 @@ import { PaidDateModal } from '../../components/finance/EntryForm';
 const LEVEL_TONE = { ok: 'muted', medium: 'warning', high: 'negative', critical: 'negative' };
 
 export default function Receivables() {
-  const { t, lang } = useLang();
+  const { t, lang } = useLang(), tx = financeTexts(lang);
   const toast = useToast();
   const { profile, updateProfile } = useOutletContext();
   const [data, setData] = useState(null);
@@ -97,9 +98,10 @@ export default function Receivables() {
                   {p.invoice_number ? `${p.invoice_number} · ` : ''}{isoDate(p.invoice_date, lang)}{p.due_date ? ` → ${isoDate(p.due_date, lang)}` : ''}
                   {p.client_avg_days != null && ` · ${t('finance.receivables.clientAvg').replace('{n}', p.client_avg_days)}`}
                 </p>
+                {p.last_claim && !p.auto_stage && <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{tx('lastClaim', { date: isoDate(p.last_claim, lang) })}</p>}
                 {(profile.autoCollections || data.automation) && (p.party_email ? (
                   <p className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>
-                    {p.party_email} · {p.auto_stage ? t('finance.receivables.autoSent', { n: p.auto_stage }) : t('finance.receivables.autoNone')}
+                    {p.party_email} · {p.auto_stage ? `${t('finance.receivables.autoSent', { n: p.auto_stage })}${p.last_claim ? ` · ${isoDate(p.last_claim, lang)}` : ''}` : !p.last_claim && t('finance.receivables.autoNone')}
                   </p>
                 ) : (
                   <button onClick={() => setAddressFor(p)} className="text-xs inline-flex items-center gap-1 underline" style={{ color: 'var(--warning)' }}>
@@ -118,7 +120,7 @@ export default function Receivables() {
         </ul>
       </Section>
 
-      {emailFor && <ClaimEmail item={emailFor} onClose={() => setEmailFor(null)} />}
+      {emailFor && <ClaimEmail item={emailFor} onClose={() => setEmailFor(null)} onSent={() => { setEmailFor(null); toast.success(tx('claimNoted')); load(); }} />}
       {addressFor && <ClientEmail item={addressFor} onClose={() => setAddressFor(null)} onSaved={() => { setAddressFor(null); load(); }} />}
       {collecting && <PaidDateModal entry={{ ...collecting, type: 'income' }} busy={collectBusy} error={collectError} onClose={() => setCollecting(null)} onConfirm={(d) => markCollected(collecting, d)} />}
     </div>
@@ -136,14 +138,24 @@ function defaultTone(item) {
   return sent >= 2 ? 'formal' : sent === 1 ? 'firm' : 'friendly';
 }
 
-function ClaimEmail({ item, onClose }) {
-  const { t, lang } = useLang();
+function ClaimEmail({ item, onClose, onSent }) {
+  const { t, lang } = useLang(), tx = financeTexts(lang);
   const toast = useToast();
   // S15b T4: el primer aviso es siempre amable; después, el tono sigue a los recordatorios ya enviados.
   const [tone, setTone] = useState(defaultTone(item));
   const [draft, setDraft] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [asking, setAsking] = useState(false); // S24: ha abierto el correo o copiado el texto: ¿lo ha enviado?
+  const [noting, setNoting] = useState(false);
+  const question = useRef(null);
+  useEffect(() => { if (asking) question.current?.scrollIntoView({ block: 'nearest' }); }, [asking]); // en el móvil queda debajo del texto
+  const sent = async () => {
+    setNoting(true); setError(null);
+    const res = await financeApi.claimed(item.id);
+    setNoting(false);
+    if (res.ok) onSent(); else setError(apiErrorMessage(t, res));
+  };
 
   // S15b D4: al cambiar de tono se cancela la generación anterior (y su espera) y una
   // respuesta vieja no pisa la nueva; cada tono ya redactado (y lo que se haya
@@ -177,7 +189,7 @@ function ClaimEmail({ item, onClose }) {
   const editDraft = (patch) => setDraft(d => { const n = { ...d, ...patch }; drafts.current[tone] = n; return n; });
 
   const copy = async () => {
-    try { await navigator.clipboard.writeText(`${draft.subject}\n\n${draft.body}`); toast.success(t('common.copied')); } catch { /* sin portapapeles */ }
+    try { await navigator.clipboard.writeText(`${draft.subject}\n\n${draft.body}`); toast.success(t('common.copied')); setAsking(true); } catch { /* sin portapapeles */ }
   };
   const mailto = draft ? `mailto:${encodeURIComponent(item.party_email || '')}?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(draft.body)}` : '#';
 
@@ -185,7 +197,7 @@ function ClaimEmail({ item, onClose }) {
     <Modal title={t('finance.receivables.claimTitle').replace('{name}', item.party_name || '')} onClose={onClose} wide
       footer={draft && <>
         <button onClick={copy} className="btn btn-secondary"><Copy size={15} /> {t('common.copy')}</button>
-        <a href={mailto} className="btn btn-primary"><Mail size={15} /> {t('finance.receivables.openMail')}</a>
+        <a href={mailto} onClick={() => setAsking(true)} className={`btn ${asking ? 'btn-secondary' : 'btn-primary'}`}><Mail size={15} /> {t('finance.receivables.openMail')}</a>
       </>}>
       <div className="flex flex-col gap-3">
         <Segmented value={tone} onChange={pickTone} size="sm" options={[
@@ -212,6 +224,16 @@ function ClaimEmail({ item, onClose }) {
             <input value={draft.subject} onChange={(e) => editDraft({ subject: e.target.value })} className="input font-medium" aria-label={t('finance.receivables.subject')} />
             <textarea value={draft.body} onChange={(e) => editDraft({ body: e.target.value })} rows={12} className="input resize-y !leading-relaxed" aria-label={t('finance.receivables.body')} />
             <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{t('finance.receivables.reviewNote')}</p>
+            {asking && (
+              <div ref={question} role="status" className="rounded-xl px-3.5 py-3 flex flex-col gap-2" style={{ background: 'var(--accent-soft)' }}>
+                <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{tx('claimAsk')}</p>
+                <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{tx('claimAskHint')}</p>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={sent} disabled={noting} className="btn btn-primary btn-sm">{noting ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} {tx('claimYes')}</button>
+                  <button type="button" onClick={() => setAsking(false)} disabled={noting} className="btn btn-ghost btn-sm">{tx('claimNo')}</button>
+                </div>
+              </div>
+            )}
           </>
         )}
       </div>

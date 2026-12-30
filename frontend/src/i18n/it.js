@@ -1442,6 +1442,7 @@ export default {
     noPhone: 'Non ho il telefono', recoveryDesc: 'Scrivi uno dei codici di recupero che hai salvato. Ognuno vale una volta sola.', recoveryLabel: 'Codice di recupero',
     recoveryInvalid: 'Questo codice di recupero non è corretto o è già stato usato.', usePhone: 'Usa il codice della mia app',
     noCodes: 'Non hai neanche i codici? Scrivici dall’email del tuo account:',
+    checkData: 'Controlla l’email e la chiave di licenza: c’è un errore di battitura.',
     blockedTitle: 'Il tuo account è bloccato', blockedBody: 'Non siamo riusciti ad addebitare il rinnovo dell’abbonamento. Finché non rinnovi l’abbonamento non puoi usare l’account. I tuoi dati restano salvati.', blockedPick: 'Scegli un piano per riprendere', blockedPayNote: 'Oggi si addebita il prezzo intero e da oggi inizia un nuovo mese. Si rinnova ogni mese finché non annulli.', blockedResume: 'Paga e riprendi', blockedBack: 'Indietro', blockedExpired: 'La sessione per riprendere è scaduta. Accedi di nuovo.', blockedResumed: 'Pagamento ricevuto: il tuo account è di nuovo attivo. Accedi.', blockedResumeCancelled: 'Pagamento annullato: non è stato addebitato nulla e il tuo account resta bloccato.'
   },
   resetPassword: {

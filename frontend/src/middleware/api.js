@@ -141,6 +141,9 @@ export const authApi = {
     request('/auth/resend-recovered-keys', { method: 'POST', body: { recovery_token } }),
   confirmRecovery: (recovery_token, license_key, new_password, device_name, code) =>
     request('/auth/confirm-recovery', { method: 'POST', body: { recovery_token, license_key, new_password, device_name, code } }),
+  // S24: el enlace del email para cambiar el de la cuenta, o para pararlo. El token, en el cuerpo.
+  viewEmailLink: (token) => request('/auth/email-link/view', { method: 'POST', body: { token } }),
+  useEmailLink: (token) => request('/auth/email-link/use', { method: 'POST', body: { token } }),
   revealKey: (password) => request('/auth/reveal-key', { method: 'POST', auth: true, body: { password } }),
   changePassword: (current_password, new_password) =>
     request('/auth/change-password', { method: 'POST', auth: true, body: { current_password, new_password } })
@@ -150,6 +153,7 @@ export const authApi = {
 export const securityApi = {
   get: () => request('/security', { auth: true }),
   confirm: (password) => request('/security/confirm', { method: 'POST', auth: true, body: { password } }),
+  changeEmail: (email, password, code) => request('/security/email', { method: 'POST', auth: true, body: { email, password, code } }),
   cutAccess: () => request('/security/access', { method: 'DELETE', auth: true }),
   setup: (password) => request('/security/two-factor/setup', { method: 'POST', auth: true, body: { password } }),
   enable: (code) => request('/security/two-factor/enable', { method: 'POST', auth: true, body: { code } }),
@@ -200,6 +204,7 @@ export const financeApi = {
   setReserve: (year, quarter, amount) => request('/finance/reserve', { method: 'PUT', auth: true, body: { year, quarter, amount } }),
   receivables: () => request('/finance/receivables', { auth: true }),
   collectionEmail: (entry_id, tone, lang, signal) => request('/finance/collection-email', { method: 'POST', auth: true, body: { entry_id, tone, lang }, signal }),
+  claimed: (id) => request(`/finance/receivables/${encodeURIComponent(id)}/claimed`, { method: 'POST', auth: true }), // S24
   leaks: () => request('/finance/leaks', { auth: true }),
   dismissLeak: (party_key, party_name) => request('/finance/leaks/dismiss', { method: 'POST', auth: true, body: { party_key, party_name } }),
   restoreLeak: (party_key) => request('/finance/leaks/dismiss', { method: 'DELETE', auth: true, body: { party_key } }),
@@ -290,6 +295,7 @@ export const quarterApi = {
   putFile: (entryId, blob, name) => request(`/quarter/files/${encodeURIComponent(entryId)}${qs({ name })}`, { method: 'PUT', auth: true, body: blob, isFormData: true }),
   getFile: (entryId) => download(`/quarter/files/${encodeURIComponent(entryId)}`, 'documento'),
   deleteFile: (entryId) => request(`/quarter/files/${encodeURIComponent(entryId)}`, { method: 'DELETE', auth: true }),
+  deleteLoose: (id) => request(`/quarter/loose/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true }), // S24
   deleteFiles: () => request('/quarter/files', { method: 'DELETE', auth: true })
 };
 

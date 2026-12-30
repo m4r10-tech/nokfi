@@ -1442,6 +1442,7 @@ export default {
     recoveryDesc: 'Enter one of the recovery codes you saved. Each one works once.', recoveryLabel: 'Recovery code',
     recoveryInvalid: 'That recovery code is wrong or has already been used.', usePhone: 'Use the code from my app',
     noCodes: 'Don’t have the codes either? Write to us from your account’s email address:',
+    checkData: 'Check the email and the licence key: something is mistyped.',
     blockedTitle: 'Your account is blocked', blockedBody: 'We could not charge your subscription renewal. Until you renew the subscription you cannot use the account. Your data is still saved.', blockedPick: 'Choose a plan to resume', blockedPayNote: 'The full price is charged today and a new month starts from today. It renews every month until you cancel.', blockedResume: 'Pay and resume', blockedBack: 'Back', blockedExpired: 'The resume session has expired. Please sign in again.', blockedResumed: 'Payment received: your account is active again. Please sign in.', blockedResumeCancelled: 'Payment cancelled: nothing was charged and your account is still blocked.'
   },
   resetPassword: {

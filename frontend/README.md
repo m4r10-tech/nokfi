@@ -40,6 +40,7 @@ VITE_API_URL=/api npm run build:spa && node test/s23-chat.e2e.cjs       # S23: e
 VITE_API_URL=/api npm run build:spa && node test/s23-n8n.e2e.cjs        # S23: las seis plantillas de n8n, su descarga en cada idioma y su sección en /api-docs (Playwright, puertos 4551/4552)
 VITE_API_URL=/api npm run build:spa && node test/s24-desistir.e2e.cjs   # S24: contratar para el negocio o como particular, desistir con sesión y sin ella, 6 idiomas (Playwright, puertos 4561/4562; SHOTS=<carpeta>, AXE_PATH=<axe.min.js>)
 VITE_API_URL=/api npm run build:spa && node test/s24-cuentas.e2e.cjs    # S24: verificación en dos pasos, contraseña otra vez y lo que entra sin ella, 6 idiomas; lee el QR de la pantalla con zbarimg (Playwright, puertos 4563/4564; SHOTS=<carpeta>, AXE_PATH=<axe.min.js>)
+VITE_API_URL=/api npm run build:spa && node test/s24-fallos.e2e.cjs     # S24: volver tras cancelar, cambiar el email de la cuenta, reclamar a mano, un ingreso por varias facturas y borrar un archivo sin apunte, 6 idiomas (Playwright, puertos 4583/4584; SHOTS=<carpeta>, AXE_PATH=<axe.min.js>)
 VITE_API_URL=/api npm run build:spa && node test/s24-agentes.e2e.cjs   # S24: lo que deja puesto una clave o una IA (webhooks y emails), el tope de emails del día y el máximo al día de los agentes, 6 idiomas (Playwright, puertos 4567/4568; ONLY=A,B,D,G, SHOTS=<carpeta>, AXE_PATH=<axe.min.js>)
 VITE_API_URL=/api npm run build:spa && node test/s22-version.e2e.cjs    # S22: «Recargar» trae la versión nueva aunque haya algo a medias (Playwright, SW activo; DIST=<carpeta> prueba otra compilación)
 node test/s15b-cifras.test.mjs   # CSV del libro, trimestres traducidos, errores de XML (sin navegador)
@@ -138,6 +139,9 @@ toda ruta fuera de `/app`, está en el regex de la SPA de `deploy/nginx-nokfi.co
 (`ApprovalRequest`, en `components/Approvals.jsx`), pero con la sesión del dueño: la recibe de otra pestaña (`SHARE_PATHS`, en
 `AuthContext.jsx`) o pide entrar y vuelve. Dentro de un marco no enseña ni la petición ni los botones.
 
+**El email de la cuenta (S24).** `/app/correo#<token>` (`pages/CorreoCuenta.jsx`, pública, `noindex`) confirma el cambio desde el email nuevo o
+lo para desde el de antes. Abrirla no hace nada: hay que pulsar el botón.
+
 **Desistir del contrato (S24).** `/app/desistir` (`pages/Desistir.jsx`, pública, `noindex`) enseña a un particular de qué puede
 desistir y cuánto se le devuelve, y lo hace con un botón; sin sesión, un formulario que solo avisa. A quien contrató para su negocio
 le explica cómo cancelar. Llevan ahí el pie de las páginas públicas (`PublicChrome.jsx`), Configuración › Plan mientras dure el
@@ -189,7 +193,8 @@ src/
 ├── hooks/                useCompanyProfile, usePlans, usePageMeta…
 ├── components/           calculators.jsx, PublicChrome, Sidebar, PlanCards, AccountSecurity, TwoFactorStep, ConfirmPassword (S24)…
 ├── layouts/              DashboardLayout (sidebar + onboarding + outlet)
-├── i18n/                 es (en el bundle), en, fr, it, de, pl (bajo demanda; main.jsx espera al idioma inicial)
+├── i18n/                 es (en el bundle), en, fr, it, de, pl (bajo demanda; main.jsx espera al idioma inicial);
+│                         paginas/: textos que solo usa una pantalla, con los 6 idiomas juntos, para no pesar en las páginas públicas
 ├── utils/                fechas, importes, agentSummary (textos de la pestaña Agentes)…
 └── pages/
     ├── Landing, Pricing, Pago, Legal, ApiDocs, Login, Reveal…   (públicas)

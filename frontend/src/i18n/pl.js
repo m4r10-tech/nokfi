@@ -1450,6 +1450,7 @@ export default {
     noPhone: 'Nie mam przy sobie telefonu', recoveryDesc: 'Wpisz jeden z zapisanych kodów odzyskiwania. Każdy działa tylko raz.', recoveryLabel: 'Kod odzyskiwania',
     recoveryInvalid: 'Ten kod odzyskiwania jest nieprawidłowy albo został już użyty.', usePhone: 'Użyj kodu z aplikacji',
     noCodes: 'Nie masz też kodów? Napisz do nas z adresu e-mail swojego konta:',
+    checkData: 'Sprawdź e-mail i klucz licencyjny: jest w nich literówka.',
     blockedTitle: 'Twoje konto jest zablokowane', blockedBody: 'Nie udało się pobrać opłaty za odnowienie subskrypcji. Dopóki nie odnowisz subskrypcji, nie możesz korzystać z konta. Twoje dane są nadal zapisane.', blockedPick: 'Wybierz plan, aby wznowić', blockedPayNote: 'Dziś pobieramy pełną cenę i od dziś zaczyna się nowy miesiąc. Odnawia się co miesiąc, dopóki nie anulujesz.', blockedResume: 'Zapłać i wznów', blockedBack: 'Wróć', blockedExpired: 'Sesja wznowienia wygasła. Zaloguj się ponownie.', blockedResumed: 'Płatność otrzymana: twoje konto jest znów aktywne. Zaloguj się.', blockedResumeCancelled: 'Płatność anulowana: nic nie zostało pobrane, a konto pozostaje zablokowane.'
   },
   resetPassword: {

@@ -1,13 +1,15 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Copy, Download, KeyRound, Loader2, Plug, ShieldCheck, Smartphone, Unplug, Webhook } from 'lucide-react';
+import { AlertTriangle, AtSign, Copy, Download, KeyRound, Loader2, Mail, Plug, ShieldCheck, Smartphone, Unplug, Webhook } from 'lucide-react';
 import { securityApi } from '../middleware/api';
 import { apiErrorMessage } from '../middleware/errors';
 import { saveBlob } from '../middleware/exports/model';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
+import { emailTexts } from '../i18n/paginas/correo';
 import { useToast } from '../context/ToastContext';
 import { formatDate } from '../utils/dates';
+import { EMAIL_REGEX } from '../utils/license';
 import { Section, Modal, ErrorBox, Notice, Badge, Field } from './ui';
 import ConfirmModal from './dev/ConfirmModal';
 
@@ -47,6 +49,69 @@ export function TwoFactorSection({ status, onChanged }) {
       </div>
       {doing && <TwoFactorModal doing={doing} onClose={close} />}
     </Section>
+  );
+}
+
+/** El email con el que se entra. Cambia cuando se confirma desde el nuevo (/app/correo). `waiting`: el que falta por confirmar. */
+export function AccountEmailSection({ waiting, twoFactor, onChanged }) {
+  const { lang } = useLang(), tx = emailTexts(lang);
+  const { license } = useAuth();
+  const [open, setOpen] = useState(false);
+  return (
+    <Section title={tx('settings.title')}>
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm break-all min-w-0" style={{ color: 'var(--text-primary)' }}>{license?.email}</p>
+          <button type="button" onClick={() => setOpen(true)} className="btn btn-secondary btn-sm"><AtSign size={14} /> {tx('settings.change')}</button>
+        </div>
+        {waiting && <Notice icon={Mail}><span className="[overflow-wrap:anywhere]">{tx('settings.waiting', { email: waiting.email })}</span></Notice>}
+      </div>
+      {open && <EmailModal twoFactor={twoFactor} onClose={() => setOpen(false)} onSent={() => { setOpen(false); onChanged(); }} />}
+    </Section>
+  );
+}
+
+const EMAIL_ERRORS = { invalid_email: 'invalid', same_email: 'same', email_change_limit: 'limit', email_failed: 'failed', email_unavailable: 'failed' };
+function EmailModal({ twoFactor, onClose, onSent }) {
+  const { t, lang } = useLang(), tx = emailTexts(lang);
+  const toast = useToast();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const submit = async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    if (!EMAIL_REGEX.test(email.trim())) { setError(tx('settings.invalid')); return; }
+    setBusy(true); setError(null);
+    const res = await securityApi.changeEmail(email.trim(), password, code);
+    setBusy(false);
+    if (res.ok && res.data.success) { toast.success(tx('settings.sent', { email: res.data.email_change.email })); onSent(); return; }
+    const why = res.data.error;
+    setError(EMAIL_ERRORS[why] ? tx(`settings.${EMAIL_ERRORS[why]}`) : why === 'invalid_credentials' ? t('config.wrongPassword') : apiErrorMessage(t, res));
+  };
+  return (
+    <Modal title={tx('settings.title')} onClose={() => { if (!busy) onClose(); }} footer={<>
+      <button type="button" onClick={onClose} disabled={busy} className="btn btn-secondary">{t('common.cancel')}</button>
+      <button type="submit" form="account-email" disabled={busy || !email.trim() || !password || (twoFactor && code.replace(/\s/g, '').length < 6)} className="btn btn-primary">{busy && <Loader2 size={15} className="animate-spin" />} {tx('settings.send')}</button>
+    </>}>
+      <form id="account-email" onSubmit={submit} noValidate className="flex flex-col gap-3">
+        <p className="text-sm" style={soft}>{tx('settings.text')}</p>
+        <Field label={tx('settings.new')} htmlFor="account-email-new">
+          <input id="account-email-new" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} autoFocus maxLength={200} value={email} onChange={(e) => setEmail(e.target.value)} className="input" />
+        </Field>
+        <Field label={t('config.currentPassword')} htmlFor="account-email-password">
+          <input id="account-email-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="input" />
+        </Field>
+        {twoFactor && (
+          <Field label={t('config.twoFactor.anyCode')} htmlFor="account-email-code">
+            <input id="account-email-code" autoComplete="one-time-code" autoCapitalize="none" spellCheck={false} value={code} onChange={(e) => setCode(e.target.value.slice(0, 30))} className="input" />
+          </Field>
+        )}
+        {error && <ErrorBox reveal>{error}</ErrorBox>}
+      </form>
+    </Modal>
   );
 }
 
