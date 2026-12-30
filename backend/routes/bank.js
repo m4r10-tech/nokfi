@@ -2,7 +2,7 @@
  * routes/bank.js — S21: extracto del banco (Finanzas → Banco).
  *   GET    /api/bank                  movimientos clasificados y saldo
  *   POST   /api/bank/import           { movements: [{ date, amount, concept }], balance?: { amount, date } }
- *   POST   /api/bank/confirm          { items: [{ id, ledger_entry_id }] }
+ *   POST   /api/bank/confirm          { items: [{ id, ledger_entry_id }] }, o `ledger_entry_ids` si un ingreso paga varias facturas
  *   POST   /api/bank/:id              { action: 'ignore' | 'restore' }
  *   DELETE /api/bank                  borra los movimientos guardados (los cobros ya confirmados se quedan)
  */

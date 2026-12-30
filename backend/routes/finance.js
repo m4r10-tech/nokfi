@@ -29,7 +29,7 @@ const { deferrable } = require('../services/deferred');
 const { getCompanyProfile, getLatestAnalysisOfKind, audit, countAiAnalysesToday } = require('../db/database');
 const { creditBalance } = require('../db/credits');
 const F = require('../db/finance');
-const { sentStages } = require('../services/collections');
+const { sentStages, lastSentDays, noteClaim } = require('../services/collections');
 const { taxSummary, receivables, leaks, forecast, quarterOf, formatEur, lateVatPeriod } = require('../utils/finance');
 const { deadlinesFor, upcoming, iso } = require('../utils/fiscalCalendar');
 const { listActions, actionStats } = require('../db/actions');
@@ -40,13 +40,15 @@ const benchmark = require('../utils/benchmark');
 const ledger = express.Router();
 const finance = express.Router();
 const dashboard = express.Router();
+const LEDGER_MAX = 5000; // apuntes que caben en la pantalla del Libro
 
 /* ── V1: libro ── */
 ledger.get('/', requireLicense, (req, res) => {
-  const entries = F.listLedger(req.license.id, req.query);
+  const entries = F.listLedger(req.license.id, req.query, LEDGER_MAX + 1), truncated = entries.length > LEDGER_MAX; // S24: si no caben todos, se dice
+  if (truncated) entries.pop();
   // S15b T4: has_any = el libro tiene apuntes aunque este periodo no tenga ninguno.
   // S20: IVA de gastos de otras fechas que se desgravan en este periodo (solo con from y to).
-  res.json({ entries, has_any: entries.length > 0 || F.hasEntries(req.license.id), vat_moved_in: F.vatMovedIn(req.license.id, req.query.from, req.query.to) });
+  res.json({ entries, truncated, has_any: entries.length > 0 || F.hasEntries(req.license.id), vat_moved_in: F.vatMovedIn(req.license.id, req.query.from, req.query.to) });
 });
 
 ledger.post('/', requireLicense, (req, res) => {
@@ -125,10 +127,19 @@ finance.put('/reserve', requireLicense, (req, res) => {
 finance.get('/receivables', requireLicense, (req, res) => {
   const out = receivables(F.allEntries(req.license.id));
   // Recordatorios automáticos ya enviados (etapa 1-3) por factura.
-  const sent = sentStages(req.license.id);
-  for (const p of out.pending) p.auto_stage = sent[p.id] || 0;
+  const sent = sentStages(req.license.id), last = lastSentDays(req.license.id);
+  for (const p of out.pending) { p.auto_stage = sent[p.id] || 0; p.last_claim = last[p.id] || null; }
   out.automation = require('../db/automations').isOn(req.license.id, 'collect'); // S21: la lleva la automatización
   res.json(out);
+});
+
+/** S24: «sí, lo he enviado». Queda apuntado donde lo mira la reclamación automática, para que no escriba otra vez al mismo cliente. */
+finance.post('/receivables/:id/claimed', requireLicense, (req, res) => {
+  const entry = F.getEntry(req.license.id, Number(req.params.id));
+  if (!entry || entry.type !== 'income') return res.status(404).json({ error: 'not_found' });
+  if (entry.paid) return res.status(409).json({ error: 'already_paid' });
+  noteClaim(req.license.id, entry);
+  res.json({ success: true });
 });
 
 const TONES = {
@@ -138,9 +149,10 @@ const TONES = {
 };
 
 /** S15b T4: la IA sabe si es el primer aviso (amable, sin dar a entender que ya se reclamó). */
-function previousNotice(sent) {
+function previousNotice(sent, last) {
   return sent > 0
-    ? `Nokfi ya le ha enviado ${sent} recordatorio${sent === 1 ? '' : 's'} automático${sent === 1 ? '' : 's'} por esta factura.`
+    ? `Ya se le ${sent === 1 ? 'ha' : 'han'} enviado ${sent} recordatorio${sent === 1 ? '' : 's'} por esta factura.`
+    : last ? 'Ya se le ha reclamado antes por esta factura.'
     : 'Es el primer aviso que recibe el cliente por esta factura: no digas ni des a entender que ya se le ha reclamado antes.';
 }
 
@@ -163,7 +175,7 @@ Cliente: ${entry.party_name || 'cliente'}.
 Factura nº ${entry.invoice_number || '(sin número)'} del ${entry.invoice_date}${pend ? `, con vencimiento el ${pend.effective_due_date}` : ''}.
 Importe: ${formatEur(entry.total, req.body?.lang)}. ${days > 0 ? `Días desde el vencimiento: ${days}.` : 'Todavía no ha vencido: es un recordatorio previo al vencimiento.'}
 Concepto: ${entry.concept || '—'}.
-${previousNotice(sentStages(req.license.id)[entry.id] || 0)}`;
+${previousNotice(sentStages(req.license.id)[entry.id] || 0, lastSentDays(req.license.id)[entry.id])}`;
   try {
     const { text, provider } = await freeText({ system, prompt, signal: req.aiSignal }); // S15b T4 (D4)
     // S15b D5: la línea del asunto puede no ser la primera (p. ej. «Aquí tienes el email:»

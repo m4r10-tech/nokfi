@@ -65,6 +65,13 @@ function setBilling(license_id, fields) {
   if (keys.length) getDB().prepare(`UPDATE licenses SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`).run(...keys.map((k) => fields[k]), license_id);
 }
 
+/** S24: por qué no puede entrar, si se arregla pagando un plan: 'payment_failed' (una renovación rechazada) o 'plan_ended' (canceló y
+ *  se le acabó). null: no se arregla pagando (revocada, suspendida por soporte) o puede entrar. */
+const payToReturn = (l) => (!l || l.status === 'active' || l.status === 'revoked' ? null : l.blocked_reason === 'payment_failed' ? 'payment_failed' : l.status === 'expired' ? 'plan_ended' : null);
+
+/** Puede restablecer la contraseña o recuperar la clave: la cuenta está activa o se arregla pagando. */
+const canRecover = (l) => !!l && (l.status === 'active' || !!payToReturn(l));
+
 /** El plan se acaba ya (fin de la suscripción, devolución entera o desistimiento) y se cierran las sesiones. Una cuenta revocada
  *  sigue revocada. */
 function endPlan(license_id, ends_at = null) {
@@ -88,7 +95,8 @@ function insertWithdrawal(w) {
 }
 const getWithdrawal = (id) => all('id = ?', id)[0];
 /** El desistimiento ya hecho de ese contrato desde la cuenta, si lo hay. */
-const withdrawalOf = (license_id, contract) => all("license_id = ? AND contract = ? AND source = 'account'", license_id, contract)[0];
+// el último: quien desiste, vuelve a contratar y desiste otra vez tiene dos (S24)
+const withdrawalOf = (license_id, contract) => all("license_id = ? AND contract = ? AND source = 'account'", license_id, contract).pop();
 /** El que tiene pendiente devolver ese cobro de Stripe. */
 const withdrawalByPayment = (pi) => all('refunded_at IS NULL AND instr(payments, ?) > 0', JSON.stringify(pi))[0];
 
@@ -108,4 +116,4 @@ const exportWithdrawals = (license_id) => all('license_id = ?', license_id)
 /** Al borrar la cuenta: fuera el nombre y el correo. */
 const forgetPerson = (license_id) => getDB().prepare('UPDATE withdrawals SET name = NULL, email = NULL WHERE license_id = ?').run(license_id);
 
-module.exports = { runBillingSchema, setBilling, endPlan, insertWithdrawal, getWithdrawal, withdrawalOf, withdrawalByPayment, updateWithdrawal, openWithdrawals, recentForms, exportWithdrawals, forgetPerson };
+module.exports = { runBillingSchema, setBilling, endPlan, payToReturn, canRecover, insertWithdrawal, getWithdrawal, withdrawalOf, withdrawalByPayment, updateWithdrawal, openWithdrawals, recentForms, exportWithdrawals, forgetPerson };

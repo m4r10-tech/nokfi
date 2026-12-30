@@ -61,6 +61,8 @@ const { securityNotice } = require('../utils/securityEmails');
 
 const { sanitizeFreeText, bodyStr } = require('../utils/sanitize'); // antes definido aquí abajo
 const { isEmail } = require('../utils/email');
+const Email = require('../services/accountEmail');
+const { payToReturn, canRecover } = require('../db/billing');
 const safe = require('../utils/safeRoute');
 const { sendPasswordResetEmail, sendPasswordResetLimitEmail, sendRecoveryOtpEmail, sendRecoveredKeysEmail } = require('../utils/mailer');
 const { aiQuotaForPlan } = require('../db/database');
@@ -200,11 +202,12 @@ router.post('/login', (req, res) => {
     // S15b (U4): bloqueada por una renovación rechazada. Solo con la contraseña
     // correcta se dice que está bloqueada y se da una sesión que únicamente sirve
     // para pagar un plan nuevo (POST /api/payments/stripe/resume-checkout).
-    if (license.blocked_reason === 'payment_failed' && license.status !== 'revoked' && isPasswordSet(license)) {
+    // S24: igual con quien canceló y se le acabó el plan: con su contraseña puede volver a pagar y sigue con sus datos.
+    const reason = payToReturn(license);
+    if (reason && isPasswordSet(license)) {
       if (!checkPassword(req, res, license, password, wrong)) return;
-      const { token } = openResumeSession(req, license);
-      audit('LOGIN_BLOCKED_PAYMENT_FAILED', { license_id: license.id, ip });
-      return res.status(403).json({ error: 'account_blocked', reason: 'payment_failed', resume_token: token, email: license.email, plan: license.plan, buyer: buyerOf(license) });
+      audit(reason === 'payment_failed' ? 'LOGIN_BLOCKED_PAYMENT_FAILED' : 'LOGIN_PLAN_ENDED', { license_id: license.id, ip });
+      return res.status(403).json({ error: 'account_blocked', ...toPay(req, license) });
     }
     audit('LOGIN_FAILED_INACTIVE', { license_id: license.id, ip, detail: `status=${license.status}` });
     // Bloqueada sin contraseña todavía (nunca activada): como en una cuenta
@@ -379,7 +382,7 @@ router.post('/request-password-reset', safe(async (req, res) => {
     message: 'Si los datos son correctos, recibirás un email con instrucciones para restablecer tu contraseña.'
   };
 
-  if (!license || license.status !== 'active') {
+  if (!canRecover(license)) {
     audit('PASSWORD_RESET_REQUEST_INVALID', { ip: req.ip, detail: `email=${email}` });
     return res.json(genericResponse);
   }
@@ -438,7 +441,7 @@ router.post('/confirm-password-reset', (req, res) => {
   }
 
   const license = getLicenseById(peeked.license_id);
-  if (!license || license.status !== 'active') {
+  if (!canRecover(license)) {
     return res.status(403).json({ error: 'license_inactive', message: 'Licencia no disponible.' });
   }
 
@@ -457,13 +460,11 @@ router.post('/confirm-password-reset', (req, res) => {
   // (un token robado deja de valer); solo queda la nueva que se crea aquí.
   deleteSessionsForLicense(license.id);
   invalidatePendingPasswordTokens(license.id); // S15b T4: otros enlaces pendientes, fuera
-  const { token: sessionToken, expires_at } = openSession(req, license);
+  const entry = entryOf(req, license);
 
   audit('PASSWORD_RESET_CONFIRMED', { license_id: license.id, ip: req.ip });
   passwordNotice(license);
-
-  const updatedLicense = getLicenseById(license.id);
-  res.json({ success: true, token: sessionToken, expires_at, license: publicLicenseView(updatedLicense) });
+  res.json({ success: true, ...entry });
 });
 
 /* ──────────────────────────────────────────────────────────
@@ -493,6 +494,14 @@ function publicLicenseView(license) {
 }
 
 /** S24: contraseña nueva. Los fallos de antes eran con la vieja, y el dueño tiene que enterarse. */
+/** S24: lo que recibe quien no puede entrar hasta que pague un plan: una sesión que solo sirve para eso. */
+const toPay = (req, license) => ({ reason: payToReturn(license), resume_token: openResumeSession(req, license).token, email: license.email, plan: license.plan, buyer: buyerOf(license) });
+/** Tras poner una contraseña nueva: la sesión o, si antes tiene que pagar, lo de arriba. */
+function entryOf(req, license) {
+  if (license.status !== 'active') return { account_blocked: true, ...toPay(req, license) };
+  const { token, expires_at } = openSession(req, license);
+  return { token, expires_at, license: publicLicenseView(getLicenseById(license.id)) };
+}
 function passwordNotice(license, access = accessCounts(license.id)) {
   clearFailures(license.id, 'login');
   securityNotice(license, 'password', access);
@@ -640,7 +649,7 @@ router.post('/resend-recovered-keys', safe(async (req, res) => {
   }
 
   const license = getLicenseById(row.license_id);
-  if (!license || license.status !== 'active') {
+  if (!canRecover(license)) {
     return res.status(403).json({ error: 'license_inactive', message: 'Licencia no disponible.' });
   }
 
@@ -683,7 +692,7 @@ router.post('/confirm-recovery', (req, res) => {
   if (!row) return expired();
 
   const anchor = getLicenseById(row.license_id);
-  if (!anchor || anchor.status !== 'active') {
+  if (!canRecover(anchor)) {
     return res.status(403).json({ error: 'license_inactive', message: 'Licencia no disponible.' });
   }
 
@@ -707,13 +716,16 @@ router.post('/confirm-recovery', (req, res) => {
   deleteSessionsForLicense(target.id);
   invalidatePendingPasswordTokens(target.id); // S15b T4: otros enlaces pendientes, fuera
   // Sesión para la licencia elegida (la que devuelve el login al usuario)
-  const { token: sessionToken, expires_at } = openSession(req, license);
+  const entry = entryOf(req, license);
 
   audit('PASSWORD_RESET_VIA_RECOVERY', { license_id: target.id, ip: req.ip });
   passwordNotice(license);
-
-  const updatedLicense = getLicenseById(target.id);
-  res.json({ success: true, token: sessionToken, expires_at, license: publicLicenseView(updatedLicense) });
+  res.json({ success: true, ...entry });
 });
+
+/* ── S24: el enlace del email para cambiar el de la cuenta, o para pararlo (services/accountEmail.js). Verlo no hace nada. ── */
+const LINK_GONE = { error: 'invalid_or_expired_token', message: 'Este enlace ya no vale. Puede haber caducado o haberse usado ya.' };
+router.post('/email-link/view', (req, res) => { const l = Email.view(req.body?.token); return l ? res.json(l) : res.status(400).json(LINK_GONE); });
+router.post('/email-link/use', safe(async (req, res) => { const l = await Email.use(req.body?.token, req.ip); return l ? res.json({ success: true, ...l }) : res.status(400).json(LINK_GONE); }));
 
 module.exports = router;

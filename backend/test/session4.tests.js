@@ -242,11 +242,13 @@ module.exports = async function session4Tests({ post, put, get, call, check, che
     await checkAsync('Cobros: email del cliente se guarda normalizado',
       patch(`/api/ledger/${ids[1]}`, { party_email: ' Pagos@ClienteB.test ' }, tok), r => r.status === 200);
     const { runAutoCollections } = require('../services/collections');
+    const mail4 = require('./fixtures/stripe-falso')('s4c'); // S24: sin servicio de correo ya no se da por enviado
     const c0 = await runAutoCollections(new Date('2026-03-15T09:00:00Z')); // vence (emisión+30) el 12-mar → 3 días
     const c1 = await runAutoCollections(new Date('2026-03-20T09:00:00Z')); // +8 días → etapa 1
     const c1b = await runAutoCollections(new Date('2026-03-25T09:00:00Z'));
     const c2 = await runAutoCollections(new Date('2026-04-12T09:00:00Z')); // +31 → etapa 2
     const cOld = await runAutoCollections(new Date('2026-10-01T09:00:00Z')); // >180 días → a mano
+    mail4.restore();
     check('Cobros: recordatorios a +7 y +30 días, sin repetir ni reclamar lo muy antiguo', () =>
       c0 === 0 && c1 === 1 && c1b === 0 && c2 === 1 && cOld === 0);
     await checkAsync('Cobros: GET /api/finance/receivables → auto_stage 2 y email del cliente',

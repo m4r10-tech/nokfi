@@ -24,6 +24,7 @@ function sections(l) {
       two_factor: require('../db/security').twoFactorStatus(id) // S24: si la tiene y desde cuándo (ni el secreto ni los códigos)
     }),
     withdrawals: () => require('../db/billing').exportWithdrawals(id), // S24: desistimientos
+    email_changes: () => all('SELECT old_email, new_email, created_at, confirmed_at, stopped_at FROM email_changes WHERE license_id = ? ORDER BY id'), // S24
     company_profile: () => getCompanyProfile(id),
     analyses: () => new Rows(listAnalyses(id, ALL), a => {
       const full = getAnalysis(id, a.id);

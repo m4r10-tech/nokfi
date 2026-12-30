@@ -9,6 +9,7 @@
  *   two_factor             verificación en dos pasos (services/twoFactor.js). `secret`, cifrado. `enabled_at` NULL = alta a medias:
  *                          no protege nada y caduca a los 10 minutos. `last_step`: último intervalo de 30 segundos aceptado, para
  *                          que un código no valga dos veces.
+ *   email_changes          cambio del email de la cuenta (services/accountEmail.js). De los dos enlaces, solo su hash.
  *   two_factor_codes       códigos de recuperación, solo su hash. No dependen del secreto del servidor.
  */
 
@@ -48,6 +49,19 @@ function runSecuritySchema(db) {
       used_at    TEXT    DEFAULT NULL,
       PRIMARY KEY (license_id, code_hash)
     );
+    CREATE TABLE IF NOT EXISTS email_changes (
+      id           INTEGER PRIMARY KEY AUTOINCREMENT,
+      license_id   INTEGER NOT NULL REFERENCES licenses(id) ON DELETE CASCADE,
+      old_email    TEXT    NOT NULL,
+      new_email    TEXT    NOT NULL,
+      confirm_hash TEXT    NOT NULL UNIQUE,   -- enlace al email nuevo
+      stop_hash    TEXT    NOT NULL UNIQUE,   -- enlace al de antes
+      created_at   TEXT    NOT NULL DEFAULT (datetime('now')),
+      confirmed_at TEXT    DEFAULT NULL,
+      stopped_at   TEXT    DEFAULT NULL,
+      stripe_due   INTEGER NOT NULL DEFAULT 0 -- 1: falta decírselo a Stripe
+    );
+    CREATE INDEX IF NOT EXISTS idx_email_changes_license ON email_changes (license_id);
   `);
 }
 

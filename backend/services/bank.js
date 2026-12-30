@@ -16,6 +16,7 @@ const { sanitizeFreeText } = require('../utils/sanitize');
 const { maskIban } = require('../utils/iban');
 
 const MAX_ROWS = 3000;
+const COMBO_ONE = 20000, COMBO_ALL = 300000; // topes al buscar qué facturas suman un ingreso (en uno y en todos): sin ellos, miles de facturas paran el servidor
 const r2 = (n) => Math.round(n * 100) / 100;
 const fold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const realDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v)) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
@@ -60,10 +61,49 @@ const evidence = (m, e) => (hasNumber(m.concept, e.number) ? 2 : hasName(m.conce
 /** Salidas que no llevan factura: impuestos, nóminas, comisiones, traspasos… */
 const NO_INVOICE = /\b(aeat|agencia tributaria|agencia estatal|hacienda|impuestos?|tributos?|tgss|seguridad social|cuota autonomos?|nominas?|comision(es)?|intereses|traspaso|cajero|reintegro|prestamo|hipoteca|amortizacion|embargo)\b/;
 
+/** Las facturas pendientes de cada empresa que tenga más de una, de mayor a menor. */
+function byParty(list) {
+  const by = new Map();
+  for (const e of list) {
+    const k = e.nif || fold(e.party).trim();
+    if (!k) continue;
+    if (!by.has(k)) by.set(k, []);
+    by.get(k).push({ e, c: Math.round(e.total * 100) });
+  }
+  return [...by.values()].filter(g => g.length > 1).map(g => g.sort((a, b) => b.c - a.c));
+}
+
+/**
+ * S24: un solo ingreso (o pago) por varias facturas de la misma empresa → esas facturas, o null. Solo si hay una única combinación que
+ * suma exacto: con dos, o con tantas facturas que no da tiempo a mirarlas todas, no se propone ninguna. `left.steps` se va gastando.
+ */
+function onlyCombo(m, all, left) {
+  const want = Math.round(Math.abs(m.amount) * 100), found = [];
+  let own = COMBO_ONE;
+  const spend = (n) => { own -= n; left.steps -= n; return own >= 0 && left.steps >= 0; };
+  if (!spend(all.reduce((s, g) => s + g.length, 0))) return null;
+  let groups = all.map(g => g.filter(x => x.e.date <= m.date)).filter(g => g.length > 1);
+  const named = groups.length > 1 ? groups.filter(g => g.some(x => evidence(m, x.e))) : []; // si el banco dice de quién es, solo las suyas
+  if (named.length) groups = named;
+  for (const g of groups) {
+    const rest = new Array(g.length + 1).fill(0), pick = [];
+    for (let i = g.length - 1; i >= 0; i--) rest[i] = rest[i + 1] + g[i].c;
+    const go = (i, need) => {
+      if (found.length > 1 || !spend(1)) return;
+      if (!need) { found.push(pick.map(x => x.e)); return; }
+      if (rest[i] < need) return;
+      if (g[i].c <= need) { pick.push(g[i]); go(i + 1, need - g[i].c); pick.pop(); }
+      go(i + 1, need);
+    };
+    go(0, want);
+  }
+  return own >= 0 && left.steps >= 0 && found.length === 1 && found[0].length > 1 ? found[0] : null;
+}
+
 /** Clasifica los movimientos sin resolver. Puro: no toca la base de datos. */
 function classify(movements, entries, ref) {
-  const linked = new Set(movements.map(m => m.ledger_entry_id).filter(Boolean));
-  const shape = (e, total = e.total) => ({ id: e.id, total: r2(total), date: e.invoice_date, party: e.party_name || e.party_nif || '', number: e.invoice_number || '' });
+  const linked = new Set(movements.flatMap(B.entriesOf));
+  const shape = (e, total = e.total) => ({ id: e.id, total: r2(total), date: e.invoice_date, party: e.party_name || e.party_nif || '', nif: e.party_nif || '', number: e.invoice_number || '' });
   const pend = receivables(entries, ref).pending.map(p => shape(p)).filter(p => !linked.has(p.id));
   const owed = entries.filter(e => e.type === 'expense' && !e.paid && !linked.has(e.id)).map(e => shape(e));
   const paid = entries.filter(e => e.paid && !linked.has(e.id) && !e.is_rectification)
@@ -97,11 +137,14 @@ function classify(movements, entries, ref) {
     if (p.o.group || taken.has(p.e.id)) continue;
     taken.add(p.e.id); p.o.group = 'already'; p.o.entry = p.e;
   }
-  return open.map(({ m, c, sure, group, entry }) => {
-    const g = group || (c.length ? 'doubt' : m.amount > 0 ? 'income' : NO_INVOICE.test(fold(m.concept)) ? 'other' : 'missing');
+  // Lo que queda: ¿son varias facturas en un solo ingreso? Las que ya son de otro movimiento no cuentan.
+  const left = { steps: COMBO_ALL }, free = (l) => byParty(l.filter(e => !uses.has(e.id))), ins = free(pend), outs = free(owed);
+  for (const o of open) if (!o.group && !o.c.length && (o.m.amount > 0 || !NO_INVOICE.test(fold(o.m.concept)))) o.combo = onlyCombo(o.m, o.m.amount > 0 ? ins : outs, left);
+  return open.map(({ m, c, sure, group, entry, combo }) => {
+    const g = group || (c.length || combo ? 'doubt' : m.amount > 0 ? 'income' : NO_INVOICE.test(fold(m.concept)) ? 'other' : 'missing');
     const pub = (e) => ({ id: e.id, party_name: e.party, invoice_number: e.number, invoice_date: e.date, total: e.total });
     return { id: m.id, date: m.date, amount: m.amount, concept: m.concept, group: g,
-      candidates: g === 'sure' ? [pub(sure)] : g === 'doubt' ? c.slice(0, 8).map(pub) : [], entry: entry && g === 'already' ? pub(entry) : null };
+      candidates: g === 'sure' ? [pub(sure)] : g === 'doubt' ? c.slice(0, 8).map(pub) : [], entry: entry && g === 'already' ? pub(entry) : null, ...(combo ? { combo: combo.map(pub) } : {}) };
   });
 }
 
@@ -110,8 +153,8 @@ function overview(license_id) {
   const byId = new Map(entries.map(e => [e.id, e]));
   const open = classify(rows, entries, F.todayIso());
   const done = rows.filter(m => m.status).map(m => {
-    const e = byId.get(m.ledger_entry_id);
-    return { id: m.id, date: m.date, amount: m.amount, concept: m.concept, group: m.status === 'matched' ? 'done' : 'ignored', candidates: [], entry: e ? { id: e.id, party_name: e.party_name, invoice_number: e.invoice_number, invoice_date: e.invoice_date, total: e.total } : null };
+    const list = B.entriesOf(m).map(id => byId.get(id)).filter(Boolean).map(e => ({ id: e.id, party_name: e.party_name, invoice_number: e.invoice_number, invoice_date: e.invoice_date, total: e.total }));
+    return { id: m.id, date: m.date, amount: m.amount, concept: m.concept, group: m.status === 'matched' ? 'done' : 'ignored', candidates: [], entry: list[0] || null, ...(list.length > 1 ? { combo: list } : {}) };
   });
   const movements = [...open, ...done].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
   const counts = { sure: 0, doubt: 0, already: 0, missing: 0, income: 0, other: 0, done: 0, ignored: 0 };
@@ -145,19 +188,27 @@ function importRows(license_id, raw, balance) {
   return { added, already_known: list.length - added, balance_updated };
 }
 
-/** Confirma parejas movimiento ↔ factura: marca la factura cobrada o pagada el día del movimiento. */
+/** Confirma parejas movimiento ↔ factura (o facturas, con `ledger_entry_ids`): quedan cobradas o pagadas el día del movimiento. */
 function confirm(license, items) {
   // Se vuelve a clasificar con el libro de ahora: puede haber cambiado desde que se pintó la pantalla.
   const rows = new Map(classify(B.listMovements(license.id), F.allEntries(license.id), F.todayIso()).map(x => [x.id, x]));
   const failed = [], used = new Set(); let confirmed = 0;
   for (const it of items) {
-    const row = rows.get(Number(it?.id)), entryId = Number(it?.ledger_entry_id);
+    const row = rows.get(Number(it?.id)), ids = Array.isArray(it?.ledger_entry_ids) ? [...new Set(it.ledger_entry_ids.map(Number))] : [Number(it?.ledger_entry_id)];
     if (!row) { failed.push({ id: it?.id ?? null, error: 'movement_not_open' }); continue; }
-    if (used.has(entryId) || !row.candidates.some(c => c.id === entryId)) { failed.push({ id: row.id, error: 'entry_not_valid' }); continue; }
-    const out = require('./invoicing').updateLedgerEntry({ license, id: entryId, patch: { paid: true, paid_at: row.date } });
-    if (!out || out.error) { failed.push({ id: row.id, error: 'entry_not_valid' }); continue; }
-    B.setMovement(license.id, row.id, { status: 'matched', ledger_entry_id: entryId, marked: 1 });
-    used.add(entryId); rows.delete(row.id); confirmed++;
+    const offered = ids.length > 1 ? row.combo?.length === ids.length && row.combo.every(c => ids.includes(c.id)) : row.candidates.some(c => c.id === ids[0]);
+    if (!offered || ids.some(id => used.has(id))) { failed.push({ id: row.id, error: 'entry_not_valid' }); continue; }
+    try {
+      getDB().transaction(() => { // o todas, o ninguna
+        for (const id of ids) {
+          const out = require('./invoicing').updateLedgerEntry({ license, id, patch: { paid: true, paid_at: row.date } });
+          if (!out || out.error) throw Object.assign(new Error('entry_not_valid'), { entry: true });
+        }
+        B.setMovement(license.id, row.id, { status: 'matched', entries: ids, marked: 1 });
+      })();
+    } catch (e) { if (!e.entry) throw e; failed.push({ id: row.id, error: 'entry_not_valid' }); continue; }
+    for (const id of ids) used.add(id);
+    rows.delete(row.id); confirmed++;
   }
   return { confirmed, failed };
 }
@@ -169,8 +220,10 @@ function setState(license, id, action) {
   if (action === 'ignore') return !m.status && B.setMovement(license.id, id, { status: 'ignored' });
   if (!m.status) return false;
   if (m.marked) {
-    const e = F.getEntry(license.id, m.ledger_entry_id);
-    if (e?.paid && String(e.paid_at).slice(0, 10) === m.date) require('./invoicing').updateLedgerEntry({ license, id: e.id, patch: { paid: false } });
+    for (const id2 of B.entriesOf(m)) {
+      const e = F.getEntry(license.id, id2);
+      if (e?.paid && String(e.paid_at).slice(0, 10) === m.date) require('./invoicing').updateLedgerEntry({ license, id: e.id, patch: { paid: false } });
+    }
   }
   return B.setMovement(license.id, id, { status: '' });
 }

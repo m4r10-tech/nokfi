@@ -10,7 +10,7 @@
 > contraseña**, con verificación en dos pasos opcional. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2776**.
+> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2803**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -111,7 +111,7 @@ contraseña a una cuenta con la verificación en dos pasos.
 | 200 | `{ two_factor_required: true }` | Contraseña correcta, falta el código (arriba) |
 | 409 | `{ error: "not_activated" }` | No tiene contraseña → flujo `/activate` (también si está bloqueada por impago y nunca se activó) |
 | 401 | `{ error: "invalid_credentials" }` | Credenciales incorrectas (mensaje SIEMPRE genérico) |
-| 403 | `{ error: "account_blocked", reason: "payment_failed", resume_token, email, plan, buyer }` | Cuenta bloqueada por una renovación rechazada **y contraseña correcta**. `resume_token` solo sirve para `POST /api/payments/stripe/resume-checkout` (con contraseña mala → 401 genérico). S24: dura 2 horas, no abre ninguna otra ruta y se cierra al pagar; después se entra con la contraseña |
+| 403 | `{ error: "account_blocked", reason, resume_token, email, plan, buyer }` | No puede entrar hasta que pague un plan **y la contraseña es correcta**. `reason`: `payment_failed` (una renovación rechazada) o `plan_ended` (S24: canceló y se le acabó). `resume_token` solo sirve para `POST /api/payments/stripe/resume-checkout` (con contraseña mala → 401 genérico). S24: dura 2 horas, no abre ninguna otra ruta y se cierra al pagar; después se entra con la contraseña |
 | 429 | `{ error: "too_many_attempts", retry_after }` | Fallos seguidos (arriba) |
 | 400 | `{ error: "invalid_input" }` | Formato inválido |
 
@@ -172,6 +172,7 @@ Desde el enlace del email. **Setea contraseña y crea sesión** (no hace falta l
 | Status | Body | Cuándo |
 |--------|------|--------|
 | 200 | `{ success: true, token, expires_at, license }` | Reset confirmado — sesión activa |
+| 200 | `{ success: true, account_blocked: true, reason, resume_token, email, plan, buyer }` | S24: contraseña cambiada, pero antes de entrar tiene que pagar un plan (como el 403 del login) |
 | 200 | `{ two_factor_required: true }` | Falta el código: ni cambia la contraseña ni se gasta el enlace (S24) |
 | 400 | `{ error: "missing_token" \| "weak_password" \| "invalid_or_expired_token" }` | |
 | 403 | `{ error: "license_inactive" }` | revocada/suspendida en el ínterin |
@@ -188,6 +189,8 @@ Prueba de identidad: posesión del buzón de email (OTP de 6 dígitos, 10 min,
 máx. 5 intentos, máx. 3 solicitudes/hora por email). El email NUNCA lleva la
 clave; esta solo se muestra en pantalla tras verificar el OTP. Todos bajo el
 `authLimiter` global de `/api/auth/*`.
+
+Salen también las claves de las cuentas que pueden volver pagando un plan (S24), detrás de las activas.
 
 **Multi-licencia:** un email puede tener varias licencias activas. El
 `recovery_token` se ancla a la primera (FK obligatoria), pero
@@ -226,9 +229,19 @@ Cambia la contraseña SOLO de la licencia indicada (del email verificado),
 | Status | Body | Cuándo |
 |--------|------|--------|
 | 200 | `{ success: true, token, expires_at, license }` | Contraseña cambiada, sesión activa |
+| 200 | `{ success: true, account_blocked: true, reason, resume_token, email, plan, buyer }` | S24: contraseña cambiada, pero antes de entrar tiene que pagar un plan |
 | 200 | `{ two_factor_required: true }` | Esa licencia tiene la verificación en dos pasos y falta el código: no cambia nada y el `recovery_token` sigue valiendo (S24) |
 | 400 | `{ error: "missing_token" \| "invalid_input" \| "weak_password" \| "invalid_or_expired_token" \| "license_key_mismatch" }` | `license_key_mismatch`: la clave no pertenece al email verificado (el `recovery_token` no se gasta: se puede elegir otra) |
 | 403 | `{ error: "license_inactive" }` | revocada/suspendida en el ínterin |
+
+### El enlace para cambiar el email de la cuenta (S24)
+El cambio se pide en `POST /api/security/email` (§10). El token va en el `#` del enlace (`/app/correo#<token>`) y en el cuerpo.
+
+- `POST /api/auth/email-link/view` `{ token }` → `{ action: "confirm" | "stop", from, to, changed }`. No cambia nada.
+- `POST /api/auth/email-link/use` `{ token }` → lo mismo con `success: true`. `confirm` (llega al email nuevo, vale 1 hora): la cuenta pasa a
+  ese email y Stripe también. `stop` (llega al de antes, vale 7 días aunque ya haya cambiado): vuelve el de antes, se cierran las sesiones y
+  devuelve `reset_token` para `confirm-password-reset`.
+- `400 invalid_or_expired_token`: caducado, usado o parado.
 
 ### Shape del objeto `license` (`publicLicenseView`, común a activate/login/verify/confirm-password-reset/confirm-recovery)
 Desde la S24 no lleva la clave de licencia (`key`): se ve con la contraseña en `reveal-key`.
@@ -540,7 +553,7 @@ una sola vez por sesión, nunca este endpoint.
 `500 stripe_not_configured | stripe_price_not_configured` · `502 stripe_error`.
 
 ### `POST /api/payments/stripe/resume-checkout`  *(auth: Bearer = `resume_token` del login)*
-**Body:** `{ plan, locale?, embedded? }`. Solo para cuentas bloqueadas por impago. Checkout
+**Body:** `{ plan, locale?, embedded? }`. Solo para cuentas bloqueadas por impago o a las que se les acabó el plan (S24). Checkout
 del plan elegido (sin trial, se cobra hoy) para el **mismo cliente**; al pagarse,
 `checkout.session.completed` (con `metadata.resume_license_id`) reactiva la misma
 licencia. Stripe vuelve a `/login?resumed=1` (o `?resume_cancelled=1`).
@@ -700,14 +713,14 @@ puso la contraseña en esa sesión (entrar cuenta), `403 { error: "confirm_requi
 
 | Ruta | Qué hace |
 |---|---|
-| `GET/POST /api/ledger`, `PATCH/DELETE /api/ledger/:id` | Libro de facturas recibidas y emitidas (base, IVA, IRPF, total, cobro y su fecha `paid_at`). Fechas reales (`2026-02-30` → 400); la retención se guarda en positivo; un `paid_at` vacío sobre un apunte que sigue cobrado no borra su fecha de cobro. `GET` devuelve además `has_any` (el libro tiene apuntes aunque el periodo pedido no tenga ninguno). **S20, gastos metidos tarde (art. 99 LIVA)**: `vat_period` (`'2026-Q2'`, opcional, solo en gastos) es el trimestre en que se desgrava el IVA; `null` = el de la fecha de la factura. Va desde el trimestre de la factura hasta el actual; si no, `400 invalid_input` con `field: 'vat_period'` (también en un ingreso, al crearlo o al editarlo; si un gasto pasa a ingreso, se borra). Al editar solo se comprueba si cambian el trimestre o la fecha. `POST` devuelve además `late_vat`: `[{ index, suggested_vat_period }]` con los gastos de un trimestre cuyo 303 ya venció y sin `vat_period` (se propone el trimestre actual). `GET ?from&to` devuelve `vat_moved_in`: el IVA de los gastos con fecha fuera del periodo que se desgravan en él (0 sin `from` y `to`), para que la pantalla del libro cuadre con el 303 |
+| `GET/POST /api/ledger`, `PATCH/DELETE /api/ledger/:id` | Libro de facturas recibidas y emitidas (base, IVA, IRPF, total, cobro y su fecha `paid_at`). Fechas reales (`2026-02-30` → 400); la retención se guarda en positivo; un `paid_at` vacío sobre un apunte que sigue cobrado no borra su fecha de cobro. `GET` devuelve además `truncated` (S24: hay más de 5.000 apuntes en ese periodo y solo salen los 5.000 más recientes) y `has_any` (el libro tiene apuntes aunque el periodo pedido no tenga ninguno). **S20, gastos metidos tarde (art. 99 LIVA)**: `vat_period` (`'2026-Q2'`, opcional, solo en gastos) es el trimestre en que se desgrava el IVA; `null` = el de la fecha de la factura. Va desde el trimestre de la factura hasta el actual; si no, `400 invalid_input` con `field: 'vat_period'` (también en un ingreso, al crearlo o al editarlo; si un gasto pasa a ingreso, se borra). Al editar solo se comprueba si cambian el trimestre o la fecha. `POST` devuelve además `late_vat`: `[{ index, suggested_vat_period }]` con los gastos de un trimestre cuyo 303 ya venció y sin `vat_period` (se propone el trimestre actual). `GET ?from&to` devuelve `vat_moved_in`: el IVA de los gastos con fecha fuera del periodo que se desgravan en él (0 sin `from` y `to`), para que la pantalla del libro cuadre con el 303 |
 | `GET /api/finance/taxes` · `PUT /api/finance/reserve` | 303 (descontando la cuota a compensar de trimestres anteriores del año: `vat.previous_compensation`) y 130 del trimestre desde el libro; lo apartado para Hacienda. El IVA de un gasto con `vat_period` cuenta en ese trimestre (no en el de su fecha); el 130 no cambia (es acumulado por fecha) |
-| `GET /api/finance/receivables` · `POST /api/finance/collection-email` | Cobros pendientes y email de reclamación (amable, firme, formal; sin `tone`, amable). La IA sabe si es el primer aviso o cuántos recordatorios automáticos se han enviado; la web lo redacta solo al pulsar «Redactar el email» |
+| `GET /api/finance/receivables` · `POST /api/finance/receivables/:id/claimed` · `POST /api/finance/collection-email` | Cobros pendientes (con `auto_stage`, el último aviso de 3, y `last_claim`, el día) y email de reclamación (amable, firme, formal; sin `tone`, amable). La IA sabe si es el primer aviso o cuántos se han enviado; la web lo redacta solo al pulsar «Redactar el email». `claimed` (S24): el dueño dice que lo ha enviado; cuenta como el aviso que tocaba y nadie más escribe a ese cliente por esa factura en 14 días. `409 already_paid` |
 | `GET /api/finance/leaks` · `POST/DELETE /api/finance/leaks/dismiss` | Fugas de dinero (suscripciones, subidas de proveedores…) |
 | `GET /api/finance/forecast` · `GET /api/finance/benchmark` | Previsión de caja y comparación con el sector |
 | `GET /api/finance/calendar?year=` | Calendario fiscal (`utils/fiscalCalendar.js`; la web pública usa una copia en `frontend/src/utils/fiscalCalendar.js`, comprobada con `npm run check:seo`) |
 | `GET /api/dashboard` | Resumen del panel de inicio. S21: lleva `approvals` (lo que espera el sí del dueño, §13 bis) y `automations` (`{ on, issues }`, §9 bis) |
-| `GET /api/bank` · `POST /api/bank/import` · `POST /api/bank/confirm` · `POST /api/bank/:id` · `DELETE /api/bank` | **S21, extracto del banco.** El archivo se lee en el navegador; aquí llegan solo fecha, importe y concepto. `GET` → `{ movements, counts, from, to, balance }`, cada movimiento con su `group` (`sure`, `doubt`, `already`, `missing`, `income`, `other`, `done` o `ignored`) y las facturas que pueden ser (`candidates`). `import` `{ movements: [{ date, amount, concept? }], balance?: { amount, date } }` (1 a 3.000) → 201 con `added`, `already_known` y `balance_updated`: subir dos veces lo mismo no lo duplica, un saldo más viejo no pisa al guardado y de un IBAN en el concepto quedan los 4 últimos. `confirm` `{ items: [{ id, ledger_entry_id }] }` (1 a 500) marca la factura como cobrada o pagada el día del movimiento → `{ confirmed, failed }` (`movement_not_open`, `entry_not_valid`). `/:id` `{ action: 'ignore' \| 'restore' }`. `DELETE` borra los movimientos; lo ya confirmado se queda |
+| `GET /api/bank` · `POST /api/bank/import` · `POST /api/bank/confirm` · `POST /api/bank/:id` · `DELETE /api/bank` | **S21, extracto del banco.** El archivo se lee en el navegador; aquí llegan solo fecha, importe y concepto. `GET` → `{ movements, counts, from, to, balance }`, cada movimiento con su `group` (`sure`, `doubt`, `already`, `missing`, `income`, `other`, `done` o `ignored`) y las facturas que pueden ser (`candidates`; `combo` si es un solo ingreso o pago por varias facturas de la misma empresa: S24, solo si hay una única combinación que suma exacto). `import` `{ movements: [{ date, amount, concept? }], balance?: { amount, date } }` (1 a 3.000) → 201 con `added`, `already_known` y `balance_updated`: subir dos veces lo mismo no lo duplica, un saldo más viejo no pisa al guardado y de un IBAN en el concepto quedan los 4 últimos. `confirm` `{ items: [{ id, ledger_entry_id }] }` (1 a 500) marca la factura como cobrada o pagada el día del movimiento; con un `combo`, `ledger_entry_ids` con todas las suyas → `{ confirmed, failed }` (`movement_not_open`, `entry_not_valid`). `/:id` `{ action: 'ignore' \| 'restore' }`. `DELETE` borra los movimientos; lo ya confirmado se queda |
 
 ## 9. Emisión de facturas (`/api/invoicing`, sesión 11)  *(auth: Bearer)*
 
@@ -861,7 +874,7 @@ Cuánto quiere tener el dueño en el banco el último día de un mes. Una en mar
 | `/api/security/*` | Bearer | S24: verificación en dos pasos y lo que entra en la cuenta sin contraseña (abajo) |
 | `/api/oauth/*` (request, connections) | Bearer | S20: pantalla de permiso y conexiones OAuth del MCP (§13 ter). S24: al conectar una app se avisa al dueño por email |
 | `GET/POST /api/share`, `DELETE /api/share/:id` · `GET /api/shared/:token` | Bearer · público | Enlaces de solo lectura para la gestoría (la página `/compartido/:token` lleva `noindex`). Cada apunte lleva `vat_period` (S20; la página marca «IVA en 2T»). El token sale como `***` en el log de peticiones (URL y Referer) |
-| `/api/quarter/*` · `GET /api/shared/:token/package` | Bearer · público | S21, uso de la app: cierre del trimestre (qué falta, pedir facturas, paquete, documentos en `/files/:entryId`). El segundo descarga el ZIP del trimestre con un enlace enviado a la gestoría (404 en los demás enlaces). S24: el ZIP se manda según se hace (sin `Content-Length`), de uno en uno por cuenta; si en 50 segundos no le llega el turno, `503 busy` con `Retry-After`. S23: `storage` cuenta también los documentos subidos por la API (`loose`: los que aún no tienen apunte) y `DELETE /files` los borra con los demás |
+| `/api/quarter/*` · `GET /api/shared/:token/package` | Bearer · público | S21, uso de la app: cierre del trimestre (qué falta, pedir facturas, paquete, documentos en `/files/:entryId` y, los que aún no tienen apunte, `DELETE /loose/:id`). El segundo descarga el ZIP del trimestre con un enlace enviado a la gestoría (404 en los demás enlaces). S24: el ZIP se manda según se hace (sin `Content-Length`), de uno en uno por cuenta; si en 50 segundos no le llega el turno, `503 busy` con `Retry-After`. S23: `storage` cuenta también los documentos subidos por la API (`loose`: los que aún no tienen apunte) y `DELETE /files` los borra con los demás |
 | `/api/dev/*` (webhooks, deliveries, calls, clients, jobs, playground, agents) | Bearer | Panel de Desarrolladores de la app. S20: `GET /api/dev/calls/stats?days=7\|30\|90&key_id=&mode=&client=` → `{ days, totals: { calls, errors, error_rate, avg_ms, p95_ms, per_day }, daily: [{ date, ok, errors }], top_paths, top_errors }` (días de España; los ids de las rutas se agrupan como `:id`). S24: en `GET /api/dev/webhooks`, `key` (`id`, `name`, `revoked`) es la clave que lo dejó puesto; `null`, el dueño |
 | `POST /api/client-errors` | público, 20/min | Errores técnicos del frontend (`client_errors`). La tabla guarda como mucho 60 errores por minuto entre todas las fuentes (frontend y servidor) y 5.000 filas (se borran las más antiguas), y cada uno 30 días. S24: los tokens de los enlaces que lleguen en el mensaje o en la ruta se guardan como `***` |
 | `POST /api/events` | público, 30/min | **Sesión 12**: `{ name: 'cta_trial'|'checkout_start'|'tool_use', path }` → recuento por día, evento y ruta en `web_events` (sin IP, sin user-agent, sin cookies). Sale en el informe diario. `checkout_start` (S18d) = **página de pago abierta**: `/pago/<plan>` lo manda una sola vez por visita, cuando el formulario de Stripe se monta (o se sale a la página de Stripe); no se repite al cambiar de idioma, con «Reintentar» ni al volver con «atrás». En el informe sale como «páginas de pago abiertas». 204 / 400 |
@@ -876,6 +889,7 @@ Configuración › Seguridad. Con sesión y `Cache-Control: no-store`. Donde se 
 |---|---|---|---|
 | `GET /api/security` | — | `{ two_factor: { enabled, since, codes_left? }, keys, apps, webhooks }`: `codes_left`, los de recuperación que quedan; `keys` y `apps`, las que entran sin contraseña (las de prueba no cuentan); `webhooks`, los activos que dejó puestos una clave | |
 | `POST /api/security/confirm` | `{ password }` | `{ success: true }`: esta sesión puede crear claves y descargar los datos durante 10 minutos | |
+| `POST /api/security/email` | `{ password, code?, email }` | `{ success: true, email_change: { email } }`: manda un enlace al email nuevo y un aviso al de ahora, con otro para pararlo. No cambia nada hasta que se confirma (`/api/auth/email-link`, §1). Dos cuentas pueden tener el mismo email: si el nuevo ya existe, no se dice. `GET /api/security` enseña el que falta por confirmar en `email_change` | `400 invalid_email \| same_email`, `429 email_change_limit` (5 al día), `502 email_failed`, `503 email_unavailable` |
 | `DELETE /api/security/access` | — | `{ success: true, keys, apps, webhooks }`: corta todas las claves `nk_live_` y todas las apps conectadas, y apaga los webhooks que dejaron puestos las claves | |
 | `POST /api/security/two-factor/setup` | `{ password }` | `{ uri, secret, qr }`: el `otpauth://` para abrir la app del móvil, la clave para escribirla a mano y el QR (`data:image/svg+xml`). No protege nada todavía y caduca a los 10 minutos; pedirlo otra vez cambia la clave | `409 two_factor_on` |
 | `POST /api/security/two-factor/enable` | `{ code }` | `{ success: true, codes }`: activada. Los 10 códigos de recuperación **solo salen aquí**. Se cierran las demás sesiones | `400 two_factor_invalid \| two_factor_expired`, `409 two_factor_on` |
@@ -885,7 +899,7 @@ Configuración › Seguridad. Con sesión y `Cache-Control: no-store`. Donde se 
 Es el estándar que entienden todas las apps (RFC 6238: SHA-1, 6 números, 30 segundos). Las claves de API y las apps ya conectadas no
 piden nunca el código, y la pantalla lo dice.
 
-**Avisos por email al dueño** (`utils/securityEmails.js`), en su idioma y sin enlaces ni botones: contraseña cambiada, clave de API creada,
+**Avisos por email al dueño** (`utils/securityEmails.js`), en su idioma y sin enlaces ni botones (salvo el de un cambio de email, `utils/accountEmailMails.js`, que lleva el de pararlo): contraseña cambiada, clave de API creada,
 app conectada, verificación activada o quitada (por él o por soporte), códigos de recuperación nuevos, código de recuperación usado (y
 cuántos quedan), cinco fallos seguidos del código y un webhook que ha puesto una clave (§12).
 

@@ -81,6 +81,7 @@ router.get('/files/:entryId', (req, res) => {
   res.send(data);
 });
 router.delete('/files/:entryId', (req, res) => (Files.remove(req.license.id, idOf(req.params.entryId)) ? res.json({ success: true }) : res.status(404).json({ error: 'not_found' })));
+router.delete('/loose/:id', (req, res) => (Files.removeUpload(req.license.id, req.params.id) ? res.json({ success: true }) : res.status(404).json({ error: 'not_found' }))); // S24
 router.delete('/files', (req, res) => {
   const n = Files.removeAll(req.license.id);
   audit('FILES_DELETED', { license_id: req.license.id, ip: req.ip, detail: `n=${n}` });

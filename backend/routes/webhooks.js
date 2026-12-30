@@ -659,6 +659,8 @@ async function resumeBlockedLicense(event, session, ip) {
     recordPaymentEvent({ provider: 'stripe', event_id: event.id, event_type: event.type, license_id: license?.id || null, processed: true });
     return;
   }
+  // S24: a quien se le acabó el plan, que no le quede otra suscripción cobrando (p. ej. si se cerró a mano desde administración).
+  if (license.status === 'expired' && license.stripe_subscription_id && license.stripe_subscription_id !== subId) await stopSubscription(license.stripe_subscription_id);
   const amount_eur = session.amount_total ? session.amount_total / 100 : undefined;
   updateSubscription(license.id, {
     plan, status: 'active', blocked_reason: null, billing_model: 'subscription',

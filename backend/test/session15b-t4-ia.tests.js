@@ -214,7 +214,7 @@ module.exports = async function session15bT4IaTests({ post, put, get, call, chec
     check('S15b T4 5: sin tono, el email es el amable y la IA sabe que es el PRIMER aviso (no da a entender que ya se reclamó)',
       () => first.includes('amable y cercano') && first.includes('Es el primer aviso que recibe el cliente por esta factura'));
     check('S15b T4 5: tras un recordatorio automático, la IA sabe cuántos se han enviado',
-      () => later.includes('Nokfi ya le ha enviado 1 recordatorio automático') && !later.includes('Es el primer aviso'));
+      () => later.includes('Ya se le ha enviado 1 recordatorio por esta factura') && !later.includes('Es el primer aviso'));
     ai.restore();
   }
 };

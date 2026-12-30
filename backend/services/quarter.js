@@ -69,7 +69,7 @@ function overview(license, id) {
   const reqs = new Map(DB.listRequests(license.id).map(r => [r.movement_id, r])), docs = new Map(DB.listFiles(license.id).map(f => [f.ledger_entry_id, f]));
   const expenses = entries.filter(e => e.type === 'expense');
   const pub = (e) => ({ id: e.id, party_name: e.party_name || e.party_nif || '', invoice_number: e.invoice_number || '', invoice_date: e.invoice_date, total: e.total });
-  const u = DB.usage(license.id), now = parse(quarterOfDate(today)), options = [now];
+  const loose = require('../db/uploads').list(license.id), u = DB.usage(license.id), now = parse(quarterOfDate(today)), options = [now];
   while (options.length < 5) options.push(previous(options[options.length - 1]));
   return {
     quarter: q, today, closed: q.to < today, options: options.map(o => ({ id: o.id, label: o.label, n: o.n, year: o.year })),
@@ -81,7 +81,7 @@ function overview(license, id) {
     documents: expenses.map(e => { const f = docs.get(e.id); return { ...pub(e), file: f ? { name: f.name, bytes: f.bytes } : null }; }),
     counts: { income: entries.length - expenses.length, expenses: expenses.length, issued: D.listInvoices(license.id, { from: q.from, to: q.to, status: 'issued', limit: 1000 }).length },
     advisor: DB.getAdvisor(license.id), sends: DB.listSends(license.id, q.id).map(({ share_link_id: _s, ...s }) => s),
-    storage: { files: u.files, loose: require('../db/uploads').count(license.id), bytes: u.bytes, max: Files.QUOTA_BYTES } // S23: loose, los subidos por la API y aún sin apunte
+    storage: { files: u.files, loose: loose.length, loose_files: loose.map(f => ({ id: f.id, name: f.name, bytes: f.bytes, created_at: f.created_at })), bytes: u.bytes, max: Files.QUOTA_BYTES } // S23: loose, los subidos por la API y aún sin apunte
   };
 }
 

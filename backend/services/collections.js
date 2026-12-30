@@ -49,7 +49,7 @@ function stageFor(entry, today) {
 function nextStage(entry, today, sentStage = 0, lastSentDay = null) {
   const due = stageFor(entry, today);
   if (!due || due <= sentStage) return 0;
-  if (sentStage && lastSentDay && daysBetween(lastSentDay, today) < MIN_GAP_DAYS) return 0;
+  if (lastSentDay && daysBetween(lastSentDay, today) < MIN_GAP_DAYS) return 0;
   return sentStage + 1;
 }
 
@@ -88,8 +88,8 @@ function reminderState(e, today, { sent = 0, last = null, rules }) {
   if (sent >= STAGES.length) return no('all_sent');
   const stage = nextStage(e, today, sent, last);
   if (stage) return { can: true, stage, why_not: null, next_reminder_on: null };
-  const next = [addDays(due, STAGES.find(([, s]) => s === sent + 1)[0]), ...(sent && last ? [addDays(last, MIN_GAP_DAYS)] : [])].sort().pop();
-  return no(sent ? 'too_soon' : 'not_due_yet', next <= latest ? next : null);
+  const next = [addDays(due, STAGES.find(([, s]) => s === sent + 1)[0]), ...(last ? [addDays(last, MIN_GAP_DAYS)] : [])].sort().pop();
+  return no(last ? 'too_soon' : 'not_due_yet', next <= latest ? next : null);
 }
 
 /** Facturas que se pueden reclamar: sin cobrar, con email, no rechazadas ni de empresas bloqueadas por el dueño.
@@ -129,9 +129,21 @@ async function sendStage(lic, e, stage, sentAt) {
 /** S23: el aviso no llegó a salir (no hay servicio de email): como si no se hubiera enviado. */
 const forgetStage = (license_id, entry_id, stage) => getDB().prepare('DELETE FROM reminders_sent WHERE license_id = ? AND deadline_key = ? AND lead_days = ?').run(license_id, `collect-${entry_id}`, stage);
 
+/**
+ * S24: el dueño ha reclamado a mano y lo dice. Cuenta como el aviso que tocaba ya; si no tocaba ninguno (o ya se escribió hoy), se
+ * guarda solo el día, como etapa 0: no gasta ninguna, pero nadie más le escribe en MIN_GAP_DAYS.
+ */
+function noteClaim(license_id, e, now = new Date()) {
+  const today = now.toISOString().slice(0, 10), sent = sentStages(license_id)[e.id] || 0;
+  const stage = stageFor(e, today) > sent && lastSentDays(license_id)[e.id] !== today ? sent + 1 : 0;
+  getDB().prepare('INSERT INTO reminders_sent (license_id, deadline_key, lead_days, sent_at) VALUES (?, ?, ?, ?) ON CONFLICT DO UPDATE SET sent_at = excluded.sent_at')
+    .run(license_id, `collect-${e.id}`, stage, now.toISOString().slice(0, 19).replace('T', ' '));
+  return stage;
+}
+
 async function runAutoCollections(now = new Date()) {
-  // Programador horario: no enviar emails de madrugada (07:00 UTC ≈ 09:00 en España).
-  if (now.getUTCHours() < 7) return 0;
+  // Programador horario: solo de día, como las automatizaciones (7 a 19 UTC ≈ 9 a 21 en España).
+  if (now.getUTCHours() < 7 || now.getUTCHours() >= 19) return 0;
   const today = now.toISOString().slice(0, 10);
   // S21: si la lleva la automatización «Reclamar cobros» (que puede pedir permiso), aquí no se envía nada.
   const licenses = getDB().prepare(`
@@ -158,7 +170,9 @@ async function runAutoCollections(now = new Date()) {
       }
       if (!Quota.allowSend(lic.id)) continue; // S24: no caben más: en otra pasada
       try {
-        if (await require('./events').as({ source: 'automation' }, () => sendStage(lic, e, stage, sentAt))) { sent++; n++; }
+        const out = await require('./events').as({ source: 'automation' }, () => sendStage(lic, e, stage, sentAt));
+        if (out === 'skipped') forgetStage(lic.id, e.id, stage); // no hay servicio de email: no ha salido
+        else if (out) { sent++; n++; }
       } catch (err) { console.error('[COLLECTIONS] Fallo enviando recordatorio de cobro:', err.message); }
     }
     // Lo que esperaba el sí y ya no hace falta (se cobró, se corrigió la dirección…) desaparece de Inicio.
@@ -169,4 +183,4 @@ async function runAutoCollections(now = new Date()) {
   return sent;
 }
 
-module.exports = { runAutoCollections, stageFor, nextStage, sentStages, lastSentDays, claimable, sendStage, forgetStage, reminderState, dueOf, MAX_OVERDUE, MIN_GAP_DAYS };
+module.exports = { runAutoCollections, stageFor, nextStage, sentStages, lastSentDays, claimable, sendStage, forgetStage, noteClaim, reminderState, dueOf, MAX_OVERDUE, MIN_GAP_DAYS };

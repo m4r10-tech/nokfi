@@ -36,7 +36,7 @@ const DAYTIME = [7, 19];
 function collectStage(due, today, first, sent, last) {
   const over = daysBetween(due, today);
   if (over > Coll.MAX_OVERDUE || sent >= 3 || over < first) return 0;
-  if (sent && last && daysBetween(last, today) < Coll.MIN_GAP_DAYS) return 0;
+  if (last && daysBetween(last, today) < Coll.MIN_GAP_DAYS) return 0; // S24: sin avisos pero con fecha, lo reclamó el dueño a mano
   return sent === 2 && over <= 60 ? 0 : sent + 1;
 }
 /**

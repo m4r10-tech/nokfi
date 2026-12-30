@@ -122,7 +122,7 @@ async function withdraw(license, { contract, name, lang }, ip) {
   // Desde aquí, sin esperas: con dos clics a la vez, el segundo se encuentra el primero ya hecho.
   const w = getDB().transaction(() => {
     const done = B.withdrawalOf(license.id, contract);
-    if (done) return done;
+    if (done && done.created_at >= open.since) return done; // S24: el de un contrato anterior no cuenta
     const packs = packsOf(getLicenseById(license.id), contract, at);
     for (const p of packs) revokePackCredits(p.purchase.id, p.left);
     if (contract === 'plan') B.endPlan(license.id, at.toISOString());

@@ -1079,12 +1079,13 @@ function verifyOtp(email, code) {
   return used === 1 ? { ok: true } : { ok: false, reason: 'no_code' };
 }
 
-/** Todas las licencias activas de un email (para mostrar sus claves tras el OTP). */
+/** Las licencias de un email que se pueden recuperar (para mostrar sus claves tras el OTP): las activas y, detrás, las que vuelven
+ *  pagando un plan (S24; las mismas que payToReturn de db/billing.js). */
 function getActiveLicensesByEmail(email) {
   return getDB().prepare(`
     SELECT id, key, plan, status FROM licenses
-    WHERE email = ? AND status = 'active'
-    ORDER BY created_at ASC
+    WHERE email = ? AND (status IN ('active', 'expired') OR (status <> 'revoked' AND blocked_reason = 'payment_failed'))
+    ORDER BY status = 'active' DESC, created_at ASC
   `).all(String(email).trim().toLowerCase());
 }
 

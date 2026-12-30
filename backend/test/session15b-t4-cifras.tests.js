@@ -126,11 +126,13 @@ module.exports = async function session15bT4CifrasTests({ post, put, get, call, 
       invoice_date: '2026-01-01', due_date: '2026-01-31', base: 1000, vat_rate: 21, vat_amount: 210, total: 1210 }] }, c.tok);
     const eid = r.data.ids?.[0];
     const stages = () => getDB().prepare("SELECT lead_days FROM reminders_sent WHERE license_id = ? AND deadline_key = ? ORDER BY lead_days").all(c.lid, `collect-${eid}`).map(x => x.lead_days).join(',');
+    const mailT4 = require('./fixtures/stripe-falso')('t4c'); // S24: sin servicio de correo ya no se da por enviado
     await C.runAutoCollections(new Date('2026-03-12T09:00:00Z')); // 40 días vencida
     const s1 = stages();
     await C.runAutoCollections(new Date('2026-03-13T09:00:00Z'));
     const s1b = stages();
     await C.runAutoCollections(new Date('2026-03-26T09:00:00Z')); // +14 días
+    mailT4.restore();
     const s2 = stages();
     check('S15b T4: al activar la reclamación con una factura muy vencida, el primer email es el amable y el firme llega 14 días después', () =>
       s1 === '1' && s1b === '1' && s2 === '1,2');

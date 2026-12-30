@@ -5,6 +5,7 @@
  *                                             (y los webhooks que siguen mandando datos y puso una clave)
  *   POST   /api/security/confirm              { password } → esta sesión queda confirmada 10 minutos (middleware/requireConfirmed.js)
  *   DELETE /api/security/access               corta todas las claves de API y todas las apps conectadas, y apaga esos webhooks
+ *   POST   /api/security/email                { password, code?, email } → manda un enlace al nuevo y avisa al de ahora
  *   POST   /api/security/two-factor/setup     { password } → { qr, secret, uri } para la app del móvil; vale 10 minutos
  *   POST   /api/security/two-factor/enable    { code } → activada, con sus 10 códigos de recuperación (solo salen aquí)
  *   POST   /api/security/two-factor/codes     { password, code } → 10 códigos nuevos; los de antes dejan de valer
@@ -23,6 +24,7 @@ const O = require('../db/oauth');
 const W = require('../db/webhooks');
 const S = require('../db/security');
 const T = require('../services/twoFactor');
+const Email = require('../services/accountEmail');
 const { checkPassword, checkCode } = require('../services/signIn');
 const { securityNotice } = require('../utils/securityEmails');
 const { bodyStr } = require('../utils/sanitize');
@@ -41,7 +43,7 @@ function passwordAndCode(req, res, next) {
 router.get('/', (req, res) => {
   const two_factor = S.twoFactorStatus(req.license.id);
   if (two_factor.enabled) two_factor.codes_left = S.codesLeft(req.license.id);
-  res.json({ two_factor, ...S.accessCounts(req.license.id), webhooks: W.activeByKeys(req.license.id).length });
+  res.json({ two_factor, ...S.accessCounts(req.license.id), webhooks: W.activeByKeys(req.license.id).length, email_change: Email.pending(req.license) });
 });
 
 router.post('/confirm', (req, res) => {
@@ -49,6 +51,12 @@ router.post('/confirm', (req, res) => {
   confirmSession(req.session.id);
   res.json({ success: true });
 });
+
+router.post('/email', safe(async (req, res) => {
+  if (!checkPassword(req, res, req.license, req.body?.password, { event: 'EMAIL_CHANGE_PASSWORD_FAILED' }) || !checkCode(req, res, req.license, 'session')) return;
+  const out = await Email.request(req.license, req.body?.email, req.ip);
+  res.status(out.status || 200).json(out.body);
+}));
 
 router.delete('/access', (req, res) => {
   const id = req.license.id, { keys, apps } = S.accessCounts(id);

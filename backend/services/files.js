@@ -30,7 +30,7 @@ function sniff(b) {
   if (/^\s*<\?xml/.test(b.subarray(0, 200).toString('utf8'))) return 'application/xml'; // \s ya incluye la marca BOM; repetirla aparte colgaba el servidor
   return null;
 }
-const cleanName = (n) => String(n || '').normalize('NFC').replace(/[\u0000-\u001f\u007f/\\:*?"<>|]/g, '_').replace(/^\.+/, '').trim().slice(0, 120);
+const cleanName = (n) => String(n || '').normalize('NFC').replace(/[\u0000-\u001f\u007f/\\:*?"<>|]/g, '_').replace(/^\.+/, '').trim().slice(0, 120).replace(/[\ud800-\udbff]$/, ''); // S24: sin medio emoji al cortar
 const key = () => require('./agents/secret').filesKey();
 const file = (disk_name) => path.join(DIR, disk_name);
 
@@ -107,6 +107,13 @@ function remove(license_id, entry_id) {
   unlink(f.disk_name);
   return true;
 }
+/** S24: uno solo de los que aún no tienen apunte. */
+function removeUpload(license_id, id) {
+  const u = U.list(license_id).find(x => x.id === id);
+  if (!u || !U.take(license_id, id)) return false;
+  unlink(u.disk_name);
+  return true;
+}
 function removeAll(license_id) {
   const all = [...DB.listFiles(license_id), ...U.list(license_id)];
   DB.deleteAllFiles(license_id); U.removeAll(license_id);
@@ -122,4 +129,4 @@ function sweep() {
   return n;
 }
 
-module.exports = { MAX_BYTES, QUOTA_BYTES, RETENTION_DAYS, DIR, EXT, sniff, cleanName, save, saveUpload, attach, copy, unlink, read, remove, removeAll, sweep, diskNameOf };
+module.exports = { MAX_BYTES, QUOTA_BYTES, RETENTION_DAYS, DIR, EXT, sniff, cleanName, save, saveUpload, attach, copy, unlink, read, remove, removeUpload, removeAll, sweep, diskNameOf };

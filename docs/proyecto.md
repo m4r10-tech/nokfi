@@ -32,7 +32,8 @@
   deja de funcionar, lo dicen Inicio y la propia pantalla (`services/automations/`). «Reclamar cobros» sustituye, mientras
   está encendida, a la reclamación automática de Cobros. S24: aunque una lo haga sola, si el email del cliente lo puso una IA y el
   dueño no lo ha dado por bueno, pregunta antes; también la reclamación de Cobros, las facturas que se repiten y la meta. Lo que no
-  cabe en el tope de emails del día (§7) espera y sale solo; la pantalla lo dice.
+  cabe en el tope de emails del día (§7) espera y sale solo; la pantalla lo dice. Y si el dueño reclama a mano desde Cobros y dice que lo ha
+  enviado, cuenta como el aviso que tocaba: nadie más escribe a ese cliente por esa factura en 14 días.
 - **Presupuestos (S21)**: Finanzas → Facturas → Presupuestos. Mismo cálculo, PDF y email que una factura (6 idiomas), con
   número propio (P2026-0001) y fecha de validez; se cambian o se borran hasta que se convierten en factura, una sola vez.
   No van al libro ni a VERI*FACTU (`services/invoicing/quotes.js`).
@@ -70,7 +71,8 @@
   fecha y se pregunta solo el envío, hasta una semana.
 - **Extracto del banco (S21)**: Finanzas → Banco lee en el navegador el extracto (Excel, CSV o Norma 43),
   propone qué factura es cada movimiento (importe y nombre o número), separa los pagos sin factura y pone el
-  saldo. Nada se marca como cobrado o pagado sin confirmarlo (`services/bank.js`, `middleware/bankFile.js`).
+  saldo. Nada se marca como cobrado o pagado sin confirmarlo (`services/bank.js`, `middleware/bankFile.js`). S24: si un solo ingreso paga
+  varias facturas del mismo cliente, las propone juntas, solo si hay una única combinación que suma exacto.
 - **Cierre del trimestre (S21)**: Finanzas → Trimestre dice qué pagos del banco siguen sin factura y qué gastos no tienen
   NIF o número, pide la factura al proveedor por email (y se la recuerda a los 7 y 14 días) y manda a la gestoría un
   enlace de 90 días con un ZIP: libro, facturas emitidas en PDF, documentos guardados y lista de lo que falta. Dos
@@ -79,7 +81,7 @@
 - **Documentos guardados (S21)**: solo si el dueño los adjunta o lo marca al leer facturas (apagado por defecto). Cifrados
   con AES-256-GCM en `<DB_PATH>.files/`, 4 MB por archivo, 200 MB por cuenta, 15 meses (`services/files.js`). S23: también los
   que sube una IA o un flujo del dueño, con el mismo cifrado, plazo y espacio; Finanzas → Trimestre dice cuántos hay y cuántos
-  siguen sin apunte (`db/uploads.js`).
+  siguen sin apunte (`db/uploads.js`); S24: esos se ven y se borran de uno en uno.
 - **De principio a fin desde una IA o un flujo (S23)**: por el MCP y la API se puede leer la factura de un proveedor, ver que no está
   repetida y apuntarla **con su documento** (el dueño dice que sí una vez); buscar en el libro con sus totales y corregir un apunte
   (el dueño ve el antes y el después); llevar la libreta de clientes; y enviar una factura emitida. Cambiar a quién se envía algo
@@ -156,7 +158,10 @@
   recuperar la cuenta hace falta también el código. Las claves de API y las apps ya conectadas no lo piden, y la pantalla lo dice: debajo salen
   cuántas hay, con un botón para cortarlas todas. Crear una clave o descargar los datos pide otra vez la contraseña si hace más de 10 minutos
   que se puso. Cada cambio de seguridad se avisa por email. Quien no la activa no nota nada. Ver §7.
-- **Tests**: `cd backend && node test/e2e.test.js` → **2776** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en menos de 20 s; con un nombre de bloque, solo ese). Frontend:
+  El **email de la cuenta** se cambia ahí mismo, con la contraseña: cambia cuando se confirma desde el nuevo, y desde el de antes se puede
+  parar durante 7 días (`services/accountEmail.js`, `/app/correo`). **Volver después de cancelar:** quien canceló y se le acabó el plan entra
+  con su contraseña (o poniendo otra), elige plan, paga y sigue con la misma clave y sus datos.
+- **Tests**: `cd backend && node test/e2e.test.js` → **2803** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en menos de 20 s; con un nombre de bloque, solo ese). Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente, `s22-acerte`, los cambios apuntados y su resultado, `s22-vacaciones`, una ausencia vista por el dueño y por su persona de confianza, `s22-meta`, una meta con sus pasos, la línea de Inicio y el día final, y `s22-version`, que «Recargar» trae la versión nueva aunque haya algo a medias; S23: `s23-fallos`, `/api-docs` completo y el registro de llamadas, y `s23-libro`, los permisos de corregir un apunte, cambiar un cliente, enviar una factura y apuntar una con su documento, vistos y aprobados por el dueño, y `s23-presupuestos`, los de enviar y facturar un presupuesto, emitir y enviar, repetir una factura y pedirla a un proveedor, y `s23-avisos`, los webhooks por grupos y la historia de un presupuesto hecha con clics y recibida en un receptor de verdad, y `s23-chat`, el permiso que pide una IA desde el chat, aprobado en `/app/permiso` mientras su petición espera, y `s23-n8n`, las seis plantillas de n8n y su descarga en cada idioma; S24: `s24-desistir`, contratar para el negocio o como particular y desistir, con la sesión iniciada y sin ella; `s24-cuentas`, la verificación en dos pasos de principio a fin, con el QR de la pantalla leído de verdad, y la contraseña que se pide otra vez, y `s24-agentes`, lo que una clave o una IA dejan puesto, webhooks y emails, el tope de emails del día y el máximo al día de los agentes).
 
@@ -327,7 +332,7 @@ nokfi/
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20), turns (turnos por
 │   │                   # cuenta para lo pesado), keepAlive, rateLimit y securityEmails (S24)
-│   └── test/           # e2e.test.js + session*.tests.js (2776)
+│   └── test/           # e2e.test.js + session*.tests.js (2803)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -400,6 +405,10 @@ horas y solo sirve para pagar) y `confirmed_at` (la última vez que se puso la c
 Fallos seguidos de cada cuenta (cuántos y cuándo fue el último); la verificación en dos pasos (su clave **cifrada**, desde cuándo está activa y
 el último código usado) y los códigos de recuperación (**solo su hash** y si se han usado). Se borran con la licencia; en «descargar mis datos»
 sale solo si la tiene y desde cuándo. La clave con la que se cifra no está en la base de datos: ver [`deploy.md`](deploy.md) §1.
+
+### `email_changes` (S24, `db/security.js`)
+Cambios de email de la cuenta: el de antes, el nuevo, el **hash** de los dos enlaces (confirmar y parar) y si falta decírselo a Stripe. Se borran
+a los 8 días y con la licencia; salen en «descargar mis datos».
 
 ### `email_sends` (S24, `db/emails.js`)
 Cuántos emails ha mandado cada cuenta a otras personas cada día, y cuántos entre todas. Solo el número, ni a quién ni qué, y una semana.
@@ -489,7 +498,8 @@ Cloudflare aporta anti-DDoS + WAF (ver `deploy.md`).
   - Con una sesión abierta que no es suya, alguien no puede llevarse los datos ni crear una clave de API: piden la contraseña si hace más de 10
     minutos que se puso. La clave de licencia ya no viaja al entrar: solo se ve con la contraseña.
   - La sesión que se da a una cuenta bloqueada para que pague no sirve para nada más.
-  - Al dueño le llega un email con cada cambio, sin enlaces ni botones, que es justo lo que imitan los que roban cuentas.
+  - Al dueño le llega un email con cada cambio, sin enlaces ni botones, que es justo lo que imitan los que roban cuentas. La excepción es el
+    cambio de email: al de antes le llega un botón para pararlo. Al pararlo vuelve el suyo, se cierran las sesiones y pone otra contraseña.
   - También cuando una clave de API pone un webhook a una dirección nueva: seguiría mandando datos fuera aunque se revocara la clave. Por eso
     se apunta quién lo puso (`webhook_endpoints.key_id`) y, al revocarla, se pueden apagar a la vez.
   - Los límites por IP cuentan juntas las IPv6 de un mismo bloque /64: una sola conexión tiene trillones.
@@ -531,7 +541,8 @@ permisos pendientes, nivel de cada agente, normas, apuntes que se pueden deshace
 conocidos e historial, y la sección **Conexiones** (S20: apps conectadas por OAuth, con «Desconectar»).
 Fuera de sesión, `/conectar` (S20) es la pantalla de permiso de «Conectar con un clic» (OAuth del MCP).
 `/app/permiso?id=…` (S23) es la del permiso que pide una IA, abierta desde el chat: también con la sesión del dueño.
-`/app/desistir` (S24) es la de desistir del contrato: también funciona sin sesión, con el formulario.
+`/app/desistir` (S24) es la de desistir del contrato: también funciona sin sesión, con el formulario. `/app/correo#<token>` (S24), la de confirmar
+o parar el cambio de email de la cuenta.
 Como se abren en una pestaña nueva, las tres piden la sesión a las demás pestañas de
 Nokfi abiertas (BroadcastChannel, mismo origen; solo contestan a esas tres páginas); si no hay ninguna, piden entrar.
 Sidebar + onboarding modal + welcome-card. i18n ES/EN, tema

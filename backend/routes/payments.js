@@ -65,7 +65,7 @@ const router = express.Router();
 
 const { getLicenseByPaymentRef, getLicenseById, getSession, updateSubscription, getDB, audit } = require('../db/database');
 const { requireLicense } = require('../middleware/requireLicense');
-const { setBilling } = require('../db/billing');
+const { setBilling, payToReturn } = require('../db/billing');
 const { buyerOf } = require('../services/withdrawals');
 const { stripeApi, subscriptionPeriodEnd } = require('../utils/stripe');
 const rateLimit = require('../utils/rateLimit');
@@ -648,7 +648,7 @@ router.post('/stripe/cancel', requireLicense, safe(async (req, res) => {
   }
 }));
 
-/** Sesión de una cuenta bloqueada por impago (U4). requireLicense rechaza las
+/** Sesión de una cuenta bloqueada por impago (U4) o a la que se le acabó el plan (S24). requireLicense rechaza las
  *  licencias no activas; esta variante solo deja pasar las bloqueadas por una
  *  renovación rechazada, y solo la usa resume-checkout. */
 function requireBlockedLicense(req, res, next) {
@@ -657,7 +657,7 @@ function requireBlockedLicense(req, res, next) {
   const session = token ? getSession(token, { resume: true }) : null;
   const license = session ? getLicenseById(session.license_id) : null;
   if (!license) return res.status(401).json({ error: 'session_invalid' });
-  if (license.blocked_reason !== 'payment_failed' || license.status === 'revoked') {
+  if (!payToReturn(license)) {
     return res.status(409).json({ error: 'not_blocked' });
   }
   req.license = license;

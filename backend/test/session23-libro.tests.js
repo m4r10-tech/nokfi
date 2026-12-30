@@ -76,7 +76,7 @@ module.exports = async function session23LibroTests({ call, check, getDB }) {
       const s1 = await send(), s2 = await send();
       check('S23L antes: desde la web el dueño envía cuando quiere, también dos veces seguidas y con su texto', () => same([s1.status, s1.data, s2.status], [200, { sent: true, to: 'otro@cliente.es' }, 200]) && mails.length === before + 2 && mails[before].html.includes('Gracias'));
       const e = F.allEntries(a.id)[0].id, put = await raw('PUT', `/api/quarter/files/${e}?name=web.pdf`, { auth: a.web, body: PDF, type: 'application/pdf' }), got = await raw('GET', `/api/quarter/files/${e}`, { auth: a.web }), q = (await call('GET', '/api/quarter', { auth: a.web })).data.storage;
-      check('S23L antes: subir y bajar un documento desde la web, y lo que ocupa', () => put.status === 201 && got.buf.equals(PDF) && same(q, { files: 1, loose: 0, bytes: PDF.length, max: Files.QUOTA_BYTES }));
+      check('S23L antes: subir y bajar un documento desde la web, y lo que ocupa', () => put.status === 201 && got.buf.equals(PDF) && same(q, { files: 1, loose: 0, loose_files: [], bytes: PDF.length, max: Files.QUOTA_BYTES }));
       check('S23L antes: borrarlo desde la web', () => Files.remove(a.id, e) && DBQ.usage(a.id).files === 0);
     }
 
