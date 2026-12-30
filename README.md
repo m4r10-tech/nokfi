@@ -67,7 +67,7 @@ Stripe).
   dueño lo confirma.
 - **Carnet para tus IAs** (S22, pestaña Agentes, apagado por defecto): la IA hace un examen con trampas sobre una empresa
   inventada; si aprueba, pregunta siempre, y con cada acierto con el dueño puede hacer más sola, sin pasar de su máximo.
-  Si le rechazan o le deshacen algo, pierde puntos. Ver [`docs/api.md`](docs/api.md) §13 bis.
+  Si le rechazan o le deshacen algo, pierde puntos. También se le puede poner un máximo al día (S24). Ver [`docs/api.md`](docs/api.md) §13 bis.
 - **Pasaporte financiero firmado** (S20, Pro y Max): el dueño elige qué afirmar (facturación de 12 meses,
   cobros a tiempo, meses con datos) y el umbral; Nokfi firma con Ed25519 solo lo que se cumple, sin la
   cifra exacta, válido 30 días y revocable. Cualquiera lo comprueba en `/verificar` o en `/api/passports/verify`. Ver
@@ -120,7 +120,7 @@ formulario de Stripe incrustado (Embedded Checkout), que empieza a cargar nada m
 
 ```
 nokfi/
-├── backend/            # API — Express + SQLite; test/ (e2e 2696/2696)
+├── backend/            # API — Express + SQLite; test/ (e2e 2722/2722)
 ├── frontend/           # PWA — React + Vite + Tailwind (build same-origin /api)
 ├── integrations/n8n/   # nodo de n8n (publicado en npm)
 ├── integrations/mcp-registry/ # server.json del registro oficial de MCP y su script para publicarlo
@@ -147,7 +147,7 @@ cp .env.example .env   # ADMIN_SECRET (≥32), claves de IA, Stripe, Resend, PLA
 npm install --omit=optional
 npm run dev            # → http://localhost:3001
 ```
-Tests: `cd backend && node test/e2e.test.js` (**2696/2696**, sin red: la IA se simula). `node test/paralelo.js`
+Tests: `cd backend && node test/e2e.test.js` (**2722/2722**, sin red: la IA se simula). `node test/paralelo.js`
 pasa los mismos en varios procesos a la vez, en menos de 20 s; con un nombre de bloque, solo ese.
 
 ### Frontend
@@ -175,7 +175,7 @@ npm run dev            # → http://localhost:5173
 - ✅ Desde una IA o un flujo: apuntar una factura con su documento, buscar y corregir en el libro, y enviar facturas
 - ✅ Avisos de todo lo que pasa en el negocio, por webhook, por API o preguntando a la IA «¿qué hay de nuevo?»
 - ✅ Verificación en dos pasos para entrar, con la app que prefiera cada uno, y aviso por email de cada cambio de seguridad
-- ✅ e2e **2696/2696**
+- ✅ e2e **2722/2722**
 - 🔜 Encender el envío de VERI\*FACTU a la AEAT (hoy los registros se generan y quedan pendientes)
 - 🔜 Probar las herramientas de agentes en clientes reales de Claude y ChatGPT
 - 🔜 Posicionamiento y apps para Play Store y App Store

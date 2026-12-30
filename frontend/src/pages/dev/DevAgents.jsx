@@ -41,7 +41,7 @@ export default function DevAgents() {
   const [failure, setFailure] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [editing, setEditing] = useState(null); // { id, name, levels, max }
+  const [editing, setEditing] = useState(null); // { id, name, levels, max, day }
   const [rules, setRules] = useState(null);
 
   const load = useCallback(async () => {
@@ -50,7 +50,7 @@ export default function DevAgents() {
     if (!r.ok) { setFailure(r); return; }
     setData(r.data);
     const x = r.data.rules;
-    setRules({ max: x.max_amount ?? '', cash: x.min_cash ?? '', blocked: x.blocked_parties.join('\n'), notes: x.notes.join('\n') });
+    setRules({ max: x.max_amount ?? '', day: x.max_per_day ?? '', cash: x.min_cash ?? '', blocked: x.blocked_parties.join('\n'), notes: x.notes.join('\n') });
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -67,7 +67,9 @@ export default function DevAgents() {
   if (failure) return <ErrorState offline={isConnectivityError(failure)} message={apiErrorMessage(t, failure)} onRetry={load} />;
   if (!data) return <Skeleton className="h-64" />;
 
-  const edit = (k) => { setError(null); setEditing({ id: k.id, name: k.profile?.name || k.name || '', levels: k.profile?.levels || Object.fromEntries(data.areas.map(a => [a, 2])), max: k.profile?.max_amount ?? '' }); };
+  const edit = (k) => { setError(null); setEditing({ id: k.id, name: k.profile?.name || k.name || '', levels: k.profile?.levels || Object.fromEntries(data.areas.map(a => [a, 2])), max: k.profile?.max_amount ?? '', day: k.profile?.max_per_day ?? '' }); };
+  /* S24: el máximo al día solo cuenta si hay uno por acción (sin él, siempre pregunta). */
+  const limitLine = (k) => { const x = effectiveLimit(k.profile, data.rules); return x === null ? t('dev.ag_limitNone') : [t('dev.ag_limitNow', { x: fmt.eur(x) }), ...(k.today === undefined ? [] : [t('dev.ag_dayLimit', { x: fmt.eur(k.profile.max_per_day) }), t('dev.ag_today', { x: fmt.eur(k.today) })])].join(' · '); };
   const keyName = (id) => { const k = data.keys.find(x => x.id === id); return k ? (k.profile?.name || k.name || k.prefix) : ''; };
 
   return (
@@ -96,15 +98,16 @@ export default function DevAgents() {
                 <div className="flex-1 min-w-0" style={{ flexBasis: '12rem' }}>
                   <p className="truncate"><strong>{k.profile?.name || k.name || k.prefix}</strong> {k.oauth ? <Badge>{t('dev.ag_oauth')}</Badge> : <code className="text-xs" style={muted}>{k.prefix}…</code>}{k.mode === 'test' && <> <Badge>{t('dev.ag_test')}</Badge></>}</p>
                   {k.profile && <p className="text-xs" style={muted}>{data.areas.map(a => `${t(`dev.ag_a_${a}`)}: ${t(`dev.ag_l${k.profile.levels[a]}`)}`).join(' · ')}</p>}
-                  {k.profile && data.areas.some(a => k.profile.levels[a] === 3) && <p className="text-xs" style={muted}>{effectiveLimit(k.profile, data.rules) === null ? t('dev.ag_limitNone') : t('dev.ag_limitNow', { x: fmt.eur(effectiveLimit(k.profile, data.rules)) })}</p>}
+                  {k.profile && data.areas.some(a => k.profile.levels[a] === 3) && <p className="text-xs" style={muted}>{limitLine(k)}</p>}
                 </div>
                 {k.profile && !k.oauth && !k.permit?.enabled && <button disabled={busy} className="btn btn-ghost btn-sm" onClick={() => run(devApi.removeAgent(k.id), t('dev.ag_removed'))}>{t('dev.ag_remove')}</button>}
                 <button className="btn btn-ghost btn-sm" onClick={() => edit(k)}>{k.profile ? t('dev.ag_edit') : t('dev.ag_setup')}</button>
               </div>
               {editing?.id === k.id && (
-                <form className="grid gap-3 mt-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); run(devApi.saveAgent(k.id, { name: editing.name, levels: editing.levels, max_amount: num(editing.max) }), t('dev.ag_saved')); }}>
-                  <Field label={t('dev.ag_name')} htmlFor="ag-name"><input id="ag-name" className="input" maxLength={60} value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} /></Field>
+                <form className="grid gap-3 mt-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); run(devApi.saveAgent(k.id, { name: editing.name, levels: editing.levels, max_amount: num(editing.max), max_per_day: num(editing.day) }), t('dev.ag_saved')); }}>
+                  <Field label={t('dev.ag_name')} htmlFor="ag-name" className="sm:col-span-2"><input id="ag-name" className="input" maxLength={60} value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} /></Field>
                   <Field label={t('dev.ag_limit')} htmlFor="ag-max" hint={t('dev.ag_limitHint')}><input id="ag-max" className="input" inputMode="decimal" value={editing.max} onChange={e => setEditing({ ...editing, max: e.target.value })} /></Field>
+                  <Field label={t('dev.ag_day')} htmlFor="ag-day" hint={t('dev.ag_dayHint')}><input id="ag-day" className="input" inputMode="decimal" value={editing.day} onChange={e => setEditing({ ...editing, day: e.target.value })} /></Field>
                   {data.areas.map(a => (
                     <Field key={a} label={t(`dev.ag_a_${a}`)} htmlFor={`ag-${a}`}>
                       <select id={`ag-${a}`} className="input" value={editing.levels[a]} onChange={e => setEditing({ ...editing, levels: { ...editing.levels, [a]: Number(e.target.value) } })}>
@@ -126,10 +129,11 @@ export default function DevAgents() {
 
       <Section title={t('dev.ag_rules')}>
         <p className="text-sm mb-3" style={muted}>{t('dev.ag_rulesHint')}</p>
-        <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); run(devApi.saveAgentRules({ max_amount: num(rules.max), min_cash: num(rules.cash), blocked_parties: lines(rules.blocked), notes: lines(rules.notes) }), t('dev.ag_saved')); }}>
+        <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); run(devApi.saveAgentRules({ max_amount: num(rules.max), max_per_day: num(rules.day), min_cash: num(rules.cash), blocked_parties: lines(rules.blocked), notes: lines(rules.notes) }), t('dev.ag_saved')); }}>
           <Field label={t('dev.ag_rMax')} htmlFor="ag-rmax"><input id="ag-rmax" className="input" inputMode="decimal" value={rules.max} onChange={e => setRules({ ...rules, max: e.target.value })} /></Field>
+          <Field label={t('dev.ag_rDay')} htmlFor="ag-rday" hint={[t('dev.ag_rDayHint'), data.today !== undefined && `${t('dev.ag_today', { x: fmt.eur(data.today) })}.`].filter(Boolean).join(' ')}><input id="ag-rday" className="input" inputMode="decimal" value={rules.day} onChange={e => setRules({ ...rules, day: e.target.value })} /></Field>
           <Field label={t('dev.ag_rCash')} htmlFor="ag-rcash"><input id="ag-rcash" className="input" inputMode="decimal" value={rules.cash} onChange={e => setRules({ ...rules, cash: e.target.value })} /></Field>
-          <Field label={t('dev.ag_rBlocked')} htmlFor="ag-rblocked" hint={t('dev.ag_perLine')}><AutoTextarea id="ag-rblocked" value={rules.blocked} onChange={e => setRules({ ...rules, blocked: e.target.value })} /></Field>
+          <Field label={t('dev.ag_rBlocked')} htmlFor="ag-rblocked" className="sm:col-start-1" hint={t('dev.ag_perLine')}><AutoTextarea id="ag-rblocked" value={rules.blocked} onChange={e => setRules({ ...rules, blocked: e.target.value })} /></Field>
           <Field label={t('dev.ag_rNotes')} htmlFor="ag-rnotes" hint={t('dev.ag_perLine')}><AutoTextarea id="ag-rnotes" value={rules.notes} onChange={e => setRules({ ...rules, notes: e.target.value })} /></Field>
           <div className="sm:col-span-2"><button disabled={busy} className="btn btn-primary btn-sm">{t('dev.ag_save')}</button></div>
         </form>

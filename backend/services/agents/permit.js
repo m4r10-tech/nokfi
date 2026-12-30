@@ -91,7 +91,7 @@ function forOwner(license_id, key_id, rules, profile) {
 
 /* ── Encender, apagar y empezar de cero (el dueño, con su sesión) ── */
 const view = (license_id, key_id) => ({ status: 200, body: forOwner(license_id, key_id, A.getRules(license_id), A.getProfile(key_id)) });
-const normal = (p, name) => !!p && p.name === name && p.max_amount === null && Object.values(p.levels).every(l => l === A.DEFAULT_LEVEL);
+const normal = (p, name) => !!p && p.name === name && p.max_amount === null && p.max_per_day === null && Object.values(p.levels).every(l => l === A.DEFAULT_LEVEL);
 
 function setEnabled(license, key_id, enabled, { ip } = {}) {
   const k = P.getKey(license.id, key_id);

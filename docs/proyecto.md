@@ -102,7 +102,8 @@
 - **Agentes de IA (S19)**: 38 herramientas sin IA ni créditos (17 hasta la S23) para el agente del
   usuario (ver, revisar, simular y escribir), con permisos del dueño y comprobantes
   firmados. Lo que pide permiso llega al dueño por email y a Inicio; al aprobarlo, Nokfi lo hace
-  en el momento (S21). Una factura con una cuenta que no es la suya la decide siempre él, viéndola entera (S23, `services/agents/otherIban.js`). 57 herramientas en total en el MCP (con `verify_passport` y `list_passports`, S20). Ver `docs/api.md` §13 bis y, sobre
+  en el momento (S21). Una factura con una cuenta que no es la suya la decide siempre él, viéndola entera (S23, `services/agents/otherIban.js`). Además del máximo por
+  acción, puede poner uno al día, por agente o entre todos (S24, `services/agents/daily.js`; vacío de fábrica). 57 herramientas en total en el MCP (con `verify_passport` y `list_passports`, S20). Ver `docs/api.md` §13 bis y, sobre
   lo que aún no hace, sus «Límites conocidos».
 - **El sí del dueño, sin salir del chat (S23)**: con el protocolo MCP 2026-07-28 y una app que sepa abrir direcciones, el permiso se abre
   en `/app/permiso` y la misma petición de la IA espera la respuesta y sigue. En las demás, la IA enseña `approve_url` y espera con
@@ -155,9 +156,9 @@
   recuperar la cuenta hace falta también el código. Las claves de API y las apps ya conectadas no lo piden, y la pantalla lo dice: debajo salen
   cuántas hay, con un botón para cortarlas todas. Crear una clave o descargar los datos pide otra vez la contraseña si hace más de 10 minutos
   que se puso. Cada cambio de seguridad se avisa por email. Quien no la activa no nota nada. Ver §7.
-- **Tests**: `cd backend && node test/e2e.test.js` → **2696** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en menos de 20 s; con un nombre de bloque, solo ese). Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **2722** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en menos de 20 s; con un nombre de bloque, solo ese). Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
-  y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente, `s22-acerte`, los cambios apuntados y su resultado, `s22-vacaciones`, una ausencia vista por el dueño y por su persona de confianza, `s22-meta`, una meta con sus pasos, la línea de Inicio y el día final, y `s22-version`, que «Recargar» trae la versión nueva aunque haya algo a medias; S23: `s23-fallos`, `/api-docs` completo y el registro de llamadas, y `s23-libro`, los permisos de corregir un apunte, cambiar un cliente, enviar una factura y apuntar una con su documento, vistos y aprobados por el dueño, y `s23-presupuestos`, los de enviar y facturar un presupuesto, emitir y enviar, repetir una factura y pedirla a un proveedor, y `s23-avisos`, los webhooks por grupos y la historia de un presupuesto hecha con clics y recibida en un receptor de verdad, y `s23-chat`, el permiso que pide una IA desde el chat, aprobado en `/app/permiso` mientras su petición espera, y `s23-n8n`, las seis plantillas de n8n y su descarga en cada idioma; S24: `s24-desistir`, contratar para el negocio o como particular y desistir, con la sesión iniciada y sin ella; `s24-cuentas`, la verificación en dos pasos de principio a fin, con el QR de la pantalla leído de verdad, y la contraseña que se pide otra vez, y `s24-agentes`, lo que una clave o una IA dejan puesto, webhooks y emails, y el tope de emails del día).
+  y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente, `s22-acerte`, los cambios apuntados y su resultado, `s22-vacaciones`, una ausencia vista por el dueño y por su persona de confianza, `s22-meta`, una meta con sus pasos, la línea de Inicio y el día final, y `s22-version`, que «Recargar» trae la versión nueva aunque haya algo a medias; S23: `s23-fallos`, `/api-docs` completo y el registro de llamadas, y `s23-libro`, los permisos de corregir un apunte, cambiar un cliente, enviar una factura y apuntar una con su documento, vistos y aprobados por el dueño, y `s23-presupuestos`, los de enviar y facturar un presupuesto, emitir y enviar, repetir una factura y pedirla a un proveedor, y `s23-avisos`, los webhooks por grupos y la historia de un presupuesto hecha con clics y recibida en un receptor de verdad, y `s23-chat`, el permiso que pide una IA desde el chat, aprobado en `/app/permiso` mientras su petición espera, y `s23-n8n`, las seis plantillas de n8n y su descarga en cada idioma; S24: `s24-desistir`, contratar para el negocio o como particular y desistir, con la sesión iniciada y sin ella; `s24-cuentas`, la verificación en dos pasos de principio a fin, con el QR de la pantalla leído de verdad, y la contraseña que se pide otra vez, y `s24-agentes`, lo que una clave o una IA dejan puesto, webhooks y emails, el tope de emails del día y el máximo al día de los agentes).
 
 ---
 
@@ -326,7 +327,7 @@ nokfi/
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20), turns (turnos por
 │   │                   # cuenta para lo pesado), keepAlive, rateLimit y securityEmails (S24)
-│   └── test/           # e2e.test.js + session*.tests.js (2696)
+│   └── test/           # e2e.test.js + session*.tests.js (2722)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -416,7 +417,7 @@ CASCADE): `company_name`, `sector`, `size`, `main_expenses` (JSON), booleans de
 onboarding.
 
 ### Agentes de IA (S19, `db/agents.js`)
-`agent_profiles` (nombre, nivel por área y máximo por acción de cada clave), `owner_rules`
+`agent_profiles` (nombre, nivel por área y máximos por acción y al día de cada clave), `owner_rules`
 (normas del dueño), `agent_approvals` (permisos, con la huella del contenido y
 7 días de caducidad), `agent_actions` (comprobantes firmados), `agent_entries`
 (apuntes añadidos por agentes), `party_ibans` (huella y 4 últimos del IBAN de un proveedor,

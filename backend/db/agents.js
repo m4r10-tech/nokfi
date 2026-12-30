@@ -1,7 +1,7 @@
 /**
  * db/agents.js — sesión 19: agentes de IA que trabajan con Nokfi.
  *
- *   agent_profiles   una clave de API configurada como agente y su nivel por área
+ *   agent_profiles   una clave de API configurada como agente, su nivel por área y sus máximos (por acción y, S24, al día)
  *   owner_rules      normas del dueño (valen para todos sus agentes)
  *   agent_approvals  acciones que esperan el sí del dueño
  *   agent_actions    comprobantes firmados de lo que hace cada agente
@@ -113,6 +113,10 @@ function runAgentsSchema(db) {
   ensureColumn(db, 'agent_approvals', 'notify_at', 'TEXT DEFAULT NULL'); // S23: se preguntó en el chat; el email sale a esta hora si sigue pendiente
   ensureColumn(db, 'owner_rules', 'approval_emails', 'INTEGER NOT NULL DEFAULT 1');
   ensureColumn(db, 'approval_links', 'away_id', 'INTEGER DEFAULT NULL'); // S22: enlace de la persona de confianza (vacío = del dueño)
+  // S24: máximo al día, opcional: el de un agente y el de todos juntos (services/agents/daily.js).
+  ensureColumn(db, 'agent_profiles', 'max_per_day', 'REAL DEFAULT NULL');
+  ensureColumn(db, 'owner_rules', 'max_per_day', 'REAL DEFAULT NULL');
+  db.exec('CREATE INDEX IF NOT EXISTS idx_agent_actions_day ON agent_actions(license_id, created_at)');
 }
 
 const json = (s, d) => { try { return JSON.parse(s); } catch { return d; } };
@@ -122,7 +126,7 @@ function cleanLevels(raw) {
   for (const a of AREAS) out[a] = [1, 2, 3].includes(raw?.[a]) ? raw[a] : DEFAULT_LEVEL;
   return out;
 }
-const toProfile = (r) => (r ? { key_id: r.key_id, name: r.name, levels: cleanLevels(json(r.levels_json, {})), max_amount: r.max_amount } : null);
+const toProfile = (r) => (r ? { key_id: r.key_id, name: r.name, levels: cleanLevels(json(r.levels_json, {})), max_amount: r.max_amount, max_per_day: r.max_per_day } : null);
 
 const getProfile = (keyId) => toProfile(getDB().prepare('SELECT * FROM agent_profiles WHERE key_id = ?').get(keyId));
 
@@ -130,13 +134,13 @@ function listProfiles(license_id) {
   return getDB().prepare('SELECT * FROM agent_profiles WHERE license_id = ?').all(license_id).map(toProfile);
 }
 
-/** Solo sobre una clave propia y sin revocar. */
-function saveProfile(license_id, keyId, { name, levels, max_amount }) {
+/** Solo sobre una clave propia y sin revocar. Sin `max_per_day` (S24), se queda el que tenía. */
+function saveProfile(license_id, keyId, { name, levels, max_amount, max_per_day = getProfile(keyId)?.max_per_day ?? null }) {
   const key = getDB().prepare('SELECT id FROM api_keys WHERE id = ? AND license_id = ? AND revoked_at IS NULL').get(keyId, license_id);
   if (!key) return null;
-  getDB().prepare(`INSERT INTO agent_profiles (key_id, license_id, name, levels_json, max_amount) VALUES (?, ?, ?, ?, ?)
-    ON CONFLICT(key_id) DO UPDATE SET name = excluded.name, levels_json = excluded.levels_json, max_amount = excluded.max_amount, updated_at = datetime('now')`)
-    .run(keyId, license_id, name, JSON.stringify(cleanLevels(levels)), max_amount);
+  getDB().prepare(`INSERT INTO agent_profiles (key_id, license_id, name, levels_json, max_amount, max_per_day) VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(key_id) DO UPDATE SET name = excluded.name, levels_json = excluded.levels_json, max_amount = excluded.max_amount, max_per_day = excluded.max_per_day, updated_at = datetime('now')`)
+    .run(keyId, license_id, name, JSON.stringify(cleanLevels(levels)), max_amount, max_per_day);
   return getProfile(keyId);
 }
 
@@ -144,7 +148,7 @@ const removeProfile = (license_id, keyId) => getDB().prepare('DELETE FROM agent_
 
 function getRules(license_id) {
   const r = getDB().prepare('SELECT * FROM owner_rules WHERE license_id = ?').get(license_id);
-  return { max_amount: r?.max_amount ?? null, min_cash: r?.min_cash ?? null, blocked_parties: json(r?.blocked_json, []), notes: json(r?.notes_json, []) };
+  return { max_amount: r?.max_amount ?? null, max_per_day: r?.max_per_day ?? null, min_cash: r?.min_cash ?? null, blocked_parties: json(r?.blocked_json, []), notes: json(r?.notes_json, []) };
 }
 
 /** ¿Está esta empresa en las bloqueadas por el dueño? Por nombre exacto (sin mayúsculas) o por NIF. */
@@ -153,10 +157,11 @@ function isBlocked(rules, { party_name = '', party_nif = '' }) {
   return rules.blocked_parties.some(b => { const s = String(b).trim(); return !!s && ((name && s.toLowerCase() === name) || (nif && s.toUpperCase().replace(/[\s.-]/g, '') === nif)); });
 }
 
-function saveRules(license_id, r) {
-  getDB().prepare(`INSERT INTO owner_rules (license_id, max_amount, min_cash, blocked_json, notes_json) VALUES (?, ?, ?, ?, ?)
-    ON CONFLICT(license_id) DO UPDATE SET max_amount = excluded.max_amount, min_cash = excluded.min_cash, blocked_json = excluded.blocked_json, notes_json = excluded.notes_json, updated_at = datetime('now')`)
-    .run(license_id, r.max_amount, r.min_cash, JSON.stringify(r.blocked_parties), JSON.stringify(r.notes));
+/** Sin `max_per_day` (S24), se queda el que había. */
+function saveRules(license_id, { max_per_day = getRules(license_id).max_per_day, ...r }) {
+  getDB().prepare(`INSERT INTO owner_rules (license_id, max_amount, max_per_day, min_cash, blocked_json, notes_json) VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(license_id) DO UPDATE SET max_amount = excluded.max_amount, max_per_day = excluded.max_per_day, min_cash = excluded.min_cash, blocked_json = excluded.blocked_json, notes_json = excluded.notes_json, updated_at = datetime('now')`)
+    .run(license_id, r.max_amount, max_per_day, r.min_cash, JSON.stringify(r.blocked_parties), JSON.stringify(r.notes));
   return getRules(license_id);
 }
 
@@ -265,6 +270,11 @@ function listActions(license_id, { key_id, livemode, before, limit = 50 } = {}) 
     .map(r => ({ id: r.id, key_id: r.key_id, livemode: !!r.livemode, created_at: r.created_at, receipt: json(r.receipt_json, {}), signature: r.signature }));
 }
 
+/** S24: euros, sin signo, de lo que los agentes han hecho solos desde `since` (UTC): los de una clave o, sin ella, los de todas. No cuenta lo que aprobó el dueño ni lo que no mueve dinero (`other`). */
+const aloneSince = (license_id, since, livemode, key_id = null) => getDB().prepare(`SELECT COALESCE(SUM(ABS(json_extract(receipt_json, '$.amount'))), 0) n FROM agent_actions
+  WHERE license_id = ? AND created_at >= ? AND livemode = ? AND (? IS NULL OR key_id = ?)
+    AND json_extract(receipt_json, '$.reasons[0]') = 'within_limits' AND json_extract(receipt_json, '$.area') <> 'other'`).get(license_id, since, livemode ? 1 : 0, key_id, key_id).n;
+
 function lastBalanceReceipt(license_id) {
   const r = getDB().prepare(`SELECT receipt_json FROM agent_actions WHERE license_id = ? AND livemode = 1 AND receipt_json LIKE '%"tool":"set_cash_balance"%' AND receipt_json LIKE '%"verdict":"done"%' ORDER BY id DESC LIMIT 1`).get(license_id);
   return r ? json(r.receipt_json, null) : null;
@@ -313,6 +323,6 @@ module.exports = {
   findOpenApproval, hasRequest, countPending, createApproval, getApproval, useApproval, releaseApproval, decideApproval, listApprovals,
   approvalArgs, saveExecuted, saveExecError, takeExecuted, resultOf, dueNotices, takeNotice, approvalStatus, purgeApprovals,
   createApprovalLink, resolveApprovalLink, approvalLinksToday, purgeApprovalLinks, getApprovalEmails, setApprovalEmails,
-  insertAction, listActions, lastBalanceReceipt, getPartyIban, savePartyIban, listPartyIbans, removePartyIban,
+  insertAction, listActions, aloneSince, lastBalanceReceipt, getPartyIban, savePartyIban, listPartyIbans, removePartyIban,
   markEntries, getAgentEntry, markUndone, listAgentEntries, insertMovement, exportAgents
 };

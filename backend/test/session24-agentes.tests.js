@@ -1,7 +1,7 @@
 /**
  * test/session24-agentes.tests.js — S24, bloque 4: lo que un agente de IA deja puesto y Nokfi hace después por su cuenta.
  * Primero, lo que Nokfi envía solo: a un email que escribió una IA no sale nada hasta que el dueño lo da por bueno.
- * Después, cuántos emails puede mandar cada cuenta al día. Y los webhooks que deja puestos una clave.
+ * Después, cuántos emails puede mandar cada cuenta al día, los webhooks que deja puestos una clave y el máximo al día de los agentes.
  */
 'use strict';
 
@@ -279,6 +279,7 @@ module.exports = async function session24AgentesTests({ call, check, getDB }) {
     try {
       const E = require('../db/emails'), Quota = require('../services/emailQuota'), Mailer = require('../utils/mailer');
       Date.now = () => clock() + ahead;
+      getDB().exec('DELETE FROM email_sends'); // en la batería seguida, otra prueba que adelanta la fecha ya ha contado un email en el día siguiente
       const day = (limit = 10) => { ahead += 86400000; process.env.EMAIL_DAILY_LIMIT = String(limit); mails.length = 0; hits = 0; }; // con 10: 5 por cuenta y 8 entre todas
       const web = { who: 'web' }, many = (a, k, o = {}) => Array.from({ length: k }, () => issue(a, GOOD, { ...web, ...o })), send = (a, f) => api(a, 'POST', `/invoicing/invoices/${f.id}/send`, {});
       const files = () => new Set(mails.filter(m => m.attachments).map(m => m.attachments[0].filename)).size, runs = (a, recipe) => DB.listRuns(a.id).filter(x => x.recipe === recipe);
@@ -442,6 +443,96 @@ module.exports = async function session24AgentesTests({ call, check, getDB }) {
         const a = account(), k = newKey(a, 'vieja'), w = await put(k, N8N), own = (await api(a, 'POST', '/dev/webhooks', { url: 'https://mio.es/x', events: '*' })).data; await new Promise(r => setTimeout(r, 15));
         getDB().prepare("UPDATE webhook_endpoints SET created_at = datetime('now', '-1 hour') WHERE id = ?").run(own.id); getDB().exec('ALTER TABLE webhook_endpoints DROP COLUMN key_id'); require('../db/schema4').runSession4Schema(getDB()); const rows = [await find(a, w.id), await find(a, own.id)];
         check('S24 agentes: en los que ya había se sabe qué clave los puso, por el registro de llamadas', () => rows[0].key.name === 'vieja' && rows[1].key === null);
+      }
+    }
+
+    /* ── 9. El máximo al día de los agentes ── */
+    {
+      const A = require('../db/agents'), K = require('../db/apikeys'), Daily = require('../services/agents/daily'), Permit = require('../services/agents/permit'), { buildApprovalEmail } = require('../utils/ownerEmails');
+      const L = (x, o = {}) => ({ collections: x, expenses: x, invoices: x, taxes: x, ...o }), flat = (x) => String(x).replace(/\s/g, ' '); let num = 0;
+      const agent = (a, o = {}, name = 'Claude', mode = 'live') => { const k = K.createApiKey(a.id, name, { mode }); A.saveProfile(a.id, k.id, { name, levels: L(3), max_amount: 100, ...o }); return k; };
+      const tool = (k, name, body = {}) => call('POST', `/api/v1/agent/${name}`, { body, headers: { Authorization: `Bearer ${k.key}` } });
+      const bill = (total) => { const base = M.r2(total / 1.21); return { entries: [{ type: 'expense', party_name: 'Luz SA', party_nif: 'A58818501', invoice_number: `D-${++num}`, invoice_date: ago(1), base, vat_rate: 21, vat_amount: M.r2(total - base), total }] }; };
+      const add = (k, total, b = bill(total)) => tool(k, 'add_ledger_entries', b), panel = async (a) => (await api(a, 'GET', '/dev/agents')).data, book = (a) => F.allEntries(a.id).length;
+      const said = (...rs) => rs.map(r => (r.status < 300 ? 'sí' : r.data.error === 'owner_approval_required' ? 'pregunta' : r.data.error || r.status)).join(), yes = (a, r, approve = true) => api(a, 'POST', `/dev/agents/approvals/${r.data.approval_id}`, { approve });
+      const yesterday = (a) => getDB().prepare("UPDATE agent_actions SET created_at = datetime(created_at, '-1 day') WHERE license_id = ?").run(a.id), todayOf = async (a, k) => (await panel(a)).keys.find(x => x.id === k.id).today;
+
+      { // Vacío de fábrica: nada cambia
+        const a = account(), k = agent(a), rs = [await add(k, 60), await add(k, 60), await add(k, 60)], p = await panel(a), own = (await tool(k, 'get_owner_rules')).data;
+        check('S24 agentes: sin máximo al día, todo igual: hace solo las que quepan en el máximo por acción', () => said(...rs) === 'sí,sí,sí' && p.keys[0].profile.max_per_day === null && p.rules.max_per_day === null && !('today' in p) && !('today' in p.keys[0]) && !('max_per_day' in own.rules) && !('max_per_day' in own.agent));
+      }
+      { // El caso: 60 y 60 con 100 al día
+        const a = account(), k = agent(a, { max_per_day: 100 }); mails.length = 0;
+        const r1 = await add(k, 60), was = book(a), r2 = await add(k, 60), [p] = A.listApprovals(a.id, { pending: true }), mail = to(a);
+        check('S24 agentes: dos gastos de 60 € con 100 € al día: el primero lo hace solo y el segundo te pregunta', () => said(r1, r2) === 'sí,pregunta' && book(a) === was && p.amount === 60 && p.summary.day_limit === 100);
+        check('S24 agentes: el email del permiso dice que es por el máximo al día', () => mail.length === 1 && flat(mail[0].html).includes('Con esto pasa de tu máximo al día: 100,00 €'));
+        const r3 = await add(k, 40), full = await todayOf(a, k), r4 = await add(k, 1);
+        check('S24 agentes: lo que aún cabe lo hace solo, justo hasta el máximo; después, pregunta', () => said(r3, r4) === 'sí,pregunta' && full === 100);
+        const done = await yes(a, r2), last = A.listActions(a.id, { limit: 1 })[0].receipt;
+        check('S24 agentes: lo que apruebas se hace y no gasta el máximo del día', () => done.data.executed === true && book(a) === was + 2 && last.verdict === 'done' && last.reasons[0] === 'approved_by_owner' && !('day_limit' in last.summary) && Daily.spent({ license_id: a.id, key_id: k.id, livemode: true }) === 100);
+        yesterday(a); const r5 = await add(k, 60);
+        check('S24 agentes: al día siguiente empieza de cero', () => said(r5) === 'sí' && Daily.spent({ license_id: a.id, key_id: k.id, livemode: true }) === 60);
+        const c = account(), kc = agent(c, { max_per_day: 100 }), f = issue(c, '', { who: 'web' }); let r = 0;
+        const refund = () => call('POST', `/api/v1/invoices/${f.id}/rectify`, { body: { rectification_reason: 'De más', lines: [{ description: 'Abono', quantity: -1, unit_price: 50, vat_rate: 21 }] }, headers: { Authorization: `Bearer ${kc.key}`, 'Idempotency-Key': `s24-abono-${++r}` } });
+        const minus = [await refund(), await refund(), await add(kc, 60), await add(kc, 39)];
+        check('S24 agentes: una rectificativa en negativo cuenta igual, sin signo', () => said(...minus) === 'sí,pregunta,pregunta,sí' && Daily.spent({ license_id: c.id, key_id: kc.id, livemode: true }) === 99.5);
+      }
+      { // Lo que se preguntó ayer no se hace solo hoy
+        const a = account(), k = agent(a, { max_per_day: 100 }), b1 = bill(60), b2 = bill(70); await add(k, 60);
+        const r1 = await add(k, 60, b1), no = await add(k, 70, b2); await yes(a, no, false); yesterday(a); const was = book(a), again = await add(k, 60, b1), still = await add(k, 70, b2);
+        check('S24 agentes: lo que ayer se te preguntó sigue esperando tu sí, y lo que rechazaste sigue rechazado', () => said(again, still) === 'pregunta,owner_rejected' && again.data.approval_id === r1.data.approval_id && book(a) === was);
+        const done = await yes(a, r1), got = await add(k, 60, b1);
+        check('S24 agentes: si lo apruebas al día siguiente se hace una vez y tampoco gasta el máximo', () => done.data.executed === true && said(got) === 'sí' && book(a) === was + 1 && Daily.spent({ license_id: a.id, livemode: true }) === 0);
+      }
+      { // El de todos juntos, y los dos a la vez
+        const a = account(), k1 = agent(a), k2 = agent(a, {}, 'Otra'), rules = (o) => api(a, 'PUT', '/dev/agents/rules', { max_amount: null, min_cash: null, blocked_parties: [], notes: [], ...o }); await rules({ max_per_day: 100 });
+        const rs = [await add(k1, 60), await add(k2, 60)], p = await panel(a), own = (await tool(k1, 'get_owner_rules')).data;
+        check('S24 agentes: el máximo al día de las normas es entre todos tus agentes', () => said(...rs) === 'sí,pregunta' && p.approvals[0].summary.day_limit === 100 && p.today === 60 && p.keys.every(x => !('today' in x)) && own.rules.max_per_day === 100 && !('max_per_day' in own.agent));
+        const set = (k, max_per_day) => A.saveProfile(a.id, k.id, { name: 'x', levels: L(3), max_amount: 100, max_per_day }); set(k1, 90); set(k2, 500); const more = [await add(k1, 35), await add(k1, 30), await add(k2, 15)], sums = (await panel(a)).approvals.map(x => x.summary.day_limit), mine = (await tool(k1, 'get_owner_rules')).data.agent.max_per_day;
+        check('S24 agentes: con los dos puestos manda el que antes se acaba', () => said(...more) === 'pregunta,sí,pregunta' && sums.join() === '100,90,100' && mine === 90);
+        const b = account(), kb = agent(b), other = [await add(kb, 60), await add(kb, 60)], c = account(), c1 = agent(c, { max_per_day: 100 }), c2 = agent(c, { max_per_day: 100 }, 'Otra'), each = [await add(c1, 60), await add(c2, 60), await add(c1, 60)];
+        check('S24 agentes: el de una cuenta no toca a las demás, ni el de un agente a los otros', () => said(...other) === 'sí,sí' && said(...each) === 'sí,sí,pregunta');
+      }
+      { // Dos a la vez, y los que fallan
+        const a = account(), k = agent(a, { max_amount: 150, max_per_day: 200 }), fs = [issue(a, GOOD, { who: 'web' }), issue(a, GOOD, { who: 'web', ...OTHER }), issue(a, GOOD, { who: 'web', name: 'Tres SL', tax_id: 'B12345674' })]; fs.forEach(f => overdue(a, f));
+        const remind = (f) => tool(k, 'send_reminder', { ledger_entry_id: entryOf(a, f).id }), at = hits; broken = true; const bad = await remind(fs[0]); broken = false; const free = await todayOf(a, k);
+        check('S24 agentes: lo que falla no gasta el máximo del día', () => bad.status >= 500 && free === 0);
+        const hold = () => { let open; gate = new Promise(r => { open = r; }); return () => { gate = null; open(); }; }, sent = async (n, p) => { let back = false; p.then(() => { back = true; }); for (let i = 0; i < 400 && hits < n && !back; i++) await new Promise(r => setTimeout(r, 5)); };
+        let go = hold(); const p1 = remind(fs[0]); await sent(at + 2, p1); const mid = await todayOf(a, k), p2 = remind(fs[1]); await sent(at + 3, p2); go(); const r1 = await p1, r2 = await p2, end = await todayOf(a, k);
+        check('S24 agentes: dos a la vez no pasan las dos: la que está en marcha ya cuenta', () => said(r1, r2) === 'sí,pregunta' && mid === 121 && end === 121);
+        const before = hits; go = hold(); const p3 = yes(a, r2); await sent(before + 1, p3); const doing = await todayOf(a, k); go(); const r3 = await p3;
+        check('S24 agentes: lo que has aprobado no cuenta ni mientras se hace', () => doing === 121 && r3.data.executed === true);
+        const who = { license_id: a.id, key_id: k.id, livemode: true }, was = Daily.spent(who), off = Daily.hold(who, -50), now2 = [Daily.spent(who), Daily.spent({ license_id: a.id, livemode: true }), Daily.spent({ ...who, key_id: 1e6 }), Daily.spent({ ...who, license_id: 1e6 }), Daily.spent({ ...who, livemode: false })]; off();
+        check('S24 agentes: lo que está en marcha cuenta sin signo y solo para su agente y su cuenta', () => was === 121 && now2.join() === '171,171,0,0,0' && Daily.spent(who) === 121);
+      }
+      { // Lo que no mueve dinero, la consulta previa y las claves de prueba
+        const a = account(), k = agent(a, { max_per_day: 0 }), quote = { customer: { name: 'Compra SL', tax_id: 'B76543214', address: 'C/ Dos 2', postal_code: '28002', city: 'Madrid' }, lines: [{ description: 'Pintar', quantity: 1, unit_price: 50, vat_rate: 21 }] };
+        const rs = [await tool(k, 'save_customer', { name: 'Nueva SL' }), await tool(k, 'create_quote', quote)];
+        check('S24 agentes: lo que no mueve dinero (fichas, presupuestos sin enviar) ni gasta ni se frena', () => said(...rs) === 'sí,sí' && Daily.spent({ license_id: a.id, livemode: true }) === 0);
+        const b = account(), kb = agent(b, { max_per_day: 100 }), ask = (amount) => tool(kb, 'check_action', { type: 'record_expense', amount, party_name: 'Luz SA' }), before = await ask(60); await add(kb, 60); const after = await ask(60), fits = await ask(40);
+        check('S24 agentes: check_action ya avisa de que hará falta tu sí', () => [before, after, fits].map(r => r.data.needs_owner_confirmation).join() === 'false,true,false');
+        const c = account(), kt = agent(c, { max_per_day: 100 }, 'Prueba', 'test'), kl = agent(c); A.saveRules(c.id, { ...A.getRules(c.id), max_per_day: 100 }); const t = [await add(kt, 60), await add(kt, 60)], real = await add(kl, 60), pc = await panel(c);
+        check('S24 agentes: con una clave de prueba se nota igual, y no gasta el de verdad', () => said(...t, real) === 'sí,pregunta,sí' && pc.today === 60 && pc.keys.find(x => x.id === kt.id).today === 60);
+      }
+      { // El panel y el carnet
+        const a = account(), k = agent(a), put = (o) => api(a, 'PUT', `/dev/agents/keys/${k.id}`, { name: 'Claude', levels: L(3), max_amount: 100, ...o }), rules = (o) => api(a, 'PUT', '/dev/agents/rules', { max_amount: null, min_cash: null, blocked_parties: [], notes: [], ...o });
+        const one = [await put({ max_per_day: 250.5 }), await put({}), await put({ max_per_day: 'mil' }), await put({ max_per_day: -1 })], kept = A.getProfile(k.id).max_per_day, off = await put({ max_per_day: null });
+        const all = [await rules({ max_per_day: 300 }), await rules({}), await rules({ max_per_day: 'x' })], keptAll = A.getRules(a.id).max_per_day, offAll = await rules({ max_per_day: null });
+        check('S24 agentes: se guarda y se quita desde el panel; un valor malo no lo quita, y la web de antes, que no lo manda, tampoco', () => one.map(r => r.status).join() === '200,200,400,400' && one[2].data.field === 'max_per_day' && kept === 250.5 && one[1].data.max_per_day === 250.5 && off.data.max_per_day === null && all.map(r => r.status).join() === '200,200,400' && keptAll === 300 && offAll.data.max_per_day === null);
+        const b = account(), kb = K.createApiKey(b.id, 'Claude'), permit = (on) => api(b, 'PUT', `/dev/agents/keys/${kb.id}/permit`, { enabled: on }); await permit(true); await api(b, 'PUT', `/dev/agents/keys/${kb.id}`, { name: 'Claude', levels: L(2), max_amount: null, max_per_day: 50 }); await permit(false);
+        check('S24 agentes: al quitar el carnet no se pierde el máximo al día que pusiste', () => A.getProfile(kb.id)?.max_per_day === 50);
+        const c = account(), kc = agent(c, { max_per_day: 100 }), P = require('../db/agent-permits'); Permit.setEnabled(c.license, kc.id, true); P.setState(kc.id, { state: 'licensed', points: 12, streak: 0 }); const rs = [await add(kc, 60), await add(kc, 60)]; const y = await yes(c, rs[1]);
+        check('S24 agentes: con el carnet, igual', () => said(...rs) === 'sí,pregunta' && y.data.executed === true && Daily.spent({ license_id: c.id, livemode: true }) === 60);
+        check('S24 agentes: sale en «descargar mis datos»', () => A.exportAgents(b.id).profiles[0].max_per_day === 50 && 'max_per_day' in A.exportAgents(b.id).rules);
+      }
+      { // El día es el de España, los seis idiomas y una base de datos de antes
+        const at = (iso) => Daily.since(new Date(iso));
+        check('S24 agentes: el día empieza a las 0:00 de España, en invierno, en verano y cuando cambia la hora', () => at('2026-12-30T22:59:59Z') === '2026-12-29 23:00:00' && at('2026-12-30T23:00:00Z') === '2026-12-30 23:00:00' && at('2026-07-01T21:59:59Z') === '2026-06-30 22:00:00' && at('2026-07-01T22:00:00Z') === '2026-07-01 22:00:00' && at('2027-03-28T12:00:00Z') === '2027-03-27 23:00:00' && at('2026-10-25T12:00:00Z') === '2026-10-24 22:00:00');
+        const html = ['es', 'en', 'fr', 'de', 'it', 'pl'].map(lang => flat(buildApprovalEmail({ lang, approval: { id: 1, kind: 'agent', agent: 'Claude', tool: 'add_ledger_entries', amount: 60, summary: { day_limit: 1234.5 }, expires_at: '2027-01-05 10:00:00' }, token: 'x', others: 0 }).html));
+        check('S24 agentes: el motivo está en los seis idiomas, con el importe', () => new Set(html).size === 6 && html.every(x => /1[.,  ]?234[.,]50/.test(x) && !/day_limit|\{x\}|undefined/.test(x)));
+        const a = account(), k = agent(a, { max_per_day: 70 }); A.saveRules(a.id, { ...A.getRules(a.id), max_amount: 80, max_per_day: 90 });
+        for (const t of ['agent_profiles', 'owner_rules']) getDB().exec(`ALTER TABLE ${t} DROP COLUMN max_per_day`); A.runAgentsSchema(getDB()); A.runAgentsSchema(getDB()); const p = A.getProfile(k.id), r = A.getRules(a.id);
+        check('S24 agentes: en una base de datos de antes, empieza vacío y lo demás sigue', () => p.max_per_day === null && p.max_amount === 100 && r.max_per_day === null && r.max_amount === 80);
       }
     }
   } finally { global.fetch = saved.fetch; if (saved.key === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = saved.key; }

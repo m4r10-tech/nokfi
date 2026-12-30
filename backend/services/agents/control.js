@@ -17,6 +17,7 @@ const crypto = require('crypto');
 const A = require('../../db/agents');
 const Sec = require('./secret');
 const Permit = require('./permit'); // S22
+const Daily = require('./daily'); // S24
 
 const MAX_PENDING = 50;
 const forbid = (body) => ({ status: 403, body });
@@ -40,8 +41,9 @@ const levelOf = (profile, area) => {
  * Lo que puede hacer un agente en un área: { verdict, reason }. Lo usan guarded() y check_action.
  * S22: con el carnet encendido solo puede quedar igual o más frenado, nunca más libre. Lo que el dueño
  * ya aprobó (`replay`) se hace aunque el agente esté sin examen o retirado.
+ * S24: `day`, lo que queda del máximo al día (daily.js), o null. Si se pasa, pregunta y `over` dice qué máximo era.
  */
-function verdictFor({ profile, rules, permit = null, area, amount, alwaysAsk = false, replay = false }) {
+function verdictFor({ profile, rules, permit = null, area, amount, alwaysAsk = false, replay = false, day = null }) {
   const limits = [profile?.max_amount, rules.max_amount];
   let verdict = decide({ level: levelOf(profile, area), amount, limits });
   if (area === 'other' && verdict === 'ask' && !alwaysAsk) verdict = 'allow'; // no mueve dinero: solo lo impide el nivel 1
@@ -51,6 +53,7 @@ function verdictFor({ profile, rules, permit = null, area, amount, alwaysAsk = f
   if (permit && !replay && Permit.locked(permit)) return { verdict: 'deny', reason: 'exam_required' };
   if (permit && area !== 'other' && verdict === 'allow') verdict = replay ? 'ask' : decide({ level: 3, amount, limits: [Permit.margin(permit, limits)] });
   if (permit && permit.state === 'practice' && area !== 'other') verdict = 'ask';
+  if (day && verdict === 'allow' && Math.abs(amount) > day.left) return { verdict: 'ask', reason: null, ...(replay ? {} : { over: day.cap }) };
   return { verdict, reason: null };
 }
 
@@ -88,8 +91,11 @@ async function guarded({ license, apiKey, livemode, tool, area, amount = null, p
   if (!apiKey || (legacy && !profile)) return run();
   Sec.secretId(); // sin secreto válido no habrá comprobante: se para ANTES de hacer nada
   const permit = livemode ? Permit.active(apiKey.id) : null; // S22: null si no está encendido
-  const v = verdictFor({ profile, rules: A.getRules(license.id), permit, area, amount, alwaysAsk, replay });
+  const rules = A.getRules(license.id), who = { license_id: license.id, key_id: apiKey.id, livemode };
+  const day = area === 'other' ? null : Daily.today({ ...who, profile, rules }); // S24: null si no hay máximo al día
+  const v = verdictFor({ profile, rules, permit, area, amount, alwaysAsk, replay, day });
   let verdict = v.verdict;
+  if (v.over !== undefined) summary = { ...summary, day_limit: v.over }; // que el dueño sepa por qué se le pregunta
   const base = { license, apiKey, livemode, tool, area, amount, summary };
   if (verdict === 'deny') {
     record({ ...base, verdict: 'denied', reasons: [v.reason] });
@@ -99,7 +105,8 @@ async function guarded({ license, apiKey, livemode, tool, area, amount = null, p
   let approval = null;
   // S22: el margen sube solo. Si esto mismo ya se pidió, sigue por el permiso: así no se hace dos veces.
   // S23: `follow`, lo mismo en lo que envía o emite: al repetirlo ya no haría falta preguntar (el email quedó confirmado), pero está hecho.
-  if (((permit && area !== 'other') || (follow && !replay)) && verdict === 'allow' && asked({ apiKey, livemode }, tool, payload)) verdict = 'ask';
+  // S24: con máximo al día, también: lo que ayer se preguntó (o el dueño rechazó) hoy volvería a caber. Y lo que aprobó no lo gasta.
+  if ((((permit || day) && area !== 'other') || (follow && !replay)) && verdict === 'allow' && asked({ apiKey, livemode }, tool, payload)) verdict = 'ask';
   if (verdict === 'ask') {
     const hash = hashOf(tool, livemode, payload);
     const made = replay ? null : A.takeExecuted(apiKey.id, hash);
@@ -121,10 +128,13 @@ async function guarded({ license, apiKey, livemode, tool, area, amount = null, p
     if (approval.status !== 'approved' || !A.useApproval(approval.id)) return pendingAnswer(approval);
   }
   let out;
-  try { out = await run(); } catch (e) { if (approval) A.releaseApproval(approval.id); throw e; }
-  if (out.status >= 300) { if (approval) A.releaseApproval(approval.id); return out; }
-  record({ ...base, verdict: 'done', reasons: approval ? [delegate ? 'approved_by_delegate' : 'approved_by_owner'] : ['within_limits'] });
-  return out;
+  const release = day && !approval ? Daily.hold(who, amount) : null; // S24: cuenta desde ya; luego, por su comprobante
+  try {
+    try { out = await run(); } catch (e) { if (approval) A.releaseApproval(approval.id); throw e; }
+    if (out.status >= 300) { if (approval) A.releaseApproval(approval.id); return out; }
+    record({ ...base, verdict: 'done', reasons: approval ? [delegate ? 'approved_by_delegate' : 'approved_by_owner'] : ['within_limits'] });
+    return out;
+  } finally { release?.(); }
 }
 
 module.exports = { decide, levelOf, verdictFor, guarded, record, asked, forget, pendingAnswer, rejectedAnswer };

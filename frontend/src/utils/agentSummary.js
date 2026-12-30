@@ -41,6 +41,7 @@ function moreLine(k, v, s, { t, eur, date }) {
   if (DATED[k]) return put(DATED[k], date(v));
   if (k === 'send_to') return put('sendTo', v);
   if (k === 'deposit') return put('deposit', eur(v));
+  if (k === 'day_limit') return put('dayLimit', eur(v)); // S24
   if (k === 'quote_status') return put('newStatus', t(`quotes.${v}`));
   if (k === 'reminder_stage') return put('stage', v);
   if (k === 'every_months') return t(`recurring.e${v}`);

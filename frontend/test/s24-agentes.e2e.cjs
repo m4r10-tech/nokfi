@@ -3,9 +3,10 @@
  *   A  Los webhooks que puso una clave: quién los puso, al revocarla se pueden apagar, y «Cortar todas» los apaga.
  *   B  A un email que puso una IA no sale nada solo: se ve en Inicio, en la página del enlace del email y en la meta.
  *   C  El tope de emails del día: qué dice al aprobar y en Automatizaciones, y que lo que no cupo sale después.
+ *   D  El máximo al día de los agentes: ponerlo, ver lo que lleva hoy, por qué pregunta, y quitarlo.
  *   G  Las pantallas en 6 idiomas, a 360, 768 y 1280 px, en claro y en oscuro.
  * Uso: npm run build:spa (con VITE_API_URL=/api) && node test/s24-agentes.e2e.cjs
- *      SHOTS=<carpeta> guarda capturas; AXE_PATH=<…/axe.min.js> mira la accesibilidad; ONLY=A,B,G solo esos apartados (C va con B).
+ *      SHOTS=<carpeta> guarda capturas; AXE_PATH=<…/axe.min.js> mira la accesibilidad; ONLY=A,B,D,G solo esos apartados (C va con B).
  */
 'use strict';
 
@@ -141,9 +142,34 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     const month = Plan.months(today).find((m) => Date.parse(m.date) - Date.parse(today) >= 60 * 86400e3).month, r = await api(a.token, 'POST', '/goals', { amount: 1e6, month }); if (r.status !== 201) throw new Error(JSON.stringify(r)); return a;
   }
 
+  /* ── D. El máximo al día ── */
+  let num = 0;
+  const spend = (k, total) => { const base = Math.round(total / 1.21 * 100) / 100; return api(k.key, 'POST', '/v1/agent/add_ledger_entries', { entries: [{ type: 'expense', party_name: 'Luz SA', party_nif: 'A58818501', invoice_number: `D-${++num}`, invoice_date: today, base, vat_rate: 21, vat_amount: Math.round((total - base) * 100) / 100, total }] }); };
+  const money = (n, l = 'es') => new Intl.NumberFormat({ es: 'es-ES', en: 'en-GB', fr: 'fr-FR', de: 'de-DE', it: 'it-IT', pl: 'pl-PL' }[l], { style: 'currency', currency: 'EUR' }).format(n), flat = async (loc) => (await loc.innerText()).replace(/\s+/g, ' ');
+  async function daily() {
+    const a = await account(), k = newKey(a, 'Claude'), p = await open('/app/dev/agentes', { a }), line = p.getByText(new RegExp(es('dev.ag_limitNow', { x: '' }))), shows = async (n) => (await flat(line)).includes(`${es('dev.ag_dayLimit', { x: money(100) })} · ${es('dev.ag_today', { x: money(n) })}`.replace(/\s+/g, ' '));
+    const saved = () => p.getByText(es('dev.ag_saved'), { exact: true }).last().waitFor(), reload = () => p.reload({ waitUntil: 'networkidle' });
+    await p.getByRole('button', { name: es('dev.ag_setup') }).click(); const blank = await p.locator('#ag-day').inputValue();
+    await p.locator('#ag-max').fill('100'); await p.locator('#ag-day').fill('100'); for (const x of ['collections', 'expenses', 'invoices', 'taxes']) await p.locator(`#ag-${x}`).selectOption('3');
+    await p.getByRole('button', { name: es('dev.ag_save') }).first().click(); await saved(); await line.waitFor();
+    check('D el máximo al día viene vacío; al ponerlo, el agente enseña el máximo y lo que lleva hoy', blank === '' && await shows(0), await flat(line));
+    const r1 = await spend(k, 60), r2 = await spend(k, 60); await reload(); const ask = p.getByRole('listitem').filter({ hasText: es('approvals.dayLimit', { x: '' }).trim() });
+    check('D 60 € y 60 €, con 100 € al día: el segundo te pregunta y dice por qué', r1.status === 200 && r2.status === 403 && (await flat(ask.first())).includes(es('approvals.dayLimit', { x: money(100) }).replace(/\s+/g, ' ')) && await shows(60));
+    await ask.first().getByRole('button', { name: es('dev.ag_approve') }).click(); await p.getByText(es('approvals.done')).waitFor(); await reload();
+    check('D lo que apruebas se hace y no suma', await shows(60) && !await p.getByRole('button', { name: es('dev.ag_approve') }).count());
+    await p.getByRole('button', { name: es('dev.ag_edit') }).click(); const had = await p.locator('#ag-day').inputValue(); await p.locator('#ag-day').fill('mil'); await p.getByRole('button', { name: es('dev.ag_save') }).first().click(); await p.getByRole('alert').first().waitFor(); const kept = await p.locator('#ag-day').inputValue();
+    await p.locator('#ag-day').fill(''); await p.getByRole('button', { name: es('dev.ag_save') }).first().click(); await p.locator('#ag-day').waitFor({ state: 'detached' }); // la línea se actualiza un momento después de cerrarse el formulario
+    const gone = await line.filter({ hasNotText: es('dev.ag_dayLimit', { x: '' }).trim() }).waitFor({ timeout: 8000 }).then(() => true, () => false);
+    check('D si escribes algo que no es un número, no se guarda; si lo vacías, se quita', had === '100' && kept === 'mil' && gone, await flat(line));
+    const save = p.locator('form').filter({ has: p.locator('#ag-rday') }).getByRole('button', { name: es('dev.ag_save') }); await p.locator('#ag-rday').fill('1.000,50'); await save.click(); const hint = p.getByText(new RegExp(es('dev.ag_rDayHint').slice(0, 30))); await p.getByText(es('dev.ag_today', { x: '60,00' })).waitFor();
+    check('D el de las normas es entre todos y dice lo que llevan hoy', (await flat(hint)).endsWith(`${es('dev.ag_today', { x: money(60) })}.`.replace(/\s+/g, ' ')) && await p.locator('#ag-rday').inputValue() === '1000.5');
+    await p.context().close();
+  }
+
   try {
     if (on('A')) await keyHooks();
     if (on('B')) await sends();
+    if (on('D')) await daily();
 
     /* ── G. Todas las pantallas (sin sitio para más emails) ── */
     full(true);
@@ -162,6 +188,8 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
       await h.getByRole('listitem').filter({ hasText: 'Dos SL' }).getByRole('button', { name: yes }).click(); await h.getByRole('listitem').filter({ hasText: 'Dos SL' }).first().waitFor({ state: 'detached' }); if (SHOTS) await h.screenshot({ path: path.join(SHOTS, `G-6-emitida-${tag}.png`) });
       await h.goto(`${demo.webUrl}/app/automatizaciones`, { waitUntil: 'networkidle' }); await h.getByText(tr(lang, 'auto.iLimit')).first().waitFor(); wrongs.push(await look(h, `G-7-automatizaciones-${tag}`)); await h.context().close();
       const m = await open('/app/finanzas/prevision/meta', { ...o, a: await goal() }); await m.getByText(tr(lang, 'goals.toConfirm', { to: BAD })).waitFor(); wrongs.push(await look(m, `G-8-meta-${tag}`)); await m.context().close();
+      const d = await account(), kd = newKey(d, 'Claude'); await api(d.token, 'PUT', `/dev/agents/keys/${kd.id}`, { name: 'Claude', levels: { collections: 3, expenses: 3, invoices: 3, taxes: 2 }, max_amount: 1000, max_per_day: 1500 }); await api(d.token, 'PUT', '/dev/agents/rules', { max_amount: 2000, max_per_day: 5000, min_cash: 1000, blocked_parties: ['Mala SL'], notes: [] }); await spend(kd, 900); await spend(kd, 900);
+      const g = await open('/app/dev/agentes', { ...o, a: d }); await g.getByRole('listitem').filter({ hasText: tr(lang, 'approvals.dayLimit', { x: '' }).trim() }).first().waitFor(); await g.getByRole('button', { name: tr(lang, 'dev.ag_edit') }).click(); await g.locator('#ag-day').waitFor(); wrongs.push(await look(g, `G-9-agentes-${tag}`)); await g.context().close();
       check(`G ${tag}: todas las pantallas caben y están traducidas`, !wrongs.some(Boolean), wrongs.filter(Boolean).join('\n'));
     }));
     if (AXE) check('G sin fallos graves de accesibilidad', !a11y.length, [...new Set(a11y)].join('\n'));

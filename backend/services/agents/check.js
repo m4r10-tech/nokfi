@@ -10,6 +10,7 @@ const C = require('./context');
 const Ctl = require('./control');
 const Sec = require('./secret');
 const Permit = require('./permit'); // S22
+const Daily = require('./daily'); // S24
 const { checkInvoice, validSpanishTaxId } = require('../invoiceChecks');
 const { validIban } = require('../invoicing/model');
 const { addDays, r2 } = require('../../utils/finance');
@@ -128,7 +129,8 @@ function checkAction({ license, apiKey, livemode, body = {} }) {
   }
 
   const profile = A.getProfile(apiKey.id);
-  const decision = Ctl.verdictFor({ profile, rules: d.rules, permit, area, amount: a.amount }).verdict;
+  const day = Daily.today({ license_id: license.id, key_id: apiKey.id, livemode, profile, rules: d.rules });
+  const decision = Ctl.verdictFor({ profile, rules: d.rules, permit, area, amount: a.amount, day }).verdict;
   const verdict = reasons.some(x => x.severity === 'block') ? 'block' : reasons.length ? 'warn' : 'allow';
   const summary = { party: a.party_name || a.party_nif, invoice_number: a.invoice_number };
   const receipt = Ctl.record({ license, apiKey, livemode, tool: `check_action:${type}`, area, amount: a.amount, verdict, reasons: reasons.map(x => x.code), summary });

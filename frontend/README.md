@@ -40,7 +40,7 @@ VITE_API_URL=/api npm run build:spa && node test/s23-chat.e2e.cjs       # S23: e
 VITE_API_URL=/api npm run build:spa && node test/s23-n8n.e2e.cjs        # S23: las seis plantillas de n8n, su descarga en cada idioma y su sección en /api-docs (Playwright, puertos 4551/4552)
 VITE_API_URL=/api npm run build:spa && node test/s24-desistir.e2e.cjs   # S24: contratar para el negocio o como particular, desistir con sesión y sin ella, 6 idiomas (Playwright, puertos 4561/4562; SHOTS=<carpeta>, AXE_PATH=<axe.min.js>)
 VITE_API_URL=/api npm run build:spa && node test/s24-cuentas.e2e.cjs    # S24: verificación en dos pasos, contraseña otra vez y lo que entra sin ella, 6 idiomas; lee el QR de la pantalla con zbarimg (Playwright, puertos 4563/4564; SHOTS=<carpeta>, AXE_PATH=<axe.min.js>)
-VITE_API_URL=/api npm run build:spa && node test/s24-agentes.e2e.cjs   # S24: lo que deja puesto una clave o una IA (webhooks y emails) y el tope de emails del día, 6 idiomas (Playwright, puertos 4567/4568; ONLY=A,B,G, SHOTS=<carpeta>, AXE_PATH=<axe.min.js>)
+VITE_API_URL=/api npm run build:spa && node test/s24-agentes.e2e.cjs   # S24: lo que deja puesto una clave o una IA (webhooks y emails), el tope de emails del día y el máximo al día de los agentes, 6 idiomas (Playwright, puertos 4567/4568; ONLY=A,B,D,G, SHOTS=<carpeta>, AXE_PATH=<axe.min.js>)
 VITE_API_URL=/api npm run build:spa && node test/s22-version.e2e.cjs    # S22: «Recargar» trae la versión nueva aunque haya algo a medias (Playwright, SW activo; DIST=<carpeta> prueba otra compilación)
 node test/s15b-cifras.test.mjs   # CSV del libro, trimestres traducidos, errores de XML (sin navegador)
 VITE_API_URL=/api npx vite build && node test/s15b-cifras.e2e.cjs   # Impuestos, Cobros, Libro e Inicio en Chromium (Playwright)

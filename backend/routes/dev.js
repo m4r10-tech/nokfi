@@ -95,34 +95,38 @@ router.get('/jobs', (req, res) => res.json({ jobs: jobs.listJobs(req.license.id,
 /* ── S19: agentes de IA (lo maneja el dueño con su sesión web) ── */
 const AG = require('../db/agents');
 const Permit = require('../services/agents/permit'); // S22
+const Daily = require('../services/agents/daily'); // S24
 const { sanitizeFreeText } = require('../utils/sanitize');
 const limitOf = (v) => (v === null || v === undefined || v === '' ? null : (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1e8 ? Math.round(v * 100) / 100 : undefined));
+const dayLimitOf = (v) => (v === undefined ? {} : { max_per_day: limitOf(v) }); // S24: sin decir nada, se queda el que había (la web abierta antes de actualizar)
 const textList = (v) => (v === undefined ? [] : Array.isArray(v) && v.length <= 50 && v.every(x => typeof x === 'string') ? v.map(x => sanitizeFreeText(x).trim().slice(0, 200)).filter(Boolean) : undefined);
 const badInput = (res, field) => res.status(400).json({ error: 'invalid_input', field });
 
 router.get('/agents', (req, res) => {
   const id = req.license.id;
   const profiles = new Map(AG.listProfiles(id).map(p => [p.key_id, p])), rules = AG.getRules(id);
+  const today = (limit, who) => (typeof limit === 'number' ? { today: Daily.spent({ license_id: id, ...who }) } : {}); // S24: lo que lleva hoy, si hay máximo al día
   res.json({
-    keys: require('../db/apikeys').listApiKeys(id).filter(k => !k.revoked_at).map(k => ({ id: k.id, name: k.name, prefix: k.prefix, mode: k.mode, oauth: !!k.oauth, last_used_at: k.last_used_at, profile: profiles.get(k.id) || null, permit: Permit.forOwner(id, k.id, rules, profiles.get(k.id)) })),
-    rules, approval_emails: AG.getApprovalEmails(id), approvals: AG.listApprovals(id, { pending: true }), actions: AG.listActions(id, { limit: 50 }),
+    keys: require('../db/apikeys').listApiKeys(id).filter(k => !k.revoked_at).map(k => ({ id: k.id, name: k.name, prefix: k.prefix, mode: k.mode, oauth: !!k.oauth, last_used_at: k.last_used_at, profile: profiles.get(k.id) || null, permit: Permit.forOwner(id, k.id, rules, profiles.get(k.id)), ...today(profiles.get(k.id)?.max_per_day, { key_id: k.id, livemode: k.mode !== 'test' }) })),
+    rules, ...today(rules.max_per_day, { livemode: true }), approval_emails: AG.getApprovalEmails(id), approvals: AG.listApprovals(id, { pending: true }), actions: AG.listActions(id, { limit: 50 }),
     entries: AG.listAgentEntries(id, 50), ibans: AG.listPartyIbans(id), areas: AG.AREAS
   });
 });
 router.put('/agents/rules', (req, res) => {
   const b = req.body || {};
-  const r = { max_amount: limitOf(b.max_amount), min_cash: limitOf(b.min_cash), blocked_parties: textList(b.blocked_parties), notes: textList(b.notes) };
+  const r = { max_amount: limitOf(b.max_amount), ...dayLimitOf(b.max_per_day), min_cash: limitOf(b.min_cash), blocked_parties: textList(b.blocked_parties), notes: textList(b.notes) };
   for (const k of Object.keys(r)) if (r[k] === undefined) return badInput(res, k);
   audit('AGENT_RULES_SAVED', { license_id: req.license.id, ip: req.ip });
   res.json(AG.saveRules(req.license.id, r));
 });
 router.put('/agents/keys/:id', (req, res) => {
   const b = req.body || {};
-  const max_amount = limitOf(b.max_amount);
+  const max_amount = limitOf(b.max_amount), day = dayLimitOf(b.max_per_day);
   if (max_amount === undefined) return badInput(res, 'max_amount');
+  if ('max_per_day' in day && day.max_per_day === undefined) return badInput(res, 'max_per_day');
   if (b.name !== undefined && typeof b.name !== 'string') return badInput(res, 'name');
   if (!b.levels || AG.AREAS.some(a => ![1, 2, 3].includes(b.levels[a]))) return badInput(res, 'levels');
-  const p = AG.saveProfile(req.license.id, idParam(req), { name: sanitizeFreeText(b.name || '').trim().slice(0, 60), levels: b.levels, max_amount });
+  const p = AG.saveProfile(req.license.id, idParam(req), { name: sanitizeFreeText(b.name || '').trim().slice(0, 60), levels: b.levels, max_amount, ...day });
   if (!p) return res.status(404).json({ error: 'not_found' });
   audit('AGENT_PROFILE_SAVED', { license_id: req.license.id, ip: req.ip, detail: `key=${p.key_id}` });
   res.json(p);

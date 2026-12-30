@@ -10,7 +10,7 @@
 > contraseña**, con verificación en dos pasos opcional. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2696**.
+> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2722**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -1339,7 +1339,7 @@ hecho en modo prueba.
 | `business_briefing` | — | Caja y previsión, impuestos abiertos, cobros, gastos fijos y prioridades de hoy. Sin saldo: `cash.needs_balance: true` |
 | `spendable_now` | `days?` (1-90; 30 por defecto) | `spendable` y sus partes: `cash`, `taxes`, `payables`, `recurring`, `cushion`. Sin saldo: `needs_balance` |
 | `get_client` | `query` (NIF o nombre) | Facturado, pendiente, vencido, puntualidad, `tone` (`friendly`, `firm`, `formal`) y hasta 10 facturas pendientes. `404 client_not_found`, `409 several_clients` (con la lista) |
-| `get_owner_rules` | — | `rules`, `agent` (nombre, niveles y máximo; `null` si la clave no está configurada; con el carnet encendido, también `permit`) y `default_level` |
+| `get_owner_rules` | — | `rules`, `agent` (nombre, niveles y máximo; `null` si la clave no está configurada; con el carnet encendido, también `permit`) y `default_level`. S24: `max_per_day` en `rules` y en `agent`, solo si el dueño lo ha puesto |
 | `get_tasks` | — | `tasks`, ordenadas por `priority` (1 = más urgente) |
 | `get_approval` | `approval_id`, `wait_seconds?` (0-45; 0 por defecto) | `status`: `pending`, `approved`, `done` (ya hecho; `result` trae la respuesta), `failed` (aprobado, pero no se pudo; `result` dice por qué), `rejected` o `expired`. Mientras esté pendiente, también `approve_url`. Con `wait_seconds: 45` espera y contesta en cuanto el dueño decide (S23). `404 approval_not_found` si no lo pidió esta clave |
 | `list_agent_actions` | `limit?` (1-200; 50 por defecto), `before?` | Comprobantes de **esta** clave y de su modo |
@@ -1427,8 +1427,14 @@ impuestos):
 | 2 (por defecto) | Preparar y preguntar: cada acción necesita permiso |
 | 3 | Actuar solo hasta un importe; por encima, pregunta |
 
-- El máximo es **por acción, no por día**: varias acciones pequeñas pueden sumar más. Manda el más
-  bajo entre el del agente y el de las normas del dueño. Sin máximo, el nivel 3 siempre pregunta.
+- El máximo es **por acción**. Manda el más bajo entre el del agente y el de las normas del dueño. Sin máximo, el nivel 3 siempre
+  pregunta.
+- **Máximo al día** (S24): opcional y vacío de fábrica, para que muchas acciones pequeñas no sumen lo que sea. Suma en euros, sin signo,
+  lo que el agente hace solo desde las 0:00 de España, y si la siguiente se pasa, pide permiso: el dueño ve por qué
+  (`summary.day_limit`). Cada acción cuenta: emitir una factura y enviarla son dos. Lo que aprueba el dueño no gasta, ni lo que falla, ni
+  el área `other`; lo de una clave de prueba va aparte. Hay uno por agente y otro en las normas, entre todos: manda el que antes se
+  acaba. Lo que se preguntó un día no se hace solo al siguiente. Los códigos no cambian: `403 owner_approval_required`, y `check_action`
+  lo dice antes (`needs_owner_confirmation`).
 - **Una clave sin configurar funciona como antes** de la S19 en todo lo que ya existía. Solo las
   herramientas nuevas que escriben le piden permiso (nivel 2).
 - Una clave **configurada** aplica los niveles también a lo anterior: emitir, rectificar y anular
@@ -1475,8 +1481,8 @@ impuestos):
   cambia (`summary.changes`: `[{ field, from, to }]`, `null` = vacío), el documento, y al enviar una factura el destino, si no es
   la dirección guardada y el texto entero. En un presupuesto, un cobro o una factura que se repite: a quién se envía (`send_to`), si
   lleva enlace y señal, si el cliente no lo ha aceptado y si se emitirá sin preguntar (`auto`).
-- **Normas del dueño**: máximo por acción, caja mínima, empresas bloqueadas y notas. Al escribir
-  solo se impone el **máximo**. La caja mínima y las empresas bloqueadas cambian lo que responde
+- **Normas del dueño**: máximo por acción y al día, caja mínima, empresas bloqueadas y notas. Al escribir
+  solo se imponen los **máximos**. La caja mínima y las empresas bloqueadas cambian lo que responde
   `check_action`, pero no frenan una escritura. Las notas solo se enseñan al agente. A una empresa
   bloqueada tampoco se le envían los recordatorios automáticos de cobro.
 
@@ -1579,9 +1585,9 @@ ningún `block`. El dueño puede olvidarlo en la pestaña Agentes.
 
 | Ruta | Qué hace |
 |---|---|
-| `GET /api/dev/agents` | Claves y perfiles (con su `permit`; `null` si no puede tenerlo), normas, permisos pendientes, comprobantes, apuntes e IBAN |
-| `PUT /rules` | `{ max_amount, min_cash, blocked_parties, notes }`. Sustituye todas las normas (listas de hasta 50) |
-| `PUT` / `DELETE /keys/:id` | Configurar una clave como agente (`{ name, levels, max_amount }`) o quitarlo. S20: a una conexión OAuth se le pueden cambiar los niveles, pero no quitar el perfil → `409 oauth_profile_required` (se desconecta en Conexiones) |
+| `GET /api/dev/agents` | Claves y perfiles (con su `permit`; `null` si no puede tenerlo), normas, permisos pendientes, comprobantes, apuntes e IBAN. S24: `today`, los euros que lleva hoy, en cada clave con máximo al día y, si lo hay en las normas, también fuera |
+| `PUT /rules` | `{ max_amount, max_per_day?, min_cash, blocked_parties, notes }`. Sustituye todas las normas (listas de hasta 50); sin `max_per_day` (S24) se queda el que había, y con `null` se quita |
+| `PUT` / `DELETE /keys/:id` | Configurar una clave como agente (`{ name, levels, max_amount, max_per_day? }`, este último como en `/rules`) o quitarlo. S20: a una conexión OAuth se le pueden cambiar los niveles, pero no quitar el perfil → `409 oauth_profile_required` (se desconecta en Conexiones) |
 | `PUT /keys/:id/permit` | `{ enabled }`: poner o quitar el carnet (S22). Apagarlo deja todo como antes y conserva los puntos. `409 permit_test_key`, `409 permit_read_only`. Mientras está puesto, `DELETE /keys/:id` da `409 permit_on` |
 | `POST /keys/:id/permit/reset` | Empezar de cero: vuelve a `exam` con 0 puntos. `409 permit_off` |
 | `POST /approvals/:id` | `{ approve: true \| false }` |
