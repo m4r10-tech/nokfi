@@ -11,10 +11,11 @@
 
 > **2026-10-22/23 — VPS nuevo.** El VPS anterior se perdió por
 > no renovarlo. Recuperado en **FreakHosting BVPS-5** (Frankfurt, Ubuntu 24.04,
-> 5 vCPU, 8 GB RAM, 200 GB, 8,99 €/mes, renovación automática por PayPal):
+> 5 vCPU, 8 GB RAM, 200 GB, 8,99 €/mes; la renovación automática por PayPal falló en diciembre de 2026,
+> así que hay que mirar cada mes que se haya pagado):
 > **`<IP_DEL_VPS>`**. BD restaurada desde R2 (copia del 16-10 03:30, íntegra,
 > sin pérdida de datos). Node 24 + PM2 7 + Nginx 1.24, ufw (SSH; 80/443 solo desde Cloudflare desde la S15b),
-> fail2ban, 2 GB de swap, SSH solo por clave (`nokfi-deploy`, root y deploy).
+> fail2ban, 2 GB de swap, SSH solo por clave (root y deploy).
 > Sitio en `/etc/nginx/sites-available/nokfi` y real-IP en
 > `/etc/nginx/conf.d/cloudflare-realip.conf`. Certificado LE nuevo (emitido con
 > la nube gris unos minutos; renovación por `certbot.timer`). Token R2 limitado a
@@ -61,7 +62,9 @@ Cadena de tráfico: **Cliente → TLS → Cloudflare (edge, valida LE) → TLS �
   Nginx). `/etc/nginx/sites-available/nokfi` (sitio) +
   `/etc/nginx/conf.d/cloudflare-realip.conf` (real-IP). DB en `.../backend/db/nokfi.db`.
 - **Resurrect**: systemd `pm2-deploy.service` arranca PM2 al boot (no hay
-  arranque manual tras reboot).
+  arranque manual tras reboot). Desde la S24 va aislado (§10, «Proceso web aislado»): solo puede
+  escribir en `~/.pm2` y en `backend/db/`. Si algún día Nokfi tiene que escribir en otra carpeta, hay
+  que añadirla a `ReadWritePaths`, o dará `EROFS`.
 - **`DB_PATH` y `dotenv` son RELATIVOS al cwd** — PM2 arranca con cwd
   `backend/`. Redeployar en un directorio nuevo rompe DB/env si no se respeta
   (gotcha histórico).
@@ -335,13 +338,41 @@ Copias de cada archivo tocado en `/home/deploy/backups/s15b-2026-11-08/` (700/60
   10 MB, guarda 14 y comprime (`pm2 conf pm2-logrotate`).
 - **SSH**: `/etc/ssh/sshd_config.d/99-nokfi.conf` añade `X11Forwarding no`; `sshd -T`
   confirma `passwordauthentication no`, `kbdinteractiveauthentication no` y
-  `permitrootlogin without-password` (solo clave).
+  `permitrootlogin without-password` (solo clave). Desde la S24, en el mismo archivo:
+  `AllowTcpForwarding no` y `AllowAgentForwarding no` (nadie puede usar el servidor como salida a
+  internet; `scp` y `rsync` funcionan igual), `MaxAuthTries 3`, `LoginGraceTime 30` y
+  `AllowUsers root deploy`. Una sola llave autorizada, la del PC de trabajo.
 - **fail2ban** (`/etc/fail2ban/jail.d/nokfi.local`): `bantime 1h`, `findtime 10m`,
   `maxretry 4` y jail `recidive` (reincidentes: 1 semana).
-- **Actualizaciones**: `unattended-upgrades` activo (orígenes `noble-security`).
+- **Actualizaciones**: `unattended-upgrades` activo (orígenes `noble-security` y, desde la S24,
+  Node dentro de la versión 24: `/etc/apt/apt.conf.d/52nokfi-node`). El Node nuevo se usa al
+  reiniciar `nokfi-backend`. Los paquetes que no son de seguridad se ponen a mano, con copia antes:
+  `apt-get upgrade --with-new-pkgs` y reinicio.
+- **Proceso web aislado (S24)**: `/etc/systemd/system/pm2-deploy.service.d/10-nokfi.conf`. El programa
+  no puede cambiar su propio código, ni ver `~/.ssh` o `/home/deploy/backups`, ni ganar permisos
+  (`ProtectSystem=strict`, `ProtectHome=read-only`, `NoNewPrivileges`, sin capacidades…).
+  `systemd-analyze security pm2-deploy` da 3,3 (antes, 9,2). Sin `MemoryDenyWriteExecute`: Node no
+  arrancaría. Para quitarlo: borrar el archivo, `systemctl daemon-reload` y
+  `systemctl restart pm2-deploy`. `pm2`, siempre como `deploy`: como root arranca otro aparte.
+- **Servicios apagados (S24)**, que no hacían falta: ModemManager, udisks2, fwupd, multipathd y snapd.
+- **Registro del sistema**: `/etc/systemd/journald.conf.d/10-nokfi.conf`, 500 MB y 3 meses como mucho.
 - **Backend solo en `127.0.0.1:3001`**: `HOST=127.0.0.1` en el `.env` del VPS
   (`server.js` escucha en `HOST`; sin `HOST`, en todas las interfaces, como en
   desarrollo). Además `ufw` no abre el 3001.
+
+### Si el servidor está encendido pero no responde nada (2026-12-30)
+
+Pasó al instalar en él un programa de VPN (Cloudflare WARP): desvía todo el tráfico y se pierden la web
+y el SSH. **No instalar VPN ni proxys en este servidor.** Reiniciar no basta, porque el programa se conecta
+antes de que arranque el SSH. Se arregla sin contraseña desde la consola del panel del proveedor
+(«VNC Console»):
+
+1. Ctrl+Alt+Supr en la consola y pulsar Esc varias veces hasta que salga el menú de GRUB.
+2. Tecla `e`; al final de la línea que empieza por `linux`, añadir ` systemd.mask=<servicio>.service`
+   (en aquel caso, `warp-svc.service`). Vale solo para ese arranque.
+3. F10. Ya se puede entrar por SSH y quitar el programa con `apt-get purge`.
+
+Nunca «Rebuild» en el panel: borra el servidor.
 
 ### Endurecimientos de seguridad (2026-09-14)
 
