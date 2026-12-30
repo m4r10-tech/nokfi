@@ -39,17 +39,17 @@ export const DPA = {
         'Cifrado HTTPS en todas las comunicaciones y protección de red por Cloudflare.',
         'Contraseñas guardadas con scrypt; tokens de sesión, de recuperación, claves de API y enlaces compartidos guardados solo como hash.',
         'Separación de datos por licencia en todas las consultas; límites de peticiones frente a abusos.',
-        'Los archivos que analizas se leen en tu navegador y no se guardan en nuestros servidores, salvo los documentos que elijas guardar: se cifran (AES-256-GCM), no entran en las copias de seguridad y se borran a los 15 meses o cuando tú los borres.',
+        'Los archivos que analizas se leen en tu navegador y no se guardan en nuestros servidores, salvo los documentos que elijas guardar: se cifran (AES-256-GCM), se copian cada noche, también cifrados, en Cloudflare R2 dentro de la UE y se borran a los 15 meses o cuando tú los borres; de esa copia, la misma noche.',
         'API: el registro de llamadas no guarda el contenido (90 días); si tu herramienta manda una clave para no repetir la petición (Idempotency-Key), la respuesta se guarda 24 h, o 30 días al emitir facturas; los resultados de los trabajos asíncronos y el contenido de los webhooks se borran a las 24 h. Los webhooks solo envían datos a las URL que tú configuras, firmados con HMAC y solo a direcciones públicas por https. Los documentos subidos por la API se guardan cifrados como los demás documentos guardados (hasta 15 meses o hasta que los borres). El historial de avisos (30 días) solo contiene el tipo, la fecha, quién lo hizo (tú, una clave, una automatización o tu cliente), qué campos cambiaron e identificadores internos, sin nombres, importes ni textos.',
         'Las facturas emitidas, sus líneas y sus registros de facturación no se pueden modificar ni borrar (bloqueo en la base de datos y huella encadenada, Real Decreto 1007/2023).',
-        'Copias de seguridad diarias de la base de datos, verificadas; la copia que sale del servidor va comprimida y cifrada (AES-256-GCM) con una clave que solo tiene Nokfi, y se borra a los 30 días. Registro de eventos de seguridad, que se borra a los 2 años.',
+        'Copias de seguridad diarias de la base de datos, verificadas; la copia que sale del servidor va comprimida y cifrada (AES-256-GCM) con una clave que solo tiene Nokfi. La de cada noche se guarda 30 días; una por semana, 3 meses, y una por mes, 12 meses. Registro de eventos de seguridad, que se borra a los 2 años.',
         'Si los proveedores de IA externos no están disponibles, los análisis los hace un modelo de IA propio en el servidor de Nokfi (UE), sin intervención de terceros.'
       ] },
       { h: '6. Subencargados', ps: [
         'Autorizas a Nokfi a usar los siguientes subencargados, que han asumido obligaciones de protección de datos equivalentes a las de este contrato:'
       ], list: [
         '{HOSTING}',
-        'Cloudflare, Inc.: red de distribución y seguridad, generación de análisis con IA (Workers AI) y almacenamiento de la copia de seguridad cifrada en la UE (R2). Transferencias internacionales amparadas por el Marco de Privacidad de Datos UE-EE. UU. y cláusulas contractuales tipo.',
+        'Cloudflare, Inc.: red de distribución y seguridad, generación de análisis con IA (Workers AI) y almacenamiento de las copias de seguridad cifradas, de la base de datos y de los documentos guardados, en la UE (R2). Transferencias internacionales amparadas por el Marco de Privacidad de Datos UE-EE. UU. y cláusulas contractuales tipo.',
         'Groq, Inc.: generación de análisis con IA, junto con Cloudflare; sin entrenamiento con los datos y con retención cero. EE. UU., con cláusulas contractuales tipo.',
         'Resend (Plus Five Five, Inc.): envío de emails, incluidos los recordatorios de cobro, las facturas y los presupuestos a tus clientes y los que envías a tus proveedores, a tu gestoría y a tu persona de confianza. EE. UU., con cláusulas contractuales tipo.'
       ], after: [
@@ -63,7 +63,7 @@ export const DPA = {
         'No introducir datos innecesarios ni categorías especiales.'
       ] },
       { h: '8. Fin del encargo', ps: [
-        'Al borrar tu cuenta (Configuración → Mis datos) se eliminan de inmediato tus datos y los de tus clientes y proveedores de la base de datos activa. Las copias de seguridad se sobrescriben en su ciclo normal, como máximo en 30 días. Antes de borrarla puedes descargar todos tus datos. Se borran también las facturas que hayas emitido y sus registros: la obligación de conservarlas durante el plazo legal es tuya, así que descárgalas antes.'
+        'Al borrar tu cuenta (Configuración → Mis datos) se eliminan de inmediato tus datos y los de tus clientes y proveedores de la base de datos activa. De las copias de seguridad desaparecen como máximo a los 12 meses; hasta entonces están cifradas y solo se usan para recuperar el servicio. Si hubiera que restaurar una, las cuentas borradas después de hacerla se vuelven a borrar. Antes de borrarla puedes descargar todos tus datos. Se borran también las facturas que hayas emitido y sus registros: la obligación de conservarlas durante el plazo legal es tuya, así que descárgalas antes.'
       ] },
       { h: '9. Contacto', ps: ['Para cualquier cuestión sobre este contrato: info@nokfi.app.'] }
     ]
@@ -99,15 +99,15 @@ export const DPA = {
         'HTTPS encryption for all communications and network protection by Cloudflare.',
         'Passwords stored with scrypt; session, recovery, API and share-link tokens stored only as hashes.',
         'Data separated per licence in every query; rate limits against abuse.',
-        'Files you analyse are read in your browser and not stored on our servers, except the documents you choose to save: they are encrypted (AES-256-GCM), not included in backups and deleted after 15 months or whenever you delete them.',
+        'Files you analyse are read in your browser and not stored on our servers, except the documents you choose to save: they are encrypted (AES-256-GCM), copied every night, also encrypted, to Cloudflare R2 within the EU, and deleted after 15 months or whenever you delete them; from that copy, that same night.',
         'API: the call log never stores content (90 days); if your tool sends a key to avoid repeating the request (Idempotency-Key), the response is kept for 24 h, or 30 days when issuing invoices; async job results and webhook contents are deleted after 24 h. Webhooks only send data to the URLs you configure, HMAC-signed and only to public https addresses. Documents uploaded through the API are stored encrypted like the other saved documents (for up to 15 months or until you delete them). The notification history (30 days) only contains the type, the date, who did it (you, a key, an automation or your customer), which fields changed and internal identifiers, with no names, amounts or texts.',
         'Issued invoices, their lines and their billing records cannot be changed or deleted (database lock and chained fingerprint, Royal Decree 1007/2023).',
-        'Daily, verified database backups; the copy that leaves the server is compressed and encrypted (AES-256-GCM) with a key held only by Nokfi, and is deleted after 30 days. Security event log, deleted after 2 years.',
+        'Daily, verified database backups; the copy that leaves the server is compressed and encrypted (AES-256-GCM) with a key held only by Nokfi. Each nightly backup is kept for 30 days, one per week for 3 months and one per month for 12 months. Security event log, deleted after 2 years.',
         'If the external AI providers are unavailable, analyses are produced by Nokfi’s own AI model on Nokfi’s server (EU), with no third party involved.'
       ] },
       { h: '6. Sub-processors', ps: ['You authorise Nokfi to use the following sub-processors, bound by data protection obligations equivalent to this agreement:'], list: [
         '{HOSTING}',
-        'Cloudflare, Inc.: content delivery and security network, AI analyses (Workers AI) and storage of the encrypted backup in the EU (R2). International transfers covered by the EU-US Data Privacy Framework and standard contractual clauses.',
+        'Cloudflare, Inc.: content delivery and security network, AI analyses (Workers AI) and storage of the encrypted backups, of the database and of saved documents, in the EU (R2). International transfers covered by the EU-US Data Privacy Framework and standard contractual clauses.',
         'Groq, Inc.: AI analyses, together with Cloudflare; no training on the data and zero data retention. US, under standard contractual clauses.',
         'Resend (Plus Five Five, Inc.): email delivery, including payment reminders, invoices and quotes to your clients and the ones you send to your suppliers, your accountant and your trusted person. USA, with standard contractual clauses.'
       ], after: [
@@ -120,7 +120,7 @@ export const DPA = {
         'Make sure the data is accurate and that the payment reminders you enable are justified.',
         'Do not enter unnecessary data or special categories.'
       ] },
-      { h: '8. End of processing', ps: ['When you delete your account (Settings → My data), your data and your clients’ and suppliers’ data are removed immediately from the live database. Backups are overwritten in their normal cycle, within 30 days at most. You can download all your data before deleting it. The invoices you issued and their records are deleted too: keeping them for the legal period is your obligation, so download them first.'] },
+      { h: '8. End of processing', ps: ['When you delete your account (Settings → My data), your data and your clients’ and suppliers’ data are removed immediately from the live database. It disappears from backups within 12 months at most; until then they are encrypted and only used to recover the service. If one had to be restored, accounts deleted after it was made are deleted again. You can download all your data before deleting it. The invoices you issued and their records are deleted too: keeping them for the legal period is your obligation, so download them first.'] },
       { h: '9. Contact', ps: ['For any question about this agreement: info@nokfi.app.'] }
     ]
   }
