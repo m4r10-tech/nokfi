@@ -473,11 +473,18 @@ Resend, así que avisa también si el servidor entero está apagado. Manda un em
 - a las 06:00 UTC, si no ha llegado ninguna copia de la BD a R2 en 26 h;
 - 5 días antes del pago del VPS y la víspera.
 
-Se pone en el panel de Cloudflare (Workers): pegar `worker.js` y añadir el cron, los enlaces `EMAIL` (send_email, limitado a la
-dirección verificada en Email Routing), `ESTADO` (KV) y `COPIAS` (el bucket, jurisdicción UE), y las variables `URL_SALUD`, `DE`
-(una dirección de `@nokfi.app`), `PARA` (la verificada) y `DIA_PAGO`. Todo entra en el plan gratuito. Las direcciones no se escriben en el
-repositorio. Pruebas: `node --test deploy/vigilante/worker.test.mjs`. Para probar el aviso de verdad, poner un momento
-en `URL_SALUD` una dirección que falle; nunca parar producción.
+Está puesto desde el 2026-12-30 como Worker `nokfi-vigilante`, sin dirección pública. Para volver a ponerlo, en el panel de
+Cloudflare (Workers): el código de `worker.js`, el cron, los enlaces `EMAIL` (Email Service), `ESTADO` (KV
+`nokfi-vigilante-estado`) y `COPIAS` (el bucket `nokfi-backups`), y las variables `URL_SALUD`, `DE` (una dirección de `@nokfi.app`), `PARA`
+(la dirección verificada en Email Routing: el plan gratuito solo deja escribir a esas) y `DIA_PAGO`. Todo entra en el plan gratuito. Las
+direcciones no se escriben en el repositorio.
+
+El editor del panel estropea las sangrías al pegar por partes: vale el mismo código en una línea
+(`npx esbuild worker.js --minify-whitespace --minify-syntax --charset=utf8 --format=esm`). Si cambia `worker.js`, hay que volver a
+ponerlo a mano: no se despliega con `git pull`.
+
+Pruebas: `node --test deploy/vigilante/worker.test.mjs`. Para probar el aviso de verdad, poner un momento en `URL_SALUD` una
+dirección que falle y esperar dos vueltas (10 minutos); nunca parar producción.
 
 ## 12. Notas post-auditoría before-deploy (2026-09-19)
 
