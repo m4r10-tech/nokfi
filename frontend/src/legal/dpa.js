@@ -10,7 +10,7 @@
 export const DPA = {
   es: {
     title: 'Contrato de encargo de tratamiento',
-    updated: 'Última actualización: 24 de diciembre de 2026',
+    updated: 'Última actualización: 30 de diciembre de 2026',
     intro: 'Cuando usas Nokfi tratas datos personales de terceros (por ejemplo, el nombre, NIF y email de tus clientes y proveedores). Para esos datos tú eres el responsable del tratamiento y Nokfi actúa como encargado, conforme al artículo 28 del Reglamento General de Protección de Datos (RGPD) y a la Ley Orgánica 3/2018. Este contrato forma parte de los términos de uso y se acepta al activar la licencia.',
     sections: [
       { h: '1. Partes', list: [
@@ -40,9 +40,9 @@ export const DPA = {
         'Contraseñas guardadas con scrypt; tokens de sesión, de recuperación, claves de API y enlaces compartidos guardados solo como hash.',
         'Separación de datos por licencia en todas las consultas; límites de peticiones frente a abusos.',
         'Los archivos que analizas se leen en tu navegador y no se guardan en nuestros servidores, salvo los documentos que elijas guardar: se cifran (AES-256-GCM), no entran en las copias de seguridad y se borran a los 15 meses o cuando tú los borres.',
-        'API: el registro de llamadas no guarda el contenido (90 días); los resultados de los trabajos asíncronos y el contenido de los webhooks se borran a las 24 h. Los webhooks solo envían datos a las URL que tú configuras, firmados con HMAC y solo a direcciones públicas por https. Los documentos subidos por la API se guardan cifrados como los demás documentos guardados (hasta 15 meses o hasta que los borres). El historial de avisos (30 días) solo contiene el tipo, la fecha, quién lo hizo (tú, una clave, una automatización o tu cliente), qué campos cambiaron e identificadores internos, sin nombres, importes ni textos.',
+        'API: el registro de llamadas no guarda el contenido (90 días); si tu herramienta manda una clave para no repetir la petición (Idempotency-Key), la respuesta se guarda 24 h, o 30 días al emitir facturas; los resultados de los trabajos asíncronos y el contenido de los webhooks se borran a las 24 h. Los webhooks solo envían datos a las URL que tú configuras, firmados con HMAC y solo a direcciones públicas por https. Los documentos subidos por la API se guardan cifrados como los demás documentos guardados (hasta 15 meses o hasta que los borres). El historial de avisos (30 días) solo contiene el tipo, la fecha, quién lo hizo (tú, una clave, una automatización o tu cliente), qué campos cambiaron e identificadores internos, sin nombres, importes ni textos.',
         'Las facturas emitidas, sus líneas y sus registros de facturación no se pueden modificar ni borrar (bloqueo en la base de datos y huella encadenada, Real Decreto 1007/2023).',
-        'Copias de seguridad diarias de la base de datos, verificadas; la copia que sale del servidor va comprimida y cifrada (AES-256-GCM) con una clave que solo tiene Nokfi, y se borra a los 30 días. Registro de eventos de seguridad.',
+        'Copias de seguridad diarias de la base de datos, verificadas; la copia que sale del servidor va comprimida y cifrada (AES-256-GCM) con una clave que solo tiene Nokfi, y se borra a los 30 días. Registro de eventos de seguridad, que se borra a los 2 años.',
         'Si los proveedores de IA externos no están disponibles, los análisis los hace un modelo de IA propio en el servidor de Nokfi (UE), sin intervención de terceros.'
       ] },
       { h: '6. Subencargados', ps: [
@@ -51,7 +51,7 @@ export const DPA = {
         '{HOSTING}',
         'Cloudflare, Inc.: red de distribución y seguridad, generación de análisis con IA (Workers AI) y almacenamiento de la copia de seguridad cifrada en la UE (R2). Transferencias internacionales amparadas por el Marco de Privacidad de Datos UE-EE. UU. y cláusulas contractuales tipo.',
         'Groq, Inc.: generación de análisis con IA, junto con Cloudflare; sin entrenamiento con los datos y con retención cero. EE. UU., con cláusulas contractuales tipo.',
-        'Resend (Plus Five Five, Inc.): envío de emails, incluidos los recordatorios de cobro a tus clientes y los que envías a tus proveedores y a tu gestoría. EE. UU., con cláusulas contractuales tipo.'
+        'Resend (Plus Five Five, Inc.): envío de emails, incluidos los recordatorios de cobro, las facturas y los presupuestos a tus clientes y los que envías a tus proveedores, a tu gestoría y a tu persona de confianza. EE. UU., con cláusulas contractuales tipo.'
       ], after: [
         'Si incorporamos o sustituimos un subencargado (por ejemplo, otro proveedor de IA que no entrene con los datos), lo publicaremos en esta página y te avisaremos con al menos 15 días de antelación; podrás oponerte cancelando tu licencia.',
         'Stripe trata los datos de pago de tu propia suscripción como responsable independiente; no accede a los datos de tus clientes.',
@@ -70,7 +70,7 @@ export const DPA = {
   },
   en: {
     title: 'Data processing agreement',
-    updated: 'Last updated: 24 December 2026',
+    updated: 'Last updated: 30 December 2026',
     intro: 'When you use Nokfi you process personal data of third parties (for example, the name, tax ID and email of your clients and suppliers). For that data you are the controller and Nokfi acts as processor, under Article 28 of the General Data Protection Regulation (GDPR). This agreement is part of the terms of use and is accepted when you activate your licence. The Spanish version prevails in case of discrepancy.',
     sections: [
       { h: '1. Parties', list: [
@@ -100,16 +100,16 @@ export const DPA = {
         'Passwords stored with scrypt; session, recovery, API and share-link tokens stored only as hashes.',
         'Data separated per licence in every query; rate limits against abuse.',
         'Files you analyse are read in your browser and not stored on our servers, except the documents you choose to save: they are encrypted (AES-256-GCM), not included in backups and deleted after 15 months or whenever you delete them.',
-        'API: the call log never stores content (90 days); async job results and webhook contents are deleted after 24 h. Webhooks only send data to the URLs you configure, HMAC-signed and only to public https addresses. Documents uploaded through the API are stored encrypted like the other saved documents (for up to 15 months or until you delete them). The notification history (30 days) only contains the type, the date, who did it (you, a key, an automation or your customer), which fields changed and internal identifiers, with no names, amounts or texts.',
+        'API: the call log never stores content (90 days); if your tool sends a key to avoid repeating the request (Idempotency-Key), the response is kept for 24 h, or 30 days when issuing invoices; async job results and webhook contents are deleted after 24 h. Webhooks only send data to the URLs you configure, HMAC-signed and only to public https addresses. Documents uploaded through the API are stored encrypted like the other saved documents (for up to 15 months or until you delete them). The notification history (30 days) only contains the type, the date, who did it (you, a key, an automation or your customer), which fields changed and internal identifiers, with no names, amounts or texts.',
         'Issued invoices, their lines and their billing records cannot be changed or deleted (database lock and chained fingerprint, Royal Decree 1007/2023).',
-        'Daily, verified database backups; the copy that leaves the server is compressed and encrypted (AES-256-GCM) with a key held only by Nokfi, and is deleted after 30 days. Security event logging.',
+        'Daily, verified database backups; the copy that leaves the server is compressed and encrypted (AES-256-GCM) with a key held only by Nokfi, and is deleted after 30 days. Security event log, deleted after 2 years.',
         'If the external AI providers are unavailable, analyses are produced by Nokfi’s own AI model on Nokfi’s server (EU), with no third party involved.'
       ] },
       { h: '6. Sub-processors', ps: ['You authorise Nokfi to use the following sub-processors, bound by data protection obligations equivalent to this agreement:'], list: [
         '{HOSTING}',
         'Cloudflare, Inc.: content delivery and security network, AI analyses (Workers AI) and storage of the encrypted backup in the EU (R2). International transfers covered by the EU-US Data Privacy Framework and standard contractual clauses.',
         'Groq, Inc.: AI analyses, together with Cloudflare; no training on the data and zero data retention. US, under standard contractual clauses.',
-        'Resend (Plus Five Five, Inc.): email delivery, including payment reminders to your clients and the ones you send to your suppliers and your accountant. USA, with standard contractual clauses.'
+        'Resend (Plus Five Five, Inc.): email delivery, including payment reminders, invoices and quotes to your clients and the ones you send to your suppliers, your accountant and your trusted person. USA, with standard contractual clauses.'
       ], after: [
         'If we add or replace a sub-processor (for example another AI provider that does not train on data), we will publish it here and notify you at least 15 days in advance; you may object by cancelling your licence.',
         'Stripe processes the payment data of your own subscription as an independent controller; it has no access to your clients’ data.',
