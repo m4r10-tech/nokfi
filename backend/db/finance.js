@@ -134,7 +134,7 @@ function insertEntries(license_id, entries) {
 /** S23: aviso de un cambio en el libro. Los de una factura emitida en Nokfi son los de la factura (services/invoicing). */
 const notice = (license_id, type, data) => require('../services/webhooks').emit(license_id, type, data);
 
-function listLedger(license_id, { from, to, type } = {}) {
+function listLedger(license_id, { from, to, type } = {}, max = 5000) {
   const where = ['license_id = ?'];
   const args = [license_id];
   if (from && ISO.test(from)) { where.push('invoice_date >= ?'); args.push(from); }
@@ -142,8 +142,8 @@ function listLedger(license_id, { from, to, type } = {}) {
   if (type === 'income' || type === 'expense') { where.push('type = ?'); args.push(type); }
   // Sesión 11: is_rectification marca el apunte de una rectificativa emitida en Nokfi.
   return getDB().prepare(`SELECT l.*, EXISTS(SELECT 1 FROM invoices i WHERE i.id = l.invoice_id AND i.rectifies_id IS NOT NULL) AS is_rectification
-    FROM ledger_entries l WHERE ${where.map(w => `l.${w}`).join(' AND ')} ORDER BY l.invoice_date DESC, l.id DESC LIMIT 5000`)
-    .all(...args).map(r => ({ ...r, party_name: nameCase(r.party_name), paid: !!r.paid, needs_review: !!r.needs_review, is_rectification: !!r.is_rectification }));
+    FROM ledger_entries l WHERE ${where.map(w => `l.${w}`).join(' AND ')} ORDER BY l.invoice_date DESC, l.id DESC LIMIT ?`)
+    .all(...args, max).map(r => ({ ...r, party_name: nameCase(r.party_name), paid: !!r.paid, needs_review: !!r.needs_review, is_rectification: !!r.is_rectification }));
 }
 
 // S20: IVA de los gastos con fecha FUERA de [from, to] que se desgravan en un trimestre de ese periodo

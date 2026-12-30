@@ -19,22 +19,23 @@
 
 'use strict';
 
+const { pipeline } = require('stream/promises');
 const express = require('express');
 const rateLimit = require('../utils/rateLimit');
 const { requireLicense } = require('../middleware/requireLicense');
 const { requireConfirmed } = require('../middleware/requireConfirmed');
 const { API_PLANS } = require('../middleware/requireApiKey');
 const {
-  getDB, getCompanyProfile, listAnalyses, getAnalysis, audit, aiQuotaForPlan, countAiAnalysesToday
+  getDB, audit, aiQuotaForPlan, countAiAnalysesToday
 } = require('../db/database');
 const { createApiKey, setApiKeyClient, listApiKeys, revokeApiKey, callsTodayByKey, apiSummary } = require('../db/apikeys');
 const W = require('../db/webhooks');
-const { listActions } = require('../db/actions');
-const { listLedger } = require('../db/finance');
 const { checkPassword } = require('../services/signIn');
 const { securityNotice } = require('../utils/securityEmails');
 const { sanitizeFreeText } = require('../utils/sanitize');
 const { deleteAccount } = require('../services/accounts');
+const { exportAccount } = require('../services/accountExport');
+const { maskUrl } = require('../utils/maskUrl');
 const { creditBalance } = require('../db/credits');
 const safe = require('../utils/safeRoute');
 
@@ -101,54 +102,13 @@ keys.delete('/:id', requireLicense, (req, res) => {
 });
 
 /* ── C9 ── */
-me.get('/export', requireLicense, requireConfirmed, (req, res) => {
-  const l = req.license;
-  const db = getDB();
-  const analyses = listAnalyses(l.id, 10000).map(a => {
-    const full = getAnalysis(l.id, a.id);
-    return { id: a.id, kind: a.kind, title: a.title, created_at: a.created_at, report: full.result_json || undefined, html: full.result_json ? undefined : full.result_html };
-  });
-  audit('DATA_EXPORTED', { license_id: l.id, ip: req.ip });
-  res.setHeader('Content-Disposition', 'attachment; filename="nokfi-mis-datos.json"');
-  res.json({
-    exported_at: new Date().toISOString(),
-    account: {
-      email: l.email, plan: l.plan, status: l.status, billing_model: l.billing_model, created_at: l.created_at,
-      current_period_ends_at: l.current_period_ends_at, cancel_at_period_end: !!l.cancel_at_period_end, trial_ends_at: l.trial_ends_at,
-      device_name: l.device_name, buyer: l.buyer, contract_at: l.contract_at,
-      two_factor: require('../db/security').twoFactorStatus(l.id) // S24: si la tiene y desde cuándo (ni el secreto ni los códigos)
-    },
-    withdrawals: require('../db/billing').exportWithdrawals(l.id), // S24: desistimientos
-    company_profile: getCompanyProfile(l.id),
-    analyses,
-    action_items: listActions(l.id, { limit: 10000 }),
-    ledger_entries: listLedger(l.id),
-    // Sesión 11: facturación.
-    billing_profile: require('../db/invoicing').getBillingProfile(l.id),
-    customers: require('../db/invoicing').listCustomers(l.id, '', { limit: 100000 }),
-    invoices: [true, false].flatMap(livemode => require('../db/invoicing').listInvoices(l.id, { limit: 100000, livemode })).map(i => require('../db/invoicing').getInvoice(l.id, i.id)),
-    tax_reserves: db.prepare('SELECT year, quarter, amount, updated_at FROM tax_reserves WHERE license_id = ?').all(l.id),
-    leak_dismissals: db.prepare('SELECT party_key, party_name, created_at FROM leak_dismissals WHERE license_id = ?').all(l.id),
-    agents: require('../db/agents').exportAgents(l.id), // S19
-    ...require('../db/billing-plans').exportPlans(l.id), // S21: quotes y recurring_invoices
-    quote_deals: require('../db/quote-deals').exportDeals(l.id), // S22: acuerdos con su aceptación firmada (sin enlaces)
-    quarter: require('../db/quarter').exportQuarter(l.id), // S21: gestoría, facturas pedidas y lista de documentos
-    uploads: require('../db/uploads').exportUploads(l.id), // S23: documentos subidos y sin unir a un apunte
-    automations: require('../db/automations').exportAutomations(l.id), // S21
-    events: require('../db/events').exportEvents(l.id), // S23: lista de lo que ha pasado (30 días, solo números internos)
-    agent_permits: require('../db/agent-permits').exportPermits(l.id), // S22
-    decisions: require('../db/decisions').exportDecisions(l.id), // S22: ¿Acerté?
-    goals: require('../db/goals').exportGoals(l.id), // S22: ponle una meta
-    away: require('../db/away').exportAway(l.id), // S22: ausencias y lo que decidió la persona de confianza (sin enlaces)
-    oauth_connections: require('../db/oauth').exportConnections(l.id), // S20: apps conectadas por OAuth (sin tokens)
-    passports: require('../db/passports').listPassports(l.id, { withDocument: true }), // S20
-    api_calls: db.prepare('SELECT key_id, method, path, status, error_code, ms, created_at FROM api_calls WHERE license_id = ? ORDER BY id DESC LIMIT 5000').all(l.id),
-    api_keys: listApiKeys(l.id),
-    webhook_endpoints: db.prepare('SELECT id, url, events, description, enabled, key_id, created_at FROM webhook_endpoints WHERE license_id = ?').all(l.id),
-    webhook_deliveries: db.prepare('SELECT endpoint_id, event_id, event_type, status, attempts, last_status, created_at FROM webhook_deliveries WHERE license_id = ? ORDER BY id DESC LIMIT 5000').all(l.id),
-    api_jobs: db.prepare('SELECT id, kind, status, error_code, created_at, finished_at FROM api_jobs WHERE license_id = ? ORDER BY created_at DESC LIMIT 5000').all(l.id)
-  });
-});
+me.get('/export', requireLicense, requireConfirmed, safe(async (req, res) => {
+  const parts = exportAccount(req.license), first = await parts.next(); // si falla aquí, todavía se puede contestar con un error
+  audit('DATA_EXPORTED', { license_id: req.license.id, ip: req.ip });
+  res.set({ 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="nokfi-mis-datos.json"' });
+  try { await pipeline(async function* () { yield first.value; yield* parts; }, res); }
+  catch (e) { if (e.code !== 'ERR_STREAM_PREMATURE_CLOSE') console.error('[EXPORT]', e.message); } // ya ha empezado: se corta y la descarga falla, nunca queda a medias sin decirlo
+}));
 
 me.delete('/', requireLicense, safe(async (req, res) => {
   const l = req.license;
@@ -192,11 +152,9 @@ function recordError({ source, message, stack, path, version, userAgent }) {
     }
     errorWindow.count++;
     getDB().prepare('INSERT INTO client_errors (source, message, stack, path, version, user_agent) VALUES (?, ?, ?, ?, ?, ?)')
-      .run(source, String(message || '').slice(0, 500), String(stack || '').slice(0, 3000), String(path || '').split('?')[0].slice(0, 200),
+      .run(source, maskUrl(message).slice(0, 500), maskUrl(stack).slice(0, 3000), maskUrl(path).split('?')[0].slice(0, 200), // S24: sin enlaces secretos
         String(version || '').slice(0, 40), String(userAgent || '').slice(0, 200));
     getDB().prepare('DELETE FROM client_errors WHERE id <= (SELECT id FROM client_errors ORDER BY id DESC LIMIT 1 OFFSET ?)').run(ERRORS_MAX_ROWS);
-    // Retención: 30 días.
-    if (Math.random() < 0.05) getDB().prepare("DELETE FROM client_errors WHERE created_at < datetime('now', '-30 days')").run();
   } catch (e) {
     console.error('[ERRORS] no se pudo guardar el error:', e.message);
   }

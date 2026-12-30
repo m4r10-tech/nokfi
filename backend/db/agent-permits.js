@@ -139,8 +139,8 @@ function exportPermits(license_id) {
   const db = getDB(), n = sql(new Date());
   return {
     permits: db.prepare('SELECT key_id, enabled, state, points, streak, enabled_at, exam_passed_at, updated_at FROM agent_permits WHERE license_id = ?').all(license_id).map(toPermit).map(({ made_profile: _m, ...p }) => p),
-    exams: db.prepare('SELECT * FROM agent_exams WHERE license_id = ? ORDER BY id DESC LIMIT 5000').all(license_id).map(r => ({ ...toExam(r), ...(r.submitted_at || r.expires_at <= n ? { cases: json(r.cases_json, []) } : {}) })),
-    events: db.prepare('SELECT key_id, kind, ref, delta, points, created_at FROM agent_permit_events WHERE license_id = ? ORDER BY id DESC LIMIT 5000').all(license_id)
+    exams: db.prepare('SELECT * FROM agent_exams WHERE license_id = ? ORDER BY id DESC').all(license_id).map(r => ({ ...toExam(r), ...(r.submitted_at || r.expires_at <= n ? { cases: json(r.cases_json, []) } : {}) })),
+    events: db.prepare('SELECT key_id, kind, ref, delta, points, created_at FROM agent_permit_events WHERE license_id = ? ORDER BY id DESC').all(license_id)
   };
 }
 

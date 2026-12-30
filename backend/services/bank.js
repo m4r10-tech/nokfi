@@ -6,7 +6,6 @@
  */
 'use strict';
 
-const crypto = require('crypto');
 const { getDB, getCompanyProfile, upsertCompanyProfile } = require('../db/database');
 const A = require('../db/agents');
 const B = require('../db/bank');
@@ -14,14 +13,12 @@ const F = require('../db/finance');
 const { receivables, addDays } = require('../utils/finance');
 const { daysBetween } = require('../utils/fiscalCalendar');
 const { sanitizeFreeText } = require('../utils/sanitize');
+const { maskIban } = require('../utils/iban');
 
 const MAX_ROWS = 3000;
 const r2 = (n) => Math.round(n * 100) / 100;
 const fold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const realDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v)) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
-
-/** Un IBAN en el concepto se queda en sus 4 últimos caracteres. */
-const maskIban = (s) => s.replace(/\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}(?: ?[A-Z0-9]{1,3})?\b/g, (m) => `····${m.replace(/ /g, '').slice(-4)}`);
 
 /**
  * Huella de cada movimiento, para que subir dos veces el mismo extracto (o dos que se solapan) no
@@ -30,10 +27,10 @@ const maskIban = (s) => s.replace(/\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}(?: ?[A-
 function withFingerprints(list) {
   const times = new Map();
   return list.map(m => {
-    const basis = m.ref ? `id:${m.ref}` : `${m.date}|${m.amount}|${m.concept.toLowerCase()}`;
+    const basis = m.ref ? `id:${m.ref}` : B.basisOf(m);
     const n = m.ref ? 0 : (times.get(basis) || 0);
     times.set(basis, n + 1);
-    return { ...m, fingerprint: crypto.createHash('sha256').update(`${basis}#${n}`).digest('hex') };
+    return { ...m, fingerprint: B.markOf(basis, n) };
   });
 }
 
@@ -123,13 +120,16 @@ function overview(license_id) {
   return { movements, counts, from: rows.length ? rows[rows.length - 1].date : null, to: rows.length ? rows[0].date : null, balance: { amount: p.cash_balance ?? null, date: p.cash_balance_date || null } };
 }
 
+/** El concepto que se guarda, venga del extracto o de un agente (S24): sin el IBAN entero. */
+const cleanConcept = (v) => maskIban(sanitizeFreeText(v || '')).slice(0, 200).trim();
+
 /** Guarda los movimientos del extracto. → { error, index } o { added, already_known, balance_updated } */
 function importRows(license_id, raw, balance) {
   if (!Array.isArray(raw) || !raw.length || raw.length > MAX_ROWS) return { error: 'movements' };
   const max = addDays(F.todayIso(), 1), list = [];
   for (const [index, m] of raw.entries()) {
     if (!m || typeof m !== 'object' || !realDate(m.date) || m.date > max || m.date < '2000-01-01' || typeof m.amount !== 'number' || !Number.isFinite(m.amount) || !r2(m.amount) || Math.abs(m.amount) > 1e8 || (m.concept != null && typeof m.concept !== 'string')) return { error: 'movement', index };
-    list.push({ date: m.date, amount: r2(m.amount), concept: maskIban(sanitizeFreeText(m.concept || '')).slice(0, 200).trim() });
+    list.push({ date: m.date, amount: r2(m.amount), concept: cleanConcept(m.concept) });
   }
   let added = 0;
   getDB().transaction(() => { for (const m of withFingerprints(list)) if (A.insertMovement(license_id, B.WEB, m)) added++; })();
@@ -175,4 +175,4 @@ function setState(license, id, action) {
   return B.setMovement(license.id, id, { status: '' });
 }
 
-module.exports = { MAX_ROWS, withFingerprints, hasNumber, hasName, maskIban, classify, overview, importRows, confirm, setState };
+module.exports = { MAX_ROWS, withFingerprints, hasNumber, hasName, maskIban, cleanConcept, classify, overview, importRows, confirm, setState };

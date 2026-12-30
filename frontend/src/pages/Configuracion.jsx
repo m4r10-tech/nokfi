@@ -618,7 +618,8 @@ function MyDataSection() {
     const res = await meApi.export();
     setExporting(false);
     if (res.aborted) return; // S24: no ha querido confirmar la contraseña
-    if (!res.ok) { toast.error(apiErrorMessage(t, res)); return; }
+    // S24: sale por trozos; si se corta a medias no hay archivo, en vez de uno vacío.
+    if (!res.ok || !res.data.account) { toast.error(apiErrorMessage(t, res.ok ? { ok: false, status: 0, data: { error: 'network_error' } } : res)); return; }
     saveBlob(new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' }), 'nokfi-mis-datos.json');
   };
 

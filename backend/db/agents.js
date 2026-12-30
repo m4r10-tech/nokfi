@@ -310,11 +310,11 @@ function insertMovement(license_id, key_id, m) {
 function exportAgents(license_id) {
   const db = getDB();
   return {
-    profiles: listProfiles(license_id), rules: getRules(license_id), approvals: listApprovals(license_id, { limit: 5000 }), approval_emails: getApprovalEmails(license_id),
+    profiles: listProfiles(license_id), rules: getRules(license_id), approvals: listApprovals(license_id, { limit: -1 }), approval_emails: getApprovalEmails(license_id),
     approval_contents: db.prepare('SELECT id, args_json, result_json FROM agent_approvals WHERE license_id = ? AND (args_json IS NOT NULL OR result_json IS NOT NULL)').all(license_id),
-    actions: db.prepare('SELECT id, key_id, livemode, receipt_json, signature, created_at FROM agent_actions WHERE license_id = ? ORDER BY id DESC LIMIT 5000').all(license_id),
-    entries: listAgentEntries(license_id, 5000), party_ibans: listPartyIbans(license_id),
-    bank_movements: db.prepare('SELECT id, date, amount, concept, status, ledger_entry_id, created_at FROM bank_movements WHERE license_id = ? ORDER BY date DESC LIMIT 5000').all(license_id)
+    actions: db.prepare('SELECT id, key_id, livemode, receipt_json, signature, created_at FROM agent_actions WHERE license_id = ? ORDER BY id DESC').all(license_id),
+    entries: listAgentEntries(license_id, -1), party_ibans: listPartyIbans(license_id),
+    bank_movements: db.prepare('SELECT id, date, amount, concept, status, ledger_entry_id, created_at FROM bank_movements WHERE license_id = ? ORDER BY date DESC').all(license_id)
   };
 }
 

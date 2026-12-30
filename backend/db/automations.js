@@ -109,7 +109,7 @@ function stats(license_id, now = new Date()) {
 const lastFailed = (license_id, recipe, now) => toRun(getDB().prepare("SELECT * FROM automation_runs WHERE license_id = ? AND recipe = ? AND status = 'failed' AND done_at >= ? ORDER BY id DESC LIMIT 1").get(license_id, recipe, sql(new Date(now.getTime() - 3 * 86400000)))) || null;
 const exportAutomations = (license_id) => ({
   settings: getDB().prepare('SELECT * FROM automations WHERE license_id = ?').all(license_id).map(toRow),
-  runs: getDB().prepare('SELECT * FROM automation_runs WHERE license_id = ? ORDER BY id DESC LIMIT 5000').all(license_id).map(toRun)
+  runs: getDB().prepare('SELECT * FROM automation_runs WHERE license_id = ? ORDER BY id DESC').all(license_id).map(toRun)
 });
 
 module.exports = { runAutomationsSchema, get, isOn, listEnabled, save, touch, setWarned, openRun, askedKeys, getRun, move, listPending, listRetry, listRuns, sweep, stats, lastFailed, exportAutomations };

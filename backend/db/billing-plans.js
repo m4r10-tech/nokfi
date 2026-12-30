@@ -59,7 +59,7 @@ function runBillingPlansSchema(db) {
 const json = (s, d) => { try { return JSON.parse(s) ?? d; } catch { return d; } };
 const toQuote = (r) => r && { id: r.id, number: r.number, status: r.status, issue_date: r.issue_date, valid_until: r.valid_until, customer_id: r.customer_id, customer: json(r.customer_json, null), body: json(r.body_json, {}), base: r.base, total: r.total, invoice_id: r.invoice_id, invoice_number: r.invoice_number || null, sent_at: r.sent_at, created_at: r.created_at };
 const Q = 'SELECT q.*, i.number AS invoice_number FROM quotes q LEFT JOIN invoices i ON i.id = q.invoice_id WHERE q.license_id = ?';
-const listQuotes = (license_id) => getDB().prepare(`${Q} ORDER BY q.issue_date DESC, q.id DESC LIMIT 1000`).all(license_id).map(toQuote);
+const listQuotes = (license_id, max = 1000) => getDB().prepare(`${Q} ORDER BY q.issue_date DESC, q.id DESC LIMIT ?`).all(license_id, max).map(toQuote);
 const fold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 /** S23: los presupuestos por páginas, el más reciente primero: `limit + 1` filas como mucho. `after`: [fecha, id] de la última fila. */
 function searchQuotes(license_id, { status, q = '', from, to, after, limit }) {
@@ -115,6 +115,6 @@ function updateRecurring(license_id, id, r) {
   return getRecurring(license_id, id);
 }
 const deleteRecurring = (license_id, id) => getDB().prepare('DELETE FROM recurring_invoices WHERE license_id = ? AND id = ?').run(license_id, id).changes > 0;
-const exportPlans = (license_id) => ({ quotes: listQuotes(license_id), recurring_invoices: listRecurring(license_id) });
+const exportPlans = (license_id) => ({ quotes: listQuotes(license_id, -1), recurring_invoices: listRecurring(license_id) });
 
 module.exports = { runBillingPlansSchema, listQuotes, searchQuotes, getQuote, createQuote, updateQuote, setQuoteStatus, markInvoiced, markSent, deleteQuote, listRecurring, getRecurring, listDue, createRecurring, updateRecurring, deleteRecurring, exportPlans };

@@ -64,7 +64,6 @@ function logApiCall({ license_id, key_id, method, path, status, error_code = '',
   const db = getDB();
   db.prepare('INSERT INTO api_calls (license_id, key_id, method, path, status, error_code, ms, livemode) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
     .run(license_id, key_id ?? null, String(method).slice(0, 8), String(path).split('?')[0].slice(0, 120), status, String(error_code || '').slice(0, 60), Math.round(ms), livemode ? 1 : 0);
-  if (Math.random() < 0.01) db.prepare("DELETE FROM api_calls WHERE created_at < datetime('now', '-90 days')").run();
 }
 
 /** Llamadas de hoy (UTC) por clave: { [key_id]: n }. */

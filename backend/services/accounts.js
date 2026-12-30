@@ -48,6 +48,7 @@ function anonymizeLogs(l) {
   if (!email) return;
   const hash = 'sha256:' + crypto.createHash('sha256').update(email).digest('hex');
   const db = getDB();
+  db.prepare('DELETE FROM otp_codes WHERE email = ?').run(email); // S24: los códigos de recuperación llevan el email
   const shared = db.prepare('SELECT 1 FROM licenses WHERE email = ? AND id <> ?').get(email, l.id);
   db.prepare(`UPDATE audit_log SET detail = REPLACE(detail, ?, ?) WHERE instr(detail, ?) > 0 AND (license_id = ?${shared ? '' : ' OR license_id IS NULL'})`)
     .run(email, hash, email, l.id);

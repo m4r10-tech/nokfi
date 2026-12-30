@@ -236,7 +236,8 @@ UTC) y 3.000 al mes. `EMAIL_DAILY_LIMIT` se lo dice al backend (100 si no está)
 - Log de peticiones (morgan, en el log de PM2 `nokfi-backend`): formato `combined`
   propio en el que el token de los enlaces de gestoría sale como `***`
   (`/api/shared/***` y `/compartido/***` en la URL y en el Referer), y también el de los
-  enlaces para subir y bajar documentos (`/api/v1/files/upload/***` y `/download/***`, S23). Un `Origin`
+  enlaces para subir y bajar documentos (`/api/v1/files/upload/***` y `/download/***`, S23) y, desde la S24, los valores de
+  `?token=` y `?session_id=`. Los informes de error se guardan con lo mismo tapado (`utils/maskUrl.js`). Un `Origin`
   ajeno da `403 origin_not_allowed` sin traza en el log, salvo en
   `/api/v1/openapi.json` y `/api/mcp`, abiertos a cualquier origen sin credenciales
   (Swagger/Postman web, MCP Inspector).

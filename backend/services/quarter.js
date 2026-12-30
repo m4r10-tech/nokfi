@@ -147,15 +147,16 @@ const csv = (rows) => `\ufeff${rows.map(r => r.map(cell).join(';')).join('\r\n')
 const dmy = (s) => (s ? s.split('-').reverse().join('/') : '');
 const HEAD = ['Fecha', 'Número', 'Nombre', 'NIF', 'Concepto', 'Base', 'IVA %', 'Cuota IVA', 'IRPF %', 'Retención', 'Total', 'Pagada', 'Fecha de pago', 'Trimestre del IVA', 'Documento'];
 
+const MAX_PDFS = 1000; // más no da tiempo a hacerlas en una descarga: LEEME dice cuántas faltan
 /** El ZIP del trimestre, por trozos: cada documento se lee, se manda y se suelta (S24). LEEME y los libros dicen cómo se llama
  *  cada documento, así que se escriben los últimos, aunque al abrirlo salgan los primeros. */
-async function* packageParts(license, q) {
+async function* packageParts(license, q, max = MAX_PDFS) {
   const S = require('./invoicing'), { renderInvoicePdf } = require('./invoicing/pdf'), zip = require('../utils/zip').zipWriter();
   const entries = F.allEntries(license.id).filter(e => inQuarter(e, q)), docs = new Map(DB.listFiles(license.id).map(f => [f.ledger_entry_id, f]));
   const used = new Set(), docName = new Map(); let lost = 0, count = 0;
   const unique = (dir, name) => { let n = `${dir}/${name}`, i = 2; const dot = name.lastIndexOf('.'); while (used.has(n.toLowerCase())) n = `${dir}/${name.slice(0, dot)} (${i++})${name.slice(dot)}`; used.add(n.toLowerCase()); return n; };
-  const issued = D.listInvoices(license.id, { from: q.from, to: q.to, limit: 1000 });
-  for (const row of issued.filter(i => i.status === 'issued')) {
+  const issued = D.listInvoices(license.id, { from: q.from, to: q.to, limit: 100000 }), good = issued.filter(i => i.status === 'issued'), extra = good.length - max;
+  for (const row of good.slice(0, max)) {
     const inv = D.getInvoice(license.id, row.id), name = unique('facturas_emitidas', `${Files.cleanName(inv.number)}.pdf`);
     yield* zip.add({ name, data: await renderInvoicePdf(inv, await S.pdfOptions(license, inv)) }); count++;
     if (inv.ledger_entry_id) docName.set(inv.ledger_entry_id, name);
@@ -176,6 +177,7 @@ async function* packageParts(license, q) {
     ...(miss.length ? [`PAGOS DEL BANCO SIN FACTURA (${miss.length}):`, ...miss.map(m => `- ${dmy(m.date)} · ${eur(m.amount)} · ${m.concept}`), ''] : []),
     ...(noDoc.length ? [`GASTOS DEL LIBRO SIN EL DOCUMENTO (${noDoc.length}):`, ...noDoc.map(e => `- ${dmy(e.invoice_date)} · ${eur(e.total)} · ${e.party_name} ${e.invoice_number || ''}`.trimEnd()), ''] : []),
     ...(cancelled.length ? [`FACTURAS ANULADAS: ${cancelled.map(i => i.number).join(', ')}`, ''] : []),
+    ...(extra > 0 ? [`FACTURAS EMITIDAS SIN SU PDF AQUÍ: ${extra}. Caben ${max}; las demás están en libro_ingresos.csv y su PDF, en Nokfi.`, ''] : []),
     ...(lost ? [`Documentos que no se han podido leer: ${lost}`, ''] : [])].join('\r\n');
   for (const [name, data] of [['LEEME.txt', `\ufeff${text}`], ['libro_ingresos.csv', csv(rows('income'))], ['libro_gastos.csv', csv(rows('expense'))]]) yield* zip.add({ name, data, first: true });
   yield zip.end();

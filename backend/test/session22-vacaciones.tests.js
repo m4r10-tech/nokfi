@@ -367,7 +367,7 @@ module.exports = async function session22VacacionesTests({ call, check, getDB })
     {
       const a = await gone(), r = claimAsk(a, 20); mails.length = 0; await notify(a, r); await link('decide', { token: tokenOf(to(a.email)[0]), approve: false });
       const x = W.exportAway(a.id);
-      check('S22 vacaciones: la copia de datos trae la ausencia y lo que decidió, sin huellas', () => x.length === 1 && x[0].decisions.length === 1 && x[0].decisions[0].approve === false && !JSON.stringify(x).includes('hash') && !('license_id' in x[0]) && /exportAway/.test(require('fs').readFileSync(require('path').join(__dirname, '../routes/account.js'), 'utf8')));
+      check('S22 vacaciones: la copia de datos trae la ausencia y lo que decidió, sin huellas', () => x.length === 1 && x[0].decisions.length === 1 && x[0].decisions[0].approve === false && !JSON.stringify(x).includes('hash') && !('license_id' in x[0]) && /exportAway/.test(require('fs').readFileSync(require('path').join(__dirname, '../services/accountExport.js'), 'utf8')));
       getDB().prepare('DELETE FROM licenses WHERE id = ?').run(a.id);
       check('S22 vacaciones: al borrar la cuenta se borra todo', () => count('away_periods', a.id) === 0 && count('away_decisions', a.id) === 0);
       const keys = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? keys(v, `${p}${k}.`) : [`${p}${k}`])).sort().join();

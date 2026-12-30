@@ -192,19 +192,11 @@ app.use(cors((req, callback) => callback(null, isOpenCorsRequest(req) ? openCors
  */
 
 
-/* S15b (sub7 A5): el token de un enlace de gestoría (/api/shared/<token>) es la
-   credencial; en la BD solo está su hash, así que en el log no puede ir en claro.
-   :safe-url sustituye a :url en los dos formatos (combined en prod, dev en local), y
-   :safe-referrer a :referrer: la página /compartido/<token> manda su URL como Referer.
-   S23: igual los enlaces para subir y bajar un documento (/api/v1/files/upload|download/<token>). */
-function maskLogUrl(url) {
-  return String(url || '')
-    .replace(/^\/api\/shared\/[^/?#]+/, '/api/shared/***')
-    .replace(/\/compartido\/[^/?#]+/, '/compartido/***')
-    .replace(/(\/files\/(?:upload|download)\/)[^/?#]+/i, '$1***');
-}
-morgan.token('safe-url', (req) => maskLogUrl(req.originalUrl || req.url));
-morgan.token('safe-referrer', (req) => maskLogUrl(req.headers.referer || req.headers.referrer || '-'));
+/* S15b (sub7 A5): los enlaces secretos no se escriben en el log (utils/maskUrl.js). :safe-url sustituye a :url en los dos
+   formatos (combined en prod, dev en local), y :safe-referrer a :referrer: la página /compartido/<token> manda su URL como Referer. */
+const { maskUrl } = require('./utils/maskUrl');
+morgan.token('safe-url', (req) => maskUrl(req.originalUrl || req.url));
+morgan.token('safe-referrer', (req) => maskUrl(req.headers.referer || req.headers.referrer || '-'));
 const LOG_COMBINED = ':remote-addr - :remote-user [:date[clf]] ":method :safe-url HTTP/:http-version" :status :res[content-length] ":safe-referrer" ":user-agent"';
 const LOG_DEV = ':method :safe-url :status :response-time ms - :res[content-length]';
 app.use(morgan(process.env.NODE_ENV === 'production' ? LOG_COMBINED : LOG_DEV));
@@ -469,7 +461,7 @@ app.use((err, req, res, _next) => {
   }
   console.error('[UNHANDLED ERROR]', err);
   // C8: queda registrado (sin cuerpo de la petición → sin datos del usuario).
-  accountRoutes.recordError({ source: 'server', message: err.message, stack: err.stack, path: maskLogUrl(req.path), version: 'backend' });
+  accountRoutes.recordError({ source: 'server', message: err.message, stack: err.stack, path: req.path, version: 'backend' });
   if (res.headersSent) return res.destroy(); // a mitad de una descarga (S24): se corta, para que no parezca entera
   res.status(500).json({ error: 'internal_error' });
 });
