@@ -273,7 +273,7 @@ contraseña ni cierra sus sesiones. Con dudas, no se quita.
 
 ### Endurecimiento del servidor (S15b, 2026-11-08)
 
-Copias de cada archivo tocado en `/home/deploy/backups/s15b-2026-11-08/` (700/600).
+Las copias de los archivos de entonces ya no están: el 2026-12-30 se borraron de `/home/deploy/backups/` las anteriores al 2026-12-16.
 
 - **Cortafuegos (`ufw`)**: entrada por defecto DROP; `22/tcp` abierto (y `OpenSSH`);
   **80/443 solo desde los rangos de Cloudflare** (15 v4 + 7 v6, reglas con comentario
