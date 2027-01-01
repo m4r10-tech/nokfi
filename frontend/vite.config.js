@@ -17,7 +17,8 @@ function appVersion() {
 
 export default defineConfig({
   define: {
-    __APP_VERSION__: JSON.stringify(appVersion())
+    __APP_VERSION__: JSON.stringify(appVersion()),
+    __BUILD_YEAR__: JSON.stringify(new Date().getFullYear()) // calendario fiscal público (src/seo/routes.js)
   },
   build: {
     rollupOptions: {

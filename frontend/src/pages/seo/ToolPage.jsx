@@ -39,7 +39,7 @@ export default function ToolPage({ id }) {
     jsonLd: ldGraph(
       {
         '@type': 'WebApplication', name: h1, url, inLanguage: l, applicationCategory: 'FinanceApplication',
-        operatingSystem: 'Any', isAccessibleForFree: true, dateModified: CONTENT_UPDATED,
+        operatingSystem: 'Any', isAccessibleForFree: true, dateModified: tool.updated || CONTENT_UPDATED,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, publisher: { '@id': `${SITE}/#organization` }
       },
       faqLd(faq),
@@ -54,7 +54,7 @@ export default function ToolPage({ id }) {
   return (
     <SeoShell>
       <Breadcrumbs trail={[[ui.home, path('home')], [h1, page.paths[l]]]} />
-      <PageIntro h1={h1} intro={fill(tool.intro, vars)} updated={useUpdatedLabel()} />
+      <PageIntro h1={h1} intro={fill(tool.intro, vars)} updated={useUpdatedLabel(tool.updated)} />
       <div onInput={onUse} onClick={(e) => { if (e.target.closest('button, select, input')) onUse(); }}>
         {Calc && <Calc ledger={null} />}
         {key === 'calendario' && <CalendarTool year={page.year} />}

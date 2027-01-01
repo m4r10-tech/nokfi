@@ -17,11 +17,19 @@ import { GUIDE_SLUGS } from './guideSlugs.js';
 export const SITE = 'https://nokfi.app';
 export const SEO_LANGS = ['es', 'en'];
 
-/** Año del calendario fiscal público (el del build y el siguiente). */
-export const CALENDAR_YEARS = (() => {
-  const y = new Date().getFullYear();
-  return [y, y + 1];
-})();
+/* global __BUILD_YEAR__ */
+/**
+ * Años del calendario fiscal público: el del build y el siguiente. En el navegador es el año
+ * del build (vite.config.js), no el del reloj: con el reloj, el 1 de enero la web pedía páginas
+ * que ese build no tiene y las que sí tiene salían como «Página no encontrada».
+ */
+const BUILD_YEAR = typeof __BUILD_YEAR__ === 'undefined' ? new Date().getFullYear() : __BUILD_YEAR__;
+export const CALENDAR_YEARS = [BUILD_YEAR, BUILD_YEAR + 1];
+
+/** Direcciones de calendarios ya pasados ({ from, to }): llevan al del año del build. 2026 fue el primero publicado. */
+const calendarPaths = (y) => ({ es: `/calendario-fiscal-${y}`, en: `/en/spain-tax-calendar-${y}` });
+export const OLD_CALENDARS = Array.from({ length: Math.max(0, BUILD_YEAR - 2026) }, (_, i) => 2026 + i)
+  .flatMap(y => SEO_LANGS.map(l => ({ lang: l, from: calendarPaths(y)[l], to: calendarPaths(BUILD_YEAR)[l] })));
 
 const BASE = [
   { id: 'home', paths: { es: '/home', en: '/en' }, priority: 1 },
@@ -33,7 +41,7 @@ const BASE = [
   { id: 'hora', tool: true, strict: true, paths: { es: '/calculadora-precio-hora', en: '/en/hourly-rate-calculator' }, priority: 0.8 },
   ...CALENDAR_YEARS.map((y, i) => ({
     id: `calendario-${y}`, tool: i === 0, toolId: 'calendario', year: y, strict: true,
-    paths: { es: `/calendario-fiscal-${y}`, en: `/en/spain-tax-calendar-${y}` }, priority: i === 0 ? 0.9 : 0.7
+    paths: calendarPaths(y), priority: i === 0 ? 0.9 : 0.7
   })),
   { id: 'nif', tool: true, strict: true, paths: { es: '/validar-nif', en: '/en/spanish-nif-validator' }, priority: 0.8 },
   { id: 'guides', strict: true, paths: { es: '/guias', en: '/en/guides' }, priority: 0.7 },

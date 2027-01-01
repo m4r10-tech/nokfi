@@ -4,7 +4,8 @@
  *
  * Cada herramienta y guía: title (≤ 65), description (70-160), h1, intro,
  * sections [{ h, ps, list?, table? }] y faq [{ q, a }]. {y} = año.
- * Cifras verificadas el 2026-10-02 (Orden PJC/297/2026, BOE 31-03-2026).
+ * Cifras de cotización verificadas el 2027-01-01 (RDL 46/2026, BOE 16-12-2026, y Noticias RED 17/2026);
+ * `check:seo` comprueba que los textos dicen lo mismo que utils/spainRates.js.
  * `npm run check:seo` comprueba que no falte nada.
  */
 export default {
@@ -89,35 +90,36 @@ export default {
 
   tools: {
     autonomo: {
-      title: 'Calculadora de cuota de autónomos 2026 por ingresos reales',
-      description: 'Calcula gratis tu cuota de autónomos de 2026 según tus rendimientos netos: tramo, base mínima y cuota al mes con la tabla oficial de la Seguridad Social.',
-      h1: 'Calculadora de cuota de autónomos 2026',
+      updated: '2027-01-01',
+      title: 'Calculadora de cuota de autónomos 2027 por ingresos reales',
+      description: 'Calcula gratis tu cuota de autónomos de 2027 según tus rendimientos netos: tramo, base mínima y cuota al mes con la tabla oficial de la Seguridad Social.',
+      h1: 'Calculadora de cuota de autónomos 2027',
       intro: 'Desde 2023 los autónomos cotizan según sus rendimientos netos reales. Escribe lo que facturas y lo que gastas al mes y verás en qué tramo estás y cuánto pagarás a la Seguridad Social.',
       sections: [
         { h: 'Cómo se calcula la cuota de autónomos',
           ps: [
             'Primero se calcula el rendimiento neto: tus ingresos menos los gastos deducibles de la actividad, sin IVA. A ese resultado se le resta un 7 % en concepto de gastos genéricos (un 3 % si eres autónomo societario).',
-            'Con el rendimiento neto mensual se busca tu tramo en la tabla. Cada tramo tiene una base de cotización mínima, y la cuota es esa base multiplicada por el tipo de cotización, que en 2026 es del 31,50 %: 28,30 % de contingencias comunes, 1,30 % de contingencias profesionales, 0,90 % de cese de actividad, 0,10 % de formación profesional y 0,90 % del Mecanismo de Equidad Intergeneracional (MEI).'
+            'Con el rendimiento neto mensual se busca tu tramo en la tabla. Cada tramo tiene una base de cotización mínima, y la cuota es esa base multiplicada por el tipo de cotización, que en 2027 es del 31,60 %: 28,30 % de contingencias comunes, 1,30 % de contingencias profesionales, 0,90 % de cese de actividad, 0,10 % de formación profesional y 1 % del Mecanismo de Equidad Intergeneracional (MEI).'
           ] },
         { h: 'Ejemplo',
           ps: [
-            'Facturas 2.500 € al mes y tienes 500 € de gastos. Tu rendimiento es de 2.000 €, y tras restar el 7 % quedan 1.860 €. Estás en el tramo 8 (de 1.850,01 a 2.030 €), con una base mínima de 1.209,15 €. Tu cuota mínima es de 380,88 € al mes.'
+            'Facturas 2.500 € al mes y tienes 500 € de gastos. Tu rendimiento es de 2.000 €, y tras restar el 7 % quedan 1.860 €. Estás en el tramo 8 (de 1.850,01 a 2.030 €), con una base mínima de 1.209,15 €. Tu cuota mínima es de 382,09 € al mes.'
           ] },
-        { h: 'Tabla de tramos de 2026', table: 'autonomo',
-          ps: ['Bases mínimas de la Orden PJC/297/2026 (BOE del 31 de marzo de 2026), las mismas que en 2025. La cuota mínima es la base mínima por el 31,50 %. Puedes cotizar por una base más alta, hasta la máxima de tu tramo.'] },
+        { h: 'Tabla de tramos de 2027', table: 'autonomo',
+          ps: ['Bases mínimas del Real Decreto-ley 46/2026 (BOE del 16 de diciembre de 2026), las mismas que en 2025 y 2026. La cuota mínima es la base mínima por el 31,60 %. Puedes cotizar por una base más alta, hasta la máxima de tu tramo.'] },
         { h: 'La regularización: por qué al año siguiente puedes pagar o cobrar',
           ps: [
             'Durante el año cotizas según los rendimientos que prevés. Cuando Hacienda tiene los datos de tu declaración de la renta, la Seguridad Social compara: si ganaste más de lo previsto, te reclama la diferencia; si ganaste menos, te devuelve lo que pagaste de más.',
             'Por eso conviene revisar tu tramo cuando cambien tus ingresos. Puedes cambiarlo hasta seis veces al año desde Import@ss.'
           ] },
         { h: 'Tarifa plana de 80 €',
-          ps: ['Si te das de alta por primera vez (o no has sido autónomo en los dos años anteriores, tres si ya la disfrutaste), pagas 80 € al mes durante los primeros 12 meses, sin importar tu tramo. A eso se suma el MEI (0,90 % en 2026), así que en el recibo son unos 88,64 €. Se puede alargar otros 12 meses si tus rendimientos netos del primer año quedan por debajo del salario mínimo.'] }
+          ps: ['Si te das de alta por primera vez (o no has sido autónomo en los dos años anteriores, tres si ya la disfrutaste), pagas 80 € al mes durante los primeros 12 meses, sin importar tu tramo. A eso se suma el MEI (1 % en 2027), así que en el recibo son unos 89,60 €. Se puede alargar otros 12 meses si tus rendimientos netos del primer año quedan por debajo del salario mínimo.'] }
       ],
       faq: [
-        { q: '¿Cuánto paga un autónomo en 2026?', a: 'Depende de sus rendimientos netos. La cuota mínima va de 205,88 € al mes (tramo 1, hasta 670 € de rendimiento) a 607,35 € (tramo 15, más de 6.000 €). Con la tarifa plana se pagan 80 € al mes el primer año, más el MEI: unos 88,64 €.' },
+        { q: '¿Cuánto paga un autónomo en 2027?', a: 'Depende de sus rendimientos netos. La cuota mínima va de 206,53 € al mes (tramo 1, hasta 670 € de rendimiento) a 609,28 € (tramo 15, más de 6.000 €). Con la tarifa plana se pagan 80 € al mes el primer año, más el MEI: unos 89,60 €.' },
         { q: '¿Qué gastos se restan para calcular el rendimiento neto?', a: 'Los gastos deducibles de tu actividad según las normas del IRPF: material, alquiler del local, suministros, seguros, asesoría, programas… Después se resta un 7 % más de gastos genéricos (3 % si eres autónomo societario).' },
         { q: '¿Puedo cambiar de tramo durante el año?', a: 'Sí, hasta seis veces al año desde el portal Import@ss de la Seguridad Social. El cambio se aplica a partir del primer día del bimestre siguiente.' },
-        { q: '¿El resultado de la calculadora es exacto?', a: 'Es la cuota mínima de tu tramo con la tabla oficial de 2026. La cifra definitiva se fija en la regularización, cuando Hacienda comunica tus rendimientos reales del año.' }
+        { q: '¿El resultado de la calculadora es exacto?', a: 'Es la cuota mínima de tu tramo con la tabla oficial de 2027. La cifra definitiva se fija en la regularización, cuando Hacienda comunica tus rendimientos reales del año.' }
       ],
       guides: ['gastos', 'apartar', 'm130']
     },
@@ -182,22 +184,23 @@ export default {
     },
 
     empleado: {
-      title: 'Calculadora del coste de un empleado para la empresa 2026',
-      description: 'Calcula cuánto cuesta un trabajador a la empresa en 2026: salario bruto más la Seguridad Social a cargo de la empresa (contingencias, desempleo, FOGASA, MEI).',
+      updated: '2027-01-01',
+      title: 'Calculadora del coste de un empleado para la empresa 2027',
+      description: 'Calcula cuánto cuesta un trabajador a la empresa en 2027: salario bruto más la Seguridad Social a cargo de la empresa (contingencias, desempleo, FOGASA, MEI).',
       h1: 'Calculadora del coste de un empleado',
       intro: 'Un trabajador no cuesta su sueldo bruto: la empresa paga además alrededor de un 32 % en Seguridad Social. Escribe el salario y verás el coste real al año, al mes y por hora.',
       sections: [
-        { h: 'Qué paga la empresa a la Seguridad Social en 2026', table: 'empleado',
-          ps: ['Porcentajes a cargo de la empresa en el régimen general (Orden PJC/297/2026). El de accidentes de trabajo y enfermedades profesionales (AT/EP) depende de la actividad; 1,5 % es una media.'] },
+        { h: 'Qué paga la empresa a la Seguridad Social en 2027', table: 'empleado',
+          ps: ['Porcentajes a cargo de la empresa en el régimen general para 2027. El de accidentes de trabajo y enfermedades profesionales (AT/EP) depende de la actividad; 1,5 % es una media.'] },
         { h: 'Ejemplo',
-          ps: ['Un salario bruto de 25.000 € al año con contrato indefinido y un AT/EP del 1,5 % suma un 32,15 % de cotizaciones: 8.037,50 €. El coste total para la empresa es de 33.037,50 € al año, unos 2.753 € al mes.'] },
+          ps: ['Un salario bruto de 25.000 € al año con contrato indefinido y un AT/EP del 1,5 % suma un 32,23 % de cotizaciones: 8.057,50 €. El coste total para la empresa es de 33.057,50 € al año, unos 2.755 € al mes.'] },
         { h: 'Lo que no incluye',
-          ps: ['La base máxima de cotización en 2026 es de 5.101,20 € al mes: por encima de ese sueldo no se cotiza más (salvo la cuota de solidaridad, que no se incluye). Tampoco se tienen en cuenta bonificaciones, pluses, dietas ni lo que fije tu convenio.'] }
+          ps: ['La base máxima de cotización en 2027 es de 5.341,20 € al mes, según el proyecto de orden de la Seguridad Social (falta que se publique en el BOE): por encima de ese sueldo no se cotiza más (salvo la cuota de solidaridad, que no se incluye). Tampoco se tienen en cuenta bonificaciones, pluses, dietas ni lo que fije tu convenio.'] }
       ],
       faq: [
         { q: '¿Cuánto cuesta un empleado a la empresa?', a: 'Aproximadamente su salario bruto más un 31-33 % de Seguridad Social, según el tipo de contrato y el riesgo de la actividad.' },
         { q: '¿Por qué un contrato temporal cuesta más?', a: 'Porque el desempleo a cargo de la empresa es del 6,70 % en los contratos temporales, frente al 5,50 % de los indefinidos.' },
-        { q: '¿Qué es el MEI?', a: 'El Mecanismo de Equidad Intergeneracional: una cotización para reforzar las pensiones. En 2026 es del 0,90 %, del que la empresa paga el 0,75 %.' },
+        { q: '¿Qué es el MEI?', a: 'El Mecanismo de Equidad Intergeneracional: una cotización para reforzar las pensiones. En 2027 es del 1 %, del que la empresa paga el 0,83 %.' },
         { q: '¿El salario bruto anual incluye las pagas extra?', a: 'Sí: escribe el bruto total del año, con las pagas extra incluidas.' }
       ],
       guides: ['gastos', 'apartar']

@@ -164,7 +164,7 @@
   El **email de la cuenta** se cambia ahí mismo, con la contraseña: cambia cuando se confirma desde el nuevo, y desde el de antes se puede
   parar durante 7 días (`services/accountEmail.js`, `/app/correo`). **Volver después de cancelar:** quien canceló y se le acabó el plan entra
   con su contraseña (o poniendo otra), elige plan, paga y sigue con la misma clave y sus datos.
-- **Tests**: `cd backend && node test/e2e.test.js` → **2811** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en menos de 20 s; con un nombre de bloque, solo ese). Frontend:
+- **Tests**: `cd backend && node test/e2e.test.js` → **2815** (`node test/paralelo.js` pasa los mismos en procesos a la vez, en menos de 20 s; con un nombre de bloque, solo ese). Frontend:
   `npm run check:i18n`, `npm run check:seo`, `npm run check:stripe`, `npm run test:einvoice`
   y los e2e de Playwright de `frontend/test/` (pago: `s18-checkout`, `s18b-pago`, `s18-packs`, `s18d-sw` con el service worker activo; S20: `s20-conectar-sesion`, la sesión de otra pestaña en `/conectar`, y `s20-t3`, orden del teclado en `/conectar`, pestaña activa de Finanzas visible, nombre al desconectar, pasaporte no vigente, cajas de normas y panel del registro de llamadas; S22: `s22-carnet`, el carnet de un agente de principio a fin, y `s22-negociar`, un presupuesto con enlace visto por el dueño y por el cliente, `s22-acerte`, los cambios apuntados y su resultado, `s22-vacaciones`, una ausencia vista por el dueño y por su persona de confianza, `s22-meta`, una meta con sus pasos, la línea de Inicio y el día final, y `s22-version`, que «Recargar» trae la versión nueva aunque haya algo a medias; S23: `s23-fallos`, `/api-docs` completo y el registro de llamadas, y `s23-libro`, los permisos de corregir un apunte, cambiar un cliente, enviar una factura y apuntar una con su documento, vistos y aprobados por el dueño, y `s23-presupuestos`, los de enviar y facturar un presupuesto, emitir y enviar, repetir una factura y pedirla a un proveedor, y `s23-avisos`, los webhooks por grupos y la historia de un presupuesto hecha con clics y recibida en un receptor de verdad, y `s23-chat`, el permiso que pide una IA desde el chat, aprobado en `/app/permiso` mientras su petición espera, y `s23-n8n`, las seis plantillas de n8n y su descarga en cada idioma; S24: `s24-desistir`, contratar para el negocio o como particular y desistir, con la sesión iniciada y sin ella; `s24-cuentas`, la verificación en dos pasos de principio a fin, con el QR de la pantalla leído de verdad, y la contraseña que se pide otra vez, y `s24-agentes`, lo que una clave o una IA dejan puesto, webhooks y emails, el tope de emails del día y el máximo al día de los agentes).
 
@@ -335,7 +335,7 @@ nokfi/
 │   ├── utils/          # password (scrypt), mailer (Resend), aiBudget, fiscalCalendar, finance,
 │   │                   # simulate (gemelo financiero, S19), jcs (JSON canónico RFC 8785, S20), turns (turnos por
 │   │                   # cuenta para lo pesado), keepAlive, rateLimit y securityEmails (S24)
-│   └── test/           # e2e.test.js + session*.tests.js (2811)
+│   └── test/           # e2e.test.js + session*.tests.js (2815)
 ├── frontend/           # PWA — React + Vite + Tailwind
 │   ├── scripts/        # prerender.mjs (SEO), check-i18n, check-seo, test-einvoice
 │   └── src/
@@ -866,9 +866,13 @@ emails de OTP salen por Resend con el dominio ya verificado — sin config nueva
   que no existe da 404 con `dist/404.html` (S17) y solo `/`, `/app`, el acceso,
   `/conectar`, `/compartido/` y `/verificar` (S20) van a la SPA (ver `docs/deploy.md`).
 - **Contenido** en `src/seo/content/{es,en}.js` (herramientas, guías, FAQ).
-  Cifras de cotización 2026 del BOE (Orden PJC/297/2026) en `utils/spainRates.js`:
-  revisar cada año, igual que el calendario fiscal (dos copias comprobadas con
-  `npm run check:seo`).
+  Cifras de cotización de 2027 (RDL 46/2026 y Noticias RED 17/2026) en `utils/spainRates.js`:
+  revisar cada año; la base máxima (5.341,20 €) es la del proyecto de orden hasta que salga
+  en el BOE. `npm run check:seo` comprueba que los textos dicen esas cifras, avisa si la tabla
+  es de un año pasado y compara las dos copias del calendario fiscal.
+- **Año del calendario público**: es el del build (`__BUILD_YEAR__`), no el del reloj del visitante;
+  se publican ese año y el siguiente, y los anteriores (desde 2026) llevan al del año en curso.
+  Cada enero hace falta un build nuevo; mientras tanto todo sigue abierto, con el año anterior.
 - **Medición**: Cloudflare Web Analytics (visitas, sin cookies; se activa en el
   panel de Cloudflare) y `POST /api/events` (clics en «Probar gratis», pagos
   empezados y usos de herramientas) en el informe diario.
@@ -907,5 +911,5 @@ emails de OTP salen por Resend con el dominio ya verificado — sin config nueva
 - **Zona horaria del libro**: el «hoy» de `db/finance.js` (fecha de cobro por defecto) es el de
   España (`todayMadrid`), como la fecha de emisión de las facturas. Con UTC, entre las 00:00 y la
   01:00 (02:00 en verano) marcar como cobrada una factura emitida ese día daba 400 `paid_at`.
-- **Tarifa plana**: la calculadora de cuota de autónomos muestra 88,64 €/mes (80 € +
-  MEI 0,90 % en 2026); `AUTONOMO_FLAT_BASE` y `AUTONOMO_FLAT_MEI` en `utils/spainRates.js`.
+- **Tarifa plana**: la calculadora de cuota de autónomos muestra 89,60 €/mes (80 € +
+  MEI 1 % en 2027); `AUTONOMO_FLAT_BASE` y `AUTONOMO_FLAT_MEI` en `utils/spainRates.js`.

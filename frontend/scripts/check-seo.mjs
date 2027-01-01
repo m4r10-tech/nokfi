@@ -17,13 +17,19 @@
  *  6. S17: si hay build, dist/404.html (la que Nginx sirve con estado 404)
  *     existe, es la página NotFound, lleva noindex en el HTML y no lleva
  *     canonical ni la marca data-prerendered (main.jsx la repinta).
+ *  7. Cifras de cotización: los textos de las calculadoras (es y en) dicen las de
+ *     utils/spainRates.js. Si la tabla es de un año pasado, avisa (sin fallar: la orden
+ *     de cotización puede salir en marzo).
+ *  8. Calendario: la web de dist/ se hizo este año y las direcciones de los años pasados
+ *     llevan al calendario de este año.
  */
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deadlinesFor, quarterlyDueDate, lateVatPeriod } from '../src/utils/fiscalCalendar.js';
-import { SEO_PAGES } from '../src/seo/routes.js';
+import { SEO_PAGES, SITE, CALENDAR_YEARS, OLD_CALENDARS } from '../src/seo/routes.js';
+import * as rates from '../src/utils/spainRates.js';
 import es from '../src/seo/content/es.js';
 import en from '../src/seo/content/en.js';
 
@@ -104,14 +110,13 @@ const walk = (dir) => {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const f = path.join(dir, e.name);
     if (e.isDirectory()) walk(f);
-    else if (e.name === 'index.html') { checkShare(path.relative(ROOT, f), fs.readFileSync(f, 'utf8')); shared++; }
+    else if (e.name === 'index.html' && !OLD_CALENDARS.some(o => f.endsWith(path.join(o.from, 'index.html')))) { checkShare(path.relative(ROOT, f), fs.readFileSync(f, 'utf8')); shared++; }
   }
 };
 walk(path.join(ROOT, 'dist'));
 
 // 4. llms.txt e IndexNow.
 {
-  const { SITE } = await import('../src/seo/routes.js');
   const llms = path.join(ROOT, 'dist', 'llms.txt');
   if (fs.existsSync(path.join(ROOT, 'dist'))) {
     if (!fs.existsSync(llms)) fail('dist/llms.txt no existe (lo escribe scripts/prerender.mjs)');
@@ -152,7 +157,8 @@ walk(path.join(ROOT, 'dist'));
   for (const f of [...files, ...distFiles]) {
     const txt = fs.readFileSync(path.join(ROOT, f), 'utf8');
     for (const re of BAD) { const m = txt.match(re); if (m) fail(`${f}: «${m[0]}» (VERI*FACTU sin matizar: el envío a la AEAT está apagado)`); }
-    for (const re of OLD) { const m = txt.match(re); if (m) fail(`${f}: «${m[0]}» (fecha antigua: VERI*FACTU es antes del 6-10-2028 y la factura electrónica, el 6-10-2027 o el 6-10-2028)`); }
+    const undated = txt.replace(/(?:Última actualización|Last updated): \d+ (?:de )?\w+ (?:de )?\d{4}/g, ''); // la fecha de los textos legales no es un plazo
+    for (const re of OLD) { const m = undated.match(re); if (m) fail(`${f}: «${m[0]}» (fecha antigua: VERI*FACTU es antes del 6-10-2028 y la factura electrónica, el 6-10-2027 o el 6-10-2028)`); }
   }
 }
 
@@ -166,6 +172,38 @@ if (fs.existsSync(path.join(ROOT, 'dist'))) {
     if (!/<title>[^<]+<\/title>/.test(html) || !/<h1[\s>]/.test(html)) fail('dist/404.html sin título o sin <h1>');
     if (/rel="canonical"/.test(html)) fail('dist/404.html lleva canonical');
     if (/data-prerendered=/.test(html)) fail('dist/404.html lleva data-prerendered (main.jsx la hidrataría en vez de repintarla)');
+  }
+}
+
+// 7. Cifras de cotización de los textos = las de las calculadoras.
+{
+  const R = rates, E = R.EMPLOYER_RATES, T = R.AUTONOMO_TABLE;
+  const pct = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
+  const mei = Math.round((R.AUTONOMO_RATE - 30.6) * 100) / 100; // 28,30 + 1,30 + 0,90 + 0,10
+  const total = E.cc + E.unemployment_indef + E.fogasa + E.fp + E.mei + 1.5, cost = 25000 * (1 + total / 100);
+  const money = (n, d = 2) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const needs = {
+    autonomo: [String(R.AUTONOMO_TABLE_YEAR), `${R.AUTONOMO_RATE.toFixed(2)} %`, `${pct(mei)} %`, money(T[0][2]), money(T.at(-1)[2]), money(R.autonomoQuota(1860).quota), money(R.AUTONOMO_FLAT_RATE)],
+    empleado: [String(R.EMPLOYER_RATES_YEAR), `${pct(mei)} %`, `${pct(E.mei)} %`, `${total.toFixed(2)} %`, money(cost - 25000), money(cost), money(cost / 12, 0), money(R.BASE_MAX_MONTHLY)]
+  };
+  const swap = (s) => s.replace(/[.,]/g, (c) => (c === '.' ? ',' : '.'));
+  for (const [id, list] of Object.entries(needs)) for (const [lang, c] of [['es', es], ['en', en]]) {
+    const txt = JSON.stringify(c.tools[id]);
+    for (const n of list) { const want = lang === 'es' ? swap(n) : n; if (!txt.includes(want)) fail(`${id} (${lang}): el texto no dice «${want}», la cifra de utils/spainRates.js`); }
+    if (!c.tools[id].title.includes(list[0])) fail(`${id} (${lang}): el título no es de ${list[0]}`);
+  }
+  const year = Math.min(R.AUTONOMO_TABLE_YEAR, R.EMPLOYER_RATES_YEAR);
+  if (year < new Date().getFullYear()) console.log(`⚠️  Las cifras de cotización son de ${year}: mira si ya han salido las de este año (src/utils/spainRates.js).`);
+}
+
+// 8. Calendario del año del build y direcciones de los años pasados.
+if (fs.existsSync(path.join(ROOT, 'dist'))) {
+  const dist = (route) => { const f = path.join(ROOT, 'dist', route.slice(1), 'index.html'); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : ''; };
+  const stale = CALENDAR_YEARS.filter(y => !dist(`/calendario-fiscal-${y}`).includes('data-prerendered'));
+  if (stale.length) fail(`dist/ no tiene el calendario de ${stale.join(' ni ')}: haz un build nuevo`);
+  for (const { from, to } of OLD_CALENDARS) {
+    const html = dist(from);
+    if (!html.includes(`content="0; url=${to}"`) || !html.includes(`<link rel="canonical" href="${SITE}${to}">`)) fail(`dist${from} no lleva a ${to}`);
   }
 }
 

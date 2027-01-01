@@ -85,33 +85,34 @@ export default {
 
   tools: {
     autonomo: {
-      title: 'Spain self-employed quota calculator 2026 (autónomo)',
-      description: 'Work out your 2026 autónomo social security quota in Spain from your real net income: bracket, minimum base and monthly payment, using the official table.',
-      h1: 'Spain self-employed (autónomo) quota calculator 2026',
+      updated: '2027-01-01',
+      title: 'Spain self-employed quota calculator 2027 (autónomo)',
+      description: 'Work out your 2027 autónomo social security quota in Spain from your real net income: bracket, minimum base and monthly payment, using the official table.',
+      h1: 'Spain self-employed (autónomo) quota calculator 2027',
       intro: 'Since 2023, self-employed workers in Spain pay social security based on their real net income. Enter what you invoice and what you spend each month to see your bracket and your monthly quota.',
       sections: [
         { h: 'How the autónomo quota is calculated',
           ps: [
             'First, your net income: what you invoice minus your deductible business expenses, both without VAT. Then a further 7 % is taken off for general expenses (3 % if you are a company director registered as autónomo).',
-            'Your net monthly income places you in one of 15 brackets. Each bracket has a minimum contribution base, and the quota is that base times the contribution rate, which is 31.50 % in 2026: 28.30 % common contingencies, 1.30 % work accidents, 0.90 % cessation of activity, 0.10 % training and 0.90 % intergenerational equity (MEI).'
+            'Your net monthly income places you in one of 15 brackets. Each bracket has a minimum contribution base, and the quota is that base times the contribution rate, which is 31.60 % in 2027: 28.30 % common contingencies, 1.30 % work accidents, 0.90 % cessation of activity, 0.10 % training and 1 % intergenerational equity (MEI).'
           ] },
         { h: 'Example',
-          ps: ['You invoice €2,500 a month and have €500 of expenses. Your net income is €2,000, or €1,860 after the 7 % deduction. That is bracket 8 (€1,850.01 to €2,030), with a minimum base of €1,209.15, so your minimum quota is €380.88 a month.'] },
-        { h: '2026 brackets', table: 'autonomo',
-          ps: ['Minimum bases from Order PJC/297/2026 (Spanish Official Gazette, 31 March 2026), unchanged from 2025. The minimum quota is the minimum base times 31.50 %. You can choose a higher base, up to the maximum for your bracket.'] },
+          ps: ['You invoice €2,500 a month and have €500 of expenses. Your net income is €2,000, or €1,860 after the 7 % deduction. That is bracket 8 (€1,850.01 to €2,030), with a minimum base of €1,209.15, so your minimum quota is €382.09 a month.'] },
+        { h: '2027 brackets', table: 'autonomo',
+          ps: ['Minimum bases from Royal Decree-law 46/2026 (Spanish Official Gazette, 16 December 2026), unchanged from 2025 and 2026. The minimum quota is the minimum base times 31.60 %. You can choose a higher base, up to the maximum for your bracket.'] },
         { h: 'The year-end adjustment',
           ps: [
             'During the year you pay according to the income you expect. Once the tax office has your income tax return, Social Security compares: if you earned more, it asks for the difference; if you earned less, it refunds you.',
             'So it pays to update your bracket when your income changes. You can change it up to six times a year through the Import@ss portal.'
           ] },
         { h: 'The €80 flat rate',
-          ps: ['If you register as self-employed for the first time (or have not been self-employed in the previous two years, three if you already had it), you pay €80 a month for the first 12 months, whatever your bracket. The MEI surcharge (0.90 % in 2026) is added on top, so the actual bill is about €88.64. It can be extended for another 12 months if your net income in the first year is below the minimum wage.'] }
+          ps: ['If you register as self-employed for the first time (or have not been self-employed in the previous two years, three if you already had it), you pay €80 a month for the first 12 months, whatever your bracket. The MEI surcharge (1 % in 2027) is added on top, so the actual bill is about €89.60. It can be extended for another 12 months if your net income in the first year is below the minimum wage.'] }
       ],
       faq: [
-        { q: 'How much does an autónomo pay in Spain in 2026?', a: 'It depends on net income. The minimum quota ranges from €205.88 a month (bracket 1, up to €670 of net income) to €607.35 (bracket 15, over €6,000). With the flat rate, you pay €80 a month in your first year, plus the MEI surcharge: about €88.64.' },
+        { q: 'How much does an autónomo pay in Spain in 2027?', a: 'It depends on net income. The minimum quota ranges from €206.53 a month (bracket 1, up to €670 of net income) to €609.28 (bracket 15, over €6,000). With the flat rate, you pay €80 a month in your first year, plus the MEI surcharge: about €89.60.' },
         { q: 'Which expenses reduce my net income?', a: 'Your deductible business expenses under Spanish income tax rules: materials, office rent, utilities, insurance, accountant, software… Then a further 7 % is deducted for general expenses.' },
         { q: 'Can I change bracket during the year?', a: 'Yes, up to six times a year through Social Security’s Import@ss portal. The change applies from the first day of the next two-month period.' },
-        { q: 'Is the result exact?', a: 'It is the minimum quota for your bracket under the official 2026 table. The final amount is set in the year-end adjustment, based on your actual income.' }
+        { q: 'Is the result exact?', a: 'It is the minimum quota for your bracket under the official 2027 table. The final amount is set in the year-end adjustment, based on your actual income.' }
       ],
       guides: ['gastos', 'apartar', 'm130']
     },
@@ -176,22 +177,23 @@ export default {
     },
 
     empleado: {
-      title: 'Spain employee cost calculator 2026: salary + social security',
-      description: 'Work out what an employee really costs a company in Spain in 2026: gross salary plus employer social security (common contingencies, unemployment, MEI).',
+      updated: '2027-01-01',
+      title: 'Spain employee cost calculator 2027: salary + social security',
+      description: 'Work out what an employee really costs a company in Spain in 2027: gross salary plus employer social security (common contingencies, unemployment, MEI).',
       h1: 'Spain employee cost calculator',
       intro: 'An employee in Spain costs more than their gross salary: the employer pays around 32 % on top in social security. Enter the salary to see the real cost per year, per month and per hour.',
       sections: [
-        { h: 'Employer social security rates in 2026', table: 'empleado',
-          ps: ['Employer rates in the general regime (Order PJC/297/2026). The work accident and occupational disease rate (AT/EP) depends on the activity; 1.5 % is an average.'] },
+        { h: 'Employer social security rates in 2027', table: 'empleado',
+          ps: ['Employer rates in the general regime for 2027. The work accident and occupational disease rate (AT/EP) depends on the activity; 1.5 % is an average.'] },
         { h: 'Example',
-          ps: ['A gross salary of €25,000 a year on a permanent contract with a 1.5 % AT/EP rate adds 32.15 % in contributions: €8,037.50. The total cost to the employer is €33,037.50 a year, about €2,753 a month.'] },
+          ps: ['A gross salary of €25,000 a year on a permanent contract with a 1.5 % AT/EP rate adds 32.23 % in contributions: €8,057.50. The total cost to the employer is €33,057.50 a year, about €2,755 a month.'] },
         { h: 'What is not included',
-          ps: ['The maximum contribution base in 2026 is €5,101.20 a month: above that salary no more is paid (except the solidarity contribution, which is not included). Discounts, bonuses, allowances and collective agreement terms are not included either.'] }
+          ps: ['The maximum contribution base in 2027 is €5,341.20 a month, according to the draft Social Security order (not yet published in the Official Gazette): above that salary no more is paid (except the solidarity contribution, which is not included). Discounts, bonuses, allowances and collective agreement terms are not included either.'] }
       ],
       faq: [
         { q: 'How much does an employee cost a company in Spain?', a: 'Roughly the gross salary plus 31-33 % in social security, depending on the contract type and the risk of the activity.' },
         { q: 'Why does a temporary contract cost more?', a: 'Because the employer’s unemployment contribution is 6.70 % on temporary contracts, against 5.50 % on permanent ones.' },
-        { q: 'What is the MEI?', a: 'The Intergenerational Equity Mechanism, a contribution to support pensions. In 2026 it is 0.90 %, of which the employer pays 0.75 %.' },
+        { q: 'What is the MEI?', a: 'The Intergenerational Equity Mechanism, a contribution to support pensions. In 2027 it is 1 %, of which the employer pays 0.83 %.' },
         { q: 'Does the annual gross salary include extra payments?', a: 'Yes: enter the total gross for the year, including the extra payments (pagas extra).' }
       ],
       guides: ['gastos', 'apartar']

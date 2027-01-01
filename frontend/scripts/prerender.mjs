@@ -18,12 +18,14 @@
  * - dist/llms.txt: resumen en texto de qué es Nokfi, sus planes y sus páginas
  *   públicas, para los asistentes de IA (formato llmstxt.org). Sale de
  *   src/seo/about.js, de las mismas rutas y contenidos y del catálogo de planes.
+ * - Calendarios de años pasados (OLD_CALENDARS): una página mínima que lleva al del
+ *   año en curso, sin JS y con su canonical. Fuera del sitemap y de llms.txt.
  * - No es un servidor de SSR: en producción solo hay HTML estático.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { SEO_PAGES, SITE, CALENDAR_YEARS } from '../src/seo/routes.js';
+import { SEO_PAGES, SITE, CALENDAR_YEARS, OLD_CALENDARS } from '../src/seo/routes.js';
 import { ABOUT } from '../src/seo/about.js';
 import es from '../src/seo/content/es.js';
 import en from '../src/seo/content/en.js';
@@ -146,6 +148,13 @@ try {
       .replace('</head>', `  <title>${escText(head.title)}</title>\n  ${head.tags.map(tagHtml).join('\n  ')}\n</head>`)
       .replace('<div id="root"></div>', `<div id="root">${html}</div>`);
     fs.writeFileSync(path.join(DIST, '404.html'), doc);
+  }
+  // Google ya tiene la dirección del calendario del año pasado: se queda viva y lleva al de este año.
+  for (const { lang, from, to } of OLD_CALENDARS) {
+    const go = lang === 'en' ? 'See this year’s tax calendar' : 'Ver el calendario fiscal de este año';
+    const file = path.join(DIST, from.slice(1), 'index.html');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, `<!doctype html>\n<html lang="${lang}">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>${go} | Nokfi</title>\n  <meta http-equiv="refresh" content="0; url=${to}">\n  <link rel="canonical" href="${SITE}${to}">\n</head>\n<body><p><a href="${to}">${go}</a></p></body>\n</html>\n`);
   }
   fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sitemap());
   fs.writeFileSync(path.join(DIST, 'llms.txt'), llmsTxt(plans));
