@@ -10,7 +10,7 @@
 export const DPA = {
   es: {
     title: 'Contrato de encargo de tratamiento',
-    updated: 'Última actualización: 30 de diciembre de 2026',
+    updated: 'Última actualización: 1 de enero de 2027',
     intro: 'Cuando usas Nokfi tratas datos personales de terceros (por ejemplo, el nombre, NIF y email de tus clientes y proveedores). Para esos datos tú eres el responsable del tratamiento y Nokfi actúa como encargado, conforme al artículo 28 del Reglamento General de Protección de Datos (RGPD) y a la Ley Orgánica 3/2018. Este contrato forma parte de los términos de uso y se acepta al activar la licencia.',
     sections: [
       { h: '1. Partes', list: [
@@ -63,14 +63,14 @@ export const DPA = {
         'No introducir datos innecesarios ni categorías especiales.'
       ] },
       { h: '8. Fin del encargo', ps: [
-        'Al borrar tu cuenta (Configuración → Mis datos) se eliminan de inmediato tus datos y los de tus clientes y proveedores de la base de datos activa. De las copias de seguridad desaparecen como máximo a los 12 meses; hasta entonces están cifradas y solo se usan para recuperar el servicio. Si hubiera que restaurar una, las cuentas borradas después de hacerla se vuelven a borrar. Antes de borrarla puedes descargar todos tus datos. Se borran también las facturas que hayas emitido y sus registros: la obligación de conservarlas durante el plazo legal es tuya, así que descárgalas antes.'
+        'Al borrar tu cuenta (Configuración → Mis datos) se eliminan de inmediato tus datos y los de tus clientes y proveedores de la base de datos activa. De las copias de seguridad desaparecen como máximo a los 12 meses; hasta entonces solo se usan para recuperar el servicio, y las que se guardan fuera de nuestro servidor están cifradas. Si hubiera que restaurar una, las cuentas borradas después de hacerla se vuelven a borrar. Antes de borrarla puedes descargar todos tus datos. Se borran también las facturas que hayas emitido y sus registros: la obligación de conservarlas durante el plazo legal es tuya, así que descárgalas antes.'
       ] },
       { h: '9. Contacto', ps: ['Para cualquier cuestión sobre este contrato: info@nokfi.app.'] }
     ]
   },
   en: {
     title: 'Data processing agreement',
-    updated: 'Last updated: 30 December 2026',
+    updated: 'Last updated: 1 January 2027',
     intro: 'When you use Nokfi you process personal data of third parties (for example, the name, tax ID and email of your clients and suppliers). For that data you are the controller and Nokfi acts as processor, under Article 28 of the General Data Protection Regulation (GDPR). This agreement is part of the terms of use and is accepted when you activate your licence. The Spanish version prevails in case of discrepancy.',
     sections: [
       { h: '1. Parties', list: [
@@ -120,7 +120,7 @@ export const DPA = {
         'Make sure the data is accurate and that the payment reminders you enable are justified.',
         'Do not enter unnecessary data or special categories.'
       ] },
-      { h: '8. End of processing', ps: ['When you delete your account (Settings → My data), your data and your clients’ and suppliers’ data are removed immediately from the live database. It disappears from backups within 12 months at most; until then they are encrypted and only used to recover the service. If one had to be restored, accounts deleted after it was made are deleted again. You can download all your data before deleting it. The invoices you issued and their records are deleted too: keeping them for the legal period is your obligation, so download them first.'] },
+      { h: '8. End of processing', ps: ['When you delete your account (Settings → My data), your data and your clients’ and suppliers’ data are removed immediately from the live database. It disappears from backups within 12 months at most; until then they are only used to recover the service, and those kept outside our server are encrypted. If one had to be restored, accounts deleted after it was made are deleted again. You can download all your data before deleting it. The invoices you issued and their records are deleted too: keeping them for the legal period is your obligation, so download them first.'] },
       { h: '9. Contact', ps: ['For any question about this agreement: info@nokfi.app.'] }
     ]
   }
