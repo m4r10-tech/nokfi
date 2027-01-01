@@ -21,7 +21,7 @@ const fileOf = (route) => [path.join(DIST, route), path.join(DIST, route, 'index
     const route = decodeURIComponent(new URL(q.url, 'http://x').pathname);
     if (route.startsWith('/api/')) { r.writeHead(200, { 'content-type': 'application/json' }); return r.end('{}'); }
     const f = fileOf(route);
-    r.writeHead(f ? 200 : 404, { 'content-type': TYPES[path.extname(f || '.html')] || 'application/octet-stream' });
+    r.writeHead(f ? 200 : 404, { 'content-type': TYPES[path.extname(f || '404.html')] || 'application/octet-stream' });
     fs.createReadStream(f || path.join(DIST, '404.html')).pipe(r);
   });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
