@@ -107,6 +107,10 @@ async function guarded({ license, apiKey, livemode, tool, area, amount = null, p
   // S23: `follow`, lo mismo en lo que envía o emite: al repetirlo ya no haría falta preguntar (el email quedó confirmado), pero está hecho.
   // S24: con máximo al día, también: lo que ayer se preguntó (o el dueño rechazó) hoy volvería a caber. Y lo que aprobó no lo gasta.
   if ((((permit || day) && area !== 'other') || (follow && !replay)) && verdict === 'allow' && asked({ apiKey, livemode }, tool, payload)) verdict = 'ask';
+  // S24: el dueño subió el máximo con esto mismo a la espera. Se hace y esa petición se cierra; si la está aprobando ahora o ya dijo que sí, manda el permiso.
+  const waiting = verdict === 'allow' && !replay && area !== 'other' ? A.findOpenApproval(apiKey.id, hashOf(tool, livemode, payload)) : null;
+  const closed = waiting?.status === 'pending' && A.closePending(waiting.id);
+  if (waiting && !closed && waiting.status !== 'rejected') verdict = 'ask';
   if (verdict === 'ask') {
     const hash = hashOf(tool, livemode, payload);
     const made = replay ? null : A.takeExecuted(apiKey.id, hash);
@@ -128,10 +132,11 @@ async function guarded({ license, apiKey, livemode, tool, area, amount = null, p
     if (approval.status !== 'approved' || !A.useApproval(approval.id)) return pendingAnswer(approval);
   }
   let out;
+  const undo = () => { if (approval) A.releaseApproval(approval.id); else if (closed) A.reopenPending(waiting.id); };
   const release = day && !approval ? Daily.hold(who, amount) : null; // S24: cuenta desde ya; luego, por su comprobante
   try {
-    try { out = await run(); } catch (e) { if (approval) A.releaseApproval(approval.id); throw e; }
-    if (out.status >= 300) { if (approval) A.releaseApproval(approval.id); return out; }
+    try { out = await run(); } catch (e) { undo(); throw e; }
+    if (out.status >= 300) { undo(); return out; }
     record({ ...base, verdict: 'done', reasons: approval ? [delegate ? 'approved_by_delegate' : 'approved_by_owner'] : ['within_limits'] });
     return out;
   } finally { release?.(); }

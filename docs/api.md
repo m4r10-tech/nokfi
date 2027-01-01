@@ -10,7 +10,7 @@
 > contraseña**, con verificación en dos pasos opcional. IA con **Groq → Cloudflare Workers AI → IA local** (llama.cpp en
 > el propio VPS, último respaldo desde 2026-10; topes opcionales en `utils/aiBudget.js`). Emisión de facturas con
 > **VERI*FACTU** (envío a la AEAT apagado: `VERIFACTU_ENV=off`), API pública
-> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2811**.
+> **v1**, servidor **MCP 2.0.0** y nodo **n8n 0.5.0**. e2e: **2815**.
 >
 > §1-§6 son el contrato de la web; §8-§14 (al final) recogen lo añadido desde la
 > sesión 4 (agentes de IA, S19: §13 bis). El detalle de la API pública está en
@@ -1518,7 +1518,8 @@ Cuando hace falta permiso:
 2. **Al aprobarlo, Nokfi lo hace en el momento (S21)**, con los mismos controles que si lo pidiera el agente.
 3. El agente se entera con `get_approval` (con `wait_seconds: 45` espera la respuesta en una sola llamada, por MCP, REST o n8n; tres
    esperas a la vez por clave como mucho: si no caben, contesta al momento), en el mismo chat si la app lo permite (§13) o con el webhook `agent.approval_decided`. Si repite **la misma
-   llamada con la misma clave**, recibe el resultado y no se hace dos veces. Si cambia un dato, es otro permiso. En
+   llamada con la misma clave**, recibe el resultado y no se hace dos veces. Si cambia un dato, es otro permiso. Si mientras espera el dueño sube el máximo y ya cabe,
+   al repetirla se hace sola y el permiso se cierra (S24): aprobarlo después no la hace otra vez. En
    `update_ledger_entry` y `save_customer`, repetirla da `changed: []` (ya está así); lo que cambió está en `get_approval`.
 4. Vale **una vez** y hasta **7 días desde que se pidió** (hora UTC). Si al aprobarlo ya no se puede hacer,
    `get_approval` da `failed` con el motivo y el permiso no se gasta.

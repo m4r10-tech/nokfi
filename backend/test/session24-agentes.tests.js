@@ -525,6 +525,22 @@ module.exports = async function session24AgentesTests({ call, check, getDB }) {
         check('S24 agentes: con el carnet, igual', () => said(...rs) === 'sí,pregunta' && y.data.executed === true && Daily.spent({ license_id: c.id, livemode: true }) === 60);
         check('S24 agentes: sale en «descargar mis datos»', () => A.exportAgents(b.id).profiles[0].max_per_day === 50 && 'max_per_day' in A.exportAgents(b.id).rules);
       }
+      { // Subir el máximo por acción con una petición a la espera: no se hace dos veces
+        const a = account(), k = agent(a), b = bill(150), bad = bill(170), max = (max_amount) => A.saveProfile(a.id, k.id, { name: 'Claude', levels: L(3), max_amount });
+        delete b.entries[0].invoice_number; // un tique: sin número, el Libro no nota que está repetido
+        const state = (r) => A.getApproval(a.id, r.data.approval_id).status, open = () => A.listApprovals(a.id, { pending: true }).length;
+        const r1 = await add(k, 0, b), rBad = await add(k, 0, bad); max(500);
+        const r2 = await add(k, 0, b), once = book(a), left = open(), late = await yes(a, r1);
+        check('S24 agentes: si subes el máximo con una petición a la espera y el agente la repite, se hace y la petición se cierra', () => said(r1, r2) === 'pregunta,sí' && once === 1 && left === 1 && state(r1) === 'used');
+        check('S24 agentes: y aprobar la vieja ya no lo hace otra vez', () => !late.data.executed && book(a) === 1);
+        const Ctl = require('../services/agents/control'), same = { license: a.license, apiKey: K.listApiKeys(a.id)[0], livemode: true, tool: 'x', area: 'expenses', payload: { n: 1 } }, go = (out) => () => { if (!out) throw new Error('x'); return { status: out, body: {} }; };
+        max(100); const ask = await Ctl.guarded({ ...same, amount: 150 }, go(200)); max(500); const st = () => A.getApproval(a.id, ask.body.approval_id).status;
+        const e1 = await Ctl.guarded({ ...same, amount: 150 }, go(409)), s1 = st(), e2 = await Ctl.guarded({ ...same, amount: 150 }, go(0)).catch((e) => e.message), s2 = st(), e3 = await Ctl.guarded({ ...same, amount: 150 }, go(200));
+        check('S24 agentes: si al hacerlo falla, la petición sigue a la espera', () => ask.status === 403 && e1.status === 409 && s1 === 'pending' && e2 === 'x' && s2 === 'pending' && e3.status === 200 && st() === 'used');
+        max(100); const ok = await Ctl.guarded({ ...same, payload: { n: 2 }, amount: 150 }, go(200)); A.decideApproval(a.id, ok.body.approval_id, true); max(500);
+        const e4 = await Ctl.guarded({ ...same, payload: { n: 2 }, amount: 150 }, go(200)), last = A.listActions(a.id, { limit: 1 })[0].receipt;
+        check('S24 agentes: lo que ya habías aprobado sigue gastando ese permiso', () => e4.status === 200 && last.reasons[0] === 'approved_by_owner' && A.getApproval(a.id, ok.body.approval_id).status === 'used' && state(rBad) === 'pending');
+      }
       { // El día es el de España, los seis idiomas y una base de datos de antes
         const at = (iso) => Daily.since(new Date(iso));
         check('S24 agentes: el día empieza a las 0:00 de España, en invierno, en verano y cuando cambia la hora', () => at('2026-12-30T22:59:59Z') === '2026-12-29 23:00:00' && at('2026-12-30T23:00:00Z') === '2026-12-30 23:00:00' && at('2026-07-01T21:59:59Z') === '2026-06-30 22:00:00' && at('2026-07-01T22:00:00Z') === '2026-07-01 22:00:00' && at('2027-03-28T12:00:00Z') === '2027-03-27 23:00:00' && at('2026-10-25T12:00:00Z') === '2026-10-24 22:00:00');

@@ -189,6 +189,9 @@ function getApproval(license_id, id) {
 const useApproval = (id) => getDB().prepare(`UPDATE agent_approvals SET status = 'used' WHERE id = ? AND status = 'approved' AND ${LIVE}`).run(id).changes > 0;
 /** La acción falló después de usar el permiso: vuelve a estar aprobada. */
 const releaseApproval = (id) => getDB().prepare("UPDATE agent_approvals SET status = 'approved' WHERE id = ? AND status = 'used'").run(id);
+/** S24: el agente lo hace por su cuenta (ya cabe en el máximo) y la petición que esperaba se cierra: aprobarla después no lo hace otra vez. */
+const closePending = (id) => getDB().prepare("UPDATE agent_approvals SET status = 'used' WHERE id = ? AND status = 'pending'").run(id).changes > 0;
+const reopenPending = (id) => getDB().prepare("UPDATE agent_approvals SET status = 'pending' WHERE id = ? AND status = 'used' AND executed_at IS NULL").run(id);
 function decideApproval(license_id, id, approve) {
   return getDB().prepare(`UPDATE agent_approvals SET status = ?, decided_at = datetime('now') WHERE id = ? AND license_id = ? AND status = 'pending' AND ${LIVE}`)
     .run(approve ? 'approved' : 'rejected', id, license_id).changes > 0;
@@ -320,7 +323,7 @@ function exportAgents(license_id) {
 
 module.exports = {
   AREAS, DEFAULT_LEVEL, runAgentsSchema, cleanLevels, getProfile, listProfiles, saveProfile, removeProfile, getRules, saveRules, isBlocked,
-  findOpenApproval, hasRequest, countPending, createApproval, getApproval, useApproval, releaseApproval, decideApproval, listApprovals,
+  findOpenApproval, hasRequest, countPending, createApproval, getApproval, useApproval, releaseApproval, closePending, reopenPending, decideApproval, listApprovals,
   approvalArgs, saveExecuted, saveExecError, takeExecuted, resultOf, dueNotices, takeNotice, approvalStatus, purgeApprovals,
   createApprovalLink, resolveApprovalLink, approvalLinksToday, purgeApprovalLinks, getApprovalEmails, setApprovalEmails,
   insertAction, listActions, aloneSince, lastBalanceReceipt, getPartyIban, savePartyIban, listPartyIbans, removePartyIban,
