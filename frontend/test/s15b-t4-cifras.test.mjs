@@ -6,6 +6,7 @@
  *   IRPF 1 %/2 % y sociedades sin retención en sus ingresos, textos en 6 idiomas
  */
 import { build } from 'esbuild';
+import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -28,6 +29,7 @@ await build({
   loader: { '.jsx': 'jsx', '.js': 'jsx' }, jsx: 'automatic', define: { 'import.meta.env': '{}' }
 });
 const mod = require(out);
+fs.rmSync(out); // pesa 5 MB y /tmp puede ser RAM
 const XLSX = require('xlsx');
 const JSZip = require('jszip');
 

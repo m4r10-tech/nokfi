@@ -71,7 +71,8 @@ const exp = (date, name, nif, num, concept, category, base, vat = 21) => ({
 });
 
 function ledger() {
-  const y = new Date().getFullYear();
+  // El último 3T ya terminado: antes de octubre, el del año pasado (un cobro con fecha futura no se admite).
+  const now = new Date(), y = now.getFullYear() - (now.getMonth() < 9 ? 1 : 0);
   const m = (mm, dd) => `${y}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
   return [
     inc(m(7, 3), m(8, 2), 'Transportes López', 'B12345674', 'F-2026-041', 'Revisión y frenos flota', 2150, true),
