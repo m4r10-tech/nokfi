@@ -187,6 +187,11 @@ const check = (name, cond, extra = '') => { if (cond) { ok++; console.log(`✅ $
     const q = await open('/recuperar'), mid = hash(); await q.locator('#rec-email').fill(a.email); await q.keyboard.press('Enter');
     await q.getByLabel(es('recovery.codePlaceholder')).fill(await mail(a, />\s*(\d{6})\s*</)); await q.keyboard.press('Enter');
     await q.getByRole('button', { name: es('recovery.changePwdTitle') }).click(); await q.locator('#rec-pwd').fill(PASS); await q.locator('#rec-confirm').fill(PASS); await q.keyboard.press('Enter'); await codeTitle(q).waitFor();
+    { // El código copiado del correo con un espacio o un salto en medio entra entero
+      const r = await open('/recuperar'); await r.locator('#rec-email').fill('nadie@example.com'); await r.keyboard.press('Enter');
+      const box = r.locator('input[autocomplete=one-time-code]'); await box.waitFor(); await box.focus(); await r.keyboard.insertText(' 123 456 ');
+      check('C recuperar: un código pegado con espacios entra entero', await box.inputValue() === '123456', await box.inputValue()); await r.context().close();
+    }
     check('C recuperar la cuenta con el código del correo, tampoco', hash() === mid && !await session(q)); await shot(q, 'C-recuperar');
     await q.getByRole('button', { name: es('login.noPhone') }).click(); await type(q, 'login.recoveryLabel', a.codes[1]); await q.waitForURL('**/app/home');
     check('C con un código de recuperación, sí', hash() !== mid && !!await session(q)); await q.context().close();

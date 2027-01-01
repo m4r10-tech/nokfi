@@ -152,7 +152,7 @@ function CodeStep({ email, onVerified, onRestart }) {
         {t('recovery.sentTo')} <strong style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{email}</strong>
       </p>
       <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <input required inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus
+        <input required inputMode="numeric" autoComplete="one-time-code" autoFocus
           aria-label={t('recovery.codePlaceholder')} placeholder="000000" value={code} aria-invalid={!!error || undefined}
           onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
           className="input text-center font-mono !text-2xl tracking-[0.5em] !min-h-[56px]" />
